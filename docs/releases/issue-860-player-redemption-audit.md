@@ -98,7 +98,7 @@ Aucun nettoyage historique ni SQL destructif n’est proposé ou livré. Les cha
 | `test:session-action-guard` | 1/1 réussi. |
 | `e2e/public-safety.spec.ts` | 6/6 réussis sur Chromium local, avec Supabase désactivé. En plus des états de sécurité et du retrait exceptionnel simulé, un gain synthétique connu est rendu par le serveur sans GET initial du navigateur ni e-mail/identifiant de joueur dans le HTML. |
 | E2E combinés `participation.spec.ts`, `gain-popins.spec.ts`, `game-screen-layout.spec.ts`, `public-safety.spec.ts` | 45/45 réussis sur Chromium local, sans retry, avec les API de parcours simulées et Supabase désactivé. Couvre gain, QR, repli de lecture, prévisualisation, participation, révélation clavier, mise en page et sécurité publique. |
-| E2E de révélation clavier | 3/3 réussis (inclus dans les 44) : scratch immersif à 320 et 390 px, template classique à 1280 px. Vérifie une seule session préparée, une seule participation, un état `game_lost` cohérent et aucun tirage supplémentaire. |
+| E2E de révélation clavier | 3/3 réussis (inclus dans les 45) : scratch immersif à 320 et 390 px, template classique à 1280 px. Vérifie une seule session préparée, une seule participation, un état `game_lost` cohérent et aucun tirage supplémentaire. |
 | Lint | `npm run lint --workspace @okado/web-app` : 0 erreur après la suite Playwright; 4 avertissements `window.location.assign()` préexistants, aucun artefact Playwright parcouru. |
 | Build / TypeScript | `npm run build --workspace @okado/web-app` : réussi sous Next.js 16.4.6; les pages `account` et `results` ont émis deux observations `okado.performance` en échec pendant la génération statique, sans faire échouer le build. Les mêmes observations ont été reproduites au build de `origin/main` dans le worktree #868; `server-performance.ts` et ces pages sont inchangés par #861, elles sont donc préexistantes et sans lien direct avec cette PR. |
 | `git diff --check` | Vérifié avec `core.whitespace=cr-at-eol` pour reconnaître les fins de ligne CRLF. |
@@ -133,7 +133,7 @@ par Playwright, après contrôle PIN et avant la confirmation finale :
 ## Limites et scénarios non exécutés
 
 - Pas de Supabase local ni de campagne locale publiée avec gains déterministes; les captures retrait/exception sont simulées par API Playwright, celles du scratch utilisent une fixture. Aucune preuve de base locale n'est revendiquée.
-- Pas de recette de bout en bout d’un gain réel ou de ses variantes conditionnelles; l’E2E agrégé a connu un timeout flaky sur une attente de dialogue de gain, réussi au retry.
+- Pas de recette de bout en bout d’un gain issu d’un jeu publié relié à Supabase ni de toutes ses variantes conditionnelles; les scénarios Playwright utilisent des réponses synthétiques/interceptées et ne valident pas la persistance réelle.
 - Pas de recette réelle des templates actifs, des longues valeurs, du responsive complet, des navigateurs intégrés ou des appareils iOS/Android.
 - Pas d’audit WCAG automatisé ni de test manuel lecteur d’écran/focus complet; seule l’absence de commande clavier du ticket a été vérifiée puis corrigée dans le code.
 - Pas de mesures reproductibles de performance ni de réseau ralenti. Les travaux de l’issue #395 ont été consultés, mais cette PR ne revendique aucun gain de performance.
