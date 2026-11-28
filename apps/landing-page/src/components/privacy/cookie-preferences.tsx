@@ -77,12 +77,11 @@ export function CookiePreferences({ alignment = "right" }: { alignment?: "left" 
         <section id="okado-cookie-preferences" aria-labelledby="okado-cookie-title"
           className={`fixed inset-x-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-[100] mx-auto max-h-[75dvh] max-w-md overflow-y-auto rounded-2xl border border-[#dbe3ef] bg-white p-4 text-[#0f172b] shadow-xl sm:inset-x-auto sm:left-4 sm:right-4 ${alignment === "right" ? "sm:ml-auto sm:mr-0" : "sm:mx-0"}`}>
           <h2 id="okado-cookie-title" tabIndex={-1} className="text-lg font-bold">Votre choix de mesure d’audience</h2>
-          <p className="mt-2 text-sm leading-6">Avec votre accord, nous mesurons la fréquentation et le parcours d’utilisation d’Okado. Vous pouvez refuser et utiliser le service. Votre choix est mémorisé pendant 6 mois et modifiable ici à tout moment.</p>
+          <p className="mt-2 text-sm leading-6">PostHog mesure une sélection de pages et d’actions en mode cookieless, sans cookie ni stockage local ou de session, quel que soit ce choix. Accepter active aussi la mesure avec cookies et profil marchand, ainsi que Vercel Analytics. Refuser laisse la mesure cookieless seule ; le service reste accessible. Votre choix est mémorisé pendant 6 mois et modifiable ici à tout moment.</p>
           <details className="mt-2 text-sm leading-6">
           <summary className="min-h-11 cursor-pointer py-2 font-semibold underline underline-offset-4">Détails de la mesure et confidentialité</summary>
           <p className="mt-3 text-sm leading-6">
-            Avec votre accord, PostHog mesure vos visites et le parcours jusqu’à la publication d’un jeu ; Vercel Analytics mesure la fréquentation.
-            Si vous êtes connecté, votre e-mail de connexion identifie votre profil PostHog et relie ces mesures à votre compte marchand.
+            La mesure cookieless couvre les pages autorisées, les clics et démos de la vitrine et les étapes de début et de fin d’inscription. Elle n’utilise pas de cookie et ne crée pas de profil marchand. PostHog reçoit l’adresse IP et l’agent utilisateur de la requête pour calculer côté serveur un identifiant temporaire qui change chaque jour ; il ne relie pas les visites entre jours ou domaines. Avec votre accord, PostHog peut en plus relier les parcours autorisés à votre compte marchand ; seul l’e-mail de connexion du compte peut figurer dans ce profil. Vercel Analytics ne démarre qu’après accord.
             Votre choix s’applique au site Okado et à son application (okado.app, www.okado.app et app.okado.app).
           </p>
           <p className="mt-2 text-sm leading-6">
@@ -92,7 +91,7 @@ export function CookiePreferences({ alignment = "right" }: { alignment?: "left" 
           </p>
           </details>
           {currentChoice && <p className="mt-2 text-sm">Choix actuel : {currentChoice === "accepted" ? "accepté" : "refusé"}.</p>}
-          {error && <p role="alert" className="mt-2 text-sm">Votre navigateur ne permet pas d’enregistrer ce choix. La mesure reste désactivée sans accord enregistré.</p>}
+          {error && <p role="alert" className="mt-2 text-sm">Votre navigateur ne permet pas d’enregistrer ce choix. Les mesures complémentaires restent désactivées sans accord enregistré.</p>}
           <div className="mt-4 flex gap-3">
             <button type="button" className={buttonStyle} onClick={() => choose("rejected")}>Refuser</button>
             <button type="button" className={buttonStyle} onClick={() => choose("accepted")}>Accepter</button>

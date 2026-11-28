@@ -233,64 +233,107 @@ le site public. Les événements `signup_completed` et suivants restent émis c�
 serveur après confirmation de l'opération métier. Les résultats doivent être
 filtrés sur `environment = production` et les propriétés `source`/`trackingVersion`.
 
-### Consentement préalable — #508
+### Mesure PostHog cookieless — #862, 28 novembre 2026
+
+Le propriétaire confirme le feu vert juridique pour utiliser la fonctionnalité
+PostHog cookieless et demande une mesure qui ne dépende pas du choix de cookies.
+Cette décision ajoute un flux d’audience distinct ; elle ne supprime pas le choix
+pour le flux identifié existant ni pour Vercel Analytics.
+
+Une instance nommée `okado_cookieless` fonctionne dans les deux applications
+avec `cookieless_mode: "always"` et `person_profiles: "never"`. Les pages
+autorisées, les CTA/démos de la vitrine et les jalons de début/fin d’inscription
+continuent donc d’être mesurés avant choix, après refus et après retrait. Le
+flux n’utilise ni cookie, ni stockage local/de session, ni identification au
+compte. Autocapture, pageleave, replay, flags, enquêtes, tours, erreurs et
+performances restent désactivés. `before_send` reconstruit une liste fermée de
+propriétés ; les URLs, fragments, identifiants de compte et données libres ne
+sont pas envoyés. Les routes de jeux publics et de retrait restent exclues.
+
+Les événements cookieless portent `measurementMode=cookieless` et
+`trackingVersion=v2`. Les UTM `source`, `medium` et `campaign` acceptent des
+codes courts avec points (dont `chatgpt.com`) ; une liste fermée de domaines
+référents externes connus, dont ChatGPT, est normalisée puis seule transmise.
+Les liens CTA vers `/inscription` et `/connexion` sur `app.okado.app` copient
+uniquement ces trois UTM validés. Aucune attribution n’est mise en cookie,
+stockage local/session, base ou état de serveur. Les paramètres disparaissent
+ensuite lorsque la navigation les abandonne ; le flux n’attribue pas une
+publication plusieurs jours plus tard.
+
+Le flux v2 compte des événements et ne crée pas de profils. Il ne permet donc
+pas de funnel de personnes, de rapprochement stable www ↔ app, ni de déduplication
+entre domaines ou jours. PostHog emploie un identifiant cookieless distinct du
+cookie de compte ; ne pas présenter les volumes v2 comme des personnes uniques.
+Pour calculer cet identifiant, PostHog utilise côté serveur la date du jour,
+l’adresse IP, l’agent utilisateur et le nom d’hôte de la requête. L’IP et
+l’agent utilisateur transitent donc vers PostHog au niveau de la requête, sans
+être ajoutés par Okado aux propriétés d’événement.
+Pour les visiteurs ayant accepté, les événements v1 et v2 peuvent coexister :
+les rapports doivent filtrer une seule version à la fois. Les rapports historiques
+ci-dessous restent consentis (`consentVersion=2026-10-15`, `trackingVersion=v1`).
+
+PostHog exige aussi l’activation **Enable cookieless tracking** dans les réglages
+Web analytics du seul projet **212872 EU**. Le connecteur PostHog disponible ne
+voit pas ce projet ; aucune bascule distante n’est faite via le projet par défaut
+272039. Vérifier ce réglage dans 212872 avant la mise en service du nouveau flux.
+Référence : [PostHog — Cookieless tracking](https://posthog.com/tutorials/cookieless-tracking).
+
+### Choix complémentaire avec cookies — #508
 
 Depuis la décision #800 du 16 novembre 2026, les pages `/campaign/…`, y compris
-leurs aperçus, ne présentent aucun bandeau de cookies et ne lancent pas la mesure
-client PostHog ou Vercel, même après un accord donné ailleurs. Les événements
-client du parcours joueur, notamment `game_start_clicked` et
-`marketing_action_clicked`, ne sont donc plus envoyés depuis ces pages. Les
-événements métier serveur et les cookies techniques de scan et de limitation des
-participations restent en place provisoirement. La préférence de consentement
-existante est conservée et la mesure reprend sur les autres pages autorisées ;
-le stockage d'identité PostHog existant est supprimé à l'entrée du jeu et une
-nouvelle identité anonyme peut être créée au retour sur une page mesurée.
+leurs aperçus, ne présentent aucun bandeau de cookies et ne lancent ni le flux
+PostHog identifié v1 ni Vercel Analytics, même après un accord donné ailleurs.
+Elles restent également exclues du flux cookieless v2. Les événements client du
+parcours joueur, notamment `game_start_clicked` et `marketing_action_clicked`,
+ne sont donc plus envoyés depuis ces pages. Les événements métier serveur et les
+cookies techniques de scan et de limitation des participations restent en place
+provisoirement. La préférence de consentement existante est conservée ; le
+stockage d'identité PostHog v1 est supprimé à l'entrée du jeu.
 
 Les deux applications utilisent le même protocole de préférence versionnée
 (`okado_analytics_consent`, choix et date, version `2026-10-15`). Le cookie est
 partagé sur `okado.app` uniquement sur ses domaines réels ; en local et sur une
 preview, il reste limité à l'hôte. La portée est explicitée dans le bandeau.
 La préférence est valable 180 jours sans prolongation aux visites ; refus,
-absence, ancienne version et expiration bloquent la mesure. Les helpers sont
-synchronisés volontairement entre les applications conformément à l'ADR 0001.
+absence, ancienne version et expiration bloquent uniquement le flux v1 identifié
+et Vercel Analytics. Les helpers sont synchronisés volontairement entre les
+applications conformément à l'ADR 0001.
 
-Sur la vitrine, avant accord, le SDK PostHog n'est pas téléchargé et
-`posthog.init` n'est pas appelé ; aucun historique de clics n'est mis en attente
-pour être rejoué après acceptation. Le SDK est chargé à la demande à l'accord,
-sans bloquer l'interface.
-Après accord, seuls les
-événements explicites et pages vues sont activés : autocapture, replay,
-enregistrement console, exceptions, enquêtes, tours et flags sont désactivés.
-Les paramètres/fragment d'URL, titres et propriétés personnelles automatiques
-sont retirés avant envoi. Les UTM explicites n'acceptent que des codes courts
-alphanumériques, tirets et underscores ; ne jamais y encoder de donnée personnelle.
-PostHog utilise la persistance cookie pour l'identification, avec une durée de
-180 jours maximum ; le SDK peut aussi conserver son état de session technique.
-La version et la date du choix accompagnent les captures autorisées ; le cookie
-n'est pas une preuve d'identité ni une archive serveur immuable des consentements.
+Le SDK du flux v1 n'est pas initialisé avant accord ; aucun historique de clics
+n'est mis en attente pour être rejoué après acceptation. Le flux v2 cookieless
+est indépendant et initialisé sur les pages autorisées dès le chargement. Pour
+le flux v1, après accord, seuls les événements explicites et pages vues sont
+activés : autocapture, replay, enregistrement console, exceptions, enquêtes,
+tours et flags sont désactivés. Les paramètres/fragment d'URL, titres et
+propriétés personnelles automatiques sont retirés avant envoi. Les UTM sont
+validés par le helper commun ; les référents ne sont conservés que sous forme
+de domaine connu. PostHog utilise la persistance cookie pour le flux identifié,
+avec une durée de 180 jours maximum ; le SDK peut aussi conserver son état de
+session technique. La version et la date du choix accompagnent ces captures ;
+le cookie n'est pas une archive serveur immuable des consentements.
 
 `captureProductEvent` vérifie aussi le cookie dans le contexte de requête Next.js.
-Les webhooks et tâches sans choix explicite ne produisent plus d'événements
-produit dans PostHog. Les notifications et indicateurs métier restent indépendants.
-Les exports de logs opérationnels serveur ont leur configuration propre et ne
-doivent pas être confondus avec cette capture produit.
+Les événements métier serveur, webhooks et tâches restent dans le flux v1 et
+exigent un accord valide ; aucune identité serveur n’est envoyée dans le flux
+cookieless. Les notifications et indicateurs métier restent indépendants. Les
+exports de logs opérationnels serveur ont leur configuration propre.
 
-Gérer les cookies permet le retrait ; il bloque immédiatement les captures de
-la page et supprime les clés navigateur de ce projet. Les autres onglets/sous-domaines
-relisent la préférence (au focus et chaque seconde) ; chaque nouvelle capture
-revérifie le choix. Le retrait n'efface pas les événements historiques hébergés.
-Vercel Analytics n'est monté qu'après accord, avec des URL de mesure nettoyées.
-Sans configuration de mesure PostHog, ce dispositif ne monte pas Vercel Analytics.
+Gérer les cookies permet le retrait du flux v1 ; il bloque immédiatement ses
+nouvelles captures et supprime ses clés navigateur. Le flux v2 continue, sans
+stockage à retirer. Les autres onglets/sous-domaines relisent la préférence (au
+focus et chaque seconde) ; chaque capture v1 revérifie le choix. Le retrait
+n'efface pas les événements historiques hébergés. Vercel Analytics n'est monté
+qu'après accord, avec des URL de mesure nettoyées.
 
 Funnel créé : [Acquisition → premier jeu publié](https://eu.posthog.com/project/212872/insights/0gtandAv).
-Il mesure les visiteurs consentants ; ne pas interpréter les absences comme
-des abandons ni extrapoler ce taux à tous les visiteurs. La durée des cookies ne
-garantit pas la rétention des événements/personnes dans le service PostHog :
-elle doit être vérifiée dans les paramètres/contrats du seul projet 212872.
-Les cinq étapes de ce funnel ont été filtrées sur
-`consentVersion = 2026-10-15` et relues par API après mise à jour ; les anciens
-événements sans ce marqueur n'y entrent pas. Avant déploiement du code de
-consentement, l'absence de nouveaux résultats est attendue.
+Il mesure uniquement le flux v1 consenti ; ses absences ne prouvent pas des
+abandons et ce funnel ne décrit pas tous les visiteurs. Le flux v2 fournit des
+comptages cookieless distincts, sans personnes uniques ni funnel d’identité.
+La durée des cookies ne garantit pas la rétention des événements/personnes dans
+le service PostHog : elle doit être vérifiée dans les paramètres/contrats du
+seul projet 212872. Les cinq étapes du funnel sont filtrées sur
+`consentVersion = 2026-10-15` et relues par API ; les anciens événements sans ce
+marqueur n'y entrent pas.
 
 ## Découverte des modèles et métiers — #601, 19 octobre 2026
 
@@ -342,19 +385,19 @@ Les nouveaux clics sont des mesures de découverte, pas une activation.
 ## Exploitation et fiabilisation — #507, 16 octobre 2026
 
 Accord propriétaire : finaliser la mesure et son exploitation, sans nouvelle
-collecte personnelle, nouveau fournisseur ou changement de consentement.
-Les correctifs applicatifs restent soumis à PR et validation de publication.
+collecte personnelle ni nouveau fournisseur. L’extension cookieless indépendante
+du consentement relève de la décision distincte #862 du 28 novembre 2026. Les
+correctifs applicatifs restent soumis à PR et validation de publication.
 
 ### Qualité de capture
 
 - Le début de démo est capturé au clic Jouer, pas au lancement de la rotation
   depuis un écran où la condition de capture était devenue impossible.
   Retours Google/e-mail et reset seul ne sont ni un nouveau début ni une fin.
-- Les CTA vers l'application et `signup_started` utilisent l'envoi immédiat
-  `sendBeacon` pour limiter les pertes à la navigation. Le parcours n'attend pas
-  une réponse analytics. Le SDK est initialisé/synchronisé après vérification du
-  consentement avant une capture ou identification, même si le composant de
-  préférences n'a pas encore terminé son initialisation.
+- Les CTA vers l'application et les jalons d'inscription utilisent l'envoi
+  immédiat `sendBeacon` pour limiter les pertes à la navigation. Le parcours
+  n'attend pas une réponse analytics. L'instance v1 est synchronisée après
+  vérification du consentement ; l'instance v2 cookieless est indépendante.
 - Le rapprochement `$identify` garde l'API SDK et ses règles d'identité. Un
   adaptateur de la méthode publique capture, limité à l'appel synchrone identify,
   ajoute l'option SDK d'envoi immédiat sendBeacon à ce seul paquet ; la méthode
@@ -379,18 +422,21 @@ Les correctifs applicatifs restent soumis à PR et validation de publication.
   `cta=explore_product`, `location=blog_article`. `start_trial` est
   réservé au véritable lien vers l'inscription de l'application. La
   destination et le libellé visibles ne changent pas.
-- Les trois UTM explicites déjà autorisés sont lus sur l'URL courante, avec la
-  même validation de codes courts. Ils ne créent aucun stockage d'attribution
-  supplémentaire. URL complète, paramètres libres, fragments, référents et
-  propriétés personnelles automatiques restent exclus. Source absente ne
-  signifie pas trafic direct.
-- Un consentement donné au milieu du parcours ne rejoue pas les clics antérieurs ;
-  son retrait peut laisser une séquence partielle. Ne pas classer ces cas comme
-  des abandons certains. Un refus ne bloque aucune opération métier.
+- Les trois UTM explicites utilisent une validation commune de codes courts ;
+  les points sont admis pour une source telle que `chatgpt.com`. Les CTA vers
+  `/inscription` ou `/connexion` transmettent uniquement ces valeurs validées
+  sur `app.okado.app`. Un petit ensemble de domaines référents connus est
+  normalisé ; URL complète, fragments et propriétés personnelles restent exclus.
+  Aucun stockage d'attribution n'est créé. Source et référent absents ne
+  signifient pas nécessairement trafic direct.
+- Un consentement donné au milieu du parcours ne rejoue pas les clics v1
+  antérieurs ; son retrait peut laisser le funnel v1 partiel. Le flux v2 continue
+  dans les deux cas. Ne pas classer les parcours interrompus comme abandons
+  certains. Un refus ne bloque aucune opération métier.
 
 ### Rapports privés dans 212872 EU
 
-Tous les rapports exigent `environment=production`,
+Les rapports historiques ci-dessous exigent `environment=production`,
 `consentVersion=2026-10-15`, `trackingVersion=v1`, avec exclusion des comptes
 internes/tests selon la cohorte déjà configurée. Cette cohorte n'est pas une
 preuve que tout le trafic interne a été identifié. Le fuseau du projet est UTC.
@@ -413,6 +459,13 @@ pas 0 % ni 100 % d'abandon. Taux global = dernière étape / entrées ; conversi
 intermédiaire = étape suivante / étape précédente ; ne pas les confondre.
 Le catalogue de métriques était vide lors du contrôle : ces définitions de
 travail sont documentées, pas des métriques certifiées du catalogue PostHog.
+
+Le flux universel v2 n'est pas ajouté aux rapports privés v1 : les noms
+d'événements se recoupent pour les visiteurs ayant accepté, donc il faut garder
+`measurementMode=cookieless` et `trackingVersion=v2` dans des lectures dédiées.
+Ces lectures donnent des volumes d'événements par page/source, pas des personnes
+uniques ni une séquence identité inter-domaines. Aucun dashboard existant n'a été
+modifié par #862.
 
 ### Recette et lecture récurrente
 

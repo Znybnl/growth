@@ -9,6 +9,7 @@ import {
   captureClientProductEvent,
   identifyMerchantForAnalytics,
 } from "@/lib/client-product-analytics";
+import { captureCookielessProductEvent } from "@/lib/cookieless-analytics";
 
 function readReferralCodeFromBrowser() {
   if (typeof window === "undefined") return "";
@@ -116,6 +117,7 @@ export function SignUpForm() {
         };
         throw new Error(response.status === 429 ? "Trop de tentatives. Veuillez réessayer plus tard." : knownErrors[payload.error ?? ""] ?? "Une erreur est survenue. Veuillez réessayer.");
       }
+      captureCookielessProductEvent("signup_completed", { method: "email" });
       if (payload.user?.merchantId && payload.user.id) {
         identifyMerchantForAnalytics(payload.user.merchantId, payload.user.id, payload.merchant?.id, payload.user.email);
       }

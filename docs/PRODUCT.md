@@ -105,11 +105,11 @@ rendus du catalogue et leur agrandissement. L’espace marchand est illustré pa
 une capture des vrais composants sur données synthétiques identifiées. La mise
 en situation d’affiche est illustrative, sans témoignage ni client représenté.
 
-Le panneau de consentement du site présente un résumé et les détails dépliables,
-avec les mêmes choix de visibilité égale. Les fournisseurs, l’identification
-éventuelle par e-mail, les domaines et la durée restent consultables avant toute
-décision. Aucune finalité, durée, version de consentement ou règle de collecte
-n’est modifiée. Rapport : [livraison #723](releases/2026-10-30-marketing-visual-polish-723.md).
+Le panneau présente un résumé et les détails dépliables avec des choix de même
+visibilité. Depuis la décision #862 du 28 novembre 2026, il précise que la mesure
+PostHog cookieless limitée continue quel que soit le choix ; accepter ajoute le
+flux avec cookies/profil marchand et Vercel Analytics. Rapport visuel :
+[livraison #723](releases/2026-10-30-marketing-visual-polish-723.md).
 
 ## Template de roue initial — #804
 
@@ -426,23 +426,23 @@ L'inscription par formulaire demande uniquement l'acceptation des CGV dans une c
 - Sur les templates Beauté, la texture WebP d'origine doit également être visible avant l'hydratation du canvas. Ce rendu initial est un calque temporaire de la même texture, masqué dès le premier grattage ; il ne remplace ni ne modifie le revêtement du canvas ni le résultat révélé.
 - **Cadeau lilas** utilise son encre prune foncée `#210b32` pour le logo et les textes par défaut. Le bleu historique hérité `#003cb4` est traité comme un ancien défaut, au même titre que les anciennes encres du modèle. Les autres couleurs personnalisées et les styles propres mémorisés sont conservés. La correction porte sur la lecture/sélection et le rendu ; aucune réécriture de campagne en base.
 
-## Mesure d'usage — #508
+## Mesure d'usage — #508 et #862
 
-Consentement de mesure (#508, accord propriétaire du 15 octobre 2026) : le site
-public et l'application présentent Accepter / Refuser et un accès permanent
-Gérer les cookies. Le choix porte sur la mesure PostHog et Vercel Analytics,
-distincte de la prospection du marchand et de l'acceptation des CGV. La collecte
-produit, y compris côté serveur, attend un accord valide. Le refus laisse les
-parcours métier disponibles. Les textes de confidentialité et le DPA sont
-complétés pour revue ; les preuves fournisseurs et décisions de conservation
-par finalité sont recensées dans [le dossier données](DATA_PROCESSING_REGISTER.md).
+Le site public et l'application présentent Accepter / Refuser et Gérer les
+cookies. Le flux PostHog cookieless limité continue indépendamment de ce choix ;
+celui-ci porte sur le flux PostHog identifié avec cookie/profil marchand et
+Vercel Analytics. La mesure reste distincte de la prospection du marchand et de
+l'acceptation des CGV. Le refus laisse les parcours métier disponibles. Le
+périmètre et les limites sont décrits dans [le plan de tracking](ANALYTICS_TRACKING.md)
+et [le dossier données](DATA_PROCESSING_REGISTER.md).
 
 ## Démonstration du site marketing — #514
 
 Finalisation de la mesure autorisée le 16 octobre 2026 (#507) : compter le
 démarrage au clic Jouer, conserver les événements de conversion aux changements
-de sous-domaine et permettre une lecture par page/UTM autorisés, sous le choix
-de mesure existant. Aucun compte, gain ou e-mail réel n'est créé pour tester.
+de sous-domaine et permettre une lecture par page/UTM autorisés. Depuis #862,
+les événements cookieless v2 continuent sans choix ; le flux identifié v1 reste
+soumis au choix. Aucun compte, gain ou e-mail réel n'est créé pour tester.
 Les définitions, dénominateurs, fenêtres et limites sont dans
 [le plan de tracking](ANALYTICS_TRACKING.md#exploitation-et-fiabilisation--507-16-octobre-2026).
 
@@ -451,8 +451,8 @@ parcours client des résultats du commerce. La roue complète, la progression et
 les résultats fictifs restent lisibles sur mobile. Les écrans d'action, de gain
 et de confirmation restent des simulations locales : avis facultatif, champs
 facultatifs, aucun lot réel, aucune coordonnée transmise et aucun e-mail envoyé.
-Les exemples chiffrés ne promettent pas de résultats. Le suivi d'audience reste
-soumis au choix existant, sans nouveau traitement.
+Les exemples chiffrés ne promettent pas de résultats. Les mesures cookieless ne
+réutilisent aucun compte ou donnée d'un joueur réel.
 
 ### Parcours de démonstration approuvé le 16 octobre 2026 — #516
 

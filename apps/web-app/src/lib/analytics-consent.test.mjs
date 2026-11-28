@@ -35,6 +35,7 @@ function browser() {
   const listeners = new Map();
   state = globalThis.__consentFixture = { init: [], calls: [], events: [], identities: [], logs: [], properties: {} };
   globalThis.document = {
+    referrer: "https://chatgpt.com/share/private?email=private%40example.test&token=secret",
     get cookie() { return [...cookies].map(([key, value]) => `${key}=${value}`).join("; "); },
     set cookie(value) {
       const [pair] = value.split(";");
@@ -47,7 +48,11 @@ function browser() {
   };
   const storage = () => Object.create(null, { removeItem: { value(key) { delete this[key]; } } });
   globalThis.window = {
-    location: { hostname: "app.okado.app", protocol: "https:", pathname: "/inscription", search: "?utm_campaign=person%40example.test" },
+    location: {
+      hostname: "app.okado.app", protocol: "https:", pathname: "/inscription",
+      search: "?utm_campaign=person%40example.test", origin: "https://app.okado.app",
+      get href() { return this.origin + this.pathname + this.search; },
+    },
     localStorage: storage(), sessionStorage: storage(),
     addEventListener(name, fn) { listeners.set(name, fn); },
     dispatchEvent(event) { listeners.get(event.type)?.(); },
@@ -71,6 +76,110 @@ test("les deux applications partagent le protocole et conservent les mêmes gard
     assert.match(source, /isPublicGamePage\(pathname\)/);
   }
 });
+
+test("les deux applications valident les sources et ne transmettent que les UTM sûres vers le SaaS", async () => {
+  const paths = ["apps/web-app/src/lib/analytics-attribution.ts", "apps/landing-page/src/lib/analytics-attribution.ts"];
+  const source = readFileSync(new URL(paths[0], root), "utf8");
+  assert.equal(source, readFileSync(new URL(paths[1], root), "utf8"));
+  const attribution = await import(new URL(paths[0], root));
+  assert.equal(attribution.safeAnalyticsUtm("ChatGPT.com"), "chatgpt.com");
+  assert.equal(attribution.safeAnalyticsUtm("launch_2026"), "launch_2026");
+  for (const value of ["person@example.test", "https://chatgpt.com/path", "private token", "a".repeat(81)]) {
+    assert.equal(attribution.safeAnalyticsUtm(value), undefined);
+  }
+  assert.equal(attribution.safeAnalyticsReferringDomain("https://chatgpt.com/share/private?email=private%40example.test"), "chatgpt.com");
+  assert.equal(attribution.safeAnalyticsReferringDomain("https://unknown.example.test/private?token=secret"), undefined);
+  const target = attribution.appendSafeAnalyticsAttribution(
+    "https://app.okado.app/inscription?utm_source=existing_source&invite=fixture&email=private%40example.test&token=secret&utm_term=private",
+    "https://www.okado.app/?utm_source=ChatGPT.com&utm_medium=referral&utm_campaign=launch_2026&email=private%40example.test&token=secret",
+    "https://app.okado.app",
+  );
+  const targetUrl = new URL(target);
+  assert.equal(targetUrl.searchParams.get("utm_source"), "existing_source");
+  assert.equal(targetUrl.searchParams.get("utm_medium"), "referral");
+  assert.equal(targetUrl.searchParams.get("utm_campaign"), "launch_2026");
+  assert.equal(targetUrl.searchParams.has("invite"), false);
+  assert.equal(targetUrl.searchParams.has("utm_term"), false);
+  assert.equal(targetUrl.searchParams.has("email"), false);
+  assert.equal(targetUrl.searchParams.has("token"), false);
+  assert.equal(attribution.appendSafeAnalyticsAttribution("https://example.test/signup", "https://www.okado.app/?utm_source=chatgpt.com", "https://app.okado.app"), "https://example.test/signup");
+});
+
+for (const app of ["web-app", "landing-page"]) {
+  test(`${app} : mesure cookieless pour absence, refus et accord, sans identité ni stockage`, async () => {
+    const jar = browser();
+    const consent = await import(new URL(`apps/${app}/src/lib/analytics-consent.ts`, root));
+    const client = await import(new URL(`apps/${app}/src/lib/cookieless-analytics.ts`, root));
+    window.location.pathname = app === "web-app" ? "/inscription" : "/";
+    window.location.search = "?utm_source=ChatGPT.com&utm_medium=referral&utm_campaign=launch_2026&email=private%40example.test&token=secret#private";
+    client.startCookielessAnalytics();
+    client.captureCookielessPageView(window.location.href);
+    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(state.init.length, 1);
+    const config = state.init[0].config;
+    assert.equal(config.cookieless_mode, "always");
+    assert.equal(config.person_profiles, "never");
+    assert.equal(config.disable_persistence, true);
+    assert.equal(config.autocapture, false);
+    assert.equal(config.capture_pageview, false);
+    assert.equal(config.capture_pageleave, false);
+    assert.equal(config.disable_session_recording, true);
+    assert.equal(jar.size, 0);
+    assert.deepEqual(Object.keys(window.localStorage).filter((key) => key.startsWith("ph_")), []);
+    assert.deepEqual(Object.keys(window.sessionStorage).filter((key) => key.startsWith("ph_")), []);
+    assert.equal(state.events[0][0], "$pageview");
+
+    const page = app === "web-app" ? "/inscription" : "/";
+    const safe = config.before_send({
+      event: "$pageview",
+      $set: { email: "private@example.test" },
+      $set_once: { $initial_current_url: "https://example.test/?token=secret" },
+      properties: {
+        page,
+        utmSource: "ChatGPT.com",
+        utmMedium: "referral",
+        utmCampaign: "launch_2026",
+        referringDomain: "chatgpt.com",
+        $current_url: "https://app.okado.app/inscription?token=secret",
+        $referrer: "https://chatgpt.com/share/private?email=private%40example.test",
+        email: "private@example.test",
+        distinct_id: "merchant:user",
+        merchantId: "private-merchant",
+      },
+    });
+    assert.equal(safe.properties.utmSource, "chatgpt.com");
+    assert.equal(safe.properties.referringDomain, "chatgpt.com");
+    assert.equal(safe.properties.measurementMode, "cookieless");
+    assert.equal(safe.properties.trackingVersion, "v2");
+    assert.equal(JSON.stringify(safe).includes("private@example"), false);
+    assert.equal(JSON.stringify(safe).includes("merchant:user"), false);
+    assert.equal(JSON.stringify(safe).includes("token=secret"), false);
+    assert.equal(safe.$set, undefined);
+    assert.equal(safe.$set_once, undefined);
+    assert.equal(config.before_send({ event: "$identify", properties: { page } }), null);
+
+    consent.saveAnalyticsConsent("rejected");
+    if (app === "web-app") client.captureCookielessProductEvent("signup_started", { method: "email", email: "private@example.test" });
+    else client.captureCookielessMarketingEvent("marketing_cta_clicked", { cta: "start_trial", destination: "/inscription?token=secret" });
+    await new Promise((resolve) => setImmediate(resolve));
+    const refusalCount = state.events.length;
+    assert.ok(refusalCount > 1, "le refus ne bloque pas la mesure cookieless");
+    consent.saveAnalyticsConsent("accepted");
+    if (app === "web-app") client.captureCookielessProductEvent("signup_completed", { method: "google" });
+    else client.captureCookielessMarketingEvent("marketing_demo_started", { variant: "beauty", specialty: "private@example.test" });
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.ok(state.events.length > refusalCount, "l’accord n’est pas requis et ne désactive pas la voie cookieless");
+    assert.equal(state.init.length, 1);
+    if (app === "web-app") {
+      assert.equal(client.captureCookielessPageView("https://app.okado.app/campaign/private-id"), false);
+      assert.equal(client.captureCookielessPageView("https://app.okado.app/redeem/private-code"), false);
+      assert.equal(config.before_send({ event: "$pageview", properties: { page: "/redeem/[code]" } }), null);
+    } else {
+      assert.equal(client.captureCookielessPageView("https://www.okado.app/campaign/private-id"), false);
+    }
+  });
+}
 
 for (const app of ["web-app", "landing-page"]) {
   test(`${app} : aucun SDK avant accord, refus, retrait, nouvel accord et données minimisées`, async () => {
@@ -190,9 +299,14 @@ for (const app of ["web-app", "landing-page"]) {
       assert.equal(sdk.capture, originalCapture, "le transport natif est restauré après identify");
       analytics.captureClientProductEvent("signup_started", { email: "private" });
       captureClientError("campaign_setup_failed", Error("private@example.test"), { email: "private", mode: "create" });
+      await new Promise((resolve) => setImmediate(resolve));
       assert.equal(state.identities.length, 1);
-      assert.equal(state.events.length, 1);
-      assert.deepEqual(state.events[0][2], { transport: "sendBeacon", send_instantly: true });
+      assert.equal(state.events.length, 2, "les deux flux sont distincts après accord");
+      const consentedEvent = state.events.find((event) => event[1].trackingVersion === "v1");
+      const cookielessEvent = state.events.find((event) => event[1].trackingVersion === "v2");
+      assert.deepEqual(consentedEvent[2], { transport: "sendBeacon", send_instantly: true });
+      assert.equal(cookielessEvent[1].measurementMode, "cookieless");
+      assert.equal(JSON.stringify(state.events).includes("private@example"), false);
       assert.equal(state.logs.length, 1);
       assert.equal(state.logs[0].attributes.email, undefined);
       assert.equal(JSON.stringify(state.logs).includes("private@example"), false);
@@ -213,8 +327,10 @@ for (const app of ["web-app", "landing-page"]) {
       analytics.identifyMerchantForAnalytics("other", "other");
       analytics.captureClientProductEvent("signup_started");
       captureClientError("campaign_setup_failed", Error("fixture"));
+      await new Promise((resolve) => setImmediate(resolve));
       assert.equal(state.identities.length, 1);
-      assert.equal(state.events.length, 1);
+      assert.equal(state.events.filter((event) => event[1].trackingVersion === "v1").length, 1, "le flux identifié reste arrêté après refus");
+      assert.equal(state.events.filter((event) => event[1].trackingVersion === "v2").length, 2, "le flux cookieless continue après refus");
       assert.equal(state.logs.length, 1);
     }
     assert.equal(client.setAnalyticsChoice("accepted"), true);
