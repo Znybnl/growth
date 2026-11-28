@@ -63,11 +63,24 @@ validation du propriétaire.
   réussis (clés de limitation, vérification, identité, erreurs et modèle d’e-mail).
 - `npm run test:e2e --workspace @okado/web-app -- e2e/password-recovery.spec.ts` :
   8/8 tests Chromium réussis avec API interceptées ; aucun appel Supabase ou e-mail réel.
+- Après rebase sur `origin/main` `78e6264`, les parcours combinés récupération +
+  authentification publique passent 30/30; un cas OAuth est sauté car les variables
+  Supabase ne sont pas fournies au serveur de test.
+- Vérification élargie des sessions et de l’onboarding : 31 réussis, 3 échecs et
+  3 sauts sur 37 tests. Les 3 échecs concernent `onboarding-tracking.spec.ts` et les
+  mêmes tests échouent sur `origin/main` `78e6264`; ils sont préexistants à #859.
+  Les 2 scénarios marchand authentifié sont sautés faute de compte de test dédié.
+  Aucun compte réel, e-mail réel ou service de production n’a été utilisé.
 - `npm run lint --workspace @okado/web-app` : réussi, 0 erreur et 4 avertissements
   préexistants sur `sign-up-form.tsx`, `account-location-panel.tsx` et
   `location-manager.tsx`.
 - `npx tsc --noEmit -p apps/web-app/tsconfig.json` : réussi.
 - `npm run build --workspace @okado/web-app` : réussi, Next.js 16.4.6.
+
+Le build émet aussi deux observations `okado.performance` en échec sur les pages
+statiques `/account` et `/results`. Elles apparaissent également sur un build de
+`origin/main` `78e6264`; ces pages et le module de mesure serveur sont inchangés par
+#859. Le build et le contrôle TypeScript réussissent.
 
 Les captures mobile et ordinateur sont générées localement dans
 `apps/web-app/test-results/` (répertoire ignoré par Git). Elles valident le rendu de
