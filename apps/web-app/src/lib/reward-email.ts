@@ -62,6 +62,13 @@ function formatSenderName(name: string, email: string) {
   return `${safeName} <${email}>`;
 }
 
+function classifyRewardEmailFailure(error: unknown): "timeout" | "provider_error" {
+  if (error instanceof Error && /timeout|abort/i.test(`${error.name} ${error.message}`)) {
+    return "timeout";
+  }
+  return "provider_error";
+}
+
 function prepareEmailLogo(logoUrl: string | undefined, origin: string) {
   if (!logoUrl) return { src: undefined, attachment: undefined };
 
@@ -180,10 +187,8 @@ export async function sendRewardEmail(input: SendRewardEmailInput) {
       await markRewardEmailSentInSupabase(delivery.id, result.data?.id ?? null);
     }
     if (!input.preview) {
-      await captureProductEvent("reward_email_sent", `lead:${input.leadId}`, {
+      await captureProductEvent("reward_email_sent", `campaign:${input.campaignId}`, {
         campaignId: input.campaignId,
-        leadId: input.leadId,
-        deliveryId: delivery?.id ?? null,
         hasResendEmailId: Boolean(result.data?.id),
       });
     }
@@ -205,11 +210,9 @@ export async function sendRewardEmail(input: SendRewardEmailInput) {
       await markRewardEmailFailedInSupabase(delivery.id, message);
     }
     if (!input.preview) {
-      await captureProductEvent("reward_email_failed", `lead:${input.leadId}`, {
+      await captureProductEvent("reward_email_failed", `campaign:${input.campaignId}`, {
         campaignId: input.campaignId,
-        leadId: input.leadId,
-        deliveryId: delivery?.id ?? null,
-        error: message.slice(0, 240),
+        failureType: classifyRewardEmailFailure(error),
       });
     }
     logSupportEvent("error", "reward_email_failed", {
