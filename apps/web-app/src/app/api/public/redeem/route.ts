@@ -54,7 +54,6 @@ export async function POST(request: Request) {
       {
         merchantId: session.merchant.id,
         merchantUserId: session.user.id,
-        leadId: body.leadId,
         campaignId: updatedLead.campaignId,
         source: "public_redeem_button",
       },

@@ -58,7 +58,7 @@ export async function POST(request: Request) {
     }
 
     if (forceRedemption && forceReason.length < 8) {
-      return NextResponse.json({ error: "Un motif d'au moins 8 caractères est requis pour forcer un retrait hors période." }, { status: 400 });
+      return NextResponse.json({ error: "Un motif d'au moins 8 caractères est requis pour un retrait exceptionnel hors période." }, { status: 400 });
     }
 
     const context = await redeemMerchantLeadPrizeFromCashier({
@@ -91,10 +91,8 @@ export async function POST(request: Request) {
       merchantUserId: session.user.id,
       leadId,
       campaignId: context.campaignId,
-      redemptionCode: context.redemptionCode,
       purchaseConfirmed: Boolean(body.purchaseConfirmed),
       forceRedemption,
-      forceReason: forceRedemption ? forceReason : undefined,
     });
     void captureProductEvent(
       "cashier_redemption_completed",
@@ -102,7 +100,6 @@ export async function POST(request: Request) {
       {
         merchantId: session.merchant.id,
         merchantUserId: session.user.id,
-        leadId,
         campaignId: context.campaignId,
         purchaseConfirmed: Boolean(body.purchaseConfirmed),
         forceRedemption,

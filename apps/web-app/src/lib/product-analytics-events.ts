@@ -82,7 +82,7 @@ export type ProductAnalyticsEvent =
   | "cashier_redemption_completed";
 
 const SENSITIVE_PROPERTY_KEY =
-  /(?:email|phone|password|token|secret|pin|comment|message|companyname|username|full_name|address|force_reason)/i;
+  /(?:email|phone|password|token|secret|pin|comment|message|companyname|username|full_name|address|force_reason|lead_?id|player_?id|customer_?id|delivery_?id|redemption_?code)/i;
 
 export function sanitizeAnalyticsProperties(properties?: ProductAnalyticsProperties) {
   if (!properties) {

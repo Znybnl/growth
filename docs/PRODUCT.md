@@ -300,7 +300,7 @@ légende, sélection et mise au point clavier.
 
 - **Acteur** : client et personnel du commerce.
 - **Déclencheur** : un client remporte un lot puis le présente au commerce.
-- **Résultat attendu** : le personnel consulte le lot, vérifie ses conditions, saisit le PIN marchand et valide le retrait.
+- **Résultat attendu** : le personnel consulte le lot, vérifie ses conditions, saisit le PIN marchand et valide le retrait. En cas de gain expiré ou pas encore disponible, le retrait exceptionnel affiche la cause normale de blocage, le motif obligatoire et les conséquences journalisées avant confirmation ; les gains déjà retirés ou invalides restent exclus.
 - **Mesure de réussite** : un retrait est journalisé, non rejouable et les exceptions de validité sont explicites.
 - **Réception du gain (Issues #449 / #558)** : après un gain, le formulaire propose « Recevoir mon gain » (20 px, graisse 700). La première popin « Félicitations ! Vous avez remporté… » n’affiche pas de bloc de conditions d’utilisation (#558) ; les conditions restent disponibles dans la confirmation détaillée, le retrait et l’e-mail. Après un enregistrement réussi, il ouvre directement la confirmation détaillée, sans étape « Suivant ». Si les coordonnées ont été saisies avant le jeu via la collecte d’e-mail, l’annonce du gain avec « Suivant » est conservée avant cette confirmation. Cette règle s’applique à la roue et au ticket, en jeu réel et en prévisualisation ; un échec d’enregistrement ne permet pas d’accéder à un gain confirmé. La confirmation « Votre gain est confirmé ! » annonce « Vous allez recevoir votre gain par e-mail (vérifiez vos spams). », regroupe les dates et conditions de retrait, puis présente le QR code avec « Enregistrer mon QR code » et « Présentez ce QR code lors de votre rendez-vous. », sans mention supplémentaire « Conservez ce QR code… ». Le code de retrait reste disponible, plus discret, en bas. Cette présentation ne modifie ni l’attribution, ni le consentement, ni l’envoi de l’e-mail.
 
@@ -605,7 +605,6 @@ sans commission sur la pause ni redémarrage de la fenêtre. Le paiement reste m
 
 ## Questions ouvertes
 
-- [ ] Définir les critères de retrait forcé à afficher et à journaliser pour le personnel du commerce.
 - [ ] Définir précisément le seuil de parité fonctionnelle du wizard qui déclenchera le retrait du formulaire classique.
 - [ ] Valider les règles de conformité restantes dans `docs/DOMAIN_RULES.md` (consentement, conservation des données et preuves associées).
 

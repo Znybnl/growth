@@ -81,7 +81,6 @@ export async function POST(request: NextRequest) {
     await captureProductEvent("draw_finalized", `public:${result.campaign.id}`, {
       campaignId: result.campaign.id,
       gameType: result.campaign.gameType,
-      leadId: result.lead.id,
       hasPrize: Boolean(result.prize),
       leadStatus: result.lead.status,
       legacyFlow: true,

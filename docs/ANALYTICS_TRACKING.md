@@ -74,7 +74,7 @@ Référence : [API PostHog — endpoints publics et privés, authentification](h
 | `game_start_clicked` | clic sur le bouton « Jouer » avant la préparation de la session, aperçu exclu | `campaignId`, `gameType` |
 | `marketing_action_clicked` | clic sur l’action marketing configurée avant le jeu, aperçu exclu | `campaignId`, `gameType`, `actionKind` |
 | `draw_finalized` | participation finalisée | `campaignId`, `gameType` |
-| `prize_redeemed` | lot validé par un marchand | `campaignId`, `leadId` |
+| `prize_redeemed` | lot validé par un marchand | `campaignId`, `source` |
 | `marketing_cta_clicked` | clic sur un CTA du site public | `cta`, `location`, `destination`, `page`, UTM sans donnée personnelle |
 | `marketing_demo_started` | clic Jouer ouvrant l'invitation, une fois par tentative ; reset seul non compté | `variant`, `page`, UTM sans donnée personnelle |
 | `marketing_demo_completed` | confirmation de la démo publique | `variant`, `page`, UTM sans donnée personnelle |
@@ -84,6 +84,10 @@ Référence : [API PostHog — endpoints publics et privés, authentification](h
 La liste typée de référence se trouve dans
 `apps/web-app/src/lib/product-analytics-events.ts`. Toute nouvelle capture
 doit passer par `captureClientProductEvent` ou `captureProductEvent`.
+Les événements ne transportent aucun identifiant de joueur, de participation,
+de remise e-mail ou code de retrait. Les envois et échecs d'e-mail de gain sont
+agrégés au niveau de la campagne ; le texte libre retourné par un fournisseur
+d'e-mail n'est jamais envoyé à PostHog.
 
 ## Complément de couverture applicative — #691
 

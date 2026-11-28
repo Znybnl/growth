@@ -91,13 +91,13 @@ function ResultCard({
         ) : canForce ? (
           <div className="mt-6 border-t border-fog pt-5">
             <div className="rounded-[12px] border border-[color-mix(in_srgb,var(--okado-status-warning-text)_30%,transparent)] bg-[var(--okado-status-warning-bg)] p-4 text-sm leading-6 text-[var(--okado-status-warning-text)]">
-              <p className="font-semibold">Retrait hors période</p>
-              <p className="mt-1">Le retrait normal est bloqué car le lot est {context.status === "expired" ? "expiré" : "pas encore disponible"}. Un responsable peut exceptionnellement forcer la remise ; l’opération sera journalisée.</p>
+              <p className="font-semibold">Retrait exceptionnel hors période</p>
+              <p className="mt-1">Le retrait standard est bloqué car le lot est {context.status === "expired" ? "expiré" : "pas encore disponible"}. Un responsable peut confirmer ce retrait exceptionnel ; l’opération sera journalisée avec son motif.</p>
             </div>
-            <label className="mt-4 block text-sm font-semibold text-carbon" htmlFor="cashier-force-reason">Motif du forçage</label>
+            <label className="mt-4 block text-sm font-semibold text-carbon" htmlFor="cashier-force-reason">Motif du retrait exceptionnel</label>
             <textarea id="cashier-force-reason" value={forceReason} onChange={(event) => onForceReasonChange(event.target.value)} maxLength={500} rows={3} placeholder="Ex. Accord exceptionnel du responsable" className="mt-2 w-full resize-none rounded-[12px] border border-fog bg-white px-4 py-3 text-sm text-carbon outline-none focus:border-aubergine focus:ring-4 focus:ring-aubergine/15" />
             {context.purchaseRequired ? <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-[12px] border border-[color-mix(in_srgb,var(--okado-status-warning-text)_30%,transparent)] bg-[var(--okado-status-warning-bg)] p-4"><input type="checkbox" checked={purchaseConfirmed} onChange={(event) => onPurchaseConfirmedChange(event.target.checked)} className="mt-1 h-4 w-4 accent-aubergine" /><span><span className="block text-sm font-semibold text-[var(--okado-status-warning-text)]">Achat vérifié par l’équipe</span><span className="mt-1 block text-xs leading-5 text-[var(--okado-status-warning-text)]">Ce lot exige un achat pour être remis.</span></span></label> : null}
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row"><button type="button" onClick={() => onRedeem(true)} disabled={isRedeeming || forceReason.trim().length < 8 || (Boolean(context.purchaseRequired) && !purchaseConfirmed)} className="inline-flex flex-1 items-center justify-center gap-2 rounded-[4px] bg-aubergine px-5 py-4 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(97,31,105,0.18)] transition hover:bg-deep-plum disabled:cursor-not-allowed disabled:opacity-45">{isRedeeming ? "Validation…" : "Forcer et valider le retrait"}<ChevronRight className="h-4 w-4" /></button><button type="button" onClick={onReset} className="rounded-[4px] border border-fog bg-white px-5 py-4 text-sm font-semibold text-charcoal transition hover:border-lavender-mist hover:bg-purple-haze">Annuler</button></div>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row"><button type="button" onClick={() => onRedeem(true)} disabled={isRedeeming || forceReason.trim().length < 8 || (Boolean(context.purchaseRequired) && !purchaseConfirmed)} className="inline-flex flex-1 items-center justify-center gap-2 rounded-[4px] bg-aubergine px-5 py-4 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(97,31,105,0.18)] transition hover:bg-deep-plum disabled:cursor-not-allowed disabled:opacity-45">{isRedeeming ? "Validation…" : "Confirmer le retrait exceptionnel"}<ChevronRight className="h-4 w-4" /></button><button type="button" onClick={onReset} className="rounded-[4px] border border-fog bg-white px-5 py-4 text-sm font-semibold text-charcoal transition hover:border-lavender-mist hover:bg-purple-haze">Annuler</button></div>
           </div>
         ) : (
           <div className="mt-6 flex flex-col gap-3 border-t border-fog pt-5 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm leading-6 text-ash">{isRedeemed && context.redeemedAt ? `Retrait enregistré le ${formatDateTime(context.redeemedAt)}.` : cashierStatusMessage(context.status)}</p><button type="button" onClick={onReset} className="inline-flex items-center justify-center gap-2 rounded-[4px] border border-fog bg-white px-4 py-3 text-sm font-semibold text-charcoal transition hover:border-lavender-mist hover:bg-purple-haze"><RotateCcw className="h-4 w-4" />Nouveau retrait</button></div>
@@ -168,7 +168,7 @@ export function CashierScreen() {
       if (!response.ok || !payload?.context) throw new Error(payload?.error ?? "Le retrait n’a pas pu être validé.");
       setContext(payload.context);
       setJustRedeemed(true);
-      setSuccess(forceRedemption ? "Retrait hors période enregistré. Le motif a été journalisé." : "Retrait enregistré. Le lot peut être remis au client.");
+      setSuccess(forceRedemption ? "Retrait exceptionnel hors période enregistré. Le motif a été journalisé." : "Retrait enregistré. Le lot peut être remis au client.");
     } catch (redeemError) {
       setError(redeemError instanceof Error ? redeemError.message : "Le retrait n’a pas pu être validé.");
     } finally {
