@@ -102,7 +102,7 @@ Aucun nettoyage historique ni SQL destructif n’est proposé ou livré. Les cha
 | Lint | `npm run lint --workspace @okado/web-app` : 0 erreur après la suite Playwright; 4 avertissements `window.location.assign()` préexistants, aucun artefact Playwright parcouru. |
 | Build / TypeScript | `npm run build --workspace @okado/web-app` : réussi sous Next.js 16.4.6; les pages `account` et `results` ont émis deux observations `okado.performance` en échec pendant la génération statique, sans faire échouer le build. Les mêmes observations ont été reproduites au build de `origin/main` dans le worktree #868; `server-performance.ts` et ces pages sont inchangés par #861, elles sont donc préexistantes et sans lien direct avec cette PR. |
 | `git diff --check` | Vérifié avec `core.whitespace=cr-at-eol` pour reconnaître les fins de ligne CRLF. |
-| Checks Vercel sur la PR | 2/2 réussis (`growth`, `okado-index`). Aucun statut GitHub Actions n’est apparu dans les statuts consultés. |
+| Checks hébergés | Ils sont liés au SHA de la PR et leur état actuel se consulte directement dans GitHub. Le commit applicatif f6eb6b6 avait 2/2 checks Vercel réussis; le commit documentaire 249427c a ensuite relancé les contrôles. |
 
 Les avertissements Node `MODULE_TYPELESS_PACKAGE_JSON` observés pendant les tests ne font pas échouer les suites.
 
