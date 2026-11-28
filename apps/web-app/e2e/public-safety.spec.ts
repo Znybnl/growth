@@ -30,6 +30,25 @@ test.describe("Parcours publics sûrs", () => {
     expect(await apiResponse.json()).toEqual({ error: "Ce code de retrait est introuvable." });
   });
 
+  test("un gain connu est rendu avec projection sûre sans GET initial du navigateur", async ({ page }) => {
+    let lookupRequests = 0;
+    await page.route("**/api/public/redeem/OK-5099", async (route) => {
+      if (route.request().method() === "GET") lookupRequests += 1;
+      await route.continue();
+    });
+
+    const response = await page.goto("/redeem/OK-5099");
+    await expect(page.getByRole("heading", { name: "Bon retour 10%" })).toBeVisible();
+    await expect(page.getByText("Lot expiré", { exact: true })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+
+    expect(lookupRequests).toBe(0);
+    const html = await response?.text();
+    expect(html).not.toContain("ines@example.com");
+    expect(html).not.toContain("lead-003");
+    expect(html).not.toContain("Inès");
+  });
+
   test("le retrait exceptionnel présente ses conditions et demande une confirmation distincte", async ({ page }) => {
     const publicContext = {
       status: "expired",

@@ -9,16 +9,6 @@ import { redeemedStatusLabel } from "@/lib/redemption-status-label";
 
 type LookupStatus = "loading" | "ready" | "not_found" | "rate_limited" | "unavailable" | "error";
 
-function getCodeFromPath() {
-  if (typeof window === "undefined") return "";
-  const segment = window.location.pathname.split("/").pop() ?? "";
-  try {
-    return decodeURIComponent(segment).trim();
-  } catch {
-    return segment.trim();
-  }
-}
-
 type Phase = "ready" | "pin" | "confirm" | "redeemed";
 
 function formatDateTime(value?: string) {
@@ -41,11 +31,15 @@ function statusContent(status: CashierRedemptionContext["status"], redeemedAt?: 
   }
 }
 
-export function ExpressRedemption() {
-  const [code] = useState(getCodeFromPath);
+type ExpressRedemptionProps = {
+  code: string;
+  initialContext: PublicRedemptionView | null;
+};
+
+export function ExpressRedemption({ code, initialContext }: ExpressRedemptionProps) {
   const pinInputRef = useRef<HTMLInputElement>(null);
-  const [context, setContext] = useState<PublicRedemptionView | null>(null);
-  const [lookupStatus, setLookupStatus] = useState<LookupStatus>("loading");
+  const [context, setContext] = useState<PublicRedemptionView | null>(initialContext);
+  const [lookupStatus, setLookupStatus] = useState<LookupStatus>(initialContext ? "ready" : "loading");
   const [lookupAttempt, setLookupAttempt] = useState(0);
   const [phase, setPhase] = useState<Phase>("ready");
   const [pin, setPin] = useState("");
@@ -55,6 +49,7 @@ export function ExpressRedemption() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initialContext) return;
     let active = true;
     void fetch(`/api/public/redeem/${encodeURIComponent(code)}`, { cache: "no-store" })
       .then(async (response) => {
@@ -71,7 +66,7 @@ export function ExpressRedemption() {
         if (active) setLookupStatus("error");
       });
     return () => { active = false; };
-  }, [code, lookupAttempt]);
+  }, [code, initialContext, lookupAttempt]);
 
   if (!context) {
     const copy = {
