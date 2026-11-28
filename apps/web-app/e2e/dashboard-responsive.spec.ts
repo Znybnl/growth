@@ -29,7 +29,7 @@ test("@visual-1280 : accueil, une ligne par campagne à 1280×720 et 1280×600",
     await expect(rows.nth(1).getByRole("cell")).toHaveText(["Ticket à gratter", "12345678", "9876543", "40%", ""], { useInnerText: true });
     await expect(rows.last().getByRole("cell")).toHaveText(["Ticket à gratter", "0", "2", "200%", ""], { useInnerText: true });
     await expect(table.getByRole("img", { name: "Campagne active", exact: true })).toHaveCount(4);
-    await expect(table.getByRole("img", { name: "Campagne en pause", exact: true })).toHaveCount(1);
+    await expect(table.getByRole("img", { name: "Campagne inactive", exact: true })).toHaveCount(1);
     await expect(table.getByRole("img", { name: "Campagne arrêtée : stock épuisé", exact: true })).toHaveCount(1);
 
     const longName = rows.nth(1).locator("th .truncate[title]");

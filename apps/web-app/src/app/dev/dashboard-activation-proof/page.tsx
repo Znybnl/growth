@@ -1,0 +1,162 @@
+import { notFound } from "next/navigation";
+
+import { MerchantDashboardContent } from "@/components/merchant/merchant-dashboard-content";
+import { MerchantShell } from "@/components/merchant/merchant-shell";
+import { parseCampaignSetupInput } from "@/lib/merchant-input";
+import type { CampaignPerformance, Merchant, MerchantDashboardData, MerchantRecentContact } from "@/lib/types";
+
+export const metadata = { robots: { index: false, follow: false } };
+
+const scenarios = ["current", "no-games", "inactive", "published-empty", "first-results", "regular", "trial", "workspace"] as const;
+type Scenario = (typeof scenarios)[number];
+
+function getActivityPoints(hasActivity: boolean, regular: boolean) {
+  return Array.from({ length: 30 }, (_, index) => {
+    const day = new Date("2026-11-29T00:00:00.000Z");
+    day.setUTCHours(0, 0, 0, 0);
+    day.setUTCDate(day.getUTCDate() - (29 - index));
+    const scans = hasActivity && index > 23 ? (index - 22) * (regular ? 4 : 2) : 0;
+    return { label: day.toISOString().slice(0, 10), scans,
+      participations: scans ? Math.max(1, Math.floor(scans * 0.4)) : 0 };
+  });
+}
+
+function buildCampaign(
+  merchant: Merchant,
+  scenario: Scenario,
+  index: number,
+  title: string,
+): CampaignPerformance {
+  const active = scenario === "inactive" ? false : scenario === "regular" ? index !== 2 : true;
+  const games = scenario === "first-results" ? 1 : scenario === "regular" ? [126, 74, 18][index] : scenario === "current" ? [37, 18, 0][index] : 0;
+  const scans = scenario === "first-results" ? 32 : scenario === "regular" ? [190, 88, 40][index] : scenario === "current" ? [91, 57, 0][index] : 0;
+  const campaignId = `dashboard-${scenario}-${index}`;
+  const form = parseCampaignSetupInput({
+    id: campaignId,
+    title,
+    subtitle: "Une surprise vous attend",
+    creationMode: "wizard",
+    gameType: index % 2 ? "scratch" : "wheel",
+    isActive: active,
+    accent: {},
+    rewardRules: {},
+    presentation: {
+      logo: {}, background: {}, heading: {}, button: {}, layout: {}, wheel: {},
+      poster: { wheel: {} }, email: {},
+    },
+    prizes: [
+      { id: `${campaignId}-prize-1`, label: "Soin découverte", probability: 50,
+        totalQuantity: 20, remainingQuantity: active ? 3 : 0, estimatedUnitCost: 8 },
+      ...(active ? [{ id: `${campaignId}-prize-2`, label: "Remise de 10 %", probability: 50,
+        totalQuantity: 20, remainingQuantity: 10, estimatedUnitCost: 8 }] : []),
+    ],
+  }, merchant.id);
+  const campaign = { ...form, id: campaignId,
+    createdAt: `2026-11-${String(20 - index).padStart(2, "0")}T10:00:00.000Z` };
+  const prizes = form.prizes.map((prize, prizeIndex) => ({
+    ...prize,
+    id: prize.id || `${campaignId}-prize-${prizeIndex + 1}`,
+    campaignId,
+    remainingQuantity: prize.remainingQuantity ?? null,
+    purchaseRequired: prize.purchaseRequired ?? false,
+    createdAt: `2026-11-${String(20 - index).padStart(2, "0")}T10:00:00.000Z`,
+  }));
+  return {
+    campaign,
+    merchant,
+    prizes,
+    kpis: {
+      scans,
+      contacts: Math.min(games, 10),
+      optIns: Math.min(games, 8),
+      leads: Math.min(games, 10),
+      actions: 5,
+      games,
+      wins: scenario === "first-results" ? 1 : Math.ceil(games / 3),
+      redeemed: scenario === "first-results" ? 0 : Math.ceil(games / 5),
+      conversionRate: scans ? Math.round(games / scans * 100) : 0,
+      actionRate: 0,
+      redemptionRate: 0,
+      estimatedSpend: games ? 48 : 0,
+      costPerLead: 0,
+      costPerRedeemed: 0,
+    },
+  };
+}
+
+export default async function DashboardActivationProofPage({ searchParams }: {
+  searchParams: Promise<{ scenario?: string }>;
+}) {
+  if (process.env.NODE_ENV !== "development") notFound();
+  const requestedScenario = (await searchParams).scenario ?? "current";
+  if (!scenarios.includes(requestedScenario as Scenario)) notFound();
+  const scenario = requestedScenario as Scenario;
+  const baseMerchant: Merchant = {
+    id: "dashboard-fixture-location",
+    companyName: "Maison Botanique",
+    logoText: "Maison Botanique",
+    industry: "Beauté",
+    onboardingCompleted: true,
+    trialEndDate: "2026-12-19T12:00:00.000Z",
+    createdAt: "2026-10-15T00:00:00.000Z",
+  };
+  const merchant: Merchant = scenario === "trial"
+    ? { ...baseMerchant, trialEndDate: "2026-12-02T12:00:00.000Z" }
+    : scenario === "current"
+      ? { ...baseMerchant, trialEndDate: "2026-11-07T00:00:00.000Z" }
+      : scenario === "regular"
+        ? { ...baseMerchant, stripeSubscriptionStatus: "active" }
+        : baseMerchant;
+  const otherMerchant: Merchant = { ...baseMerchant, id: "dashboard-fixture-other-location", companyName: "Atelier Botanique", logoText: "Atelier Botanique" };
+  const titles = scenario === "regular"
+    ? ["Jeu du week-end", "La roue de bienvenue", "Ticket de fidélité"]
+    : scenario === "current"
+      ? ["Jeu de bienvenue", "Les surprises de l’automne", "Ticket du samedi"]
+      : ["Le jeu de la maison"];
+  const campaigns = scenario === "no-games"
+    ? []
+    : titles.map((title, index) => buildCampaign(scenario === "workspace" ? otherMerchant : merchant, scenario, index, title));
+  const dashboard: MerchantDashboardData = {
+    merchant,
+    campaigns,
+    prizeInventory: campaigns.flatMap((item) => item.campaign.isActive
+      ? item.prizes.map((prize, index) => ({
+          prizeId: prize.id,
+          campaignId: item.campaign.id,
+          campaignTitle: item.campaign.title,
+          prizeLabel: prize.label,
+          pendingRedemptions: index === 0 ? 2 : 0,
+          remainingQuantity: prize.remainingQuantity,
+          totalQuantity: prize.totalQuantity,
+        }))
+      : []),
+    totalLeads: campaigns.reduce((total, item) => total + item.kpis.leads, 0),
+    totalRedeemed: campaigns.reduce((total, item) => total + item.kpis.redeemed, 0),
+    averageConversion: 0,
+    activityPoints: scenario === "first-results"
+      ? getActivityPoints(false, false).map((point, index) => index === 29
+          ? { ...point, scans: 3, participations: 1 }
+          : point)
+      : getActivityPoints(scenario === "regular" || scenario === "current", scenario === "regular"),
+  };
+  const recentCampaign = campaigns.find((item) => item.kpis.games > 0);
+  const contacts: MerchantRecentContact[] = recentCampaign ? [
+    { id: "fixture-contact-1", campaignId: recentCampaign.campaign.id, campaignTitle: recentCampaign.campaign.title,
+      firstName: "Camille", email: "camille@example.test", prizeLabel: "Soin découverte", status: "redeemed", createdAt: "2026-11-29T12:00:00.000Z" },
+    { id: "fixture-contact-2", campaignId: recentCampaign.campaign.id, campaignTitle: recentCampaign.campaign.title,
+      firstName: "Alex", email: "alex@example.test", prizeLabel: "Remise de 10 %", status: "claimed", createdAt: "2026-11-29T11:00:00.000Z" },
+  ] : [];
+  const user = { id: "dashboard-fixture-user", merchantId: merchant.id, role: "owner" as const,
+    firstName: "Camille", lastName: "Démo", email: "camille@example.test", password: "", createdAt: merchant.createdAt };
+  const locations = scenario === "workspace"
+    ? [{ merchant, role: "owner" as const }, { merchant: otherMerchant, role: "owner" as const }]
+    : [{ merchant, role: "owner" as const }];
+
+  return (
+    <MerchantShell merchant={merchant} user={user} locations={locations}
+      activeLocationId={merchant.id} isSaasAdmin={false}>
+      <p className="mb-3 text-xs font-medium text-ash">Capture de revue · données de fixture locale</p>
+      <MerchantDashboardContent dashboard={dashboard} contacts={Promise.resolve(contacts)} query="" isWorkspaceView={scenario === "workspace"} />
+    </MerchantShell>
+  );
+}

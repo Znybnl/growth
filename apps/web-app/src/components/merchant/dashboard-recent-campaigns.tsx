@@ -1,4 +1,4 @@
-import { CircleStop, Pause, Play } from "lucide-react";
+import { CircleMinus, CircleStop, Play } from "lucide-react";
 import Link from "next/link";
 
 import { DashboardCampaignActionsMenu } from "@/components/merchant/dashboard-campaign-actions-menu";
@@ -8,11 +8,11 @@ import type { CampaignPerformance } from "@/lib/types";
 import styles from "./dashboard-recent-campaigns.module.css";
 
 function CampaignStatusIcon({ item }: { item: CampaignPerformance }) {
-  const paused = !item.campaign.isActive;
+  const inactive = !item.campaign.isActive;
   const exhausted = item.prizes.length > 0 && item.prizes.every((prize) => prize.remainingQuantity === 0);
-  const label = paused ? "Campagne en pause" : exhausted ? "Campagne arrêtée : stock épuisé" : "Campagne active";
-  const Icon = paused ? Pause : exhausted ? CircleStop : Play;
-  const color = paused ? "text-[var(--okado-text-muted)]" : exhausted
+  const label = inactive ? "Campagne inactive" : exhausted ? "Campagne arrêtée : stock épuisé" : "Campagne active";
+  const Icon = inactive ? CircleMinus : exhausted ? CircleStop : Play;
+  const color = inactive ? "text-[var(--okado-text-muted)]" : exhausted
     ? "text-[var(--okado-status-warning-text)]" : "text-[var(--okado-status-success-text)]";
 
   return <span className={`inline-flex shrink-0 ${color}`} role="img" aria-label={label} title={label}>
