@@ -1,6 +1,19 @@
 import { expect, test } from "@playwright/test";
+import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
 test.describe("Récupération du mot de passe marchand", () => {
+  test.beforeEach(async ({ page, baseURL }) => {
+    await page.context().addCookies([{
+      name: ANALYTICS_CONSENT_COOKIE,
+      url: baseURL!,
+      value: encodeURIComponent(JSON.stringify({
+        version: ANALYTICS_CONSENT_VERSION,
+        choice: "rejected",
+        decidedAt: Date.now(),
+      })),
+    }]);
+  });
+
   test("le lien reste près du mot de passe et préremplit l’adresse sans URL", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/connexion");
