@@ -1,7 +1,7 @@
 # Inventaire non destructif de `business_logs` — Issue #866
 
-**Date :** 28 novembre 2026  
-**Base examinée :** dernier `origin/main` au commit `78e6264`.  
+**Date :** 28 novembre 2026
+**Base examinée :** dernier `origin/main` au commit `78e6264`.
 **Environnement :** tests PGlite sur données fictives. Aucune ligne ni agrégation réelle n'a été lue.
 
 ## Décision et résultat
@@ -20,7 +20,7 @@ Les champs et payloads de `business_logs` ne sont pas tous superflus pour l'expl
 
 Vider tous les payloads et résumés effacerait donc des éléments utiles au diagnostic et au support. Sans inventaire agrégé réel ni revue métier des dépendances, il n'est pas possible de démontrer qu'un nettoyage plus ciblé serait nécessaire et sûr. Le SQL destructif préparé précédemment a été retiré du dépôt et ne fait plus partie d'aucune PR.
 
-Le code de nouvelle écriture conserve l'assainissement ciblé dans #861. La table `cashier_redemption_audits` et ses archives restent inchangées. Aucune modification des ACL, de la RLS, des RPC ou du journal des retraits n'est proposée.
+La PR #861 propose un assainissement ciblé pour les nouvelles écritures. La table `cashier_redemption_audits` et ses archives restent inchangées. Aucune modification des ACL, de la RLS, des RPC ou du journal des retraits n'est proposée.
 
 ## Migration et déploiement
 
@@ -33,4 +33,3 @@ L'inventaire demeure sous `supabase/maintenance/` et n'est pas lancé par un dé
 - `npm run test:business-logs-inventory --workspace @okado/web-app` : test PGlite sur fixture entièrement fictive; il vérifie agrégats de colonnes, dates, libellés allowlistés et absence de valeurs sensibles dans le résultat.
 - Aucun test n'altère l'historique; les données synthétiques sont détruites à la fermeture de l'instance PGlite.
 - Les mesures de volumes réels, le comportement de supervision sur la production et toute décision de conservation restent inconnus.
-
