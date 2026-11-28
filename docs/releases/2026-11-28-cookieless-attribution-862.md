@@ -23,13 +23,12 @@ sont ajoutés à l’information publique et au registre des traitements.
 ## Mise en service PostHog
 
 La documentation PostHog exige aussi **Settings → Project → Web analytics →
-Enable cookieless tracking** dans le seul projet Okado **212872 EU**. L’identité
-du projet a été vérifiée en lecture seule ; le réglage n’a pas été modifié dans
-cette livraison. Le connecteur PostHog disponible n’atteint pas 212872 et
-l’API documentée ne précise pas le champ de configuration. N’utiliser ni le
-projet 272039 (Mediatrak), ni une mutation d’API non documentée. Tant que ce
-réglage n’est pas activé, PostHog écarte les événements cookieless reçus ; ils
-ne peuvent pas être récupérés après coup.
+Enable cookieless tracking** dans le seul projet Okado **212872 EU**. Le projet
+a été vérifié par son identifiant, puis le réglage a été activé depuis
+l’interface PostHog le 28 novembre 2026 ; son état actif a été confirmé après
+rechargement. Le projet 272039 (Mediatrak) n’a pas été utilisé. La nouvelle
+mesure en production commencera avec le déploiement de la version applicative
+de cette PR après validation propriétaire.
 
 Référence : [PostHog — cookieless tracking](https://posthog.com/tutorials/cookieless-tracking).
 
@@ -51,6 +50,9 @@ ignorés par le projet avant son activation ne sont pas rétroactifs.
 - Les scénarios Playwright utilisent la clé publique factice `phc_test` pour afficher la bannière en local ; les appels PostHog sont interceptés.
 - `npm run build -w @okado/landing-page` et `npm run build -w @okado/web-app` : réussis.
 - `git diff --check` : réussi.
+
+Le réglage PostHog a été activé et vérifié après rechargement dans le projet
+212872 EU ; cette activation ne déploie pas le code de la PR.
 
 ## Test manuel proposé
 
