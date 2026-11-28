@@ -89,7 +89,7 @@ Le contrôle structurel avant/après est donc : **même chemin de données, aucu
 - `npm run test:dependency-audit -w @okado/web-app` : 10 tests réussis.
 - `npm run verify:source` : passe.
 - `npm run build:web` : passe sur Next.js 16.4.6.
-- `git diff --check` : passe.
+- `git -c core.whitespace=cr-at-eol diff --check` : passe (fin de ligne CRLF du dépôt Windows).
 
 ## Fichiers applicatifs touchés
 
