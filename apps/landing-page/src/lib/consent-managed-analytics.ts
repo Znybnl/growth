@@ -5,6 +5,7 @@ import {
   analyticsCookieDomain, hasAnalyticsConsent, readAnalyticsConsent, saveAnalyticsConsent,
   type AnalyticsChoice,
 } from "@/lib/analytics-consent";
+import { safeAnalyticsReferringDomain, safeAnalyticsUtm } from "@/lib/analytics-attribution";
 
 const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 export const isAnalyticsConfigured = Boolean(key) && process.env.NEXT_PUBLIC_POSTHOG_ENABLED !== "false";
@@ -115,15 +116,13 @@ export function safeAnalyticsPage(pathname: string) {
 
 function acquisitionContext() {
   const params = new URLSearchParams(window.location.search);
-  const utm = (key: string) => {
-    const value = params.get(key);
-    return value && /^[a-z0-9_-]{1,80}$/i.test(value) ? value : undefined;
-  };
+  const utm = (key: string) => safeAnalyticsUtm(params.get(key));
   return {
     page: safeAnalyticsPage(window.location.pathname),
     utmSource: utm("utm_source"),
     utmMedium: utm("utm_medium"),
     utmCampaign: utm("utm_campaign"),
+    referringDomain: safeAnalyticsReferringDomain(document.referrer),
   };
 }
 

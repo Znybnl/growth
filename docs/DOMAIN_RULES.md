@@ -243,18 +243,26 @@ seuils depuis `created_at`, pas depuis le dernier événement métier. Il ne pro
 ni l'activation de la maintenance, ni une politique adaptée à toutes les données.
 Le [dossier #508](DATA_PROCESSING_REGISTER.md) distingue les finalités et les preuves manquantes.
 
-### Mesure d'usage — accord propriétaire du 15 octobre 2026, #508
+### Mesure d'usage — #508 et évolution #862, 28 novembre 2026
 
-Le propriétaire autorise la mise en place du consentement préalable recommandé.
-PostHog et Vercel Analytics suivent le choix explicite présenté pour les domaines
-Okado nommés dans l'information. Accepter et refuser ont la même visibilité ;
-le refus ne conditionne aucun parcours métier. La préférence dure au maximum
-180 jours sans renouvellement à la visite et reste modifiable via Gérer les cookies.
-Sans accord valide, le SDK PostHog n'est pas initialisé et la capture produit
-serveur est bloquée. Le retrait arrête les nouvelles captures et efface les
-identifiants PostHog de ce navigateur ; l'effacement des données déjà hébergées
-est une demande distincte. Le suivi d'acquisition ne décrit donc que les personnes
-ayant accepté cette mesure. Aucune autorisation de purge n'est déduite de cet accord.
+Le 28 novembre, le propriétaire confirme l’accord juridique pour utiliser la
+fonction cookieless de PostHog et demande une mesure qui ne dépende pas du choix
+de cookies. Sur des routes autorisées de la vitrine et du SaaS, ce flux mesure
+pages vues, CTA/démos et les étapes de début/fin d’inscription, y compris avant
+choix, après refus et après retrait. Le flux utilise `cookieless_mode: "always"`,
+`person_profiles: "never"`, aucune identification au compte et aucun stockage
+cookie/local/session. Les jeux publics et leurs aperçus restent exclus. Seuls
+les noms de routes, UTM courts validés et domaines référents d’une liste fermée
+sont transmis ; aucun URL complet, coordonnée ou contenu libre.
+
+Ce flux est un traitement distinct : il n’est pas arrêté par Gérer les cookies.
+Le choix versionné reste obligatoire pour le flux PostHog identifié v1 et Vercel
+Analytics. Accepter et refuser gardent la même visibilité ; le choix dure au
+maximum 180 jours sans renouvellement à la visite. Le retrait arrête le flux v1
+et efface ses identifiants stockés, mais n’arrête pas le flux cookieless et
+n’efface pas les événements déjà hébergés. Les détails et limites sont décrits
+dans [le plan de tracking #862](ANALYTICS_TRACKING.md#mesure-posthog-cookieless--862-28-novembre-2026).
+Aucune autorisation de purge n'est déduite de cette décision.
 
 Décision propriétaire du 18 octobre 2026 (#592) : utiliser une identité de
 compte stable entre établissements et afficher l'e-mail de connexion dans le

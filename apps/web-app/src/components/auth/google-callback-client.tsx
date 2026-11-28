@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { captureClientProductEvent, identifyMerchantForAnalytics } from "@/lib/client-product-analytics";
+import { captureCookielessProductEvent } from "@/lib/cookieless-analytics";
 
 function buildAuthErrorUrl(message: string) {
   const url = new URL("/connexion", window.location.origin);
@@ -60,6 +61,7 @@ export function GoogleCallbackClient() {
           throw new Error(payload.error ?? "Connexion Google impossible.");
         }
 
+        if (isSignupFlow) captureCookielessProductEvent("signup_completed", { method: "google" });
         if (payload.user?.merchantId && payload.user.id) {
           identifyMerchantForAnalytics(payload.user.merchantId, payload.user.id, payload.merchant?.id, payload.user.email);
         }

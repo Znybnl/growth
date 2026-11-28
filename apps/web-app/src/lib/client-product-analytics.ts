@@ -5,6 +5,7 @@ import { hasAnalyticsConsent } from "@/lib/analytics-consent";
 import { syncAnalyticsConsent } from "@/lib/consent-managed-analytics";
 import { merchantAnalyticsDistinctId } from "@/lib/analytics-identity";
 import { isPublicGamePage } from "@/lib/cookie-preferences-visibility";
+import { captureCookielessProductEvent } from "@/lib/cookieless-analytics";
 
 import {
   analyticsEnvironment,
@@ -23,7 +24,9 @@ export function captureClientProductEvent(
   properties?: ProductAnalyticsProperties,
 ) {
   try {
-    if (!posthogKey || !posthogEnabled || isPublicGamePage(window.location.pathname) || !hasAnalyticsConsent()) return false;
+    if (!posthogKey || !posthogEnabled || isPublicGamePage(window.location.pathname)) return false;
+    captureCookielessProductEvent(event, properties);
+    if (!hasAnalyticsConsent()) return false;
     syncAnalyticsConsent();
     posthog.capture(event, {
       ...sanitizeAnalyticsProperties(properties),
