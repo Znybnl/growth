@@ -15,6 +15,20 @@ type RedemptionRouteContext = {
   params: Promise<{ code: string }>;
 };
 
+const PRIVATE_RESPONSE_HEADERS = {
+  "Cache-Control": "private, no-store",
+  "Referrer-Policy": "no-referrer",
+};
+
+function json(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(PRIVATE_RESPONSE_HEADERS);
+  new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
+  return NextResponse.json(body, {
+    ...init,
+    headers,
+  });
+}
+
 function decodeCode(value: string) {
   try {
     return decodeURIComponent(value).trim().toUpperCase();
@@ -25,6 +39,7 @@ function decodeCode(value: string) {
 
 function errorStatus(error: unknown) {
   const message = error instanceof Error ? error.message.toLowerCase() : "";
+  if (message.includes("rate limit indisponible")) return 503;
   if (message.includes("trop de tentatives")) return 429;
   if (message.includes("pin")) return 401;
   if (message.includes("introuvable")) return 404;
@@ -37,10 +52,10 @@ export async function GET(_request: Request, { params }: RedemptionRouteContext)
   const context = await getPublicRedemptionContext(decodeCode(code));
 
   if (!context) {
-    return NextResponse.json({ error: "Ce code de retrait est introuvable." }, { status: 404 });
+    return json({ error: "Ce code de retrait est introuvable." }, { status: 404 });
   }
 
-  return NextResponse.json({ context: toPublicRedemptionView(context) }, { status: 200, headers: { "Cache-Control": "no-store" } });
+  return json({ context: toPublicRedemptionView(context) }, { status: 200 });
 }
 
 export async function POST(request: Request, { params }: RedemptionRouteContext) {
@@ -61,7 +76,7 @@ export async function POST(request: Request, { params }: RedemptionRouteContext)
     const context = await getPublicRedemptionContext(code);
 
     if (!context?.leadId || !context.merchantId) {
-      return NextResponse.json({ error: "Ce code de retrait est introuvable." }, { status: 404 });
+      return json({ error: "Ce code de retrait est introuvable." }, { status: 404 });
     }
 
     await assertPersistentPublicRateLimit(request, {
@@ -72,7 +87,7 @@ export async function POST(request: Request, { params }: RedemptionRouteContext)
 
     const pinIsValid = await verifyPublicRedemptionPin(context.merchantId, pin);
     if (!pinIsValid) {
-      return NextResponse.json(
+      return json(
         { error: "PIN commerçant incorrect. Demandez le PIN à un responsable du commerce." },
         { status: 401 },
       );
@@ -80,22 +95,22 @@ export async function POST(request: Request, { params }: RedemptionRouteContext)
 
     if (mode === "authorize") {
       if (context.status === "redeemed" || context.status === "invalid") {
-        return NextResponse.json({ error: "Ce lot ne peut pas être validé dans son état actuel.", context: toPublicRedemptionView(context) }, { status: 409 });
+        return json({ error: "Ce lot ne peut pas être validé dans son état actuel.", context: toPublicRedemptionView(context) }, { status: 409 });
       }
 
-      return NextResponse.json({ authorized: true, context: toPublicRedemptionView(context) }, { status: 200 });
+      return json({ authorized: true, context: toPublicRedemptionView(context) }, { status: 200 });
     }
 
     const forceRedemption = Boolean(body?.forceRedemption);
     const forceReason = body?.forceReason?.trim() ?? "";
     if (forceRedemption && context.status === "available") {
-      return NextResponse.json({ error: "Le forçage est réservé aux lots hors période de validité.", context: toPublicRedemptionView(context) }, { status: 400 });
+      return json({ error: "Le retrait exceptionnel est réservé aux lots hors période de validité.", context: toPublicRedemptionView(context) }, { status: 400 });
     }
     if (forceRedemption && forceReason.length < 8) {
-      return NextResponse.json({ error: "Un motif d'au moins 8 caractères est requis pour forcer un retrait hors période.", context: toPublicRedemptionView(context) }, { status: 400 });
+      return json({ error: "Un motif d'au moins 8 caractères est requis pour un retrait exceptionnel hors période.", context: toPublicRedemptionView(context) }, { status: 400 });
     }
     if (context.status !== "available" && !forceRedemption) {
-      return NextResponse.json({ error: "Ce lot ne peut pas être retiré en dehors de sa période de validité.", context: toPublicRedemptionView(context) }, { status: 409 });
+      return json({ error: "Ce lot ne peut pas être retiré en dehors de sa période de validité.", context: toPublicRedemptionView(context) }, { status: 409 });
     }
 
     const redeemed = await redeemMerchantLeadPrizeFromCashier({
@@ -119,12 +134,11 @@ export async function POST(request: Request, { params }: RedemptionRouteContext)
       {
         merchantId: context.merchantId,
         campaignId: context.campaignId,
-        leadId: context.leadId,
         source: "express_pin",
       },
     );
 
-    return NextResponse.json({
+    return json({
       redeemed: true,
       context: toPublicRedemptionView({ ...context, ...redeemed, status: "redeemed" }),
     }, { status: 200 });
@@ -132,9 +146,22 @@ export async function POST(request: Request, { params }: RedemptionRouteContext)
     logSupportEvent("error", "express_redemption_failed", {
       error: error instanceof Error ? error.message : "Express redemption failed",
     });
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "La validation du retrait a échoué." },
-      { status: errorStatus(error) },
+    const status = errorStatus(error);
+    const retryAfterSeconds = typeof error === "object" && error !== null && "retryAfterSeconds" in error
+      ? Number((error as { retryAfterSeconds?: unknown }).retryAfterSeconds)
+      : status === 503 ? 30 : undefined;
+    return json(
+      {
+        error: status === 503
+          ? "La validation du retrait est temporairement indisponible. Réessayez dans un instant."
+          : error instanceof Error ? error.message : "La validation du retrait a échoué.",
+      },
+      {
+        status,
+        ...(retryAfterSeconds && Number.isFinite(retryAfterSeconds)
+          ? { headers: { "Retry-After": String(Math.max(1, Math.ceil(retryAfterSeconds))) } }
+          : {}),
+      },
     );
   }
 }

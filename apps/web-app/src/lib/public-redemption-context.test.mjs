@@ -26,25 +26,22 @@ test("public redemption view contains display fields only", () => {
     isPreview: false,
   });
 
-  assert.equal(view.maskedEmail, "c•••••@example.test");
-  assert.equal(view.redemptionCode, "OK-4A2B91EF");
+  assert.equal(Object.hasOwn(view, "firstName"), false);
+  assert.equal(Object.hasOwn(view, "maskedEmail"), false);
+  assert.equal(Object.hasOwn(view, "redemptionCode"), false);
   assert.equal(Object.hasOwn(view, "email"), false);
   assert.equal(Object.hasOwn(view, "leadId"), false);
   assert.equal(Object.hasOwn(view, "campaignId"), false);
   assert.equal(Object.hasOwn(view, "merchantId"), false);
   assert.deepEqual(Object.keys(view).sort(), [
     "campaignTitle",
-    "firstName",
     "isPreview",
-    "maskedEmail",
     "merchantCity",
     "merchantName",
     "prizeLabel",
     "prizeUsageConditions",
     "purchaseRequired",
-    "purchaseVerified",
     "redeemedAt",
-    "redemptionCode",
     "rewardAvailableAt",
     "rewardExpiresAt",
     "status",

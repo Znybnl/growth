@@ -20,8 +20,8 @@ export async function GET(
   return new Response(svg, {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
-      "Content-Disposition": `inline; filename="qr-lot-${code}.svg"`,
-      "Cache-Control": "no-store",
+      "Content-Disposition": 'inline; filename="qr-retrait.svg"',
+      "Cache-Control": "private, no-store",
     },
   });
 }

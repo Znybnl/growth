@@ -1,16 +1,23 @@
 "use client";
 
 import { Check, ChevronRight, CircleAlert, LockKeyhole, ShieldCheck } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { PublicRedemptionView } from "@/lib/public-redemption-context";
 import { CashierRedemptionContext } from "@/lib/types";
 import { redeemedStatusLabel } from "@/lib/redemption-status-label";
 
-type ExpressRedemptionProps = {
-  code: string;
-  context: PublicRedemptionView;
-};
+type LookupStatus = "loading" | "ready" | "not_found" | "rate_limited" | "unavailable" | "error";
+
+function getCodeFromPath() {
+  if (typeof window === "undefined") return "";
+  const segment = window.location.pathname.split("/").pop() ?? "";
+  try {
+    return decodeURIComponent(segment).trim();
+  } catch {
+    return segment.trim();
+  }
+}
 
 type Phase = "ready" | "pin" | "confirm" | "redeemed";
 
@@ -34,15 +41,60 @@ function statusContent(status: CashierRedemptionContext["status"], redeemedAt?: 
   }
 }
 
-export function ExpressRedemption({ code, context: initialContext }: ExpressRedemptionProps) {
+export function ExpressRedemption() {
+  const [code] = useState(getCodeFromPath);
   const pinInputRef = useRef<HTMLInputElement>(null);
-  const [context, setContext] = useState<PublicRedemptionView>(initialContext);
+  const [context, setContext] = useState<PublicRedemptionView | null>(null);
+  const [lookupStatus, setLookupStatus] = useState<LookupStatus>("loading");
+  const [lookupAttempt, setLookupAttempt] = useState(0);
   const [phase, setPhase] = useState<Phase>("ready");
   const [pin, setPin] = useState("");
   const [forceReason, setForceReason] = useState("");
   const [purchaseConfirmed, setPurchaseConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetch(`/api/public/redeem/${encodeURIComponent(code)}`, { cache: "no-store" })
+      .then(async (response) => {
+        const payload = (await response.json().catch(() => null)) as { context?: PublicRedemptionView } | null;
+        if (!active) return;
+        if (!response.ok || !payload?.context) {
+          setLookupStatus(response.status === 404 ? "not_found" : response.status === 429 ? "rate_limited" : response.status === 503 ? "unavailable" : "error");
+          return;
+        }
+        setContext(payload.context);
+        setLookupStatus("ready");
+      })
+      .catch(() => {
+        if (active) setLookupStatus("error");
+      });
+    return () => { active = false; };
+  }, [code, lookupAttempt]);
+
+  if (!context) {
+    const copy = {
+      loading: { title: "Vérification du retrait", message: "Nous vérifions les informations du gain…" },
+      ready: { title: "Vérification du retrait", message: "Nous vérifions les informations du gain…" },
+      not_found: { title: "QR code introuvable", message: "Ce code ne correspond à aucun gain disponible." },
+      rate_limited: { title: "Consultation momentanément limitée", message: "Trop de consultations ont été effectuées depuis cette connexion. Réessayez dans quelques minutes." },
+      unavailable: { title: "Service temporairement indisponible", message: "La vérification sécurisée du retrait est momentanément indisponible. Réessayez dans un instant." },
+      error: { title: "Vérification impossible", message: "Les informations du retrait n'ont pas pu être vérifiées." },
+    }[lookupStatus];
+
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#f4f7fb] px-5 py-10">
+        <section className="w-full max-w-xl rounded-[28px] border border-[#dbe4f0] bg-white p-7 text-center shadow-[0_24px_70px_rgba(18,24,39,0.1)]" aria-live="polite">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#b28719]">Retrait sécurisé</p>
+          <h1 className="mt-3 font-display text-3xl font-semibold text-[#111827]">{copy.title}</h1>
+          <p className="mt-3 text-sm leading-6 text-[#667286]">{copy.message}</p>
+          {lookupStatus === "loading" ? <span className="sr-only">Chargement</span> : null}
+          {lookupStatus !== "loading" ? <button type="button" onClick={() => { setLookupStatus("loading"); setLookupAttempt((attempt) => attempt + 1); }} className="mt-6 inline-flex rounded-[14px] bg-[#111827] px-5 py-3 text-sm font-semibold text-white">Réessayer</button> : null}
+        </section>
+      </main>
+    );
+  }
 
   const status = statusContent(context.status, context.redeemedAt);
   const isAvailable = context.status === "available";
@@ -164,13 +216,8 @@ export function ExpressRedemption({ code, context: initialContext }: ExpressRede
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-[18px] border border-[#e5ebf2] bg-[#fbfcfe] p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8993a6]">Bénéficiaire</p>
-                <p className="mt-2 text-sm font-semibold text-[#182033]">{context.firstName || "Client"}</p>
-                {context.maskedEmail ? <p className="mt-1 break-all text-xs text-[#7a8498]">{context.maskedEmail}</p> : null}
-              </div>
-              <div className="rounded-[18px] border border-[#e5ebf2] bg-[#fbfcfe] p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8993a6]">Code</p>
-                <p className="mt-2 font-mono text-lg font-semibold tracking-[0.08em] text-[#182033]">{context.redemptionCode ?? code}</p>
+                <p className="mt-2 break-all font-mono text-lg font-semibold tracking-[0.08em] text-[#182033] sm:col-span-2">{code}</p>
               </div>
             </div>
 
@@ -208,15 +255,15 @@ export function ExpressRedemption({ code, context: initialContext }: ExpressRede
 
             {phase === "confirm" && (isAvailable || canForce) ? (
               <div className={`rounded-[20px] border p-4 sm:p-5 ${canForce ? "border-[#e5b83e] bg-[#fff8dc]" : "border-[#b7e4c7] bg-[#f0fbf3]"}`}>
-                <div className="flex items-start gap-3"><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${canForce ? "bg-[#ffefb4] text-[#8a6812]" : "bg-[#dff6e7] text-[#16834c]"}`}><ShieldCheck className="h-4 w-4" /></span><div><p className={`text-sm font-semibold ${canForce ? "text-[#74570b]" : "text-[#126b40]"}`}>{canForce ? "Forçage du retrait" : "Commerçant identifié"}</p><p className={`mt-1 text-xs leading-5 ${canForce ? "text-[#806b30]" : "text-[#39785a]"}`}>{canForce ? "Ce retrait est hors période. Il sera journalisé et doit être confirmé exceptionnellement." : "Vérifiez une dernière fois le lot avant d’enregistrer sa remise."}</p></div></div>
+                <div className="flex items-start gap-3"><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${canForce ? "bg-[#ffefb4] text-[#8a6812]" : "bg-[#dff6e7] text-[#16834c]"}`}><ShieldCheck className="h-4 w-4" /></span><div><p className={`text-sm font-semibold ${canForce ? "text-[#74570b]" : "text-[#126b40]"}`}>{canForce ? "Retrait exceptionnel" : "Commerçant identifié"}</p><p className={`mt-1 text-xs leading-5 ${canForce ? "text-[#806b30]" : "text-[#39785a]"}`}>{canForce ? "Le retrait standard est impossible car la période est terminée ou n’a pas commencé. La validation exceptionnelle remettra le lot et sera journalisée avec son motif." : "Vérifiez une dernière fois le lot avant d’enregistrer sa remise."}</p></div></div>
                 {context.purchaseRequired ? <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-[14px] border border-[#f0dfaa] bg-[#fff9e8] p-3 text-sm text-[#5f4b12]"><input type="checkbox" checked={purchaseConfirmed} onChange={(event) => setPurchaseConfirmed(event.target.checked)} className="mt-1 h-4 w-4 accent-[#b28719]" /><span><span className="block font-semibold">Achat vérifié</span><span className="mt-1 block text-xs leading-5 text-[#806b30]">Ce lot exige un achat pour être remis.</span></span></label> : null}
-                {canForce ? <label className="mt-4 block text-sm font-semibold text-[#5f4b12]" htmlFor="force-reason">Motif du forçage<textarea id="force-reason" value={forceReason} onChange={(event) => setForceReason(event.target.value)} maxLength={500} rows={3} placeholder="Ex. Accord exceptionnel du responsable" className="mt-2 w-full resize-none rounded-[14px] border border-[#e5c86a] bg-white px-4 py-3 text-sm font-normal text-[#182033] outline-none focus:border-[#b28719] focus:ring-4 focus:ring-[#f4c14a]/20" /></label> : null}
-                <button type="button" onClick={() => void redeem()} disabled={isSubmitting || (Boolean(context.purchaseRequired) && !purchaseConfirmed) || (canForce && forceReason.trim().length < 8)} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[16px] bg-[#111827] px-5 py-4 text-sm font-semibold text-white shadow-[0_14px_28px_rgba(17,24,39,0.16)] disabled:cursor-not-allowed disabled:opacity-45">{isSubmitting ? "Validation…" : canForce ? "FORCER ET VALIDER LE RETRAIT" : "VALIDER LE RETRAIT DU LOT"}<Check className="h-4 w-4" /></button>
+                {canForce ? <label className="mt-4 block text-sm font-semibold text-[#5f4b12]" htmlFor="force-reason">Motif du retrait exceptionnel<textarea id="force-reason" value={forceReason} onChange={(event) => setForceReason(event.target.value)} maxLength={500} rows={3} placeholder="Ex. Accord exceptionnel du responsable" className="mt-2 w-full resize-none rounded-[14px] border border-[#e5c86a] bg-white px-4 py-3 text-sm font-normal text-[#182033] outline-none focus:border-[#b28719] focus:ring-4 focus:ring-[#f4c14a]/20" /></label> : null}
+                <button type="button" onClick={() => void redeem()} disabled={isSubmitting || (Boolean(context.purchaseRequired) && !purchaseConfirmed) || (canForce && forceReason.trim().length < 8)} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[16px] bg-[#111827] px-5 py-4 text-sm font-semibold text-white shadow-[0_14px_28px_rgba(17,24,39,0.16)] disabled:cursor-not-allowed disabled:opacity-45">{isSubmitting ? "Validation…" : canForce ? "CONFIRMER LE RETRAIT EXCEPTIONNEL" : "VALIDER LE RETRAIT DU LOT"}<Check className="h-4 w-4" /></button>
               </div>
             ) : null}
 
             {phase === "redeemed" ? (
-              <div className="rounded-[20px] border border-[#b7e4c7] bg-[#f0fbf3] p-5 text-center"><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#dff6e7] text-[#16834c]"><Check className="h-6 w-6" /></span><h2 className="mt-3 text-xl font-semibold text-[#126b40]">Retrait enregistré</h2><p className="mt-2 text-sm leading-6 text-[#39785a]">Le lot peut maintenant être remis au client. Cette opération est enregistrée.</p><p className="mt-3 font-mono text-sm font-semibold tracking-[0.1em] text-[#126b40]">{context.redemptionCode ?? code}</p></div>
+              <div className="rounded-[20px] border border-[#b7e4c7] bg-[#f0fbf3] p-5 text-center"><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#dff6e7] text-[#16834c]"><Check className="h-6 w-6" /></span><h2 className="mt-3 text-xl font-semibold text-[#126b40]">Retrait enregistré</h2><p className="mt-2 text-sm leading-6 text-[#39785a]">Le lot peut maintenant être remis au client. Cette opération est enregistrée.</p><p className="mt-3 font-mono text-sm font-semibold tracking-[0.1em] text-[#126b40]">{code}</p></div>
             ) : null}
 
             {error ? <div role="alert" className="flex items-start gap-2 rounded-[14px] border border-[#f2c8c8] bg-[#fff4f4] px-4 py-3 text-sm leading-6 text-[#a11a1a]"><CircleAlert className="mt-1 h-4 w-4 shrink-0" />{error}</div> : null}

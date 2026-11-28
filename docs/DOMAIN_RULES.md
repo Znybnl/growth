@@ -212,8 +212,9 @@ Un même indicateur utilise la même source et la même formule à périmètre �
 - Les indicateurs « lots utilisés » et « taux de consommation » sont calculés à partir des gains attribués et des retraits effectifs, jamais du stock initial ou disponible. Un lot à stock illimité compte comme tout autre lot : taux de consommation = nombre de lots retirés ÷ nombre de lots gagnés × 100 ; si aucun lot n'a été gagné, le taux est de 0 %.
 - La page de retrait doit afficher au personnel le lot, les conditions, la période de validité et le statut du retrait avant confirmation.
 - Le retrait standard est confirmé au moyen du PIN marchand et journalisé.
-- Un retrait forcé reste possible pour le marchand ou le personnel du commerce, y compris hors période de validité. Il exige la saisie d'un motif et du PIN marchand avant confirmation.
-- Tout retrait forcé doit être journalisé avec, au minimum, sa date, l'établissement, le jeu, le gain, le code de retrait, le motif et le statut final. L'identité de la personne qui l'a confirmé ne peut pas être tracée tant qu'aucun compte personnel n'est prévu pour le personnel.
+- Le **retrait exceptionnel** conserve les critères d'éligibilité approuvés : il ne concerne qu'un gain expiré ou pas encore disponible et n'autorise pas le retrait d'un lot déjà retiré ou invalide. Avant confirmation, le personnel voit le lot, ses conditions, l'obligation d'achat éventuelle, ses dates de disponibilité et de fin de validité, son statut, et la raison pour laquelle le retrait standard est impossible lorsque celle-ci peut être communiquée sans risque. L'interface explique que l'opération remet le lot malgré l'impossibilité du retrait standard et qu'elle est journalisée ; la commande de confirmation est distincte du retrait standard.
+- Le retrait exceptionnel exige un motif d'au moins 8 caractères et le PIN marchand. L'obligation d'achat, lorsqu'elle s'applique, demeure requise. Les RPC transactionnelles conservent le contrôle d'état et l'idempotence pour empêcher un double retrait.
+- Tout retrait exceptionnel doit être journalisé avec, au minimum, sa date, l'établissement, le jeu, le gain, le code de retrait, le motif et le statut final. Le personnel n'ayant pas de compte individuel, le journal ne permet pas toujours d'identifier la personne ayant saisi le PIN.
 
 ## Données, consentement et conservation
 

@@ -53,7 +53,6 @@ export async function POST(
       {
         merchantId: session.merchant.id,
         merchantUserId: session.user.id,
-        leadId: id,
         campaignId: updatedLead.campaignId,
         source: "merchant",
       },

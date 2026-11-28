@@ -128,7 +128,10 @@ for (const isPreview of [false, true]) {
           await page.goto(
             `/campaign/${campaignId}${isPreview ? "?preview=1" : ""}`,
           );
-          if (collectBeforeGame) await page.waitForLoadState("networkidle");
+          // The CTA is present in server HTML before the client bundle attaches
+          // its click handler. On a cold local Webpack server, clicking during
+          // hydration can leave the page on the initial screen without errors.
+          await page.waitForLoadState("networkidle");
           expect(pageErrors).toEqual([]);
           await page
             .getByRole("button", {
@@ -288,7 +291,7 @@ for (const isPreview of [false, true]) {
           );
           await expect(save).toHaveAttribute(
             "download",
-            "qr-lot-E2E-GAIN-449.svg",
+            "qr-retrait.svg",
           );
           const qrBox = await qr.boundingBox();
           const saveBox = await save.boundingBox();
@@ -337,7 +340,7 @@ for (const isPreview of [false, true]) {
           const downloadEvent = page.waitForEvent("download");
           await save.click();
           expect((await downloadEvent).suggestedFilename()).toBe(
-            "qr-lot-E2E-GAIN-449.svg",
+            "qr-retrait.svg",
           );
           expect(pageErrors).toEqual([]);
         });

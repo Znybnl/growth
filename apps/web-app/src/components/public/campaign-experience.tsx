@@ -1595,7 +1595,7 @@ export function CampaignExperience({
                   </p>
                   <a
                     href={qrPath}
-                    download={`qr-lot-${redemptionCode}.svg`}
+                    download="qr-retrait.svg"
                     className="mt-2 inline-flex rounded-[12px] bg-[#111827] px-3 py-2 text-xs font-semibold !text-white"
                   >
                     Enregistrer mon QR code
