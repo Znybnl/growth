@@ -33,9 +33,14 @@ export async function assertPersistentPublicRateLimit(
     key: string;
     limit: number;
     windowMs: number;
+    requirePersistentStore?: boolean;
   },
 ) {
   if (!isSupabaseConfigured()) {
+    if (options.requirePersistentStore && process.env.NODE_ENV === "production") {
+      throw new Error("Rate limit indisponible.");
+    }
+
     assertPublicRateLimit(request, options);
     return;
   }

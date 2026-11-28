@@ -47,15 +47,41 @@ function errorStatus(error: unknown) {
   return getRequestSecurityErrorStatus(error);
 }
 
-export async function GET(_request: Request, { params }: RedemptionRouteContext) {
-  const { code } = await params;
-  const context = await getPublicRedemptionContext(decodeCode(code));
+export async function GET(request: Request, { params }: RedemptionRouteContext) {
+  try {
+    await assertPersistentPublicRateLimit(request, {
+      key: "public-redemption-lookup",
+      limit: 60,
+      windowMs: 5 * 60 * 1000,
+      requirePersistentStore: true,
+    });
 
-  if (!context) {
-    return json({ error: "Ce code de retrait est introuvable." }, { status: 404 });
+    const { code } = await params;
+    const context = await getPublicRedemptionContext(decodeCode(code));
+
+    if (!context) {
+      return json({ error: "Ce code de retrait est introuvable." }, { status: 404 });
+    }
+
+    return json({ context: toPublicRedemptionView(context) }, { status: 200 });
+  } catch (error) {
+    const isRateLimited = errorStatus(error) === 429;
+    const retryAfterSeconds = typeof error === "object" && error !== null && "retryAfterSeconds" in error
+      ? Number((error as { retryAfterSeconds?: unknown }).retryAfterSeconds)
+      : 30;
+
+    return json(
+      {
+        error: isRateLimited
+          ? "Trop de consultations. Réessayez dans un instant."
+          : "La consultation du retrait est temporairement indisponible.",
+      },
+      {
+        status: isRateLimited ? 429 : 503,
+        headers: { "Retry-After": String(Number.isFinite(retryAfterSeconds) ? Math.max(1, Math.ceil(retryAfterSeconds)) : 30) },
+      },
+    );
   }
-
-  return json({ context: toPublicRedemptionView(context) }, { status: 200 });
 }
 
 export async function POST(request: Request, { params }: RedemptionRouteContext) {

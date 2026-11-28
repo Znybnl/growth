@@ -30,6 +30,7 @@
     "test:campaign-duplication": "node --experimental-strip-types --test src/lib/campaign-duplication.test.mjs",
     "test:preview-qr": "node --experimental-strip-types --test src/lib/preview-qr.test.mjs",
     "test:public-redemption-context": "node --experimental-strip-types --test src/lib/public-redemption-context.test.mjs",
+    "test:public-redemption-rate-limit": "node --experimental-strip-types --test src/lib/public-redemption-api.test.mjs src/lib/public-security-store.test.mjs src/lib/public-rate-limit-sql.test.mjs",
     "test:analytics-privacy": "node --experimental-strip-types --test src/lib/product-analytics-events.test.mjs",
     "test:support-log-sanitize": "node --experimental-strip-types --test src/lib/support-log-sanitize.test.mjs",
     "test:session-action-guard": "node --experimental-strip-types --test src/lib/session-action-guard.test.mjs",
