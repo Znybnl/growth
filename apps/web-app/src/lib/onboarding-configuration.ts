@@ -1,9 +1,9 @@
 import { isBeautyIndustry } from "@/lib/merchant-options";
 
 export const ONBOARDING_STEPS = [
-  { id: "profil", label: "Profil", title: "Informations de base" },
-  { id: "reseaux", label: "Liens marketing", title: "Liens repris dans vos campagnes" },
-  { id: "pin", label: "Code PIN", title: "Sécurisez les retraits" },
+  { id: "profil", label: "Profil", title: "Parlons de votre établissement" },
+  { id: "reseaux", label: "Liens marketing", title: "Développez votre visibilité" },
+  { id: "pin", label: "Code PIN", title: "Sécurisez la remise des cadeaux" },
 ] as const;
 
 type OnboardingStepId = (typeof ONBOARDING_STEPS)[number]["id"];

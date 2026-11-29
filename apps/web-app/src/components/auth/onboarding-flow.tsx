@@ -69,12 +69,16 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
   const [facebookUrl, setFacebookUrl] = useState(merchant.facebookUrl ?? "");
   const [tiktokUrl, setTiktokUrl] = useState(merchant.tiktokUrl ?? "");
   const [tripadvisorUrl, setTripadvisorUrl] = useState(merchant.tripadvisorUrl ?? "");
+  const [isAdditionalLinksOpen, setIsAdditionalLinksOpen] = useState(() => Boolean(
+    merchant.facebookUrl || merchant.tiktokUrl || merchant.tripadvisorUrl,
+  ));
   const [redemptionPin, setRedemptionPin] = useState("0000");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const activeStep = ONBOARDING_STEPS[activeIndex];
   const isRestaurant = isRestaurantIndustry(industry);
+  const hasAdditionalLinks = Boolean(facebookUrl.trim() || tiktokUrl.trim() || tripadvisorUrl.trim());
   const trackedStart = useRef(false);
   const trackedStep = useRef<string | null>(null);
 
@@ -181,21 +185,54 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
     <div className="okado-auth-onboarding okado-auth-credentials okado-card p-6 sm:p-8">
       <div>
         <p className="okado-label">Bienvenue</p>
-        <h1 className="okado-page-title mt-3">Préparez votre espace en 3 étapes</h1>
+        <h1 className="okado-page-title mt-3">Préparez votre établissement en 3 étapes</h1>
         <p className="mt-2 text-sm text-ash">
           Les champs marqués d’une <span className="font-semibold text-coral-alert">*</span> sont obligatoires ; les autres sont facultatifs.
         </p>
       </div>
 
-      <div className="mt-8">
-        <p className="okado-label">{activeStep.label}</p>
-        <h2 className="okado-section-title mt-2">{activeStep.title}</h2>
+      <div className="mt-6">
+        <div role="group" aria-label="Progression de l’onboarding" className="mb-6">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p aria-live="polite" aria-atomic="true" className="text-sm font-semibold text-carbon">
+              Étape {activeIndex + 1} sur {ONBOARDING_STEPS.length}
+            </p>
+            <p className="text-xs font-medium text-ash">{activeStep.label}</p>
+          </div>
+          <div className="grid grid-cols-3 gap-2" aria-hidden="true">
+            {ONBOARDING_STEPS.map((step, index) => (
+              <span
+                key={step.id}
+                className={`h-1.5 rounded-full ${index === activeIndex ? "bg-aubergine" : "bg-lavender-mist"}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        <section aria-labelledby="onboarding-step-title">
+          <h2 id="onboarding-step-title" className="okado-section-title">{activeStep.title}</h2>
+          {activeStep.id === "profil" ? (
+            <p className="mt-2 text-sm leading-6 text-ash">
+              Votre secteur nous aide à vous proposer des idées de cadeaux adaptées.
+            </p>
+          ) : null}
+          {activeStep.id === "reseaux" ? (
+            <div className="mt-2 space-y-1.5 text-sm leading-6 text-ash">
+              <p>Ajoutez les liens utiles à vos clients. Ils pourront être repris dans les actions marketing de vos jeux.</p>
+              <p><span className="font-semibold text-carbon">Tous ces liens sont facultatifs.</span> Vous pourrez les compléter plus tard dans Mon compte.</p>
+            </div>
+          ) : null}
+          {activeStep.id === "pin" ? (
+            <p className="mt-2 text-sm leading-6 text-ash">
+              Ce code permet à votre équipe de confirmer qu’un cadeau a bien été remis à un client.
+            </p>
+          ) : null}
 
         {activeStep.id === "profil" ? (
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <label className="text-sm">
               <FieldLabel required>Nom de l’enseigne</FieldLabel>
-              <input required value={companyName} onChange={(event) => setCompanyName(event.target.value)} className={inputClass} />
+              <input required value={companyName} onChange={(event) => setCompanyName(event.target.value)} placeholder="Ex. : Maison Botanique" className={inputClass} />
             </label>
             <label className="text-sm">
               <FieldLabel required>Secteur d’activité</FieldLabel>
@@ -230,10 +267,10 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
             ) : null}
             <label className="text-sm">
               <FieldLabel required>Ville / {isRestaurant ? "restaurant" : "commerce"}</FieldLabel>
-              <input required value={city} onChange={(event) => setCity(event.target.value)} className={inputClass} />
+              <input required value={city} onChange={(event) => setCity(event.target.value)} placeholder="Ex. : Bordeaux" className={inputClass} />
             </label>
             <label className="text-sm">
-              <FieldLabel>Référent campagne</FieldLabel>
+              <FieldLabel>Référent de votre établissement</FieldLabel>
               <input value={contactName} onChange={(event) => setContactName(event.target.value)} className={inputClass} />
             </label>
           </div>
@@ -241,16 +278,15 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
 
         {activeStep.id === "reseaux" ? (
           <div>
-            <p className="mt-4 text-sm leading-7 text-ash">Ces liens seront repris par défaut dans les actions marketing de vos futures campagnes.</p>
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
-                <p className="mb-2 text-sm text-charcoal">Avis Google <span className="text-ash">(facultatif)</span></p>
                 <GoogleReviewPlacePicker
                   value={googleReviewUrl}
                   onChange={setGoogleReviewUrl}
                   defaultQuery={companyName}
                   city={city}
                   allowManualInput={false}
+                  description="Facultatif — sélectionnez la fiche Google que vous souhaitez proposer après la participation."
                   onAddressChange={setAddress}
                   onPhoneChange={setPhone}
                   selectedPlace={googlePlaceName ? {
@@ -266,18 +302,37 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
                     setGooglePlaceReviewCount(place.reviewCount ?? undefined);
                   }}
                 />
+                <p className="mt-2 text-xs leading-5 text-ash">Si votre fiche n’apparaît pas, vous pouvez continuer sans la sélectionner.</p>
               </div>
               {shouldShowAppointmentUrl(industry) ? (
                 <label className="text-sm md:col-span-2">
-                  <FieldLabel>Lien de prise de rendez-vous</FieldLabel>
+                  <FieldLabel>Votre lien de réservation</FieldLabel>
                   <input type="url" inputMode="url" maxLength={500} value={appointmentUrl} onChange={(event) => setAppointmentUrl(event.target.value)} placeholder="https://www.planity.com/..." className={inputClass} />
-                  <span className="mt-2 block text-xs leading-5 text-ash">Planity ou votre outil de réservation. Vous pourrez aussi le renseigner plus tard dans Mon compte.</span>
+                  <span className="mt-2 block text-xs leading-5 text-ash">Planity ou votre outil de prise de rendez-vous. Vous pourrez aussi l’ajouter plus tard dans Mon compte.</span>
                 </label>
               ) : null}
               <label className="text-sm"><FieldLabel>Instagram</FieldLabel><input type="text" inputMode="url" value={instagramUrl} onChange={(event) => setInstagramUrl(event.target.value)} placeholder="Nom du compte ou https://instagram.com/..." className={inputClass} /></label>
-              <label className="text-sm"><FieldLabel>Facebook</FieldLabel><input type="url" value={facebookUrl} onChange={(event) => setFacebookUrl(event.target.value)} placeholder="https://facebook.com/..." className={inputClass} /></label>
-              <label className="text-sm"><FieldLabel>TikTok</FieldLabel><input type="url" value={tiktokUrl} onChange={(event) => setTiktokUrl(event.target.value)} placeholder="https://tiktok.com/@..." className={inputClass} /></label>
-              <label className="text-sm"><FieldLabel>Tripadvisor</FieldLabel><input type="url" value={tripadvisorUrl} onChange={(event) => setTripadvisorUrl(event.target.value)} placeholder="https://tripadvisor.com/..." className={inputClass} /></label>
+              <button
+                type="button"
+                aria-expanded={isAdditionalLinksOpen}
+                aria-controls="onboarding-additional-links"
+                onClick={() => setIsAdditionalLinksOpen((open) => !open)}
+                className="inline-flex min-h-11 items-center gap-2 text-left text-sm font-semibold text-aubergine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aubergine focus-visible:ring-offset-2 md:col-span-2"
+              >
+                <span aria-hidden="true" className="text-lg leading-none">{isAdditionalLinksOpen ? "−" : "+"}</span>
+                <span>
+                  {isAdditionalLinksOpen
+                    ? "Masquer les autres liens"
+                    : hasAdditionalLinks
+                      ? "Afficher les liens déjà renseignés"
+                      : "Ajouter d’autres liens"}
+                </span>
+              </button>
+              <div id="onboarding-additional-links" hidden={!isAdditionalLinksOpen} className="grid gap-4 md:col-span-2 md:grid-cols-2">
+                <label className="text-sm"><FieldLabel>Facebook</FieldLabel><input type="url" value={facebookUrl} onChange={(event) => setFacebookUrl(event.target.value)} placeholder="https://facebook.com/..." className={inputClass} /></label>
+                <label className="text-sm"><FieldLabel>TikTok</FieldLabel><input type="url" value={tiktokUrl} onChange={(event) => setTiktokUrl(event.target.value)} placeholder="https://tiktok.com/@..." className={inputClass} /></label>
+                <label className="text-sm"><FieldLabel>Tripadvisor</FieldLabel><input type="url" value={tripadvisorUrl} onChange={(event) => setTripadvisorUrl(event.target.value)} placeholder="https://tripadvisor.com/..." className={inputClass} /></label>
+              </div>
             </div>
           </div>
         ) : null}
@@ -285,26 +340,27 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
         {activeStep.id === "pin" ? (
           <div className="mt-6 max-w-xl">
             <label className="text-sm">
-              <FieldLabel required>PIN de validation du retrait</FieldLabel>
+              <FieldLabel required>Votre code PIN marchand</FieldLabel>
               <input type="text" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{4}" maxLength={4} minLength={4} required value={redemptionPin} onChange={(event) => setRedemptionPin(event.target.value.replace(/\D/g, ""))} className={inputClass} />
-              <span className="mt-2 block text-xs leading-5 text-ash">Ce code de 4 chiffres est demandé à un employé pour valider un retrait. Il est prérempli à 0000 et pourra être modifié depuis Mon compte.</span>
+              <span className="mt-2 block text-xs leading-5 text-ash">Vous pouvez le personnaliser maintenant ou le modifier plus tard dans Mon compte. Il est prérempli à 0000.</span>
             </label>
           </div>
         ) : null}
 
-        {error ? <div className="mt-6 rounded-[8px] border border-coral-alert/30 bg-coral-alert/10 px-4 py-3 text-sm text-coral-alert">{error}</div> : null}
+        {error ? <div role="alert" aria-live="assertive" className="mt-6 rounded-[8px] border border-coral-alert/30 bg-coral-alert/10 px-4 py-3 text-sm text-coral-alert">{error}</div> : null}
 
         <div className="mt-8 flex flex-col gap-3 border-t border-fog pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-3">
             <button type="button" onClick={() => setActiveIndex((current) => Math.max(current - 1, 0))} disabled={activeIndex === 0} className="okado-primary-action px-5 disabled:opacity-40">Retour</button>
           </div>
           {activeIndex < ONBOARDING_STEPS.length - 1 ? (
-            <button type="button" onClick={goToNextStep} className="okado-filled-action px-5">Étape suivante</button>
+            <button type="button" onClick={goToNextStep} className="okado-filled-action px-5">Continuer</button>
           ) : (
-            <button type="button" onClick={saveOnboarding} disabled={isSaving} className="okado-filled-action px-5 disabled:opacity-60">{isSaving ? "Enregistrement…" : "Terminer"}</button>
+            <button type="button" onClick={saveOnboarding} disabled={isSaving} className="okado-filled-action px-5 disabled:opacity-60">{isSaving ? "Enregistrement…" : "Terminer la configuration"}</button>
           )}
         </div>
+        </section>
+        </div>
       </div>
-    </div>
   );
 }
