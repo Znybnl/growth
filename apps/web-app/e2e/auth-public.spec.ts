@@ -73,22 +73,39 @@ test.describe("Parcours public d'authentification", () => {
     await expect(page.getByText("Connectez-vous à votre espace Okado.", { exact: true })).toBeVisible();
   });
 
-  test("la page d'inscription bloque une inscription sans acceptation des conditions", async ({ page }) => {
+  test("l'inscription réduite conserve le contrôle d'acceptation des conditions", async ({ page }) => {
     let signupRequests = 0;
     await page.route("**/api/auth/signup", route => { signupRequests++; return route.fulfill({ status: 400, json: { error: "Ne doit pas être envoyé" } }); });
     await page.goto("/inscription");
     await expect(page.getByRole("checkbox")).not.toBeChecked();
     await expect(page.getByRole("link", { name: "conditions générales de vente", exact: true })).toHaveAttribute("href", "https://www.okado.app/cgv");
-    await expect(page.getByText("Cette acceptation ne constitue pas un consentement", {exact:false})).toHaveCount(0);
+    await expect(page.getByText("Créer un compte", { exact: true })).toHaveCount(0);
     await expect(page.getByText("je souhaite recevoir les conseils", { exact: false })).toHaveCount(0);
 
-    await page.locator('input[placeholder="Camille"]').fill("Camille");
-    await page.locator('input[placeholder="Martin"]').fill("Martin");
+    const legalBlock = page.locator("#signup-terms").locator("xpath=../..");
+    const additionalInfo = legalBlock.locator("p");
+    await expect(legalBlock).toHaveCSS("border-top-width", "0px");
+    await expect(legalBlock).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(legalBlock).toHaveCSS("padding", "0px");
+    await expect(additionalInfo).toHaveCSS("font-size", "12px");
+    await expect(additionalInfo).toHaveCSS("line-height", "16px");
+    await expect(additionalInfo).toHaveCSS("margin-top", "8px");
+    await expect(additionalInfo).toContainText("Vous recevrez d’Okado des e-mails professionnels de démarrage et de suivi de votre essai");
+    await expect(additionalInfo).toContainText("Cette information ne vaut pas consentement marketing général.");
+    await expect(page.getByRole("link", { name: "contact@okado.app" })).toHaveAttribute("href", /^mailto:contact@okado\.app/);
+    await expect(page.getByRole("link", { name: "Politique de confidentialité" })).toHaveAttribute("href", "https://www.okado.app/confidentialite");
+    await expect(page.getByRole("link", { name: "Déjà un compte ? Se connecter" })).toHaveAttribute("href", "/connexion");
+
     await page.locator('input[placeholder="camille@maisonsora.fr"]').fill("camille@example.com");
-    await page.locator('input[placeholder="••••••••••"]').nth(0).fill("Motdepasse123!");
-    await page.locator('input[placeholder="••••••••••"]').nth(1).fill("Motdepasse123!");
+    await page.locator('input[placeholder="••••••••••"]').fill("Motdepasse123!");
+    await expect(page.locator("#signup-firstName, #signup-lastName, #signup-confirmPassword")).toHaveCount(0);
+    const reassurance = page.getByRole("list", { name: "Conditions de l’essai gratuit" });
+    await expect(reassurance.locator("li")).toHaveText(["30 jours d’essai gratuit", "Sans carte bancaire · Sans engagement"]);
+    await expect(reassurance).toHaveCSS("font-size", "13px");
+    await expect(reassurance).toHaveCSS("line-height", "18px");
+    await expect(page.getByText("ou avec votre e-mail", { exact: true })).toBeVisible();
     await page.getByRole("checkbox").uncheck();
-    await page.getByRole("button", { name: "Créer mon compte" }).click();
+    await page.getByRole("button", { name: "Commencer mon essai gratuit" }).click();
 
     await expect(page.getByText("Vous devez accepter les conditions pour continuer.")).toBeVisible();
     expect(signupRequests).toBe(0);
@@ -113,30 +130,29 @@ test.describe("Parcours public d'authentification", () => {
     expect(new URL(startUrl).searchParams.get("next")).toBe("/onboarding");
   });
 
-  test("les mots de passe non concordants sont signalés sans appel réseau", async ({ page }) => {
-    let calls = 0;
-    await page.route("**/api/auth/signup", route => { calls++; return route.abort(); });
+  test("l'inscription transmet un seul mot de passe sans confirmer une seconde fois", async ({ page }) => {
+    let submitted: Record<string, unknown> | undefined;
+    await page.route("**/api/auth/signup", route => { submitted = route.request().postDataJSON(); return route.fulfill({status:400,json:{error:"Un compte existe déjà avec cette adresse e-mail."}}); });
     await page.goto("/inscription");
-    await page.getByPlaceholder("Camille", { exact: true }).fill("Camille");
-    await page.getByPlaceholder("Martin").fill("Martin");
     await page.getByPlaceholder("camille@maisonsora.fr").fill("camille@example.com");
-    const passwords = page.getByPlaceholder("••••••••••");
-    await passwords.nth(0).fill("Motdepasse123!");
-    await passwords.nth(1).fill("Motdepasse456!");
+    const password = page.getByPlaceholder("••••••••••");
+    await password.fill("Motdepasse123!");
     await page.getByRole("checkbox").check();
-    await page.getByRole("button", { name: "Créer mon compte" }).click();
-    await expect(page.getByText("Les mots de passe ne correspondent pas.")).toBeVisible();
-    await expect(passwords.nth(1)).toBeFocused();
-    expect(calls).toBe(0);
+    await page.getByRole("button", { name: "Commencer mon essai gratuit" }).click();
+    await expect(page.getByText("Un compte existe déjà avec cette adresse e-mail.", { exact: true })).toBeVisible();
+    expect(submitted).toMatchObject({ email: "camille@example.com", password: "Motdepasse123!" });
+    expect(submitted).not.toHaveProperty("confirmPassword");
+    expect(submitted).not.toHaveProperty("firstName");
+    expect(submitted).not.toHaveProperty("lastName");
     await page.getByRole("button", { name: "Afficher le mot de passe", exact: true }).click();
-    await expect(passwords.nth(0)).toHaveAttribute("type", "text");
+    await expect(password).toHaveAttribute("type", "text");
   });
 
   test("les champs manquants sont signalés et le premier reçoit le focus", async ({ page }) => {
     await page.goto("/inscription");
-    await page.getByRole("button", { name: "Créer mon compte" }).click();
-    await expect(page.getByText("Renseignez votre prénom.")).toBeVisible();
-    await expect(page.getByPlaceholder("Camille", {exact:true})).toBeFocused();
+    await page.getByRole("button", { name: "Commencer mon essai gratuit" }).click();
+    await expect(page.getByText("Renseignez votre mot de passe.")).toBeVisible();
+    await expect(page.getByPlaceholder("camille@maisonsora.fr", {exact:true})).toBeFocused();
     await expect(page.getByText("Saisissez une adresse e-mail valide.")).toBeVisible();
   });
 
@@ -144,16 +160,13 @@ test.describe("Parcours public d'authentification", () => {
     let calls = 0;
     await page.route("**/api/auth/signup", async route => { calls++; await route.fulfill({status:400,json:{error:"internal database detail"}}); });
     await page.goto("/inscription");
-    await page.getByPlaceholder("Camille", {exact:true}).fill("Camille");
-    await page.getByPlaceholder("Martin", {exact:true}).fill("Martin");
     await page.getByPlaceholder("camille@maisonsora.fr").fill("camille@example.com");
-    await page.getByPlaceholder("••••••••••").nth(0).fill("Motdepasse123!");
-    await page.getByPlaceholder("••••••••••").nth(1).fill("Motdepasse123!");
+    await page.getByPlaceholder("••••••••••").fill("Motdepasse123!");
     await page.getByRole("checkbox").check();
-    await page.getByRole("button", { name: "Créer mon compte" }).click();
+    await page.getByRole("button", { name: "Commencer mon essai gratuit" }).click();
     await expect(page.getByText("Une erreur est survenue. Veuillez réessayer.")).toBeVisible();
     await expect(page.getByText("internal database detail")).toHaveCount(0);
-    await expect(page.getByPlaceholder("Camille", {exact:true})).toHaveValue("Camille");
+    await expect(page.getByPlaceholder("camille@maisonsora.fr", {exact:true})).toHaveValue("camille@example.com");
     expect(calls).toBe(1);
   });
 
@@ -162,22 +175,25 @@ test.describe("Parcours public d'authentification", () => {
     await page.route("**/api/auth/signup", route => { submitted = route.request().postDataJSON(); return route.fulfill({status:201,json:{}}); });
     await page.route("**/onboarding", route => route.fulfill({status:200,contentType:"text/html",body:"<p>Onboarding simulé</p>"}));
     await page.goto("/inscription");
-    await page.getByPlaceholder("Camille", {exact:true}).fill("Camille");
-    await page.getByPlaceholder("Martin", {exact:true}).fill("Martin");
     await page.getByPlaceholder("camille@maisonsora.fr").fill("camille@example.com");
-    await page.getByPlaceholder("••••••••••").nth(0).fill("Motdepasse123!");
-    await page.getByPlaceholder("••••••••••").nth(1).fill("Motdepasse123!");
+    await page.getByPlaceholder("••••••••••").fill("Motdepasse123!");
     await page.getByRole("checkbox").check();
-    await page.getByRole("button", {name:"Créer mon compte"}).click();
+    await page.getByRole("button", {name:"Commencer mon essai gratuit"}).click();
     await expect(page).toHaveURL(/\/onboarding/);
-    expect(submitted).toMatchObject({firstName:"Camille",lastName:"Martin",email:"camille@example.com"});
+    expect(submitted).toMatchObject({email:"camille@example.com",password:"Motdepasse123!"});
+    expect(submitted).not.toHaveProperty("firstName");
+    expect(submitted).not.toHaveProperty("lastName");
+    expect(submitted).not.toHaveProperty("confirmPassword");
   });
 
-  for (const viewport of [{width:320,height:568},{width:390,height:844},{width:768,height:720},{width:1280,height:720}]) {
+  for (const viewport of [
+    {width:320,height:640},{width:360,height:800},{width:390,height:844},{width:414,height:896},
+    {width:768,height:720},{width:1280,height:600},{width:1280,height:720},{width:1440,height:900},
+  ]) {
     test(`inscription responsive ${viewport.width} × ${viewport.height}`, async ({ page }, info) => {
       await page.setViewportSize(viewport);
       await page.goto("/inscription");
-      await expect(page.getByRole("heading", { name: "Ouvrez votre espace marchand" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Commencez votre essai gratuit" })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
       if (viewport.width < 1024) await expect(page.getByRole("complementary", {name:"Découvrez Okado"})).toBeHidden();
       else {
@@ -198,7 +214,7 @@ test.describe("Parcours public d'authentification", () => {
       test(`contraste et mise en page ${route} ${viewport.width} × ${viewport.height}`, async ({page}, info) => {
         await page.setViewportSize(viewport);
         await page.goto(`/${route}`);
-        const field = route === "inscription" ? page.getByPlaceholder("Camille", {exact:true}) : page.getByPlaceholder("Email", {exact:true});
+        const field = route === "inscription" ? page.getByPlaceholder("camille@maisonsora.fr", {exact:true}) : page.getByPlaceholder("Email", {exact:true});
         const google = page.getByRole("button", {name: route === "inscription" ? "S'inscrire avec Google" : "Continuer avec Google"});
         await expect(google).toHaveCSS("border-top-color", "rgb(169, 158, 175)");
         await expect(google.locator("svg path")).toHaveCount(4);
@@ -222,7 +238,7 @@ test.describe("Parcours public d'authentification", () => {
           }
         }
         if (route === "inscription" && viewport.width === 1440) {
-          const button = await page.getByRole("button", {name:"Créer mon compte"}).boundingBox();
+          const button = await page.getByRole("button", {name:"Commencer mon essai gratuit"}).boundingBox();
           expect(button!.y + button!.height).toBeLessThanOrEqual(viewport.height);
         }
         await page.screenshot({path:info.outputPath(`${route}-${viewport.width}x${viewport.height}.png`),fullPage:true,animations:"disabled"});

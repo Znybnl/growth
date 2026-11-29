@@ -218,6 +218,8 @@ Un même indicateur utilise la même source et la même formule à périmètre �
 
 ## Données, consentement et conservation
 
+- Inscription marchand par e-mail — #878 : prénom et nom sont facultatifs à la création du compte et peuvent rester absents jusqu’à une saisie ultérieure dans Mon compte. Ne jamais créer de valeur fictive ni déduire l’identité du compte à partir de l’adresse e-mail. La case CGV reste distincte de tout consentement marketing. Le parcours Google conserve les noms effectivement fournis par son fournisseur ; aucun autre parcours d’authentification n’est modifié.
+
 - Pages de jeu participant — décision propriétaire du 16 novembre 2026 (#800) :
   aucun bandeau ni commande de cookies ne doit gêner l'accès au jeu. Les cookies
   de mesure ne sont pas créés sur ces pages. Les cookies techniques de comptage

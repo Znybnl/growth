@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Check, Eye, EyeOff } from "lucide-react";
 
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import {
@@ -36,11 +36,8 @@ function FieldLabel({ children }: { children: string }) {
 
 export function SignUpForm() {
   const [form, setForm] = useState({
-    firstName: "",
-    lastName: "",
     email: "",
     password: "",
-    confirmPassword: "",
   });
   const [accept, setAccept] = useState(false);
   const [referralCode] = useState(readReferralCodeFromBrowser);
@@ -48,7 +45,6 @@ export function SignUpForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmation, setShowConfirmation] = useState(false);
 
   function checkTerms() {
     if (accept) return true;
@@ -75,12 +71,8 @@ export function SignUpForm() {
     if (isLoading) return;
     setError(null);
     const errors: Partial<Record<keyof typeof form, string>> = {};
-    if (!form.firstName.trim()) errors.firstName = "Renseignez votre prénom.";
-    if (!form.lastName.trim()) errors.lastName = "Renseignez votre nom.";
     if (!form.email.trim() || (document.getElementById("signup-email") as HTMLInputElement | null)?.validity.typeMismatch) errors.email = "Saisissez une adresse e-mail valide.";
     if (!form.password) errors.password = "Renseignez votre mot de passe.";
-    if (!form.confirmPassword) errors.confirmPassword = "Confirmez votre mot de passe.";
-    else if (form.password && form.password !== form.confirmPassword) errors.confirmPassword = "Les mots de passe ne correspondent pas.";
     setFieldErrors(errors);
     const firstInvalid = Object.keys(errors)[0];
     if (firstInvalid) {
@@ -113,7 +105,6 @@ export function SignUpForm() {
         const knownErrors: Record<string, string> = {
           "Un compte existe déjà avec cette adresse e-mail.": "Un compte existe déjà avec cette adresse e-mail.",
           "Adresse e-mail invalide.": "Saisissez une adresse e-mail valide.",
-          "Les mots de passe ne correspondent pas.": "Les mots de passe ne correspondent pas.",
         };
         throw new Error(response.status === 429 ? "Trop de tentatives. Veuillez réessayer plus tard." : knownErrors[payload.error ?? ""] ?? "Une erreur est survenue. Veuillez réessayer.");
       }
@@ -133,11 +124,14 @@ export function SignUpForm() {
   return (
     <form className="okado-auth-credentials mx-auto flex w-full max-w-[480px] flex-col justify-center py-4" onSubmit={handleSubmit} noValidate>
       <div>
-        <p className="okado-label">Créer un compte</p>
-        <h1 className="okado-page-title mt-2 !text-[30px] !leading-[1.12]">Ouvrez votre espace marchand</h1>
-        <p className="mt-2 text-sm leading-6 text-[#554b59]">
-          30 jours d’essai gratuit, sans carte bancaire. Créez votre premier jeu en quelques étapes.
-        </p>
+        <h1 className="okado-page-title !text-[30px] !leading-[1.12]">Commencez votre essai gratuit</h1>
+        <ul aria-label="Conditions de l’essai gratuit" className="mt-2 space-y-0 text-[13px] leading-[18px]">
+          <li className="flex items-center gap-1.5 font-semibold text-aubergine">
+            <Check aria-hidden="true" size={13} strokeWidth={2.5} />
+            <span>30 jours d’essai gratuit</span>
+          </li>
+          <li className="text-[#554b59]">Sans carte bancaire · Sans engagement</li>
+        </ul>
       </div>
 
       <div className="mt-4">
@@ -152,40 +146,12 @@ export function SignUpForm() {
 
       <div className="mt-4 flex items-center gap-4">
         <div className="h-px flex-1 bg-fog" />
-        <span className="text-sm text-[#66596b]">ou continuez avec le formulaire</span>
+        <span className="text-sm text-[#66596b]">ou avec votre e-mail</span>
         <div className="h-px flex-1 bg-fog" />
       </div>
 
-      <div className="mt-4 grid gap-3 md:grid-cols-2">
+      <div className="mt-4 grid gap-3">
         <label className="text-sm">
-          <FieldLabel>Prénom</FieldLabel>
-          <input
-            id="signup-firstName"
-            autoComplete="given-name"
-            aria-invalid={Boolean(fieldErrors.firstName)} aria-describedby={fieldErrors.firstName ? "signup-firstName-error" : undefined}
-            value={form.firstName}
-            onChange={(event) => updateField("firstName", event.target.value)}
-            placeholder="Camille"
-            className="h-[46px] w-full rounded-[12px] border border-[#cbc5cf] bg-white px-4 text-carbon outline-none transition placeholder:text-[#76707d] focus:border-aubergine focus:shadow-[0_0_0_3px_rgba(97,31,105,0.16)]"
-            required
-          />
-          {fieldErrors.firstName ? <span id="signup-firstName-error" role="alert" className="mt-1 block text-xs text-coral-alert">{fieldErrors.firstName}</span> : null}
-        </label>
-        <label className="text-sm">
-          <FieldLabel>Nom</FieldLabel>
-          <input
-            id="signup-lastName"
-            autoComplete="family-name"
-            aria-invalid={Boolean(fieldErrors.lastName)} aria-describedby={fieldErrors.lastName ? "signup-lastName-error" : undefined}
-            value={form.lastName}
-            onChange={(event) => updateField("lastName", event.target.value)}
-            placeholder="Martin"
-            className="h-[46px] w-full rounded-[12px] border border-[#cbc5cf] bg-white px-4 text-carbon outline-none transition placeholder:text-[#76707d] focus:border-aubergine focus:shadow-[0_0_0_3px_rgba(97,31,105,0.16)]"
-            required
-          />
-          {fieldErrors.lastName ? <span id="signup-lastName-error" role="alert" className="mt-1 block text-xs text-coral-alert">{fieldErrors.lastName}</span> : null}
-        </label>
-        <label className="text-sm md:col-span-2">
           <FieldLabel>E-mail professionnel</FieldLabel>
           <input
             type="email"
@@ -215,24 +181,9 @@ export function SignUpForm() {
           /><button type="button" aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-ash focus-visible:outline-2 focus-visible:outline-aubergine">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></span>
           {fieldErrors.password ? <span id="signup-password-error" role="alert" className="mt-1 block text-xs text-coral-alert">{fieldErrors.password}</span> : null}
         </label>
-        <label className="text-sm">
-          <FieldLabel>Confirmer le mot de passe</FieldLabel>
-          <span className="relative block"><input
-            id="signup-confirmPassword"
-            aria-invalid={Boolean(fieldErrors.confirmPassword)} aria-describedby={fieldErrors.confirmPassword ? "signup-confirmPassword-error" : undefined}
-            type={showConfirmation ? "text" : "password"}
-            autoComplete="new-password"
-            value={form.confirmPassword}
-            onChange={(event) => updateField("confirmPassword", event.target.value)}
-            placeholder="••••••••••"
-            className="h-[46px] w-full rounded-[12px] border border-[#cbc5cf] bg-white px-4 pr-12 text-carbon outline-none transition placeholder:text-[#76707d] focus:border-aubergine focus:shadow-[0_0_0_3px_rgba(97,31,105,0.16)]"
-            required
-          /><button type="button" aria-label={showConfirmation ? "Masquer la confirmation du mot de passe" : "Afficher la confirmation du mot de passe"} aria-pressed={showConfirmation} onClick={() => setShowConfirmation(!showConfirmation)} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-ash focus-visible:outline-2 focus-visible:outline-aubergine">{showConfirmation ? <EyeOff size={18} /> : <Eye size={18} />}</button></span>
-          {fieldErrors.confirmPassword ? <span id="signup-confirmPassword-error" role="alert" className="mt-1 block text-xs text-coral-alert">{fieldErrors.confirmPassword}</span> : null}
-        </label>
       </div>
 
-      <div className="mt-4 rounded-[8px] border border-[#d8d0dc] bg-linen-canvas px-4 py-3 text-sm leading-6 text-[#554b59]">
+      <div className="mt-4 text-[#554b59]">
         <label className="flex items-start gap-3">
           <input
             id="signup-terms"
@@ -245,7 +196,7 @@ export function SignUpForm() {
             J’accepte les <a href="https://www.okado.app/cgv" target="_blank" rel="noreferrer" className="underline">conditions générales de vente</a>.
           </span>
         </label>
-        <p className="mt-3 text-xs">Consultez notre <a href="https://www.okado.app/confidentialite" target="_blank" rel="noreferrer" className="underline">politique de confidentialité</a>. En créant votre compte, vous recevrez des e-mails professionnels de démarrage et de suivi de votre essai Okado, en lien avec votre activité. Vous pouvez vous y opposer à tout moment en écrivant à <a href="mailto:contact@okado.app?subject=Opposition%20aux%20e-mails%20Okado" className="underline">contact@okado.app</a> ; chaque e-mail comporte un lien pour vous y opposer. Cette information ne constitue pas un consentement marketing général.
+        <p className="mt-2 text-xs leading-4">Vous recevrez d’Okado des e-mails professionnels de démarrage et de suivi de votre essai, en lien avec votre activité. Vous pouvez vous y opposer à tout moment via le lien de chaque e-mail ou à <a href="mailto:contact@okado.app?subject=Opposition%20aux%20e-mails%20Okado" className="underline">contact@okado.app</a>. Cette information ne vaut pas consentement marketing général. <a href="https://www.okado.app/confidentialite" target="_blank" rel="noreferrer" className="underline">Politique de confidentialité</a>.
         </p>
       </div>
 
@@ -261,13 +212,13 @@ export function SignUpForm() {
           disabled={isLoading}
           className="okado-filled-action okado-auth-action inline-flex items-center justify-center px-5 disabled:opacity-60"
         >
-          {isLoading ? "Création…" : "Créer mon compte"}
+          {isLoading ? "Création…" : "Commencer mon essai gratuit"}
         </button>
         <Link
           href="/connexion"
-          className="okado-primary-action okado-auth-action inline-flex items-center justify-center px-5"
+          className="inline-flex w-full justify-center py-1 text-center text-sm font-semibold text-aubergine underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine"
         >
-          J’ai déjà un compte
+          Déjà un compte ? Se connecter
         </Link>
       </div>
     </form>

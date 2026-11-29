@@ -330,12 +330,11 @@ export interface MerchantUser {
 export interface MerchantSignUpInput {
   companyName: string;
   city: string;
-  firstName: string;
-  lastName: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
   phone?: string;
   password: string;
-  confirmPassword: string;
   referralCode?: string;
 }
 

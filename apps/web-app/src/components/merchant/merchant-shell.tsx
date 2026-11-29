@@ -63,6 +63,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
   const merchantAlerts = useMerchantAlerts() ?? EMPTY_MERCHANT_ALERTS;
   const failedRewardEmails = merchantAlerts.emailCount;
   const billing = useMemo(() => getMerchantBillingSummary(merchant), [merchant]);
+  const accountDisplayName = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.email;
   const accountInitials = `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase() || "OK";
 
   useEffect(() => {
@@ -275,7 +276,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
               )}
               <div className="min-w-0">
                 <p className="text-sm font-medium text-white">
-                  {`${user.firstName} ${user.lastName}`.trim()}
+                  {accountDisplayName}
                 </p>
               </div>
             </div>
