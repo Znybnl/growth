@@ -1,6 +1,6 @@
 # Issue #880 — compte rendu UX/UI
 
-État au 29 novembre 2026 — branche locale `codex/issue-880-merchant-onboarding`, basée sur `origin/main` (`74f206a`). Les changements sont prêts pour validation, mais ne sont ni poussés ni publiés.
+État au 29 novembre 2026 — branche `codex/issue-880-merchant-onboarding`, basée sur `origin/main` (`74f206a`).
 
 ## Résultat et analyse
 
@@ -11,13 +11,16 @@ Les captures « avant » montrent surtout une étape Liens dense sur mobile : Go
 ## Changements retenus
 
 - Progression compacte « Étape X sur 3 », dérivée de l’étape affichée et sans état de sauvegarde implicite.
+- Dernier ajustement visuel : suppression de « Bienvenue » et du titre générique ; le titre spécifique de l’étape devient le seul H1, en conservant le style et la taille précédents. Le repère `* Champ obligatoire` est compact et les espaces entre progression, formulaire et actions sont réduits sans changer les champs ni leurs dimensions.
 - Étape Profil : « Parlons de votre établissement », explication du secteur et exemples en placeholders uniquement. Le contact est nommé « Référent de votre établissement » et reste facultatif.
-- Étape Liens marketing : « Développez votre visibilité », explication de l’usage des liens et mention immédiate qu’ils sont tous facultatifs et modifiables plus tard dans Mon compte. L’impossibilité de trouver une fiche Google ne bloque pas la suite.
+- Étape Liens marketing : « Développez votre visibilité », explication de l’usage des liens et mention immédiate que tous sont facultatifs et pourront être renseignés plus tard dans Mon compte. Les libellés ne répètent plus « facultatif » sur chaque lien, et les aides Google/réservation évitent de répéter le même message. L’impossibilité de trouver une fiche Google ne bloque pas la suite.
 - Instagram reste visible. Facebook, TikTok et Tripadvisor sont regroupés derrière « Ajouter d’autres liens » ; les données déjà saisies ouvrent automatiquement le groupe et restent dans le payload de sauvegarde lorsqu’il est replié.
 - Lien de réservation conservé uniquement pour Beauté. Le sélecteur Google et sa sélection explicite sont conservés.
 - Étape PIN : « Sécurisez la remise des cadeaux » ; le PIN initial `0000`, la validation à quatre chiffres et le mécanisme de sauvegarde sont inchangés. L’erreur est annoncée comme alerte accessible.
 - CTA : « Continuer » puis « Terminer la configuration ». La destination applicative demeure `/?welcome=1` après réussite de la sauvegarde.
 - Panneau d’accompagnement : « Votre premier jeu commence ici. » avec des bénéfices réécrits pour parler d’établissement, de liens utiles et du premier jeu.
+- Le panneau illustré de droite n’est pas touché par le dernier ajustement ; les tests d’inscription couvrent le formulaire et son panneau partagé.
+- Si l’API renvoie l’erreur générique existante `URL invalide.` alors qu’un lien secondaire est renseigné, l’interface revient à l’étape Liens, affiche l’erreur et ouvre le groupe secondaire pour rendre la saisie accessible. La validation serveur elle-même reste inchangée.
 
 Le choix du groupe repliable réduit la densité initiale sans retirer de champ. Un questionnaire, une étape supplémentaire, une suppression de lien, une collecte d’information et une promesse de recommandation plus large ont été écartés.
 
@@ -33,13 +36,13 @@ Le point commun utile est de rendre les choix de configuration facultatifs ou di
 
 | Critère | Poids | Avant | Après |
 | --- | ---: | ---: | ---: |
-| Compréhension du parcours et de l’utilité des champs | 30 % | 2,5 | 4,0 |
+| Compréhension du parcours et de l’utilité des champs | 30 % | 2,5 | 4,5 |
 | Clarté des champs obligatoires et facultatifs | 25 % | 2,0 | 4,5 |
-| Densité et hiérarchie, surtout sur mobile | 25 % | 2,0 | 4,0 |
+| Densité et hiérarchie, surtout sur mobile | 25 % | 2,0 | 4,5 |
 | Repères, interaction clavier/lecteur d’écran et adaptation responsive | 20 % | 3,0 | 4,0 |
-| **Score pondéré qualitatif** | **100 %** | **2,4 / 5** | **4,1 / 5** |
+| **Score pondéré qualitatif** | **100 %** | **2,4 / 5** | **4,4 / 5** |
 
-Les points à améliorer encore sont la longueur verticale de l’étape Liens sur téléphone et la vérification du parcours de succès dans une session authentifiée isolée. La progression est une indication de position, pas une validation d’enregistrement.
+La note reste une appréciation heuristique, sans étude utilisateur. L’étape Liens est encore plus longue que les autres sur téléphone ; la progression indique une position, pas une validation d’enregistrement.
 
 ## Captures
 
@@ -54,6 +57,27 @@ Toutes les captures utilisent la route locale de démonstration, des valeurs fic
 | Code PIN | [PNG](before/desktop-pin.png) | [PNG](before/mobile-pin.png) | [PNG](after/desktop-pin.png) | [PNG](after/mobile-pin.png) |
 | Erreur PIN sur mobile | — | — | — | [PNG](after/mobile-pin-erreur.png) |
 
+Captures finales après le compactage, pleine page, bureau `1280 × 720` et mobile `390 × 844` :
+
+| Étape | Bureau | Mobile |
+| --- | --- | --- |
+| Profil | [PNG](final-after/desktop-profil.png) | [PNG](final-after/mobile-profil.png) |
+| Liens — Beauté, repliés | [PNG](final-after/desktop-liens-beaute.png) | [PNG](final-after/mobile-liens-beaute.png) |
+| Liens secondaires ouverts | [PNG](final-after/desktop-liens-beaute-ouverts.png) | [PNG](final-after/mobile-liens-beaute-ouverts.png) |
+| Code PIN | [PNG](final-after/desktop-pin.png) | [PNG](final-after/mobile-pin.png) |
+
+### Hauteur des captures mobiles
+
+Les captures pleine page sont en pixels à 390 px de large. Les hauteurs de la première refonte et de la version précédente sont celles communiquées par le propriétaire ; les dimensions finales sont lues dans les nouveaux PNG.
+
+| Étape | Baseline avant refonte | Avant le dernier ajustement | Après le dernier ajustement | Écart final |
+| --- | ---: | ---: | ---: | ---: |
+| Profil | 910 px | 1 019 px | 852 px | −167 px (−16,4 %) |
+| Liens marketing — Beauté | 1 369 px | 1 285 px | 1 009 px | −276 px (−21,5 %) |
+| Code PIN | 852 px | 852 px | 852 px | 0 px |
+
+Les PNG finaux mesurent respectivement `390 × 852`, `390 × 1009` et `390 × 852`. Les captures finales de bureau mesurent `1280 × 720` pour Profil et PIN, et `1280 × 893` pour Liens Beauté repliés. Le groupe ouvert mesure `390 × 1323` sur mobile et reste utilisable en défilement.
+
 La capture de l’accueil après finalisation n’est pas disponible dans ce fixture : il ne fournit pas de session authentifiée, et la route protégée renvoie alors vers `/connexion`. Le code de redirection n’a pas été modifié. Le payload API a été vérifié avec succès dans le test isolé, y compris un lien Facebook conservé pendant que son groupe était replié.
 
 ## Vérifications
@@ -61,17 +85,22 @@ La capture de l’accueil après finalisation n’est pas disponible dans ce fix
 - `npx tsc --noEmit -p apps/web-app/tsconfig.json` : réussi.
 - `npm run lint --workspace @okado/web-app` : 0 erreur, 4 avertissements préexistants `window.location.assign()` dans l’inscription et les composants compte/emplacement, hors fichiers modifiés.
 - `npm run test:onboarding-tracking --workspace @okado/web-app` : 10/10 tests réussis.
-- E2E ciblés `onboarding centers` et `progress, optional links` : 2/2 réussis. Le test couvre le retour de progression, les liens vides/présents, le masquage/réaffichage avec conservation au payload, le PIN `0000` et les largeurs 320, 360, 390, 414, 768, 1280 et 1440 px sans débordement horizontal.
+- `npm run test:marketing-action-library --workspace @okado/web-app` : 10/10 tests réussis, dont la confirmation que la validation existante rejette les trois liens secondaires mal formés avec `URL invalide.`.
+- E2E ciblés `onboarding centers`, `progress, optional links` et `secondary-link URL validation` : 3/3 réussis. Ils couvrent les titres H1, le groupe replié/ouvert et la conservation des valeurs, l’erreur d’URL secondaire, le PIN `0000`, le panneau illustré et les largeurs 320, 360, 390, 414, 768, 1280 et 1440 px sans débordement horizontal.
+- `e2e/auth-public.spec.ts` : 22 réussis, 1 ignoré. Les tests confirment que les formulaires d’inscription/connexion et le panneau partagé restent utilisables aux largeurs testées.
+- Suite combinée `e2e/onboarding-tracking.spec.ts e2e/auth-public.spec.ts` : 25 réussis, 1 ignoré, 3 échecs historiques documentés ci-dessous.
 - `npm run build --workspace @okado/web-app` : réussi avec Next.js 16.4.6.
 - `git diff --check` : réussi.
 
-La suite E2E complète du fichier donne 2/5 tests réussis ; les trois échecs restants sont les préconditions de tracking déjà défaillantes sur la baseline testée : absence de `$pageview`, bouton de consentement « Refuser » absent, et événement `onboarding_started` indisponible avec le cookie de consentement du fixture. Ils empêchent les tests existants de suivre la sauvegarde via ce parcours. La suite avait les mêmes défaillances avant cette refonte ; le nouveau test responsive/sauvegarde passe. Ces tests attendent l’intégration du consentement et du tracking présente dans les changements non fusionnés autour de #877/#879. Aucun compte réel, e-mail réel, événement PostHog réel ou appel Google Places externe n’a été utilisé.
+Les trois échecs historiques sont inchangés : absence de `$pageview`, bouton de consentement « Refuser » absent et événement `onboarding_started` indisponible avec le cookie de consentement du fixture. Ils empêchent les tests existants de suivre le flux complet dans cet environnement. Ils n’ont été ni modifiés ni contournés. Les réexécuter après intégration des chantiers #877 et #878. Aucun compte réel, e-mail réel, événement PostHog réel ou appel Google Places externe n’a été utilisé.
 
 ## Risques et décisions de livraison
 
 - Aucun conflit détecté avec les champs, valeurs enregistrées ou règles métier. Le test confirme aussi que les champs hérités `restaurantEmail` et `websiteUrl` continuent d’être transmis dans le parcours de sauvegarde existant.
+- La validation d’URL secondaire existante est serveur uniquement et son erreur est générique ; quand un lien secondaire est présent, l’étape et le groupe sont maintenant affichés pour permettre la correction, sans changement de règle ni de message serveur.
 - Les trois échecs E2E de consentement/pageview limitent la preuve du flux complet de tracking ; ils ne sont pas causés par cette refonte.
 - Le retour réel vers l’accueil nécessite un fixture authentifié pour une validation visuelle. La cible `/?welcome=1` et le code serveur de succès sont hors diff.
-- Fichiers modifiés : `apps/web-app/src/components/auth/onboarding-flow.tsx`, `apps/web-app/src/components/auth/signup-product-panel.tsx`, `apps/web-app/src/lib/onboarding-configuration.ts`, `apps/web-app/e2e/onboarding-tracking.spec.ts`.
+- Fichiers du dernier ajustement : `apps/web-app/src/components/auth/onboarding-flow.tsx`, `apps/web-app/e2e/onboarding-tracking.spec.ts`, `apps/web-app/src/lib/marketing-action-library.test.mjs`, `docs/qa/issue-880/README.md` et les nouvelles captures `docs/qa/issue-880/final-after/`.
 - Aucun changement à `docs/PRODUCT.md`, `docs/DOMAIN_RULES.md` ou au tracking : les règles produit et métier restent inchangées.
-- Référence du commit local d’implémentation : `50399b0`. Aucun push, PR, merge ou déploiement n’a été effectué, conformément à l’issue.
+- Commits de la branche : `50399b0` (refonte), `613f393` (premier compte rendu) et `1dd1057` (ajustement final et tests). La compatibilité avec `main` et les checks CI seront vérifiés après le push et l’ouverture de PR autorisés.
+- Aucun merge, promotion ou déploiement en production n’a eu lieu.
