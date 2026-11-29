@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Check, Eye, EyeOff } from "lucide-react";
 
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import {
@@ -124,15 +124,13 @@ export function SignUpForm() {
   return (
     <form className="okado-auth-credentials mx-auto flex w-full max-w-[480px] flex-col justify-center py-4" onSubmit={handleSubmit} noValidate>
       <div>
-        <p className="okado-label">Créer un compte</p>
-        <h1 className="okado-page-title mt-2 !text-[30px] !leading-[1.12]">Commencez votre essai gratuit</h1>
-        <p className="mt-2 text-sm leading-5 text-[#554b59]">
-          Créez votre premier jeu et donnez à vos clients une bonne raison de revenir.
-        </p>
-        <ul aria-label="Conditions de l’essai gratuit" className="mt-1 space-y-0.5 text-xs leading-4 text-[#554b59]">
-          <li>30 jours d’essai gratuit</li>
-          <li>Sans carte bancaire</li>
-          <li>Sans engagement</li>
+        <h1 className="okado-page-title !text-[30px] !leading-[1.12]">Commencez votre essai gratuit</h1>
+        <ul aria-label="Conditions de l’essai gratuit" className="mt-2 space-y-0 text-[13px] leading-[18px]">
+          <li className="flex items-center gap-1.5 font-semibold text-aubergine">
+            <Check aria-hidden="true" size={13} strokeWidth={2.5} />
+            <span>30 jours d’essai gratuit</span>
+          </li>
+          <li className="text-[#554b59]">Sans carte bancaire · Sans engagement</li>
         </ul>
       </div>
 
@@ -185,7 +183,7 @@ export function SignUpForm() {
         </label>
       </div>
 
-      <div className="mt-4 rounded-[8px] border border-[#d8d0dc] bg-linen-canvas px-4 py-3 text-sm leading-6 text-[#554b59]">
+      <div className="mt-4 text-[#554b59]">
         <label className="flex items-start gap-3">
           <input
             id="signup-terms"
@@ -198,7 +196,7 @@ export function SignUpForm() {
             J’accepte les <a href="https://www.okado.app/cgv" target="_blank" rel="noreferrer" className="underline">conditions générales de vente</a>.
           </span>
         </label>
-        <p className="mt-3 text-xs">Consultez notre <a href="https://www.okado.app/confidentialite" target="_blank" rel="noreferrer" className="underline">politique de confidentialité</a>. En créant votre compte, vous recevrez des e-mails professionnels de démarrage et de suivi de votre essai Okado, en lien avec votre activité. Vous pouvez vous y opposer à tout moment en écrivant à <a href="mailto:contact@okado.app?subject=Opposition%20aux%20e-mails%20Okado" className="underline">contact@okado.app</a> ; chaque e-mail comporte un lien pour vous y opposer. Cette information ne constitue pas un consentement marketing général.
+        <p className="mt-2 text-xs leading-4">Vous recevrez d’Okado des e-mails professionnels de démarrage et de suivi de votre essai, en lien avec votre activité. Vous pouvez vous y opposer à tout moment via le lien de chaque e-mail ou à <a href="mailto:contact@okado.app?subject=Opposition%20aux%20e-mails%20Okado" className="underline">contact@okado.app</a>. Cette information ne vaut pas consentement marketing général. <a href="https://www.okado.app/confidentialite" target="_blank" rel="noreferrer" className="underline">Politique de confidentialité</a>.
         </p>
       </div>
 
@@ -218,9 +216,9 @@ export function SignUpForm() {
         </button>
         <Link
           href="/connexion"
-          className="okado-primary-action okado-auth-action inline-flex items-center justify-center px-5"
+          className="inline-flex w-full justify-center py-1 text-center text-sm font-semibold text-aubergine underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine"
         >
-          J’ai déjà un compte
+          Déjà un compte ? Se connecter
         </Link>
       </div>
     </form>

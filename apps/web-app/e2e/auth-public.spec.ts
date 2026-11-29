@@ -79,15 +79,30 @@ test.describe("Parcours public d'authentification", () => {
     await page.goto("/inscription");
     await expect(page.getByRole("checkbox")).not.toBeChecked();
     await expect(page.getByRole("link", { name: "conditions générales de vente", exact: true })).toHaveAttribute("href", "https://www.okado.app/cgv");
-    await expect(page.getByText("Cette acceptation ne constitue pas un consentement", {exact:false})).toHaveCount(0);
+    await expect(page.getByText("Créer un compte", { exact: true })).toHaveCount(0);
     await expect(page.getByText("je souhaite recevoir les conseils", { exact: false })).toHaveCount(0);
+
+    const legalBlock = page.locator("#signup-terms").locator("xpath=../..");
+    const additionalInfo = legalBlock.locator("p");
+    await expect(legalBlock).toHaveCSS("border-top-width", "0px");
+    await expect(legalBlock).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(legalBlock).toHaveCSS("padding", "0px");
+    await expect(additionalInfo).toHaveCSS("font-size", "12px");
+    await expect(additionalInfo).toHaveCSS("line-height", "16px");
+    await expect(additionalInfo).toHaveCSS("margin-top", "8px");
+    await expect(additionalInfo).toContainText("Vous recevrez d’Okado des e-mails professionnels de démarrage et de suivi de votre essai");
+    await expect(additionalInfo).toContainText("Cette information ne vaut pas consentement marketing général.");
+    await expect(page.getByRole("link", { name: "contact@okado.app" })).toHaveAttribute("href", /^mailto:contact@okado\.app/);
+    await expect(page.getByRole("link", { name: "Politique de confidentialité" })).toHaveAttribute("href", "https://www.okado.app/confidentialite");
+    await expect(page.getByRole("link", { name: "Déjà un compte ? Se connecter" })).toHaveAttribute("href", "/connexion");
 
     await page.locator('input[placeholder="camille@maisonsora.fr"]').fill("camille@example.com");
     await page.locator('input[placeholder="••••••••••"]').fill("Motdepasse123!");
     await expect(page.locator("#signup-firstName, #signup-lastName, #signup-confirmPassword")).toHaveCount(0);
     const reassurance = page.getByRole("list", { name: "Conditions de l’essai gratuit" });
-    await expect(reassurance.locator("li")).toHaveText(["30 jours d’essai gratuit", "Sans carte bancaire", "Sans engagement"]);
-    await expect(reassurance).toHaveCSS("line-height", "16px");
+    await expect(reassurance.locator("li")).toHaveText(["30 jours d’essai gratuit", "Sans carte bancaire · Sans engagement"]);
+    await expect(reassurance).toHaveCSS("font-size", "13px");
+    await expect(reassurance).toHaveCSS("line-height", "18px");
     await expect(page.getByText("ou avec votre e-mail", { exact: true })).toBeVisible();
     await page.getByRole("checkbox").uncheck();
     await page.getByRole("button", { name: "Commencer mon essai gratuit" }).click();
