@@ -5,11 +5,10 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(192px, 1.3fr) minmax(88px, .7fr) minmax(110px, .8fr)
-    minmax(64px, .45fr) minmax(78px, .6fr) minmax(105px, .65fr) 216px;
+  grid-template-columns: minmax(320px, 1fr) 96px 54px 60px 90px 216px;
   align-items: center;
   gap: 12px;
-  padding: 12px 20px;
+  padding: 10px 20px;
 }
 
 .identity,
@@ -19,6 +18,46 @@
   gap: 8px;
   min-width: 0;
 }
+
+.identity {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.identityMain {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "status title";
+  align-items: start;
+  gap: 0 8px;
+  min-width: 0;
+}
+
+.statusBadge {
+  grid-area: status;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+
+.identityDetails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 5px;
+  min-width: 0;
+  font-size: .875rem;
+  line-height: 1.25rem;
+}
+
+.gameType {
+  flex: 0 0 auto;
+  color: var(--okado-text-muted);
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.detailSeparator { color: var(--okado-text-muted); }
 
 .actions { justify-content: end; }
 .actions > button[aria-label^="Ouvrir le QR code de diffusion"] {
@@ -30,10 +69,28 @@
   width: 14px;
   height: 14px;
 }
-.metric { min-width: 0; overflow-wrap: anywhere; }
+.metric { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.numericHeader { text-align: right; }
 .mobileLabel { display: none; }
 .secondaryMetric { min-width: 0; }
-.title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.title {
+  grid-area: title;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.subtitle {
+  display: -webkit-box;
+  flex: 1 1 120px;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  color: var(--okado-text-muted);
+  font-size: .875rem;
+  line-height: 1.25rem;
+}
 
 @container campaign-list (width < 968px) {
   .header {
@@ -49,20 +106,27 @@
   .row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 12px;
-    padding: 12px 16px;
+    padding: 10px 16px;
   }
 
-  .title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow-wrap: anywhere; }
   .subtitle { display: none; }
+  .detailSeparator { display: none; }
   .consumption { display: none; }
   .secondaryMetric { display: none; }
 
   .identity {
     grid-column: 1 / -1;
-    flex-direction: row-reverse;
-    justify-content: space-between;
-    align-items: start;
   }
+
+  .identityMain {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title status";
+    gap: 0 8px;
+  }
+
+  .statusBadge { margin-top: 0; }
+
+  .metric { text-align: left; }
 
   .mobileLabel {
     display: block;
@@ -79,7 +143,7 @@
   .actions {
     grid-column: 1 / -1;
     border-top: 1px solid var(--color-fog);
-    padding-top: 12px;
+    padding-top: 10px;
   }
 
   .actions a { flex: 1; }

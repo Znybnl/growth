@@ -15,8 +15,14 @@ const campaigns: CampaignListItem[] = [
   { id: "scratch", title: "Ticket du samedi au nom volontairement très long", subtitle: "Une surprise fictive à gagner", gameType: "scratch", isActive: false, games: 4, wins: 0, redeemed: 0 },
   ...Array.from({ length: 38 }, (_, index) => ({
     id: `campaign-${index + 3}`,
-    title: `Jeu de démonstration ${String(index + 3).padStart(2, "0")}`,
-    subtitle: "Une campagne fictive pour le contrôle des longues listes",
+    title: index === 0
+      ? "Cadeaux exceptionnels pour les clients de l'Atelier Camélia — été 2026"
+      : index === 1
+        ? "IntergénérationnellesRecommandationsExceptionnelles"
+        : `Jeu de démonstration ${String(index + 3).padStart(2, "0")}`,
+    subtitle: index === 0
+      ? "Participez à notre animation estivale pour découvrir des surprises préparées par l’équipe de l’Atelier Camélia à Saint‑Émilion"
+      : "Une campagne fictive pour le contrôle des longues listes",
     gameType: index % 2 ? "wheel" as const : "scratch" as const,
     isActive: index % 3 !== 1,
     games: index * 23,
@@ -25,11 +31,12 @@ const campaigns: CampaignListItem[] = [
   })),
 ];
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string; empty?: string }> }) {
   if (process.env.NODE_ENV !== "development") notFound();
   const params = await searchParams;
   const query = params.q?.toLowerCase() ?? "";
-  const matchesQuery = campaigns.filter(item => `${item.title} ${item.subtitle}`.toLowerCase().includes(query));
+  const sourceCampaigns = params.empty === "1" ? [] : campaigns;
+  const matchesQuery = sourceCampaigns.filter(item => `${item.title} ${item.subtitle}`.toLowerCase().includes(query));
   const status = params.status === "active" || params.status === "paused" ? params.status : "all";
   const counts = {
     all: matchesQuery.length,
