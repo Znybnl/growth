@@ -20,6 +20,7 @@ for (const admin of [false, true]) for (const active of [false, true]) {
       requests.push(route.request().url());
       return route.fulfill({ contentType: "image/svg+xml", body: svg });
     });
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/dev/admin-qr-proof");
     if (active) await page.getByRole("checkbox", { name: "Jeu publié", exact: true }).check();
     const trigger = page.getByRole("button", { name: admin ? "Confirmation d’enregistrement" : "Confirmation marchand", exact: true });
@@ -28,30 +29,42 @@ for (const admin of [false, true]) for (const active of [false, true]) {
     const image = dialog.getByAltText("QR code de diffusion du jeu");
     const downloadButton = dialog.getByRole("button", { name: "Télécharger le QR code", exact: true });
     await expect(downloadButton).toBeEnabled();
-    await expect(dialog).toContainText(active ? "Jeu publié" : "Brouillon enregistré");
-    await expect(dialog).toContainText(active ? "Votre jeu est prêt à être partagé." : "Ce QR donnera accès au jeu après publication.");
-    if (admin) await expect(dialog.getByRole("heading")).toContainText("Commerce de test");
+    await expect(dialog).toContainText(active ? "Jeu publié" : "Brouillon");
+    await expect(dialog.getByRole("heading")).toHaveText(admin
+      ? "Le jeu est enregistré pour Commerce de test."
+      : "Votre jeu est enregistré.");
+    await expect(dialog).toContainText(active
+      ? "Placez le QR code au comptoir ou sur les tables."
+      : "Ce QR code donnera accès au jeu après publication.");
     await expect(dialog.getByRole("button")).toHaveCount(3); // two actions + close
     await expect(dialog.getByText("QR de test", { exact: true })).toHaveCount(0);
     await expect(dialog).not.toContainText("Testez le parcours");
-    await expect(dialog.getByRole("link", { name: "Affiche", exact: true })).toHaveAttribute("href", `/${admin ? "admin/" : ""}campaigns/${id}/poster`);
+    await expect(dialog.getByRole("link", { name: "Personnaliser l’affiche", exact: true })).toHaveAttribute("href", `/${admin ? "admin/" : ""}campaigns/${id}/poster`);
     expect(requests).toHaveLength(1);
     expect(new URL(requests[0]).search).toBe("?inline=1");
     expect(downloads).toBe(0);
     expect(await image.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     expect(await image.evaluate(img => img.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })))).toBe(true);
-    for (const [width, height] of [[1280,720], [1280,600], [1366,768], [390,844], [320,844]]) {
+    for (const [width, height] of [[390,844], [320,844], [1280,720], [1280,600], [1440,900], [768,1024]]) {
       await page.setViewportSize({ width, height });
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      });
       await assertNoPageOverflow(page);
       await expect(downloadButton).toBeInViewport();
       await expect(dialog.getByRole("button", { name: "Prévisualiser mon jeu", exact: true })).toBeInViewport();
+      await expect(image).toBeInViewport();
       await expect(dialog.getByRole("button", { name: "Fermer la confirmation d’enregistrement" })).toBeInViewport();
       expect(await dialog.evaluate(el => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
       const bounds = await dialog.boundingBox();
       expect(bounds!.y).toBeGreaterThanOrEqual(0);
       expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(height);
       if (width === 1280) await captureVisualAt1280(page, info, `ready-${admin}-${active}`, height);
-      else await page.screenshot({ path: info.outputPath(`ready-${width}.png`) });
+      else {
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: info.outputPath(`ready-${width}x${height}.png`), animations: "disabled" });
+      }
     }
     await page.keyboard.press("Tab");
     expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
@@ -122,7 +135,7 @@ for (const template of ["beauty-nude", "beauty-scratch-nude"]) for (const admin 
     await save.click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("button", { name: "Télécharger le QR code", exact: true })).toBeEnabled();
-    await expect(dialog.getByRole("status").first()).toContainText(mode.includes("published") ? "Jeu publié" : "Brouillon enregistré");
+    await expect(dialog.getByRole("status").first()).toContainText(mode.includes("published") ? "Jeu publié" : "Brouillon");
     await dialog.getByRole("button", { name: "Prévisualiser mon jeu", exact: true }).click();
     const preview = page.getByRole("dialog", { name: "Version mobile", exact: true });
     await expect(preview).toBeVisible();
