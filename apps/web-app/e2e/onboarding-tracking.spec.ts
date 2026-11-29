@@ -141,6 +141,7 @@ test("progress, optional links, collapse state and mobile widths stay clear", as
 
   const progress = page.getByRole("group", { name: "Progression de l’onboarding" });
   await expect(progress).toContainText("Étape 1 sur 3");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Parlons de votre établissement");
   await expect(page.getByLabel("Prénom")).toHaveCount(0);
   await expect(page.getByLabel("Nom", { exact: true })).toHaveCount(0);
   await expect(page.getByPlaceholder("Ex. : Maison Botanique")).toBeVisible();
@@ -149,7 +150,8 @@ test("progress, optional links, collapse state and mobile widths stay clear", as
   await fillProfile(page);
   await page.getByRole("button", { name: "Continuer" }).click();
   await expect(progress).toContainText("Étape 2 sur 3");
-  await expect(page.getByText("Tous ces liens sont facultatifs.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Développez votre visibilité");
+  await expect(page.getByText("Tous les liens sont facultatifs et pourront être renseignés plus tard dans Mon compte.")).toBeVisible();
   await expect(page.getByText("Si votre fiche n’apparaît pas, vous pouvez continuer sans la sélectionner.")).toBeVisible();
 
   const additionalLinks = page.getByRole("button", { name: "Ajouter d’autres liens" });
@@ -172,6 +174,7 @@ test("progress, optional links, collapse state and mobile widths stay clear", as
   await page.getByRole("button", { name: "Masquer les autres liens" }).click();
   await page.getByRole("button", { name: "Continuer" }).click();
   await expect(progress).toContainText("Étape 3 sur 3");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sécurisez la remise des cadeaux");
   await expect(page.getByLabel("Votre code PIN marchand")).toHaveValue("0000");
 
   let savedPayload: Record<string, unknown> | undefined;
@@ -185,6 +188,27 @@ test("progress, optional links, collapse state and mobile widths stay clear", as
     facebookUrl: "https://facebook.com/PRIVATE_SECONDARY_FIXTURE",
     redemptionPin: "0000",
   });
+});
+
+test("a secondary-link URL validation error shows the expanded link section", async ({ page }) => {
+  await page.goto("/dev/onboarding-tracking");
+  await fillProfile(page);
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByRole("button", { name: "Ajouter d’autres liens" }).click();
+
+  const facebook = page.getByLabel("Facebook");
+  await facebook.fill("https://bad url");
+  await expect(facebook).toHaveValue("https://bad url");
+  await page.getByRole("button", { name: "Masquer les autres liens" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+
+  await page.route("**/api/onboarding", route => route.fulfill({ status: 400, json: { error: "URL invalide." } }));
+  await page.getByRole("button", { name: "Terminer la configuration", exact: true }).click();
+
+  await expect(page.getByRole("heading", { name: "Développez votre visibilité" })).toBeVisible();
+  await expect(page.getByText("URL invalide.", { exact: true })).toBeVisible();
+  await expect(facebook).toBeVisible();
+  await expect(facebook).toHaveValue("https://bad url");
 });
 
 test("refusal, late consent, withdrawal and focus keep tracking optional and deduplicated", async ({ page }) => {

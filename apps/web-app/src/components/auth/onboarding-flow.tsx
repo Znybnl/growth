@@ -31,7 +31,7 @@ function trackOnboarding(event: OnboardingEvent, step: OnboardingStep, errorType
   }
 }
 
-function FieldLabel({ children, required = false }: { children: ReactNode; required?: boolean }) {
+function FieldLabel({ children, required = false, showOptional = true }: { children: ReactNode; required?: boolean; showOptional?: boolean }) {
   return (
     <span className="mb-2 block text-charcoal">
       {children}{" "}
@@ -40,9 +40,9 @@ function FieldLabel({ children, required = false }: { children: ReactNode; requi
           <span aria-hidden="true" className="font-semibold text-coral-alert">*</span>
           <span className="sr-only">(obligatoire)</span>
         </>
-      ) : (
+      ) : showOptional ? (
         <span className="text-ash">(facultatif)</span>
-      )}
+      ) : null}
     </span>
   );
 }
@@ -79,6 +79,7 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
   const activeStep = ONBOARDING_STEPS[activeIndex];
   const isRestaurant = isRestaurantIndustry(industry);
   const hasAdditionalLinks = Boolean(facebookUrl.trim() || tiktokUrl.trim() || tripadvisorUrl.trim());
+  const hasEnteredSecondaryLink = hasAdditionalLinks;
   const trackedStart = useRef(false);
   const trackedStep = useRef<string | null>(null);
 
@@ -176,6 +177,10 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
     } catch (submitError) {
       trackOnboarding("onboarding_failed", "pin", errorType);
       setError(submitError instanceof Error ? submitError.message : "Onboarding impossible.");
+      if (submitError instanceof Error && submitError.message.includes("URL invalide") && hasEnteredSecondaryLink) {
+        setIsAdditionalLinksOpen(true);
+        setActiveIndex(1);
+      }
     } finally {
       setIsSaving(false);
     }
@@ -183,21 +188,12 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
 
   return (
     <div className="okado-auth-onboarding okado-auth-credentials okado-card p-6 sm:p-8">
-      <div>
-        <p className="okado-label">Bienvenue</p>
-        <h1 className="okado-page-title mt-3">Préparez votre établissement en 3 étapes</h1>
-        <p className="mt-2 text-sm text-ash">
-          Les champs marqués d’une <span className="font-semibold text-coral-alert">*</span> sont obligatoires ; les autres sont facultatifs.
-        </p>
-      </div>
-
-      <div className="mt-6">
-        <div role="group" aria-label="Progression de l’onboarding" className="mb-6">
-          <div className="mb-2 flex items-center justify-between gap-3">
+      <div className="mt-4">
+        <div role="group" aria-label="Progression de l’onboarding" className="mb-4">
+          <div className="mb-1 flex items-center justify-between gap-3">
             <p aria-live="polite" aria-atomic="true" className="text-sm font-semibold text-carbon">
               Étape {activeIndex + 1} sur {ONBOARDING_STEPS.length}
             </p>
-            <p className="text-xs font-medium text-ash">{activeStep.label}</p>
           </div>
           <div className="grid grid-cols-3 gap-2" aria-hidden="true">
             {ONBOARDING_STEPS.map((step, index) => (
@@ -210,16 +206,16 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
         </div>
 
         <section aria-labelledby="onboarding-step-title">
-          <h2 id="onboarding-step-title" className="okado-section-title">{activeStep.title}</h2>
+          <h1 id="onboarding-step-title" className="okado-section-title">{activeStep.title}</h1>
           {activeStep.id === "profil" ? (
             <p className="mt-2 text-sm leading-6 text-ash">
               Votre secteur nous aide à vous proposer des idées de cadeaux adaptées.
             </p>
           ) : null}
           {activeStep.id === "reseaux" ? (
-            <div className="mt-2 space-y-1.5 text-sm leading-6 text-ash">
+            <div className="mt-2 space-y-1 text-sm leading-6 text-ash">
               <p>Ajoutez les liens utiles à vos clients. Ils pourront être repris dans les actions marketing de vos jeux.</p>
-              <p><span className="font-semibold text-carbon">Tous ces liens sont facultatifs.</span> Vous pourrez les compléter plus tard dans Mon compte.</p>
+              <p><span className="font-semibold text-carbon">Tous les liens sont facultatifs et pourront être renseignés plus tard dans Mon compte.</span></p>
             </div>
           ) : null}
           {activeStep.id === "pin" ? (
@@ -227,9 +223,12 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
               Ce code permet à votre équipe de confirmer qu’un cadeau a bien été remis à un client.
             </p>
           ) : null}
+          {activeStep.id !== "reseaux" ? (
+            <p className="mt-1 text-sm text-ash"><span className="font-semibold text-coral-alert">*</span> Champ obligatoire</p>
+          ) : null}
 
         {activeStep.id === "profil" ? (
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
             <label className="text-sm">
               <FieldLabel required>Nom de l’enseigne</FieldLabel>
               <input required value={companyName} onChange={(event) => setCompanyName(event.target.value)} placeholder="Ex. : Maison Botanique" className={inputClass} />
@@ -286,7 +285,7 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
                   defaultQuery={companyName}
                   city={city}
                   allowManualInput={false}
-                  description="Facultatif — sélectionnez la fiche Google que vous souhaitez proposer après la participation."
+                  description="Sélectionnez la fiche Google que vous souhaitez proposer après la participation."
                   onAddressChange={setAddress}
                   onPhoneChange={setPhone}
                   selectedPlace={googlePlaceName ? {
@@ -306,12 +305,12 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
               </div>
               {shouldShowAppointmentUrl(industry) ? (
                 <label className="text-sm md:col-span-2">
-                  <FieldLabel>Votre lien de réservation</FieldLabel>
+                  <FieldLabel showOptional={false}>Votre lien de réservation</FieldLabel>
                   <input type="url" inputMode="url" maxLength={500} value={appointmentUrl} onChange={(event) => setAppointmentUrl(event.target.value)} placeholder="https://www.planity.com/..." className={inputClass} />
-                  <span className="mt-2 block text-xs leading-5 text-ash">Planity ou votre outil de prise de rendez-vous. Vous pourrez aussi l’ajouter plus tard dans Mon compte.</span>
+                  <span className="mt-2 block text-xs leading-5 text-ash">Planity ou votre outil de prise de rendez-vous.</span>
                 </label>
               ) : null}
-              <label className="text-sm"><FieldLabel>Instagram</FieldLabel><input type="text" inputMode="url" value={instagramUrl} onChange={(event) => setInstagramUrl(event.target.value)} placeholder="Nom du compte ou https://instagram.com/..." className={inputClass} /></label>
+              <label className="text-sm"><FieldLabel showOptional={false}>Instagram</FieldLabel><input type="text" inputMode="url" value={instagramUrl} onChange={(event) => setInstagramUrl(event.target.value)} placeholder="Nom du compte ou https://instagram.com/..." className={inputClass} /></label>
               <button
                 type="button"
                 aria-expanded={isAdditionalLinksOpen}
@@ -329,16 +328,16 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
                 </span>
               </button>
               <div id="onboarding-additional-links" hidden={!isAdditionalLinksOpen} className="grid gap-4 md:col-span-2 md:grid-cols-2">
-                <label className="text-sm"><FieldLabel>Facebook</FieldLabel><input type="url" value={facebookUrl} onChange={(event) => setFacebookUrl(event.target.value)} placeholder="https://facebook.com/..." className={inputClass} /></label>
-                <label className="text-sm"><FieldLabel>TikTok</FieldLabel><input type="url" value={tiktokUrl} onChange={(event) => setTiktokUrl(event.target.value)} placeholder="https://tiktok.com/@..." className={inputClass} /></label>
-                <label className="text-sm"><FieldLabel>Tripadvisor</FieldLabel><input type="url" value={tripadvisorUrl} onChange={(event) => setTripadvisorUrl(event.target.value)} placeholder="https://tripadvisor.com/..." className={inputClass} /></label>
+                <label className="text-sm"><FieldLabel showOptional={false}>Facebook</FieldLabel><input type="url" value={facebookUrl} onChange={(event) => setFacebookUrl(event.target.value)} placeholder="https://facebook.com/..." className={inputClass} /></label>
+                <label className="text-sm"><FieldLabel showOptional={false}>TikTok</FieldLabel><input type="url" value={tiktokUrl} onChange={(event) => setTiktokUrl(event.target.value)} placeholder="https://tiktok.com/@..." className={inputClass} /></label>
+                <label className="text-sm"><FieldLabel showOptional={false}>Tripadvisor</FieldLabel><input type="url" value={tripadvisorUrl} onChange={(event) => setTripadvisorUrl(event.target.value)} placeholder="https://tripadvisor.com/..." className={inputClass} /></label>
               </div>
             </div>
           </div>
         ) : null}
 
         {activeStep.id === "pin" ? (
-          <div className="mt-6 max-w-xl">
+          <div className="mt-4 max-w-xl">
             <label className="text-sm">
               <FieldLabel required>Votre code PIN marchand</FieldLabel>
               <input type="text" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{4}" maxLength={4} minLength={4} required value={redemptionPin} onChange={(event) => setRedemptionPin(event.target.value.replace(/\D/g, ""))} className={inputClass} />
@@ -347,9 +346,9 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
           </div>
         ) : null}
 
-        {error ? <div role="alert" aria-live="assertive" className="mt-6 rounded-[8px] border border-coral-alert/30 bg-coral-alert/10 px-4 py-3 text-sm text-coral-alert">{error}</div> : null}
+        {error ? <div role="alert" aria-live="assertive" className="mt-4 rounded-[8px] border border-coral-alert/30 bg-coral-alert/10 px-4 py-3 text-sm text-coral-alert">{error}</div> : null}
 
-        <div className="mt-8 flex flex-col gap-3 border-t border-fog pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-3 border-t border-fog pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-3">
             <button type="button" onClick={() => setActiveIndex((current) => Math.max(current - 1, 0))} disabled={activeIndex === 0} className="okado-primary-action px-5 disabled:opacity-40">Retour</button>
           </div>
