@@ -7,6 +7,11 @@ const accountId = "merchant-onboarding-fixture:user-onboarding-fixture";
 const captured = new WeakMap<Page, Packet[]>();
 const eventId = (packet: Packet) => packet.distinct_id ?? packet.properties.distinct_id;
 const onboarding = (page: Page) => captured.get(page)!.filter(packet => packet.event.startsWith("onboarding_"));
+const onboardingCard = (page: Page) => page.getByTestId("auth-card");
+
+async function continueOnboarding(page: Page) {
+  await onboardingCard(page).getByRole("button", { name: "Continuer", exact: true }).click();
+}
 
 function packetsFrom(request: Request): Packet[] {
   let buffer = request.postDataBuffer();
@@ -49,9 +54,9 @@ async function fillProfile(page: Page) {
 
 async function reachPin(page: Page) {
   await fillProfile(page);
-  await page.getByRole("button", { name: "Continuer" }).click();
+  await continueOnboarding(page);
   await expect(page.getByRole("heading", { name: "Développez votre visibilité" })).toBeVisible();
-  await page.getByRole("button", { name: "Continuer" }).click();
+  await continueOnboarding(page);
   await expect(page.getByLabel("Votre code PIN marchand")).toBeVisible();
 }
 
@@ -107,13 +112,13 @@ test("Google landing screen: anonymous history joined before onboarding steps an
 
   await fillProfile(page);
   await captureVisualAt1280(page, info, "onboarding-profile");
-  await page.getByRole("button", { name: "Continuer" }).click();
+  await continueOnboarding(page);
   await page.getByLabel("Instagram").fill("https://instagram.com/PRIVATE_LINK_FIXTURE");
   await page.getByRole("button", { name: "Ajouter d’autres liens" }).click();
   await page.getByLabel("Facebook").fill("https://facebook.com/PRIVATE_SECONDARY_FIXTURE");
   await captureVisualAt1280(page, info, "onboarding-links");
   await page.getByRole("button", { name: "Masquer les autres liens" }).click();
-  await page.getByRole("button", { name: "Continuer" }).click();
+  await continueOnboarding(page);
   await page.getByLabel("Votre code PIN marchand").fill("9462");
   await captureVisualAt1280(page, info, "onboarding-pin");
 
@@ -148,7 +153,7 @@ test("progress, optional links, collapse state and mobile widths stay clear", as
   await expect(page.getByPlaceholder("Ex. : Bordeaux")).toBeVisible();
 
   await fillProfile(page);
-  await page.getByRole("button", { name: "Continuer" }).click();
+  await continueOnboarding(page);
   await expect(progress).toContainText("Étape 2 sur 3");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Développez votre visibilité");
   await expect(page.getByText("Tous les liens sont facultatifs et pourront être renseignés plus tard dans Mon compte.")).toBeVisible();
@@ -172,7 +177,7 @@ test("progress, optional links, collapse state and mobile widths stay clear", as
   }
 
   await page.getByRole("button", { name: "Masquer les autres liens" }).click();
-  await page.getByRole("button", { name: "Continuer" }).click();
+  await continueOnboarding(page);
   await expect(progress).toContainText("Étape 3 sur 3");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sécurisez la remise des cadeaux");
   await expect(page.getByLabel("Votre code PIN marchand")).toHaveValue("0000");
@@ -193,14 +198,14 @@ test("progress, optional links, collapse state and mobile widths stay clear", as
 test("a secondary-link URL validation error shows the expanded link section", async ({ page }) => {
   await page.goto("/dev/onboarding-tracking");
   await fillProfile(page);
-  await page.getByRole("button", { name: "Continuer" }).click();
+  await continueOnboarding(page);
   await page.getByRole("button", { name: "Ajouter d’autres liens" }).click();
 
   const facebook = page.getByLabel("Facebook");
   await facebook.fill("https://bad url");
   await expect(facebook).toHaveValue("https://bad url");
   await page.getByRole("button", { name: "Masquer les autres liens" }).click();
-  await page.getByRole("button", { name: "Continuer" }).click();
+  await continueOnboarding(page);
 
   await page.route("**/api/onboarding", route => route.fulfill({ status: 400, json: { error: "URL invalide." } }));
   await page.getByRole("button", { name: "Terminer la configuration", exact: true }).click();
@@ -214,7 +219,7 @@ test("a secondary-link URL validation error shows the expanded link section", as
 test("refusal, late consent, withdrawal and focus keep tracking optional and deduplicated", async ({ page }) => {
   await page.goto("/dev/onboarding-tracking");
   await page.getByRole("button", { name: "Refuser", exact: true }).click();
-  await page.getByRole("button", { name: "Continuer" }).click();
+  await continueOnboarding(page);
   await expect(page.getByText("Renseignez le nom de l’enseigne pour continuer.")).toBeVisible();
   expect(captured.get(page)).toEqual([]);
   await page.getByRole("button", { name: "Gérer les cookies" }).click();
@@ -230,7 +235,7 @@ test("refusal, late consent, withdrawal and focus keep tracking optional and ded
   await page.getByRole("button", { name: "Refuser", exact: true }).click();
   const count = captured.get(page)!.length;
   await fillProfile(page);
-  await page.getByRole("button", { name: "Continuer" }).click();
+  await continueOnboarding(page);
   await expect(page.getByRole("heading", { name: "Développez votre visibilité" })).toBeVisible();
   expect(captured.get(page)).toHaveLength(count);
   await page.getByRole("button", { name: "Gérer les cookies" }).click();
@@ -245,7 +250,7 @@ test("mobile: validation, HTTP, malformed response and network failures have sta
   await acceptBeforeVisit(context, baseURL!);
   await page.goto("/dev/onboarding-tracking");
   await expect.poll(() => onboarding(page).some(packet => packet.event === "onboarding_started")).toBe(true);
-  await page.getByRole("button", { name: "Continuer" }).click();
+  await continueOnboarding(page);
   await reachPin(page);
   await page.getByLabel("Votre code PIN marchand").fill("");
   await page.getByRole("button", { name: "Terminer la configuration", exact: true }).click();
