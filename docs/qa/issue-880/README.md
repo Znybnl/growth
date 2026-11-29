@@ -1,6 +1,6 @@
 # Issue #880 — compte rendu UX/UI
 
-État au 29 novembre 2026 — branche `codex/issue-880-merchant-onboarding`, basée sur `origin/main` (`74f206a`).
+État au 29 novembre 2026 — branche `codex/issue-880-merchant-onboarding`, rebasée sur `origin/main` (`38ccf6f`, intégration de #878). L’issue #877 reste ouverte.
 
 ## Résultat et analyse
 
@@ -87,12 +87,12 @@ La capture de l’accueil après finalisation n’est pas disponible dans ce fix
 - `npm run test:onboarding-tracking --workspace @okado/web-app` : 10/10 tests réussis.
 - `npm run test:marketing-action-library --workspace @okado/web-app` : 10/10 tests réussis, dont la confirmation que la validation existante rejette les trois liens secondaires mal formés avec `URL invalide.`.
 - E2E ciblés `onboarding centers`, `progress, optional links` et `secondary-link URL validation` : 3/3 réussis. Ils couvrent les titres H1, le groupe replié/ouvert et la conservation des valeurs, l’erreur d’URL secondaire, le PIN `0000`, le panneau illustré et les largeurs 320, 360, 390, 414, 768, 1280 et 1440 px sans débordement horizontal.
-- `e2e/auth-public.spec.ts` : 22 réussis, 1 ignoré. Les tests confirment que les formulaires d’inscription/connexion et le panneau partagé restent utilisables aux largeurs testées.
-- Suite combinée `e2e/onboarding-tracking.spec.ts e2e/auth-public.spec.ts` : 25 réussis, 1 ignoré, 3 échecs historiques documentés ci-dessous.
+- `e2e/auth-public.spec.ts` : 26 réussis, 1 ignoré. Après intégration de #878, les tests confirment que les formulaires d’inscription/connexion et le panneau partagé restent utilisables aux largeurs testées.
+- Suite combinée `e2e/onboarding-tracking.spec.ts e2e/auth-public.spec.ts` sur `main` incluant #878 : 29 réussis, 1 ignoré, 3 échecs historiques documentés ci-dessous.
 - `npm run build --workspace @okado/web-app` : réussi avec Next.js 16.4.6.
 - `git diff --check` : réussi.
 
-Les trois échecs historiques sont inchangés : absence de `$pageview`, bouton de consentement « Refuser » absent et événement `onboarding_started` indisponible avec le cookie de consentement du fixture. Ils empêchent les tests existants de suivre le flux complet dans cet environnement. Ils n’ont été ni modifiés ni contournés. Les réexécuter après intégration des chantiers #877 et #878. Aucun compte réel, e-mail réel, événement PostHog réel ou appel Google Places externe n’a été utilisé.
+Après le rebase sur #878, les trois échecs historiques persistent : absence de `$pageview`, bouton de consentement « Refuser » absent et événement `onboarding_started` indisponible avec le cookie de consentement du fixture. Ils empêchent les tests existants de suivre le flux complet dans cet environnement. Ils n’ont été ni modifiés ni contournés. #878 est maintenant intégré ; réexécuter cette suite après intégration de #877. Aucun compte réel, e-mail réel, événement PostHog réel ou appel Google Places externe n’a été utilisé.
 
 ## Risques et décisions de livraison
 
@@ -102,5 +102,5 @@ Les trois échecs historiques sont inchangés : absence de `$pageview`, bouton d
 - Le retour réel vers l’accueil nécessite un fixture authentifié pour une validation visuelle. La cible `/?welcome=1` et le code serveur de succès sont hors diff.
 - Fichiers du dernier ajustement : `apps/web-app/src/components/auth/onboarding-flow.tsx`, `apps/web-app/e2e/onboarding-tracking.spec.ts`, `apps/web-app/src/lib/marketing-action-library.test.mjs`, `docs/qa/issue-880/README.md` et les nouvelles captures `docs/qa/issue-880/final-after/`.
 - Aucun changement à `docs/PRODUCT.md`, `docs/DOMAIN_RULES.md` ou au tracking : les règles produit et métier restent inchangées.
-- Commits de la branche : `50399b0` (refonte), `613f393` (premier compte rendu) et `1dd1057` (ajustement final et tests). La compatibilité avec `main` et les checks CI seront vérifiés après le push et l’ouverture de PR autorisés.
+- Commits de la branche : `6944eac` (refonte), `9d6d35d` (premier compte rendu), `43dad78` (ajustement final et tests) et `088b325` (captures finales). Le rebase sur `origin/main` (`38ccf6f`) s’est terminé sans conflit.
 - Aucun merge, promotion ou déploiement en production n’a eu lieu.
