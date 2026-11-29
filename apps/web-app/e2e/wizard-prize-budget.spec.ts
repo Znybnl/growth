@@ -25,6 +25,60 @@ async function add(page: Page, label: string, probability: string, cost?: string
   await editor.getByRole("button", { name: "Ajouter le lot", exact: true }).click();
 }
 
+test("issue 885 : état vide sans débordement sur les largeurs de référence", async ({ page }, info) => {
+  await open(page);
+  await removeFirst(page);
+  const viewports = [
+    [320, 568], [360, 800], [390, 844], [414, 844], [740, 390],
+    [768, 900], [1024, 768], [1280, 600], [1280, 720], [1440, 900],
+  ] as const;
+
+  for (const [width, height] of viewports) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+      const main = document.querySelector<HTMLElement>(".okado-workspace-shell main");
+      if (main) main.scrollTop = 0;
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    });
+    await assertNoPageOverflow(page);
+    const emptyState = page.getByTestId("wizard-prize-empty-state");
+    await expect(emptyState).toBeVisible();
+    await expect(emptyState.getByRole("button", { name: "Trouver des idées de lots", exact: true })).toBeVisible();
+    await expect(emptyState.getByRole("button", { name: "Créer un lot", exact: true })).toBeVisible();
+    if ([[320, 568], [390, 844], [740, 390], [1280, 720], [1440, 900]].some(([w, h]) => w === width && h === height)) {
+      const path = info.outputPath(`etat-vide-${width}x${height}.png`);
+      await page.screenshot({ path, animations: "disabled" });
+      await info.attach(`État vide — ${width}×${height}`, { path, contentType: "image/png" });
+      if (width === 390 || width === 1280) {
+        const metrics = await page.evaluate(() => {
+          const main = document.querySelector<HTMLElement>(".okado-workspace-shell main");
+          const state = document.querySelector<HTMLElement>("[data-testid='wizard-prize-empty-state']");
+          return { documentHeight: document.documentElement.scrollHeight, mainHeight: main?.scrollHeight, stateHeight: state?.getBoundingClientRect().height };
+        });
+        console.info(`Issue 885 layout ${width}×${height}:`, metrics);
+      }
+    }
+  }
+});
+
+test("issue 885 : répartition à 100 % et jeu 100 % gagnant restent lisibles", async ({ page }, info) => {
+  await open(page);
+  const table = page.getByTestId("wizard-prize-table");
+  await table.getByRole("spinbutton").first().fill("100");
+  await expect(page.getByTestId("wizard-prize-distribution")).toHaveAttribute("aria-label", /100 % de chances de gagner/);
+  await table.scrollIntoViewIfNeeded();
+  await captureVisualAt1280(page, info, "repartition-100-pour-cent", 720);
+
+  const rules = page.getByTestId("wizard-prize-rules");
+  const guaranteed = rules.getByRole("checkbox", { name: "Jeu 100 % gagnant", exact: true });
+  await guaranteed.check();
+  await expect(guaranteed).toBeChecked();
+  await rules.scrollIntoViewIfNeeded();
+  await captureVisualAt1280(page, info, "jeu-100-pour-cent-gagnant", 720);
+});
+
 test("@visual-1280 coûts conservés et budget masqué dans le wizard", async ({ page }, info) => {
   const writes: Array<{ prizes: Array<{ label: string; estimatedUnitCost: number; estimatedUnitCostKnown?: boolean }> }> = [];
   await page.route("**/api/campaigns/setup", route => { writes.push(route.request().postDataJSON()); return route.fulfill({ json: { campaign: { id: "template-proof-campaign" } } }); });
@@ -32,8 +86,15 @@ test("@visual-1280 coûts conservés et budget masqué dans le wizard", async ({
   await add(page, "RITUEL", "3", "20");
   await add(page, "MASQUE", "17");
   await expect(page.getByTestId("wizard-prize-budget")).toHaveCount(0);
+  await page.getByTestId("wizard-prize-table").scrollIntoViewIfNeeded();
+  await captureVisualAt1280(page, info, "composition-plusieurs-lots", 720);
+  await page.getByRole("button", { name: "Créer un lot", exact: true }).click();
+  const create = page.getByRole("dialog", { name: "Créer un lot", exact: true });
+  await captureVisualAt1280(page, info, "editeur-lot-creation", 720);
+  await create.getByRole("button", { name: "Annuler", exact: true }).click();
   await page.getByRole("button", { name: "Modifier MASQUE", exact: true }).click();
   const editor = page.getByRole("dialog", { name: "Modifier le lot", exact: true });
+  await captureVisualAt1280(page, info, "editeur-lot-modification", 720);
   await expect(editor.getByLabel(/^Coût unitaire estimé/)).toHaveValue("");
   await editor.getByLabel(/^Coût unitaire estimé/).fill("0");
   await editor.getByRole("button", { name: "Enregistrer le lot", exact: true }).click();
@@ -45,17 +106,56 @@ test("@visual-1280 coûts conservés et budget masqué dans le wizard", async ({
   expect(writes[0].prizes.find(item => item.label === "MASQUE")).toMatchObject({ estimatedUnitCost: 0, estimatedUnitCostKnown: true });
 });
 
-test("phase 5 : état vide et trois entrées vers les bons onglets", async ({ page }) => {
+test("issue 885 : état vide compact, bibliothèque conservée et catalogue chargé à la demande", async ({ page }) => {
   await open(page); await removeFirst(page);
-  for (const [button, tab] of [["Créer rapidement", "Compositions"], ["Explorer les suggestions", "Suggestions"], ["Retrouver mes lots précédents", "Mes lots"]]) {
-    await page.getByRole("button", { name: new RegExp(`^${button}`) }).click();
-    const dialog = page.getByRole("dialog", { name: "Ajouter des lots", exact: true });
+  const catalogRequests: string[] = [];
+  page.on("request", request => {
+    if (request.url().includes("/api/prize-suggestions?")) catalogRequests.push(request.url());
+  });
+  await expect(page.getByRole("heading", { name: "Que souhaitez-vous faire gagner ?", exact: true })).toBeVisible();
+  await expect(page.getByText("Découvrez des idées de cadeaux adaptées à votre activité ou créez vos propres lots.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Choisissez votre point de départ", exact: true })).toHaveCount(0);
+  await expect(page.getByTestId("wizard-starter-compositions")).toHaveCount(0);
+  await expect(page.getByTestId("wizard-prize-distribution")).toHaveCount(0);
+  await expect(page.getByTestId("wizard-losing-probability")).toHaveCount(0);
+  await expect(page.getByTestId("wizard-losing-probability-segment")).toHaveCount(0);
+  await expect(page.getByRole("alert").filter({ hasText: "Vérifiez la dotation avant de continuer" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Trouver des idées de lots", exact: true })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Créer un lot", exact: true })).toHaveCount(1);
+  expect(catalogRequests).toHaveLength(0);
+
+  const catalogRequest = page.waitForRequest(request => request.url().includes("/api/prize-suggestions?"));
+  await page.getByRole("button", { name: "Trouver des idées de lots", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Ajouter des lots", exact: true });
+  await expect(dialog.getByRole("tab", { name: "Suggestions", exact: true })).toHaveAttribute("aria-selected", "true");
+  await catalogRequest;
+  await expect.poll(() => catalogRequests.length).toBe(1);
+  for (const tab of ["Mes lots", "Compositions"]) {
+    await dialog.getByRole("tab", { name: tab, exact: true }).click();
     await expect(dialog.getByRole("tab", { name: tab, exact: true })).toHaveAttribute("aria-selected", "true");
-    await page.keyboard.press("Escape");
-    await expect(page.getByTestId("wizard-prize-row")).toHaveCount(0);
   }
-  await page.getByRole("button", { name: /^Créer mes lots/ }).click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId("wizard-prize-row")).toHaveCount(0);
+  await page.getByRole("button", { name: "Créer un lot", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Créer un lot", exact: true })).toBeVisible();
+});
+
+test("issue 885 : une tentative de publication affiche la validation, le brouillon vide reste sauvegardable", async ({ page }) => {
+  const writes: Array<{ isActive: boolean; prizes: unknown[] }> = [];
+  await page.route("**/api/campaigns/setup", route => {
+    writes.push(route.request().postDataJSON());
+    return route.fulfill({ json: { campaign: { id: "template-proof-campaign" } } });
+  });
+  await open(page); await removeFirst(page);
+  await page.getByTestId("wizard-footer").getByRole("button", { name: "Continuer", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Vérifiez la dotation avant de continuer" })).toHaveCount(0);
+  await page.getByTestId("wizard-save-toolbar").getByRole("button", { name: "Publier", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Vérifiez la dotation avant de continuer" })).toBeVisible();
+  expect(writes).toHaveLength(0);
+  await page.getByTestId("wizard-footer").getByRole("button", { name: "Enregistrer le brouillon", exact: true }).click();
+  await expect.poll(() => writes.length).toBe(1);
+  expect(writes[0]).toMatchObject({ isActive: false, prizes: [] });
 });
 
 test("@visual-1280 phase 5 : paramètres explicites, limites et sauvegarde sans correction silencieuse", async ({ page }, info) => {
