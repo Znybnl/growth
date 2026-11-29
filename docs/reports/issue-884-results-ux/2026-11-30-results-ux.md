@@ -104,4 +104,4 @@ Limites restantes : le jeu de captures est synthétique ; l’accessibilité a �
 
 Dans le périmètre vérifié, les six indicateurs, leurs calculs, les données, les contacts, les consentements, les exports, les actions opérationnelles, les permissions et les performances existantes sont préservés. Seule leur présentation et leur organisation changent. Les changements restent sur la branche locale `codex/issue-884-results-ux`; aucun push, PR, merge ou déploiement n’a été lancé conformément à la consigne de l’issue concernant les previews.
 
-Référence du commit local : à compléter après validation finale.
+Commit local d’implémentation : `ecf8540`. La version finale de ce rapport est consignée dans le commit documentaire qui suit.
