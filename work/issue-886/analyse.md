@@ -102,4 +102,4 @@ Les étapes Apparence et Actions, la confirmation d'enregistrement, le mécanism
 - work/issue-886/analyse.md
 - Captures avant et après dans work/issue-886/baseline/ et work/issue-886/after/
 
-La référence du commit local sera ajoutée après la création du commit. Aucun push, preview Vercel, merge ou déploiement n'a été lancé.
+Commit local de l'intégration : fa41467 (fix(wizard): clarify game copy (#886)). Le compte rendu mis à jour et les captures sont livrés dans le commit documentaire suivant de cette branche. Aucun push, preview Vercel, merge ou déploiement n'a été lancé.
