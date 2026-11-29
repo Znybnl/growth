@@ -3,6 +3,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import { buildResultsSearchUrl } from "@/lib/results-search";
+
 type DataSearchFormProps = {
   campaignId: string;
   initialValue: string;
@@ -14,31 +16,23 @@ export function DataSearchForm({ campaignId, initialValue }: DataSearchFormProps
   const [value, setValue] = useState(initialValue);
 
   function apply(nextValue: string) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("campaign", campaignId);
-    params.delete("page");
-
-    const trimmed = nextValue.trim();
-    if (trimmed) {
-      params.set("q", trimmed);
-    } else {
-      params.delete("q");
-    }
-
-    const queryString = params.toString();
-    router.replace(queryString ? `/data?${queryString}` : "/data");
+    router.replace(buildResultsSearchUrl(searchParams.toString(), campaignId, nextValue));
   }
 
   return (
     <form
-      className="min-w-[280px] flex-1"
+      className="w-full min-w-0 flex-1"
       onSubmit={(event) => {
         event.preventDefault();
         apply(value);
       }}
     >
-      <div className="flex gap-3">
+      <label htmlFor="results-contact-search" className="mb-2 block text-sm font-medium text-graphite">
+        Rechercher par e-mail ou code de retrait
+      </label>
+      <div className="flex min-w-0 gap-2">
         <input
+          id="results-contact-search"
           type="search"
           value={value}
           onChange={(event) => {
@@ -49,8 +43,8 @@ export function DataSearchForm({ campaignId, initialValue }: DataSearchFormProps
               apply("");
             }
           }}
-          placeholder="Rechercher par code de retrait ou e-mail client"
-          className="w-full rounded-[12px] border border-[#cfcfcf] bg-white px-4 py-3 text-sm text-carbon outline-none focus:border-aubergine focus:ring-2 focus:ring-aubergine/15"
+          placeholder="E-mail ou code de retrait"
+          className="min-w-0 w-full flex-1 rounded-[var(--okado-radius-control)] border border-border bg-white px-3 py-3 text-sm text-carbon outline-none focus:border-aubergine focus:ring-2 focus:ring-aubergine/15 sm:px-4"
         />
         {value ? (
           <button
@@ -59,7 +53,7 @@ export function DataSearchForm({ campaignId, initialValue }: DataSearchFormProps
               setValue("");
               apply("");
             }}
-            className="cursor-pointer rounded-[4px] border border-border bg-white px-4 py-3 text-sm font-semibold text-carbon hover:bg-purple-haze"
+            className="shrink-0 cursor-pointer rounded-[var(--okado-radius-control)] border border-border bg-white px-3 py-3 text-sm font-semibold text-carbon hover:bg-purple-haze sm:px-4"
           >
             Effacer
           </button>
