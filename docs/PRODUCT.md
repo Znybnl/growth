@@ -318,6 +318,10 @@ légende, sélection et mise au point clavier.
 - **Résultat attendu** : les données, réglages et accès restent correctement rattachés à chaque établissement.
 - **Mesure de réussite** : aucun établissement ne peut modifier ou consulter les données d'un autre sans autorisation.
 
+## Inscription marchand simplifiée — #878
+
+L’inscription par e-mail demande uniquement l’e-mail et le mot de passe. Le prénom et le nom ne sont pas inventés ni déduits de l’adresse e-mail ; ils restent éditables dans Mon compte. Le mot de passe reste soumis aux contrôles Auth existants, sans confirmation séparée. Le bouton Google, l’acceptation distincte des CGV, l’essai de 30 jours, le parcours d’onboarding et les intégrations existantes restent préservés. La réassurance affichée — « 30 jours d’essai gratuit », « Sans carte bancaire » et « Sans engagement » — suit la promesse approuvée ; ses trois lignes restent rapprochées avec un interligne réduit.
+
 ## Priorités produit actuelles
 
 - **Maintenant** : fiabilité des parcours marchand, client et retrait ; cohérence du wizard de création ; sécurité et lisibilité des données.

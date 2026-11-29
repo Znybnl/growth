@@ -22,6 +22,7 @@ import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
 import Stripe from "stripe";
 import { defaultMerchantLogoText, resolveMerchantLogoText } from "@/lib/merchant-logo-text";
 import { normalizeInstagramAccountInput } from "@/lib/marketing-action-library";
+import { normalizeMerchantSignupNames } from "@/lib/merchant-signup-contract";
 
 type MerchantRow = {
   id: string;
@@ -742,10 +743,6 @@ export async function createMerchantAccountInSupabase(input: MerchantSignUpInput
   const supabase = getSupabaseAdmin();
   const email = input.email.trim().toLowerCase();
 
-  if (input.password !== input.confirmPassword) {
-    throw new Error("Les mots de passe ne correspondent pas.");
-  }
-
   const existing = await supabase
     .from("merchant_users")
     .select("id")
@@ -758,8 +755,7 @@ export async function createMerchantAccountInSupabase(input: MerchantSignUpInput
 
   const merchantId = generateId("merchant");
   const userId = generateId("user");
-  const firstName = input.firstName.trim();
-  const lastName = input.lastName.trim();
+  const { firstName, lastName } = normalizeMerchantSignupNames(input);
   const companyName = input.companyName.trim();
   const city = input.city.trim();
   const phone = (input.phone ?? "").trim();

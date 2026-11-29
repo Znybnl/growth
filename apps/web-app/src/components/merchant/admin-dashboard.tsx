@@ -97,7 +97,7 @@ export function AdminDashboard({ overview, query = "" }: { overview: SaasAdminOv
                 return <tr key={user.id} className="text-graphite">
                   <td className="px-3 py-4">
                     <div className="min-w-0 break-words">
-                    <p className="font-medium">{`${user.firstName} ${user.lastName}`.trim()}</p>
+                    <p className="font-medium">{`${user.firstName} ${user.lastName}`.trim() || "Nom non renseigné"}</p>
                     <p className="mt-1 break-all text-xs text-ash">{user.email}</p>
                     </div>
                   </td>

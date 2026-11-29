@@ -1,4 +1,5 @@
 import { conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
+import { normalizeMerchantSignupNames } from "@/lib/merchant-signup-contract";
 import { hasLocalGoogleClickAcceptance } from "@/lib/google-click-acceptance";
 import { buildDuplicatedGoogleClickSetting } from "@/lib/campaign-duplication";
 import { selectGuaranteedPrize } from "@/lib/guaranteed-draw";
@@ -1040,14 +1041,9 @@ function createMerchantAccountInMemory(input: MerchantSignUpInput) {
     throw new Error("Un compte existe déjà avec cette adresse e-mail.");
   }
 
-  if (input.password !== input.confirmPassword) {
-    throw new Error("Les mots de passe ne correspondent pas.");
-  }
-
   const merchantId = generateId("merchant");
   const userId = generateId("user");
-  const firstName = input.firstName.trim();
-  const lastName = input.lastName.trim();
+  const { firstName, lastName } = normalizeMerchantSignupNames(input);
   const companyName = input.companyName.trim();
   const city = input.city.trim();
   const phone = (input.phone ?? "").trim();
