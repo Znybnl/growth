@@ -34,6 +34,13 @@ Les participations ne prouvent pas qu’un client externe a joué. Aucun texte n
 
 Les conseils sectoriels sont omis : aucun nouveau calcul ni appel n’est ajouté pour personnaliser les conseils à partir d’informations dont la fiabilité n’est pas confirmée. Aucun événement PostHog, mécanisme de progression, changement de consentement ou automatisation Brevo n’est ajouté.
 
+### Finalisation de la PR #872
+
+- Le graphique monte son `ResizeObserver` seulement lorsque le graphique est rendu et le démonte lorsqu’une période redevient vide. Le changement de période vide → active → vide → active est couvert, ainsi que les redimensionnements ordinateur/mobile.
+- Pour un compte sans `workspaceId`, l’accompagnement à la diffusion est masqué quand `getMerchantBillingSummary` indique un accès commercial verrouillé. Cette décision réutilise les données déjà chargées et le helper d’accès existant.
+- Pour un compte rattaché à un workspace, le dashboard ne reçoit pas l’état de facturation effectif du workspace. Le parcours public le résout séparément dans `merchant_workspaces`. Sans lecture supplémentaire, le dashboard ne peut donc pas déterminer sûrement l’accès dans ce cas ; l’accompagnement reste inchangé pour une vue d’établissement et cette limite est conservée. La vue agrégée multisite continue de masquer les actions spécifiques à un établissement.
+- Quand l’accompagnement à la diffusion apparaît, « Créer un jeu » conserve son lien mais devient secondaire ; « Afficher mon QR code » reste l’action principale. Les autres états gardent leur hiérarchie actuelle.
+
 ## Fonctions préservées
 
 Les définitions et calculs de participation, consommation, gains et taux ne changent pas. La recherche, la liste des campagnes, les contacts récents différés, les lots à remettre, les stocks, les alertes opérationnelles, la sélection d’établissement, les permissions, les liens QR/affiche et le Wizard existants restent en place. Les règles de données multisite ne changent pas.
@@ -64,6 +71,8 @@ Toutes les captures après sont des vues de l’application Next.js réelle sur 
 | Aucun jeu | [Capture](no-games-desktop-1440x1000.png) | [Capture](no-games-mobile-390x844.png) |
 | Campagne inactive | [Capture](inactive-desktop-1440x1000.png) | [Capture](inactive-mobile-390x844.png) |
 | Publié, aucune participation (91 scans dans la fixture) | [Capture](published-empty-desktop-1440x1000.png) | [Capture](published-empty-mobile-390x844.png) |
+| Priorité visuelle à la diffusion, 1280 × 720 | [Capture](diffusion-prioritaire-1280x720.png) | — |
+| Accès commercial expiré (sans workspace) : pas d’invitation à diffuser | [Capture](expired-access-desktop-1440x1000.png) | [Capture](expired-access-mobile-390x844.png) |
 | Première participation | [Capture](first-participation-desktop-1440x1000.png) | [Capture](first-participation-mobile-390x844.png) |
 | Usage régulier et abonnement actif | [Capture](regular-desktop-1440x1000.png) | [Capture](regular-mobile-390x844.png) |
 | Essai : 3 jours restants | [Capture](trial-near-end-desktop-1440x1000.png) | [Capture](trial-near-end-mobile-390x844.png) |
@@ -83,7 +92,7 @@ Le contrôle structurel avant/après est donc : **même chemin de données, aucu
 
 - `npm run lint:web` : passe, quatre avertissements préexistants dans `sign-up-form.tsx`, `account-location-panel.tsx` et `location-manager.tsx`.
 - `npx tsc --noEmit -p apps/web-app/tsconfig.json` : passe.
-- `npm exec -- playwright test e2e/dashboard-activation.spec.ts e2e/dashboard-responsive.spec.ts` : 5 tests réussis, dont les largeurs 320, 390, 768, 1280 et 1440 px.
+- `npm exec -- playwright test e2e/dashboard-activation.spec.ts e2e/dashboard-responsive.spec.ts` : 7 tests réussis, dont les transitions vide → active → vide → active du graphique, les changements de largeur, l’accès expiré, la hiérarchie des actions et les états responsive à 320, 390, 768, 1280 et 1440 px.
 - `npm run test:metrics -w @okado/web-app` : 21 tests réussis.
 - `npm run test:page-performance -w @okado/web-app` : 17 tests réussis.
 - `npm run test:dependency-audit -w @okado/web-app` : 10 tests réussis.

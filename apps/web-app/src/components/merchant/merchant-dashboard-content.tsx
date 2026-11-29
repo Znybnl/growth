@@ -12,6 +12,7 @@ import { DashboardOperationalAlerts } from "@/components/merchant/dashboard-oper
 import { OnboardingWelcomeDialog } from "@/components/merchant/onboarding-welcome-dialog";
 import { EmptyState, MetricCard, PageHeader } from "@/components/ui/workspace";
 import { formatPercent } from "@/lib/format";
+import { getMerchantBillingSummary } from "@/lib/billing";
 import { calculateCampaignConsumptionMetrics } from "@/lib/dashboard-metrics";
 import { stockState as getStockState } from "@/lib/metric-rules";
 import type { MerchantDashboardData, MerchantRecentContact } from "@/lib/types";
@@ -52,7 +53,9 @@ export function MerchantDashboardContent({
     0,
   );
   const showFirstParticipationGuidance = !isWorkspaceView && query.length === 0 && participationCount === 1;
-  const showDiffusionGuidance = !isWorkspaceView && query.length === 0 && activeCampaigns.length > 0 && participationCount === 0;
+  const isMerchantBillingLocked = !dashboard.merchant.workspaceId &&
+    getMerchantBillingSummary(dashboard.merchant).isBillingLocked;
+  const showDiffusionGuidance = !isWorkspaceView && query.length === 0 && activeCampaigns.length > 0 && participationCount === 0 && !isMerchantBillingLocked;
   const singleActiveCampaign = activeCampaigns.length === 1 ? activeCampaigns[0] : null;
   const activePrizeInventory = dashboard.prizeInventory.filter((item) =>
     activeCampaignIds.has(item.campaignId),
@@ -84,7 +87,7 @@ export function MerchantDashboardContent({
           <Link
             href="/campaigns/new/guided"
             prefetch={false}
-            className="okado-filled-action px-5"
+            className={`${showDiffusionGuidance ? "okado-secondary-action" : "okado-filled-action"} px-5`}
           >
             Créer un jeu
           </Link>

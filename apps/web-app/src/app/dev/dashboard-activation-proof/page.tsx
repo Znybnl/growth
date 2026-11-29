@@ -7,7 +7,7 @@ import type { CampaignPerformance, Merchant, MerchantDashboardData, MerchantRece
 
 export const metadata = { robots: { index: false, follow: false } };
 
-const scenarios = ["current", "no-games", "inactive", "published-empty", "first-results", "regular", "trial", "workspace"] as const;
+const scenarios = ["current", "no-games", "inactive", "published-empty", "expired-access", "chart-transition", "first-results", "regular", "trial", "workspace"] as const;
 type Scenario = (typeof scenarios)[number];
 
 function getActivityPoints(hasActivity: boolean, regular: boolean) {
@@ -102,6 +102,8 @@ export default async function DashboardActivationProofPage({ searchParams }: {
   };
   const merchant: Merchant = scenario === "trial"
     ? { ...baseMerchant, trialEndDate: "2026-12-02T12:00:00.000Z" }
+    : scenario === "expired-access"
+      ? { ...baseMerchant, trialEndDate: "2026-11-07T00:00:00.000Z" }
     : scenario === "current"
       ? { ...baseMerchant, trialEndDate: "2026-11-07T00:00:00.000Z" }
       : scenario === "regular"
@@ -133,11 +135,15 @@ export default async function DashboardActivationProofPage({ searchParams }: {
     totalLeads: campaigns.reduce((total, item) => total + item.kpis.leads, 0),
     totalRedeemed: campaigns.reduce((total, item) => total + item.kpis.redeemed, 0),
     averageConversion: 0,
-    activityPoints: scenario === "first-results"
-      ? getActivityPoints(false, false).map((point, index) => index === 29
-          ? { ...point, scans: 3, participations: 1 }
+    activityPoints: scenario === "chart-transition"
+      ? getActivityPoints(false, false).map((point, index) => index === 15
+          ? { ...point, scans: 12, participations: 4 }
           : point)
-      : getActivityPoints(scenario === "regular" || scenario === "current", scenario === "regular"),
+      : scenario === "first-results"
+        ? getActivityPoints(false, false).map((point, index) => index === 29
+            ? { ...point, scans: 3, participations: 1 }
+            : point)
+        : getActivityPoints(scenario === "regular" || scenario === "current", scenario === "regular"),
   };
   const recentCampaign = campaigns.find((item) => item.kpis.games > 0);
   const contacts: MerchantRecentContact[] = recentCampaign ? [

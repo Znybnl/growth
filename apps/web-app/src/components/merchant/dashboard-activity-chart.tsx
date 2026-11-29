@@ -38,13 +38,6 @@ export function DashboardActivityChart({
   const [period, setPeriod] = useState<number>(7);
   const chartRef = useRef<HTMLDivElement>(null);
   const [chartWidth, setChartWidth] = useState(900);
-  useEffect(() => {
-    const node = chartRef.current;
-    if (!node) return;
-    const observer = new ResizeObserver(([entry]) => setChartWidth(Math.max(240, Math.floor(entry.contentRect.width))));
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
 
   const data = useMemo(() => {
     const visiblePoints = points.slice(-Math.min(period, points.length || period));
@@ -55,6 +48,17 @@ export function DashboardActivityChart({
     }));
   }, [period, points]);
   const hasActivity = data.some((point) => point.scans > 0 || point.participations > 0);
+
+  useEffect(() => {
+    if (!hasActivity) return;
+    const node = chartRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setChartWidth(Math.max(240, Math.floor(entry.contentRect.width))),
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasActivity]);
 
   const chartHeight = chartWidth < 640 ? 250 : 314;
   const plot = { left: 48, right: 24, top: 24, bottom: 44 };
