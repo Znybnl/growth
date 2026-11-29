@@ -87,7 +87,16 @@ test("recherche et statut se combinent, les cartes mobiles gardent les noms et m
   const table = page.getByRole("table", { name: "Campagnes et indicateurs" });
   await expect(table.getByText("Taux de consommation", { exact: true }).last()).toBeHidden();
   const longTitle = table.getByText("Ticket du samedi au nom volontairement très long", { exact: true });
-  expect(await longTitle.evaluate(element => getComputedStyle(element).webkitLineClamp)).toBe("2");
+  const longTitleLayout = await longTitle.evaluate(element => ({
+    text: element.textContent?.trim(),
+    width: element.clientWidth,
+    scrollWidth: element.scrollWidth,
+    height: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+  }));
+  expect(longTitleLayout.text).toBe("Ticket du samedi au nom volontairement très long");
+  expect(longTitleLayout.scrollWidth).toBeLessThanOrEqual(longTitleLayout.width + 1);
+  expect(longTitleLayout.scrollHeight).toBeLessThanOrEqual(longTitleLayout.height + 1);
   await page.getByRole("searchbox").fill("SAMEDI");
   await page.getByRole("button", { name: "Filtrer", exact: true }).click();
   await expect(page).toHaveURL(/q=SAMEDI/);

@@ -21,11 +21,10 @@ export function CampaignListTable({ campaigns, allowAdminDuplicate = false }: {
         <div role="rowgroup" className={styles.header}>
           <div role="row" className={`okado-table-header ${styles.row}`}>
             <span role="columnheader">Campagne</span>
-            <span role="columnheader">Jeu</span>
-            <span role="columnheader">Participations</span>
-            <span role="columnheader">Gagnants</span>
-            <span role="columnheader">Lots utilisés</span>
-            <span role="columnheader" className={styles.consumption}>
+            <span role="columnheader" className={styles.numericHeader}>Participations</span>
+            <span role="columnheader" className={styles.numericHeader}>Gagnants</span>
+            <span role="columnheader" className={styles.numericHeader}>Lots utilisés</span>
+            <span role="columnheader" className={`${styles.consumption} ${styles.numericHeader}`}>
               Taux de consommation <ConsumptionRateInfo id="campaign-consumption-help" />
             </span>
             <span role="columnheader" className="sr-only">Actions</span>
@@ -35,7 +34,6 @@ export function CampaignListTable({ campaigns, allowAdminDuplicate = false }: {
           {campaigns.map((item) => {
             const { lotsUsed, consumptionRate } = calculateCampaignConsumptionMetrics(item.wins, item.redeemed);
             const metrics = [
-              ["Jeu", gameTypeLabel(item.gameType)],
               ["Participations", item.games],
               ["Gagnants", item.wins],
               ["Lots utilisés", countFormatter.format(lotsUsed)],
@@ -44,10 +42,18 @@ export function CampaignListTable({ campaigns, allowAdminDuplicate = false }: {
             return (
               <div key={item.id} role="row" className={`okado-table-row ${styles.row}`}>
                 <div role="rowheader" className={styles.identity}>
-                  <StatusBadge tone={item.isActive ? "active" : "muted"}>{item.isActive ? "Active" : "En pause"}</StatusBadge>
-                  <div className="min-w-0">
+                  <div className={styles.identityMain}>
+                    <StatusBadge className={styles.statusBadge} tone={item.isActive ? "active" : "muted"}>
+                      {item.isActive ? "Active" : "En pause"}
+                    </StatusBadge>
                     <p className={`${styles.title} font-semibold text-graphite`} title={item.title}>{item.title}</p>
-                    <p className={`${styles.subtitle} truncate text-sm text-ash`} title={item.subtitle}>{item.subtitle}</p>
+                  </div>
+                  <div className={styles.identityDetails}>
+                    <span className={styles.gameType}>{gameTypeLabel(item.gameType)}</span>
+                    {item.subtitle ? <>
+                      <span className={styles.detailSeparator} aria-hidden="true">·</span>
+                      <p className={styles.subtitle} title={item.subtitle}>{item.subtitle}</p>
+                    </> : null}
                   </div>
                 </div>
                 {metrics.map(([label, value]) => (
@@ -56,7 +62,7 @@ export function CampaignListTable({ campaigns, allowAdminDuplicate = false }: {
                       {label}
                       {label === "Taux de consommation" ? <ConsumptionRateInfo id={`consumption-help-${item.id}`} /> : null}
                     </span>
-                    <span className={label === "Jeu" ? "text-ash" : "tabular-nums font-semibold text-graphite"}>{value}</span>
+                    <span className="tabular-nums font-semibold text-graphite">{value}</span>
                   </div>
                 ))}
                 <div role="cell" className={styles.actions}>
