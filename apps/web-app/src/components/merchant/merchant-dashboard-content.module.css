@@ -1,0 +1,17 @@
+:global(.okado-workspace-shell) .kpis :global(.okado-metric-card) {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--color-aubergine);
+  border-radius: var(--okado-radius-card);
+  background: var(--card);
+  padding: 1rem;
+}
+
+:global(.okado-workspace-shell) .kpis :global(.okado-metric-card__value) {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 767px) {
+  :global(.okado-workspace-shell) .kpis :global(.okado-metric-card) {
+    padding: 0.875rem 0.75rem;
+  }
+}

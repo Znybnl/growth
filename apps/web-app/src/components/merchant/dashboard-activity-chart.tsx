@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, ChevronDown } from "lucide-react";
+import { Activity, CalendarDays, ChevronDown } from "lucide-react";
 
 import { FieldSelect } from "@/components/ui/field";
 
@@ -38,13 +38,6 @@ export function DashboardActivityChart({
   const [period, setPeriod] = useState<number>(7);
   const chartRef = useRef<HTMLDivElement>(null);
   const [chartWidth, setChartWidth] = useState(900);
-  useEffect(() => {
-    const node = chartRef.current;
-    if (!node) return;
-    const observer = new ResizeObserver(([entry]) => setChartWidth(Math.max(240, Math.floor(entry.contentRect.width))));
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
 
   const data = useMemo(() => {
     const visiblePoints = points.slice(-Math.min(period, points.length || period));
@@ -54,6 +47,18 @@ export function DashboardActivityChart({
       date: formatShortDate(point.label),
     }));
   }, [period, points]);
+  const hasActivity = data.some((point) => point.scans > 0 || point.participations > 0);
+
+  useEffect(() => {
+    if (!hasActivity) return;
+    const node = chartRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setChartWidth(Math.max(240, Math.floor(entry.contentRect.width))),
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasActivity]);
 
   const chartHeight = chartWidth < 640 ? 250 : 314;
   const plot = { left: 48, right: 24, top: 24, bottom: 44 };
@@ -111,19 +116,21 @@ export function DashboardActivityChart({
         </div>
       </div>
 
-      <div className="flex items-center gap-5 px-5 pt-4 text-sm text-graphite">
-        <span className="inline-flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-aubergine" />
-          Scans
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-deep-plum" />
-          Participations
-        </span>
-      </div>
+      {hasActivity ? (
+        <div className="flex items-center gap-5 px-5 pt-4 text-sm text-graphite">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-aubergine" />
+            Scans
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-deep-plum" />
+            Participations
+          </span>
+        </div>
+      ) : null}
 
       <div className="w-full px-2 pb-3 pt-1">
-        <div ref={chartRef} style={{ height: chartHeight }} data-testid="activity-plot">
+        {hasActivity ? <div ref={chartRef} style={{ height: chartHeight }} data-testid="activity-plot">
         <svg
           viewBox={`0 0 ${chartWidth} ${chartHeight}`}
           className="h-full w-full"
@@ -184,7 +191,22 @@ export function DashboardActivityChart({
             </g>
           ))}
         </svg>
-        </div>
+        </div> : (
+          <div className="flex min-h-[205px] flex-col items-center justify-center px-5 py-8 text-center md:min-h-[220px]"
+            data-testid="activity-plot" role="status">
+            <span className="grid size-10 place-items-center rounded-full bg-purple-haze text-aubergine">
+              <Activity className="size-5" aria-hidden="true" />
+            </span>
+            <p className="mt-3 text-sm font-semibold text-graphite">
+              {data.length
+                ? `Aucune activité enregistrée sur les ${period} derniers jours.`
+                : "Aucune donnée d’activité à afficher pour cette période."}
+            </p>
+            <p className="mt-1 max-w-sm text-sm leading-6 text-ash">
+              Les scans et les participations apparaîtront ici dès qu’ils seront enregistrés.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );
