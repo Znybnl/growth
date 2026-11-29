@@ -60,10 +60,11 @@ export function CampaignListTable({ campaigns, allowAdminDuplicate = false }: {
                   </div>
                 ))}
                 <div role="cell" className={styles.actions}>
-                  <Link href={`/campaigns/${item.id}/edit/guided`} prefetch={false} className="okado-primary-action okado-compact-action px-3">
-                    Modifier
-                  </Link>
-                  <CampaignActionsMenu campaignId={item.id} campaignTitle={item.title} isActive={item.isActive} allowAdminDuplicate={allowAdminDuplicate} />
+                  <CampaignActionsMenu campaignId={item.id} campaignTitle={item.title} isActive={item.isActive} allowAdminDuplicate={allowAdminDuplicate}>
+                    <Link href={`/campaigns/${item.id}/edit/guided`} prefetch={false} className="okado-primary-action okado-compact-action px-3">
+                      Modifier
+                    </Link>
+                  </CampaignActionsMenu>
                 </div>
               </div>
             );

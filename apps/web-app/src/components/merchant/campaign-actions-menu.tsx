@@ -11,7 +11,7 @@ import {
   QrCode,
   Trash2,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 
 import { openCampaignPreview } from "@/lib/game-preview-viewport";
@@ -31,6 +31,7 @@ type CampaignActionsMenuProps = {
   campaignTitle: string;
   isActive?: boolean;
   allowAdminDuplicate?: boolean;
+  children?: ReactNode;
 };
 
 const itemClass =
@@ -48,6 +49,7 @@ export function CampaignActionsMenu({
   campaignTitle,
   isActive,
   allowAdminDuplicate = false,
+  children,
 }: CampaignActionsMenuProps) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDuplicateLocationsOpen, setIsDuplicateLocationsOpen] = useState(false);
@@ -64,6 +66,16 @@ export function CampaignActionsMenu({
 
   return (
     <>
+      <button
+        type="button"
+        className="okado-secondary-action shrink-0 gap-1.5 rounded-[4px] px-2.5 text-xs whitespace-nowrap"
+        aria-label={`Ouvrir le QR code de diffusion pour ${campaignTitle}`}
+        onClick={() => setIsQrOpen(true)}
+      >
+        <QrCode className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span>QR code</span>
+      </button>
+      {children}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button

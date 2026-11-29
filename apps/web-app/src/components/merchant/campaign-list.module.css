@@ -5,8 +5,8 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(140px, 1.45fr) minmax(88px, .75fr) minmax(80px, .7fr)
-    minmax(64px, .55fr) minmax(78px, .7fr) minmax(105px, .85fr) 130px;
+  grid-template-columns: minmax(192px, 1.3fr) minmax(88px, .7fr) minmax(110px, .8fr)
+    minmax(64px, .45fr) minmax(78px, .6fr) minmax(105px, .65fr) 216px;
   align-items: center;
   gap: 12px;
   padding: 12px 20px;
@@ -21,12 +21,21 @@
 }
 
 .actions { justify-content: end; }
+.actions > button[aria-label^="Ouvrir le QR code de diffusion"] {
+  gap: 4px;
+  padding-inline: 6px;
+  font-size: 12px;
+}
+.actions > button[aria-label^="Ouvrir le QR code de diffusion"] svg {
+  width: 14px;
+  height: 14px;
+}
 .metric { min-width: 0; overflow-wrap: anywhere; }
 .mobileLabel { display: none; }
 .secondaryMetric { min-width: 0; }
 .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-@container campaign-list (width < 800px) {
+@container campaign-list (width < 968px) {
   .header {
     position: absolute;
     width: 1px;
