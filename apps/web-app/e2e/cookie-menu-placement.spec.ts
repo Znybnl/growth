@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 import { selectWizardStep } from "./helpers/wizard-step";
 
-const preferencesName = "Votre choix de mesure d’audience";
+const preferencesName = "Des cookies pour améliorer Okado";
 
 async function assertClickableWithoutOverlay(page: Page, control: Locator) {
   await control.scrollIntoViewIfNeeded();
@@ -57,7 +57,7 @@ for (const admin of [false, true]) {
       await expect(preferences).toBeVisible();
       await expect(preferences.getByRole("heading")).toBeFocused();
       await captureVisualAt1280(page, info, "cookie-menu-preferences", height);
-      await preferences.getByRole("button", { name: "Refuser", exact: true }).click();
+      await preferences.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
       await expect(preferences).toBeHidden();
       await expect(launcher).toBeFocused();
       await assertClickableWithoutOverlay(page, signOut);
@@ -71,7 +71,7 @@ for (const admin of [false, true]) {
       await expect(preferences).toBeVisible();
       await assertNoPageOverflow(page);
       await page.screenshot({ path: info.outputPath(`cookie-preferences-${width}.png`) });
-      await preferences.getByRole("button", { name: "Continuer sans modifier mon choix" }).click();
+      await preferences.getByRole("button", { name: "Fermer sans enregistrer mon choix" }).click();
       await expect(page.getByRole("button", { name: "Ouvrir le menu", exact: true })).toBeFocused();
       await page.getByRole("button", { name: "Ouvrir le menu", exact: true }).click();
       await assertClickableWithoutOverlay(page, signOut);
@@ -93,7 +93,7 @@ test("sans choix préalable : le bandeau reste utilisable dans le vrai cadre", a
   await page.goto("/dev/template-rendering-proof?mode=cookie-menu-admin");
   const preferences = page.getByRole("region", { name: preferencesName });
   await expect(preferences).toBeVisible();
-  await preferences.getByRole("button", { name: "Refuser", exact: true }).click();
+  await preferences.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
   await expect(preferences).toBeHidden();
   expect(analyticsCalls).toEqual([]);
   const cookie = (await context.cookies()).find(({ name }) => name === "okado_analytics_consent")!;

@@ -42,9 +42,9 @@ async function capture(page: Page) {
 
 test("SDK réel : établissement, route, focus, consentement et compte gardent une identité cohérente", async ({ page }) => {
   await page.goto("/dev/template-rendering-proof?mode=analytics-identity");
-  const preferences = page.getByRole("region", { name: "Votre choix de mesure d’audience" });
+  const preferences = page.getByRole("region", { name: "Des cookies pour améliorer Okado" });
   expect(captured.get(page)).toEqual([]);
-  await preferences.getByRole("button", { name: "Accepter", exact: true }).click();
+  await preferences.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
   expect(id(await capture(page))).toBe("merchant-primary:user-identity-fixture");
   const packets = captured.get(page)!;
   expect(packets.filter((packet) => packet.event === "$identify")).toHaveLength(1);
@@ -70,13 +70,13 @@ test("SDK réel : établissement, route, focus, consentement et compte gardent u
   expect(id(await capture(page))).toBe("merchant-primary:user-identity-fixture");
 
   await page.getByRole("button", { name: "Gérer les cookies" }).click();
-  await preferences.getByRole("button", { name: "Refuser", exact: true }).click();
+  await preferences.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
   const count = packets.length;
   await page.getByRole("button", { name: "Capturer un événement fictif" }).click();
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   expect(packets).toHaveLength(count);
   await page.getByRole("button", { name: "Gérer les cookies" }).click();
-  await preferences.getByRole("button", { name: "Accepter", exact: true }).click();
+  await preferences.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
   expect(id(await capture(page))).toBe("merchant-primary:user-identity-fixture");
 
   await page.getByRole("button", { name: "Changer d’utilisateur fictif" }).click();
@@ -94,7 +94,7 @@ test("SDK réel : connexion par mot de passe identifiée avant login_completed e
     user: { id: "user-login-fixture", merchantId: "merchant-primary", email: "login@example.test" },
   } }));
   await page.goto("/connexion");
-  await page.getByRole("button", { name: "Accepter", exact: true }).click();
+  await page.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
   await page.getByPlaceholder("Email", { exact: true }).fill("login@example.test");
   await page.getByPlaceholder("Mot de passe", { exact: true }).fill("fixture-password");
   await page.getByRole("button", { name: "Se connecter", exact: true }).click();

@@ -17,10 +17,10 @@ test("découverte : consentement compact, menu et présentation produit @visual-
       expect(bounds.x).toBeGreaterThanOrEqual(0);
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
       await page.screenshot({ path: info.outputPath(`consent-${width}x${height}.png`) });
-      await cookies.getByText("Détails de la mesure et confidentialité", { exact: true }).click();
-      await expect(cookies.getByText(/votre e-mail de connexion identifie/)).toBeVisible();
+      await cookies.getByText("Comment fonctionne la mesure", { exact: true }).click();
+      await expect(cookies.getByText(/e-mail de connexion/)).toBeVisible();
       await page.screenshot({ path: info.outputPath(`consent-details-${width}x${height}.png`) });
-      await cookies.getByRole("button", { name: "Refuser", exact: true }).click();
+      await cookies.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
       await expect(cookies).toBeHidden();
       expect(calls).toEqual([]);
       if (width < 640) await expect(page.getByRole("button", { name: "Gérer les cookies" })).toHaveCSS("position", "relative");

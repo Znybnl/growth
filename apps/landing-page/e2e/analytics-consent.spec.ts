@@ -25,3 +25,10 @@ test("le CTA ne transmet au SaaS que les trois UTM validés", async ({ page }) =
   expect(destination.search).not.toContain("token");
   expect(destination.hash).toBe("");
 });
+
+test("page de règlement exclue du bandeau et du gestionnaire de cookies", async ({ page }) => {
+  await page.route(/https:\/\/[^/]*posthog\.com\//, route => route.abort());
+  await page.goto("/campaign/reglement");
+  await expect(page.locator("#okado-cookie-preferences")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Gérer les cookies" })).toHaveCount(0);
+});
