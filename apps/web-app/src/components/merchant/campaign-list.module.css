@@ -5,9 +5,9 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(320px, 1fr) 96px 54px 60px 90px 216px;
+  grid-template-columns: minmax(240px, 1fr) 120px 88px 88px 120px 216px;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 10px 20px;
 }
 
@@ -69,8 +69,14 @@
   width: 14px;
   height: 14px;
 }
-.metric { min-width: 0; overflow-wrap: anywhere; text-align: right; }
-.numericHeader { text-align: right; }
+.metric { min-width: 0; overflow-wrap: anywhere; text-align: center; }
+.numericHeader { text-align: center; }
+.header .row > span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
 .mobileLabel { display: none; }
 .secondaryMetric { min-width: 0; }
 .title {
@@ -92,7 +98,7 @@
   line-height: 1.25rem;
 }
 
-@container campaign-list (width < 968px) {
+@container campaign-list (width < 982px) {
   .header {
     position: absolute;
     width: 1px;
