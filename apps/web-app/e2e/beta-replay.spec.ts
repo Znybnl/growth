@@ -299,7 +299,7 @@ for (const size of [{ width: 1280, height: 720 }, { width: 1280, height: 600 }, 
   test(`@visual-1280 reconstructed replay keeps the workspace layout at ${size.width}x${size.height}`, async ({ page, context }, info) => {
     await page.setViewportSize(size);
     const state = await setup(page);
-    await page.getByRole("button", { name: "Refuser", exact: true }).click();
+    await page.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
     await open(page);
     await waitForSnapshots(page, state);
     if (size.width < 1024) {

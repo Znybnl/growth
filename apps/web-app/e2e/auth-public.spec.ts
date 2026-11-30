@@ -93,7 +93,7 @@ test.describe("Parcours public d'authentification", () => {
     await expect(additionalInfo).toContainText("Vous recevrez d’Okado des e-mails professionnels de démarrage et de suivi de votre essai");
     await expect(additionalInfo).toContainText("Cette information ne vaut pas consentement marketing général.");
     await expect(page.getByRole("link", { name: "contact@okado.app" })).toHaveAttribute("href", /^mailto:contact@okado\.app/);
-    await expect(page.getByRole("link", { name: "Politique de confidentialité" })).toHaveAttribute("href", "https://www.okado.app/confidentialite");
+    await expect(page.getByTestId("auth-card").getByRole("link", { name: "Politique de confidentialité" })).toHaveAttribute("href", "https://www.okado.app/confidentialite");
     await expect(page.getByRole("link", { name: "Déjà un compte ? Se connecter" })).toHaveAttribute("href", "/connexion");
 
     await page.locator('input[placeholder="camille@maisonsora.fr"]').fill("camille@example.com");

@@ -130,9 +130,9 @@ test("@visual-1280 barre compacte, accès Plus et cookies sans rangée réservé
     }
     const before = (await page.context().cookies()).find(cookie => cookie.name === "okado_analytics_consent")?.value;
     await page.getByRole("button", { name: "Gérer les cookies", exact: true }).click();
-    const preferences = page.getByRole("region", { name: "Votre choix de mesure d’audience" });
+    const preferences = page.getByRole("region", { name: "Des cookies pour améliorer Okado" });
     await expect(preferences).toBeVisible();
-    await preferences.getByRole("button", { name: "Continuer sans modifier mon choix" }).click();
+    await preferences.getByRole("button", { name: "Fermer sans enregistrer mon choix" }).click();
     expect((await page.context().cookies()).find(cookie => cookie.name === "okado_analytics_consent")?.value).toBe(before);
     expect(await page.locator(".okado-workspace-shell").evaluate(element => Math.round(element.getBoundingClientRect().height))).toBe(720);
     await expect(page.locator(".okado-cookie-floating-trigger")).toBeHidden();

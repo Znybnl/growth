@@ -17,7 +17,7 @@ for (const choice of ["absent", "rejected", "accepted"] as const) {
     await page.route("**/api/public/campaign/**", route => route.fulfill({ json: { campaign: { actions: [] } } }));
     await page.goto(route);
     await expect(page.getByRole("button", { name: /^jouer$/i })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Votre choix de mesure d’audience" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Des cookies pour améliorer Okado" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Gérer les cookies" })).toHaveCount(0);
     await page.waitForTimeout(1500);
     expect(analyticsRequests).toEqual([]);
@@ -30,7 +30,7 @@ for (const choice of ["absent", "rejected", "accepted"] as const) {
     expect((await context.cookies()).filter(cookie => cookie.name.startsWith("ph_"))).toEqual([]);
     await page.goto("/connexion");
     await expect(page.getByRole("button", { name: "Gérer les cookies" })).toBeVisible();
-    if (choice === "absent") await expect(page.getByRole("region", { name: "Votre choix de mesure d’audience" })).toBeVisible();
+    if (choice === "absent") await expect(page.getByRole("region", { name: "Des cookies pour améliorer Okado" })).toBeVisible();
   });
   }
 }
@@ -44,7 +44,7 @@ test("navigation marchande vers le jeu : arrêt de la mesure, préférence prés
   await expect.poll(async () => (await context.cookies()).some(cookie => cookie.name.startsWith("ph_"))).toBe(true);
   await page.getByRole("link", { name: "Ouvrir le jeu fictif" }).click();
   await expect(page.getByRole("button", { name: /^jouer$/i })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Votre choix de mesure d’audience" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Des cookies pour améliorer Okado" })).toHaveCount(0);
   await expect.poll(async () => (await context.cookies()).some(cookie => cookie.name.startsWith("ph_"))).toBe(false);
   expect((await context.cookies()).find(cookie => cookie.name === "okado_analytics_consent")).toBeDefined();
   await page.getByRole("button", { name: /^jouer$/i }).click();
@@ -52,14 +52,14 @@ test("navigation marchande vers le jeu : arrêt de la mesure, préférence prés
   await page.goBack();
   await expect(page.getByRole("link", { name: "Ouvrir le jeu fictif" })).toBeVisible();
   await expect.poll(async () => (await context.cookies()).some(cookie => cookie.name.startsWith("ph_"))).toBe(true);
-  await expect(page.getByRole("region", { name: "Votre choix de mesure d’audience" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Des cookies pour améliorer Okado" })).toHaveCount(0);
 });
 
 test("un bandeau marchand déjà ouvert ne suit pas le visiteur vers le jeu", async ({ page }) => {
   await page.route("**/api/public/campaign/**", route => route.fulfill({ json: { campaign: { actions: [] } } }));
   await page.goto("/dev/cookie-navigation-proof");
-  await expect(page.getByRole("region", { name: "Votre choix de mesure d’audience" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Des cookies pour améliorer Okado" })).toBeVisible();
   await page.getByRole("link", { name: "Ouvrir le jeu fictif" }).click({ force: true });
   await expect(page.getByRole("button", { name: /^jouer$/i })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Votre choix de mesure d’audience" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Des cookies pour améliorer Okado" })).toHaveCount(0);
 });

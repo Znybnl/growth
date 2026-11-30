@@ -127,12 +127,12 @@ test("Google landing screen: anonymous history joined before onboarding steps an
 
 test("refusal, late consent, withdrawal and focus keep tracking optional and deduplicated", async ({ page }) => {
   await page.goto("/dev/onboarding-tracking");
-  await page.getByRole("button", { name: "Refuser", exact: true }).click();
+  await page.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
   await page.getByRole("button", { name: "Étape suivante" }).click();
   await expect(page.getByText("Renseignez le nom de l’enseigne pour continuer.")).toBeVisible();
   expect(captured.get(page)).toEqual([]);
   await page.getByRole("button", { name: "Gérer les cookies" }).click();
-  await page.getByRole("button", { name: "Accepter", exact: true }).click();
+  await page.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
   await expect.poll(() => onboarding(page).filter(packet => packet.event === "onboarding_started").length).toBe(1);
   await page.evaluate(() => {
     window.dispatchEvent(new Event("focus"));
@@ -141,14 +141,14 @@ test("refusal, late consent, withdrawal and focus keep tracking optional and ded
   expect(onboarding(page).filter(packet => packet.event === "onboarding_started")).toHaveLength(1);
   expect(onboarding(page).filter(packet => packet.event === "onboarding_step_viewed")).toHaveLength(1);
   await page.getByRole("button", { name: "Gérer les cookies" }).click();
-  await page.getByRole("button", { name: "Refuser", exact: true }).click();
+  await page.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
   const count = captured.get(page)!.length;
   await fillProfile(page);
   await page.getByRole("button", { name: "Étape suivante" }).click();
   await expect(page.getByRole("heading", { name: "Liens repris dans vos campagnes" })).toBeVisible();
   expect(captured.get(page)).toHaveLength(count);
   await page.getByRole("button", { name: "Gérer les cookies" }).click();
-  await page.getByRole("button", { name: "Accepter", exact: true }).click();
+  await page.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
   await expect.poll(() => onboarding(page).filter(packet => packet.event === "onboarding_step_viewed").map(packet => packet.properties.step)).toEqual(["profil", "reseaux"]);
   expect(onboarding(page).filter(packet => packet.event === "onboarding_started")).toHaveLength(1);
   expectPrivateInputsAbsent(page);
