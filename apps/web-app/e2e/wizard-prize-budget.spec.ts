@@ -35,6 +35,9 @@ test("issue 885 : état vide sans débordement sur les largeurs de référence",
 
   for (const [width, height] of viewports) {
     await page.setViewportSize({ width, height });
+    const wizardWidth = await page.locator(".okado-wizard").evaluate(node => node.getBoundingClientRect().width);
+    const expectedLayout = wizardWidth >= 1200 ? "wide" : wizardWidth >= 900 ? "compact" : "narrow";
+    await expect(page.locator(".okado-wizard")).toHaveAttribute("data-layout", expectedLayout);
     await page.evaluate(() => {
       window.scrollTo(0, 0);
       const main = document.querySelector<HTMLElement>(".okado-workspace-shell main");
@@ -42,6 +45,7 @@ test("issue 885 : état vide sans débordement sur les largeurs de référence",
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     });
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     await assertNoPageOverflow(page);
     const emptyState = page.getByTestId("wizard-prize-empty-state");
     await expect(emptyState).toBeVisible();
@@ -136,6 +140,11 @@ test("issue 885 : état vide compact, bibliothèque conservée et catalogue char
   }
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "Trouver des idées de lots", exact: true }).click();
+  const reopenedLibrary = page.getByRole("dialog", { name: "Ajouter des lots", exact: true });
+  await expect(reopenedLibrary).toBeVisible();
+  await expect.poll(() => catalogRequests.length).toBe(1);
+  await page.keyboard.press("Escape");
   await expect(page.getByTestId("wizard-prize-row")).toHaveCount(0);
   await page.getByRole("button", { name: "Créer un lot", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Créer un lot", exact: true })).toBeVisible();

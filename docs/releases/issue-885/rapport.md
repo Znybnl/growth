@@ -59,7 +59,7 @@ Score pondéré estimé : **6,6/10 avant → 8,0/10 après**.
 
 ## Performance, règles et périmètre
 
-Le test observe zéro requête `/api/prize-suggestions` avant l’ouverture de la bibliothèque et une requête à la première ouverture. Le cache de scope conserve le résultat à la fermeture ; le chargement, le message d’erreur et le bouton Réessayer sont vérifiés. Cette vérification porte sur le nombre d’appels de la fixture locale, pas sur une mesure de latence de production.
+Le test observe zéro requête `/api/prize-suggestions` avant l’ouverture de la bibliothèque, une requête à la première ouverture et toujours une seule après fermeture/réouverture dans le même contexte. Le scope du hook comprend l’identifiant de l’établissement, le secteur, le sous-secteur et la révision de réessai. Si le contexte change, le résultat précédent ne satisfait plus ce scope : il n’est pas exposé pendant le nouveau chargement et l’effet annule la requête précédente. Le chargement, le message d’erreur et le bouton Réessayer sont aussi vérifiés. L’éditeur classique appelle le wrapper `usePrizeSuggestions` avec son comportement activé par défaut ; les scénarios existants confirment l’isolation sectorielle dans cet éditeur. Les lots de l’établissement continuent de passer par les routes de bibliothèque existantes, dont le test admin vérifie le ciblage de l’établissement demandé. Ces vérifications utilisent des fixtures locales, pas des données réelles ni une mesure de latence de production.
 
 Aucune route API, dépendance, migration SQL, requête Supabase, intégration, donnée de catalogue ou événement analytics n’a été ajoutée. Les probabilités, stocks, coûts, conditions, règles de participation, moteur de tirage, brouillons et validations de publication n’ont pas été modifiés. Les scénarios concernés ont été exercés avec des payloads synthétiques.
 
@@ -71,7 +71,7 @@ Dépendance avec le chantier #886 : la branche distincte `codex/issue-886-wizard
 
 ## Vérifications
 
-- E2E ciblés : 50/50 réussis sur l’état vide, les 10 formats, les compositions, les trois onglets, les règles, le mode 100 % gagnant, le dépassement, les erreurs et le réessai. Le test final avec captures création/modification a aussi été rejoué : 1/1 réussi.
+- E2E ciblés après rebase sur `main` : 50/50 réussis sur l’état vide, les 10 formats, la réouverture de la bibliothèque et son cache, les compositions, les trois onglets, les règles, le mode 100 % gagnant, le dépassement, les erreurs et le réessai. Le test final avec captures création/modification a aussi été rejoué : 1/1 réussi.
 - E2E de non-régression du Wizard : 63/63 réussis, couvrant bibliothèque, focus/clavier, composition, réutilisation, règles, sauvegarde et responsive.
 - Tests unitaires : compositions 33/33, budget 6/6, filtres de suggestions 4/4, réutilisation 8/8.
 - `npm run lint:web` : réussi, 0 erreur ; 4 avertissements préexistants dans `sign-up-form.tsx`, `account-location-panel.tsx` et `location-manager.tsx`, aucun dans les fichiers modifiés.
@@ -93,4 +93,4 @@ Risque résiduel : au premier accès, la bibliothèque affiche brièvement son �
 
 Commit local de l’implémentation : `93fe4f4` (`feat: simplify empty prize setup for issue 885`, rebasé sur `main`).
 
-Push, PR, merge et déploiement restent en attente de l’accord du propriétaire.
+Le propriétaire autorise le push de `codex/issue-885-prizes-ux` et l’ouverture de la PR liée à #885. Aucun merge, promotion ou déploiement en production n’est autorisé sans accord explicite. #806 reste ouverte jusqu’à l’intégration effective de son périmètre.
