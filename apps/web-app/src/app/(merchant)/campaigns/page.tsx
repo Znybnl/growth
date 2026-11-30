@@ -44,11 +44,11 @@ async function CampaignsPageContent({
       <PageHeader
         eyebrow="Gestion des animations"
         title="Toutes vos campagnes"
-        description="Retrouvez vos jeux en cours et terminés, comparez leurs performances et accédez à leur paramétrage."
+        description="Comparez les performances de vos jeux et modifiez leurs réglages."
         actions={
           <>
           <div className="flex min-h-[var(--okado-action-primary-height)] items-center px-2 text-sm font-semibold text-ash">
-            {counts.active} {counts.active === 1 ? "active" : "actives"} · {counts.all} {query ? "résultats" : "au total"}
+            {counts.active} {counts.active === 1 ? "active" : "actives"} · {counts.all} {query ? (counts.all > 1 ? "résultats" : "résultat") : "au total"}
           </div>
           <Button asChild variant="primary" size="lg">
             <Link href="/campaigns/new/guided" prefetch={false}>Créer une campagne</Link>

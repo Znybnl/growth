@@ -1847,7 +1847,7 @@ export function CampaignWizard({
                   Nom de l’animation <span className="text-[#b42318]">*</span>
                 </span>
                 <span className="mt-1 block text-xs text-[#8993a6]">
-                  Ce nom vous permet de retrouver votre jeu dans votre espace marchand.
+                  Pour retrouver votre jeu dans l’espace marchand.
                 </span>
                 <input
                   autoFocus

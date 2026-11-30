@@ -34,7 +34,7 @@ test("mobile : la progression est compacte et le contexte de campagne reste visi
     await expect(wizard).toHaveAttribute("data-step-index", "1");
     await expect(wizard.locator(".wizard-heading h1")).toHaveText(/\S+/);
     await expect(page.getByRole("heading", { name: "La promesse", level: 2 })).toBeVisible();
-    await expect(page.getByText("Ce nom vous permet de retrouver votre jeu dans votre espace marchand.")).toBeVisible();
+    await expect(page.getByText("Pour retrouver votre jeu dans l’espace marchand.")).toBeVisible();
     await expect(page.locator(".wizard-step-kicker")).toBeHidden();
     await assertNoPageOverflow(page);
 
