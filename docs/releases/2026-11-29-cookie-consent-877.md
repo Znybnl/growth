@@ -81,7 +81,7 @@ Les tests ont utilisé phc_consent_fixture, une clé fictive locale et des route
 
 Le code des deux applications configure une mesure sans cookie, sans stockage navigateur persistant et sans profil marchand, avec exclusion des pages de jeu. La documentation technique indique que l’activation distante dans le projet PostHog 212872/EU n’a pas été vérifiée. Ce réglage n’a pas été modifié. Les tests locaux ne démontrent ni son activation en production, ni son fonctionnement réel en production, ni une exemption de consentement.
 
-## Résultats des contrôles
+## Résultats des contrôles locaux
 
 | Contrôle | Résultat |
 | --- | --- |
@@ -99,7 +99,24 @@ Le code des deux applications configure une mesure sans cookie, sans stockage na
 
 Les sélecteurs E2E qui ne correspondaient plus aux libellés et champs du formulaire compact #878 ont été actualisés. Le contrôle du refus sans choix, l’absence de traceurs, les actions des formulaires et les assertions d’événements n’ont pas été supprimés. Aucun fichier source de connexion ou d’inscription n’a été modifié.
 
-Les E2E landing précédemment exécutés avaient donné 33 réussites et 3 ignorés, mais n’ont pas été rejoués après le rebase et la dernière reformulation. Les builds web et landing avaient réussi avant ce rebase ; ils n’ont pas été relancés sur la base #889. À la dernière vérification, il restait environ 197 Mio libres sur C:, marge insuffisante pour garantir deux compilations et les contrôles associés sans risquer un nouvel épuisement. Aucun cache ni fichier n’a été supprimé.
+Les E2E landing précédemment exécutés en local avaient donné 33 réussites et 3 ignorés ; ils n’ont pas été relancés localement après rebase, par manque d’espace disque. Aucun build local n’a été relancé après rebase. Les contrôles de compilation et E2E post-rebase ci-dessous ont été confiés aux pipelines distants, sans nettoyage local.
+
+## Vérifications distantes — GitHub et Vercel
+
+La branche a été rebasée sans conflit sur `origin/main` au commit `22e2e0eb8ef3ea3d1d80221ace8235499b5c1a5fa` (#892). La PR brouillon [#893](https://github.com/Znybnl/growth/pull/893) est liée à l’issue #877. Le run GitHub Actions **Quality gate #1317** (`46406492814`) a été exécuté sur le commit applicatif `13f155ae8eac61292c6c21ace8235499b5c1a5fa`.
+
+| Contrôle distant | Résultat |
+| --- | --- |
+| Vérification source, lint SaaS, tests consentement, replay bêta, couverture analytics, onboarding/tracking et build SaaS | **Réussi** |
+| Lint et build vitrine | **Réussis** |
+| E2E vitrine (chargement différé, démo et consentement) | **Échec** : une assertion de contenu dans `tests/analytics-consent-scenarios.ts:83` attend encore le texte interne « n’a pas été vérifiée », retiré du bandeau et conservé dans cette documentation technique comme demandé. Ce n’est pas un échec d’assertion sur le comportement du consentement. |
+| Notice opérationnelle, desktop/mobile | **Ignorée** après l’échec E2E précédent. |
+| Identité PostHog et consentement, tests SDK interceptés | **Échec** sur la même assertion de texte obsolète à `tests/analytics-consent-scenarios.ts:83`. |
+| Contrôles visuels `@visual-1280` | **140 réussis, 1 ignoré, 2 échoués** : sur `/connexion` et `/inscription` à 414 × 844, le contrôle `cookie-consent-form-access.spec.ts:66` mesure un retour sur deux lignes d’un libellé de bouton alors qu’il en attend une. Cela diffère du contrôle local 6/6. Aucune modification graphique n’a été faite à la suite de ce résultat. |
+| Statut Vercel — SaaS | **READY**, [preview growth](https://growth-d1fjgnuwe-pierrehbrunelle-8100s-projects.vercel.app/) |
+| Statut Vercel — vitrine | **READY**, [preview okado-index](https://okado-index-fm8ga5rrx-pierrehbrunelle-8100s-projects.vercel.app/) |
+
+Les deux previews sont des environnements de prévisualisation associés au commit de la PR ; aucun déploiement de production ou promotion n’a été lancé. Les échecs de contenu et de retour à la ligne restent visibles dans les checks de la PR. Les assertions n’ont pas été neutralisées ni modifiées.
 
 ## Réserve juridique
 
@@ -109,6 +126,6 @@ Cette présentation n’est pas juridiquement validée. Une validation appropri�
 
 Sources : [FAQ CNIL — modalités de refus et différences de design](https://www.cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies/FAQ) · [Recommandation CNIL consolidée, janvier 2026](https://www.cnil.fr/sites/default/files/2026-01/recommandation_cookies_consolidee.pdf).
 
-## Livraison locale
+## Livraison
 
-Aucune dépendance, migration, infrastructure, règle métier ou configuration distante n’a été ajoutée ou modifiée. Aucun push, merge ou déploiement n’a été effectué. Le travail reste sur codex/issue-877-cookie-consent pour validation ; les builds après rebase restent à effectuer lorsque l’espace disque sera suffisant.
+Aucune dépendance, migration, infrastructure, règle métier ou configuration distante n’a été ajoutée ou modifiée. La branche `codex/issue-877-cookie-consent` est poussée et la PR brouillon #893 est ouverte pour validation. Aucun merge, promotion ou déploiement en production n’a été effectué. Le pipeline distant a exécuté les builds post-rebase ; les builds locaux n’ont pas été relancés en raison de l’espace disque disponible.
