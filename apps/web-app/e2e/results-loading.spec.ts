@@ -16,14 +16,14 @@ test("@visual-1280 Résultats garde le filtre actif au changement de campagne", 
 
   await page.goto("/data?emailStatus=attention");
   const selector = page.getByRole("button", { name: /participations/ }).first();
-  await expect(page.getByText("Coût / participation", { exact: true })).toBeVisible();
+  await expect(page.getByText("Coût estimé par participation", { exact: true })).toBeVisible();
   await selector.click();
   const next = page.getByRole("option", { selected: false }).first();
   await expect(next).toBeVisible();
   await next.click();
   await expect(page).toHaveURL(url => Boolean(url.searchParams.get("campaign")) && url.searchParams.get("emailStatus") === "attention");
-  await expect(page.getByText(/Cette vue affiche uniquement les e-mails en échec/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Contacts, statuts et consentements" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Export CSV" })).toBeVisible();
+  await expect(page.getByText(/Cette vue affiche les e-mails en échec/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Contacts et gains" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Exporter les contacts/ })).toBeVisible();
   await assertNoPageOverflow(page);
 });
