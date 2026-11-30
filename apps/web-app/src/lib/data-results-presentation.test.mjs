@@ -43,3 +43,26 @@ test("les clics restent liés aux identifiants d'action et l'historique non attr
     },
   ]);
 });
+
+test("les clics historiques suivent l'identifiant stable d'une action modifiée", () => {
+  const editedAction = {
+    id: "stable-action-id",
+    kind: "instagram",
+    label: "Nouveau libellé",
+    url: "https://example.test/new-destination",
+  };
+  const historicalClicks = [
+    { actionIndex: 0, actionId: "stable-action-id", value: 9 },
+    { actionIndex: 1, actionId: "deleted-action-id", value: 4 },
+  ];
+
+  assert.deepEqual(buildActionVolumes(historicalClicks, [editedAction]), [
+    { id: "stable-action-id", label: "Instagram", detail: "Nouveau libellé", value: 9 },
+    {
+      id: "historical",
+      label: "Clics historiques non attribués",
+      detail: "Action d’origine inconnue",
+      value: 4,
+    },
+  ]);
+});

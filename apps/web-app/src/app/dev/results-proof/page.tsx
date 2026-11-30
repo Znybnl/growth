@@ -20,7 +20,7 @@ import type {
 
 export const metadata = { robots: { index: false, follow: false } };
 
-type Scenario = "activity" | "no-activity" | "historical";
+type Scenario = "activity" | "no-activity" | "historical" | "many-contacts" | "contacts-error";
 
 const merchant: Merchant = {
   id: "results-proof-merchant",
@@ -39,7 +39,7 @@ const demoCampaignOptions: DataCampaignOption[] = [
 ];
 
 export default async function ResultsProofPage({ searchParams }: {
-  searchParams: Promise<{ scenario?: string; layout?: string; q?: string; code?: string; emailStatus?: string }>;
+  searchParams: Promise<{ scenario?: string; layout?: string; q?: string; code?: string; emailStatus?: string; page?: string }>;
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
 
@@ -48,10 +48,12 @@ export default async function ResultsProofPage({ searchParams }: {
   const layout = params.layout ?? "after";
   const query = params.q?.trim() ?? params.code?.trim() ?? "";
   const emailStatus = params.emailStatus === "attention" ? "attention" : undefined;
-  if (!(["activity", "no-activity", "historical"] as string[]).includes(scenario)) notFound();
+  const requestedPage = Number.parseInt(params.page ?? "1", 10);
+  const page = Number.isFinite(requestedPage) ? Math.max(requestedPage, 1) : 1;
+  if (!(["activity", "no-activity", "historical", "many-contacts", "contacts-error"] as string[]).includes(scenario)) notFound();
   if (layout !== "before" && layout !== "after") notFound();
 
-  const dataView = makeFixture(scenario as Scenario, query, emailStatus);
+  const dataView = makeFixture(scenario as Scenario, query, emailStatus, page);
 
   return (
     <main className="mx-auto min-h-screen max-w-[1440px] bg-soft-white px-4 py-6 text-carbon sm:px-6 lg:px-8">
@@ -74,8 +76,9 @@ export default async function ResultsProofPage({ searchParams }: {
   );
 }
 
-function makeFixture(scenario: Scenario, query: string, emailStatus?: "attention"): CampaignResults {
+function makeFixture(scenario: Scenario, query: string, emailStatus?: "attention", page = 1): CampaignResults {
   const noActivity = scenario === "no-activity";
+  const manyContacts = scenario === "many-contacts";
   const campaignInput = parseCampaignSetupInput({
     id: campaignId,
     title: campaignTitle,
@@ -129,13 +132,18 @@ function makeFixture(scenario: Scenario, query: string, emailStatus?: "attention
         conversionRate: 0, actionRate: 0, redemptionRate: 0, estimatedSpend: 0, costPerLead: 0, costPerRedeemed: 0,
       }
     : {
-        scans: 384, contacts: 86, optIns: 61, leads: 86, actions: 34, games: 112, wins: 45, redeemed: 18,
+        scans: 384, contacts: manyContacts ? 51 : 86, optIns: 61, leads: manyContacts ? 51 : 86, actions: 34, games: 112, wins: 45, redeemed: 18,
         conversionRate: 29, actionRate: 0, redemptionRate: 40, estimatedSpend: 720, costPerLead: 8.37, costPerRedeemed: 40,
       };
   const performance: CampaignPerformance = { campaign, merchant, prizes, kpis };
 
   const normalizedQuery = query.toLocaleLowerCase("fr-FR");
-  const leads = noActivity ? [] : makeLeads(scenario === "historical").filter((lead) => {
+  const allLeads = noActivity
+    ? []
+    : manyContacts
+      ? makeManyLeads()
+      : makeLeads(scenario === "historical");
+  const filteredLeads = allLeads.filter((lead) => {
     const matchesQuery = !normalizedQuery || lead.email.toLocaleLowerCase("fr-FR").includes(normalizedQuery)
       || lead.redemptionCode?.toLocaleLowerCase("fr-FR").includes(normalizedQuery);
     const matchesEmailStatus = !emailStatus || (
@@ -143,10 +151,12 @@ function makeFixture(scenario: Scenario, query: string, emailStatus?: "attention
     );
     return matchesQuery && matchesEmailStatus;
   });
+  const leadOffset = (page - 1) * 50;
+  const leads = filteredLeads.slice(leadOffset, leadOffset + 50);
   const contactsData: CampaignResultContacts = {
     leads,
-    leadTotal: leads.length,
-    leadOffset: 0,
+    leadTotal: filteredLeads.length,
+    leadOffset,
     leadLimit: 50,
   };
   const dailyValues = scenario === "historical"
@@ -163,10 +173,16 @@ function makeFixture(scenario: Scenario, query: string, emailStatus?: "attention
     { id: "results-event-2", campaignId, leadId: "results-lead-2", eventType: "lead_created", createdAt: `${eventDate}T14:38:00.000Z` },
     { id: "results-event-3", campaignId, eventType: "social_clicked", metadata: { actionId: `${campaignId}-google` }, createdAt: `${eventDate}T13:52:00.000Z` },
   ];
+  const contacts: Promise<CampaignResultContacts> = scenario === "contacts-error"
+    ? Promise.reject(new Error("Synthetic contacts loading failure"))
+    : manyContacts
+      ? new Promise((resolve) => setTimeout(() => resolve(contactsData), 4_000))
+      : Promise.resolve(contactsData);
+  if (scenario === "contacts-error") void contacts.catch(() => undefined);
 
   return {
     performance,
-    contacts: Promise.resolve(contactsData),
+    contacts,
     events,
     dailyStats,
     actionVolumes: noActivity
@@ -227,6 +243,22 @@ function makeLeads(historical = false): MerchantLeadRow[] {
     actionConfirmed: false,
     prizeUsageConditions: "Présentez ce code à l’accueil. Valable selon les disponibilités.",
   }));
+}
+
+function makeManyLeads(): MerchantLeadRow[] {
+  const templates = makeLeads();
+  return Array.from({ length: 51 }, (_, index) => {
+    const number = String(index + 1).padStart(3, "0");
+    const template = templates[index % templates.length];
+    return {
+      ...template,
+      id: `results-many-lead-${number}`,
+      firstName: `Contact ${number}`,
+      email: `contact-${number}@example.test`,
+      redemptionCode: `OK-${number}A2C4`,
+      createdAt: new Date(Date.UTC(2026, 10, 30 - (index % 28), 12)).toISOString(),
+    };
+  });
 }
 
 function BeforeResultsView({ dataView }: { dataView: CampaignResults }) {

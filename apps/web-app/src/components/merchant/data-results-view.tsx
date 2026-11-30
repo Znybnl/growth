@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { DataCampaignSelector, type DataCampaignOption } from "@/components/merchant/data-campaign-selector";
 import { DataSearchForm } from "@/components/merchant/data-search-form";
+import { ConsumptionRateInfo } from "@/components/merchant/consumption-rate-info";
 import { FileDownloadButton } from "@/components/merchant/download-feedback";
 import { LeadPrizeActions } from "@/components/merchant/lead-prize-actions";
 import { RewardEmailActions } from "@/components/merchant/reward-email-actions";
@@ -79,32 +80,15 @@ export function DataResultsPageView({
             emailStatus={emailStatus}
           />
         </div>
+        <a
+          href="#results-contacts"
+          className="mt-3 inline-flex min-h-10 items-center text-sm font-medium text-aubergine underline decoration-aubergine/30 underline-offset-4 hover:decoration-aubergine focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aubergine/40"
+        >
+          Voir les contacts et gains
+        </a>
       </section>
 
       {kpis ? <ResultsKpis kpis={kpis} /> : null}
-
-      <section
-        aria-labelledby="results-contacts-title"
-        className="flex min-w-0 flex-col gap-4 rounded-[var(--okado-radius-card)] border border-border bg-white p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5"
-      >
-        <div className="min-w-0 sm:max-w-sm">
-          <h2 id="results-contacts-title" className="okado-section-title">
-            Contacts et gains
-          </h2>
-          <p className="mt-2 text-sm leading-5 text-ash">
-            Recherchez dans les contacts et gains de cette campagne.
-          </p>
-        </div>
-        <div className="w-full min-w-0 sm:max-w-lg">
-          <DataSearchForm campaignId={selectedCampaign.id} initialValue={query} />
-        </div>
-      </section>
-
-      {emailStatus === "attention" ? (
-        <StatusNotice tone="warning">
-          Cette vue affiche les e-mails en échec pour un gain attribué et encore à retirer. Consultez les détails dans la colonne E-mail gain.
-        </StatusNotice>
-      ) : null}
 
       {children}
     </div>
@@ -140,15 +124,6 @@ export function ResultsCampaignView({
 
   return (
     <>
-      <Suspense fallback={<ResultsLoading>Chargement des contacts et des e-mails…</ResultsLoading>}>
-        <ResultsContacts
-          campaignId={campaignId}
-          contacts={dataView.contacts}
-          query={query}
-          emailStatus={emailStatus}
-        />
-      </Suspense>
-
       <section className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         <Histogram
           eyebrow="Participations"
@@ -183,40 +158,100 @@ export function ResultsCampaignView({
         </StatusNotice>
       ) : null}
 
-      <section className="grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div className="space-y-4 sm:space-y-6">
-          <EngagementSummary kpis={kpis} maximum={engagementMaximum} color={chartColor} />
-          <PrizeInventory prizes={dataView.performance.prizes} />
+      <section className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+        <EngagementSummary kpis={kpis} maximum={engagementMaximum} color={chartColor} />
+        {actionVolumes.length > 0 ? (
+          <MarketingActionsChart items={actionVolumes} maximum={actionVolumeMaximum} color={chartColor} />
+        ) : null}
+      </section>
+
+      <PrizeInventory prizes={dataView.performance.prizes} />
+
+      <section
+        id="results-contacts"
+        aria-labelledby="results-contacts-title"
+        className="okado-card min-w-0 p-4 sm:p-5"
+      >
+        <div className="grid gap-4 md:grid-cols-[minmax(0,0.85fr)_minmax(18rem,1.15fr)] md:items-end">
+          <div className="min-w-0">
+            <h2 id="results-contacts-title" className="okado-section-title">Contacts et gains</h2>
+            <p className="mt-2 text-sm leading-5 text-ash">
+              Recherchez dans les contacts et gains de cette campagne.
+            </p>
+          </div>
+          <DataSearchForm campaignId={campaignId} initialValue={query} />
         </div>
 
-        <div className="space-y-4 sm:space-y-6">
-          {actionVolumes.length > 0 ? (
-            <MarketingActionsChart items={actionVolumes} maximum={actionVolumeMaximum} color={chartColor} />
-          ) : null}
-          <Suspense fallback={<ResultsLoading>Chargement de la chronologie…</ResultsLoading>}>
-            <ResultsTimeline
-              events={dataView.events}
+        {emailStatus === "attention" ? (
+          <div className="mt-4">
+            <StatusNotice tone="warning">
+              Cette vue affiche les e-mails en échec pour un gain attribué et encore à retirer. Consultez les détails dans la colonne E-mail gain.
+            </StatusNotice>
+          </div>
+        ) : null}
+
+        <div className="mt-4">
+          <Suspense fallback={<ResultsLoading>Chargement des contacts et des e-mails…</ResultsLoading>}>
+            <ResultsContacts
+              campaignId={campaignId}
               contacts={dataView.contacts}
-              color={dataView.performance.campaign.accent.signal}
+              query={query}
+              emailStatus={emailStatus}
             />
           </Suspense>
         </div>
       </section>
+
+      <Suspense fallback={<ResultsLoading>Chargement de la chronologie…</ResultsLoading>}>
+        <ResultsTimeline
+          events={dataView.events}
+          contacts={dataView.contacts}
+          color={dataView.performance.campaign.accent.signal}
+        />
+      </Suspense>
     </>
   );
 }
 
 function ResultsKpis({ kpis }: { kpis: CampaignKpi }) {
-  const items = [
-    { label: "Scans", value: String(kpis.scans), detail: "Ouvertures du jeu enregistrées" },
-    { label: "Participations", value: String(kpis.games), detail: "Parties commencées, anonymes incluses" },
-    { label: "Taux de conversion", value: formatPercent(kpis.conversionRate), detail: "Participations / scans" },
-    { label: "Consentements marketing", value: String(kpis.optIns), detail: "Consentements enregistrés" },
-    { label: "Lots retirés", value: String(kpis.redeemed), detail: "Retraits effectifs" },
+  const items: Array<{ label: string; value: string; labelAction?: ReactNode }> = [
+    { label: "Scans", value: String(kpis.scans) },
+    {
+      label: "Participations",
+      value: String(kpis.games),
+      labelAction: (
+        <ConsumptionRateInfo
+          id="results-participations-help"
+          label="À propos des participations"
+          description="Les participations comptent les parties commencées, y compris celles des joueurs anonymes."
+          align="right"
+        />
+      ),
+    },
+    {
+      label: "Taux de conversion",
+      value: formatPercent(kpis.conversionRate),
+      labelAction: (
+        <ConsumptionRateInfo
+          id="results-conversion-help"
+          label="À propos du taux de conversion"
+          description="Calcul : participations ÷ scans × 100."
+        />
+      ),
+    },
+    { label: "Consentements marketing", value: String(kpis.optIns) },
+    { label: "Lots retirés", value: String(kpis.redeemed) },
     {
       label: "Coût estimé par participation",
       value: formatCurrency(kpis.games ? kpis.estimatedSpend / kpis.games : 0),
-      detail: "Coût estimé des gains / participations",
+      labelAction: (
+        <ConsumptionRateInfo
+          id="results-cost-help"
+          label="À propos du coût estimé par participation"
+          description="Calcul : coût estimé des lots ÷ participations."
+          align="right"
+        />
+      ),
     },
   ];
 
@@ -226,13 +261,13 @@ function ResultsKpis({ kpis }: { kpis: CampaignKpi }) {
         Résultats cumulés de la campagne
       </h2>
       <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 md:gap-x-5 xl:grid-cols-6">
-        {items.map(({ label, value, detail }) => (
+        {items.map(({ label, value, labelAction }) => (
           <MetricCard
             key={label}
             label={label}
             value={value}
-            detail={detail}
-            className="h-full min-h-[132px] px-2 [&_.okado-metric-card__value]:tabular-nums sm:px-3"
+            labelAction={labelAction}
+            className="h-full min-h-[104px] !p-3 [&_.okado-metric-card__value]:!mt-3 [&_.okado-metric-card__value]:tabular-nums sm:!p-4"
           />
         ))}
       </div>

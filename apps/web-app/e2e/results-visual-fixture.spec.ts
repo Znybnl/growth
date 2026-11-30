@@ -31,6 +31,15 @@ test.describe("Résultats — revue responsive sur fixtures locales", () => {
         }));
         expect(dimensions.content, `Pas de débordement horizontal à ${width}px (${layout})`).toBeLessThanOrEqual(dimensions.viewport + 1);
 
+        if (layout === "after" && ((width === 390 && height === 844) || (width === 1280 && height === 720))) {
+          const heights = await page.getByTestId("results-kpis").locator(".okado-metric-card").evaluateAll((cards) =>
+            cards.map((card) => Math.round(card.getBoundingClientRect().height)),
+          );
+          console.info(`Hauteurs KPI finales à ${width}px : ${heights.join(", ")} px`);
+          expect(heights).toHaveLength(6);
+          expect(Math.max(...heights)).toBeLessThan(132);
+        }
+
         if ((width === 390 && height === 844) || (width === 1280 && height === 720)) {
           const path = testInfo.outputPath(`resultats-${layout}-${width}x${height}.png`);
           await page.screenshot({ path, fullPage: false, animations: "disabled", caret: "initial" });
@@ -122,5 +131,132 @@ test.describe("Résultats — revue responsive sur fixtures locales", () => {
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     await page.getByRole("button", { name: /Jeu de bienvenue/ }).click();
     await expect(page.getByRole("option", { name: /Lancement des fêtes.*En pause/ })).toBeVisible();
+  });
+
+  test("les graphiques restent visibles pendant le chargement de 50 contacts et la pagination conserve le contexte", async ({ page, context }, testInfo) => {
+    const baseURL = testInfo.project.use.baseURL as string;
+    await rejectAnalyticsForVisualTests(context, baseURL);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/dev/results-proof?scenario=many-contacts&q=contact", { waitUntil: "commit" });
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+
+    await expect(page.getByRole("heading", { name: "Résultats", exact: true })).toBeVisible();
+    await expect(page.getByTestId("results-kpis")).toBeVisible();
+    const participationChart = page.locator('section[aria-label^="Participations par jour"]');
+    await expect(participationChart).toBeVisible();
+    await expect(page.getByText("Chargement des contacts et des e-mails…", { exact: true })).toBeVisible();
+    expect(await participationChart.evaluate((chart) => {
+      const contacts = document.getElementById("results-contacts");
+      return Boolean(contacts && chart.compareDocumentPosition(contacts) & Node.DOCUMENT_POSITION_FOLLOWING);
+    })).toBe(true);
+
+    const kpiHeightsBeforeContacts = await page.getByTestId("results-kpis").locator(".okado-metric-card").evaluateAll((cards) =>
+      cards.map((card) => Math.round(card.getBoundingClientRect().height)),
+    );
+    console.info(`Hauteurs KPI au chargement à 390px : ${kpiHeightsBeforeContacts.join(", ")} px`);
+    expect(kpiHeightsBeforeContacts).toHaveLength(6);
+    expect(Math.max(...kpiHeightsBeforeContacts)).toBeLessThan(132);
+
+    const jumpLink = page.getByRole("link", { name: "Voir les contacts et gains" });
+    await jumpLink.click();
+    await expect(page).toHaveURL(/#results-contacts$/);
+    await expect(page.getByLabel("Rechercher par e-mail ou code de retrait")).toBeInViewport();
+    await expect(page.locator("#results-contacts tbody tr")).toHaveCount(50);
+    await expect(page.getByText("Page 1 / 2")).toBeVisible();
+
+    const nextHref = await page.getByRole("link", { name: "Suivant" }).getAttribute("href");
+    const nextUrl = new URL(nextHref!, baseURL);
+    expect(nextUrl.pathname).toBe("/data");
+    expect(nextUrl.searchParams.get("campaign")).toBe("results-proof-campaign");
+    expect(nextUrl.searchParams.get("page")).toBe("2");
+    expect(nextUrl.searchParams.get("q")).toBe("contact");
+
+    const mobilePath = testInfo.outputPath("resultats-final-mobile-390x844.png");
+    await page.goto("/dev/results-proof?scenario=many-contacts&q=contact", { waitUntil: "domcontentloaded" });
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+    await expect(page.locator("#results-contacts tbody tr")).toHaveCount(50);
+    await page.screenshot({ path: mobilePath, fullPage: false, animations: "disabled", caret: "initial" });
+    await testInfo.attach("Résultats finaux · 390×844", { path: mobilePath, contentType: "image/png" });
+    const mobileFullPath = testInfo.outputPath("resultats-50-contacts-mobile-complet.png");
+    await page.screenshot({ path: mobileFullPath, fullPage: true, animations: "disabled", caret: "initial" });
+    await testInfo.attach("Résultats · 50 contacts · mobile complet", { path: mobileFullPath, contentType: "image/png" });
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const desktopPath = testInfo.outputPath("resultats-final-desktop-1280x720.png");
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+    await page.screenshot({ path: desktopPath, fullPage: false, animations: "disabled", caret: "initial" });
+    await testInfo.attach("Résultats finaux · 1280×720", { path: desktopPath, contentType: "image/png" });
+
+    await page.route(/\/data\?/, async (route) => {
+      const requested = new URL(route.request().url());
+      const fixtureUrl = new URL("/dev/results-proof?scenario=many-contacts", baseURL);
+      for (const key of ["page", "q", "emailStatus"] as const) {
+        const value = requested.searchParams.get(key);
+        if (value) fixtureUrl.searchParams.set(key, value);
+      }
+      await route.fulfill({
+        status: 302,
+        headers: { location: `${fixtureUrl.pathname}${fixtureUrl.search}` },
+      });
+    });
+    await page.getByRole("link", { name: "Suivant" }).click();
+    await expect(page).toHaveURL(/scenario=many-contacts.*page=2/);
+    await expect(page.getByText("Page 2 / 2")).toBeVisible();
+    await expect(page.locator("#results-contacts tbody tr")).toHaveCount(1);
+    await expect(page.getByText("contact-051@example.test")).toBeVisible();
+  });
+
+  test("les explications des KPI restent accessibles au clavier et sur écran tactile", async ({ page, context, browser }, testInfo) => {
+    const baseURL = testInfo.project.use.baseURL as string;
+    await rejectAnalyticsForVisualTests(context, baseURL);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/dev/results-proof?scenario=activity", { waitUntil: "domcontentloaded" });
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+
+    const conversionHelp = page.getByLabel("À propos du taux de conversion");
+    await conversionHelp.focus();
+    await conversionHelp.press("Enter");
+    await expect(page.locator("#results-conversion-help")).toBeVisible();
+    await expect(page.locator("#results-conversion-help")).toContainText("participations ÷ scans × 100");
+    const tooltipBounds = await page.locator("#results-conversion-help").evaluate((tooltip) => {
+      const bounds = tooltip.getBoundingClientRect();
+      return { left: bounds.left, right: bounds.right, width: document.documentElement.clientWidth };
+    });
+    expect(tooltipBounds.left).toBeGreaterThanOrEqual(0);
+    expect(tooltipBounds.right).toBeLessThanOrEqual(tooltipBounds.width);
+
+    const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    try {
+      await rejectAnalyticsForVisualTests(touchContext, baseURL);
+      const touchPage = await touchContext.newPage();
+      await touchPage.goto("/dev/results-proof?scenario=activity", { waitUntil: "domcontentloaded" });
+      const participationHelp = touchPage.getByLabel("À propos des participations");
+      await participationHelp.click();
+      await expect(touchPage.locator("#results-participations-help")).toBeVisible();
+      await expect(touchPage.locator("#results-participations-help")).toContainText("joueurs anonymes");
+      const costHelp = touchPage.getByLabel("À propos du coût estimé par participation");
+      await costHelp.click();
+      await expect(touchPage.locator("#results-cost-help")).toContainText("coût estimé des lots ÷ participations");
+      await expect(touchPage.getByTestId("results-kpis").locator(".okado-metric-card")).toHaveCount(6);
+    } finally {
+      await touchContext.close();
+    }
+  });
+
+  test("les états sans activité et d’échec de chargement restent isolés des KPI et graphiques", async ({ page, context }, testInfo) => {
+    const baseURL = testInfo.project.use.baseURL as string;
+    await rejectAnalyticsForVisualTests(context, baseURL);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/dev/results-proof?scenario=no-activity", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Aucune participation enregistrée sur cette période.")).toBeVisible();
+    await expect(page.getByText("Aucun contact n’a été enregistré pour cette campagne.")).toBeVisible();
+
+    await page.goto("/dev/results-proof?scenario=contacts-error", { waitUntil: "domcontentloaded" });
+    await expect(page.getByTestId("results-kpis")).toBeVisible();
+    await expect(page.locator('section[aria-label^="Participations par jour"]')).toBeVisible();
+    await expect(page.getByText("Impossible de charger les contacts et les e-mails. Rechargez la page pour réessayer.")).toBeVisible();
+    const errorPath = testInfo.outputPath("resultats-erreur-contacts-mobile.png");
+    await page.screenshot({ path: errorPath, fullPage: true, animations: "disabled", caret: "initial" });
+    await testInfo.attach("Résultats · erreur contacts · mobile", { path: errorPath, contentType: "image/png" });
   });
 });
