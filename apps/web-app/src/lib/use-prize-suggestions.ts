@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import type { Merchant, PrizeSuggestion } from "@/lib/types";
 import { filterCatalogForIndustry, parsePrizeSuggestionCatalog } from "@/lib/prize-suggestion-catalog";
 
-export function usePrizeSuggestionCatalog(merchant: Pick<Merchant, "id" | "industry" | "industrySubsector">) {
+export function usePrizeSuggestionCatalog(
+  merchant: Pick<Merchant, "id" | "industry" | "industrySubsector">,
+  enabled = true,
+) {
   const industry = merchant.industry?.trim() ?? "";
   const subsector = merchant.industrySubsector?.trim() ?? "";
   const [revision, setRevision] = useState(0);
@@ -12,7 +15,7 @@ export function usePrizeSuggestionCatalog(merchant: Pick<Merchant, "id" | "indus
   const [result, setResult] = useState<{ scope: string; suggestions: PrizeSuggestion[]; error: string | null }>();
 
   useEffect(() => {
-    if (!industry) return;
+    if (!enabled || !industry || result?.scope === scope) return;
     const controller = new AbortController();
     const query = new URLSearchParams({ industry, subsector });
     fetch(`/api/prize-suggestions?${query}`, { cache: "no-store", signal: controller.signal })
@@ -27,13 +30,13 @@ export function usePrizeSuggestionCatalog(merchant: Pick<Merchant, "id" | "indus
         if (!controller.signal.aborted) setResult({ scope, suggestions: [], error: "Impossible de charger les suggestions. Réessayez dans un instant." });
       });
     return () => controller.abort();
-  }, [industry, subsector, scope]);
+  }, [enabled, industry, subsector, scope, result?.scope]);
 
   // Never show the previous establishment's catalog while its replacement loads.
-  const current = industry && result?.scope === scope ? result : null;
+  const current = enabled && industry && result?.scope === scope ? result : null;
   return {
     suggestions: current?.suggestions ?? [],
-    isLoading: Boolean(industry && !current),
+    isLoading: Boolean(enabled && industry && !current),
     error: current?.error ?? null,
     retry: () => setRevision((value) => value + 1),
   };

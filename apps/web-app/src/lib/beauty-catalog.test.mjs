@@ -191,12 +191,16 @@ test("un lot déjà enregistré de mêmes nom et conditions est reconnu sans mod
 });
 
 test("les deux éditeurs utilisent le mapping et le chargement cloisonné sans transformer les lots existants", () => {
-  for (const name of ["campaign-wizard", "campaign-editor"]) {
-    const source = readFileSync(new URL(`../components/merchant/${name}.tsx`, import.meta.url), "utf8");
+  const wizard = readFileSync(new URL("../components/merchant/campaign-wizard.tsx", import.meta.url), "utf8");
+  const editor = readFileSync(new URL("../components/merchant/campaign-editor.tsx", import.meta.url), "utf8");
+  for (const source of [wizard, editor]) {
     assert.match(source, /\.\.\.prizeFieldsFromSuggestion\(suggestion\)/);
-    assert.match(source, /usePrize(?:Suggestions|SuggestionCatalog)\(merchant\)/);
     assert.equal((source.match(/prizeFieldsFromSuggestion\(suggestion\)/g) ?? []).length, 1);
   }
+  assert.match(wizard, /usePrizeSuggestionCatalog\(merchant,\s*suggestionsOpen\)/);
+  assert.match(editor, /usePrizeSuggestions\(merchant\)/);
+  const hook = readFileSync(new URL("./use-prize-suggestions.ts", import.meta.url), "utf8");
+  assert.match(hook, /return usePrizeSuggestionCatalog\(merchant\)\.suggestions;/);
   assert.doesNotMatch(migration, /\b(?:update|delete from|insert into)\s+public\.(?:campaigns|prizes|leads|draw_sessions)\b/i);
 });
 

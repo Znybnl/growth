@@ -5,8 +5,7 @@ import { usePrizeSuggestionCatalog } from "@/lib/use-prize-suggestions";
 import { isSuggestionInPrizes, suggestedWizardPrizeId } from "@/lib/wizard-prize-suggestions";
 import { WizardPrizeLibrary } from "@/components/merchant/wizard-prize-library";
 import { copyReusablePrize, isReusablePrizeAdded, type ReusablePrize } from "@/lib/reusable-prizes";
-import { buildPrizeCompositions, copyPrizeComposition, type PrizeComposition } from "@/lib/prize-compositions";
-import { WizardPrizeCompositions } from "@/components/merchant/wizard-prize-compositions";
+import { copyPrizeComposition, type PrizeComposition } from "@/lib/prize-compositions";
 import { isPrizeCostKnown, prizeRuleErrors } from "@/lib/prize-budget";
 import { WinningGameInfo } from "@/components/merchant/winning-game-info";
 
@@ -22,8 +21,6 @@ import {
   Eye,
   Info,
   Loader2,
-  LibraryBig,
-  History,
   Copy,
   Pencil,
   Plus,
@@ -912,16 +909,15 @@ export function CampaignWizard({
     initialCampaign ? WIZARD_STEPS.length - 1 : 0,
   );
   const actionEnabled = true;
-  const prizeCatalog = usePrizeSuggestionCatalog(merchant);
-  const prizeSuggestions = prizeCatalog.suggestions;
-  const starterCompositions = useMemo(() => buildPrizeCompositions(prizeSuggestions, merchant), [prizeSuggestions, merchant]);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const prizeCatalog = usePrizeSuggestionCatalog(merchant, suggestionsOpen);
   const [prizeSuggestionScope] = useState(createWizardPrizeId);
   const reusedPrizeCopies = useRef(new Map<string, string>());
-  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [libraryInitialTab, setLibraryInitialTab] = useState<"suggestions" | "mine" | "compositions">("suggestions");
   const [libraryCompositionId, setLibraryCompositionId] = useState<string>();
   const [prizeEditor, setPrizeEditor] = useState<PrizeEditorState | null>(null);
   const [pendingDeletePrize, setPendingDeletePrize] = useState<{ id?: string; index: number } | null>(null);
+  const [shouldShowPrizeValidationMessages, setShouldShowPrizeValidationMessages] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -1512,6 +1508,9 @@ export function CampaignWizard({
     const errorsToShow = targetIsActive ? collectErrors(draft, actionEnabled) : [];
     if (errorsToShow.length) {
       const first = errorsToShow[0];
+      if (mode === "publish" && first.step === "prizes" && prizeValidationMessages.length) {
+        setShouldShowPrizeValidationMessages(true);
+      }
       setError(first.step === "prizes" && prizeValidationMessages.length ? null : first.message);
       setStepIndex(WIZARD_STEPS.findIndex((item) => item.id === first.step));
       options?.onError?.(first.message);
@@ -2215,40 +2214,28 @@ export function CampaignWizard({
 
           {step.id === "prizes" ? (
             <div className="mt-7 space-y-5" data-testid="wizard-prizes-step">
-              {!draft.prizes.length && (prizeCatalog.isLoading || prizeCatalog.error || starterCompositions.length > 0) ? <section data-testid="wizard-starter-compositions" className="rounded-[14px] border border-[#e8e2ea] bg-white p-4 sm:p-5">
-                <h3 className="text-base font-semibold">Choisissez votre point de départ</h3>
-                <p className="mb-4 mt-2 text-sm leading-5 text-[#716b78]">Aucun lot n’est ajouté automatiquement. Vérifiez les offres disponibles chez vous, puis personnalisez-les.</p>
-                {prizeCatalog.isLoading ? <p role="status" className="inline-flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin" aria-hidden="true" />Chargement des compositions…</p>
-                  : prizeCatalog.error ? <div role="alert" className="text-sm"><p>{prizeCatalog.error}</p><button type="button" onClick={prizeCatalog.retry} className="okado-secondary-action mt-3 px-3">Réessayer</button></div>
-                  : <WizardPrizeCompositions compositions={starterCompositions} selected={null} confirming={false} winningEveryTime={draft.rewardRules.isWinningEveryTime} onSelect={(id) => { openPrizeLibrary("compositions"); setLibraryCompositionId(id); }} onBack={() => {}} />}
-              </section> : null}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm leading-5 text-[#716b78]">Choisissez les récompenses et définissez les chances de les gagner.</p>
-                </div>
+              {draft.prizes.length ? <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm leading-5 text-[#716b78]">Choisissez les récompenses et définissez les chances de les gagner.</p>
                 <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => openPrizeLibrary()}
-                      className="okado-filled-action inline-flex items-center gap-1.5 px-3 py-2 text-xs"
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Trouver des idées de lots
-                    </button>
-                  <button type="button" onClick={() => openPrizeEditor("create")} className="okado-secondary-action inline-flex items-center gap-1.5 px-3 py-2 text-xs">
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Créer un lot
+                  <button
+                    type="button"
+                    onClick={() => openPrizeLibrary()}
+                    className="okado-filled-action inline-flex min-h-11 items-center gap-1.5 px-4 text-sm"
+                  >
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    Trouver des idées de lots
+                  </button>
+                  <button type="button" onClick={() => openPrizeEditor("create")} className="okado-secondary-action inline-flex min-h-11 items-center gap-1.5 px-4 text-sm">
+                    <Plus className="h-4 w-4" aria-hidden="true" /> Créer un lot
                   </button>
                 </div>
-              </div>
-              <section aria-labelledby="wizard-prize-distribution-title" className="rounded-[14px] border border-[#e8e2ea] bg-white p-4 sm:p-5">
+              </div> : null}
+              {draft.prizes.length ? <section aria-labelledby="wizard-prize-distribution-title" className="rounded-[14px] border border-[#e8e2ea] bg-white p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h3 id="wizard-prize-distribution-title" className="text-sm font-semibold text-[#242126]">Répartition des chances</h3>
                     <p className="mt-1 text-xs text-[#716b78]">Les chances restantes sont calculées comme des participations perdantes.</p>
                   </div>
-                  <StatusBadge tone={totalProbability > 100.0001 ? "danger" : "active"}>
-                    {new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(totalProbability)} % {totalProbability > 100.0001 ? "au total" : "gagnants"}
-                  </StatusBadge>
                 </div>
                 <div
                   role="img"
@@ -2267,9 +2254,8 @@ export function CampaignWizard({
                   <span className="font-semibold text-[#242126]">
                     {totalProbability > 100.0001 ? "Répartition à ajuster" : totalProbability > 0 ? `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(totalProbability)} % de chances de gagner` : "Aucun lot gagnant configuré"}
                   </span>
-                  {totalProbability <= 100.0001 ? <span className="text-[#716b78]">{new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(Math.max(0, 100 - totalProbability))} % de chances de perdre</span> : null}
                 </div>
-              </section>
+              </section> : null}
               {!prizeEditor && !suggestionsOpen && totalProbability > 100.0001 ? (
                 <div
                   role="alert"
@@ -2319,27 +2305,33 @@ export function CampaignWizard({
                     </article>
                   );
                 }) : (
-                  <div className="px-5 py-8 text-center">
-                    <h3 className="text-base font-semibold text-[#242126]">Quels avantages souhaitez-vous faire gagner ?</h3>
-                    <p className="mx-auto mt-2 max-w-md text-sm leading-5 text-[#716b78]">Commencez avec une composition suggérée ou créez vos propres lots.</p>
-                    <div className="mt-5 grid gap-3 text-left sm:grid-cols-3">
-                      {[
-                        { title: "Créer rapidement", text: "Choisissez une composition prête à personnaliser.", Icon: Sparkles, action: () => openPrizeLibrary("compositions") },
-                        { title: "Explorer les suggestions", text: "Découvrez des lots adaptés à votre activité.", Icon: LibraryBig, action: () => openPrizeLibrary("suggestions") },
-                        { title: "Créer mes lots", text: "Ajoutez vos propres récompenses.", Icon: Plus, action: () => openPrizeEditor("create") },
-                      ].map(({ title, text, Icon, action }) => <button key={title} type="button" onClick={action} className="rounded-xl border border-[#e8e2ea] p-4 text-left hover:bg-[#f6f0fa] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#64206f]"><Icon className="mb-2 size-5 text-[#64206f]" aria-hidden="true" /><span className="block text-sm font-semibold">{title}</span><span className="mt-1 block text-xs leading-5 text-[#716b78]">{text}</span></button>)}
+                  <div data-testid="wizard-prize-empty-state" className="flex flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                    <div className="min-w-0">
+                      <h3 id="wizard-prize-empty-state-title" className="text-base font-semibold text-[#242126]">Que souhaitez-vous faire gagner ?</h3>
+                      <p className="mt-1 text-sm leading-5 text-[#716b78]">Découvrez des idées de cadeaux adaptées à votre activité ou créez vos propres lots.</p>
                     </div>
-                    <button type="button" onClick={() => openPrizeLibrary("mine")} className="okado-secondary-action mt-4 inline-flex items-center gap-2 px-4 text-sm"><History className="size-4" aria-hidden="true" />Retrouver mes lots précédents</button>
+                    <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+                      <button
+                        type="button"
+                        onClick={() => openPrizeLibrary()}
+                        className="okado-filled-action inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm"
+                      >
+                        <Sparkles className="size-4" aria-hidden="true" /> Trouver des idées de lots
+                      </button>
+                      <button type="button" onClick={() => openPrizeEditor("create")} className="okado-secondary-action inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm">
+                        <Plus className="size-4" aria-hidden="true" /> Créer un lot
+                      </button>
+                    </div>
                   </div>
                 )}
-                {totalProbability <= 100.0001 && 100 - totalProbability > 0 ? (
+                {draft.prizes.length > 0 && totalProbability <= 100.0001 && 100 - totalProbability > 0 ? (
                   <div data-testid="wizard-losing-probability" className="flex flex-wrap items-center justify-between gap-2 bg-[#f8f6f9] px-4 py-3 text-sm text-[#625d67]">
                     <span className="inline-flex items-center gap-2 font-semibold"><Info className="size-4 shrink-0" aria-hidden="true" /><span>PERDU <span className="font-normal">— chances restantes</span></span></span>
                     <span className="font-semibold">{new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(100 - totalProbability)} %</span>
                   </div>
                 ) : null}
               </section>
-              {!prizeEditor && !suggestionsOpen && totalProbability <= 100.0001 && prizeValidationMessages.length > 0 ? (
+              {!prizeEditor && !suggestionsOpen && totalProbability <= 100.0001 && prizeValidationMessages.length > 0 && (draft.prizes.length > 0 || shouldShowPrizeValidationMessages) ? (
                 <div
                   role="alert"
                   aria-live="polite"
@@ -3153,8 +3145,8 @@ export function CampaignWizard({
         initialTab={libraryInitialTab}
         initialCompositionId={libraryCompositionId}
         compositionContext={merchant}
-        suggestions={prizeSuggestions}
-        addedIds={new Set(prizeSuggestions.filter((suggestion) => isSuggestionInPrizes(suggestion, draft.prizes)).map((suggestion) => suggestion.id))}
+        suggestions={prizeCatalog.suggestions}
+        addedIds={new Set(prizeCatalog.suggestions.filter((suggestion) => isSuggestionInPrizes(suggestion, draft.prizes)).map((suggestion) => suggestion.id))}
         remainingProbability={100 - totalProbability}
         activityLabel={[merchant.industry?.trim(), isBeautyIndustry(merchant.industry) ? merchant.industrySubsector?.trim() : undefined].filter(Boolean).join(" · ")}
         isLoading={prizeCatalog.isLoading}
