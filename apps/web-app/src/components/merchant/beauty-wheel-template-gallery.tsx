@@ -87,7 +87,7 @@ export function BeautyWheelTemplateGallery({
   return (
     <section aria-labelledby="beauty-wheel-templates-title" className="space-y-3">
       <div>
-        <h3 id="beauty-wheel-templates-title" className="text-base font-semibold text-carbon">Templates Beauté</h3>
+        <h3 id="beauty-wheel-templates-title" className="text-base font-semibold text-carbon">Modèles Beauté</h3>
       </div>
       <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3">
         {BEAUTY_WHEEL_THEMES.map((theme) => {

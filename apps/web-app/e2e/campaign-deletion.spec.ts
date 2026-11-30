@@ -25,7 +25,7 @@ test.describe("Suppression d’un jeu", () => {
     await expect(campaignCard).toBeVisible({ timeout: 15_000 });
     await expect(campaignCard.getByText("En pause", { exact: true })).toBeVisible();
 
-    await campaignCard.getByRole("button", { name: "Ouvrir les actions de la campagne" }).click();
+    await campaignCard.getByRole("button", { name: "Ouvrir les actions du jeu" }).click();
     await page.getByRole("menuitem", { name: "Supprimer", exact: true }).click();
 
     const dialog = page.getByRole("dialog", { name: "Supprimer ce jeu ?" });
@@ -34,13 +34,13 @@ test.describe("Suppression d’un jeu", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
 
-    await campaignCard.getByRole("button", { name: "Ouvrir les actions de la campagne" }).click();
+    await campaignCard.getByRole("button", { name: "Ouvrir les actions du jeu" }).click();
     await page.getByRole("menuitem", { name: "Supprimer", exact: true }).click();
     await expect(dialog).toBeVisible();
     await page.mouse.click(8, 8);
     await expect(dialog).toBeHidden();
 
-    await campaignCard.getByRole("button", { name: "Ouvrir les actions de la campagne" }).click();
+    await campaignCard.getByRole("button", { name: "Ouvrir les actions du jeu" }).click();
     await page.getByRole("menuitem", { name: "Supprimer", exact: true }).click();
     const confirmationButton = dialog.getByRole("button", { name: "Supprimer définitivement" });
     await expect(confirmationButton).toHaveCSS("cursor", "pointer");

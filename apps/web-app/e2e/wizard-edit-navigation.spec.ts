@@ -8,7 +8,7 @@ async function removeE2ECampaigns(page: Parameters<typeof cachedSignIn>[0], titl
   while (await campaignCards.count()) {
     const previousCount = await campaignCards.count();
     const campaignCard = campaignCards.first();
-    await campaignCard.getByRole("button", { name: "Ouvrir les actions de la campagne" }).click();
+    await campaignCard.getByRole("button", { name: "Ouvrir les actions du jeu" }).click();
     await page.getByRole("menuitem", { name: "Supprimer", exact: true }).click();
     await page.getByRole("dialog", { name: "Supprimer ce jeu ?" })
       .getByRole("button", { name: "Supprimer définitivement" })
@@ -52,7 +52,7 @@ test.describe("Navigation du Wizard en modification", () => {
       .click();
     await expect(savedDialog).toBeHidden();
     expect(page.url()).toBe(completionUrl);
-    await expect(page.getByRole("heading", { name: "Créer une campagne", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Créer un jeu", exact: true })).toBeVisible();
 
     const steps = [
       { button: /Le jeu/, heading: "Le jeu" },

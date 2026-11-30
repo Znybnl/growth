@@ -68,7 +68,7 @@ test("@visual-1280 KPI, axes et conversion restent lisibles du mobile au bureau"
       const r = element.getBoundingClientRect(); return { left: r.left, right: r.right };
     }));
     for (let i = 1; i < dates.length; i++) expect(dates[i].left).toBeGreaterThan(dates[i - 1].right);
-    const recent = page.getByRole("table", { name: "Vos dernières campagnes" });
+    const recent = page.getByRole("table", { name: "Vos derniers jeux" });
     await recent.scrollIntoViewIfNeeded();
     if (width < 768) {
       const cells = recent.locator("tbody tr").first().locator("td[data-align=right]");
@@ -84,7 +84,7 @@ test("@visual-1280 KPI, axes et conversion restent lisibles du mobile au bureau"
 test("recherche et statut se combinent, les cartes mobiles gardent les noms et masquent la consommation", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/dev/campaign-list-proof");
-  const table = page.getByRole("table", { name: "Campagnes et indicateurs" });
+  const table = page.getByRole("table", { name: "Jeux et indicateurs" });
   await expect(table.getByText("Taux de consommation", { exact: true }).last()).toBeHidden();
   const longTitle = table.getByText("Ticket du samedi au nom volontairement très long", { exact: true });
   const longTitleLayout = await longTitle.evaluate(element => ({
@@ -104,9 +104,9 @@ test("recherche et statut se combinent, les cartes mobiles gardent les noms et m
   await expect(page).toHaveURL(/q=SAMEDI&status=paused/);
   await expect(table.getByRole("rowheader")).toHaveCount(1);
   await expect(longTitle).toBeVisible();
-  await page.getByRole("navigation", { name: "Filtre rapide par statut" }).getByRole("link", { name: /^Actives \d+$/ }).click();
+  await page.getByRole("navigation", { name: "Filtre rapide par statut" }).getByRole("link", { name: /^Actifs \d+$/ }).click();
   await expect(page).toHaveURL(/q=SAMEDI&status=active/);
-  await expect(page.getByText("Aucune campagne trouvée", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aucun jeu ne correspond à vos filtres", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Effacer", exact: true }).click();
   await expect(table.getByRole("rowheader")).toHaveCount(10);
   await expect(page.getByRole("searchbox")).toHaveValue("");
@@ -124,7 +124,7 @@ test("@visual-1280 barre compacte, accès Plus et cookies sans rangée réservé
       await expect(toolbar.getByRole("button", { name: "Enregistrer", exact: true })).toBeVisible();
       await expect(toolbar.getByRole("button", { name: "Aperçu", exact: true })).toBeVisible();
       await toolbar.getByRole("button", { name: "Plus d’actions du jeu" }).click();
-      for (const name of ["QR code de diffusion", "QR code de prévisualisation", "Affiche", "Modifier l’e-mail de gain", "Publier la campagne", "Retour aux jeux"]) await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
+      for (const name of ["QR code de diffusion", "QR code de prévisualisation", "Affiche", "Modifier l’e-mail de gain", "Publier le jeu", "Retour aux jeux"]) await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Ouvrir le menu", exact: true }).click();
     }
@@ -167,7 +167,7 @@ test("aperçu mobile : confirmation avant sauvegarde et conservation du brouillo
   // The action from the campaign list still opens the preview-only URL in a separate tab.
   await page.goto("/dev/campaign-list-proof");
   await context.route("**/campaign/wheel?preview=1", route => route.fulfill({ contentType: "text/html", body: "<h1>Mode prévisualisation</h1>" }));
-  await page.getByRole("button", { name: "Ouvrir les actions de la campagne" }).first().click();
+  await page.getByRole("button", { name: "Ouvrir les actions du jeu" }).first().click();
   const interactivePromise = page.waitForEvent("popup");
   await page.getByRole("menuitem", { name: "Prévisualiser", exact: true }).click();
   const interactive = await interactivePromise;

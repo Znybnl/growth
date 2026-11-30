@@ -62,6 +62,8 @@ Utiliser ces termes dans l'interface, les Issues, les critères d'acceptation, l
 
 ## Règles de rédaction
 
+- **Lots retirés** est le libellé affiché dans Accueil, Campagnes et Résultats pour le nombre de lots utilisés. Chaque écran conserve son périmètre de comptage.
+
 - **Clic marketing** (#498) : événement d'ouverture d'une action Google, sociale ou d'un lien personnalisé. Ni avis publié ni suivi confirmé ; les clics historiques sans identifiant restent non attribués.
 - **Gain à suivre** (#498) : gain avec lot associé, non retiré et non expiré ; sa disponibilité peut être future.
 - **Conversion globale** (#498) : total des participations divisé par total des scans, avec un seul arrondi final. Période et établissements identiques au numérateur et dénominateur.

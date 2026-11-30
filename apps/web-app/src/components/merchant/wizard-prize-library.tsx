@@ -240,7 +240,7 @@ export function WizardPrizeLibrary({ suggestions, addedIds, remainingProbability
           <div className="rounded-[12px] border border-dashed border-[#e8e2ea] px-5 py-8 text-center">
             <Gift className="mx-auto size-7 text-[#8c5b98]" aria-hidden="true" />
             <h3 className="mt-3 font-semibold text-[#242126]">{tab === "mine" ? "Vous n’avez pas encore de lots enregistrés." : filterEnabled && subsectorFilter ? "Aucune suggestion pour ce sous-secteur" : "Aucune suggestion pour cette activité"}</h3>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#716b78]">{tab === "mine" ? "Les lots de vos prochaines campagnes pourront être réutilisés ici." : "Vous pouvez créer votre propre lot depuis la composition. Son nom, sa chance et ses conditions restent entièrement personnalisables."}</p>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#716b78]">{tab === "mine" ? "Les lots de vos prochains jeux pourront être réutilisés ici." : "Vous pouvez créer votre propre lot depuis la composition. Son nom, sa chance et ses conditions restent entièrement personnalisables."}</p>
             <button type="button" onClick={tab === "mine" ? () => { selectTab("suggestions"); document.getElementById("prize-tab-suggestions")?.focus(); } : onClose} className="okado-secondary-action mt-4 px-4 text-sm">{tab === "mine" ? "Explorer les suggestions" : "Retour à ma composition"}</button>
           </div>
         ) : (

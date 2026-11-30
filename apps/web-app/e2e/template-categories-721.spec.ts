@@ -14,7 +14,7 @@ test("la catégorie générale est nommée Autres templates pour les roues et ti
     for (const template of ["classic", "scratch-nude-classic"]) {
       await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=${template}&business=beauty`, { waitUntil: "domcontentloaded" });
       if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
-      await expect(page.getByRole("heading", { name: "Autres templates", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Autres modèles", exact: true })).toBeVisible();
     }
   }
 });

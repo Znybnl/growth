@@ -62,7 +62,7 @@ test.describe("Confirmation du Wizard", () => {
     await page.goto(`/campaigns?q=${encodeURIComponent(title)}`);
     const campaignCard = page.locator("article").filter({ hasText: title });
     await expect(campaignCard).toBeVisible({ timeout: 15_000 });
-    await campaignCard.getByRole("button", { name: "Ouvrir les actions de la campagne" }).click();
+    await campaignCard.getByRole("button", { name: "Ouvrir les actions du jeu" }).click();
     await page.getByRole("button", { name: "Supprimer", exact: true }).click();
     await page.getByRole("dialog", { name: "Supprimer ce jeu ?" })
       .getByRole("button", { name: "Supprimer définitivement" })

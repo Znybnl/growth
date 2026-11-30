@@ -18,7 +18,7 @@ for (const [business, days, gap, afterHours] of [["beauty", 60, 7, 24], ["retail
   test(`nouveau wizard ${business}: règles initiales ${days}/${gap} et valeurs saisies conservées`, async ({ page }) => {
     await page.goto(`/dev/template-rendering-proof?mode=wizard-responsive-create&business=${business}`);
     await page.getByTestId("wizard-footer").getByRole("button", { name: "Continuer", exact: true }).click();
-    await page.getByLabel(/Nom de l.animation/).fill("Jeu de test");
+    await page.getByLabel(/Nom du jeu/).fill("Jeu de test");
     await page.getByTestId("wizard-footer").getByRole("button", { name: "Continuer", exact: true }).click();
     await page.getByTestId("wizard-footer").getByRole("button", { name: "Continuer", exact: true }).click();
     await expect(validity(page)).toHaveValue(String(days));

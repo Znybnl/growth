@@ -88,8 +88,8 @@ test("@visual-1280 : cartes Beauté et autres homogènes, sélection conservée"
     await page.goto(fixture("wizard-responsive-edit"));
     await step(page, 2);
     await expect(page.getByText("Collection Beauté", { exact: true })).toHaveCount(0);
-    const beautyTitle = page.getByRole("heading", { name: "Templates Beauté", exact: true });
-    const otherTitle = page.getByRole("heading", { name: "Autres templates", exact: true });
+    const beautyTitle = page.getByRole("heading", { name: "Modèles Beauté", exact: true });
+    const otherTitle = page.getByRole("heading", { name: "Autres modèles", exact: true });
     expect(await beautyTitle.evaluate(e => getComputedStyle(e).fontSize)).toBe(await otherTitle.evaluate(e => getComputedStyle(e).fontSize));
     const cards = page.getByTestId("game-template-card");
     expect(await cards.count()).toBe(16);
@@ -191,7 +191,7 @@ test("les actions visibles transmettent les saisies au bon endpoint marchand ou 
     await page.getByTestId("wizard-save-toolbar").getByRole("button", { name: "Enregistrer le brouillon", exact: true }).click();
     await expect.poll(() => body?.title).toBe("Saisie à conserver");
     expect(body?.isActive).toBe(false);
-    await expect(page.getByText("La campagne n’a pas pu être enregistrée. Vérifiez les informations puis réessayez.").first()).toBeVisible();
+    await expect(page.getByText("Le jeu n’a pas pu être enregistré. Vérifiez les informations puis réessayez.").first()).toBeVisible();
     await expect(page.getByText("Jeu prêt", { exact: true })).toHaveCount(0);
     await page.unroute(`**${endpoint}`);
   }

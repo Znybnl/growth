@@ -43,22 +43,22 @@ async function CampaignsPageContent({
     <div className="space-y-6">
       <PageHeader
         eyebrow="Gestion des animations"
-        title="Toutes vos campagnes"
-        description="Retrouvez vos jeux en cours et terminés, comparez leurs performances et accédez à leur paramétrage."
+        title="Vos jeux"
+        description="Comparez les performances de vos jeux et modifiez leurs réglages."
         actions={
           <>
           <div className="flex min-h-[var(--okado-action-primary-height)] items-center px-2 text-sm font-semibold text-ash">
-            {counts.active} {counts.active === 1 ? "active" : "actives"} · {counts.all} {query ? "résultats" : "au total"}
+            {counts.active} {counts.active === 1 ? "actif" : "actifs"} · {counts.all} {query ? (counts.all > 1 ? "résultats" : "résultat") : `${counts.all <= 1 ? "jeu" : "jeux"} au total`}
           </div>
           <Button asChild variant="primary" size="lg">
-            <Link href="/campaigns/new/guided" prefetch={false}>Créer une campagne</Link>
+            <Link href="/campaigns/new/guided" prefetch={false}>Créer un jeu</Link>
           </Button>
           </>
         }
       />
 
       <CampaignListFilters query={params.q?.trim() ?? ""} status={status} counts={counts} />
-      <CampaignListTable campaigns={campaigns} allowAdminDuplicate={allowAdminDuplicate} />
+      <CampaignListTable campaigns={campaigns} hasGames={list.length > 0} allowAdminDuplicate={allowAdminDuplicate} />
       <CampaignListPagination page={page} total={filtered.length} query={params.q?.trim() ?? ""} status={status} />
     </div>
   );

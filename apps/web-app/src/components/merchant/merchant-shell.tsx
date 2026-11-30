@@ -214,7 +214,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
           </Link>
           <Button asChild variant="primary" className="okado-sidebar-cta mt-5 h-10 px-4">
             <Link href="/campaigns/new/guided" prefetch={false} onClick={() => setMenuOpen(false)}>
-              Créer une campagne
+              Créer un jeu
             </Link>
           </Button>
 

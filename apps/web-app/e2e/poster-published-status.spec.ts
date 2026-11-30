@@ -20,7 +20,7 @@ test.describe("Statut de campagne après l’affiche", () => {
     }
 
     await expect(topPublishButton).toBeVisible();
-    await page.getByRole("button", { name: "Publier la campagne", exact: true }).click();
+    await page.getByRole("button", { name: "Publier le jeu", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Votre jeu est enregistré.", exact: true })).toBeVisible({
       timeout: 15_000,
     });
@@ -31,7 +31,7 @@ test.describe("Statut de campagne après l’affiche", () => {
 
     await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
     await expect(page.getByText("Affiche enregistrée.", { exact: true })).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("link", { name: "Revenir à la campagne", exact: true }).click();
+    await page.getByRole("link", { name: "Revenir au jeu", exact: true }).click();
 
     await expect(page.getByText("En ligne", { exact: true })).toBeVisible();
 
@@ -40,7 +40,7 @@ test.describe("Statut de campagne après l’affiche", () => {
     await page.goto(`/campaigns?q=${encodeURIComponent(title)}`);
     const campaignCard = page.locator("article").filter({ hasText: title });
     await expect(campaignCard).toBeVisible({ timeout: 15_000 });
-    await campaignCard.getByRole("button", { name: "Ouvrir les actions de la campagne" }).click();
+    await campaignCard.getByRole("button", { name: "Ouvrir les actions du jeu" }).click();
     await page.getByRole("button", { name: "Supprimer", exact: true }).click();
     await page.getByRole("dialog", { name: "Supprimer ce jeu ?" })
       .getByRole("button", { name: "Supprimer définitivement" })

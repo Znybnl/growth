@@ -34,7 +34,7 @@ export function DuplicateCampaignButton({
 
       if (!response.ok) {
         const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error ?? "La campagne n'a pas pu être dupliquée.");
+        throw new Error(payload?.error ?? "Le jeu n'a pas pu être dupliqué.");
       }
 
       const payload = (await response.json().catch(() => null)) as {
@@ -46,7 +46,7 @@ export function DuplicateCampaignButton({
       const duplicatedId = payload?.campaign?.campaign?.id ?? payload?.campaign?.id;
 
       if (!duplicatedId) {
-        throw new Error("La campagne a été créée, mais son accès n'a pas pu être récupéré.");
+        throw new Error("Le jeu a été créé, mais son accès n'a pas pu être récupéré.");
       }
 
       router.refresh();
@@ -54,7 +54,7 @@ export function DuplicateCampaignButton({
       setDuplicatedCampaignId(duplicatedId);
     } catch (error) {
       window.alert(
-        error instanceof Error ? error.message : "La campagne n'a pas pu être dupliquée.",
+        error instanceof Error ? error.message : "Le jeu n'a pas pu être dupliqué.",
       );
     } finally {
       setIsDuplicating(false);

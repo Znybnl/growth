@@ -115,7 +115,7 @@ test("menu des campagnes : QR consultable sans navigation ni téléchargement im
     return route.fulfill({ contentType: "image/svg+xml", body: svg });
   });
   await page.goto("/dev/admin-qr-proof");
-  const trigger = page.getByRole("button", { name: "Ouvrir les actions de la campagne", exact: true });
+  const trigger = page.getByRole("button", { name: "Ouvrir les actions du jeu", exact: true });
   await trigger.click();
   await page.getByRole("menuitem", { name: "QR Code", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "QR code de diffusion" });
@@ -142,7 +142,7 @@ test("@visual-1280 menu des campagnes : PNG en préparation, erreur et réessai"
     return route.fulfill({ contentType: "image/png", body: png });
   });
   await page.goto("/dev/admin-qr-proof");
-  await page.getByRole("button", { name: "Ouvrir les actions de la campagne", exact: true }).click();
+  await page.getByRole("button", { name: "Ouvrir les actions du jeu", exact: true }).click();
   await page.getByRole("menuitem", { name: /Télécharger l.affiche/ }).click();
   const dialog = page.getByRole("dialog", { name: "Affiche A4 / A5", exact: true });
   await expect(dialog.getByRole("status")).toContainText("Préparation de votre affiche PNG");

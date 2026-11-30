@@ -22,7 +22,7 @@ test("@visual-1280 : raccourci QR de la liste, dialogue existant et rendu respon
   await page.goto("/dev/campaign-list-proof");
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
 
-  const table = page.getByRole("table", { name: "Campagnes et indicateurs" });
+  const table = page.getByRole("table", { name: "Jeux et indicateurs" });
   const rows = table.getByRole("row").filter({ has: page.getByRole("rowheader") });
   await expect(rows).toHaveCount(10);
   await expect(table.getByRole("button", { name: /^Ouvrir le QR code de diffusion pour / })).toHaveCount(10);
@@ -47,7 +47,7 @@ test("@visual-1280 : raccourci QR de la liste, dialogue existant et rendu respon
   const firstRow = rows.first();
   const directQrButton = firstRow.getByRole("button", { name: "Ouvrir le QR code de diffusion pour Roue de bienvenue" });
   const editLink = firstRow.getByRole("link", { name: "Modifier", exact: true });
-  const menuButton = firstRow.getByRole("button", { name: "Ouvrir les actions de la campagne" });
+  const menuButton = firstRow.getByRole("button", { name: "Ouvrir les actions du jeu" });
   const qrBox = await directQrButton.boundingBox();
   const editBox = await editLink.boundingBox();
   const menuBox = await menuButton.boundingBox();
@@ -87,7 +87,7 @@ test("@visual-1280 : raccourci QR de la liste, dialogue existant et rendu respon
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.goto("/dev/campaign-list-proof?q=samedi&status=paused");
-  const filteredRow = page.getByRole("table", { name: "Campagnes et indicateurs" }).getByRole("row").filter({ has: page.getByText("Ticket du samedi au nom volontairement très long", { exact: true }) });
+  const filteredRow = page.getByRole("table", { name: "Jeux et indicateurs" }).getByRole("row").filter({ has: page.getByText("Ticket du samedi au nom volontairement très long", { exact: true }) });
   const filteredQrButton = filteredRow.getByRole("button", { name: "Ouvrir le QR code de diffusion pour Ticket du samedi au nom volontairement très long" });
   await filteredQrButton.click();
   await expect(page.getByRole("img", { name: "QR code de diffusion du jeu" })).toBeVisible();
@@ -96,7 +96,7 @@ test("@visual-1280 : raccourci QR de la liste, dialogue existant et rendu respon
   await page.keyboard.press("Escape");
 
   await page.goto("/dev/campaign-list-proof?page=2");
-  const secondPageRows = page.getByRole("table", { name: "Campagnes et indicateurs" }).getByRole("row").filter({ has: page.getByRole("rowheader") });
+  const secondPageRows = page.getByRole("table", { name: "Jeux et indicateurs" }).getByRole("row").filter({ has: page.getByRole("rowheader") });
   const secondPageQrButton = secondPageRows.first().getByRole("button", { name: /^Ouvrir le QR code de diffusion pour / });
   await secondPageQrButton.click();
   await expect(page.getByRole("img", { name: "QR code de diffusion du jeu" })).toBeVisible();
@@ -107,7 +107,7 @@ test("@visual-1280 : raccourci QR de la liste, dialogue existant et rendu respon
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dev/campaign-list-proof");
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-  const mobileTable = page.getByRole("table", { name: "Campagnes et indicateurs" });
+  const mobileTable = page.getByRole("table", { name: "Jeux et indicateurs" });
   const mobileRows = mobileTable.getByRole("row").filter({ has: page.getByRole("rowheader") });
   const mobileQrButton = mobileRows.first().getByRole("button", { name: "Ouvrir le QR code de diffusion pour Roue de bienvenue" });
   await mobileQrButton.click();

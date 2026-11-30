@@ -10,7 +10,7 @@ import styles from "./dashboard-recent-campaigns.module.css";
 function CampaignStatusIcon({ item }: { item: CampaignPerformance }) {
   const inactive = !item.campaign.isActive;
   const exhausted = item.prizes.length > 0 && item.prizes.every((prize) => prize.remainingQuantity === 0);
-  const label = inactive ? "Campagne inactive" : exhausted ? "Campagne arrêtée : stock épuisé" : "Campagne active";
+  const label = inactive ? "Jeu inactif" : exhausted ? "Jeu arrêté : stock épuisé" : "Jeu actif";
   const Icon = inactive ? CircleMinus : exhausted ? CircleStop : Play;
   const color = inactive ? "text-[var(--okado-text-muted)]" : exhausted
     ? "text-[var(--okado-status-warning-text)]" : "text-[var(--okado-status-success-text)]";
@@ -26,12 +26,12 @@ export function DashboardRecentCampaigns({ campaigns }: { campaigns: CampaignPer
     <section className={`okado-card min-w-0 p-5 md:p-6 ${styles.section}`} aria-labelledby="recent-campaigns-title">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="okado-label">Toutes les campagnes</p>
-          <h2 id="recent-campaigns-title" className="okado-section-title mt-2">Vos dernières campagnes</h2>
+          <p className="okado-label">Tous les jeux</p>
+          <h2 id="recent-campaigns-title" className="okado-section-title mt-2">Vos derniers jeux</h2>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <span className="text-ash">{campaigns.length} {campaigns.length === 1 ? "campagne" : "campagnes"}</span>
-          <Link href="/campaigns" prefetch={false} className="okado-link">Voir toutes les campagnes</Link>
+          <span className="text-ash">{campaigns.length} {campaigns.length <= 1 ? "jeu" : "jeux"}</span>
+          <Link href="/campaigns" prefetch={false} className="okado-link">Voir tous les jeux</Link>
         </div>
       </div>
       {campaigns.length ? (
@@ -40,7 +40,7 @@ export function DashboardRecentCampaigns({ campaigns }: { campaigns: CampaignPer
             <colgroup><col /><col className={styles.typeColumn} /><col className={styles.scansColumn} />
               <col className={styles.gamesColumn} /><col className={styles.conversionColumn} /><col className={styles.actionsColumn} /></colgroup>
             <thead role="rowgroup"><tr role="row" className="okado-table-header">
-              <th role="columnheader" scope="col">Campagne</th><th role="columnheader" scope="col">Type</th><th role="columnheader" scope="col" data-align="right">Scans</th>
+              <th role="columnheader" scope="col">Jeu</th><th role="columnheader" scope="col">Type</th><th role="columnheader" scope="col" data-align="right">Scans</th>
               <th role="columnheader" scope="col" data-align="right">Participations</th><th role="columnheader" scope="col" data-align="right">Conversion</th>
               <th role="columnheader" scope="col"><span className="sr-only">Actions</span></th>
             </tr></thead>
@@ -60,7 +60,7 @@ export function DashboardRecentCampaigns({ campaigns }: { campaigns: CampaignPer
           </table>
 
         </div>
-      ) : <EmptyState title="Aucune campagne trouvée" description="Créez une campagne pour suivre ses performances ici." />}
+      ) : <EmptyState title="Aucun jeu trouvé" description="Créez un jeu pour suivre ses performances ici." />}
     </section>
   );
 }

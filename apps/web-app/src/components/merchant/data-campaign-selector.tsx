@@ -60,11 +60,11 @@ export function DataCampaignSelector({ campaigns, selectedCampaignId, query, ema
 
   return (
     <div ref={selectorRef} className="relative min-w-0 flex-1" aria-busy={isPending}>
-      <p className="okado-label mb-2">Campagne analysée</p>
+      <p className="okado-label mb-2">Jeu analysé</p>
       <button type="button" id="data-campaign" aria-haspopup="listbox" aria-expanded={isOpen} disabled={isPending} onClick={() => setIsOpen((open) => !open)} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-[4px] border border-border bg-white px-4 text-left outline-none transition hover:border-aubergine focus:border-aubergine focus:ring-2 focus:ring-aubergine/15 disabled:cursor-wait disabled:opacity-60">
         <span className="min-w-0">
-          <span className="block whitespace-normal break-words text-sm font-semibold leading-5 text-carbon">{selectedCampaign?.title ?? "Sélectionner une campagne"}</span>
-          {selectedCampaign ? <span className="mt-1 block text-xs text-ash">{selectedCampaign.isActive === false ? "En pause" : "Active"} · {(selectedCampaign.participations ?? 0).toLocaleString("fr-FR")} participations</span> : null}
+          <span className="block whitespace-normal break-words text-sm font-semibold leading-5 text-carbon">{selectedCampaign?.title ?? "Sélectionner un jeu"}</span>
+          {selectedCampaign ? <span className="mt-1 block text-xs text-ash">{selectedCampaign.isActive === false ? "En pause" : "Actif"} · {(selectedCampaign.participations ?? 0).toLocaleString("fr-FR")} participations</span> : null}
         </span>
         {isPending ? <Loader2 className="size-4 shrink-0 animate-spin text-aubergine" aria-hidden="true" /> : <ChevronDown className="size-4 shrink-0 text-ash" aria-hidden="true" />}
       </button>
@@ -73,7 +73,7 @@ export function DataCampaignSelector({ campaigns, selectedCampaignId, query, ema
         <div className="border-b border-border p-2">
           <label className="flex items-center gap-2 rounded-[4px] border border-border bg-soft-white px-3 focus-within:border-aubergine focus-within:ring-2 focus-within:ring-aubergine/15">
             <Search className="size-4 shrink-0 text-ash" aria-hidden="true" />
-            <input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher une campagne" className="h-9 min-w-0 flex-1 bg-transparent text-sm text-carbon outline-none placeholder:text-ash" />
+            <input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un jeu" className="h-9 min-w-0 flex-1 bg-transparent text-sm text-carbon outline-none placeholder:text-ash" />
           </label>
         </div>
         <div className="max-h-72 overflow-y-auto p-1" role="listbox" aria-labelledby="data-campaign">
@@ -81,9 +81,9 @@ export function DataCampaignSelector({ campaigns, selectedCampaignId, query, ema
             const isSelected = campaign.id === selectedCampaignId;
             return <button key={campaign.id} type="button" role="option" aria-selected={isSelected} onClick={() => selectCampaign(campaign.id)} className="flex w-full items-start gap-3 rounded-[4px] px-3 py-2.5 text-left transition hover:bg-purple-haze focus:bg-purple-haze focus:outline-none">
               <span className={`grid size-5 shrink-0 place-items-center rounded-[4px] ${isSelected ? "bg-aubergine text-white" : "border border-border text-transparent"}`}><Check className="size-3" aria-hidden="true" /></span>
-              <span className="min-w-0 flex-1"><span className="block whitespace-normal break-words text-sm font-semibold leading-5 text-carbon">{campaign.title}</span><span className="mt-1 block text-xs text-ash">{campaign.isActive === false ? "En pause" : "Active"} · {(campaign.participations ?? 0).toLocaleString("fr-FR")} participations</span></span>
+              <span className="min-w-0 flex-1"><span className="block whitespace-normal break-words text-sm font-semibold leading-5 text-carbon">{campaign.title}</span><span className="mt-1 block text-xs text-ash">{campaign.isActive === false ? "En pause" : "Actif"} · {(campaign.participations ?? 0).toLocaleString("fr-FR")} participations</span></span>
             </button>;
-          }) : <p className="px-3 py-6 text-center text-sm text-ash">Aucune campagne trouvée.</p>}
+          }) : <p className="px-3 py-6 text-center text-sm text-ash">Aucun jeu trouvé.</p>}
         </div>
       </div> : null}
     </div>

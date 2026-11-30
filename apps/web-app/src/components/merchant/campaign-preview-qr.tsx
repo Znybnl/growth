@@ -61,7 +61,7 @@ export function CampaignPreviewQr({ campaignId, qrEndpoint }: { campaignId: stri
           QR de prévisualisation — test uniquement
         </p>
         <p className="mt-2 text-sm leading-6 text-charcoal">
-          Scannez ce code pour tester le parcours sans utiliser le QR de la campagne. Les
+          Scannez ce code pour tester le parcours sans utiliser le QR du jeu. Les
           participations sont isolées et ne décrémentent pas les lots. Ne transmettez pas ce QR
           code à vos clients.
         </p>

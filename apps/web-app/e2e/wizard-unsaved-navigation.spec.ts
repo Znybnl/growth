@@ -39,6 +39,6 @@ test.describe("Protection des modifications non enregistrées du wizard", () => 
     await dialog.getByRole("button", { name: "Enregistrer et quitter", exact: true }).click();
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/\/campaigns(?:\?|$)/, { timeout: 15_000 });
-    await expect(page.getByRole("heading", { name: "Toutes vos campagnes", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Vos jeux", exact: true })).toBeVisible();
   });
 });

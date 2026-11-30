@@ -2074,7 +2074,7 @@ export function CampaignEditor({
   const [messageTone, setMessageTone] = useState<"info" | "error">("info");
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [saveDialogTone, setSaveDialogTone] = useState<"info" | "error">("info");
-  const [saveDialogTitle, setSaveDialogTitle] = useState("Campagne enregistrée");
+  const [saveDialogTitle, setSaveDialogTitle] = useState("Jeu enregistré");
   const [saveDialogDescription, setSaveDialogDescription] = useState(
     "Vos modifications ont bien été prises en compte.",
   );
@@ -2729,11 +2729,11 @@ export function CampaignEditor({
         campaign?: CampaignPerformance | { id?: string } | null;
       }>(buildClassicSetupPayload(form));
       if (!response.ok) {
-        throw new Error(payload?.error || "La campagne n'a pas pu être enregistrée.");
+        throw new Error(payload?.error || "Le jeu n'a pas pu être enregistré.");
       }
 
       setMessageTone("info");
-      setMessage("Campagne enregistrée.");
+      setMessage("Jeu enregistré.");
       const savedId =
         payload?.campaign && "campaign" in payload.campaign
           ? payload.campaign.campaign.id
@@ -2746,7 +2746,7 @@ export function CampaignEditor({
     } catch (error) {
       captureClientProductEvent("campaign_save_failed", { creationMode: "classic", errorType: "request_failed" });
       const readableError = readableCampaignSaveError(
-        error instanceof Error ? error.message : "La campagne n'a pas pu être enregistrée.",
+        error instanceof Error ? error.message : "Le jeu n'a pas pu être enregistré.",
       );
       options?.onError?.(readableError);
       setMessageTone("error");
@@ -2824,7 +2824,7 @@ export function CampaignEditor({
       }>(buildClassicSetupPayload(form));
 
       if (!response.ok) {
-        throw new Error(payload?.error || "La campagne n'a pas pu être enregistrée.");
+        throw new Error(payload?.error || "Le jeu n'a pas pu être enregistré.");
       }
 
       const nextCampaignId =
@@ -2843,7 +2843,7 @@ export function CampaignEditor({
 
       if (!options?.suppressSuccessDialog) {
         setSaveDialogTone("info");
-        setSaveDialogTitle("Campagne enregistrée");
+        setSaveDialogTitle("Jeu enregistré");
         setSaveDialogDescription("Vos modifications ont bien été prises en compte.");
         setSaveDialogOpen(true);
       }
@@ -2852,7 +2852,7 @@ export function CampaignEditor({
       return nextCampaignId ?? null;
     } catch (error) {
       const readableError = readableCampaignSaveError(
-        error instanceof Error ? error.message : "La campagne n'a pas pu être enregistrée.",
+        error instanceof Error ? error.message : "Le jeu n'a pas pu être enregistré.",
       );
       options?.onError?.(readableError);
       setMessageTone("error");
@@ -2926,7 +2926,7 @@ export function CampaignEditor({
               Param&eacute;trage de l&apos;animation
             </p>
             <h1 className="okado-page-title mt-3">
-              {initialCampaign ? "Ajuster votre campagne" : "Créer votre campagne"}
+              {initialCampaign ? "Modifier le jeu" : "Créer un jeu"}
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-ash">
               Structurez la mécanique de votre jeu concours tout en personnalisant le rendu
@@ -2942,7 +2942,7 @@ export function CampaignEditor({
               prefetch={false}
               className="okado-secondary-action px-4"
             >
-              Retour aux campagnes
+              Retour aux jeux
             </Link>
             <button
               type="button"
@@ -3003,25 +3003,25 @@ export function CampaignEditor({
             <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
               <div>
                 <p className="okado-label">
-                  Identité de campagne
+                  Identité du jeu
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold text-[#111827]">
                   Nommez votre animation
                 </h2>
               </div>
               <label className="inline-flex items-center gap-3 rounded-[8px] border border-border bg-linen-canvas px-3 py-2 text-sm font-semibold text-[#182033]">
-                <span>Campagne active</span>
+                <span>Jeu actif</span>
                 <Switch
                   checked={form.isActive}
                   onCheckedChange={(checked) => setField("isActive", checked)}
-                  aria-label="Activer la campagne"
+                  aria-label="Activer le jeu"
                 />
               </label>
             </div>
 
             <div className="mt-6 grid gap-4 md:grid-cols-1">
               <label className="text-sm">
-                <span className="mb-2 block text-[#616b7c]">Nom de campagne</span>
+                <span className="mb-2 block text-[#616b7c]">Nom du jeu</span>
                 <input
                   value={form.title}
                   onChange={(event) => setField("title", event.target.value)}
@@ -3143,7 +3143,7 @@ export function CampaignEditor({
                 />
               ) : null}
               {form.gameType === "wheel" && merchant.industry === "Agences de voyage" ? <section aria-labelledby="travel-templates-heading" className="mb-5">
-                <h3 id="travel-templates-heading" className="text-base font-semibold text-carbon">Templates Voyage</h3>
+                <h3 id="travel-templates-heading" className="text-base font-semibold text-carbon">Modèles Voyage</h3>
                 <div className="mt-3 grid gap-3 md:grid-cols-2" data-testid="travel-template-options">
                   {TRAVEL_WHEEL_THEMES.map(theme => <button key={theme.id} type="button" aria-pressed={form.presentation.layout.templateId === theme.id} onClick={() => selectBeautyWheelTemplate(theme.id)} className={`rounded-[22px] border p-4 text-left transition ${form.presentation.layout.templateId === theme.id ? "border-[#2f6df6] bg-[#eff4ff]" : "border-[#d7e0ed] bg-white hover:border-[#b8c5da]"}`}>
                     <WheelTemplateThumbnail templateId={theme.id} />
@@ -3151,7 +3151,7 @@ export function CampaignEditor({
                   </button>)}
                 </div>
               </section> : null}
-              <h3 className="text-base font-semibold text-carbon">Autres templates</h3>
+              <h3 className="text-base font-semibold text-carbon">Autres modèles</h3>
               <div className="mt-3 grid gap-3 md:grid-cols-2" data-testid="classic-template-options">
                 {form.gameType === "scratch" && merchant.industry !== "Agences de voyage" ? <TravelScratchTemplateCard theme={travelScratchTheme("travel-scratch-sunset-drive")!} selectedTemplateId={form.presentation.layout.templateId} onSelect={selectBeautyScratchTemplate} /> : null}
                 {form.gameType === "wheel" && merchant.industry !== "Agences de voyage" ? <button type="button" aria-pressed={form.presentation.layout.templateId === "travel-sunset-drive"} onClick={() => selectBeautyWheelTemplate("travel-sunset-drive")} className={`rounded-[22px] border p-4 text-left transition ${form.presentation.layout.templateId === "travel-sunset-drive" ? "border-[#2f6df6] bg-[#eff4ff]" : "border-[#d7e0ed] bg-white hover:border-[#b8c5da]"}`}><WheelTemplateThumbnail templateId="travel-sunset-drive" /><span className="text-sm font-semibold text-[#111827]">Sunset Drive</span><span className="mt-1 block text-xs text-[#526078]">Promenade au soleil couchant et roue corail</span></button> : null}
@@ -3971,7 +3971,7 @@ export function CampaignEditor({
                 <div>
                   <span className="mb-2 block text-[#616b7c]">Logo de l&apos;affiche</span>
                   <p className="max-w-md text-sm leading-6 text-[#516073]">
-                    Par défaut, le logo de la campagne publique est utilisé.
+                    Par défaut, le logo du jeu public est utilisé.
                     Formats PNG, JPEG ou WebP, 4 Mo maximum. L’image est optimisée avant stockage.
                   </p>
                 </div>
@@ -4477,8 +4477,8 @@ export function CampaignEditor({
                   <span className="mb-2 block text-[#616b7c]">Couleur du texte du ticket</span>
                   <span className="mb-3 block text-xs leading-5 text-[#8993a6]">
                     {currentTemplateId === "scratch-confetti"
-                      ? "Ce template utilise sa propre palette ; la couleur sélectionnée ici n’est pas utilisée."
-                      : "Utilisée pour le logo, le titre et les consignes. Elle est ajustée automatiquement pour rester lisible selon le template."}
+                      ? "Ce modèle utilise sa propre palette ; la couleur sélectionnée ici n’est pas utilisée."
+                      : "Utilisée pour le logo, le titre et les consignes. Elle est ajustée automatiquement pour rester lisible selon le modèle."}
                   </span>
                   <input
                     type="color"

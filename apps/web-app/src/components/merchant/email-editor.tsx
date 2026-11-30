@@ -126,7 +126,7 @@ export function EmailEditor({ campaign, merchant, prizes }: EmailEditorProps) {
                 prefetch={false}
                 className="okado-primary-action px-4"
               >
-                Revenir à la campagne
+                Revenir au jeu
               </Link>
               <button
                 type="button"

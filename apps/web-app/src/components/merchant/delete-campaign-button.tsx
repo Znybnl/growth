@@ -90,7 +90,7 @@ export function DeleteCampaignDialog({
         } | null;
 
         throw new Error(
-          payload?.error ?? "La campagne n'a pas pu être supprimée.",
+          payload?.error ?? "Le jeu n'a pas pu être supprimé.",
         );
       }
 
@@ -111,7 +111,7 @@ export function DeleteCampaignDialog({
       setError(
         deleteError instanceof Error
           ? deleteError.message
-          : "La campagne n'a pas pu être supprimée.",
+          : "Le jeu n'a pas pu être supprimé.",
       );
     } finally {
       setIsDeleting(false);

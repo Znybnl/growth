@@ -94,10 +94,10 @@ export function DuplicateCampaignToLocationsDialog({
       const payload = (await response.json()) as { campaignIds?: string[]; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Duplication impossible.");
       if (!payload.campaignIds?.length) {
-        throw new Error("Aucune campagne n'a été créée.");
+        throw new Error("Aucun jeu n'a été créé.");
       }
       setMessageTone("success");
-      setMessage(`${payload.campaignIds.length} campagne(s) créée(s) en brouillon.`);
+      setMessage(`${payload.campaignIds.length} ${payload.campaignIds.length === 1 ? "jeu créé" : "jeux créés"} en brouillon.`);
       setSelected([]);
       router.refresh();
     } catch (error) {
@@ -114,7 +114,7 @@ export function DuplicateCampaignToLocationsDialog({
               <div>
                 <p className="okado-label">Déploiement local</p>
                 <h2 id="duplicate-campaign-title" className="mt-2 text-xl font-semibold text-carbon">
-                  Dupliquer cette campagne
+                  Dupliquer ce jeu
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-ash">
                   Chaque site reçoit son propre QR, stock et historique.

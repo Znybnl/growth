@@ -211,7 +211,7 @@ test("ancienne action invalide conservée et corrigeable, publication bloquée",
   await openActions(page, "wizard-actions-invalid");
   await expect(page.getByTestId("selected-action-0")).toContainText("Lien à corriger");
   await page.getByRole("button", { name: "Publier", exact: true }).click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Une action marketing doit être corrigée avant de publier la campagne.");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Une action marketing doit être corrigée avant de publier le jeu.");
   expect(posts).toBe(0);
   await page.getByRole("button", { name: "Corriger", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Lien ou nom du compte" })).toHaveValue("http://instagram.com/fixture");
@@ -251,7 +251,7 @@ for (const mode of ["wizard-actions-empty", "editor-actions-empty"]) {
       await page.getByRole("dialog").getByRole("button", { name: /Fermer/ }).click();
       await page.getByRole("button", { name: "Publier", exact: true }).click();
     } else {
-      await page.getByRole("switch", { name: "Activer la campagne", exact: true }).check();
+      await page.getByRole("switch", { name: "Activer le jeu", exact: true }).check();
       await page.getByRole("button", { name: "Enregistrer", exact: true }).first().click();
     }
     const warning = page.getByRole("dialog", { name: "Publier sans action marketing ?" });

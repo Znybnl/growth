@@ -11,11 +11,11 @@ test("@visual-1280 issue-882 : liste, titres longs, filtres et état sans résul
   expect(response?.ok()).toBeTruthy();
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
 
-  const table = page.getByRole("table", { name: "Campagnes et indicateurs" });
+  const table = page.getByRole("table", { name: "Jeux et indicateurs" });
   const rows = table.getByRole("row").filter({ has: page.getByRole("rowheader") });
   await expect(rows).toHaveCount(10);
   await expect(table.getByRole("columnheader", { name: "Jeu" })).toHaveCount(0);
-  for (const label of ["Participations", "Gagnants", "Lots utilisés", "Taux de consommation"]) {
+  for (const label of ["Participations", "Gagnants", "Lots retirés", "Taux de consommation"]) {
     await expect(table.getByRole("columnheader", { name: new RegExp(label) })).toBeVisible();
   }
   await expect(rows.nth(2).getByRole("rowheader")).toContainText("Ticket à gratter");
@@ -88,7 +88,7 @@ test("@visual-1280 issue-882 : liste, titres longs, filtres et état sans résul
   const titleQuery = new URLSearchParams({ q: "atelier", status: "active" }).toString();
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(`/dev/campaign-list-proof?${titleQuery}`);
-  const filteredRows = page.getByRole("table", { name: "Campagnes et indicateurs" }).getByRole("row")
+  const filteredRows = page.getByRole("table", { name: "Jeux et indicateurs" }).getByRole("row")
     .filter({ has: page.getByRole("rowheader") });
   await expect(filteredRows).toHaveCount(1);
   await expect(filteredRows.first().getByRole("rowheader")).toContainText("Atelier Camélia");
@@ -96,14 +96,14 @@ test("@visual-1280 issue-882 : liste, titres longs, filtres et état sans résul
 
   const subtitleQuery = new URLSearchParams({ q: "surprises préparées", status: "active" }).toString();
   await page.goto(`/dev/campaign-list-proof?${subtitleQuery}`);
-  await expect(page.getByRole("table", { name: "Campagnes et indicateurs" }).getByRole("row")
+  await expect(page.getByRole("table", { name: "Jeux et indicateurs" }).getByRole("row")
     .filter({ has: page.getByRole("rowheader") })).toHaveCount(1);
 
   await page.goto(`/dev/campaign-list-proof?${new URLSearchParams({ q: "aucun-resultat-okado" })}`);
-  await expect(page.getByText("Aucune campagne trouvée")).toBeVisible();
+  await expect(page.getByText("Aucun jeu ne correspond à vos filtres")).toBeVisible();
   await captureVisualAt1280(page, info, "issue-882-campaigns-no-results", 720);
 
   await page.goto("/dev/campaign-list-proof?empty=1");
-  await expect(page.getByText("Aucune campagne trouvée")).toBeVisible();
+  await expect(page.getByText("Aucun jeu créé")).toBeVisible();
   await captureVisualAt1280(page, info, "issue-882-campaigns-empty", 720);
 });

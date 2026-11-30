@@ -55,8 +55,8 @@ async function DataPageContent({ searchParams }: DataPageProps) {
       <section className="okado-card okado-section-card">
         <EmptyState
           title="Aucun résultat à afficher"
-          description="Créez un jeu ou sélectionnez une campagne pour consulter ses résultats."
-          action={<Link href="/campaigns" className="okado-filled-action inline-flex">Voir mes campagnes</Link>}
+          description="Créez un jeu ou sélectionnez un jeu pour consulter ses résultats."
+          action={<Link href="/campaigns" className="okado-filled-action inline-flex">Voir mes jeux</Link>}
         />
       </section>
     );
@@ -110,7 +110,7 @@ async function CampaignResultsContent({
     leadLimit,
     leadOffset,
   });
-  if (!dataView) return <StatusNotice tone="warning">Cette campagne est indisponible.</StatusNotice>;
+  if (!dataView) return <StatusNotice tone="warning">Ce jeu est indisponible.</StatusNotice>;
 
   return (
     <ResultsCampaignView

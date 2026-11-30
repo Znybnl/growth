@@ -13,12 +13,12 @@ test.describe("Parcours marchand authentifié", () => {
     await cachedSignIn(page);
 
     await expect(page).not.toHaveURL(/\/connexion/, { timeout: 15_000 });
-    const createCampaign = page.getByRole("link", { name: "Créer une campagne", exact: true }).first();
+    const createCampaign = page.getByRole("link", { name: "Créer un jeu", exact: true }).first();
     await expect(createCampaign).toHaveAttribute("href", "/campaigns/new/guided");
     await expect(page.getByRole("link", { name: "Assistant de création", exact: true })).toHaveCount(0);
     await createCampaign.click();
     await expect(page).not.toHaveURL(/\/onboarding/);
-    await expect(page.getByRole("heading", { name: "Créer une campagne", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Créer un jeu", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Le jeu", exact: true })).toBeVisible();
     const wheelChoice = page.getByRole("button", { name: /Roue de la fortune/ });
     const scratchChoice = page.getByRole("button", { name: /Ticket à gratter/ });

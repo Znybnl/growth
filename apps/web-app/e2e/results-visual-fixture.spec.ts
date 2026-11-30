@@ -168,7 +168,7 @@ test.describe("Résultats — revue responsive sur fixtures locales", () => {
     await page.goto("/dev/results-proof?scenario=no-activity");
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     await expect(page.getByText("Aucune participation enregistrée sur cette période.")).toBeVisible();
-    await expect(page.getByText("Aucun contact n’a été enregistré pour cette campagne.")).toBeVisible();
+    await expect(page.getByText("Aucun contact n’a été enregistré pour ce jeu.")).toBeVisible();
     const emptyPath = testInfo.outputPath("resultats-sans-activite-mobile.png");
     await page.screenshot({ path: emptyPath, fullPage: true, animations: "disabled", caret: "initial" });
     await testInfo.attach("Résultats sans activité · mobile", { path: emptyPath, contentType: "image/png" });
@@ -176,7 +176,7 @@ test.describe("Résultats — revue responsive sur fixtures locales", () => {
     await page.goto("/dev/results-proof?scenario=historical");
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     await expect(page.getByText("Aucune participation enregistrée sur ces 7 jours.")).toBeVisible();
-    await expect(page.getByText("112 participations figurent dans les résultats cumulés de la campagne.")).toBeVisible();
+    await expect(page.getByText("112 participations figurent dans les résultats cumulés du jeu.")).toBeVisible();
     await expect(page.getByText(/retrait\(s\) historique\(s\) sans date vérifiable/)).toBeVisible();
     await expect(page.getByText("Clics historiques non attribués")).toBeVisible();
 
@@ -346,7 +346,7 @@ test.describe("Résultats — revue responsive sur fixtures locales", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/dev/results-proof?scenario=no-activity", { waitUntil: "domcontentloaded" });
     await expect(page.getByText("Aucune participation enregistrée sur cette période.")).toBeVisible();
-    await expect(page.getByText("Aucun contact n’a été enregistré pour cette campagne.")).toBeVisible();
+    await expect(page.getByText("Aucun contact n’a été enregistré pour ce jeu.")).toBeVisible();
 
     await page.goto("/dev/results-proof?scenario=contacts-error", { waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("results-kpis")).toBeVisible();

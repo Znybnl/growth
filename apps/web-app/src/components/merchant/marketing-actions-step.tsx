@@ -66,7 +66,7 @@ export function MarketingActionsStep({ merchant, links, actions, onChange, onLin
         body: JSON.stringify({ key: snapshot.key, url, ...(!adminAccountMerchantId ? { locationId: merchant.id } : {}) }) });
       const result = await response.json().catch(() => null);
       if (!response.ok) throw new Error(result?.error || "Le lien n’a pas pu être enregistré. Réessayez.");
-      if (result?.key !== snapshot.key || typeof result?.url !== "string") throw new Error("Réponse d’enregistrement invalide. Réessayez.");
+      if (result?.key !== snapshot.key || typeof result?.url !== "string") throw new Error("Impossible de confirmer l’enregistrement du lien.");
       const savedUrl = normalizeMarketingActionUrl(snapshot.key, result.url);
       onLinkSaved(snapshot.key, savedUrl); add(snapshot.key, savedUrl);
     } catch (error) { setError(error instanceof Error ? error.message : "Enregistrement impossible."); }

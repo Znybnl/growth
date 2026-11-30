@@ -83,7 +83,7 @@ export function CampaignActionsMenu({
             variant="outline"
             size="icon"
             className="h-9 w-9 rounded-[4px] border-border bg-white text-graphite hover:bg-purple-haze"
-            aria-label="Ouvrir les actions de la campagne"
+            aria-label="Ouvrir les actions du jeu"
           >
             <MoreVertical className="h-4 w-4" />
           </Button>

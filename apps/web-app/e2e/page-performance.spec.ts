@@ -58,7 +58,7 @@ test("Accueil @visual-1280 : les indicateurs précèdent les contacts et le filt
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.route("**/api/merchant/email-alerts", (route) => route.fulfill({ json: alerts(0) }));
   await page.goto("/dev/page-performance/contacts?state=ready", { waitUntil: "commit" });
-  await expect(page.getByText("Campagnes actives", { exact: true })).toBeVisible();
+  await expect(page.getByText("Jeux actifs", { exact: true })).toBeVisible();
   const region = page.getByRole("region", { name: "Contacts récents" });
   await expect(region.getByRole("status")).toContainText("Chargement des contacts récents");
   await expect(region.getByText("Soin offert").filter({ visible: true })).toBeVisible();
@@ -79,7 +79,7 @@ test("Accueil @visual-1280 : contacts vides ou en erreur, les indicateurs resten
     ["error", "Les contacts récents sont temporairement indisponibles."],
   ]) {
     await page.goto(`/dev/page-performance/contacts?state=${state}`);
-    await expect(page.getByText("Campagnes actives", { exact: true })).toBeVisible();
+    await expect(page.getByText("Jeux actifs", { exact: true })).toBeVisible();
     await expect(page.getByRole("region", { name: "Contacts récents" }).getByText(message, { exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath(`accueil-contacts-${state}-1280.png`) });
   }
