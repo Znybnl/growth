@@ -5,9 +5,9 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(320px, 1fr) 120px 88px 88px 120px 216px;
+  grid-template-columns: minmax(240px, 1fr) 120px 88px 88px 120px 216px;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   padding: 10px 20px;
 }
 
@@ -98,7 +98,7 @@
   line-height: 1.25rem;
 }
 
-@container campaign-list (width < 1072px) {
+@container campaign-list (width < 982px) {
   .header {
     position: absolute;
     width: 1px;
