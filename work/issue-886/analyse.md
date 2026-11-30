@@ -52,7 +52,7 @@ Limiter le changement à deux textes dans campaign-wizard.tsx :
 1. Remplacer la description de la roue par : « Une animation ludique qui attire l'attention et donne envie de participer. » Elle explique mieux la proposition que la référence au comptoir.
 2. Remplacer l'aide du nom interne par : « Ce nom vous permet de retrouver votre jeu dans votre espace marchand. » Elle explique l'usage du nom et distingue davantage ce champ du texte vu par les clients.
 
-Garder inchangés le texte du ticket, la promesse publique et ses sous-titres, les réglages d'apparence, les lots, les actions, la navigation et la sauvegarde. L'issue #844 reste ouverte et sa branche candidate modifie déjà la limite et l'avertissement de la promesse. Aucun changement de validation ou de limite n'est inclus.
+Garder inchangés le texte du ticket, la promesse publique et ses sous-titres, les réglages d'apparence, les lots, les actions, la navigation et la sauvegarde. L'issue #844 reste ouverte ; la PR #845 qui proposait sa limite et son avertissement a été fermée sans merge. Son statut est documenté ci-dessous. Aucun changement de validation ou de limite n'est inclus.
 
 Les deux textes n'affectent ni les données enregistrées, ni les règles métier, ni les permissions, ni le tracking, ni les appels Supabase, ni le rendu des jeux publics. Aucun nouveau composant ou dépendance n'est nécessaire.
 
@@ -94,6 +94,12 @@ Le léger gain concerne uniquement la compréhension du choix de jeu et de la fo
 Aucune donnée existante, modèle, personnalisation, règle métier, probabilité, stock, permission, événement analytics, sauvegarde, publication, appel Supabase ou isolation de prévisualisation n'a été modifié. Les E2E utilisent le vrai Wizard dans des fixtures synthétiques locales avec les API interceptées; aucune campagne de production, participation réelle, écriture métier, publication ou e-mail n'a été utilisée.
 
 Les étapes Apparence et Actions, la confirmation d'enregistrement, le mécanisme de prévisualisation et l'étape Lots ont été laissés inchangés. Les issues #844 et #885 restent des dépendances séparées. Les captures montrent les composants avec fixtures et ne prouvent pas les parcours authentifiés réels.
+
+## Statut de l'issue #844 et de la PR #845
+
+L'issue [#844](https://github.com/Znybnl/growth/issues/844) est toujours ouverte. La PR [#845](https://github.com/Znybnl/growth/pull/845), qui proposait une limite de 100 caractères et un avertissement au-delà de 50 caractères, a été fermée le 28 novembre 2026 par le propriétaire sans merge (`merged: false`). Son événement de fermeture ne contient aucun motif (`state_reason: null`) et l'historique ne contient pas de commentaire explicatif ; le seul commentaire est l'avis automatique Vercel. Le journal ne permet donc pas d'établir la raison produit de cette fermeture.
+
+Le contrôle GitHub « Quality gate » de ce commit était réussi et les previews Vercel étaient prêtes. Aucun échec CI ou Vercel visible n'explique la fermeture. Le statut réel est donc : évolution proposée dans une PR fermée, non intégrée, issue toujours ouverte. Elle n'est pas réimplémentée dans #886 ; les limites actuelles de la promesse restent inchangées.
 
 ## Fichiers modifiés
 
