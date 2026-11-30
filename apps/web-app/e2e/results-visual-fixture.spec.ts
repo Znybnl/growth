@@ -86,6 +86,7 @@ test.describe("Résultats — revue responsive sur fixtures locales", () => {
         const cards = [...root.querySelectorAll<HTMLElement>(".okado-metric-card")];
         const rows = new Map<number, number[]>();
         const cardHeights: number[] = [];
+        const valueFontSizes: string[] = [];
         const iconOffsets: number[] = [];
         const labels: Array<{ text: string; transform: string; spacing: number }> = [];
         const values: string[] = [];
@@ -113,6 +114,7 @@ test.describe("Résultats — revue responsive sur fixtures locales", () => {
             spacing: Number.parseFloat(labelStyle.letterSpacing) || 0,
           });
           values.push(value.textContent?.trim() ?? "");
+          valueFontSizes.push(getComputedStyle(value).fontSize);
 
           const help = card.querySelector<HTMLElement>(".okado-label > span > details > summary");
           if (help) iconOffsets.push(help.getBoundingClientRect().top - cardRect.top);
@@ -122,6 +124,7 @@ test.describe("Résultats — revue responsive sur fixtures locales", () => {
           contentWidth: root.getBoundingClientRect().width,
           rows: [...rows.values()],
           cardHeights,
+          valueFontSizes,
           iconOffsets,
           labels,
           values,
@@ -139,9 +142,12 @@ test.describe("Résultats — revue responsive sur fixtures locales", () => {
         "Taux de conversion",
         "Consentements marketing",
         "Lots retirés",
-        "Coût estimé par participation",
+        "Coût estimé / participation",
       ]);
       expect(layout.values).toEqual(["384", "112", "29%", "61", "18", "6,43\u00a0€"]);
+      expect(layout.valueFontSizes).toEqual(Array(6).fill("32px"));
+      expect(Math.min(...layout.cardHeights)).toBeGreaterThanOrEqual(88);
+      expect(Math.max(...layout.cardHeights)).toBeLessThanOrEqual(100);
       expect(layout.labels.every((label) => label.transform === "none")).toBe(true);
       expect(layout.labels.every((label) => label.spacing <= 0.05)).toBe(true);
       for (const row of layout.rows) {

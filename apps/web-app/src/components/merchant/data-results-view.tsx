@@ -242,7 +242,7 @@ function ResultsKpis({ kpis }: { kpis: CampaignKpi }) {
     { label: "Consentements marketing", value: String(kpis.optIns) },
     { label: "Lots retirés", value: String(kpis.redeemed) },
     {
-      label: "Coût estimé par participation",
+      label: "Coût estimé / participation",
       value: formatCurrency(kpis.games ? kpis.estimatedSpend / kpis.games : 0),
       labelAction: (
         <ConsumptionRateInfo
@@ -267,7 +267,7 @@ function ResultsKpis({ kpis }: { kpis: CampaignKpi }) {
             label={label}
             value={value}
             labelAction={labelAction}
-            className="flex h-full min-h-[104px] flex-col !p-3 [&_.okado-label]:!normal-case [&_.okado-label]:!tracking-normal [&_.okado-label:has(>span)]:relative [&_.okado-label:has(>span)]:pr-7 [&_.okado-label>span]:absolute [&_.okado-label>span]:top-0 [&_.okado-label>span]:right-0 [&>div+p]:!mt-auto [&>div+p]:pt-3 [&>div+p]:tabular-nums sm:!p-4"
+            className="flex h-full min-h-[88px] flex-col !p-3 [&_.okado-label]:!normal-case [&_.okado-label]:!tracking-normal [&_.okado-label]:!leading-tight [&_.okado-label:has(>span)]:relative [&_.okado-label:has(>span)]:pr-7 [&_.okado-label>span]:absolute [&_.okado-label>span]:top-0 [&_.okado-label>span]:right-0 [&>div+p]:!mt-auto [&>div+p]:pt-2 [&>div+p]:tabular-nums sm:!p-3"
           />
         ))}
       </div>

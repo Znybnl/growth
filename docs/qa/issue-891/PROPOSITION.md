@@ -154,3 +154,26 @@ Le serveur de développement a aussi émis un avertissement LCP sur une image de
 - E2E : npm run test:e2e -w @okado/web-app -- --project=chromium e2e/results-visual-fixture.spec.ts — 7 tests réussis, dont les 6 largeurs et les vérifications existantes des filtres, graphiques, contacts et infobulles clavier/tactile.
 - Lint : npm run lint -w @okado/web-app — réussi, avec 4 avertissements préexistants dans sign-up-form.tsx, account-location-panel.tsx et location-manager.tsx.
 - TypeScript : npx tsc --noEmit -p apps/web-app/tsconfig.json — réussi. Vérification source : npm run verify:source — réussie. Build : npm run build -w @okado/web-app — réussi.
+## Ajustements de compacité complémentaires — PR #895
+
+À la demande du propriétaire, la proposition de compacité a été affinée sur les six KPI de Résultats uniquement.
+
+- Le libellé visible « Coût estimé par participation » devient « Coût estimé / participation ». Les cinq autres libellés ne changent pas.
+- Les explications complètes des trois infobulles restent inchangées.
+- Le minimum de carte passe de 104 à 88 px ; il n’y a pas de hauteur fixe et le contenu peut grandir naturellement.
+- Le padding desktop passe de 16 à 12 px. L’écart minimal entre libellé et valeur passe de 12 à 8 px.
+- Un interligne local de 15 px pour les libellés (taille de police inchangée à 12 px) permet de garder les cartes de deux lignes sous 100 px.
+- Les valeurs restent à 32 px et alignées par rangée. Couleurs, arrondis, icônes, calculs, ordre et comportement des KPI sont inchangés.
+
+La capture « avant » représente l’état de la PR #895 avant cette itération ; « après » représente les nouveaux ajustements. À partir de 1024 px, les captures et mesures réservent 248 px à la navigation latérale et 48 px au padding de contenu.
+
+| Viewport | Contenu | Hauteurs avant | Hauteurs après | Avant | Après |
+| --- | ---: | --- | --- | --- | --- |
+| 320 px | 288 px | 104, 104, 106, 106, 124, 124 px | 88, 88, 96, 96, 96, 96 px | [Capture](captures/kpi-avant-ajustements/avant-compaction-320.png) | [Capture](captures/kpi-apres-ajustements/apres-compaction-320.png) |
+| 390 px | 358 px | 104, 104, 106, 106, 106, 106 px | 88, 88, 96, 96, 96, 96 px | [Capture](captures/kpi-avant-ajustements/avant-compaction-390.png) | [Capture](captures/kpi-apres-ajustements/apres-compaction-390.png) |
+| 768 px | 720 px | 104, 104, 104, 114, 114, 114 px | 88 px chacune | [Capture](captures/kpi-avant-ajustements/avant-compaction-768.png) | [Capture](captures/kpi-apres-ajustements/apres-compaction-768.png) |
+| 1024 px | 728 px | 104, 104, 104, 114, 114, 114 px | 88 px chacune | [Capture](captures/kpi-avant-ajustements/avant-compaction-1024.png) | [Capture](captures/kpi-apres-ajustements/apres-compaction-1024.png) |
+| 1280 px | 984 px | 132 px chacune | 96 px chacune | [Capture](captures/kpi-avant-ajustements/avant-compaction-1280.png) | [Capture](captures/kpi-apres-ajustements/apres-compaction-1280.png) |
+| 1440 px | 1144 px | 114 px chacune | 96 px chacune | [Capture](captures/kpi-avant-ajustements/avant-compaction-1440.png) | [Capture](captures/kpi-apres-ajustements/apres-compaction-1440.png) |
+
+La suite E2E ciblée mesure les six hauteurs, les tailles de valeurs, l’alignement par rangée, les six libellés, les trois icônes et l’absence de débordement horizontal aux six largeurs.
