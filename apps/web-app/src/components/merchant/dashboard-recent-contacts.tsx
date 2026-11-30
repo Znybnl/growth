@@ -55,7 +55,7 @@ async function RecentContactRows({ contacts, campaignIds }: Props) {
 
   const recentLeads = rows.filter((lead) => campaignIds.has(lead.campaignId));
   if (!recentLeads.length) {
-    return <EmptyState title="Aucun contact récent" description="Les derniers contacts de vos campagnes apparaîtront ici." />;
+    return <EmptyState title="Aucun contact récent" description="Les derniers contacts de vos jeux apparaîtront ici." />;
   }
 
   const grid = "grid grid-cols-[minmax(140px,1fr)_minmax(160px,1.15fr)_minmax(150px,1fr)_120px_150px] items-center gap-4 px-4";
@@ -66,7 +66,7 @@ async function RecentContactRows({ contacts, campaignIds }: Props) {
         <div className="min-w-[760px]">
           <div className={`okado-table-header ${grid} py-3`}>
             <span>Participant</span>
-            <span>Campagne</span>
+            <span>Jeu</span>
             <span>Lot remporté</span>
             <span>Statut</span>
             <span>Date</span>
@@ -97,7 +97,7 @@ async function RecentContactRows({ contacts, campaignIds }: Props) {
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
               <div>
-                <dt className="okado-mobile-table-stat-label">Campagne</dt>
+                <dt className="okado-mobile-table-stat-label">Jeu</dt>
                 <dd className="mt-1 truncate text-graphite">{lead.campaignTitle}</dd>
               </div>
               <div>

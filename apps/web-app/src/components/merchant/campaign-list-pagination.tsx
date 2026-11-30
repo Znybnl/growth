@@ -31,13 +31,13 @@ export function CampaignListPagination({
   const last = Math.min(page * CAMPAIGN_LIST_PAGE_SIZE, total);
   const nextCount = Math.min(CAMPAIGN_LIST_PAGE_SIZE, total - last);
 
-  return <nav className="flex flex-wrap items-center justify-between gap-3 border-t border-fog pt-4" aria-label="Pagination des campagnes">
+  return <nav className="flex flex-wrap items-center justify-between gap-3 border-t border-fog pt-4" aria-label="Pagination des jeux">
     <p className="text-sm text-ash" aria-live="polite">
-      {numberFormatter.format(first)}–{numberFormatter.format(last)} sur {numberFormatter.format(total)} campagnes · page {page} sur {pageCount}
+      {numberFormatter.format(first)}–{numberFormatter.format(last)} sur {numberFormatter.format(total)} jeux · page {page} sur {pageCount}
     </p>
     <div className="flex items-center gap-2">
       {page > 1 ? <Link href={hrefForPage(page - 1)} prefetch={false} className="okado-secondary-action min-h-11 px-3">Précédent</Link> : null}
-      {page < pageCount ? <Link href={hrefForPage(page + 1)} prefetch={false} className="okado-primary-action min-h-11 px-3">{nextCount === 1 ? "Voir la suivante" : `Voir les ${numberFormatter.format(nextCount)} suivantes`}</Link> : null}
+      {page < pageCount ? <Link href={hrefForPage(page + 1)} prefetch={false} className="okado-primary-action min-h-11 px-3">{nextCount === 1 ? "Voir le suivant" : `Voir les ${numberFormatter.format(nextCount)} suivants`}</Link> : null}
     </div>
   </nav>;
 }

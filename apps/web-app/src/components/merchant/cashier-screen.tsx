@@ -69,7 +69,7 @@ function ResultCard({
             <p className="mt-2 text-sm text-ash">À {context.firstName} · {context.maskedEmail}</p>
           </div>
           <div className="rounded-[var(--okado-radius-control)] bg-[var(--okado-surface-muted)] px-4 py-3 text-right">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ash">Campagne</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-ash">Jeu</p>
             <p className="mt-1 max-w-[190px] text-sm font-semibold text-carbon">{context.campaignTitle}</p>
           </div>
         </div>

@@ -9,7 +9,7 @@ test("marketing : capture du vrai tableau marchand sur données fictives", async
   try {
     const page = await context.newPage();
     await page.goto("/dev/template-rendering-proof?mode=dashboard-responsive-marketing&business=restaurant");
-    await expect(page.getByRole("heading", { name: "Pilotez vos campagnes" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pilotez vos jeux" })).toBeVisible();
     await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(3);
     await page.evaluate(() => document.fonts.ready);
     await page.locator("main > div").screenshot({ path: info.outputPath("merchant-dashboard.png"), animations: "disabled" });

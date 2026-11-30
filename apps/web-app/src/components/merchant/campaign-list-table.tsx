@@ -10,20 +10,21 @@ import styles from "./campaign-list.module.css";
 
 const countFormatter = new Intl.NumberFormat("fr-FR");
 
-export function CampaignListTable({ campaigns, allowAdminDuplicate = false }: {
+export function CampaignListTable({ campaigns, hasGames, allowAdminDuplicate = false }: {
   campaigns: CampaignListItem[];
+  hasGames: boolean;
   allowAdminDuplicate?: boolean;
 }) {
   return (
-  <section className={styles.section} aria-label="Liste des campagnes">
+  <section className={styles.section} aria-label="Liste des jeux">
     {campaigns.length ? (
-      <div role="table" aria-label="Campagnes et indicateurs">
+      <div role="table" aria-label="Jeux et indicateurs">
         <div role="rowgroup" className={styles.header}>
           <div role="row" className={`okado-table-header ${styles.row}`}>
-            <span role="columnheader">Campagne</span>
+            <span role="columnheader">Nom</span>
             <span role="columnheader" className={styles.numericHeader}>Participations</span>
             <span role="columnheader" className={styles.numericHeader}>Gagnants</span>
-            <span role="columnheader" className={styles.numericHeader}>Lots utilisés</span>
+            <span role="columnheader" className={styles.numericHeader}>Lots retirés</span>
             <span role="columnheader" className={`${styles.consumption} ${styles.numericHeader}`}>
               Taux de consommation <ConsumptionRateInfo id="campaign-consumption-help" />
             </span>
@@ -36,7 +37,7 @@ export function CampaignListTable({ campaigns, allowAdminDuplicate = false }: {
             const metrics = [
               ["Participations", item.games],
               ["Gagnants", item.wins],
-              ["Lots utilisés", countFormatter.format(lotsUsed)],
+              ["Lots retirés", countFormatter.format(lotsUsed)],
               ["Taux de consommation", formatPercent(consumptionRate)],
             ] as const;
             return (
@@ -44,7 +45,7 @@ export function CampaignListTable({ campaigns, allowAdminDuplicate = false }: {
                 <div role="rowheader" className={styles.identity}>
                   <div className={styles.identityMain}>
                     <StatusBadge className={styles.statusBadge} tone={item.isActive ? "active" : "muted"}>
-                      {item.isActive ? "Active" : "En pause"}
+                      {item.isActive ? "Actif" : "En pause"}
                     </StatusBadge>
                     <p className={`${styles.title} font-semibold text-graphite`} title={item.title}>{item.title}</p>
                   </div>
@@ -57,7 +58,7 @@ export function CampaignListTable({ campaigns, allowAdminDuplicate = false }: {
                   </div>
                 </div>
                 {metrics.map(([label, value]) => (
-                  <div role="cell" key={label} className={`${styles.metric} ${label === "Taux de consommation" ? styles.consumption : ""} ${label === "Lots utilisés" ? styles.secondaryMetric : ""}`}>
+                  <div role="cell" key={label} className={`${styles.metric} ${label === "Taux de consommation" ? styles.consumption : ""} ${label === "Lots retirés" ? styles.secondaryMetric : ""}`}>
                     <span className={styles.mobileLabel} aria-hidden={label === "Taux de consommation" ? undefined : true}>
                       {label}
                       {label === "Taux de consommation" ? <ConsumptionRateInfo id={`consumption-help-${item.id}`} /> : null}
@@ -78,7 +79,10 @@ export function CampaignListTable({ campaigns, allowAdminDuplicate = false }: {
         </div>
       </div>
     ) : (
-      <EmptyState title="Aucune campagne trouvée" description="Modifiez votre recherche ou créez une nouvelle campagne." />
+      <EmptyState
+        title={hasGames ? "Aucun jeu ne correspond à vos filtres" : "Aucun jeu créé"}
+        description={hasGames ? "Modifiez votre recherche ou vos filtres." : "Créez un jeu pour le retrouver ici."}
+      />
     )}
   </section>
   );

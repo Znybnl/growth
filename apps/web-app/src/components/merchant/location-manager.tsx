@@ -94,7 +94,7 @@ export function LocationManager({
   }
 
   async function archiveLocation(id: string) {
-    if (!window.confirm("Archiver ce site ? Ses campagnes et données resteront conservées.")) return;
+    if (!window.confirm("Archiver ce site ? Ses jeux et données resteront conservées.")) return;
     setError(null);
     try {
       const response = await fetch(`/api/merchant/locations/${encodeURIComponent(id)}`, { method: "DELETE" });
@@ -115,7 +115,7 @@ export function LocationManager({
             <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#c8d1e3]">Réseau</p>
             <h1 className="okado-page-title mt-3 !text-white">Tous vos sites au même endroits.</h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-[#c8d1e3]">
-              {workspace?.name ?? "Votre workspace"} · chaque campagne, QR et retrait reste rattaché au bon établissement.
+              {workspace?.name ?? "Votre workspace"} · chaque jeu, QR et retrait reste rattaché au bon établissement.
             </p>
           </div>
           <button type="button" onClick={() => setIsAdding(true)} className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-aubergine px-4 py-3 text-sm font-semibold text-white transition hover:bg-deep-plum"><Plus className="h-4 w-4" />Ajouter un site</button>

@@ -85,7 +85,7 @@ test("brouillon existant : enregistrer conserve le brouillon, publier bascule le
   expect(writes[0].isActive).toBe(false);
   await expect(toolbar(page).getByRole("button", { name: "Publier", exact: true })).toBeVisible();
   await selectWizardStep(page, 4);
-  await footer(page).getByRole("button", { name: "Publier la campagne", exact: true }).click();
+  await footer(page).getByRole("button", { name: "Publier le jeu", exact: true }).click();
   await page.getByRole("dialog", { name: "Publier sans action marketing ?" }).getByRole("button", { name: "Publier sans action", exact: true }).click();
   await closeSaved(page);
   expect(writes[1].isActive).toBe(true);
@@ -108,7 +108,7 @@ test("nouveau jeu : une sauvegarde après première publication ne repasse jamai
   await editor.getByLabel(/Chance de gain/).fill("50");
   await editor.getByRole("button", { name: "Ajouter le lot", exact: true }).click();
   await footer(page).getByRole("button", { name: "Continuer", exact: true }).click();
-  await footer(page).getByRole("button", { name: "Publier la campagne", exact: true }).click();
+  await footer(page).getByRole("button", { name: "Publier le jeu", exact: true }).click();
   await page.getByRole("dialog", { name: "Publier sans action marketing ?" }).getByRole("button", { name: "Publier sans action", exact: true }).click();
   await closeSaved(page);
   await expect(page.getByRole("button", { name: /^Publier/ })).toHaveCount(0);

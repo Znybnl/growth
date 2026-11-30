@@ -3,10 +3,10 @@
 ## Rédaction de l’espace marchand
 
 - Vouvoyer le marchand. Employer des phrases courtes, des verbes directs et un ton professionnel. Une description apporte une information utile à la décision ou à l’action.
-- Suivre le [glossaire métier](GLOSSARY.md). « Campagnes » désigne la rubrique et « jeu » une animation individuelle. Distinguer le lot configuré, le gain attribué et le retrait confirmé, ainsi que le QR code de diffusion, le code de retrait et le PIN marchand.
+- Suivre le [glossaire métier](GLOSSARY.md). « Campagnes » désigne la rubrique, « jeu » une animation individuelle et « modèle » un choix d’apparence. Distinguer le lot configuré, le gain attribué et le retrait confirmé, ainsi que le QR code de diffusion, le code de retrait et le PIN marchand.
 - Donner aux boutons un nom qui annonce le résultat de l’action. Employer « Enregistrer », « Publier » et « Prévisualiser » selon le comportement réel. Dans une confirmation, préciser la conséquence et conserver les avertissements nécessaires.
 - Indiquer l’opération concernée par une erreur. Proposer une action suivante lorsque le marchand peut la réaliser sans risque. Pour les formulaires, rattacher l’aide ou l’erreur au champ concerné et préserver les noms accessibles. Distinguer chargement, échec et absence de résultats.
-- Nommer les indicateurs selon leurs données et préciser la période ou le périmètre lorsque nécessaire. Distinguer scans, participations, contacts et consentements marketing. Un clic marketing mesure l’ouverture d’un lien. Le taux de consommation rapporte les lots utilisés aux lots gagnés.
+- Nommer les indicateurs selon leurs données et préciser la période ou le périmètre lorsque nécessaire. Distinguer scans, participations, contacts et consentements marketing. Un clic marketing mesure l’ouverture d’un lien. Afficher « Lots retirés » pour les lots dont le retrait est confirmé. Le taux de consommation rapporte ces lots aux lots gagnés.
 - Vérifier les accords pour zéro, un et plusieurs éléments. Sur téléphone, tester les libellés dans leurs composants existants, en conservant les précisions métier et les explications des infobulles.
 
 ## Aide et contact des utilisateurs marchands — #813

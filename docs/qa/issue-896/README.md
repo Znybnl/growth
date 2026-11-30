@@ -2,6 +2,39 @@
 
 [Issue #896](https://github.com/Znybnl/growth/issues/896) · Base locale `6756c96` · Branche `codex/merchant-ux-writing`
 
+## Harmonisation finale validée
+
+- **Jeu** désigne l’animation individuelle dans les titres, actions, filtres, menus, confirmations, compteurs, tableaux et noms accessibles. La rubrique latérale garde le nom « Campagnes ».
+- **Modèle** désigne le choix d’apparence dans le Wizard et l’éditeur classique. Les noms propres, les ancres et identifiants, les valeurs et les contenus enregistrés sont conservés.
+- **Lots retirés** désigne les retraits confirmés dans Accueil, Campagnes et Résultats. L’Accueil et Campagnes utilisent `calculateCampaignConsumptionMetrics`, qui renvoie le total reçu dans `redeemed`. Résultats affiche `kpis.redeemed` pour le total et la date effective pour la série quotidienne. Les périmètres, filtres et périodes de chaque écran continuent de s’appliquer. Les modes de calcul, le taux de consommation et « Lots retirés par jour » sont conservés.
+- **Campagnes sans jeu** affiche « Aucun jeu créé » lorsque la liste source est vide. Une liste source non vide dont aucun jeu ne reste après filtrage affiche « Aucun jeu ne correspond à vos filtres ». La distinction réutilise la liste déjà chargée et la gestion des échecs de chargement est conservée.
+- **Export** conserve « Exporter les contacts ». L’aide précise que le CSV contient tous les contacts du jeu, y compris lorsque la recherche filtre le tableau.
+- **Onboarding #880 / PR #881**. La tête `c199d62` utilise déjà « Votre code PIN marchand » et explique que l’équipe confirme la remise d’un cadeau. À intégrer dans ce chantier si le texte évolue encore, « Ce code permet à votre équipe de valider la remise des gains en établissement. » Conserver l’aide existante sur la personnalisation, Mon compte et le préremplissage. Cette branche ne reprend aucun changement d’onboarding.
+
+Les cinq corrections initiales et l’audit ont été approuvés avant cette passe. Le tableau des propositions ci-dessous conserve la trace du premier arbitrage. La décision finale sur l’indicateur retient « Lots retirés », y compris sur l’Accueil et Campagnes.
+
+### Comparatif de l’harmonisation
+
+Captures Chromium sur données fictives, avec `4e91511` comme référence avant. Aucun des cinq écrans capturés ne dépasse la largeur de la fenêtre.
+
+| Écran | Avant | Après |
+| --- | --- | --- |
+| Accueil à 1 280 px | [Avant](harmonisation/accueil-1280-avant.png) | [Après](harmonisation/accueil-1280-apres.png) |
+| Campagnes à 1 280 px | [Avant](harmonisation/campagnes-1280-avant.png) | [Après](harmonisation/campagnes-1280-apres.png) |
+| Campagnes filtrées à 390 px | [Avant](harmonisation/campagnes-filtres-390-avant.png) | [Après](harmonisation/campagnes-filtres-390-apres.png) |
+| Résultats à 1 280 px | [Avant](harmonisation/resultats-1280-avant.png) | [Après](harmonisation/resultats-1280-apres.png) |
+| Apparence du Wizard à 390 px | [Avant](harmonisation/wizard-390-avant.png) | [Après](harmonisation/wizard-390-apres.png) |
+
+Les [observations techniques](ANOMALIES-TECHNIQUES.md) consignent séparément le débordement du Wizard sur une autre fixture et l’avertissement de style observé pendant une capture.
+
+### Recette finale
+
+- Lint et TypeScript réussis. Le lint signale quatre avertissements Next.js dans les mêmes fichiers hors diff. Le build web Next.js 16.4.6 réussit.
+- Les suites métier de métriques, d’actions marketing et de duplication réussissent leurs 30 tests. La revue du diff confirme les routes, paramètres, événements, calculs, contrats et règles métier.
+- La recette Chromium couvre notamment les filtres et la pagination, le QR code, les états vides, les actions et validations du Wizard, le rendu responsive et la compacité des KPI. Les relances ciblent les sélecteurs devenus ambigus après le changement de texte. La relance du scénario mobile « Gérer les cookies » avec les paramètres fictifs de la CI réussit.
+- Les parcours nécessitant un compte E2E authentifié sont ignorés par la configuration locale. Les captures et les tests de fixtures utilisent des réponses locales et des données fictives.
+- Sur les 120 scénarios de la passe élargie, 105 réussissent en comptant les relances, 9 sont ignorés et 6 échouent à l’identique sur `4e91511` et sur la branche candidate. Le scénario de capture marketing ajouté à la recette après cette passe réussit également. [Détail des six échecs préexistants](ANOMALIES-TECHNIQUES.md#échecs-playwright-reproduits-sur-la-base).
+
 ## Audit et corrections
 
 Les constats portent sur les composants et pages de `main` après la fusion de la PR #895. L’audit repose sur les sources et les parcours de démonstration disponibles.
@@ -14,7 +47,7 @@ Les constats portent sur les composants et pages de `main` après la fusion de l
 | Wizard · identité | Ce nom vous permet de retrouver votre jeu dans votre espace marchand. | L’aide peut être plus courte sur mobile. | « Pour retrouver votre jeu dans l’espace marchand. » Le champ suivant garde son indication sur le texte affiché au client. | P2 | Faible. Valeur et aide fonctionnelle préservées. |
 | Wizard · action marketing | Réponse d’enregistrement invalide. Réessayez. | Décrit un détail technique et incite à répéter une écriture qui a pu aboutir. | « Impossible de confirmer l’enregistrement du lien. » L’incertitude est explicite. | P2 | Faible. Même erreur affichée, mêmes validations et même action. |
 
-## Propositions soumises à validation
+## Propositions de l’audit initial
 
 | Interface | Texte actuel | Problème | Proposition et bénéfice | Priorité | Risque |
 | --- | --- | --- | --- | --- | --- |
@@ -26,8 +59,6 @@ Les constats portent sur les composants et pages de `main` après la fusion de l
 | Onboarding · accompagnement | Cadrez votre dispositif avant la première campagne. Un onboarding en 3 étapes pour renseigner le profil, les liens marketing et le code de retrait. | Le titre et le jargon décrivent mal les réglages. Le code cité désigne un gain joueur dans le glossaire, alors que l’étape configure le PIN marchand. | Reprendre le libellé dans le cadre de #880 après vérification de sa dernière version. Proposition si le texte subsiste, « Préparez votre espace marchand » et « Renseignez votre profil, vos liens marketing et votre PIN marchand. » | P2 | Moyen. Vocabulaire de retrait sensible et chantier concurrent. |
 
 Le changement généralisé de vocabulaire, les KPI et les formulations commerciales de l’essai sont écartés de cette intégration locale. La proposition sur les indicateurs porte sur leurs libellés, avec les définitions métier en référence. Les périodes, agrégations et filtres de chaque écran continuent de s’appliquer.
-
-**Recommandation** — Valider d’abord « jeu » pour une animation et « modèle » pour un choix d’apparence. Appliquer ensuite ces termes aux titres, boutons, filtres et noms accessibles concernés dans la même passe. Traiter la proposition sur l’Accueil et le vocabulaire du PIN séparément, après validation de leur sens et rapprochement avec #880.
 
 ## Textes et parcours examinés
 

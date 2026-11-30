@@ -218,7 +218,7 @@ const WIZARD_STEPS: WizardStep[] = [
     id: "appearance",
     number: "03",
     title: "L’apparence",
-    description: "Donnez à la campagne votre signature.",
+    description: "Donnez votre signature au jeu.",
   },
   {
     id: "prizes",
@@ -418,7 +418,7 @@ function validateStep(
     for (const action of draft.actions) {
       if (action.kind === "crm") continue;
       if (!action.url.trim())
-        return "Une action marketing doit être corrigée avant de publier la campagne.";
+        return "Une action marketing doit être corrigée avant de publier le jeu.";
       try {
         const key = marketingActionKey(action);
         if (key) normalizeMarketingActionUrl(key, action.url);
@@ -440,7 +440,7 @@ function validateStep(
           return "L’invitation ne peut pas promettre un lot en échange d’un avis.";
         }
       } catch {
-        return "Une action marketing doit être corrigée avant de publier la campagne.";
+        return "Une action marketing doit être corrigée avant de publier le jeu.";
       }
     }
   }
@@ -1547,7 +1547,7 @@ export function CampaignWizard({
       }, adminSaveEndpoint);
       if (!response.ok)
         throw new Error(
-          payload?.error || "La campagne n’a pas pu être enregistrée.",
+          payload?.error || "Le jeu n’a pas pu être enregistré.",
         );
       const campaignId = payload?.campaign?.campaign?.id ?? payload?.campaign?.id;
       if (campaignId) {
@@ -1568,8 +1568,8 @@ export function CampaignWizard({
       const message = saveFailure instanceof Error ? saveFailure.message : "";
       const readableMessage =
         message.toLowerCase().includes("duplicate key")
-          ? "Impossible d’enregistrer cette campagne pour le moment. Vérifiez les actions marketing puis réessayez."
-          : "La campagne n’a pas pu être enregistrée. Vérifiez les informations puis réessayez.";
+          ? "Impossible d’enregistrer ce jeu pour le moment. Vérifiez les actions marketing puis réessayez."
+          : "Le jeu n’a pas pu être enregistré. Vérifiez les informations puis réessayez.";
       options?.onError?.(readableMessage);
       if (!options?.suppressErrorDialog) setSaveError(readableMessage);
       return null;
@@ -1687,7 +1687,7 @@ export function CampaignWizard({
                 <DropdownMenuItem asChild><Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false}>Affiche</Link></DropdownMenuItem>
                 {!adminSaveEndpoint ? <DropdownMenuItem asChild><Link href={`/campaigns/${encodeURIComponent(draft.id)}/email`} prefetch={false}>Modifier l’e-mail de gain</Link></DropdownMenuItem> : null}
               </> : null}
-              {!draft.isActive && (isEditing || stepIndex === WIZARD_STEPS.length - 1) ? <DropdownMenuItem disabled={isSaving} onSelect={() => void saveCampaign("publish")}>Publier la campagne</DropdownMenuItem> : null}
+              {!draft.isActive && (isEditing || stepIndex === WIZARD_STEPS.length - 1) ? <DropdownMenuItem disabled={isSaving} onSelect={() => void saveCampaign("publish")}>Publier le jeu</DropdownMenuItem> : null}
               <DropdownMenuItem asChild><Link href={adminSaveEndpoint ? "/admin/campaigns" : "/campaigns"} prefetch={false}>Retour aux jeux</Link></DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -1760,14 +1760,14 @@ export function CampaignWizard({
                 ? isEditing
                   ? `Modifier le jeu pour ${merchant.companyName}`
                   : `Créer un jeu pour ${merchant.companyName}`
-                : "Créer une campagne"}
+                : "Créer un jeu"}
             </span>
             <span className="block max-w-full truncate md:hidden">
               {stepIndex === 0
                 ? adminSaveEndpoint
                   ? isEditing ? `Modifier le jeu pour ${merchant.companyName}` : `Créer un jeu pour ${merchant.companyName}`
-                  : "Créer une campagne"
-                : draft.title || (isEditing ? "Modifier une campagne" : "Nouvelle campagne")}
+                  : "Créer un jeu"
+                : draft.title || (isEditing ? "Modifier le jeu" : "Nouveau jeu")}
             </span>
           </h1>
           {draft.isActive ? <p className="mt-2 text-sm leading-6 text-ash">Les modifications enregistrées sont immédiatement visibles sur le jeu en ligne.</p> : null}
@@ -1844,7 +1844,7 @@ export function CampaignWizard({
             <div className="mt-7 space-y-5">
               <label className="block">
                 <span className="text-sm font-semibold text-[#182033]">
-                  Nom de l’animation <span className="text-[#b42318]">*</span>
+                  Nom du jeu <span className="text-[#b42318]">*</span>
                 </span>
                 <span className="mt-1 block text-xs text-[#8993a6]">
                   Pour retrouver votre jeu dans l’espace marchand.
@@ -2427,7 +2427,7 @@ export function CampaignWizard({
           {step.id === "appearance" ? (
             <div className="mt-7 space-y-5">
               <nav className="wizard-appearance-shortcuts" aria-label="Accès rapide aux réglages d’apparence">
-                <a href="#wizard-appearance-templates">Templates</a>
+                <a href="#wizard-appearance-templates">Modèles</a>
                 <a href="#wizard-appearance-colors">Couleurs et texte</a>
                 <a href="#wizard-appearance-logo">Logo</a>
                 <a href="#wizard-appearance-advanced">Fond et autres réglages</a>
@@ -2452,14 +2452,14 @@ export function CampaignWizard({
                 />
               ) : null}
               {draft.gameType === "wheel" && merchant.industry === "Agences de voyage" ? <section aria-labelledby="travel-templates-heading">
-                <h3 id="travel-templates-heading" className="mb-3 text-base font-semibold text-carbon">Templates Voyage</h3>
+                <h3 id="travel-templates-heading" className="mb-3 text-base font-semibold text-carbon">Modèles Voyage</h3>
                 <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3" data-testid="travel-template-options">
                   {TRAVEL_WHEEL_THEMES.map(theme => <GameTemplateCard key={theme.id} label={theme.name} description={theme.description} selected={draft.presentation.layout.templateId === theme.id} onSelect={() => selectBeautyWheelTemplate(theme.id)}>
                     <WheelTemplateThumbnail templateId={theme.id} card />
                   </GameTemplateCard>)}
                 </div>
               </section> : null}
-              <h3 className="text-base font-semibold text-carbon">Autres templates</h3>
+              <h3 className="text-base font-semibold text-carbon">Autres modèles</h3>
               <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3" data-testid="classic-template-options">
                 {draft.gameType === "scratch" && merchant.industry !== "Agences de voyage" ? <TravelScratchTemplateCard theme={travelScratchTheme("travel-scratch-sunset-drive")!} selectedTemplateId={draft.presentation.layout.templateId} onSelect={selectBeautyScratchTemplate} /> : null}
                 {draft.gameType === "wheel" && merchant.industry !== "Agences de voyage" ? <GameTemplateCard label="Sunset Drive" description="Promenade au soleil couchant et roue corail" selected={draft.presentation.layout.templateId === "travel-sunset-drive"} onSelect={() => selectBeautyWheelTemplate("travel-sunset-drive")}><WheelTemplateThumbnail templateId="travel-sunset-drive" card /></GameTemplateCard> : null}
@@ -2841,7 +2841,7 @@ export function CampaignWizard({
                    <label className="block">
                      <span className="text-sm font-semibold text-[#182033]">Couleur secondaire</span>
                      <span className="hidden">
-                       Utilisée pour les accents graphiques du template Signature.
+                       Utilisée pour les accents graphiques du modèle Signature.
                      </span>
                      <input
                        type="color"
@@ -2871,8 +2871,8 @@ export function CampaignWizard({
                   </span>
                   <span className="mt-1 block text-xs text-[#8993a6]">
                     {draft.presentation.layout.templateId === "scratch-confetti"
-                      ? "Ce template utilise sa propre palette ; la couleur sélectionnée ici n’est pas utilisée."
-                      : "Elle colore la zone à gratter et les éléments graphiques du template."}
+                      ? "Ce modèle utilise sa propre palette ; la couleur sélectionnée ici n’est pas utilisée."
+                      : "Elle colore la zone à gratter et les éléments graphiques du modèle."}
                   </span>
                   <input
                     type="color"
@@ -2974,8 +2974,8 @@ export function CampaignWizard({
                            className="h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] bg-white p-1 disabled:cursor-not-allowed"
                            aria-label={(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}
                          />
-                         {(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? <span className="mt-2 block text-xs text-[#526078]">Logo texte, titre et sous-titre : ivoire fixe du template.</span> : null}
-                         {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <span className="mt-2 block text-xs text-[#526078]">Logo blanc et sous-titre doré : couleurs fixes du template.</span> : null}
+                         {(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? <span className="mt-2 block text-xs text-[#526078]">Logo texte, titre et sous-titre : ivoire fixe du modèle.</span> : null}
+                         {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <span className="mt-2 block text-xs text-[#526078]">Logo blanc et sous-titre doré : couleurs fixes du modèle.</span> : null}
                        </label>
                    </div>
                    </section>
@@ -3128,7 +3128,7 @@ export function CampaignWizard({
                   disabled={isSaving}
                   className="okado-primary-action gap-2 px-5 text-sm disabled:opacity-50"
                 >
-                  {isSaving ? "Publication…" : "Publier la campagne"}
+                  {isSaving ? "Publication…" : "Publier le jeu"}
                   <Check className="h-4 w-4" />
                 </button>
               ) : null}
@@ -3235,7 +3235,7 @@ export function CampaignWizard({
       <ValidationDialog
         open={Boolean(saveError)}
         title="Enregistrement impossible"
-        description={saveError ?? "La campagne n’a pas pu être enregistrée."}
+        description={saveError ?? "Le jeu n’a pas pu être enregistré."}
         tone="error"
         ctaLabel="Fermer"
         onClose={() => setSaveError(null)}

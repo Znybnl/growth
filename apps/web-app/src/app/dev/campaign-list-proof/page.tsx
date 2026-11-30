@@ -54,9 +54,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         email: "campaign-list@example.test", password: "", createdAt: merchant.createdAt }}
       locations={[{ merchant, role: "owner" }]} activeLocationId={merchant.id} isSaasAdmin={false}>
       <div className="space-y-6">
-        <PageHeader eyebrow="Gestion des animations" title="Toutes vos campagnes" />
+        <PageHeader eyebrow="Gestion des animations" title="Vos jeux" />
         <CampaignListFilters query={params.q ?? ""} status={status} counts={counts} action="/dev/campaign-list-proof" />
-        <CampaignListTable campaigns={visible} />
+        <CampaignListTable campaigns={visible} hasGames={sourceCampaigns.length > 0} />
         <CampaignListPagination page={page} total={filtered.length} query={params.q ?? ""} status={status} action="/dev/campaign-list-proof" />
       </div>
     </MerchantShell>

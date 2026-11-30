@@ -67,7 +67,7 @@ export function DataResultsPageView({
               prefetch={false}
               className="okado-filled-action px-5"
             >
-              Modifier la campagne
+              Modifier le jeu
             </Link>
           }
         />
@@ -134,7 +134,7 @@ export function ResultsCampaignView({
             ? "Aucune participation enregistrée sur ces 7 jours."
             : "Aucune participation enregistrée sur cette période."}
           emptyFollowup={kpis.games > 0
-            ? `${kpis.games.toLocaleString("fr-FR")} participations figurent dans les résultats cumulés de la campagne.`
+            ? `${kpis.games.toLocaleString("fr-FR")} participations figurent dans les résultats cumulés du jeu.`
             : "Les participations apparaîtront ici dès qu’elles seront enregistrées."}
         />
         <Histogram
@@ -146,7 +146,7 @@ export function ResultsCampaignView({
             ? "Aucun retrait enregistré sur ces 7 jours."
             : "Aucun retrait enregistré sur cette période."}
           emptyFollowup={kpis.redeemed > 0
-            ? `${kpis.redeemed.toLocaleString("fr-FR")} retraits figurent dans les résultats cumulés de la campagne.`
+            ? `${kpis.redeemed.toLocaleString("fr-FR")} retraits figurent dans les résultats cumulés du jeu.`
             : "Les retraits apparaîtront ici dès qu’ils seront enregistrés."}
         />
       </section>
@@ -176,7 +176,7 @@ export function ResultsCampaignView({
           <div className="min-w-0">
             <h2 id="results-contacts-title" className="okado-section-title">Contacts et gains</h2>
             <p className="mt-2 text-sm leading-5 text-ash">
-              Recherchez dans les contacts et gains de cette campagne.
+              Recherchez dans les contacts et gains de ce jeu.
             </p>
           </div>
           <DataSearchForm campaignId={campaignId} initialValue={query} />
@@ -258,7 +258,7 @@ function ResultsKpis({ kpis }: { kpis: CampaignKpi }) {
   return (
     <section aria-labelledby="results-kpis-title" data-testid="results-kpis">
       <h2 id="results-kpis-title" className="okado-section-title mb-4">
-        Résultats cumulés de la campagne
+        Résultats cumulés du jeu
       </h2>
       <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 md:gap-x-5 xl:grid-cols-6">
         {items.map(({ label, value, labelAction }) => (
@@ -453,7 +453,7 @@ function PrizeInventory({
           ))}
         </ul>
       ) : (
-        <p className="mt-4 text-sm text-ash">Aucun lot configuré pour cette campagne.</p>
+        <p className="mt-4 text-sm text-ash">Aucun lot configuré pour ce jeu.</p>
       )}
     </section>
   );
@@ -531,11 +531,11 @@ function LeadsExportSection({
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs leading-5 text-ash">L’export comprend tous les contacts de la campagne.</p>
+        <p className="text-xs leading-5 text-ash">L’export comprend tous les contacts du jeu.</p>
         <FileDownloadButton
           href={`/api/merchant/leads?format=csv&campaign=${campaignId}`}
           fileName="merchant-leads.csv"
-          title="Exporter tous les contacts de la campagne au format CSV"
+          title="Exporter tous les contacts du jeu au format CSV"
           className="okado-primary-action cursor-pointer px-4"
         >
           <span className="flex items-center gap-2">
@@ -683,12 +683,12 @@ async function ResultsContactsContent({
   return (
     <div className="space-y-3">
       {emailStatus === "attention" && result.leadTotal === 0 ? (
-        <StatusNotice tone="success">Aucun e-mail à traiter pour cette campagne.</StatusNotice>
+        <StatusNotice tone="success">Aucun e-mail à traiter pour ce jeu.</StatusNotice>
       ) : query && result.leadTotal === 0 ? (
         <StatusNotice tone="info">Aucun contact ni gain ne correspond à cette recherche.</StatusNotice>
       ) : !query && !emailStatus && result.leadTotal === 0 ? (
         <StatusNotice tone="info">
-          Aucun contact n’a été enregistré pour cette campagne. Les participations anonymes restent comprises dans les indicateurs.
+          Aucun contact n’a été enregistré pour ce jeu. Les participations anonymes restent comprises dans les indicateurs.
         </StatusNotice>
       ) : null}
 

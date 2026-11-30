@@ -132,7 +132,7 @@ export function BillingSubscriptionCard({ billing }: BillingSubscriptionCardProp
             </div>
             <ul className="mt-3 grid gap-2 text-sm leading-5 text-charcoal">
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--okado-status-success-text)]" aria-hidden="true" /><span>Jeux publics actifs et sans interruption</span></li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--okado-status-success-text)]" aria-hidden="true" /><span>Exports CSV et données de campagne disponibles</span></li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--okado-status-success-text)]" aria-hidden="true" /><span>Exports CSV et données des jeux disponibles</span></li>
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--okado-status-success-text)]" aria-hidden="true" /><span>Suivi complet de vos animations depuis un seul compte</span></li>
             </ul>
           </div>

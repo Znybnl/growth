@@ -3,7 +3,7 @@ import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTest
 
 const proofUrl = (scenario: string) => `/dev/dashboard-activation-proof?scenario=${scenario}`;
 const recentCampaigns = (page: import("@playwright/test").Page) =>
-  page.getByRole("region", { name: "Vos dernières campagnes" });
+  page.getByRole("region", { name: "Vos derniers jeux" });
 const openScenario = async (page: import("@playwright/test").Page, scenario: string) => {
   await page.goto(proofUrl(scenario));
   await page.locator("main").evaluate((main) => main.scrollTo(0, 0));
@@ -34,7 +34,7 @@ test("états fiables du dashboard, parcours d’action et accessibilité respons
   await openScenario(page, "published-empty");
   const diffusion = page.getByTestId("dashboard-guidance");
   await expect(diffusion.getByRole("heading", { name: "Votre jeu est prêt !" })).toBeVisible();
-  const createGame = page.getByRole("link", { name: "Créer un jeu" });
+  const createGame = page.getByRole("main").getByRole("link", { name: "Créer un jeu" });
   await expect(createGame).toHaveAttribute("href", "/campaigns/new/guided");
   await expect(createGame).toHaveAttribute("class", /okado-secondary-action/);
   const qrButton = diffusion.getByRole("button", { name: "Afficher mon QR code" });
@@ -65,7 +65,7 @@ test("états fiables du dashboard, parcours d’action et accessibilité respons
 
   await openScenario(page, "inactive");
   await expect(page.getByTestId("dashboard-guidance")).toHaveCount(0);
-  await expect(recentCampaigns(page).getByRole("img", { name: "Campagne inactive", exact: true })).toBeVisible();
+  await expect(recentCampaigns(page).getByRole("img", { name: "Jeu inactif", exact: true })).toBeVisible();
   await expect(recentCampaigns(page).getByRole("img", { name: /Brouillon|en pause/i })).toHaveCount(0);
 
   await openScenario(page, "workspace");
@@ -80,7 +80,7 @@ test("états fiables du dashboard, parcours d’action et accessibilité respons
   await openScenario(page, "regular");
   await expect(page.getByText("Abonnement actif", { exact: true })).toBeVisible();
   await expect(page.getByText(/Essai gratuit/)).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Créer un jeu" })).toHaveAttribute("class", /okado-filled-action/);
+  await expect(page.getByRole("main").getByRole("link", { name: "Créer un jeu" })).toHaveAttribute("class", /okado-filled-action/);
 
   for (const width of [320, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: width < 500 ? 900 : 1000 });
@@ -126,7 +126,7 @@ test("ResizeObserver suit les transitions vide/activité et les changements de l
 test("@visual-1280 : diffusion prioritaire sur l'action de création", async ({ page }, info) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await openScenario(page, "published-empty");
-  await expect(page.getByRole("link", { name: "Créer un jeu" })).toHaveAttribute("class", /okado-secondary-action/);
+  await expect(page.getByRole("main").getByRole("link", { name: "Créer un jeu" })).toHaveAttribute("class", /okado-secondary-action/);
   await expect(page.getByTestId("dashboard-guidance").getByRole("button", { name: "Afficher mon QR code" }))
     .toHaveAttribute("class", /okado-filled-action/);
   await captureVisualAt1280(page, info, "dashboard-diffusion-prioritaire");

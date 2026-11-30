@@ -14,7 +14,7 @@ export function TravelScratchTemplateGallery({
   return (
     <section aria-labelledby="travel-scratch-templates-title" className="space-y-3">
       <h3 id="travel-scratch-templates-title" className="text-base font-semibold text-carbon">
-        Templates Voyage
+        Modèles Voyage
       </h3>
       <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3" data-testid="travel-scratch-template-options">
         {TRAVEL_SCRATCH_THEMES.map((theme) => <TravelScratchTemplateCard key={theme.id} theme={theme} selectedTemplateId={selectedTemplateId} onSelect={onSelect} />)}

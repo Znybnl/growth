@@ -24,8 +24,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   return (
     <PerformanceProof>
       <div className="min-w-0 space-y-5">
-        <h1 className="okado-section-title">Pilotez vos campagnes</h1>
-        <MetricCard label="Campagnes actives" value="1" />
+        <h1 className="okado-section-title">Pilotez vos jeux</h1>
+        <MetricCard label="Jeux actifs" value="1" />
         <DashboardRecentContacts contacts={contacts} campaignIds={new Set(["demo"])} />
       </div>
     </PerformanceProof>

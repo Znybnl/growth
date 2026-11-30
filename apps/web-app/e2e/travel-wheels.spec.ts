@@ -141,7 +141,7 @@ test("@visual-1280 section Voyage dédiée dans les deux éditeurs", async ({ pa
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=classic&business=travel`);
     if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
     const section = page.getByTestId("travel-template-options");
-    await expect(page.getByRole("heading", { name: "Templates Voyage" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Modèles Voyage" })).toBeVisible();
     await expect(section).not.toContainText("Noël");
     for (const theme of TRAVEL_WHEEL_THEMES) {
       const card = section.getByRole("button", { name: new RegExp(theme.name) });
@@ -192,7 +192,7 @@ test("@visual-1280 section Voyage dédiée aux tickets dans les deux éditeurs",
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=travel-scratch-elegant&business=travel`);
     if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
     const section = page.getByTestId("travel-scratch-template-options");
-    await expect(page.getByRole("heading", { name: "Templates Voyage" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Modèles Voyage" })).toBeVisible();
     await expect(section.getByRole("button")).toHaveCount(TRAVEL_SCRATCH_THEMES.length);
     for (const theme of TRAVEL_SCRATCH_THEMES) {
       const card = section.getByRole("button", { name: new RegExp(theme.name) });

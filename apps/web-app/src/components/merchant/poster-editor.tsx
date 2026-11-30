@@ -783,14 +783,14 @@ export function PosterEditor({ campaign, prizes, settingsEndpoint, returnHref, a
         <PageHeader
           eyebrow="Atelier affiche"
           title="Personnaliser l&apos;affiche A4 / A5"
-          description="Cet écran ne modifie que l&apos;affiche imprimable. La page de jeu reste paramétrée dans l&apos;éditeur de campagne."
+          description="Cet écran ne modifie que l&apos;affiche imprimable. La page de jeu reste paramétrée dans l&apos;éditeur du jeu."
           actions={<>
             <Link
               href={returnHref ?? `/campaigns/${campaign.id}/edit/guided`}
               prefetch={false}
               className="okado-primary-action px-4"
             >
-              Revenir à la campagne
+              Revenir au jeu
             </Link>
             <button
               type="button"

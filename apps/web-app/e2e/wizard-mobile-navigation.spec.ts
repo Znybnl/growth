@@ -16,7 +16,7 @@ test("mobile : la progression est compacte et le contexte de campagne reste visi
     const progress = page.locator(".wizard-progress");
     const selector = page.getByRole("combobox", { name: "Étape de création" });
 
-    await expect(page.getByRole("heading", { name: "Créer une campagne", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Créer un jeu", level: 1 })).toBeVisible();
     await expect(progress.getByText("Progression")).toBeHidden();
     await expect(selector.locator("option:checked")).toHaveText("Étape 1/5");
     await expect(progress).toHaveCSS("box-shadow", "none");
@@ -43,7 +43,7 @@ test("mobile : la progression est compacte et le contexte de campagne reste visi
     await page.locator(".okado-workspace-shell > div > main").evaluate(node => { node.scrollTop = 0; });
     await page.screenshot({ path: info.outputPath(`wizard-mobile-navigation-${width}.png`), animations: "disabled" });
     await expect(shortcuts.getByRole("link")).toHaveCount(4);
-    await expect(shortcuts.getByRole("link", { name: "Templates" })).toHaveAttribute("href", "#wizard-appearance-templates");
+    await expect(shortcuts.getByRole("link", { name: "Modèles" })).toHaveAttribute("href", "#wizard-appearance-templates");
     await expect(shortcuts.getByRole("link", { name: "Couleurs et texte" })).toHaveAttribute("href", "#wizard-appearance-colors");
     await expect(shortcuts.getByRole("link", { name: "Logo" })).toHaveAttribute("href", "#wizard-appearance-logo");
     await expect(shortcuts.getByRole("link", { name: "Fond et autres réglages" })).toHaveAttribute("href", "#wizard-appearance-advanced");
@@ -65,7 +65,7 @@ test("@visual-1280 : étapes et accès Apparence restent cohérents sur ordinate
     await page.setViewportSize({ width: 1280, height });
     await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit");
     await selectWizardStep(page, 2);
-    await expect(page.getByRole("heading", { name: "Créer une campagne", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Créer un jeu", level: 1 })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Étapes de création" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Accès rapide aux réglages d’apparence" })).toBeHidden();
     await expect(page.locator("#wizard-appearance-advanced")).toBeVisible();

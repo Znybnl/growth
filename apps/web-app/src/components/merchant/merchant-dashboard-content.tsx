@@ -143,9 +143,9 @@ export function MerchantDashboardContent({
       ) : null}
 
       <section className={`grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4 ${styles.kpis}`} data-testid="dashboard-kpis" aria-label="Indicateurs clés">
-        <MetricCard label="Campagnes actives" value={String(activeCampaigns.length)} />
+        <MetricCard label="Jeux actifs" value={String(activeCampaigns.length)} />
         <MetricCard label="Participations" value={String(participationCount)} />
-        <MetricCard label="Lots consommés" value={String(consumption.lotsUsed)} />
+        <MetricCard label="Lots retirés" value={String(consumption.lotsUsed)} />
         <MetricCard
           label={
             <span className="inline-flex items-center gap-1">
@@ -196,7 +196,7 @@ export function MerchantDashboardContent({
               <thead role="rowgroup">
                 <tr role="row" className="okado-table-header">
                   <th role="columnheader" scope="col">Lot</th>
-                  <th role="columnheader" scope="col">Campagne</th>
+                  <th role="columnheader" scope="col">Jeu</th>
                   <th role="columnheader" scope="col" data-align="right">À retirer</th>
                   <th role="columnheader" scope="col" data-align="right">Stock restant</th>
                   <th role="columnheader" scope="col">État</th>
@@ -241,8 +241,8 @@ export function MerchantDashboardContent({
         ) : (
           <div className="mt-6">
             <EmptyState
-              title="Aucun lot de campagne active"
-              description="Les lots des campagnes actives apparaîtront ici dès qu’une campagne en contient."
+              title="Aucun lot dans les jeux actifs"
+              description="Les lots des jeux actifs apparaîtront ici dès qu’un jeu en contient."
             />
           </div>
         )}

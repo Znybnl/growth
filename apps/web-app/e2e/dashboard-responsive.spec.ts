@@ -12,7 +12,7 @@ test.beforeEach(async ({ page, context, baseURL }) => {
 });
 test.afterEach(async ({ page }) => { expect(errors.get(page)).toEqual([]); });
 
-const recentCampaigns = (page: Page) => page.getByRole("region", { name: "Vos dernières campagnes" });
+const recentCampaigns = (page: Page) => page.getByRole("region", { name: "Vos derniers jeux" });
 
 test("@visual-1280 : accueil, une ligne par campagne à 1280×720 et 1280×600", async ({ page }, info) => {
   for (const height of [720, 600]) {
@@ -23,14 +23,14 @@ test("@visual-1280 : accueil, une ligne par campagne à 1280×720 et 1280×600",
     const table = section.getByRole("table");
     await expect(table).toBeVisible();
     await expect(section.getByTestId("recent-campaign-cards")).toHaveCount(0);
-    await expect(table.getByRole("columnheader")).toHaveText(["Campagne", "Type", "Scans", "Participations", "Conversion", "Actions"]);
+    await expect(table.getByRole("columnheader")).toHaveText(["Jeu", "Type", "Scans", "Participations", "Conversion", "Actions"]);
     const rows = table.locator("tbody tr");
     await expect(rows).toHaveCount(6);
     await expect(rows.nth(1).getByRole("cell")).toHaveText(["Ticket à gratter", "12345678", "9876543", "40%", ""], { useInnerText: true });
     await expect(rows.last().getByRole("cell")).toHaveText(["Ticket à gratter", "0", "2", "200%", ""], { useInnerText: true });
-    await expect(table.getByRole("img", { name: "Campagne active", exact: true })).toHaveCount(4);
-    await expect(table.getByRole("img", { name: "Campagne inactive", exact: true })).toHaveCount(1);
-    await expect(table.getByRole("img", { name: "Campagne arrêtée : stock épuisé", exact: true })).toHaveCount(1);
+    await expect(table.getByRole("img", { name: "Jeu actif", exact: true })).toHaveCount(4);
+    await expect(table.getByRole("img", { name: "Jeu inactif", exact: true })).toHaveCount(1);
+    await expect(table.getByRole("img", { name: "Jeu arrêté : stock épuisé", exact: true })).toHaveCount(1);
 
     const longName = rows.nth(1).locator("th .truncate[title]");
     await expect(longName).toHaveAttribute("title", (await longName.textContent())!);
@@ -47,7 +47,7 @@ test("@visual-1280 : accueil, une ligne par campagne à 1280×720 et 1280×600",
     await captureVisualAt1280(page, info, "accueil-campagnes", height);
 
     // The same menu remains reachable, with the campaign-specific destinations.
-    const trigger = rows.first().getByRole("button", { name: "Ouvrir les actions de la campagne" });
+    const trigger = rows.first().getByRole("button", { name: "Ouvrir les actions du jeu" });
     await trigger.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("menuitem", { name: "Modifier", exact: true })).toHaveAttribute("href", "/campaigns/dashboard-fixture-0/edit/guided");
@@ -95,10 +95,10 @@ test("@visual-1280 : accueil sans campagne", async ({ page }, info) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/dev/template-rendering-proof?mode=dashboard-responsive-empty");
   const section = recentCampaigns(page);
-  await expect(section.getByText("Aucune campagne trouvée", { exact: true })).toBeVisible();
-  await expect(section.getByText("0 campagnes", { exact: true })).toBeVisible();
+  await expect(section.getByText("Aucun jeu trouvé", { exact: true })).toBeVisible();
+  await expect(section.getByText("0 jeu", { exact: true })).toBeVisible();
   await expect(section.getByRole("table")).toHaveCount(0);
-  await expect(section.getByRole("link", { name: "Voir toutes les campagnes" })).toHaveAttribute("href", "/campaigns");
+  await expect(section.getByRole("link", { name: "Voir tous les jeux" })).toHaveAttribute("href", "/campaigns");
   await section.scrollIntoViewIfNeeded();
   await captureVisualAt1280(page, info, "accueil-campagnes-vide");
 });

@@ -23,9 +23,9 @@ test.describe("Indicateurs du tableau des campagnes", () => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto("/campaigns");
 
-    const table = page.getByRole("table", { name: "Campagnes et indicateurs" });
+    const table = page.getByRole("table", { name: "Jeux et indicateurs" });
     const headers = table.getByRole("columnheader");
-    for (const label of ["Participations", "Gagnants", "Lots utilisés", "Taux de consommation"]) {
+    for (const label of ["Participations", "Gagnants", "Lots retirés", "Taux de consommation"]) {
       await expect(headers.filter({ hasText: label })).toBeVisible();
     }
     const desktopHelp = table.getByRole("button", { name: "À propos du taux de consommation" });
@@ -38,8 +38,8 @@ test.describe("Indicateurs du tableau des campagnes", () => {
     expect(count).toBeGreaterThan(0);
     const first = rows.first();
     const title = await first.getByRole("rowheader").locator("p").first().innerText();
-    await expect(table.getByRole("button", { name: "Ouvrir les actions de la campagne", includeHidden: true })).toHaveCount(count);
-    const trigger = first.getByRole("button", { name: "Ouvrir les actions de la campagne" });
+    await expect(table.getByRole("button", { name: "Ouvrir les actions du jeu", includeHidden: true })).toHaveCount(count);
+    const trigger = first.getByRole("button", { name: "Ouvrir les actions du jeu" });
     await trigger.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("menuitem", { name: "QR Code", exact: true })).toBeVisible();
@@ -53,7 +53,7 @@ test.describe("Indicateurs du tableau des campagnes", () => {
     for (const label of ["Participations", "Gagnants"]) {
       await expect(first.getByText(label, { exact: true })).toBeVisible();
     }
-    await expect(first.getByText("Lots utilisés", { exact: true })).toBeHidden();
+    await expect(first.getByText("Lots retirés", { exact: true })).toBeHidden();
     await expect(first.getByRole("button", { name: "À propos du taux de consommation" })).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await trigger.click();
@@ -63,7 +63,7 @@ test.describe("Indicateurs du tableau des campagnes", () => {
     await page.goto(`/campaigns?q=${encodeURIComponent(title)}`);
     await expect(table.getByRole("rowheader").getByText(title, { exact: true }).first()).toBeVisible();
     await page.goto("/campaigns?q=aucune-campagne-fixture-748-xyz");
-    await expect(page.getByText("Aucune campagne trouvée", { exact: true })).toBeVisible();
+    await expect(page.getByText("Aucun jeu ne correspond à vos filtres", { exact: true })).toBeVisible();
   });
 });
 
@@ -77,7 +77,7 @@ test("@visual-1280 : liste Campagnes et actions sur ordinateur et mobile", async
   }));
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/dev/campaign-list-proof");
-  const table = page.getByRole("table", { name: "Campagnes et indicateurs" });
+  const table = page.getByRole("table", { name: "Jeux et indicateurs" });
   await expect(table.getByRole("rowheader")).toHaveCount(10);
   await expect(table.getByText("50%", { exact: true }).first()).toBeVisible();
   await expect(table.getByText("0%", { exact: true }).first()).toBeVisible();
@@ -88,7 +88,7 @@ test("@visual-1280 : liste Campagnes et actions sur ordinateur et mobile", async
     await page.setViewportSize({ width, height: 844 });
     await assertNoPageOverflow(page);
     await expect(table.getByRole("rowheader")).toHaveCount(10);
-    const triggers = table.getByRole("button", { name: "Ouvrir les actions de la campagne", includeHidden: true });
+    const triggers = table.getByRole("button", { name: "Ouvrir les actions du jeu", includeHidden: true });
     await expect(triggers).toHaveCount(10);
     await triggers.first().click();
     await page.getByRole("menuitem", { name: "QR Code", exact: true }).click();
