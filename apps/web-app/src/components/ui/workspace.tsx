@@ -36,18 +36,27 @@ export function MetricCard({
   value,
   detail,
   icon,
+  labelAction,
   className,
 }: {
   label: React.ReactNode;
   value: React.ReactNode;
   detail?: React.ReactNode;
   icon?: React.ReactNode;
+  labelAction?: React.ReactNode;
   className?: string;
 }) {
   return (
     <section className={cn("okado-card okado-metric-card", className)}>
       <div className="flex items-start justify-between gap-3">
-        <p className="okado-label">{label}</p>
+        {labelAction ? (
+          <div className="okado-label min-w-0">
+            {label}{" "}
+            <span className="inline-flex align-middle">{labelAction}</span>
+          </div>
+        ) : (
+          <p className="okado-label">{label}</p>
+        )}
         {icon ? <span className="okado-metric-card__icon" aria-hidden="true">{icon}</span> : null}
       </div>
       <p className={cn("okado-metric-card__value", typeof value === "string" && value.length > 7 && "okado-metric-card__value--long")}>{value}</p>
