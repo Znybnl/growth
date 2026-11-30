@@ -4,6 +4,8 @@ Reference design: [`docs/DESIGN_REFERENCE.md`](./DESIGN_REFERENCE.md)
 
 Date: 2026-07-10
 
+> **Audit historique — 10 juillet 2026.** Ce document est conservé pour son intérêt historique. Ses recommandations ne prévalent pas sur les décisions plus récentes validées ni sur [`docs/DESIGN_REFERENCE.md`](./DESIGN_REFERENCE.md), qui est la référence graphique actuelle du SaaS. En particulier, ne pas appliquer une proposition de couleur, de rayon, de bouton, de carte, de champ ou d’éditeur de cet audit lorsqu’elle contredit cette référence. Ce document ne décrit pas l’état visuel actuel du produit.
+
 ## Executive Summary
 
 The Okado product is functionally rich, but the back-office UI still mixes several visual systems: legacy custom cards, shadcn components, hardcoded utility classes and page-specific styling. Against the new Slack reference, the main issue is not one isolated component. It is the absence of a strict compact product UI contract for cards, buttons, inputs, badges, row actions and page headers.

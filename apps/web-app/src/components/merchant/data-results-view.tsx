@@ -267,7 +267,7 @@ function ResultsKpis({ kpis }: { kpis: CampaignKpi }) {
             label={label}
             value={value}
             labelAction={labelAction}
-            className="h-full min-h-[104px] !p-3 [&_.okado-metric-card__value]:!mt-3 [&_.okado-metric-card__value]:tabular-nums sm:!p-4"
+            className="flex h-full min-h-[104px] flex-col !p-3 [&_.okado-label]:!normal-case [&_.okado-label]:!tracking-normal [&_.okado-label:has(>span)]:relative [&_.okado-label:has(>span)]:pr-7 [&_.okado-label>span]:absolute [&_.okado-label>span]:top-0 [&_.okado-label>span]:right-0 [&>div+p]:!mt-auto [&>div+p]:pt-3 [&>div+p]:tabular-nums sm:!p-4"
           />
         ))}
       </div>

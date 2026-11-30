@@ -64,6 +64,97 @@ test.describe("Résultats — revue responsive sur fixtures locales", () => {
     await testInfo.attach("Résultats après · activité et contacts · ordinateur", { path: desktopDetailsPath, contentType: "image/png" });
   });
 
+  test("les KPI de Résultats restent alignés dans la largeur disponible avec la navigation latérale", async ({ page, context }) => {
+    const baseURL = test.info().project.use.baseURL as string;
+    await rejectAnalyticsForVisualTests(context, baseURL);
+
+    for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/dev/results-proof?scenario=activity", { waitUntil: "domcontentloaded" });
+      // The fixture omits MerchantShell. At desktop widths, this capture-only rule
+      // reserves its 248px sidebar and 48px main padding without changing the DOM.
+      const shellWidthStyles = width >= 1024
+        ? "@media (min-width: 1024px) { main > .mx-auto.max-w-7xl.space-y-6 > .space-y-6 { width: calc(100vw - 296px) !important; margin-left: calc(272px - max(32px, calc((100vw - 1280px) / 2))) !important; margin-right: 0 !important; max-width: none !important; } }"
+        : "";
+      await page.addStyleTag({
+        content: "nextjs-portal { display: none !important; } " + shellWidthStyles,
+      });
+
+      const section = page.getByTestId("results-kpis");
+      await expect(section.locator(".okado-metric-card")).toHaveCount(6);
+      const layout = await section.evaluate((root) => {
+        const cards = [...root.querySelectorAll<HTMLElement>(".okado-metric-card")];
+        const rows = new Map<number, number[]>();
+        const cardHeights: number[] = [];
+        const iconOffsets: number[] = [];
+        const labels: Array<{ text: string; transform: string; spacing: number }> = [];
+        const values: string[] = [];
+
+        for (const card of cards) {
+          const cardRect = card.getBoundingClientRect();
+          const value = card.querySelector<HTMLElement>(".okado-metric-card__value");
+          const label = card.querySelector<HTMLElement>(".okado-label");
+          if (!value || !label) throw new Error("Libellé ou valeur KPI manquant.");
+          const row = Math.round(cardRect.top);
+          const rowValues = rows.get(row) ?? [];
+          rowValues.push(value.getBoundingClientRect().top);
+          rows.set(row, rowValues);
+          cardHeights.push(cardRect.height);
+
+          const labelText = [...label.childNodes]
+            .filter((node) => node.nodeType === Node.TEXT_NODE)
+            .map((node) => node.textContent ?? "")
+            .join("")
+            .trim();
+          const labelStyle = getComputedStyle(label);
+          labels.push({
+            text: labelText,
+            transform: labelStyle.textTransform,
+            spacing: Number.parseFloat(labelStyle.letterSpacing) || 0,
+          });
+          values.push(value.textContent?.trim() ?? "");
+
+          const help = card.querySelector<HTMLElement>(".okado-label > span > details > summary");
+          if (help) iconOffsets.push(help.getBoundingClientRect().top - cardRect.top);
+        }
+
+        return {
+          contentWidth: root.getBoundingClientRect().width,
+          rows: [...rows.values()],
+          cardHeights,
+          iconOffsets,
+          labels,
+          values,
+        };
+      });
+
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth,
+      }));
+      expect(dimensions.content, "Pas de débordement horizontal à " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 1);
+      expect(layout.labels.map((label) => label.text)).toEqual([
+        "Scans",
+        "Participations",
+        "Taux de conversion",
+        "Consentements marketing",
+        "Lots retirés",
+        "Coût estimé par participation",
+      ]);
+      expect(layout.values).toEqual(["384", "112", "29%", "61", "18", "6,43\u00a0€"]);
+      expect(layout.labels.every((label) => label.transform === "none")).toBe(true);
+      expect(layout.labels.every((label) => label.spacing <= 0.05)).toBe(true);
+      for (const row of layout.rows) {
+        expect(Math.max(...row) - Math.min(...row), "Valeurs alignées sur chaque rangée à " + width + "px").toBeLessThanOrEqual(1);
+      }
+      expect(layout.iconOffsets).toHaveLength(3);
+      expect(Math.max(...layout.iconOffsets) - Math.min(...layout.iconOffsets)).toBeLessThanOrEqual(1);
+      console.info(
+        "KPI " + width + "px (contenu " + Math.round(layout.contentWidth) + "px) : hauteurs " +
+        layout.cardHeights.map((height) => Math.round(height)).join(", ") + "px",
+      );
+    }
+  });
   test("explique les périodes vides et les historiques incomplets", async ({ page, context }, testInfo) => {
     const baseURL = testInfo.project.use.baseURL as string;
     await rejectAnalyticsForVisualTests(context, baseURL);
