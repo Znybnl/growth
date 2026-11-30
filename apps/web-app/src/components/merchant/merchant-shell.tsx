@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, CircleDollarSign, CircleHelp, Gamepad2, LayoutDashboard, Star, UserRound } from "lucide-react";
+import { BarChart3, CircleAlert, CircleCheck, CircleDollarSign, CircleHelp, Clock3, Cookie, Gamepad2, LayoutDashboard, MailWarning, PackageX, Plus, Star, TriangleAlert, UserRound, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { MerchantAlertsProvider, useMerchantAlerts } from "@/components/merchant/merchant-alerts-provider";
@@ -33,8 +33,9 @@ type MerchantShellProps = {
 
 const navItems: Array<{ href: string; label: string; icon: LucideIcon }> = [
   { href: "/", label: "Accueil", icon: LayoutDashboard },
-  { href: "/campaigns", label: "Campagnes", icon: Gamepad2 },
+  { href: "/campaigns", label: "Mes jeux", icon: Gamepad2 },
   { href: "/data", label: "Résultats", icon: BarChart3 },
+  { href: "/caisse", label: "Valider un retrait", icon: CircleDollarSign },
   { href: "/account", label: "Mon compte", icon: UserRound },
 ];
 
@@ -42,6 +43,15 @@ const navItems: Array<{ href: string; label: string; icon: LucideIcon }> = [
 // out of the shell prefetch cache avoids showing a snapshot captured before a
 // successful mutation when the merchant navigates back to the page.
 const prefetchedNavRoutes = new Set<string>();
+const menuFocusable = 'a[href], button:not([disabled]):not([tabindex="-1"])';
+
+function AlertContents({ icon: Icon, children, count }: { icon: LucideIcon; children: ReactNode; count: number }) {
+  return (<>
+    <span className="okado-sidebar-alert-icon"><Icon size={14} aria-hidden="true" /></span>
+    <span>{children}</span>
+    <span className="okado-sidebar-alert-count">{count}</span>
+  </>);
+}
 
 export function MerchantShell(props: MerchantShellProps) {
   return (
@@ -57,6 +67,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
   const adminNavItems = getPlatformAdminNavigationItems(isSaasAdmin);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [locationChangeTarget, setLocationChangeTarget] = useState<string | null>(null);
   const [campaignsVersion, setCampaignsVersion] = useState<string | null>(null);
@@ -69,40 +80,40 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
   useEffect(() => {
     if (!menuOpen) return;
 
-    const previousActiveElement = document.activeElement as HTMLElement | null;
-    const focusableSelector = "a[href], button:not([disabled]), [tabindex]:not([tabindex=\"-1\"])";
-
-    function handleMenuKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        return;
-      }
-      if (event.key !== "Tab" || !menuRef.current) return;
-
-      const focusable = Array.from(menuRef.current.querySelectorAll<HTMLElement>(focusableSelector));
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener("keydown", handleMenuKeyDown);
-    const animationFrame = window.requestAnimationFrame(() => {
-      menuRef.current?.querySelector<HTMLElement>(focusableSelector)?.focus();
-    });
-
+    const trigger = menuButtonRef.current;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    const frame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
     return () => {
-      window.cancelAnimationFrame(animationFrame);
-      document.removeEventListener("keydown", handleMenuKeyDown);
-      previousActiveElement?.focus();
+      desktop.removeEventListener("change", closeOnDesktop);
+      window.cancelAnimationFrame(frame);
+      trigger?.focus();
     };
   }, [menuOpen]);
+
+  function handleMenuKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (!menuOpen || event.defaultPrevented) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setMenuOpen(false);
+      return;
+    }
+    if (event.key !== "Tab" || !menuRef.current) return;
+
+    const controls = Array.from(menuRef.current.querySelectorAll<HTMLElement>(menuFocusable));
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (event.shiftKey && document.activeElement === first && last) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last && first) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 
   useEffect(() => {
     const closeMenuAfterGuardedNavigation = () => setMenuOpen(false);
@@ -148,7 +159,8 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
       {menuOpen ? (
         <button
           type="button"
-          aria-label="Fermer le menu"
+          tabIndex={-1}
+          aria-hidden="true"
           className="fixed inset-0 z-30 bg-midnight-ink/20 lg:hidden"
           onClick={() => setMenuOpen(false)}
         />
@@ -158,214 +170,191 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
         ref={menuRef}
         id="merchant-navigation"
         aria-label="Navigation de l’espace de travail"
-        className={`fixed inset-y-0 left-0 z-40 w-[248px] border-r border-white/10 bg-deep-plum text-white shadow-[8px_0_32px_rgba(72,26,84,0.12)] transition-transform duration-200 lg:translate-x-0 ${
-          menuOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        onKeyDown={handleMenuKeyDown}
+        className={`okado-merchant-sidebar fixed inset-y-0 left-0 z-40 w-[248px] border-r border-fog bg-white text-carbon transition-transform duration-200 lg:visible lg:translate-x-0 ${menuOpen ? "visible translate-x-0" : "invisible -translate-x-full"}`}
       >
-        <div className="flex h-full flex-col overflow-y-auto overscroll-contain px-4 py-5 [&>*]:shrink-0">
-          <div className="px-2 py-2">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-[4px] bg-primary-action-accent text-xs font-semibold uppercase tracking-[0.18em] text-white">
-                <Star className="h-5 w-5 fill-white text-white" aria-hidden="true" />
-              </div>
-              <h1 className="truncate text-[22px] font-semibold leading-none tracking-[-0.05em] text-white">
-                {APP_NAME_CAPITALIZED}
-              </h1>
+        <div
+          role={menuOpen ? "dialog" : undefined}
+          aria-modal={menuOpen || undefined}
+          aria-label={menuOpen ? "Navigation de l’espace de travail" : undefined}
+          className="okado-sidebar-scroll flex h-full flex-col overflow-y-auto overscroll-contain [&>*]:shrink-0"
+        >
+          <div className="flex items-center gap-3 p-1">
+            <div className="flex size-10 items-center justify-center rounded-[4px] bg-primary-action-accent text-white">
+              <Star className="size-5 fill-white" aria-hidden="true" />
             </div>
+            <h1 className="truncate text-[22px] font-semibold leading-none tracking-[-0.05em] text-carbon">
+              {APP_NAME_CAPITALIZED}
+            </h1>
+            <button
+              ref={closeButtonRef}
+              type="button"
+              aria-label="Fermer le menu"
+              className="ml-auto grid size-10 shrink-0 place-items-center rounded-[4px] border border-fog text-graphite hover:bg-purple-haze lg:hidden"
+              onClick={() => setMenuOpen(false)}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
           </div>
 
-          <p className="mt-7 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">Navigation</p>
-          <nav className="mt-2 space-y-0.5">
-            {navItems.map((item) => {
-              const active = isActive(item.href);
-              const href =
-                item.href === "/campaigns" && campaignsVersion
-                  ? `/campaigns?updated=${campaignsVersion}`
-                  : item.href;
-              const Icon = item.icon;
-
-              return (
-                <Link
-                  key={item.href}
-                  href={href}
-                  prefetch={prefetchedNavRoutes.has(item.href)}
-                  className={`flex h-9 items-center gap-3 rounded-[4px] border-l-2 px-3 text-sm transition ${
-                    active
-                      ? "border-white bg-white/12 font-medium text-white"
-                      : "border-transparent text-white/72 hover:bg-white/8 hover:text-white"
-                  }`}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <Icon className="size-4 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-          <p className="mt-7 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">Outils marchand</p>
-          <Link
-            href="/caisse"
-            prefetch={false}
-            className={`mt-2 flex h-9 items-center gap-3 rounded-[4px] border-l-2 px-3 text-sm transition ${isActive("/caisse") ? "border-white bg-white/12 font-medium text-white" : "border-transparent text-white/72 hover:bg-white/8 hover:text-white"}`}
-            onClick={() => setMenuOpen(false)}
-          >
-            <CircleDollarSign className="size-4 shrink-0" aria-hidden="true" />
-            <span>Valider un retrait</span>
-          </Link>
-          <Button asChild variant="primary" className="okado-sidebar-cta mt-5 h-10 px-4">
+          <Button asChild variant="primary" className="okado-sidebar-cta">
             <Link href="/campaigns/new/guided" prefetch={false} onClick={() => setMenuOpen(false)}>
+              <Plus size={17} aria-hidden="true" />
               Créer un jeu
             </Link>
           </Button>
 
-          {adminNavItems.length > 0 ? (
-            <div className="mt-7 border-t border-white/12 pt-5">
-              <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.13em] text-white/55">
+          <nav aria-label="Navigation marchand" className="mt-1.5 space-y-0.5">
+            {navItems.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href === "/campaigns" && campaignsVersion ? `/campaigns?updated=${campaignsVersion}` : href}
+                prefetch={prefetchedNavRoutes.has(href)}
+                aria-current={isActive(href) ? (pathname === href ? "page" : "location") : undefined}
+                className="okado-sidebar-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                <Icon size={16} aria-hidden="true" />
+                <span>{label}</span>
+              </Link>
+            ))}
+          </nav>
+
+          <div className="okado-sidebar-operations">
+            {billing.isSubscribed ? (
+              <div className="okado-sidebar-status" data-status="active">
+                <CircleCheck size={16} aria-hidden="true" />
+                <span>Abonnement actif</span>
+              </div>
+            ) : billing.isTrialActive ? (
+              <div className="okado-sidebar-status">
+                <Clock3 size={16} aria-hidden="true" />
+                <span>Essai gratuit : {billing.daysLeftInTrial === 0
+                  ? "dernier jour"
+                  : `${billing.daysLeftInTrial} ${billing.daysLeftInTrial === 1 ? "jour restant" : "jours restants"}`}</span>
+              </div>
+            ) : (
+              <div className="okado-sidebar-status" data-status="expired">
+                <CircleAlert size={16} aria-hidden="true" />
+                <span>Votre période d&apos;essai est terminée. Activez votre abonnement pour relancer vos jeux.</span>
+              </div>
+            )}
+
+            {Boolean(merchantAlerts.exhaustedStockCount || merchantAlerts.lowStockCount || failedRewardEmails) && (
+              <section aria-label="Alertes" className="okado-sidebar-alerts">
+                <p>Alertes</p>
+                {merchantAlerts.exhaustedStockCount > 0 && (
+                  <Link href="/data" className="okado-sidebar-alert" data-tone="danger"
+                    aria-label={`${merchantAlerts.exhaustedStockCount} ${merchantAlerts.exhaustedStockCount === 1 ? "lot épuisé" : "lots épuisés"}`}
+                    onClick={() => setMenuOpen(false)}>
+                    <AlertContents icon={PackageX} count={merchantAlerts.exhaustedStockCount}>
+                      {merchantAlerts.exhaustedStockCount === 1 ? "Lot épuisé" : "Lots épuisés"}
+                    </AlertContents>
+                  </Link>
+                )}
+                {merchantAlerts.lowStockCount > 0 && (
+                  <Link href="/data" className="okado-sidebar-alert" data-tone="warning"
+                    aria-label={`Stock faible sur ${merchantAlerts.lowStockCount} lot${merchantAlerts.lowStockCount === 1 ? "" : "s"}`}
+                    onClick={() => setMenuOpen(false)}>
+                    <AlertContents icon={TriangleAlert} count={merchantAlerts.lowStockCount}>Stock faible</AlertContents>
+                  </Link>
+                )}
+                {merchantAlerts.emailCount > 0 ? (
+                  <Link
+                    href={
+                      merchantAlerts.emailCampaignId
+                        ? `/data?campaign=${encodeURIComponent(merchantAlerts.emailCampaignId)}&emailStatus=attention`
+                        : "/data?emailStatus=attention"
+                    }
+                    className="okado-sidebar-alert"
+                    data-tone="info"
+                    aria-label={`${failedRewardEmails} e-mail${failedRewardEmails > 1 ? "s" : ""} de gain à vérifier`}
+                    onClick={async (event) => {
+                      const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+                      if (!modified) event.preventDefault();
+                      const campaignId = merchantAlerts.emailCampaignId;
+                      const destination = campaignId ? `/data?campaign=${encodeURIComponent(campaignId)}&emailStatus=attention` : "/data?emailStatus=attention";
+                      setMenuOpen(false);
+                      if (campaignId) {
+                        try {
+                          for (let i = 0; i < merchantAlerts.emailSnapshot.length; i += 10000) {
+                            const response = await fetch("/api/merchant/email-alerts", { method: "POST", headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ campaignId, snapshot: merchantAlerts.emailSnapshot.slice(i, i + 10000) }) });
+                            if (!response.ok) break;
+                          }
+                        } catch { /* A failed acknowledgement leaves the alert visible. */ }
+                        window.dispatchEvent(new CustomEvent("merchant-alerts-refresh"));
+                      }
+                      if (!modified) router.push(destination);
+                    }}
+                  >
+                    <AlertContents icon={MailWarning} count={failedRewardEmails}>
+                      {failedRewardEmails === 1 ? "E-mail" : "E-mails"} de gain à vérifier
+                    </AlertContents>
+                  </Link>
+                ) : null}
+              </section>
+            )}
+          </div>
+
+          {adminNavItems.length > 0 && (
+            <div className="mt-7 border-t border-fog pt-5">
+              <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.13em] text-graphite">
                 Administration plateforme
               </p>
-              <nav className="space-y-0.5">
-                {adminNavItems.map((item) => {
-                  const active = isActive(item.href);
-                  const Icon = item.icon;
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      prefetch={false}
-                      className={`flex h-8 items-center gap-3 rounded-[4px] border-l-2 px-3 text-sm transition ${
-                        active
-                          ? "border-white bg-white/12 text-white"
-                          : "border-transparent text-white/72 hover:bg-white/8 hover:text-white"
-                      }`}
-                      style={active ? { color: "#ffffff" } : undefined}
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      <Icon className="size-4 shrink-0" aria-hidden="true" />
-                      <span className="truncate" style={active ? { color: "#ffffff" } : undefined}>{item.label}</span>
-                    </Link>
-                  );
-                })}
+              <nav aria-label="Administration plateforme" className="space-y-0.5">
+                {adminNavItems.map(({ href, label, icon: Icon }) => (
+                  <Link key={href} href={href} prefetch={false}
+                    aria-current={isActive(href) ? (pathname === href ? "page" : "location") : undefined}
+                    className="okado-sidebar-link"
+                    onClick={() => setMenuOpen(false)}>
+                    <Icon size={16} aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                ))}
               </nav>
             </div>
-          ) : null}
+          )}
 
-          <div className="mt-auto border-t border-white/12 pt-4">
-            <Link
-              href="/contact"
-              prefetch={false}
-              className={`mb-5 flex min-h-10 items-center gap-3 rounded-[4px] border-l-2 px-3 text-sm transition ${isActive("/contact") ? "border-white bg-white/12 font-medium text-white" : "border-transparent text-white/72 hover:bg-white/8 hover:text-white"}`}
-              onClick={() => setMenuOpen(false)}
-            >
-              <CircleHelp className="size-4 shrink-0" aria-hidden="true" />
-              <span>Aide et contact</span>
-            </Link>
-            <p className="text-[10px] uppercase tracking-[0.13em] text-white/55">Mon compte</p>
-            <div className="mt-3 flex items-center gap-3">
+          <div className="okado-sidebar-footer mt-auto">
+            <div className="flex min-h-[39px] items-center gap-2 px-1.5 pt-0.5 pb-1.5">
               {user.authProvider === "google" && user.avatarUrl ? (
                 <div
                   role="img"
                   aria-label="Photo de profil Google"
-                  className="h-10 w-10 rounded-full border border-white/20 object-cover"
-                  style={{ backgroundImage: `url(${user.avatarUrl})`, backgroundPosition: "center", backgroundSize: "cover" }}
+                  className="size-[30px] shrink-0 rounded-full bg-cover bg-center"
+                  style={{ backgroundImage: `url(${user.avatarUrl})` }}
                 />
               ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-aubergine text-xs font-semibold tracking-[0.08em] text-white">
+                <div className="grid size-[30px] shrink-0 place-items-center rounded-full bg-purple-haze text-xs font-semibold text-aubergine">
                   {accountInitials}
                 </div>
               )}
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-white">
-                  {accountDisplayName}
-                </p>
-              </div>
+              <p className="min-w-0 truncate text-[13px] font-medium" title={accountDisplayName}>{accountDisplayName}</p>
             </div>
-
-            {billing.isSubscribed ? (
-              <div className="mt-4 rounded-[4px] bg-[#16ca2e]/10 px-2 py-2 text-xs font-medium text-[#16ca2e]">
-                Abonnement actif
-              </div>
-            ) : billing.isTrialActive ? (
-              <div className="mt-4 rounded-[4px] bg-white/10 px-2 py-2 text-xs font-medium text-white/80">
-                Essai gratuit :
-                <span className="font-semibold"> {billing.daysLeftInTrial} jour(s) restants</span>
-              </div>
-            ) : (
-              <div className="mt-4 rounded-[4px] bg-[#f26052]/10 px-2 py-2 text-xs font-medium text-coral-alert">
-                Votre période d&apos;essai est terminée. Activez votre abonnement pour relancer vos
-                jeux.
-              </div>
-            )}
-
-            {merchantAlerts.exhaustedStockCount > 0 ? (
-              <Link
-                href="/data"
-                className="mt-3 block rounded-[4px] bg-[#f26052]/10 px-2 py-2 text-xs font-medium text-coral-alert"
-                onClick={() => setMenuOpen(false)}
-              >
-                {merchantAlerts.exhaustedStockCount} lot
-                {merchantAlerts.exhaustedStockCount > 1 ? "s" : ""} epuise
-                {merchantAlerts.exhaustedStockCount > 1 ? "s" : ""}
-              </Link>
-            ) : null}
-
-            {merchantAlerts.lowStockCount > 0 ? (
-              <Link
-                href="/data"
-                className="mt-3 block rounded-[4px] bg-[#f59e0b]/10 px-2 py-2 text-xs font-medium text-[#a15c00]"
-                onClick={() => setMenuOpen(false)}
-              >
-                Stock faible sur {merchantAlerts.lowStockCount} lot
-                {merchantAlerts.lowStockCount > 1 ? "s" : ""}
-              </Link>
-            ) : null}
-
-            {merchantAlerts.emailCount > 0 ? (
-              <Link
-                href={
-                  merchantAlerts.emailCampaignId
-                    ? `/data?campaign=${encodeURIComponent(merchantAlerts.emailCampaignId)}&emailStatus=attention`
-                    : "/data?emailStatus=attention"
-                }
-                className="mt-3 block rounded-[4px] bg-[#fff1d6] px-2 py-2 text-xs font-medium text-[#713f00]"
-                onClick={async (event) => {
-                  const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
-                  if (!modified) event.preventDefault();
-                  const campaignId = merchantAlerts.emailCampaignId;
-                  const destination = campaignId ? `/data?campaign=${encodeURIComponent(campaignId)}&emailStatus=attention` : "/data?emailStatus=attention";
+            <Link href="/contact" prefetch={false} className="okado-sidebar-action"
+              aria-current={isActive("/contact") ? "page" : undefined}
+              onClick={() => setMenuOpen(false)}>
+              <CircleHelp size={15} aria-hidden="true" />
+              Aide et contact
+            </Link>
+            <SignOutButton />
+            {isAnalyticsConfigured && (
+              <button type="button" aria-controls="okado-cookie-preferences" className="okado-sidebar-action"
+                onClick={(event) => {
+                  const trigger = window.matchMedia("(min-width: 1024px)").matches ? event.currentTarget : menuButtonRef.current;
                   setMenuOpen(false);
-                  if (campaignId) {
-                    try {
-                      for (let i = 0; i < merchantAlerts.emailSnapshot.length; i += 10000) {
-                        const response = await fetch("/api/merchant/email-alerts", { method: "POST", headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ campaignId, snapshot: merchantAlerts.emailSnapshot.slice(i, i + 10000) }) });
-                        if (!response.ok) break;
-                      }
-                    } catch { /* A failed acknowledgement leaves the alert visible. */ }
-                    window.dispatchEvent(new CustomEvent("merchant-alerts-refresh"));
-                  }
-                  if (!modified) router.push(destination);
-                }}
-              >
-                {failedRewardEmails} e-mail{failedRewardEmails > 1 ? "s" : ""} de gain à vérifier
-              </Link>
-            ) : null}
-
-            <div className="mt-4">
-              <SignOutButton />
-            </div>
-            {isAnalyticsConfigured ? <button type="button" aria-controls="okado-cookie-preferences"
-              className="mt-3 min-h-11 text-left text-sm text-white/80 underline underline-offset-4 hover:text-white"
-              onClick={event => {
-                const trigger = window.matchMedia("(min-width: 1024px)").matches ? event.currentTarget : menuButtonRef.current;
-                setMenuOpen(false);
-                openCookiePreferences(trigger);
-              }}>Gérer les cookies</button> : null}
+                  openCookiePreferences(trigger);
+                }}>
+                <Cookie size={15} aria-hidden="true" />
+                Gérer les cookies
+              </button>
+            )}
           </div>
         </div>
       </aside>
 
-      <div className="flex h-full min-w-0 flex-col lg:ml-[248px]">
+      <div inert={menuOpen} className="flex h-full min-w-0 flex-col lg:ml-[248px]">
         <header className="sticky top-0 z-30 border-b border-fog bg-soft-white/92 backdrop-blur-sm">
           <div className="flex min-h-[56px] items-center gap-4 px-4 py-3 lg:px-7">
             <button
@@ -374,6 +363,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-border bg-white lg:hidden"
               onClick={() => setMenuOpen((current) => !current)}
               aria-expanded={menuOpen}
+              aria-haspopup="dialog"
               aria-controls="merchant-navigation"
               aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
             >

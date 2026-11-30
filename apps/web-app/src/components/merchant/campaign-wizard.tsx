@@ -3242,7 +3242,7 @@ export function CampaignWizard({
       />
       <ValidationDialog
         open={pendingNavigation !== null}
-        title="Quitter le wizard ?"
+        title="Quitter l’éditeur ?"
         description="Vous avez des modifications non enregistrées. Voulez-vous les sauvegarder avant de quitter ?"
         ctaLabel={isSavingBeforeNavigation ? "Enregistrement…" : "Enregistrer et quitter"}
         secondaryCtaLabel="Quitter sans enregistrer"

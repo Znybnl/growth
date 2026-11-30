@@ -152,7 +152,7 @@ test("jeu publié : enregistrer avant de quitter conserve la publication et refu
   const name = page.getByPlaceholder("Ex. La roue gourmande de juin");
   await name.fill("A");
   await toolbar(page).getByRole("link", { name: "Retour aux jeux", exact: true }).click();
-  const confirm = page.getByRole("dialog", { name: "Quitter le wizard ?", exact: true });
+  const confirm = page.getByRole("dialog", { name: "Quitter l’éditeur ?", exact: true });
   await confirm.getByRole("button", { name: "Enregistrer et quitter", exact: true }).click();
   await expect(confirm).toBeHidden();
   await expect(page.getByRole("alert").filter({ hasText: "trois caractères minimum" })).toBeVisible();
