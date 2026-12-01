@@ -85,7 +85,7 @@ manuels ; aucun transfert n'est déclenché par le marquage « Payée ».
 
 ## Autorité et périmètre
 
-- Pierre-Henri BRUNELLE est l'administrateur de la plateforme et l'unique valideur des PR, merges et déploiements en production.
+- Les administrateurs de la plateforme sont les personnes explicitement autorisées par l’allowlist serveur. Pierre-Henri BRUNELLE reste l'unique valideur des PR, merges et déploiements en production.
 - Chaque marchand est responsable de traitement des données de ses contacts : il décide de l'usage des contacts, du respect du règlement de son jeu et de la remise des lots à ses clients.
 - Okado agit comme sous-traitant technique pour les traitements réalisés au moyen de la plateforme, conformément aux instructions documentées du marchand et au contrat applicable.
 - Un marchand ne consulte et ne pilote que ses établissements, ses jeux, ses résultats et ses paramètres autorisés.
