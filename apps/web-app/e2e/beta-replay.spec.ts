@@ -337,7 +337,7 @@ for (const size of [{ width: 1280, height: 720 }, { width: 1280, height: 600 }, 
     await expect(replayNavigation).toBeVisible();
     await expect(replay.getByRole("heading", { name: "Pilotez vos campagnes" })).toBeVisible();
     await expect(replay.frameLocator('iframe[title="Prévisualisation fictive"]').getByText("Description libre affichée dans l’aperçu du jeu.")).toBeVisible();
-    await expect(replayNavigation.locator("nav").first()).toContainText("Campagnes");
+    await expect(replayNavigation.locator("nav").first()).toContainText("Mes jeux");
     await expect(replayNavigation.locator("nav svg").first()).toBeVisible();
     await expect(replay.locator(".okado-wizard .wizard-progress")).toBeVisible();
     await expect(replay.locator(".okado-wizard .wizard-form")).toBeVisible();

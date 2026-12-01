@@ -7,7 +7,7 @@
 
 Cette référence s’applique aux interfaces SaaS : espace marchand, administration, authentification, onboarding et chrome des éditeurs. Les jeux publics, les pages de gain et de retrait, ainsi que les aperçus conservent leur identité et leurs comportements actuels.
 
-Elle ne prescrit pas de changement à la navigation latérale, au vocabulaire général ou au consentement. Les routes, API, données, permissions, règles métier et performances restent hors de son périmètre.
+Les routes, API, données, permissions, règles métier, préférences de consentement et performances restent hors de son périmètre.
 
 ## Couleurs et typographie
 
@@ -39,13 +39,21 @@ La police des interfaces SaaS est **Inter**. Les polices des templates de jeux e
 
 Les espacements suivent une base de `8px`; les sections du back-office gardent généralement `24–32px` d’écart. La densité déjà validée sur ordinateur et téléphone est conservée. Une référence de rayon ou de couleur ne justifie pas à elle seule de remplacer un style local : les exceptions de composant restent possibles quand elles répondent à un besoin identifié. Les tokens globaux ne sont pas modifiés pour effacer ces exceptions.
 
+## Navigation marchande — #898
+
+La navigation claire mesure 248 px et utilise un fond blanc, une bordure `#EDEAED` et le logo Okado. Le bouton aubergine « Créer un jeu » avec l’icône Plus précède les liens Accueil, Mes jeux, Résultats, Valider un retrait et Mon compte. La sélection associe une surface `#F9F0FF`, du texte et une icône aubergine, ainsi qu’un repère latéral. La rubrique Mes jeux conserve la route `/campaigns`.
+
+Le statut de l’abonnement et les alertes opérationnelles précèdent la section Administration plateforme, visible pour les utilisateurs autorisés. Les alertes affichent une icône, un libellé et un compteur. Le pied présente le profil et les actions directes Aide et contact, Déconnexion et Gérer les cookies selon les conditions existantes. Le contexte d’établissement reste dans la barre supérieure.
+
+Sous 1024 px, le tiroir défile dans une seule zone et offre une fermeture visible ainsi que la fermeture avec Échap ou le fond extérieur. Les contrôles hors écran sont exclus du clavier et le focus revient au déclencheur à la fermeture.
+
 ## Composants et comportements établis
 
 Réutiliser les composants existants du workspace, notamment `WorkspaceShell`, `PageHeader`, `SectionCard`, `FormSection`, `MetricCard`, `ResponsiveTable`, `RowActionsMenu`, les badges de statut et les surfaces de dialogue. Les ajustements de finition privilégient un style local au composant concerné ; ils ne reconstruisent pas ces primitives.
 
-- La liste Campagnes donne un accès direct au QR code depuis chaque ligne.
+- La liste Mes jeux donne un accès direct au QR code depuis chaque ligne.
 - Dans le Wizard, les paramètres avancés de l’étape Apparence sont ouverts par défaut.
-- Les en-têtes et colonnes de la liste Campagnes ont été récemment corrigés ; cette correction est conservée.
+- Les en-têtes et colonnes de la liste Mes jeux ont été récemment corrigés ; cette correction est conservée.
 - Les interfaces récemment optimisées gardent leur compacité lorsqu’elles sont satisfaisantes.
 
 Les tableaux gardent leurs libellés et chiffres lisibles ; sur petit écran, la présentation existante en cartes est conservée. Les boutons, champs et statuts doivent rester utilisables au clavier, avec un focus visible et sans débordement horizontal involontaire.

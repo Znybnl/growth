@@ -715,22 +715,200 @@ select {
   box-shadow: none;
 }
 
+.okado-sidebar-scroll {
+  padding: 16px 16px 14px;
+}
+
 .okado-workspace-shell .okado-sidebar-cta {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
+  height: 44px;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--color-pure-white);
+  gap: 8px;
+  margin: 14px 0 8px;
+  border: 1px solid var(--color-aubergine);
   border-radius: var(--okado-radius-button);
-  background: var(--color-pure-white);
-  color: var(--color-aubergine);
+  background: var(--color-aubergine);
+  color: var(--color-pure-white);
   font-size: 0.875rem;
-  font-weight: 600;
-  transition: background-color 160ms ease, color 160ms ease;
+  font-weight: 650;
 }
 
 .okado-workspace-shell .okado-sidebar-cta:hover {
+  border-color: var(--color-deep-plum);
+  background: var(--color-deep-plum);
+}
+
+.okado-sidebar-link {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 10px;
+  border-left: 2px solid transparent;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.okado-merchant-sidebar .okado-sidebar-link svg,
+.okado-merchant-sidebar .okado-sidebar-action svg {
+  flex: none;
+  color: var(--color-ash);
+}
+
+.okado-merchant-sidebar :is(.okado-sidebar-link, .okado-sidebar-action)[aria-current] {
+  border-left-color: var(--color-aubergine);
   background: var(--color-purple-haze);
-  color: var(--color-deep-plum);
+  color: var(--color-aubergine);
+  font-weight: 700;
+}
+
+.okado-merchant-sidebar :is(.okado-sidebar-link, .okado-sidebar-action)[aria-current] svg {
+  color: inherit;
+}
+
+.okado-merchant-sidebar :is(.okado-sidebar-link, .okado-sidebar-action, .okado-sidebar-alert):hover {
+  background: var(--color-purple-haze);
+}
+
+.okado-merchant-sidebar :is(a, button):focus-visible {
+  outline: 2px solid var(--color-aubergine);
+  outline-offset: 2px;
+}
+
+.okado-sidebar-operations {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-fog);
+}
+
+.okado-sidebar-status {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--color-purple-haze);
+  color: var(--color-graphite);
+  font-size: 0.75rem;
+  line-height: 17px;
+}
+
+.okado-sidebar-status svg {
+  flex: none;
+  color: var(--color-aubergine);
+}
+
+.okado-sidebar-status[data-status="active"] {
+  background: var(--okado-status-success-bg);
+  color: var(--okado-status-success-text);
+}
+
+.okado-sidebar-status[data-status="active"] svg {
+  color: inherit;
+}
+
+.okado-sidebar-status[data-status="expired"] {
+  background: var(--okado-status-warning-bg);
+}
+
+.okado-sidebar-status[data-status="expired"] svg {
+  color: var(--okado-status-warning-text);
+}
+
+.okado-sidebar-alerts {
+  margin-top: 7px;
+}
+
+.okado-sidebar-alerts > p {
+  margin: 0 8px 2px;
+  color: var(--color-graphite);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.okado-sidebar-alert {
+  display: grid;
+  min-height: 34px;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  background: var(--color-pure-white);
+  color: var(--color-carbon);
+  font-size: 0.75rem;
+  font-weight: 550;
+  line-height: 16px;
+}
+
+.okado-sidebar-alert[data-tone="danger"] {
+  --sidebar-alert-bg: var(--okado-status-danger-bg);
+  --sidebar-alert-text: var(--okado-status-danger-text);
+}
+
+.okado-sidebar-alert[data-tone="warning"] {
+  --sidebar-alert-bg: var(--okado-status-warning-bg);
+  --sidebar-alert-text: var(--okado-status-warning-text);
+}
+
+.okado-sidebar-alert[data-tone="info"] {
+  --sidebar-alert-bg: var(--okado-status-info-bg);
+  --sidebar-alert-text: var(--okado-status-info-text);
+}
+
+.okado-sidebar-alert-icon,
+.okado-sidebar-alert-count {
+  border-radius: 4px;
+  background: var(--sidebar-alert-bg);
+  color: var(--sidebar-alert-text);
+}
+
+.okado-sidebar-alert-icon {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+}
+
+.okado-sidebar-alert-count {
+  min-width: 23px;
+  max-width: 78px;
+  padding: 1px 4px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.okado-sidebar-footer {
+  padding-top: 10px;
+}
+
+.okado-sidebar-footer::before {
+  display: block;
+  height: 1px;
+  margin-bottom: 8px;
+  background: var(--color-fog);
+  content: "";
+}
+
+.okado-sidebar-action {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 8px;
+  border-left: 2px solid transparent;
+  border-radius: 8px;
+  color: var(--color-graphite);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: left;
 }
 
 .okado-workspace-shell :where(input:not([type="color"]), textarea, select) {

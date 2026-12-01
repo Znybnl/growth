@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 
 for (const width of [390, 1280]) {
-  test(`consultation et détails de l’e-mail à ${width}px`, async ({ page }) => {
+  test(`consultation et détails de l’e-mail à ${width}px`, async ({ page, context, baseURL }) => {
+    await rejectAnalyticsForVisualTests(context, baseURL!);
     await page.setViewportSize({ width, height: 844 });
     let count = 2;
     let ack: unknown;
@@ -11,6 +13,11 @@ for (const width of [390, 1280]) {
         await route.fulfill({ json: { ok: true } }); return;
       }
       await route.fulfill({ json: { emailCount: count, emailCampaignId: "demo", emailSnapshot: [{ id:"d1", status:"bounced", eventAt:null }], lowStockCount:0, exhaustedStockCount:0, stockCampaignId:null } });
+    });
+    await page.route((url) => url.pathname === "/data", async (route) => {
+      const fixture = new URL("/dev/reward-email-alerts", route.request().url());
+      const response = await route.fetch({ url: fixture.href });
+      await route.fulfill({ response });
     });
     await page.goto("/dev/reward-email-alerts");
     const message = page.getByRole("button", { name: /The recipient's email provider/ });

@@ -47,38 +47,46 @@ export function LocationSwitcher({
 
   if (!activeLocation) return null;
 
+  const siteLabel = (
+    <>
+      <MapPin className="okado-icon-sm shrink-0 text-primary-action-accent" aria-hidden="true" />
+      <span className="sr-only">Site actif</span>
+      <span className="min-w-0 text-left" title={[activeLocation.companyName, activeLocation.city].filter(Boolean).join(" · ")}>
+        <span className="block truncate font-semibold">{activeLocation.companyName}</span>
+        {activeLocation.city && <span className="block truncate text-[11px] leading-4 text-graphite">{activeLocation.city}</span>}
+      </span>
+    </>
+  );
+
+  if (locations.length <= 1) {
+    return <div className="inline-flex min-h-10 min-w-0 max-w-[260px] items-center gap-2 px-3 text-xs text-carbon">{siteLabel}</div>;
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        disabled={isChanging || isRefreshing || locations.length <= 1}
-        className="inline-flex min-h-10 min-w-0 max-w-[260px] !cursor-default select-none items-center gap-2 rounded-[var(--okado-radius-control)] border border-border bg-white px-3 text-xs text-graphite shadow-[var(--shadow-product-card)] outline-none transition hover:bg-linen-canvas focus-visible:ring-2 focus-visible:ring-primary-action-accent/30 disabled:cursor-default disabled:opacity-100"
+        disabled={isChanging || isRefreshing}
+        className="inline-flex min-h-10 min-w-0 max-w-[260px] items-center gap-2 rounded-[var(--okado-radius-control)] border border-border bg-white px-3 text-xs text-carbon shadow-[var(--shadow-product-card)] outline-none transition hover:bg-linen-canvas focus-visible:ring-2 focus-visible:ring-aubergine disabled:cursor-default disabled:opacity-100"
       >
-        <MapPin className="okado-icon-sm shrink-0 text-primary-action-accent" />
-        <span className="sr-only">Site actif</span>
-        <span className="min-w-0 truncate text-left font-semibold">
-          {activeLocation?.companyName ?? "Choisir un site"}
-          {activeLocation?.city ? ` · ${activeLocation.city}` : ""}
-        </span>
-        {locations.length > 1 ? (
-          <ChevronDown className="okado-icon-sm ml-auto shrink-0 text-ash" aria-hidden="true" />
-        ) : null}
+        {siteLabel}
+        <ChevronDown className="okado-icon-sm ml-auto shrink-0 text-ash" aria-hidden="true" />
       </DropdownMenuTrigger>
-      {locations.length > 1 ? <DropdownMenuContent align="end" className="min-w-[240px] rounded-[var(--okado-radius-control)] border-border p-1.5 shadow-[var(--shadow-product-card)]">
-          <DropdownMenuLabel>Changer de site</DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            value={activeLocationId}
-            onValueChange={(locationId) => void changeLocation(locationId)}
-          >
-            {locations.map(({ merchant }) => (
-              <DropdownMenuRadioItem key={merchant.id} value={merchant.id} className="py-2">
-                <span className="min-w-0 truncate">
-                  {merchant.companyName}
-                  {merchant.city ? ` · ${merchant.city}` : ""}
-                </span>
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent> : null}
+      <DropdownMenuContent align="end" className="min-w-[240px] rounded-[var(--okado-radius-control)] border-border p-1.5 shadow-[var(--shadow-product-card)]">
+        <DropdownMenuLabel>Changer de site</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={activeLocationId}
+          onValueChange={(locationId) => void changeLocation(locationId)}
+        >
+          {locations.map(({ merchant }) => (
+            <DropdownMenuRadioItem key={merchant.id} value={merchant.id} className="py-2">
+              <span className="min-w-0 truncate">
+                {merchant.companyName}
+                {merchant.city ? ` · ${merchant.city}` : ""}
+              </span>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
     </DropdownMenu>
   );
 }

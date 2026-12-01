@@ -5,7 +5,8 @@ Utiliser ces termes dans l'interface, les Issues, les critères d'acceptation, l
 | Terme | Définition officielle | Ne pas confondre avec | Exemple |
 |---|---|---|---|
 | Jeu | Animation visible par le client, créée et pilotée par un marchand. | Campagne, qui est le terme technique/historique. | « Publier le jeu de rentrée ». |
-| Campagne | Nom de la rubrique de navigation qui regroupe les jeux du marchand, et terme technique/historique pour leur enregistrement persistant. | Un jeu individuel. | « Ouvrir Campagnes » ; `campaign_id` dans la base de données. |
+| Mes jeux | Nom affiché de la rubrique qui regroupe les jeux du marchand. | Un jeu individuel. | « Ouvrir Mes jeux », route `/campaigns`. |
+| Campagne | Terme technique ou historique pour un jeu enregistré. | Le nom affiché de la rubrique. | `campaign_id` dans la base de données. |
 | Administrateur plateforme | Personne dont l’adresse est explicitement autorisée dans la configuration serveur. Pierre-Henri BRUNELLE reste l’unique valideur des PR, merges et déploiements en production. | Marchand ou personnel du commerce. | Administration de la plateforme. |
 | Marchand | Compte professionnel qui possède et pilote un ou plusieurs établissements. | Client/joueur. | « Le marchand crée un jeu ». |
 | Établissement | Site physique d'un marchand, avec ses informations et ses jeux propres. | Workspace. | « Le Comptoir des Îles · Nanterre ». |
@@ -62,7 +63,7 @@ Utiliser ces termes dans l'interface, les Issues, les critères d'acceptation, l
 
 ## Règles de rédaction
 
-- **Lots retirés** est le libellé affiché dans Accueil, Campagnes et Résultats pour le nombre de lots utilisés. Chaque écran conserve son périmètre de comptage.
+- **Lots retirés** est le libellé affiché dans Accueil, Mes jeux et Résultats pour le nombre de lots utilisés. Chaque écran conserve son périmètre de comptage.
 
 - **Clic marketing** (#498) : événement d'ouverture d'une action Google, sociale ou d'un lien personnalisé. Ni avis publié ni suivi confirmé ; les clics historiques sans identifiant restent non attribués.
 - **Gain à suivre** (#498) : gain avec lot associé, non retiré et non expiré ; sa disponibilité peut être future.

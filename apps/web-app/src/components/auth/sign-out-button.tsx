@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -47,8 +48,9 @@ export function SignOutButton() {
       type="button"
       onClick={handleSignOut}
       disabled={isLoading}
-      className="rounded-[4px] border border-fog bg-white px-3 py-2 text-xs font-semibold text-charcoal transition hover:border-lavender-mist hover:bg-purple-haze hover:text-aubergine disabled:cursor-not-allowed disabled:opacity-60"
+      className="okado-sidebar-action disabled:cursor-not-allowed disabled:opacity-60"
     >
+      <LogOut size={15} aria-hidden="true" />
       {isLoading ? "Sortie..." : "Déconnexion"}
     </button>
   );
