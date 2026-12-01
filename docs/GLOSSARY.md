@@ -7,7 +7,7 @@ Utiliser ces termes dans l'interface, les Issues, les critères d'acceptation, l
 | Jeu | Animation visible par le client, créée et pilotée par un marchand. | Campagne, qui est le terme technique/historique. | « Publier le jeu de rentrée ». |
 | Mes jeux | Nom affiché de la rubrique qui regroupe les jeux du marchand. | Un jeu individuel. | « Ouvrir Mes jeux », route `/campaigns`. |
 | Campagne | Terme technique ou historique pour un jeu enregistré. | Le nom affiché de la rubrique. | `campaign_id` dans la base de données. |
-| Administrateur plateforme | Pierre-Henri BRUNELLE, unique administrateur de la plateforme et valideur des PR. | Marchand ou personnel du commerce. | Administration de la plateforme. |
+| Administrateur plateforme | Personne dont l’adresse est explicitement autorisée dans la configuration serveur. Pierre-Henri BRUNELLE reste l’unique valideur des PR, merges et déploiements en production. | Marchand ou personnel du commerce. | Administration de la plateforme. |
 | Marchand | Compte professionnel qui possède et pilote un ou plusieurs établissements. | Client/joueur. | « Le marchand crée un jeu ». |
 | Établissement | Site physique d'un marchand, avec ses informations et ses jeux propres. | Workspace. | « Le Comptoir des Îles · Nanterre ». |
 | Secteur d’activité | Catégorie générale de l’activité d’un établissement, utilisée pour contextualiser les réglages et les suggestions de lots. Elle peut rester non renseignée. | Sous-secteur. | Beauté, Restauration, Services, Agences de voyage. |
