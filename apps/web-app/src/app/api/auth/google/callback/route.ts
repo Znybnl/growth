@@ -1,7 +1,6 @@
 import { after, NextResponse } from "next/server";
 
 import { createAffiliateReferralForMerchant } from "@/lib/affiliate-repository";
-import { notifyAdministratorsOfMerchantSignup } from "@/lib/admin-notifications";
 import { syncAndStartBrevoOnboardingSequence, syncMerchantContactToBrevo } from "@/lib/brevo";
 import { authenticateOrProvisionMerchantWithGoogle } from "@/lib/merchant-account-repository";
 import { captureProductEvent, merchantDistinctId } from "@/lib/product-analytics";
@@ -120,12 +119,6 @@ export async function GET(request: Request) {
               authProvider: "google",
             },
           ),
-          notifyAdministratorsOfMerchantSignup({
-            merchant: session.merchant,
-            user: session.user,
-            origin,
-            provider: "google",
-          }).catch(() => undefined),
         );
       }
 

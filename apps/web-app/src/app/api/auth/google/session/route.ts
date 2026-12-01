@@ -1,7 +1,6 @@
 import { after, NextResponse } from "next/server";
 
 import { createAffiliateReferralForMerchant } from "@/lib/affiliate-repository";
-import { notifyAdministratorsOfMerchantSignup } from "@/lib/admin-notifications";
 import { syncAndStartBrevoOnboardingSequence, syncMerchantContactToBrevo } from "@/lib/brevo";
 import { authenticateOrProvisionMerchantWithGoogle } from "@/lib/merchant-account-repository";
 import { captureProductEvent, merchantDistinctId } from "@/lib/product-analytics";
@@ -91,7 +90,6 @@ export async function POST(request: Request) {
             : undefined,
     });
 
-    const origin = new URL(request.url).origin;
     after(async () => {
       const sideEffects: Promise<unknown>[] = [
         session.isNew
@@ -130,17 +128,6 @@ export async function POST(request: Request) {
             referredMerchantId: session.merchant.id,
             referralCode: body.referralCode,
             source: "google_signup",
-          }),
-        );
-      }
-
-      if (session.isNew) {
-        sideEffects.push(
-          notifyAdministratorsOfMerchantSignup({
-            merchant: session.merchant,
-            user: session.user,
-            origin,
-            provider: "google",
           }),
         );
       }

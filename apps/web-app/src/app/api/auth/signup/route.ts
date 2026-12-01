@@ -1,7 +1,6 @@
 import { after, NextResponse } from "next/server";
 
 import { createAffiliateReferralForMerchant } from "@/lib/affiliate-repository";
-import { notifyAdministratorsOfMerchantSignup } from "@/lib/admin-notifications";
 import { syncAndStartBrevoOnboardingSequence } from "@/lib/brevo";
 import { captureProductEvent, merchantDistinctId } from "@/lib/product-analytics";
 import { getPublicErrorStatus } from "@/lib/public-api";
@@ -10,7 +9,6 @@ import { assertTrustedMutationRequest, getRequestSecurityErrorStatus } from "@/l
 import { setSessionSecurityCookies } from "@/lib/session-security-server";
 import { createMerchantAccount } from "@/lib/store";
 import { createRouteSupabaseClient } from "@/lib/supabase-server-auth";
-import { logSupportEvent } from "@/lib/support-log";
 import { MerchantSignUpInput } from "@/lib/types";
 
 function copyCookies(from: NextResponse, to: NextResponse) {
@@ -47,7 +45,6 @@ export async function POST(request: Request) {
     const referralCode =
       body.referralCode?.trim() || request.headers.get("x-okado-referral-code") || "";
 
-    const origin = new URL(request.url).origin;
     after(async () => {
       const sideEffects: Promise<unknown>[] = [
         captureProductEvent(
@@ -76,29 +73,6 @@ export async function POST(request: Request) {
           }),
         );
       }
-
-      sideEffects.push(
-        notifyAdministratorsOfMerchantSignup({
-          merchant: session.merchant,
-          user: session.user,
-          origin,
-          provider: "email",
-        })
-          .then(() =>
-            logSupportEvent("info", "merchant_signup_admin_notified", {
-              merchantId: session.merchant.id,
-              merchantUserId: session.user.id,
-            }),
-          )
-          .catch((notificationError) =>
-            logSupportEvent("warn", "merchant_signup_admin_notification_failed", {
-              merchantId: session.merchant.id,
-              merchantUserId: session.user.id,
-              error:
-                notificationError instanceof Error ? notificationError.message : "Unknown error",
-            }),
-          ),
-      );
 
       await Promise.allSettled(sideEffects);
     });
