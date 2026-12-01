@@ -4,6 +4,10 @@ const SAAS_ADMIN_EMAILS = new Set([
   "perols.conseil@gmail.com",
 ]);
 
+export function getSaasAdminEmails() {
+  return [...SAAS_ADMIN_EMAILS];
+}
+
 export function isSaasAdminEmail(email?: string | null) {
   if (!email) {
     return false;
