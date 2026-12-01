@@ -72,6 +72,7 @@ test("onboarding centers its left panel and matches authentication field outline
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/dev/onboarding-tracking");
 
+  await expect(page.getByLabel("Prénom/Nom du référent (facultatif)")).toBeVisible();
   const column = await page.locator(".okado-auth-column").boundingBox();
   const brand = await page.getByTestId("auth-brand").boundingBox();
   const card = await page.getByTestId("auth-card").boundingBox();
@@ -147,7 +148,7 @@ test("progress, optional links, collapse state and mobile widths stay clear", as
   const progress = page.getByRole("group", { name: "Progression de l’onboarding" });
   await expect(progress).toContainText("Étape 1 sur 3");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Parlons de votre établissement");
-  await expect(page.getByLabel("Prénom")).toHaveCount(0);
+  await expect(page.getByLabel("Prénom", { exact: true })).toHaveCount(0);
   await expect(page.getByLabel("Nom", { exact: true })).toHaveCount(0);
   await expect(page.getByPlaceholder("Ex. : Maison Botanique")).toBeVisible();
   await expect(page.getByPlaceholder("Ex. : Bordeaux")).toBeVisible();

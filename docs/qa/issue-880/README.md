@@ -12,7 +12,7 @@ Les captures « avant » montrent surtout une étape Liens dense sur mobile : Go
 
 - Progression compacte « Étape X sur 3 », dérivée de l’étape affichée et sans état de sauvegarde implicite.
 - Dernier ajustement visuel : suppression de « Bienvenue » et du titre générique ; le titre spécifique de l’étape devient le seul H1, en conservant le style et la taille précédents. Le repère `* Champ obligatoire` est compact et les espaces entre progression, formulaire et actions sont réduits sans changer les champs ni leurs dimensions.
-- Étape Profil : « Parlons de votre établissement », explication du secteur et exemples en placeholders uniquement. Le contact est nommé « Référent de votre établissement » et reste facultatif.
+- Étape Profil : « Parlons de votre établissement », explication du secteur et exemples en placeholders uniquement. Le contact facultatif est nommé « Prénom/Nom du référent ».
 - Étape Liens marketing : « Développez votre visibilité », explication de l’usage des liens et mention immédiate que tous sont facultatifs et pourront être renseignés plus tard dans Mon compte. Les libellés ne répètent plus « facultatif » sur chaque lien, et les aides Google/réservation évitent de répéter le même message. L’impossibilité de trouver une fiche Google ne bloque pas la suite.
 - Instagram reste visible. Facebook, TikTok et Tripadvisor sont regroupés derrière « Ajouter d’autres liens » ; les données déjà saisies ouvrent automatiquement le groupe et restent dans le payload de sauvegarde lorsqu’il est replié.
 - Lien de réservation conservé uniquement pour Beauté. Le sélecteur Google et sa sélection explicite sont conservés.

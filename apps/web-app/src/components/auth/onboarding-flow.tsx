@@ -269,7 +269,7 @@ export function OnboardingFlow({ merchant }: OnboardingFlowProps) {
               <input required value={city} onChange={(event) => setCity(event.target.value)} placeholder="Ex. : Bordeaux" className={inputClass} />
             </label>
             <label className="text-sm">
-              <FieldLabel>Référent de votre établissement</FieldLabel>
+              <FieldLabel>Prénom/Nom du référent</FieldLabel>
               <input value={contactName} onChange={(event) => setContactName(event.target.value)} className={inputClass} />
             </label>
           </div>
