@@ -95,6 +95,15 @@ test("catalogue : 7 services sans réservation, URL réutilisables et destinatio
   assert.equal(library.marketingActionKey({ kind: "crm", label: "E-mail" }), null);
 });
 
+test("onboarding rejects malformed secondary social links with its existing URL error", () => {
+  for (const field of ["facebookUrl", "tiktokUrl", "tripadvisorUrl"]) {
+    assert.throws(
+      () => parseMerchantOnboardingInput({ [field]: "https://bad url" }),
+      /URL invalide\./,
+    );
+  }
+});
+
 test("un seul champ Mon compte modifié ; ni logo, ni PIN, ni campagne réécrits", async () => {
   const before = structuredClone(state.campaigns);
   const response = await route.PATCH(request({ locationId: "site-a", key: "instagram", url: "@nouveau" }));

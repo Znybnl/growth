@@ -21,12 +21,12 @@ const panelCopy = {
     ],
   },
   onboarding: {
-    title: "Une base prête pour votre première campagne.",
-    body: "Renseignez l’essentiel maintenant ; tout reste modifiable depuis votre compte.",
+    title: "Votre premier jeu commence ici.",
+    body: "Préparez l’essentiel ; vos informations resteront modifiables dans Mon compte.",
     benefits: [
-      "Définissez les informations de votre commerce",
-      "Préparez vos liens marketing réutilisables",
-      "Commencez quand vous êtes prêt",
+      "Présentez votre établissement",
+      "Ajoutez les liens qui vous sont utiles",
+      "Créez votre premier jeu à votre rythme",
     ],
   },
 };
