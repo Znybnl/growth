@@ -6,9 +6,14 @@ import { useState } from "react";
 import { ValidationDialog } from "@/components/ui/validation-dialog";
 import { cn } from "@/lib/utils";
 
+const PARTICIPATION_DELETE_BLOCKED_MESSAGE =
+  "Cette animation possède des participations ou des gains. Désactivez-la plutôt que de la supprimer.";
+
 type DeleteCampaignDialogProps = {
   campaignId: string;
   campaignTitle: string;
+  hasParticipationsOrGains?: boolean;
+  isActive?: boolean;
   open: boolean;
   onClose: () => void;
   onDeleted?: () => void;
@@ -20,6 +25,8 @@ type DeleteCampaignButtonProps = {
   className?: string;
   onDone?: () => void;
   variant?: "default" | "menu";
+  hasParticipationsOrGains?: boolean;
+  isActive?: boolean;
 };
 
 export function DeleteCampaignButton({
@@ -28,6 +35,8 @@ export function DeleteCampaignButton({
   className,
   onDone,
   variant = "default",
+  hasParticipationsOrGains = false,
+  isActive,
 }: DeleteCampaignButtonProps) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const isMenu = variant === "menu";
@@ -56,6 +65,8 @@ export function DeleteCampaignButton({
       <DeleteCampaignDialog
         campaignId={campaignId}
         campaignTitle={campaignTitle}
+        hasParticipationsOrGains={hasParticipationsOrGains}
+        isActive={isActive}
         open={isConfirmOpen}
         onClose={() => setIsConfirmOpen(false)}
         onDeleted={onDone}
@@ -67,6 +78,8 @@ export function DeleteCampaignButton({
 export function DeleteCampaignDialog({
   campaignId,
   campaignTitle,
+  hasParticipationsOrGains = false,
+  isActive,
   open,
   onClose,
   onDeleted,
@@ -74,6 +87,19 @@ export function DeleteCampaignDialog({
   const router = useRouter();
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isDeletionBlocked =
+    hasParticipationsOrGains || error === PARTICIPATION_DELETE_BLOCKED_MESSAGE;
+
+  const blockedDescription =
+    isActive === true
+      ? `Pour arrêter sa diffusion sans supprimer son historique, mettez ${campaignTitle} en pause depuis ses paramètres.`
+      : isActive === false
+        ? `${campaignTitle} est déjà en pause. Son historique de participations et de gains est conservé.`
+        : "Consultez les paramètres du jeu pour connaître son statut. Son historique est conservé.";
+  const blockedError =
+    isActive === false
+      ? "Ce jeu possède des participations ou des gains et ne peut pas être supprimé."
+      : PARTICIPATION_DELETE_BLOCKED_MESSAGE;
 
   async function deleteCampaign() {
     setIsDeleting(true);
@@ -124,17 +150,41 @@ export function DeleteCampaignDialog({
     onClose();
   }
 
+  function openEditor() {
+    if (isDeleting) return;
+    closeDialog();
+    router.push(`/campaigns/${encodeURIComponent(campaignId)}/edit/guided`);
+  }
+
   return (
     <ValidationDialog
       open={open}
-      title="Supprimer ce jeu ?"
-      description={`${campaignTitle} et les lots, participations et contacts associés seront supprimés définitivement.`}
-      ctaLabel={isDeleting ? "Suppression…" : "Supprimer définitivement"}
+      title={isDeletionBlocked ? "Suppression impossible" : "Supprimer ce jeu ?"}
+      description={
+        isDeletionBlocked
+          ? blockedDescription
+          : `${campaignTitle} et les lots, participations et contacts associés seront supprimés définitivement.`
+      }
+      ctaLabel={
+        isDeletionBlocked
+          ? "Modifier le jeu"
+          : isDeleting
+            ? "Suppression…"
+            : "Supprimer définitivement"
+      }
+      cancelLabel={isDeletionBlocked ? "Fermer" : undefined}
+      onCancel={closeDialog}
       tone="error"
-      error={error}
+      error={
+        isDeletionBlocked
+          ? isActive === false
+            ? blockedError
+            : error ?? blockedError
+          : error
+      }
       actionDisabled={isDeleting}
       onClose={closeDialog}
-      onAction={() => void deleteCampaign()}
+      onAction={isDeletionBlocked ? openEditor : () => void deleteCampaign()}
     />
   );
 }

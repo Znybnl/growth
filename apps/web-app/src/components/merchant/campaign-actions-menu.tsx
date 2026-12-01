@@ -30,6 +30,7 @@ type CampaignActionsMenuProps = {
   campaignId: string;
   campaignTitle: string;
   isActive?: boolean;
+  hasParticipationsOrGains?: boolean;
   allowAdminDuplicate?: boolean;
   children?: ReactNode;
 };
@@ -48,6 +49,7 @@ export function CampaignActionsMenu({
   campaignId,
   campaignTitle,
   isActive,
+  hasParticipationsOrGains = false,
   allowAdminDuplicate = false,
   children,
 }: CampaignActionsMenuProps) {
@@ -155,7 +157,14 @@ export function CampaignActionsMenu({
         <DownloadFeedbackDialog state={posterTask.state} title="Affiche A4 / A5" onClose={posterTask.close} onRetry={downloadPoster} />
       ) : null}
       {isDeleteOpen ? (
-        <DeleteCampaignDialog campaignId={campaignId} campaignTitle={campaignTitle} open onClose={() => setIsDeleteOpen(false)} />
+        <DeleteCampaignDialog
+          campaignId={campaignId}
+          campaignTitle={campaignTitle}
+          hasParticipationsOrGains={hasParticipationsOrGains}
+          isActive={isActive}
+          open
+          onClose={() => setIsDeleteOpen(false)}
+        />
       ) : null}
       {isPreviewOpen ? (
         <CampaignPreviewDialog campaignId={campaignId} open onClose={() => setIsPreviewOpen(false)} />

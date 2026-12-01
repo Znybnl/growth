@@ -67,7 +67,13 @@ export function CampaignListTable({ campaigns, hasGames, allowAdminDuplicate = f
                   </div>
                 ))}
                 <div role="cell" className={styles.actions}>
-                  <CampaignActionsMenu campaignId={item.id} campaignTitle={item.title} isActive={item.isActive} allowAdminDuplicate={allowAdminDuplicate}>
+                  <CampaignActionsMenu
+                    campaignId={item.id}
+                    campaignTitle={item.title}
+                    isActive={item.isActive}
+                    hasParticipationsOrGains={item.games > 0 || item.wins > 0}
+                    allowAdminDuplicate={allowAdminDuplicate}
+                  >
                     <Link href={`/campaigns/${item.id}/edit/guided`} prefetch={false} className="okado-primary-action okado-compact-action px-3">
                       Modifier
                     </Link>
