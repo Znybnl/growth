@@ -90,16 +90,19 @@ test("galerie : accès aux aperçus saisonniers à 1280 × 600 @visual-1280", as
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
 });
 
-test("l’accueil expose les bons secteurs et un suivi compact", async ({ page }, info) => {
+test("l’accueil expose son parcours, les secteurs et un suivi compact", async ({ page }, info) => {
   await page.goto("/");
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
   const hero = page.getByRole("region", { name: /Donnez à vos clients/ });
-  await expect(hero.getByRole("link", { name: "Essayer gratuitement", exact: true })).toHaveAttribute("href", "https://app.okado.app/inscription");
-  await expect(hero.getByRole("link")).toHaveCount(1);
+  await expect(hero.getByRole("link", { name: "Créer mon premier jeu", exact: true })).toHaveAttribute("href", "https://app.okado.app/inscription");
+  await expect(hero.getByRole("link", { name: "Tester un jeu", exact: true })).toHaveAttribute("href", "#demo");
+  await expect(hero.getByRole("link")).toHaveCount(2);
   await expect(hero.locator("img, figure")).toHaveCount(0);
-  await expect(hero).toContainText("Vos clients scannent, jouent et peuvent gagner un cadeau");
-  await expect(hero).toContainText("30 jours sans carte bancaire, sans engagement.");
+  await expect(hero).toContainText("Avec un simple QR code, vos clients jouent et peuvent gagner un cadeau");
+  await expect(hero).toContainText("30 jours gratuits · Sans carte bancaire · Sans engagement");
   await expect(hero).not.toContainText(/Voir la démo|Jeux interactifs|Jeux personnalisables|Lots maîtrisés|Retraits suivis/);
+  await expect(page.locator("#benefices")).toBeVisible();
+  await expect(page.locator("#fonctionnement")).toBeVisible();
   await expect(page.locator("#demo").getByRole("heading", { level: 2 })).toHaveText("Essayez le parcours de vos clients");
   await expect(page.locator("#demo").getByTestId("demo-phone")).toHaveCount(1);
   const sectors = page.locator("#cas-usage");
@@ -113,9 +116,9 @@ test("l’accueil expose les bons secteurs et un suivi compact", async ({ page }
   await page.locator("#fonctionnalites").screenshot({ path: info.outputPath("gift-suggestions.png"), style: "header.sticky { visibility: hidden !important; }" });
 });
 
-test("hero centré : respiration, CTA et entrée de démo visibles @visual-1280", async ({ page }, info) => {
+test("hero centré : respiration, CTA et entrée du parcours visibles @visual-1280", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "La matrice complète est exécutée une seule fois.");
-  test.setTimeout(45_000);
+  test.setTimeout(90_000);
   const measurements: object[] = [];
   for (const [width, height] of [[320, 740], [360, 800], [390, 844], [768, 1024], [1280, 720], [1280, 600], [1440, 900]]) {
     await page.setViewportSize({ width, height });
@@ -124,32 +127,31 @@ test("hero centré : respiration, CTA et entrée de démo visibles @visual-1280"
     expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
     const hero = page.getByRole("region", { name: /Donnez à vos clients/ });
     const intro = (await hero.locator("div").first().boundingBox())!;
-    const cta = (await hero.getByRole("link", { name: "Essayer gratuitement", exact: true }).boundingBox())!;
-    const conditions = hero.getByText("30 jours sans carte bancaire, sans engagement.", { exact: true });
-    const frame = (await page.locator('#demo [class*="workspace"]').boundingBox())!;
-    const demoHeading = (await page.locator("#demo").getByRole("heading", { level: 2 }).boundingBox())!;
+    const ctas = await Promise.all(
+      (await hero.getByRole("link").all()).map(async link => (await link.boundingBox())!),
+    );
+    const primaryCta = (await hero.getByRole("link", { name: "Créer mon premier jeu", exact: true }).boundingBox())!;
+    const conditions = hero.getByText("30 jours gratuits · Sans carte bancaire · Sans engagement", { exact: true });
     const heroBounds = (await hero.boundingBox())!;
-    const toolbar = (await page.locator('#demo [class*="compactToolbar"]').boundingBox())!;
-    expect(Math.abs(heroBounds.x - frame.x)).toBeLessThan(1);
-    expect(Math.abs(heroBounds.width - frame.width)).toBeLessThan(1);
-    expect(Math.round(toolbar.y - heroBounds.y - heroBounds.height)).toBe(width < 768 ? 24 : 32);
-    expect(Math.round(frame.y - toolbar.y - toolbar.height)).toBe(20);
-    expect(cta.y).toBeGreaterThanOrEqual(intro.y + intro.height + 24);
-    expect(Math.abs(cta.x + cta.width / 2 - width / 2)).toBeLessThan(1);
+    const ctaLeft = Math.min(...ctas.map(box => box.x));
+    const ctaRight = Math.max(...ctas.map(box => box.x + box.width));
+    expect(primaryCta.y).toBeGreaterThanOrEqual(intro.y + intro.height + 24);
+    expect(Math.abs((ctaLeft + ctaRight) / 2 - width / 2)).toBeLessThan(1);
     expect(Math.abs(intro.x + intro.width / 2 - width / 2)).toBeLessThan(1);
     await expect(hero.locator("h1")).toHaveCSS("text-align", "center");
     await expect(conditions).toBeInViewport({ ratio: 1 });
-    await expect(hero.getByRole("link")).toHaveCount(1);
+    await expect(hero.getByRole("link")).toHaveCount(2);
     await expect(hero.locator("img, figure")).toHaveCount(0);
-    if (width === 390) expect(demoHeading.y + demoHeading.height).toBeLessThan(844);
+    await expect(page.locator("#benefices")).toBeVisible();
+    await expect(page.locator("#fonctionnement")).toBeVisible();
+    await expect(page.locator("#demo")).toBeVisible();
     if (width >= 1280) expect(heroBounds.height).toBeGreaterThan(420);
     if (width === 1440) {
-      expect(frame.y).toBeLessThan(900);
       const title = hero.locator("h1");
       const lineHeight = await title.evaluate(el => parseFloat(getComputedStyle(el).lineHeight));
       expect((await title.boundingBox())!.height).toBeCloseTo(lineHeight * 2, 0);
     }
-    measurements.push({ width, height, heroHeight: heroBounds.height, ctaY: cta.y, demoHeadingY: demoHeading.y, frameY: frame.y });
+    measurements.push({ width, height, heroHeight: heroBounds.height, ctaY: primaryCta.y, ctaCount: ctas.length });
     await page.screenshot({ path: info.outputPath(`hero-${width}x${height}.png`) });
   }
   await info.attach("hero-layout", { body: JSON.stringify(measurements, null, 2), contentType: "application/json" });

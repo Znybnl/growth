@@ -2,7 +2,14 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { DemoExplorer } from "@/components/marketing/demo-explorer";
 import { GiftSuggestions } from "@/components/marketing/gift-suggestions";
-import { CompactTracking, HomeHero, SectorExamples } from "@/components/marketing/home-showcase";
+import {
+  CompactTracking,
+  HomeHero,
+  HowItWorks,
+  SectorExamples,
+  TrustBar,
+  ValueBenefits,
+} from "@/components/marketing/home-showcase";
 import { TemplateGallery } from "@/components/marketing/template-gallery";
 import { LocalizedPrice } from "@/components/marketing/localized-price";
 import { PrimaryButton } from "@/components/marketing/primary-button";
@@ -30,11 +37,14 @@ export default function IndexPage() {
   return <main id="contenu" className={styles.home}>
     <PageSchema path="/" name="Okado — jeux par QR code" faqs={faqs} />
     <HomeHero />
+    <TrustBar />
+    <ValueBenefits />
+    <HowItWorks />
     <section id="demo" aria-label="Démonstration interactive" className={styles.demo}><DemoExplorer compact /></section>
     <TemplateGallery multisector />
+    <CompactTracking />
     <GiftSuggestions />
     <SectorExamples />
-    <CompactTracking />
     <section id="tarifs" aria-labelledby="pricing-title" className={`${styles.container} ${styles.section}`}>
       <h2 id="pricing-title" className={styles.heading}>Une offre simple.<br />Des coûts explicites.</h2>
       <div className={`${styles.pricing} mt-8`}>

@@ -2,15 +2,8 @@ import Link from "next/link";
 import { BrandMark } from "@/components/marketing/brand-mark";
 import { PrimaryButton } from "@/components/marketing/primary-button";
 import { APP_URL } from "@/lib/site";
+import { DesktopNavigation } from "./desktop-navigation";
 import { MobileNavigation } from "./mobile-navigation";
-
-const navigation = [
-  { href: "/comment-ca-marche", label: "Fonctionnement" },
-  { href: "/#modeles", label: "Modèles" },
-  { href: "/#cas-usage", label: "Secteurs" },
-  { href: "/tarifs", label: "Tarifs" },
-  { href: "/blog", label: "Blog" },
-];
 
 export function SiteHeader() {
   return (
@@ -27,20 +20,7 @@ export function SiteHeader() {
       <header className="sticky top-0 z-30 border-b border-[#e5e7eb] bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-2 px-4 md:px-5">
           <BrandMark subtitle="jeux par QR code" />
-          <nav
-            aria-label="Navigation principale"
-            className="hidden items-center gap-5 text-sm font-semibold text-[#0f172b] lg:flex"
-          >
-            {navigation.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="hover:text-[#6c00f6]"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+          <DesktopNavigation />
           <div className="flex items-center gap-2 sm:gap-4 [&>a:last-of-type]:px-3 [&>a:last-of-type]:text-xs sm:[&>a:last-of-type]:px-5 sm:[&>a:last-of-type]:text-[15px]">
             <Link
               href={`${APP_URL}/connexion`}
@@ -51,7 +31,7 @@ export function SiteHeader() {
             <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="header">
               Essai gratuit
             </PrimaryButton>
-            <MobileNavigation links={navigation} />
+            <MobileNavigation />
           </div>
         </div>
       </header>
