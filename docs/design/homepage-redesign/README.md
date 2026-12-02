@@ -23,11 +23,9 @@ Ce dossier traite uniquement DA-00. Il contient l’audit de la production et du
 
 ## Maquette haute fidélité — direction B recommandée, en attente de validation
 
-![Maquette complète desktop, 1440 px](mockups/recommended-1440.webp)
-
-![Maquette complète tablette, 768 px](mockups/recommended-768.webp)
-
-![Maquette complète mobile, 390 px](mockups/recommended-390.webp)
+- [Maquette complète desktop — 1440 px](mockups/recommended-1440.webp)
+- [Maquette complète tablette — 768 px](mockups/recommended-768.webp)
+- [Maquette complète mobile — 390 px](mockups/recommended-390.webp)
 
 Les rendus ont été générés depuis le prototype statique local avec Inter et les ressources du dépôt. Voir les [mesures de rendu](mockups/render-manifest.json) et le [compte rendu de recette](recette-da00.md). Les CTA et commandes restent des éléments d’illustration, sans destination ni collecte.
 
