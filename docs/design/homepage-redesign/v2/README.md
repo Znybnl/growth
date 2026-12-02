@@ -3,7 +3,7 @@
 **État :** quatre propositions prêtes pour arbitrage propriétaire. Aucune direction n’est approuvée.
 **Issue :** [#914](https://github.com/Znybnl/growth/issues/914)
 **PR de rattachement :** [#909](https://github.com/Znybnl/growth/pull/909)
-**Périmètre :** documentation et compositions statiques uniquement. Pas de DA-01, de modification applicative, de déploiement ni de fusion.
+**Périmètre :** documentation et compositions statiques uniquement. Pas de DA-01, de modification applicative, de mise en production ni de fusion. Vercel peut créer automatiquement ses prévisualisations de PR ; ces planches documentaires ne constituent pas une route de l’application.
 
 ## Comparatif accessible
 

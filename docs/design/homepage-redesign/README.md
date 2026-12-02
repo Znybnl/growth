@@ -6,7 +6,7 @@
 **SHA candidat audité :** 3c38483d09537dca1bab41f366432847f624c876  
 **Date des captures :** 2 décembre 2026.
 
-Ce dossier traite uniquement DA-00. Il contient l’audit de la production et du candidat de la PR, trois pistes artistiques, une recommandation, l’inventaire VIS-01 à VIS-38, le système de design proposé et un prototype HTML statique. Aucun composant, route, prix, simulateur, contenu commercial, événement analytique ou comportement de l’application n’a été modifié. Aucune publication ou fusion n’a été effectuée.
+Ce dossier traite uniquement DA-00. Il contient l’audit de la production et du candidat de la PR, trois pistes artistiques, une recommandation, l’inventaire VIS-01 à VIS-38, le système de design proposé et un prototype HTML statique. Aucun composant, route, prix, simulateur, contenu commercial, événement analytique ou comportement de l’application n’a été modifié. Aucune mise en production ni fusion n’a été effectuée. Les prévisualisations Vercel automatiques de la PR restent des contrôles de revue.
 
 ## Proposition actuelle — DA-00 V2
 
