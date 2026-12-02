@@ -1,22 +1,27 @@
 # DA-00 — audit et maquettes de la page d’accueil OKADO
 
-**État :** V1 archivée. La direction B n’a pas été approuvée ; l’arbitrage V2 est en cours.
+**État :** V1/V2 conservées. La direction D est retenue et affinée en D+. Le Hero et la police de titre proposée sont soumis à validation.
 **Issue :** [#914](https://github.com/Znybnl/growth/issues/914)  
 **PR de rattachement :** [#909](https://github.com/Znybnl/growth/pull/909)  
 **SHA candidat audité :** 3c38483d09537dca1bab41f366432847f624c876  
 **Date des captures :** 2 décembre 2026.
 
-Ce dossier traite uniquement DA-00. Il contient l’audit de la production et du candidat de la PR, trois pistes artistiques, une recommandation, l’inventaire VIS-01 à VIS-38, le système de design proposé et un prototype HTML statique. Aucun composant, route, prix, simulateur, contenu commercial, événement analytique ou comportement de l’application n’a été modifié. Aucune mise en production ni fusion n’a été effectuée. Les prévisualisations Vercel automatiques de la PR restent des contrôles de revue.
+Ce dossier traite uniquement DA-00. Il conserve l’audit, les directions V1/V2, l’inventaire VIS-01 à VIS-38 et les rendus antérieurs ; D+ est versionné séparément. Aucun composant, route, prix, simulateur, contenu commercial, événement analytique ou comportement de l’application n’a été modifié par les livrables DA-00. Aucune mise en production ni fusion n’a été effectuée. Les prévisualisations Vercel automatiques de la PR restent des contrôles de revue.
 
-## Proposition actuelle — DA-00 V2
+## Référence actuelle — DA-00 D+
 
-La direction B et les livrables ci-dessous sont conservés comme historique V1. La nouvelle étape présente quatre propositions visuelles distinctes A/B/C/D et demande un arbitrage propriétaire avant toute maquette complète.
+La direction D — « Créativité professionnelle » — est retenue comme base artistique et affinée en D+. V2 reste disponible comme historique comparatif. Le jalon courant présente le Hero desktop/mobile et la comparaison Georgia / Playfair Display / DM Serif Display au propriétaire. La production des captures marchandes (#910), des photographies (#912) et de la maquette complète reste séquencée après validation du Hero.
+
+- [D+ — revue du Hero et des choix typographiques](d-plus/README.md)
+- [Ouvrir la planche statique D+](d-plus/index.html)
+- [Arbitrage D+](d-plus/arbitrage-dplus.md)
+- [Recette responsive du Hero](d-plus/recette-hero.md)
 
 - [Comparatif artistique DA-00 V2](v2/README.md)
 - [Ouvrir la planche HTML statique](v2/comparatif.html)
 - [Recette visuelle V2](v2/recette-v2.md)
 
-La direction D, « Créativité professionnelle », est recommandée provisoirement dans V2. Ce n’est ni une approbation ni une autorisation de commencer DA-01.
+La décision D+ n’approuve pas la page complète ni DA-01. Ne pas entreprendre l’intégration avant les validations prévues dans l’issue #914.
 
 ## À parcourir
 
