@@ -1,12 +1,22 @@
 # DA-00 — audit et maquettes de la page d’accueil OKADO
 
-**État :** livrables préparés pour revue propriétaire. Direction B recommandée, non approuvée.  
+**État :** V1 archivée. La direction B n’a pas été approuvée ; l’arbitrage V2 est en cours.
 **Issue :** [#914](https://github.com/Znybnl/growth/issues/914)  
 **PR de rattachement :** [#909](https://github.com/Znybnl/growth/pull/909)  
 **SHA candidat audité :** 3c38483d09537dca1bab41f366432847f624c876  
 **Date des captures :** 2 décembre 2026.
 
 Ce dossier traite uniquement DA-00. Il contient l’audit de la production et du candidat de la PR, trois pistes artistiques, une recommandation, l’inventaire VIS-01 à VIS-38, le système de design proposé et un prototype HTML statique. Aucun composant, route, prix, simulateur, contenu commercial, événement analytique ou comportement de l’application n’a été modifié. Aucune publication ou fusion n’a été effectuée.
+
+## Proposition actuelle — DA-00 V2
+
+La direction B et les livrables ci-dessous sont conservés comme historique V1. La nouvelle étape présente quatre propositions visuelles distinctes A/B/C/D et demande un arbitrage propriétaire avant toute maquette complète.
+
+- [Comparatif artistique DA-00 V2](v2/README.md)
+- [Ouvrir la planche HTML statique](v2/comparatif.html)
+- [Recette visuelle V2](v2/recette-v2.md)
+
+La direction D, « Créativité professionnelle », est recommandée provisoirement dans V2. Ce n’est ni une approbation ni une autorisation de commencer DA-01.
 
 ## À parcourir
 
@@ -21,7 +31,7 @@ Ce dossier traite uniquement DA-00. Il contient l’audit de la production et du
 - [Prototype statique](mockups/recommended.html)
 - [Recette et limites restantes](recette-da00.md)
 
-## Maquette haute fidélité — direction B recommandée, en attente de validation
+## Maquette complète V1 — direction B, référence archivée et non approuvée
 
 - [Maquette complète desktop — 1440 px](mockups/recommended-1440.webp)
 - [Maquette complète tablette — 768 px](mockups/recommended-768.webp)
