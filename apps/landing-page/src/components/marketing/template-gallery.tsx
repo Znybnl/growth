@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
+import { PrimaryButton } from "./primary-button";
 import { APP_URL } from "@/lib/site";
 import { Expand, X } from "lucide-react";
 import { gameModels, homeGameModels, type GameModel } from "@/lib/marketing-examples";
@@ -46,12 +46,12 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
           </button>
         </article>)}
       </div>
-      <p className={styles.note}>{multisector ? "Des univers Beauté, restaurant et fêtes de saison, avec enseignes et lots fictifs." : "Une sélection de la collection Beauté, avec enseigne et lots fictifs. D’autres modèles sont disponibles pour les autres activités."} Sélectionnez un modèle pour l’agrandir. Les options de couleur et de fond varient selon le modèle.</p>
+      <p className={styles.note}>{multisector ? "Des univers Beauté, restauration et boutique, avec enseignes et lots fictifs." : "Une sélection de la collection Beauté, avec enseigne et lots fictifs. D’autres modèles sont disponibles pour les autres activités."} Sélectionnez un modèle pour l’agrandir. Les options de couleur et de fond varient selon le modèle.</p>
       <dialog ref={dialog} className={styles.dialog} aria-labelledby={`${id}-dialog-title`}
         onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}
         onClose={() => { setSelected(null); opener.current?.focus({ preventScroll: true }); }}>
         <div className={styles.dialogTop}><h3 id={`${id}-dialog-title`}>{selected?.name}</h3><button type="button" aria-label="Fermer l’aperçu du modèle" onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true" /></button></div>
-        {selected ? <><div className={styles.dialogArt}><GamePreview model={selected} eager sizes="228px" /></div><p className={styles.note}>{selected.type} · Exemple fictif. Logo, textes et lots personnalisables ; les options de couleur et de fond dépendent du modèle.</p>{multisector && <Link href={APP_URL + "/inscription"} className={styles.link}>Créer mon jeu</Link>}</> : null}
+        {selected ? <><div className={styles.dialogArt}><GamePreview model={selected} eager sizes="228px" /></div><p className={styles.note}>{selected.type} · Exemple fictif. Logo, textes et lots personnalisables ; les options de couleur et de fond dépendent du modèle.</p>{multisector && <PrimaryButton href={APP_URL + "/inscription"} appearance="text" trackingName="start_trial" trackingLocation="model_preview" trackingVariant={selected.id}>Créer mon jeu</PrimaryButton>}</> : null}
       </dialog>
     </section>
   );

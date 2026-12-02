@@ -36,7 +36,7 @@ test("modèles en grille et aperçu accessible sans appel métier @visual-1280",
     const columns = width < 768 ? 2 : path === "/" ? (width >= 900 ? 4 : 2) : width >= 1200 ? 6 : 3;
     expect((await cards[columns - 1].boundingBox())!.y).toBe(first.y);
     if (columns < cards.length) expect((await cards[columns].boundingBox())!.y).toBeGreaterThan(first.y + first.height);
-    if (path === "/") await expect(grid).not.toContainText("Confetti");
+    if (path === "/") await expect(grid).toContainText("Confetti");
     const examples = [["Nude Élégance", "Ticket à gratter"], ["Beauty Pop", "Roue de la fortune"],
       ...(path === "/" ? [["Classique", "Roue de la fortune"]] : [])];
     for (const [name, type] of examples) {

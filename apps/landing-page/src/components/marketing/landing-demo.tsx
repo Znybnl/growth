@@ -41,6 +41,16 @@ const beautyWheelSegments = [
   { label: "Trousse", dark: false },
   { label: "Perdu", dark: true },
 ];
+const retailWheelSegments = [
+  { label: "Produit découverte", dark: false },
+  { label: "Perdu", dark: true },
+  { label: "Cadeau", dark: false },
+  { label: "Perdu", dark: true },
+  { label: "Remise", dark: false },
+  { label: "Perdu", dark: true },
+  { label: "Échantillon", dark: false },
+  { label: "Perdu", dark: true },
+];
 const demoChartData = [
   { day: "Lun.", scans: 22, leads: 7 },
   { day: "Mar.", scans: 34, leads: 11 },
@@ -112,7 +122,7 @@ export function LandingDemo({
     ? beautyWheelSegments.map((segment, index) => beautyReward && !segment.dark
       ? { ...segment, label: index === 0 ? beautyReward.wheelLabel : beautyReward.otherLabels[index / 2 - 1] }
       : segment)
-    : wheelSegments;
+    : isRetail ? retailWheelSegments : wheelSegments;
   const segmentDegrees = 360 / segments.length;
   const winningSegmentCenterDegrees = segmentDegrees / 2;
   const winningRotationDegrees = 360 - winningSegmentCenterDegrees;
@@ -145,7 +155,7 @@ export function LandingDemo({
   }
 
   function beginDemo() {
-    captureMarketingEvent("marketing_demo_started", { variant, specialty });
+    captureMarketingEvent("marketing_demo_started", { variant, specialty, game_type: isScratch ? "scratch" : "wheel" });
     setStep("action");
   }
 
@@ -170,7 +180,7 @@ export function LandingDemo({
 
   function complete() {
     setStep("done");
-    captureMarketingEvent("marketing_demo_completed", { variant, specialty });
+    captureMarketingEvent("marketing_demo_completed", { variant, specialty, game_type: isScratch ? "scratch" : "wheel" });
   }
 
   return (
