@@ -1,6 +1,19 @@
 import { expect, test } from "@playwright/test";
+import {
+  ANALYTICS_CONSENT_COOKIE,
+  ANALYTICS_CONSENT_VERSION,
+} from "../src/lib/analytics-consent";
 
-test("recette finale accueil : galerie, simulateur et captures pleine page", async ({ page }, info) => {
+test("recette finale accueil : galerie, simulateur et captures pleine page", async ({ page, context, baseURL }, info) => {
+  await context.addCookies([{
+    name: ANALYTICS_CONSENT_COOKIE,
+    value: encodeURIComponent(JSON.stringify({
+      version: ANALYTICS_CONSENT_VERSION,
+      choice: "rejected",
+      decidedAt: Date.now(),
+    })),
+    url: baseURL!,
+  }]);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
