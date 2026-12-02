@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 test("la page guide du bénéfice au démarrage et garde ses menus accessibles", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  const refusal = page.getByRole("button", { name: "Refuser", exact: true });
+  if (await refusal.isVisible()) await refusal.click();
 
   const sectionOrder = await page
     .locator("main > section[id]")
