@@ -14,8 +14,9 @@ for (const sector of sectors) {
       const demo = page.locator("#demo");
       const phone = demo.getByTestId("demo-phone");
       const picker = demo.getByRole("group", { name: "Type de jeu" });
-      await picker.getByRole("button", { name: mechanic, exact: true }).click();
       await expect(phone).toContainText(sector.business);
+      await picker.getByRole("button", { name: mechanic, exact: true }).click();
+      await expect(picker.getByRole("button", { name: mechanic, exact: true })).toHaveAttribute("aria-pressed", "true");
       if (mechanic === "Roue de la fortune") {
         await expect(demo.getByTestId("demo-wheel").locator("svg text").first()).toHaveText(sector.segment);
       }

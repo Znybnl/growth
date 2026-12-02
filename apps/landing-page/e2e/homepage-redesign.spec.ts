@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
-test("la page guide du bénéfice au démarrage et garde ses menus accessibles", async ({ page }) => {
+test("la page guide du bénéfice au démarrage et garde ses menus accessibles", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })), url: baseURL! }]);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const refusal = page.getByRole("button", { name: "Refuser", exact: true });
-  if (await refusal.isVisible()) await refusal.click();
 
   const sectionOrder = await page
     .locator("main > section[id]")
