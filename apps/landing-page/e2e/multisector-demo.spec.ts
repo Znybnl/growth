@@ -137,15 +137,15 @@ test("changer d’activité annule la rotation et respecte l’historique", asyn
   await expect(demo.getByTestId("demo-phone")).toContainText("Le bistro");
 });
 
-test("@visual-1280 hero compact et sélecteur accessible", async ({ page }, info) => {
+test("@visual-1280 hero produit et sélecteur accessible", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Une seule matrice visuelle.");
   for (const width of [320, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 720 });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    const hero = page.getByRole("region", { name: /Donnez à vos clients/ });
-    await expect(hero.locator("img, figure")).toHaveCount(0);
-    await expect(hero.getByRole("link")).toHaveCount(1);
+    const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
+    await expect(hero.getByRole("img")).toHaveCount(3);
+    await expect(hero.getByRole("link")).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: info.outputPath(`home-${width}.png`) });
     await page.goto("/#demo-retail");
