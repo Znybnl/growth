@@ -61,7 +61,7 @@ test("modèles en grille et aperçu accessible sans appel métier @visual-1280",
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
     if (path === "/") {
-      await gallery.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "start" }));
+      await gallery.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
       if (width >= 1200) for (const card of cards) await expect(card).toBeInViewport({ ratio: 1 });
       await page.screenshot({ path: info.outputPath("models-viewport.png") });
       await gallery.screenshot({ path: info.outputPath("models.png"), style: "header.sticky { visibility: hidden !important; }" });
