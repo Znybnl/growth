@@ -1,11 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
-import beautyPreview from "../../../public/images/demo-beauty.webp";
-import restaurantPreview from "../../../public/images/demo-restaurant.webp";
-import retailPreview from "../../../public/images/demo-retail.webp";
 import dashboard from "../../../public/images/merchant-dashboard.webp";
 import counter from "../../../public/images/restaurant-a5-counter.webp";
+import wheel from "../../../public/images/game-restaurant.webp";
+import ticket from "../../../public/images/game-noir-or-ticket.webp";
+import beautyShop from "../../../public/images/blog/animation-institut-beaute.webp";
+import retailShop from "../../../public/images/blog/animation-boutique-vetements.webp";
+import cafe from "../../../public/images/restaurant-qr-table.webp";
 import { APP_URL } from "@/lib/site";
 import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
@@ -21,17 +23,13 @@ export function HomeHero() {
           Le marketing ludique des commerces de proximité
         </p>
         <h1 id="home-hero-title">
-          <span>Donnez à vos clients</span>{" "}
-          <span>
-            une bonne raison de <em>revenir.</em>
-          </span>
+          Faites jouer vos clients. <em>Donnez-leur envie de revenir.</em>
         </h1>
         <p className={styles.heroDescription}>
           Créez une roue de la fortune ou un ticket à gratter à l’image de votre
           commerce. Avec un simple QR code, vos clients jouent et peuvent gagner
           un cadeau à utiliser lors d’une prochaine visite.
         </p>
-      </div>
       <div className={styles.heroSignup}>
         <PrimaryButton
           href={APP_URL + "/inscription"}
@@ -45,6 +43,12 @@ export function HomeHero() {
         </Link>
         <p>30 jours gratuits · Sans carte bancaire · Sans engagement</p>
       </div>
+      </div>
+      <figure className={styles.heroStage}>
+        <Image src={counter} alt="Affiche de jeu Okado sur un comptoir" sizes="(min-width: 1024px) 48vw, 94vw" fetchPriority="high" loading="eager" />
+        <Image src={ticket} alt="Aperçu d’un ticket à gratter Okado" sizes="120px" className={styles.heroTicket} />
+        <Image src={wheel} alt="Aperçu d’une roue de la fortune Okado sur téléphone" sizes="160px" className={styles.heroWheel} />
+      </figure>
     </section>
   );
 }
@@ -82,16 +86,19 @@ export function TrustBar() {
 export function ValueBenefits() {
   const benefits = [
     {
-      title: "Une expérience à votre image",
-      text: "Choisissez une roue ou un ticket à gratter, puis adaptez le logo, les textes et les options selon le modèle.",
+      title: "Fidélisez vos clients",
+      text: "Offrez un cadeau à utiliser lors d’une prochaine visite, selon les conditions de votre établissement.",
+      image: cafe,
     },
     {
-      title: "Une raison de revenir",
-      text: "Proposez un cadeau à utiliser lors d’une prochaine visite, avec des conditions définies par votre établissement.",
+      title: "Animez votre commerce",
+      text: "Proposez une roue ou un ticket à gratter aux couleurs de votre commerce, directement depuis un QR code.",
+      image: retailShop,
     },
     {
-      title: "Vous gardez la main",
-      text: "Définissez vos lots et leurs stocks, puis suivez les participations, les gains attribués et les retraits validés.",
+      title: "Développez votre relation client",
+      text: "Recueillez les contacts selon vos réglages. Le consentement marketing est facultatif et ne conditionne ni le jeu ni le gain.",
+      image: beautyShop,
     },
   ];
 
@@ -115,9 +122,9 @@ export function ValueBenefits() {
           </p>
         </div>
         <ol className={styles.benefitGrid}>
-          {benefits.map((benefit, index) => (
+          {benefits.map((benefit) => (
             <li className={styles.benefitCard} key={benefit.title}>
-              <span className={styles.benefitIndex}>0{index + 1}</span>
+              <Image src={benefit.image} alt="" sizes="(min-width: 768px) 33vw, 94vw" />
               <h3>{benefit.title}</h3>
               <p>{benefit.text}</p>
             </li>
@@ -139,8 +146,12 @@ export function HowItWorks() {
       text: "Téléchargez une affiche A4 ou A5, ou utilisez le QR code seul dans votre établissement.",
     },
     {
-      title: "Confirmez les retraits",
-      text: "Le gagnant présente son QR individuel ; votre équipe vérifie les conditions et valide la remise avec son PIN.",
+      title: "Vos clients jouent",
+      text: "Le QR code ouvre le jeu dans le navigateur, sans application à installer.",
+    },
+    {
+      title: "Donnez-leur envie de revenir",
+      text: "Proposez un cadeau à retirer sur place selon les conditions de votre campagne.",
     },
   ];
 
@@ -181,6 +192,10 @@ export function HowItWorks() {
               </li>
             ))}
           </ol>
+          <p className={styles.note}>Le gagnant présente son QR individuel. Votre équipe vérifie les conditions et valide la remise avec son PIN.</p>
+          <div className="mt-5">
+            <PrimaryButton href={APP_URL + "/inscription"} trackingName="start_trial" trackingLocation="how_it_works">Créer mon premier jeu</PrimaryButton>
+          </div>
           <Link href="/affiches-qr-code" className={styles.link}>
             Découvrir les affiches et QR{" "}
             <ArrowRight size={16} aria-hidden="true" />
@@ -198,7 +213,7 @@ export function SectorExamples() {
       text: "Un masque avec un soin, une French avec une pose : des attentions liées à vos prestations.",
       href: "/instituts-beaute",
       action: "Explorer la beauté",
-      image: beautyPreview,
+      image: beautyShop,
       variant: "beauty",
     },
     {
@@ -206,7 +221,7 @@ export function SectorExamples() {
       text: "Un dessert, un café ou un avantage à savourer lors d’une prochaine visite.",
       href: "/restaurants",
       action: "Explorer la restauration",
-      image: restaurantPreview,
+      image: cafe,
       variant: "restaurant",
     },
     {
@@ -214,7 +229,7 @@ export function SectorExamples() {
       text: "Un produit découverte ou un petit cadeau pour accompagner un prochain achat.",
       href: "#demo-retail",
       action: "Essayer le ticket boutique",
-      image: retailPreview,
+      image: retailShop,
       variant: "retail",
     },
   ];
@@ -238,9 +253,8 @@ export function SectorExamples() {
             <div className={styles.sectorArt}>
               <Image
                 src={sector.image}
-                alt={"Extrait de la démo interactive " + sector.title + ", enseigne fictive"}
-                sizes="(min-width: 768px) 180px, 110px"
-                className={styles.sectorPhone}
+                alt=""
+                sizes="(min-width: 768px) 33vw, 94vw"
               />
             </div>
             <div className={styles.sectorCopy}>
@@ -260,8 +274,7 @@ export function SectorExamples() {
         ))}
       </div>
       <p className={styles.note + " mt-5"}>
-        Extraits de la démonstration interactive. Enseignes et lots fictifs ;
-        les conditions sont définies par l’établissement.
+        Illustrations de commerces. Les établissements représentés ne sont pas présentés comme des clients Okado.
       </p>
     </section>
   );
@@ -327,6 +340,15 @@ export function CompactTracking() {
           <dd>Les retraits validés par votre équipe.</dd>
         </div>
       </dl>
+      <ul className={styles.container + " " + styles.merchantBento}>
+        {[
+          ["Éditeur et personnalisation", "Créez une roue ou un ticket aux couleurs de votre commerce."],
+          ["Récompenses", "Définissez les coûts estimés, les probabilités et les stocks."],
+          ["Affiches et QR codes", "Téléchargez les supports A4 et A5 ou le QR seul."],
+          ["Suivi des gains", "Retrouvez les gains attribués et les retraits validés."],
+          ["Contacts et consentements", "Consultez les contacts collectés selon vos réglages. Le consentement marketing reste facultatif."],
+        ].map(([title, description]) => <li key={title}><h3>{title}</h3><p>{description}</p></li>)}
+      </ul>
       <p className={styles.container + " " + styles.note + " mt-7"}>
         Un retrait confirme l’utilisation d’un gain. Il ne prouve pas, à lui
         seul, une vente supplémentaire.{" "}

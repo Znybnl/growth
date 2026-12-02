@@ -93,11 +93,11 @@ test("galerie : accès aux aperçus saisonniers à 1280 × 600 @visual-1280", as
 test("l’accueil expose son parcours, les secteurs et un suivi compact", async ({ page }, info) => {
   await page.goto("/");
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
-  const hero = page.getByRole("region", { name: /Donnez à vos clients/ });
+  const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
   await expect(hero.getByRole("link", { name: "Créer mon premier jeu", exact: true })).toHaveAttribute("href", "https://app.okado.app/inscription");
   await expect(hero.getByRole("link", { name: "Tester un jeu", exact: true })).toHaveAttribute("href", "#demo");
   await expect(hero.getByRole("link")).toHaveCount(2);
-  await expect(hero.locator("img, figure")).toHaveCount(0);
+  await expect(hero.getByRole("img")).toHaveCount(3);
   await expect(hero).toContainText("Avec un simple QR code, vos clients jouent et peuvent gagner un cadeau");
   await expect(hero).toContainText("30 jours gratuits · Sans carte bancaire · Sans engagement");
   await expect(hero).not.toContainText(/Voir la démo|Jeux interactifs|Jeux personnalisables|Lots maîtrisés|Retraits suivis/);
@@ -116,42 +116,25 @@ test("l’accueil expose son parcours, les secteurs et un suivi compact", async 
   await page.locator("#fonctionnalites").screenshot({ path: info.outputPath("gift-suggestions.png"), style: "header.sticky { visibility: hidden !important; }" });
 });
 
-test("hero centré : respiration, CTA et entrée du parcours visibles @visual-1280", async ({ page }, info) => {
+test("hero produit : texte, CTA et visuels sans débordement @visual-1280", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "La matrice complète est exécutée une seule fois.");
   test.setTimeout(90_000);
   const measurements: object[] = [];
-  for (const [width, height] of [[320, 740], [360, 800], [390, 844], [768, 1024], [1280, 720], [1280, 600], [1440, 900]]) {
+  for (const [width, height] of [[320, 740], [360, 800], [390, 844], [768, 1024], [1024, 768], [1280, 720], [1280, 600], [1440, 900]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
-    const hero = page.getByRole("region", { name: /Donnez à vos clients/ });
-    const intro = (await hero.locator("div").first().boundingBox())!;
-    const ctas = await Promise.all(
-      (await hero.getByRole("link").all()).map(async link => (await link.boundingBox())!),
-    );
-    const primaryCta = (await hero.getByRole("link", { name: "Créer mon premier jeu", exact: true }).boundingBox())!;
-    const conditions = hero.getByText("30 jours gratuits · Sans carte bancaire · Sans engagement", { exact: true });
-    const heroBounds = (await hero.boundingBox())!;
-    const ctaLeft = Math.min(...ctas.map(box => box.x));
-    const ctaRight = Math.max(...ctas.map(box => box.x + box.width));
-    expect(primaryCta.y).toBeGreaterThanOrEqual(intro.y + intro.height + 24);
-    expect(Math.abs((ctaLeft + ctaRight) / 2 - width / 2)).toBeLessThan(1);
-    expect(Math.abs(intro.x + intro.width / 2 - width / 2)).toBeLessThan(1);
-    await expect(hero.locator("h1")).toHaveCSS("text-align", "center");
-    await expect(conditions).toBeInViewport({ ratio: 1 });
-    await expect(hero.getByRole("link")).toHaveCount(2);
-    await expect(hero.locator("img, figure")).toHaveCount(0);
-    await expect(page.locator("#benefices")).toBeVisible();
-    await expect(page.locator("#fonctionnement")).toBeVisible();
-    await expect(page.locator("#demo")).toBeVisible();
-    if (width >= 1280) expect(heroBounds.height).toBeGreaterThan(420);
-    if (width === 1440) {
-      const title = hero.locator("h1");
-      const lineHeight = await title.evaluate(el => parseFloat(getComputedStyle(el).lineHeight));
-      expect((await title.boundingBox())!.height).toBeCloseTo(lineHeight * 2, 0);
-    }
-    measurements.push({ width, height, heroHeight: heroBounds.height, ctaY: primaryCta.y, ctaCount: ctas.length });
+    const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
+    const title = (await hero.getByRole("heading", { level: 1 }).boundingBox())!;
+    const stage = (await hero.locator("figure").boundingBox())!;
+    const primary = (await hero.getByRole("link", { name: "Créer mon premier jeu" }).boundingBox())!;
+    const secondary = (await hero.getByRole("link", { name: "Tester un jeu" }).boundingBox())!;
+    if (width >= 1024) expect(stage.x).toBeGreaterThan(title.x + title.width);
+    else expect(stage.y).toBeGreaterThan(secondary.y + secondary.height);
+    expect(primary.y).toBeGreaterThan(title.y + title.height);
+    await expect(hero.getByRole("img")).toHaveCount(3);
+    measurements.push({ width, height, title, stage });
     await page.screenshot({ path: info.outputPath(`hero-${width}x${height}.png`) });
   }
   await info.attach("hero-layout", { body: JSON.stringify(measurements, null, 2), contentType: "application/json" });
