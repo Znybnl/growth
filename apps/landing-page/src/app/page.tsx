@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { DemoExplorer } from "@/components/marketing/demo-explorer";
 import { GiftSuggestions } from "@/components/marketing/gift-suggestions";
+import { franceMonthlyPrice } from "@/lib/marketing-prices";
 import { BreakEven } from "@/components/marketing/break-even";
 import {
   CompactTracking,
@@ -23,7 +24,8 @@ export const metadata = pageMetadata("/", "Jeux par QR code pour commerces : rou
   "Donnez à vos clients une raison de revenir avec une roue ou un ticket à gratter par QR code. Jeux personnalisables, lots et retraits suivis. Essai de 30 jours.");
 
 const faqs = [
-  { question: "Est-ce compliqué à mettre en place ?", answer: "Choisissez une roue ou un ticket à gratter, personnalisez le modèle et ajoutez vos lots. Testez le parcours en prévisualisation, puis publiez et affichez votre QR code. Vous n’avez pas besoin de développer une application." },
+  { question: "Comment mettre en place mon premier jeu ?", answer: "Choisissez une roue ou un ticket à gratter, personnalisez le modèle et ajoutez vos lots. Testez le parcours en prévisualisation, puis publiez et affichez votre QR code. Vous n’avez pas besoin de développer une application." },
+  { question: "Combien coûte Okado ?", answer: `En France, Okado Pro coûte ${franceMonthlyPrice} € HT par mois, sans engagement. Les lots et l’impression restent à votre charge. Consultez la page Tarifs pour les conditions et le prix au Canada.` },
   { question: "Puis-je arrêter après mon essai ?", answer: "L’essai dure 30 jours, sans carte bancaire. Un abonnement est nécessaire pour poursuivre l’exploitation après l’essai. L’offre est sans engagement ; les lots restent à votre charge." },
   accountConnectionFaq,
   { question: "Quels cadeaux puis-je proposer ?", answer: "Une prestation, un complément de soin, un café, un produit découverte ou une remise sur une prochaine visite. La bibliothèque propose des idées ; vous adaptez les lots, leurs stocks et leurs conditions à votre établissement." },
@@ -46,7 +48,7 @@ export default function IndexPage() {
     <CompactTracking />
     <GiftSuggestions />
     <SectorExamples />
-    <BreakEven monthlyPrice={20} />
+    <BreakEven monthlyPrice={franceMonthlyPrice} />
     <section id="tarifs" aria-labelledby="pricing-title" className={`${styles.container} ${styles.section}`}>
       <h2 id="pricing-title" className={styles.heading}>Une offre simple.<br />Des coûts explicites.</h2>
       <div className={`${styles.pricing} mt-8`}>
@@ -55,7 +57,7 @@ export default function IndexPage() {
       </div>
     </section>
     <section id="faq" aria-labelledby="faq-title" className={`${styles.container} ${styles.section} ${styles.faq}`}>
-      <h2 id="faq-title" className={styles.heading}>Les réponses avant de vous lancer.</h2>
+      <h2 id="faq-title" className={styles.heading}>Tout savoir avant de vous lancer.</h2>
       <div className="mt-8">{faqs.map(item => <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div>
       <p className={`${styles.note} mt-6`}><Link href="/confidentialite" className="underline underline-offset-4">Confidentialité</Link> · <Link href="/cgv" className="underline underline-offset-4">CGV et DPA</Link> · <Link href="/guides" className="underline underline-offset-4">Guides pratiques</Link></p>
     </section>

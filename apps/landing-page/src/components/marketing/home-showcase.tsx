@@ -26,9 +26,8 @@ export function HomeHero() {
           Faites jouer vos clients. <em>Donnez-leur envie de revenir.</em>
         </h1>
         <p className={styles.heroDescription}>
-          Créez une roue de la fortune ou un ticket à gratter à l’image de votre
-          commerce. Avec un simple QR code, vos clients jouent et peuvent gagner
-          un cadeau à utiliser lors d’une prochaine visite.
+          Créez des roues de la fortune et des tickets à gratter à votre image.
+          Un simple QR code suffit pour faire jouer vos clients et leur donner envie de revenir.
         </p>
       <div className={styles.heroSignup}>
         <PrimaryButton
@@ -88,7 +87,7 @@ export function ValueBenefits() {
     {
       title: "Fidélisez vos clients",
       text: "Offrez un cadeau à utiliser lors d’une prochaine visite, selon les conditions de votre établissement.",
-      image: cafe,
+      image: counter,
     },
     {
       title: "Animez votre commerce",
@@ -97,7 +96,7 @@ export function ValueBenefits() {
     },
     {
       title: "Développez votre relation client",
-      text: "Recueillez les contacts selon vos réglages. Le consentement marketing est facultatif et ne conditionne ni le jeu ni le gain.",
+      text: "Gardez le lien avec les clients qui souhaitent recevoir vos offres. Le consentement marketing est facultatif et ne conditionne ni le jeu ni le gain.",
       image: beautyShop,
     },
   ];
@@ -113,7 +112,7 @@ export function ValueBenefits() {
           <div>
             <p className={styles.eyebrow}>Les bénéfices pour votre commerce</p>
             <h2 id="benefits-title" className={styles.heading}>
-              Une animation ludique, pensée pour la prochaine visite.
+              Bien plus qu’un jeu. Un atout pour votre commerce.
             </h2>
           </div>
           <p className={styles.intro}>
@@ -175,7 +174,7 @@ export function HowItWorks() {
         <div>
           <p className={styles.eyebrow}>Comment ça marche</p>
           <h2 id="how-it-works-title" className={styles.heading}>
-            Un QR sur le comptoir. Une raison de revenir.
+            Votre premier jeu en quatre étapes.
           </h2>
           <p className={styles.intro}>
             De la création du jeu à la remise d’un gain, le parcours reste
@@ -242,7 +241,7 @@ export function SectorExamples() {
     >
       <p className={styles.eyebrow}>Pour les commerces locaux</p>
       <h2 id="sectors-title" className={styles.heading + " mt-4"}>
-        Votre activité. Vos clients. Votre jeu.
+        Pensé pour votre activité.
       </h2>
       <p className={styles.intro}>
         Des animations et des récompenses à adapter à chaque établissement.
@@ -291,9 +290,7 @@ export function CompactTracking() {
         <div>
           <p className={styles.eyebrow}>Votre espace marchand</p>
           <h2 id="tracking-title" className={styles.heading + " mt-4"}>
-            Vos jeux, vos gains.
-            <br />
-            Vous gardez la main.
+            Toute votre opération, sous contrôle.
           </h2>
           <p className={styles.intro}>
             Retrouvez vos jeux et leurs participations. Consultez les gains

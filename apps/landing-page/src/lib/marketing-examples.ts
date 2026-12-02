@@ -29,7 +29,7 @@ export const commerceModel: GameModel = { id: "scratch-confetti", name: "Confett
 export const christmasModel: GameModel = { id: "christmas-traditional", name: "Noël traditionnel", type: "Roue de la fortune", image: christmas };
 export const halloweenModel: GameModel = { id: "halloween-gold", name: "Halloween", type: "Roue de la fortune", image: halloween };
 export const homeGameModels: readonly GameModel[] = [
-  gameModels[0], restaurantModel, gameModels[4], gameModels[1], christmasModel, halloweenModel,
+  gameModels[0], restaurantModel, gameModels[4], gameModels[2],
 ];
 
 export const beautySpecialties = [
