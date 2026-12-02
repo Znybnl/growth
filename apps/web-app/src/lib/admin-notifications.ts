@@ -44,7 +44,6 @@ export async function notifyAdministratorsOfMerchantSignup(input: {
     ["Lien de rendez-vous", input.merchant.appointmentUrl],
     ["Objectifs", input.merchant.preferredGoals?.join(", ")],
     ["Supports de diffusion", input.merchant.diffusionSupport?.join(", ")],
-    ["Coût indicatif par lot", input.merchant.defaultPrizeCost == null ? undefined : `${input.merchant.defaultPrizeCost} €`],
     ["Avis Google", input.merchant.googleReviewUrl],
     ["Établissement Google", [input.merchant.googlePlaceName, input.merchant.googlePlaceAddress]
       .filter(Boolean)
