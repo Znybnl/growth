@@ -5,8 +5,8 @@
 ## Contenu
 
 - `photos/source/` : PNG sources conservés. Pour VIS-11, les fichiers de base et la composition finale sont séparés.
-- `photos/optimized/desktop/` : variantes WebP 1440 × 960.
-- `photos/optimized/mobile/` : variantes WebP 960 × 1200.
+- `photos/optimized/desktop/` : variantes WebP et AVIF 1440 × 960.
+- `photos/optimized/mobile/` : variantes WebP et AVIF 960 × 1200.
 - `merchant/` : captures de vrais écrans Okado, dont vues desktop/mobile, tableau de contact/gains et exports d’affiche.
 - `demos/` : captures de l’expérience de démonstration roue, ticket à gratter, confirmation et e-mail simulé.
 - `photos/contact-sheet-photos.png` et `merchant/contact-sheet-merchant.png` : planches de revue rapide.
@@ -19,16 +19,16 @@ Les personnes et lieux sont des scènes illustratives générées, pas des clien
 
 | ID | Fichier WebP desktop / mobile | Texte alternatif proposé | Usage et limite |
 |---|---|---|---|
-| VIS-10 | `vis-10-cafe-dessert-handoff.webp` | Scène illustrative : une personne travaillant dans un café remet un dessert à une cliente. | Mise en situation restauration ; ni témoignage ni client réel. |
-| VIS-11 | `vis-11-boutique-smartphone.webp` | Scène illustrative : une cliente tient son téléphone dans une boutique, où s’affiche une roue de jeu Okado. | Seule l’interface affichée est une capture réelle du jeu de démonstration ; les personnes et la boutique sont générées. Voir [composition VIS-11](#vis-11--composition-avec-capture-produit). |
-| VIS-30 | `vis-30-cafe-reward.webp` | Scène illustrative : un cappuccino et une tartelette sont servis sur une table de café. | Présente un exemple de récompense fictif, pas un lot client réel. |
-| VIS-31 | `vis-31-beauty-reward-handoff.webp` | Scène illustrative : une professionnelle d’un institut remet une serviette pliée à une cliente. | Mise en situation beauté ; les personnes sont générées. |
-| VIS-32 | `vis-32-boutique-gift-handoff.webp` | Scène illustrative : une personne en boutique remet un paquet cadeau à une cliente. | Mise en situation boutique ; ni marchand ni cliente réels. |
-| VIS-33 | `vis-33-cafe-interior.webp` | Intérieur illustratif d’un café lumineux avec tables, chaises et comptoir. | Décor généré, ne pas l’attribuer à un commerce réel. |
-| VIS-34 | `vis-34-beauty-interior.webp` | Intérieur illustratif d’un institut de beauté avec table de soin et serviettes. | Décor généré, ne pas l’attribuer à un commerce réel. |
-| VIS-35 | `vis-35-boutique-interior.webp` | Intérieur illustratif d’une boutique indépendante avec étagères et comptoir. | Décor généré, ne pas l’attribuer à un commerce réel. |
+| VIS-10 | `vis-10-cafe-dessert-handoff.webp` / `.avif` | Scène illustrative : une personne travaillant dans un café remet un dessert à une cliente. | Mise en situation restauration ; ni témoignage ni client réel. |
+| VIS-11 | `vis-11-boutique-smartphone.webp` / `.avif` | Scène illustrative : une cliente tient son téléphone dans une boutique, où s’affiche une roue de jeu Okado. | Seule l’interface affichée est une capture réelle du jeu de démonstration ; les personnes et la boutique sont générées. Voir [composition VIS-11](#vis-11--composition-avec-capture-produit). |
+| VIS-30 | `vis-30-cafe-reward.webp` / `.avif` | Scène illustrative : un cappuccino et une tartelette sont servis sur une table de café. | Présente un exemple de récompense fictif, pas un lot client réel. |
+| VIS-31 | `vis-31-beauty-reward-handoff.webp` / `.avif` | Scène illustrative : une professionnelle d’un institut remet une serviette pliée à une cliente. | Mise en situation beauté ; les personnes sont générées. |
+| VIS-32 | `vis-32-boutique-gift-handoff.webp` / `.avif` | Scène illustrative : une personne en boutique remet un paquet cadeau à une cliente. | Mise en situation boutique ; ni marchand ni cliente réels. |
+| VIS-33 | `vis-33-cafe-interior.webp` / `.avif` | Intérieur illustratif d’un café lumineux avec tables, chaises et comptoir. | Décor généré, ne pas l’attribuer à un commerce réel. |
+| VIS-34 | `vis-34-beauty-interior.webp` / `.avif` | Intérieur illustratif d’un institut de beauté avec table de soin et serviettes. | Décor généré, ne pas l’attribuer à un commerce réel. |
+| VIS-35 | `vis-35-boutique-interior.webp` / `.avif` | Intérieur illustratif d’une boutique indépendante avec étagères et comptoir. | Décor généré, ne pas l’attribuer à un commerce réel. |
 
-Les originaux font 1536 × 1024 px. Chaque variante WebP fait moins de 285 Ko (desktop) ou de 207 Ko (mobile). Les dimensions et poids exacts sont disponibles dans le manifeste.
+Les originaux font 1536 × 1024 px. Chaque variante WebP fait moins de 285 Ko (desktop) ou de 207 Ko (mobile) ; chaque AVIF fait moins de 158 Ko (desktop) ou de 117 Ko (mobile). Les dimensions et poids exacts sont disponibles dans le manifeste.
 
 ### VIS-11 — composition avec capture produit
 

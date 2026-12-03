@@ -2,7 +2,7 @@
 
 ## Scènes illustratives
 
-Les huit images VIS-10, VIS-11 et VIS-30 à VIS-35 ont été générées le 2 décembre 2026 avec OpenAI ImageGen à partir d’instructions visuelles Okado. Elles sont conservées en PNG dans `photos/source/`; les variantes WebP desktop/mobile sont des dérivés recadrés et compressés de ces sources, à l’exception de VIS-11 dont l’écran de téléphone a été remplacé par une capture produit réelle.
+Les huit images VIS-10, VIS-11 et VIS-30 à VIS-35 ont été générées le 2 décembre 2026 avec OpenAI ImageGen à partir d’instructions visuelles Okado. Elles sont conservées en PNG dans `photos/source/`; les variantes WebP et AVIF desktop/mobile sont des dérivés recadrés et compressés de ces sources, à l’exception de VIS-11 dont l’écran de téléphone a été remplacé par une capture produit réelle.
 
 Elles représentent des scènes fictives. Les personnes, lieux, services et produits de récompense ne sont pas des personnes, clients, commerces ou offres réels d’Okado. Ne pas les présenter comme des témoignages, études de cas, résultats, commerces partenaires ou photographies de clients. Toute utilisation publique devra conserver ce contexte illustratif lorsque le contexte de page pourrait créer une ambiguïté.
 
@@ -19,7 +19,7 @@ Les exports VIS-27 sont issus des fonctions d’export de production exécutées
 ## Formats, dérivés et intégrité
 
 - Les PNG sources générés sont conservés sans recadrage.
-- Les rendus photo sont convertis en WebP, qualité 82, effort 6, recadrés en 1440 × 960 et 960 × 1200 avec le positionnement attention de Sharp.
+- Les rendus photo WebP sont encodés en qualité 82, effort 6 ; les rendus AVIF en qualité 58, effort 6 avec sous-échantillonnage 4:2:0. Les deux formats sont recadrés en 1440 × 960 et 960 × 1200 avec le positionnement attention de Sharp.
 - Les captures d’application et les exports A4/A5 sont conservés en PNG pour garder le texte et les pixels d’interface lisibles.
 - [Le manifeste](asset-manifest.json) consigne les dimensions, le format, la taille et l’empreinte SHA-256 de chaque ressource image.
 

@@ -23,7 +23,7 @@ Captures : [desktop 1440 px](screenshots/hero-1440.webp), [tablette 768 px](scre
 
 ## Ressources principales
 
-- Huit scènes illustratives VIS-10, VIS-11 et VIS-30 à VIS-35, fournies en PNG source et en WebP recadrés pour desktop (1440 × 960) et mobile (960 × 1200).
+- Huit scènes illustratives VIS-10, VIS-11 et VIS-30 à VIS-35, fournies en PNG source et en WebP/AVIF recadrés pour desktop (1440 × 960) et mobile (960 × 1200).
 - VIS-11 superpose des pixels d’une vraie capture du jeu de démonstration boutique sur une photo générée avec téléphone vierge. L’interface et le QR sont ceux de la démonstration locale ; aucune vraie campagne ni aucun QR utilisable n’est représenté.
 - Captures produit VIS-24 à VIS-29 : les interfaces sont réelles, les données sont fictives et servent uniquement à la revue. Les vues mobile sont fournies pour les écrans où elles sont disponibles.
 - VIS-27 comprend les captures du générateur et des exports A4/A5 créés avec les fonctions de production. Les exports utilisent une URL réservée en `.test`. Le QR statique présent dans la capture d’interface n’est qu’un aperçu.

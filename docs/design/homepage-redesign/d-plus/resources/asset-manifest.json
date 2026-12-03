@@ -254,12 +254,30 @@
       "origin": "generated contact sheet"
     },
     {
+      "path": "photos/optimized/desktop/vis-10-cafe-dessert-handoff.avif",
+      "format": "heif",
+      "width": 1440,
+      "height": 960,
+      "bytes": 83817,
+      "sha256": "350699e63cdf7a09b73ae0c1a7caf8a97336fa3a4aae01e51d40de1fdab5ee1f",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
       "path": "photos/optimized/desktop/vis-10-cafe-dessert-handoff.webp",
       "format": "webp",
       "width": 1440,
       "height": 960,
       "bytes": 126064,
       "sha256": "02113d59f063d1ed3d3a08a6d189f3b8e3eaafb862dad60d495483af69741710",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/desktop/vis-11-boutique-smartphone.avif",
+      "format": "heif",
+      "width": 1440,
+      "height": 960,
+      "bytes": 73279,
+      "sha256": "293fdf018f9eaf5929df8ebe34d42f9d949ffd6ffdddb765fc8e218c0b8bb609",
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
@@ -272,12 +290,30 @@
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
+      "path": "photos/optimized/desktop/vis-30-cafe-reward.avif",
+      "format": "heif",
+      "width": 1440,
+      "height": 960,
+      "bytes": 76114,
+      "sha256": "1a9292dab889638509673998a5bdf2b3423d59e3a137f590b19d7252441fb44e",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
       "path": "photos/optimized/desktop/vis-30-cafe-reward.webp",
       "format": "webp",
       "width": 1440,
       "height": 960,
       "bytes": 119336,
       "sha256": "985efbe6a47ec6a8e631594b6e719e930d0104b9b4a031e8d295b4b32ea3012c",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/desktop/vis-31-beauty-reward-handoff.avif",
+      "format": "heif",
+      "width": 1440,
+      "height": 960,
+      "bytes": 90856,
+      "sha256": "321ce27333611ac4143134f5f8a8972e3c1ba4680792f556fa6490ba6b991610",
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
@@ -290,12 +326,30 @@
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
+      "path": "photos/optimized/desktop/vis-32-boutique-gift-handoff.avif",
+      "format": "heif",
+      "width": 1440,
+      "height": 960,
+      "bytes": 102431,
+      "sha256": "adcbbf8ae0a28d7b42970c61e7c129399a1ad19e4c981d6792f7a1f8852d05c8",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
       "path": "photos/optimized/desktop/vis-32-boutique-gift-handoff.webp",
       "format": "webp",
       "width": 1440,
       "height": 960,
       "bytes": 160786,
       "sha256": "aff9a05d5ff010d1879bb335fb99b0727445cfd81fd7196c841b3823a25adc5d",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/desktop/vis-33-cafe-interior.avif",
+      "format": "heif",
+      "width": 1440,
+      "height": 960,
+      "bytes": 91596,
+      "sha256": "9a41670e894c4c4c091293bd05b7730fbe1db958d8cf66804c0c768336a83fa8",
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
@@ -308,12 +362,30 @@
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
+      "path": "photos/optimized/desktop/vis-34-beauty-interior.avif",
+      "format": "heif",
+      "width": 1440,
+      "height": 960,
+      "bytes": 99062,
+      "sha256": "b6578885079ee52e448dc0c93d1a15451168744fc33af347407077dd02fd9a3d",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
       "path": "photos/optimized/desktop/vis-34-beauty-interior.webp",
       "format": "webp",
       "width": 1440,
       "height": 960,
       "bytes": 161840,
       "sha256": "c721e48cab109cf73d20aa5d1c780382d8905f2e6b2cd8123b0b95b9499a6bbc",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/desktop/vis-35-boutique-interior.avif",
+      "format": "heif",
+      "width": 1440,
+      "height": 960,
+      "bytes": 157238,
+      "sha256": "f8158156861bc08cfcc5855c99c9353672f9f2b5d687a92f9d465feafb860b4c",
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
@@ -326,12 +398,30 @@
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
+      "path": "photos/optimized/mobile/vis-10-cafe-dessert-handoff.avif",
+      "format": "heif",
+      "width": 960,
+      "height": 1200,
+      "bytes": 41917,
+      "sha256": "b7712154a252565d582b355f1662097db213db854bfc038f5ac09ff94188e659",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
       "path": "photos/optimized/mobile/vis-10-cafe-dessert-handoff.webp",
       "format": "webp",
       "width": 960,
       "height": 1200,
       "bytes": 62878,
       "sha256": "5c72ae810f0f2d2e5f6e1531e9d25ae8bdcf4e5ce5c155c24f42db39779b0565",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/mobile/vis-11-boutique-smartphone.avif",
+      "format": "heif",
+      "width": 960,
+      "height": 1200,
+      "bytes": 53686,
+      "sha256": "c85896a7c605f448300089f2608ceeafe46e0b8eb73ed9d5c1b27d2a678e2f86",
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
@@ -344,12 +434,30 @@
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
+      "path": "photos/optimized/mobile/vis-30-cafe-reward.avif",
+      "format": "heif",
+      "width": 960,
+      "height": 1200,
+      "bytes": 64777,
+      "sha256": "67e437565d16128976227c179af7cb920127f2995ac4f0bf66fce7132466c45f",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
       "path": "photos/optimized/mobile/vis-30-cafe-reward.webp",
       "format": "webp",
       "width": 960,
       "height": 1200,
       "bytes": 100620,
       "sha256": "2225ec0ef37eba1dd1661dfd7e25078667f6edccb9415b6cb2c756b63281e7e4",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/mobile/vis-31-beauty-reward-handoff.avif",
+      "format": "heif",
+      "width": 960,
+      "height": 1200,
+      "bytes": 66426,
+      "sha256": "20bf3e2cf5403f78e0338a59c0cff28d388797afe412c4558ab52cd1ca9786fb",
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
@@ -362,12 +470,30 @@
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
+      "path": "photos/optimized/mobile/vis-32-boutique-gift-handoff.avif",
+      "format": "heif",
+      "width": 960,
+      "height": 1200,
+      "bytes": 66613,
+      "sha256": "26f52b6b7d2222afceeab197d89df66aabb2014b58fc65279224be2d657c9f96",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
       "path": "photos/optimized/mobile/vis-32-boutique-gift-handoff.webp",
       "format": "webp",
       "width": 960,
       "height": 1200,
       "bytes": 101658,
       "sha256": "4c3bb7b19cf640046d9e5e72b54c462a5fab0d8a3c68908786a314fdd882dbdf",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/mobile/vis-33-cafe-interior.avif",
+      "format": "heif",
+      "width": 960,
+      "height": 1200,
+      "bytes": 67416,
+      "sha256": "8cd2c38d4a7690f018ef2a40c6965e68585b152f4ddfd4c273df4cd4bc620dc1",
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
@@ -380,12 +506,30 @@
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
+      "path": "photos/optimized/mobile/vis-34-beauty-interior.avif",
+      "format": "heif",
+      "width": 960,
+      "height": 1200,
+      "bytes": 73732,
+      "sha256": "10c9b89de1a3da98e4ecfa19799d0a92a08175f919ea4a376d2d3478a005fbc3",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
       "path": "photos/optimized/mobile/vis-34-beauty-interior.webp",
       "format": "webp",
       "width": 960,
       "height": 1200,
       "bytes": 113872,
       "sha256": "e901b462b65de7723a52868102054b96f714643b6cb417d1484e2bb27579ea2d",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/mobile/vis-35-boutique-interior.avif",
+      "format": "heif",
+      "width": 960,
+      "height": 1200,
+      "bytes": 116117,
+      "sha256": "802ff35bc96b43ee5f646c1298e8dc58d97b937f0d6effc0ac89b8f9f6bfba3d",
       "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
     },
     {
