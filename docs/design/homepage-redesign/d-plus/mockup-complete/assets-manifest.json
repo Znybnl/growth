@@ -1,0 +1,300 @@
+{
+  "generatedAt": "2026-12-03T14:21:36.225Z",
+  "note": "Crops optimized specifically for the isolated D+ static mockup. Merchant screens are authentic local captures with synthetic data; all photography is illustrative.",
+  "assets": [
+    {
+      "file": "photos/vis-11-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 121220
+    },
+    {
+      "file": "photos/vis-11-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 94762
+    },
+    {
+      "file": "photos/vis-10-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 142390
+    },
+    {
+      "file": "photos/vis-10-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 71442
+    },
+    {
+      "file": "photos/vis-30-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 138348
+    },
+    {
+      "file": "photos/vis-30-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 114490
+    },
+    {
+      "file": "photos/vis-31-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 153940
+    },
+    {
+      "file": "photos/vis-31-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 110464
+    },
+    {
+      "file": "photos/vis-32-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 183848
+    },
+    {
+      "file": "photos/vis-32-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 118202
+    },
+    {
+      "file": "photos/vis-33-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 174598
+    },
+    {
+      "file": "photos/vis-33-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 129936
+    },
+    {
+      "file": "photos/vis-34-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 185796
+    },
+    {
+      "file": "photos/vis-34-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 127974
+    },
+    {
+      "file": "photos/vis-35-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 324702
+    },
+    {
+      "file": "photos/vis-35-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 233612
+    },
+    {
+      "file": "gallery/model-nude-elegance.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 54108
+    },
+    {
+      "file": "gallery/model-classique.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 113302
+    },
+    {
+      "file": "gallery/model-beauty-pop.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 117704
+    },
+    {
+      "file": "gallery/model-confetti.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 41816
+    },
+    {
+      "file": "demo/wheel-restaurant.webp",
+      "width": 311,
+      "height": 616,
+      "format": "webp",
+      "bytes": 30836
+    },
+    {
+      "file": "demo/wheel-retail.webp",
+      "width": 311,
+      "height": 616,
+      "format": "webp",
+      "bytes": 32368
+    },
+    {
+      "file": "demo/scratch-retail.webp",
+      "width": 311,
+      "height": 574,
+      "format": "webp",
+      "bytes": 18340
+    },
+    {
+      "file": "demo/gain-confirmation.webp",
+      "width": 262,
+      "height": 502,
+      "format": "webp",
+      "bytes": 18210
+    },
+    {
+      "file": "demo/gain-email.webp",
+      "width": 297,
+      "height": 629,
+      "format": "webp",
+      "bytes": 23886
+    },
+    {
+      "file": "merchant/dashboard.webp",
+      "width": 1320,
+      "height": 650,
+      "format": "webp",
+      "bytes": 49074
+    },
+    {
+      "file": "merchant/dashboard-mobile.webp",
+      "width": 390,
+      "height": 780,
+      "format": "webp",
+      "bytes": 37988
+    },
+    {
+      "file": "merchant/editor-appearance.webp",
+      "width": 1330,
+      "height": 800,
+      "format": "webp",
+      "bytes": 203310
+    },
+    {
+      "file": "merchant/editor-appearance-mobile.webp",
+      "width": 390,
+      "height": 650,
+      "format": "webp",
+      "bytes": 53596
+    },
+    {
+      "file": "merchant/rewards-config.webp",
+      "width": 1020,
+      "height": 1035,
+      "format": "webp",
+      "bytes": 96220
+    },
+    {
+      "file": "merchant/rewards-config-mobile.webp",
+      "width": 360,
+      "height": 400,
+      "format": "webp",
+      "bytes": 20462
+    },
+    {
+      "file": "merchant/rewards-validity-mobile.webp",
+      "width": 360,
+      "height": 540,
+      "format": "webp",
+      "bytes": 37660
+    },
+    {
+      "file": "merchant/poster-builder.webp",
+      "width": 1320,
+      "height": 780,
+      "format": "webp",
+      "bytes": 166214
+    },
+    {
+      "file": "merchant/poster-builder-mobile.webp",
+      "width": 370,
+      "height": 570,
+      "format": "webp",
+      "bytes": 39504
+    },
+    {
+      "file": "merchant/gains.webp",
+      "width": 1238,
+      "height": 564,
+      "format": "webp",
+      "bytes": 76678
+    },
+    {
+      "file": "merchant/gains-status-redeem.webp",
+      "width": 900,
+      "height": 564,
+      "format": "webp",
+      "bytes": 59472
+    },
+    {
+      "file": "merchant/gains-mobile-redeemed.webp",
+      "width": 390,
+      "height": 844,
+      "format": "webp",
+      "bytes": 33852
+    },
+    {
+      "file": "merchant/gains-mobile-pending.webp",
+      "width": 390,
+      "height": 844,
+      "format": "webp",
+      "bytes": 35652
+    },
+    {
+      "file": "merchant/contacts-opted-in.webp",
+      "width": 324,
+      "height": 600,
+      "format": "webp",
+      "bytes": 23006
+    },
+    {
+      "file": "merchant/contacts-no-consent.webp",
+      "width": 324,
+      "height": 610,
+      "format": "webp",
+      "bytes": 22986
+    },
+    {
+      "file": "merchant/poster-a4-preview.webp",
+      "width": 620,
+      "height": 877,
+      "format": "webp",
+      "bytes": 54798
+    },
+    {
+      "file": "merchant/poster-a5-preview.webp",
+      "width": 620,
+      "height": 880,
+      "format": "webp",
+      "bytes": 55452
+    }
+  ]
+}

@@ -1,0 +1,841 @@
+{
+  "generatedAt": "2026-12-03T14:38:33.185Z",
+  "source": "index.html",
+  "note": "Static visual review only. No application route, analytics, product API or interactive product behavior is included. JavaScript controls change prototype-only states.",
+  "full": [
+    {
+      "file": "full/page-1440.webp",
+      "width": 1440,
+      "height": 11096,
+      "bytes": 1027502,
+      "format": "webp"
+    },
+    {
+      "file": "full/page-768.webp",
+      "width": 768,
+      "height": 14005,
+      "bytes": 913598,
+      "format": "webp"
+    },
+    {
+      "file": "full/page-390.jpg",
+      "width": 390,
+      "height": 18603,
+      "bytes": 983294,
+      "format": "jpeg"
+    },
+    {
+      "file": "full/page-320.jpg",
+      "width": 320,
+      "height": 18420,
+      "bytes": 861298,
+      "format": "jpeg"
+    },
+    {
+      "file": "demo/wheel-1440.webp",
+      "width": 1440,
+      "height": 920,
+      "bytes": 55786,
+      "format": "webp"
+    },
+    {
+      "file": "demo/scratch-1440.webp",
+      "width": 1440,
+      "height": 920,
+      "bytes": 49550,
+      "format": "webp"
+    },
+    {
+      "file": "demo/win-1440.webp",
+      "width": 1440,
+      "height": 920,
+      "bytes": 57270,
+      "format": "webp"
+    },
+    {
+      "file": "states/gallery-wheels-1440.webp",
+      "width": 1440,
+      "height": 1029,
+      "bytes": 69210,
+      "format": "webp"
+    },
+    {
+      "file": "states/gallery-confetti-preview-1440.webp",
+      "width": 920,
+      "height": 690,
+      "bytes": 22050,
+      "format": "webp"
+    },
+    {
+      "file": "states/merchant-dashboard-zoom-1440.webp",
+      "width": 1050,
+      "height": 614,
+      "bytes": 24392,
+      "format": "webp"
+    },
+    {
+      "file": "demo/wheel-390.webp",
+      "width": 390,
+      "height": 1286,
+      "bytes": 45206,
+      "format": "webp"
+    },
+    {
+      "file": "demo/scratch-390.webp",
+      "width": 390,
+      "height": 1310,
+      "bytes": 41142,
+      "format": "webp"
+    },
+    {
+      "file": "demo/win-390.webp",
+      "width": 390,
+      "height": 1310,
+      "bytes": 45342,
+      "format": "webp"
+    }
+  ],
+  "sections": [
+    {
+      "file": "sections/header-1440.webp",
+      "width": 1440,
+      "height": 84,
+      "bytes": 7320,
+      "format": "webp"
+    },
+    {
+      "file": "sections/hero-1440.webp",
+      "width": 1440,
+      "height": 670,
+      "bytes": 75600,
+      "format": "webp"
+    },
+    {
+      "file": "sections/trust-1440.webp",
+      "width": 1440,
+      "height": 101,
+      "bytes": 9000,
+      "format": "webp"
+    },
+    {
+      "file": "sections/benefits-1440.webp",
+      "width": 1440,
+      "height": 941,
+      "bytes": 125160,
+      "format": "webp"
+    },
+    {
+      "file": "sections/steps-1440.webp",
+      "width": 1440,
+      "height": 1024,
+      "bytes": 85128,
+      "format": "webp"
+    },
+    {
+      "file": "sections/demo-1440.webp",
+      "width": 1440,
+      "height": 920,
+      "bytes": 55756,
+      "format": "webp"
+    },
+    {
+      "file": "sections/gallery-1440.webp",
+      "width": 1440,
+      "height": 1029,
+      "bytes": 85248,
+      "format": "webp"
+    },
+    {
+      "file": "sections/merchant-1440.webp",
+      "width": 1440,
+      "height": 1742,
+      "bytes": 140004,
+      "format": "webp"
+    },
+    {
+      "file": "sections/rewards-1440.webp",
+      "width": 1440,
+      "height": 1016,
+      "bytes": 135136,
+      "format": "webp"
+    },
+    {
+      "file": "sections/sectors-1440.webp",
+      "width": 1440,
+      "height": 761,
+      "bytes": 130672,
+      "format": "webp"
+    },
+    {
+      "file": "sections/pricing-1440.webp",
+      "width": 1440,
+      "height": 1081,
+      "bytes": 94656,
+      "format": "webp"
+    },
+    {
+      "file": "sections/faq-1440.webp",
+      "width": 1440,
+      "height": 991,
+      "bytes": 43460,
+      "format": "webp"
+    },
+    {
+      "file": "sections/final-cta-1440.webp",
+      "width": 1440,
+      "height": 373,
+      "bytes": 28468,
+      "format": "webp"
+    },
+    {
+      "file": "sections/footer-1440.webp",
+      "width": 1440,
+      "height": 373,
+      "bytes": 29710,
+      "format": "webp"
+    },
+    {
+      "file": "sections/header-390.webp",
+      "width": 390,
+      "height": 70,
+      "bytes": 3740,
+      "format": "webp"
+    },
+    {
+      "file": "sections/hero-390.webp",
+      "width": 390,
+      "height": 1086,
+      "bytes": 54192,
+      "format": "webp"
+    },
+    {
+      "file": "sections/trust-390.webp",
+      "width": 390,
+      "height": 181,
+      "bytes": 7554,
+      "format": "webp"
+    },
+    {
+      "file": "sections/benefits-390.webp",
+      "width": 390,
+      "height": 1374,
+      "bytes": 83252,
+      "format": "webp"
+    },
+    {
+      "file": "sections/steps-390.webp",
+      "width": 390,
+      "height": 1382,
+      "bytes": 60164,
+      "format": "webp"
+    },
+    {
+      "file": "sections/demo-390.webp",
+      "width": 390,
+      "height": 1286,
+      "bytes": 45206,
+      "format": "webp"
+    },
+    {
+      "file": "sections/gallery-390.webp",
+      "width": 390,
+      "height": 1388,
+      "bytes": 69578,
+      "format": "webp"
+    },
+    {
+      "file": "sections/merchant-390.webp",
+      "width": 390,
+      "height": 5286,
+      "bytes": 166218,
+      "format": "webp"
+    },
+    {
+      "file": "sections/rewards-390.webp",
+      "width": 390,
+      "height": 1289,
+      "bytes": 79314,
+      "format": "webp"
+    },
+    {
+      "file": "sections/sectors-390.webp",
+      "width": 390,
+      "height": 962,
+      "bytes": 63986,
+      "format": "webp"
+    },
+    {
+      "file": "sections/pricing-390.webp",
+      "width": 390,
+      "height": 1928,
+      "bytes": 85592,
+      "format": "webp"
+    },
+    {
+      "file": "sections/faq-390.webp",
+      "width": 390,
+      "height": 1110,
+      "bytes": 45552,
+      "format": "webp"
+    },
+    {
+      "file": "sections/final-cta-390.webp",
+      "width": 390,
+      "height": 518,
+      "bytes": 22910,
+      "format": "webp"
+    },
+    {
+      "file": "sections/footer-390.webp",
+      "width": 390,
+      "height": 755,
+      "bytes": 27238,
+      "format": "webp"
+    }
+  ],
+  "responsive": [
+    {
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "bodyWidth": 1440,
+      "ctaFontSizes": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "ctaHeights": [
+        46,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "images": {
+        "total": 35,
+        "loaded": 35,
+        "failed": []
+      },
+      "fonts": {
+        "inter": true,
+        "playfair": true
+      },
+      "stylesheetLoaded": true,
+      "sections": [
+        {
+          "id": "header",
+          "top": 0,
+          "height": 84
+        },
+        {
+          "id": "hero",
+          "top": 84,
+          "height": 670
+        },
+        {
+          "id": "trust",
+          "top": 754,
+          "height": 101
+        },
+        {
+          "id": "benefits",
+          "top": 855,
+          "height": 941
+        },
+        {
+          "id": "steps",
+          "top": 1796,
+          "height": 1023
+        },
+        {
+          "id": "demo",
+          "top": 2819,
+          "height": 919
+        },
+        {
+          "id": "gallery",
+          "top": 3738,
+          "height": 1028
+        },
+        {
+          "id": "merchant",
+          "top": 4766,
+          "height": 1741
+        },
+        {
+          "id": "rewards",
+          "top": 6507,
+          "height": 1014
+        },
+        {
+          "id": "sectors",
+          "top": 7521,
+          "height": 760
+        },
+        {
+          "id": "pricing",
+          "top": 8281,
+          "height": 1080
+        },
+        {
+          "id": "faq",
+          "top": 9361,
+          "height": 990
+        },
+        {
+          "id": "final-cta",
+          "top": 10351,
+          "height": 373
+        },
+        {
+          "id": "footer",
+          "top": 10724,
+          "height": 372
+        }
+      ]
+    },
+    {
+      "viewport": 768,
+      "documentWidth": 768,
+      "horizontalOverflow": false,
+      "bodyWidth": 768,
+      "ctaFontSizes": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "ctaHeights": [
+        46,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "images": {
+        "total": 35,
+        "loaded": 35,
+        "failed": []
+      },
+      "fonts": {
+        "inter": true,
+        "playfair": true
+      },
+      "stylesheetLoaded": true,
+      "sections": [
+        {
+          "id": "header",
+          "top": 0,
+          "height": 84
+        },
+        {
+          "id": "hero",
+          "top": 84,
+          "height": 1073
+        },
+        {
+          "id": "trust",
+          "top": 1157,
+          "height": 101
+        },
+        {
+          "id": "benefits",
+          "top": 1258,
+          "height": 1176
+        },
+        {
+          "id": "steps",
+          "top": 2433,
+          "height": 1299
+        },
+        {
+          "id": "demo",
+          "top": 3733,
+          "height": 1283
+        },
+        {
+          "id": "gallery",
+          "top": 5016,
+          "height": 1470
+        },
+        {
+          "id": "merchant",
+          "top": 6486,
+          "height": 2100
+        },
+        {
+          "id": "rewards",
+          "top": 8586,
+          "height": 1008
+        },
+        {
+          "id": "sectors",
+          "top": 9594,
+          "height": 765
+        },
+        {
+          "id": "pricing",
+          "top": 10359,
+          "height": 1667
+        },
+        {
+          "id": "faq",
+          "top": 12026,
+          "height": 1043
+        },
+        {
+          "id": "final-cta",
+          "top": 13069,
+          "height": 330
+        },
+        {
+          "id": "footer",
+          "top": 13399,
+          "height": 605
+        }
+      ]
+    },
+    {
+      "viewport": 390,
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "bodyWidth": 390,
+      "ctaFontSizes": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "ctaHeights": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+      ],
+      "images": {
+        "total": 35,
+        "loaded": 35,
+        "failed": []
+      },
+      "fonts": {
+        "inter": true,
+        "playfair": true
+      },
+      "stylesheetLoaded": true,
+      "sections": [
+        {
+          "id": "header",
+          "top": 0,
+          "height": 70
+        },
+        {
+          "id": "hero",
+          "top": 70,
+          "height": 1085
+        },
+        {
+          "id": "trust",
+          "top": 1155,
+          "height": 180
+        },
+        {
+          "id": "benefits",
+          "top": 1335,
+          "height": 1373
+        },
+        {
+          "id": "steps",
+          "top": 2708,
+          "height": 1381
+        },
+        {
+          "id": "demo",
+          "top": 4089,
+          "height": 1285
+        },
+        {
+          "id": "gallery",
+          "top": 5374,
+          "height": 1388
+        },
+        {
+          "id": "merchant",
+          "top": 6762,
+          "height": 5285
+        },
+        {
+          "id": "rewards",
+          "top": 12046,
+          "height": 1288
+        },
+        {
+          "id": "sectors",
+          "top": 13335,
+          "height": 961
+        },
+        {
+          "id": "pricing",
+          "top": 14296,
+          "height": 1926
+        },
+        {
+          "id": "faq",
+          "top": 16222,
+          "height": 1109
+        },
+        {
+          "id": "final-cta",
+          "top": 17331,
+          "height": 517
+        },
+        {
+          "id": "footer",
+          "top": 17848,
+          "height": 754
+        }
+      ]
+    },
+    {
+      "viewport": 320,
+      "documentWidth": 320,
+      "horizontalOverflow": false,
+      "bodyWidth": 320,
+      "ctaFontSizes": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "ctaHeights": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+      ],
+      "images": {
+        "total": 35,
+        "loaded": 35,
+        "failed": []
+      },
+      "fonts": {
+        "inter": true,
+        "playfair": true
+      },
+      "stylesheetLoaded": true,
+      "sections": [
+        {
+          "id": "header",
+          "top": 0,
+          "height": 70
+        },
+        {
+          "id": "hero",
+          "top": 70,
+          "height": 1068
+        },
+        {
+          "id": "trust",
+          "top": 1138,
+          "height": 180
+        },
+        {
+          "id": "benefits",
+          "top": 1318,
+          "height": 1397
+        },
+        {
+          "id": "steps",
+          "top": 2714,
+          "height": 1396
+        },
+        {
+          "id": "demo",
+          "top": 4110,
+          "height": 1350
+        },
+        {
+          "id": "gallery",
+          "top": 5460,
+          "height": 1397
+        },
+        {
+          "id": "merchant",
+          "top": 6857,
+          "height": 4653
+        },
+        {
+          "id": "rewards",
+          "top": 11510,
+          "height": 1376
+        },
+        {
+          "id": "sectors",
+          "top": 12886,
+          "height": 950
+        },
+        {
+          "id": "pricing",
+          "top": 13836,
+          "height": 2107
+        },
+        {
+          "id": "faq",
+          "top": 15943,
+          "height": 1164
+        },
+        {
+          "id": "final-cta",
+          "top": 17107,
+          "height": 529
+        },
+        {
+          "id": "footer",
+          "top": 17636,
+          "height": 784
+        }
+      ]
+    },
+    {
+      "viewport": 390,
+      "mobileMenu": {
+        "expanded": "true",
+        "visible": true
+      }
+    }
+  ],
+  "prototypeInteractions": [
+    {
+      "interaction": "demo-state",
+      "selected": "wheel",
+      "state": "wheel",
+      "source": "assets/demo/wheel-restaurant.webp",
+      "emailVisible": false
+    },
+    {
+      "interaction": "demo-state",
+      "selected": "scratch",
+      "state": "scratch",
+      "source": "assets/demo/scratch-retail.webp",
+      "emailVisible": false
+    },
+    {
+      "interaction": "demo-state",
+      "selected": "win",
+      "state": "win",
+      "source": "assets/demo/gain-confirmation.webp",
+      "emailVisible": true
+    },
+    {
+      "interaction": "gallery-filter",
+      "selected": "wheel",
+      "visibleModels": 2
+    },
+    {
+      "interaction": "model-preview",
+      "selected": "Confetti",
+      "open": true
+    },
+    {
+      "interaction": "merchant-image-zoom",
+      "open": true
+    },
+    {
+      "interaction": "demo-state",
+      "selected": "wheel",
+      "state": "wheel",
+      "source": "assets/demo/wheel-restaurant.webp",
+      "emailVisible": false
+    },
+    {
+      "interaction": "demo-state",
+      "selected": "scratch",
+      "state": "scratch",
+      "source": "assets/demo/scratch-retail.webp",
+      "emailVisible": false
+    },
+    {
+      "interaction": "demo-state",
+      "selected": "win",
+      "state": "win",
+      "source": "assets/demo/gain-confirmation.webp",
+      "emailVisible": true
+    },
+    {
+      "interaction": "calculator",
+      "changedBasket": 40,
+      "recalculated": "1 achat supplémentaire par mois",
+      "resetDefault": "2 achats supplémentaires par mois"
+    },
+    {
+      "interaction": "mobile-navigation",
+      "expanded": "true",
+      "visible": true
+    }
+  ],
+  "accessibility": [
+    {
+      "viewport": 1440,
+      "violations": []
+    },
+    {
+      "viewport": 768,
+      "violations": []
+    },
+    {
+      "viewport": 390,
+      "violations": []
+    },
+    {
+      "viewport": 320,
+      "violations": []
+    }
+  ],
+  "pageErrors": []
+}

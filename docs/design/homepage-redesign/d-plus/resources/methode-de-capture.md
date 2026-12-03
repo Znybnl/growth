@@ -15,9 +15,11 @@ Routes locales utilisées :
 | VIS-28 gains | `/dev/results-proof?scenario=activity&layout=after` |
 | VIS-29 contacts | `/dev/results-proof?scenario=activity&layout=after` · même page « Contacts et gains », capture positionnée sur les enregistrements de contact |
 
-Les vues desktop ont été prises entre 1238 et 1600 px de large selon le rapport d’écran de chaque route ; les rendus mobiles utilisent un viewport de 390 px, sauf la vue complète de contacts. Les dimensions réelles des fichiers PNG sont reportées par [le manifeste](asset-manifest.json). Les vues desktop et mobile sont des captures séparées de la vraie interface, pas des maquettes d’application.
+Les vues desktop ont été prises entre 1238 et 1600 px de large selon le rapport d’écran de chaque route ; les rendus mobiles utilisent un viewport de 390 px, sauf la vue complète de contacts. Les fichiers `vis-25-appearance-step-*` présentent l’étape Apparence avec son aperçu ; les captures `vis-25-appearance-settings-*` conservent le contexte de réglages. Les variantes `vis-26-rewards-config-*` présentent une configuration complète, une liste de lots ou la validité selon le cadrage. Les dimensions réelles des fichiers PNG sont reportées par [le manifeste](asset-manifest.json). Les vues desktop et mobile sont des captures séparées de la vraie interface, pas des maquettes d’application.
 
-Pour VIS-26, le formulaire réel de modification d’un lot a été utilisé afin d’afficher un stock et des conditions fictifs. Les pourcentages montrés sont les valeurs de test de la fixture ; ils ne décrivent pas une configuration de production.
+Pour VIS-26, le formulaire réel de modification des lots a été utilisé avec une fixture complète de cinq exemples : probabilités cohérentes, stocks, coûts de revient, conditions et validité de 30 jours. Les valeurs sont des données de test ; elles ne décrivent pas une configuration de production.
+
+VIS-28 comprend désormais trois captures mobiles (état en attente, retiré et source antérieure), prises avec le viewport de 390 px sur la route de résultats. Le cadrage illustre les informations de gain et le consentement, sans miniaturiser le tableau desktop. Les enregistrements et adresses affichés sont fictifs.
 
 ## Cloisonnement et confidentialité
 
@@ -26,6 +28,7 @@ Pour VIS-26, le formulaire réel de modification d’un lot a été utilisé afi
 - La préférence d’analytics a été explicitement réglée sur refus pendant les captures.
 - Les appels HTTPS externes ont été bloqués par le navigateur automatisé ; les routes `/api/**` de la preuve ont été remplacées par des réponses locales synthétiques.
 - Les captures de la démonstration ne contiennent aucun flux d’e-mail ou de mesure analytique réel.
+- Les deux nouvelles vues VIS-28 mobiles affichent uniquement les états synthétiques du résultat ; aucune action de retrait n’a été envoyée à une API de production.
 
 ## E-mail, QR et démonstration
 

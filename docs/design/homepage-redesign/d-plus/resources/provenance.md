@@ -12,7 +12,9 @@ Selon les [Conditions d’utilisation d’OpenAI](https://openai.com/policies/te
 
 Les captures VIS-24 à VIS-29 proviennent de vrais composants de l’application Okado ouverts sur des routes locales de preuve. Les données visibles sont des fixtures explicitement fictives ; aucun compte marchand de production n’a été utilisé. Les copies, le scénario de capture, les précautions de confidentialité et les limites sont décrits dans [la méthode de capture](methode-de-capture.md).
 
-Le jeu boutique affiché dans VIS-11 vient d’une capture de la démo produit locale. Le compositing change uniquement la perspective et l’échelle de l’écran pour suivre le plan du téléphone ; le contenu de l’interface n’a pas été généré ni retouché.
+Le jeu boutique affiché dans VIS-11 vient d’une capture de la démo produit locale. La capture a subi une transformation affine de perspective, un redimensionnement et un masque pour suivre le plan et les bords physiques de l’écran du téléphone. Ces opérations modifient la géométrie des pixels pour le compositing, mais ne génèrent ni ne remplacent le contenu de l’interface. Le masque corrigé maintient le coin inférieur droit dans l’écran sur le cadrage mobile.
+
+Les nouvelles captures source VIS-25, VIS-26 et VIS-28 ajoutées pour la maquette ont été produites localement sur la branche de la PR #909. Elles montrent l’étape Apparence, une configuration fictive des lots et des états mobiles de gains. Les données saisies sont des fixtures synthétiques ; les e-mails utilisent `.test`. Elles sont recensées avec leur origine et leurs empreintes dans le manifeste.
 
 Les exports VIS-27 sont issus des fonctions d’export de production exécutées avec une configuration synthétique. Le code QR encode une URL réservée en `.test` et n’est pas destiné à une utilisation publique. Le QR vu dans la capture du générateur reste un aperçu statique de la fixture.
 

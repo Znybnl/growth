@@ -1,50 +1,48 @@
 # Inventaire des ressources visuelles VIS-01 à VIS-38
 
-Les identifiants reprennent la spécification SFD archivée. « Existant » désigne une ressource trouvée dans le dépôt ou l’application ; « à produire » reste un besoin séparé. Les éléments du prototype sont des propositions de composition et ne valident pas leur intégration produit.
+Inventaire actualisé pour la maquette complète D+ du 3 décembre 2026. Les dimensions, formats, octets et empreintes SHA-256 de chaque fichier image se trouvent dans le [manifeste des ressources](d-plus/resources/asset-manifest.json) (81 fichiers). Les actifs réellement chargés par le prototype autonome sont listés dans [son manifeste](d-plus/mockup-complete/assets-manifest.json). Les sources, la qualité, la provenance, les alternatives et les limites sont décrites dans [le dossier des ressources](d-plus/resources/README.md).
 
-| ID | Besoin SFD | État, source ou dimensions | Traitement dans la maquette / suite |
+| ID | Besoin SFD | Source, format et statut | Utilisation, qualité et suites |
 |---|---|---|---|
-| VIS-01 | Motif de roue | À créer (SVG), aucun motif de marque dédié identifié. | Les cercles d’arrière-plan sont des traits CSS de présentation, pas l’asset final. Création à décider en DA-01. |
-| VIS-02 | Motif de surprise | À créer (SVG). L’étoile de la marque actuelle existe via Lucide. | Pas de motif illustratif inventé ; l’étoile demeure un petit repère. |
-| VIS-03 | Motif de parcours QR → cadeau | À créer. | Les libellés et traits du parcours dans la démo sont de la composition HTML, non une nouvelle illustration livrée. |
-| VIS-04 | Collection d’icônes | Lucide déjà utilisé dans l’application. | Conserver une seule famille et une épaisseur cohérente au développement. |
-| VIS-05 | Composition principale du Hero | Composition HTML/CSS ; sources existantes en arrière-plan. | Un téléphone dominant, une affiche illustrative et une vraie capture de confirmation. |
-| VIS-06 | Affiche QR | `restaurant-a5-counter.webp`, 1600×900, 111 574 octets ; `restaurant-qr-table.webp`, 1672×941, 77 516 octets. | L’affiche de comptoir est légendée « mise en situation illustrative ». Détecteur QR OpenCV non concluant/décodage absent ; ne pas la présenter comme QR actif. |
-| VIS-07 | Smartphone roue | `game-restaurant.webp`, 780×1688, 88 176 octets ; vraie image de jeu. | Téléphone de jeu réutilisé dans la galerie et la scène hero, avec recadrage vertical. |
-| VIS-08 | Smartphone ticket à gratter | `game-commerce.webp`, 780×1688, 29 592 octets ; `demo-retail.webp`, 622×1146, 26 194 octets. | Modèle boutique dans la galerie ; respecter sa mécanique ticket. |
-| VIS-09 | Confirmation de gain | `assets/hero-demo-confirmation.webp`, 311×678, capture de démo locale. | Capture authentique de confirmation, gain fictif « 1 dessert », sans donnée saisie ni e-mail envoyé. |
-| VIS-10 | Remise d’une récompense | Photographie à produire. | Non simulée par une photo de banque ; à traiter dans #912. |
-| VIS-11 | Client jouant | `blog/animation-boutique-vetements.webp`, 1600×800, 293 218 octets, illustration de boutique existante. | Ne montre pas un joueur Okado ni un client marchand. Nouvelle photo représentative à traiter dans #912. |
-| VIS-12 | Relation client | Capture produit à fournir. | Pas de capture fictive dans la maquette ; les textes existants restent éditoriaux. |
-| VIS-13 | Éditeur de jeu | Capture authentique absente. | Emplacement textuel explicite « à produire · #910 ». |
-| VIS-14 | Affiche et supports | VIS-06 et `restaurant-qr-table.webp` ci-dessus ; images actuelles illustratives. | Aucun faux export produit ajouté ; QR non décodable présenté comme exemple visuel seulement. |
-| VIS-15 | Jeu sur téléphone | `game-restaurant.webp` et modèles VIS-20…23, 780×1688. | Captures de vrais modèles existants. |
-| VIS-16 | Gain et récupération | Composition de captures à réaliser. | Capture de confirmation seule dans le hero ; aucune fausse preuve de retrait/récupération. Compléter via #910 si nécessaire. |
-| VIS-17 | Fond graphique de démonstration | Proposition CSS à partir de la palette existante. | Fond uni foncé dans la maquette ; aucun SVG décoratif nouveau. |
-| VIS-18 | Démonstration interactive | `LandingDemo` existe dans le code. | La capture de démonstration est un état visuel, pas une copie fonctionnelle ni un nouveau composant produit. |
-| VIS-19 | Carte de conversion après le gain | HTML/CSS existant à recomposer. | La maquette montre un récit de parcours statique ; aucun CTA ou transfert réel. |
-| VIS-20 | Nude Élégance | `game-nude-elegance.webp`, 780×1688, 34 770 octets. | Réutilisé comme ticket à gratter. |
-| VIS-21 | Classique | `game-restaurant.webp`, 780×1688, 88 176 octets. | Réutilisé comme roue. |
-| VIS-22 | Beauty Pop | `game-beauty-pop.webp`, 780×1688, 79 630 octets. | Réutilisé comme roue. |
-| VIS-23 | Confetti | `game-commerce.webp`, 780×1688, 29 592 octets. | Réutilisé comme ticket à gratter pour le secteur boutique ; sélection statique existante. Toute sélection saisonnière reste #913. |
-| VIS-24 | Tableau de bord | `merchant-dashboard.webp`, 1600×1005, 59 794 octets. | Capture existante utilisée, explicitement légendée « données fictives ». |
-| VIS-25 | Personnalisation | Capture authentique manquante. | Carte de texte réservée ; capture à traiter dans #910. |
-| VIS-26 | Configuration des lots | Capture authentique manquante. | Carte de texte réservée ; aucun écran inventé ; #910. |
-| VIS-27 | Générateur d’affiches | Capture authentique manquante. | Carte de texte réservée ; aucun faux export ; #910. |
-| VIS-28 | Gestion des gains | Capture authentique manquante. | Carte de texte réservée ; aucune fausse interface ; #910. |
-| VIS-29 | Liste des contacts | Capture authentique manquante et sensible aux données. | Carte de texte réservée ; aucun contact réel/fictif exposé ; #910 et revue privacy si capture demandée. |
-| VIS-30 | Récompense restauration | Photographie dédiée à produire. | Non disponible ; à traiter dans #912. |
-| VIS-31 | Récompense beauté | Photographie dédiée à produire. | Non disponible ; à traiter dans #912. |
-| VIS-32 | Récompense commerce | Photographie dédiée à produire. | Non disponible ; à traiter dans #912. |
-| VIS-33 | Restaurant ou café | `restaurant-qr-table.webp`, 1672×941, 77 516 octets. | Réutilisé comme mise en situation illustrative ; pas de revendication client Okado. Diversification dans #912. |
-| VIS-34 | Institut beauté | `blog/animation-institut-beaute.webp`, 1672×941, 63 568 octets. | Illustration existante réutilisée avec alt vide car décorative ; ne constitue pas un cas client. |
-| VIS-35 | Boutique | `blog/animation-boutique-vetements.webp`, 1600×800, 293 218 octets. | Illustration existante, sans témoignage ni attribution client. Diversification photo dans #912. |
-| VIS-36 | Résultat économique | Calculateur HTML/CSS dans `break-even.tsx`. | Valeurs et avertissements statiques identiques au simulateur courant ; ce n’est pas un simulateur de prototype. |
-| VIS-37 | Carte tarifaire | HTML/CSS dans la page actuelle. | Conserve 20 € HT/mois en France, 24 € TTC à TVA 20 %, les inclusions et conditions affichées. |
-| VIS-38 | Illustration finale | SVG à créer. | Aucun asset final inventé ; le CTA final emploie la couleur lavande et les composants typographiques existants. |
+| VIS-01 | Motif de roue | `d-plus/motifs/orbite-prune.svg`, `orbite-clair.svg` | Motifs vectoriels retenus, utilisés à petite échelle comme orbite décorative. Ne remplacent pas une roue fonctionnelle. |
+| VIS-02 | Motif de surprise | `d-plus/motifs/orbite-mini.svg`, étoile de marque via Lucide | Le prototype utilise les motifs approuvés et l’icône existante, sans ajouter une nouvelle famille graphique. |
+| VIS-03 | Parcours QR → cadeau | Compositions HTML/CSS dans `d-plus/mockup-complete/` | Les étapes et pictogrammes sont des éléments de mise en page, pas un nouvel asset exporté. |
+| VIS-04 | Collection d’icônes | Icônes Lucide déjà utilisées par l’application | Aucune nouvelle bibliothèque. Conserver la même famille au développement. |
+| VIS-05 | Hero | `mockup-complete/index.html` et `styles.css`; captures `screenshots/sections/hero-{1440,390}.webp` | Composition D+ complète : téléphone Le Bistro, affiche de démonstration, confirmation « 1 dessert » et orbite. Responsive dédié. |
+| VIS-06 | Affiche avec QR | Exports A4/A5 réels sous `resources/merchant/vis-27-poster-export-{a4,a5}.png`; aperçus WebP du prototype | Affiche « Tentez de gagner un dessert ! ». QR de test réservé en `.test`, non utilisable en campagne. |
+| VIS-07 | Smartphone roue | `resources/demos/restaurant-wheel-before.png`; copie optimisée `mockup-complete/assets/demo/wheel-restaurant.webp` | Vraie démo du scénario Le Bistro ; roue et dessert restent cohérents avec l’affiche et la confirmation. |
+| VIS-08 | Smartphone ticket à gratter | `resources/demos/boutique-scratch-before.png`; `assets/demo/scratch-retail.webp` | Capture réelle d’un ticket boutique avant participation. Une autre capture sert à l’état roue boutique. |
+| VIS-09 | Confirmation de gain | `resources/demos/gain-confirmation-phone.png`; `assets/demo/gain-confirmation.webp` | Capture réelle de la confirmation Le Bistro, recadrée sur « 1 dessert ». Aucun e-mail n’est envoyé. |
+| VIS-10 | Remise de récompense | `resources/photos/source/vis-10-cafe-dessert-handoff.png`, dérivés WebP desktop/mobile | Scène générée et illustrative. Grande carte de fidélisation ; personnes et commerce fictifs, pas de témoignage. |
+| VIS-11 | Joueur en boutique | Source générée `vis-11-boutique-smartphone.png`, composite corrigé, dérivés WebP desktop/mobile | Capture réelle de la roue boutique placée dans le téléphone par transformation de perspective et masque. Les pixels UI sont conservés ; la scène reste illustrative. |
+| VIS-12 | Relation client | Recadrages authentiques `assets/merchant/contacts-opted-in.webp` et `contacts-no-consent.webp` | Dérivés de VIS-29 pour montrer consentement accordé/sans consentement. Données synthétiques uniquement, mentionnées dans le texte et les alternatives. |
+| VIS-13 | Éditeur de jeu | `resources/merchant/vis-25-appearance-step-{desktop,mobile}.png`, copies WebP optimisées | Véritable étape Apparence et aperçu associé. Aucune option inventée ; l’extrait est aussi dans les quatre étapes et le Bento. |
+| VIS-14 | Affiche et supports | `vis-27-poster-generator-{desktop,mobile}.png`, exports A4/A5, SVG source et QR | Interface et exports réels ; recadrés dans la galerie de fonctionnement et le Bento. URL des exports réservée aux tests. |
+| VIS-15 | Jeu sur téléphone | Captures de roue restaurant, roue boutique, ticket boutique et modèles `VIS-20…23` | Vrais états d’avant-participation ; versions locales redimensionnées en WebP sans retouche du contenu d’écran. |
+| VIS-16 | Gain et récupération | Confirmation et e-mail simulé VIS-09, données gains VIS-28 | Récit graphique du parcours ; e-mail `.test` et états synthétiques. Ne prouve aucun retrait réel. |
+| VIS-17 | Fond de démonstration | CSS du chapitre démo et palette D+ | Fond lavande/clair retenu pour alterner avec le Hero et le Bento prune. Aucun asset abstrait ajouté. |
+| VIS-18 | Démonstration | 3 états visuels dans `screenshots/demo/` à 1440 et 390 px | Captures authentiques de roue, ticket et gain. Contrôles de revue changent une image statique ; aucun moteur produit n’est embarqué. |
+| VIS-19 | Conversion après gain | CTA de création existant repris dans la page statique | Le prototype illustre le lien d’inscription après les captures ; il ne crée ni transfert réel de données ni conversion après un gain produit. |
+| VIS-20 | Nude Élégance | `assets/gallery/model-nude-elegance.webp` | Capture d’un ticket à gratter, affichée dans la galerie. |
+| VIS-21 | Classique | `assets/gallery/model-classique.webp` | Capture d’une roue, affichée dans la galerie et l’aperçu. |
+| VIS-22 | Beauty Pop | `assets/gallery/model-beauty-pop.webp` | Capture d’une roue, affichée dans la galerie. |
+| VIS-23 | Confetti | `assets/gallery/model-confetti.webp` | Capture d’un ticket à gratter pour le secteur boutique. La sélection dynamique des modèles saisonniers reste #913. |
+| VIS-24 | Tableau de bord | `resources/merchant/vis-24-dashboard-{desktop,mobile}.png`, recadrages WebP | Vraie interface ; indicateurs et tableau synthétiques, sans marge inutile. Mobile présenté dans son contexte de viewport ; « Données fictives » visible. |
+| VIS-25 | Personnalisation | Captures authentiques desktop/mobile Apparence, liste des modèles et aperçu | Recadrages pertinents utilisés pour l’étape 1 et le Bento. Les sources complètes restent conservées dans `resources/merchant/`. |
+| VIS-26 | Configuration des lots | Captures desktop/mobile d’une configuration de test complète : cinq lots, probabilités, stocks, coûts, conditions et validité | Interface réelle et valeurs synthétiques cohérentes, sans retouche artificielle. Le prototype montre un extrait lisible ; les vues complètes sont conservées. |
+| VIS-27 | Générateur d’affiches | Captures authentiques desktop/mobile et véritables exports A4/A5 | Interface recadrée pour modèles + aperçu. Les exports utilisent une destination `.test` réservée, jamais pour diffusion réelle. |
+| VIS-28 | Suivi des gains | `vis-28-gains-results.png` plus vues mobiles en attente, retirée et existante | Interface authentique de résultats, états et commandes ciblés, uniquement avec données synthétiques et e-mails réservés `.test`. Vue mobile distincte de VIS-29. |
+| VIS-29 | Contacts et consentements | Extraits desktop/mobile de `vis-29-contacts-*`; deux recadrages WebP consentement présent/absent | Contacts fictifs et consentements visibles. Aucun CRM indépendant suggéré ; mobile utilise un extrait représentatif et non la page complète de 2405 px. |
+| VIS-30 | Récompense restauration | `resources/photos/source/vis-30-cafe-reward.png`, WebP desktop/mobile | Cappuccino et tartelette illustratifs ; cadeau et établissement fictifs. Présenté avant la bibliothèque. |
+| VIS-31 | Récompense beauté | `vis-31-beauty-reward-handoff.png`, WebP desktop/mobile | Photo illustrative de serviette remise ; le texte indique explicitement « Un produit de soin offert » et que la serviette n’est pas le lot. |
+| VIS-32 | Récompense commerce | `vis-32-boutique-gift-handoff.png`, WebP desktop/mobile | Paquet cadeau de scène générée ; lot et commerce fictifs. |
+| VIS-33 | Restaurant/café | `vis-33-cafe-interior.png`, WebP desktop/mobile | Photo générée dédiée au secteur, sans attribution à un établissement réel. |
+| VIS-34 | Institut beauté | `vis-34-beauty-interior.png`, WebP desktop/mobile | Photo générée dédiée, lieu illustratif. |
+| VIS-35 | Boutique | `vis-35-boutique-interior.png`, WebP desktop/mobile | Photo générée dédiée, lieu illustratif. |
+| VIS-36 | Résultat économique | Composition HTML/CSS/JS de la section rentabilité | Le prototype reprend les champs, l’avertissement et la formule affichée par le composant de la PR ; mesures locales testées avec valeur alternative puis valeur initiale. |
+| VIS-37 | Carte tarifaire | Composition HTML/CSS statique de la section prix | Copie des conditions et tarifs de la page PR au 3 décembre 2026. Aucun tarif de production n’est changé ; garder la source applicative comme vérité lors de l’intégration. |
+| VIS-38 | Illustration finale | Motif orbite retenu et composition du CTA final HTML/CSS | Pas de nouveau SVG illustratif. Titre exact validé et motif signature existant ; aucune preuve sociale inventée. |
 
-## Répétitions et limites de la bibliothèque
+## Qualité et répétitions
 
-Plusieurs compositions réutilisent la même scène de restauration, les mêmes jeux téléphone et des illustrations beauté/boutique déjà présentes sur le site. Le dossier contient également `demo-beauty.webp` (622×1230, 65 394 octets), `demo-restaurant.webp` (622×1230, 49 568), `demo-retail.webp` ci-dessus, `game-beauty-pop.webp`, `game-noir-or-ticket.webp` (780×1688, 55 918), `game-noir-or-wheel.webp` (780×1688, 50 556), `game-nude-wheel.webp` (780×1688, 46 036), `beauty-rose-satin.webp` (900×1599, 53 056) et cinq vignettes de modèles beauté 480×720. Ils ne sont pas tous ajoutés à la page d’accueil.
-
-La diversification des scènes, les cinq captures marchand manquantes, les témoignages et la sélection saisonnière restent non bloquants et sont isolés dans #912, #910, #911 et #913. La police Inter du prototype est un sous-ensemble latin self-hosté, copié depuis la sortie de build locale de la page pour maintenir sa fidélité visuelle sans appel de police externe.
+Les photos ont des sources PNG conservées et des dérivés WebP adaptés aux cadrages du prototype. Les captures d’interface restent des captures locales authentiques en PNG dans le dossier source ; des WebP optimisés sont utilisés dans la maquette quand le texte reste lisible. Dimensions, poids et empreintes se vérifient fichier par fichier dans le manifeste. La banque photographique demeure illustrative ; témoignages authentiques et diversification restent suivis par #911 et #912. Les ressources et la sélection saisonnière ne modifient pas les fichiers applicatifs.

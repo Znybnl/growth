@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow,noarchive">
+    <meta name="description" content="Maquette statique D+ de la page d'accueil Okado — jeu par QR code pour commerces.">
+    <meta property="og:title" content="Okado — Faites jouer vos clients">
+    <meta property="og:description" content="Maquette D+ pour revue propriétaire. Prototype statique non indexable.">
+    <title>Okado — Faites jouer vos clients. Donnez-leur envie de revenir.</title>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <header class="site-header" id="haut" data-section="header">
+      <a class="brand" href="https://www.okado.app/" aria-label="Okado, jeux par QR code">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg></span>
+        <span class="brand-copy"><strong>Okado</strong><small>jeux par QR code</small></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Navigation principale">
+        <a href="https://www.okado.app/comment-ca-marche">Fonctionnement</a>
+        <a href="#modeles">Modèles</a>
+        <a href="https://www.okado.app/restaurants">Restaurants</a>
+        <a href="https://www.okado.app/instituts-beaute">Beauté</a>
+        <a href="#tarifs">Tarifs</a>
+      </nav>
+      <div class="header-actions">
+        <a class="login-link" href="https://app.okado.app/connexion">Connexion</a>
+        <a class="button button-small" href="https://app.okado.app/inscription">Essai gratuit</a>
+        <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navigation-mobile" data-menu-toggle><span></span><span></span><span></span></button>
+      </div>
+      <nav class="mobile-nav" id="navigation-mobile" aria-label="Navigation mobile" hidden>
+        <a href="https://www.okado.app/comment-ca-marche">Comment ça marche</a>
+        <a href="https://www.okado.app/roue-de-la-fortune">Roue de la fortune</a>
+        <a href="https://www.okado.app/ticket-a-gratter">Ticket à gratter</a>
+        <a href="#modeles">Modèles</a>
+        <a href="https://www.okado.app/affiches-qr-code">Affiches et QR codes</a>
+        <a href="https://www.okado.app/restaurants">Restaurants et cafés</a>
+        <a href="https://www.okado.app/instituts-beaute">Beauté et bien-être</a>
+        <a href="#cas-usage">Boutiques et commerces</a>
+        <a href="#tarifs">Tarifs</a>
+        <a href="https://app.okado.app/connexion">Connexion</a>
+      </nav>
+    </header>
+
+    <main id="contenu">
+      <section class="hero section-dark" id="hero" aria-labelledby="hero-title" data-section="hero">
+        <img class="hero-orbit" src="assets/motifs/orbite-prune.svg" alt="" aria-hidden="true">
+        <div class="hero-inner wrap">
+          <div class="hero-copy">
+            <p class="eyebrow eyebrow-light">Le marketing ludique des commerces de proximité</p>
+            <h1 id="hero-title">Faites jouer vos clients. <em>Donnez-leur envie de revenir.</em></h1>
+            <p class="hero-lede">Créez des roues de la fortune et des tickets à gratter à votre image. Vos clients jouent grâce à un simple QR code, sans application.</p>
+            <div class="hero-actions">
+              <a class="button" href="https://app.okado.app/inscription">Créer mon premier jeu <span aria-hidden="true">→</span></a>
+              <a class="button button-outline" href="#demo">Tester un jeu <span aria-hidden="true">↗</span></a>
+            </div>
+            <p class="hero-assurance">30 jours gratuits · Sans carte bancaire · Sans engagement</p>
+          </div>
+          <div class="hero-visual" aria-label="Exemple fictif d’une campagne du Bistro : roue, affiche et confirmation du gain dessert">
+            <figure class="hero-phone"><img src="assets/demo/wheel-restaurant.webp" alt="Capture réelle de la roue Le Bistro avec les lots dessert, boisson et café, et les cases perdu." width="311" height="616" fetchpriority="high"><figcaption>La roue · Le Bistro</figcaption></figure>
+            <figure class="hero-poster"><img src="assets/merchant/poster-a4-preview.webp" alt="Export A4 du Bistro : Tentez de gagner un dessert ! Le QR code pointe vers une adresse de test et n’est pas utilisable." width="620" height="877"><figcaption>Affiche A4 · exemple fictif</figcaption></figure>
+            <figure class="hero-confirmation"><img src="assets/demo/gain-confirmation.webp" alt="Capture réelle de confirmation : Votre gain est confirmé ! 1 dessert. QR de démonstration non utilisable." width="262" height="502"><figcaption>Le gain est confirmé</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="trust-band" aria-label="Repères Okado" data-section="trust">
+        <div class="wrap trust-grid">
+          <div><span class="trust-icon" aria-hidden="true">✓</span><p><strong>Aucune application</strong><small>à installer côté joueur</small></p></div>
+          <div><span class="trust-icon" aria-hidden="true">✓</span><p><strong>Vos lots, vos règles</strong><small>vous choisissez les conditions</small></p></div>
+          <div><span class="trust-icon" aria-hidden="true">✓</span><p><strong>Un suivi clair</strong><small>participations, gains et retraits</small></p></div>
+        </div>
+      </section>
+
+      <section class="benefits section" id="benefices" aria-labelledby="benefits-title" data-section="benefits">
+        <div class="wrap">
+          <div class="section-heading heading-split">
+            <div><p class="eyebrow">Les bénéfices pour votre commerce</p><h2 id="benefits-title">Bien plus qu’un jeu.<br>Un atout pour votre commerce.</h2></div>
+            <p class="section-intro">Faites découvrir votre offre, choisissez les récompenses qui vous conviennent et gardez une lecture claire de votre opération.</p>
+          </div>
+          <div class="benefit-grid">
+            <article class="benefit-feature">
+              <picture><source media="(max-width: 700px)" srcset="assets/photos/vis-10-desktop.webp"><img src="assets/photos/vis-10-desktop.webp" alt="Scène illustrative : une personne travaillant dans un café remet un dessert à une cliente." loading="lazy"></picture>
+              <div class="benefit-copy"><p class="eyebrow">01 · Fidélisation</p><h3>Fidélisez vos clients</h3><p>Offrez un cadeau à utiliser lors d’une prochaine visite, selon les conditions de votre établissement.</p></div>
+              <span class="image-disclosure">Scène illustrative · café et personnes fictifs</span>
+            </article>
+            <article class="benefit-side benefit-retail">
+              <picture><source media="(max-width: 700px)" srcset="assets/photos/vis-11-mobile.webp"><img src="assets/photos/vis-11-desktop.webp" alt="Scène illustrative : une cliente tient son téléphone dans une boutique, où s’affiche une vraie capture de la roue Okado." loading="lazy"></picture>
+              <div><p class="eyebrow">02 · Animation</p><h3>Animez votre commerce</h3><p>Une roue ou un ticket à gratter aux couleurs de votre commerce, directement depuis un QR code.</p></div>
+              <span class="image-disclosure">Personnes et boutique illustratives · jeu Okado réel</span>
+            </article>
+            <article class="benefit-side benefit-relationship">
+              <div class="contact-crops"><img src="assets/merchant/contacts-opted-in.webp" alt="Extrait de la liste de contacts fictifs : consentement enregistré pour Camille." loading="lazy"><img src="assets/merchant/contacts-no-consent.webp" alt="Extrait de la liste de contacts fictifs : Morgan n’a pas donné son consentement." loading="lazy"></div>
+              <div><p class="eyebrow">03 · Relation client</p><h3>Développez votre relation client</h3><p>Gardez le lien avec les clients qui souhaitent recevoir vos offres. Le consentement marketing est facultatif et ne conditionne ni le jeu ni le gain.</p></div>
+              <span class="image-disclosure">Interface Okado · contacts fictifs · consentement visible</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="steps section section-warm" id="fonctionnement" aria-labelledby="steps-title" data-section="steps">
+        <div class="wrap">
+          <div class="section-heading centered"><p class="eyebrow">Comment ça marche</p><h2 id="steps-title">Votre premier jeu en quatre étapes.</h2><p class="section-intro">De la création du jeu à la remise d’un gain, le parcours reste simple à suivre pour votre équipe et vos clients.</p></div>
+          <ol class="steps-grid">
+            <li class="step-card"><figure><img src="assets/merchant/editor-appearance.webp" alt="Éditeur Okado réel à l’étape L’apparence, avec des modèles de roue et leur aperçu sur téléphone." loading="lazy"><figcaption>Vraie interface · données fictives</figcaption></figure><div><span class="step-number">01</span><h3>Créez votre jeu</h3><p>Choisissez une roue ou un ticket, personnalisez-le et définissez vos lots et leurs conditions.</p></div></li>
+            <li class="step-card"><figure class="poster-pair"><img src="assets/merchant/poster-a4-preview.webp" alt="Véritable export A4 : Tentez de gagner un dessert ! QR de test, non utilisable." loading="lazy"><img src="assets/merchant/poster-a5-preview.webp" alt="Véritable export A5 de la même affiche du Bistro." loading="lazy"><figcaption>Exports A4 et A5 · QR de test</figcaption></figure><div><span class="step-number">02</span><h3>Affichez votre QR code</h3><p>Téléchargez une affiche A4 ou A5, ou utilisez le QR code seul dans votre établissement.</p></div></li>
+            <li class="step-card"><figure><img class="step-phone" src="assets/demo/wheel-restaurant.webp" alt="Jeu réel Le Bistro avant participation : roue de la fortune avec le segment Dessert." loading="lazy"><figcaption>Capture de démonstration · lot fictif</figcaption></figure><div><span class="step-number">03</span><h3>Vos clients jouent</h3><p>Le QR code ouvre le jeu dans le navigateur, sans application à installer.</p></div></li>
+            <li class="step-card"><figure class="step-confirmation"><img src="assets/demo/gain-confirmation.webp" alt="Confirmation réelle du gain dessert. Le code de démonstration ne fonctionne pas." loading="lazy"><img src="assets/demo/gain-email.webp" alt="E-mail simulé du Bistro adressé à une adresse en .test ; aucun e-mail n’a été envoyé." loading="lazy"><figcaption>Confirmation et e-mail simulé · rien n’est envoyé</figcaption></figure><div><span class="step-number">04</span><h3>Donnez-leur envie de revenir</h3><p>Proposez un cadeau à retirer sur place selon les conditions de votre campagne.</p><p class="step-note">Le gagnant présente son QR individuel. Votre équipe vérifie les conditions et valide la remise avec son PIN.</p></div></li>
+          </ol>
+          <a class="text-link" href="https://www.okado.app/affiches-qr-code">Découvrir les affiches et QR <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <section class="demo section" id="demo" aria-labelledby="demo-title" data-section="demo">
+        <div class="wrap">
+          <div class="section-heading heading-split"><div><p class="eyebrow">Démo visuelle</p><h2 id="demo-title">À vous de jouer.</h2></div><p class="section-intro">Découvrez quelques états du parcours de vos clients, du jeu à l’e-mail de gain.</p></div>
+          <div class="demo-panel">
+            <div class="demo-controls">
+              <p class="demo-label">Choisir un aperçu</p>
+              <div class="demo-tabs" role="group" aria-label="États de la démonstration">
+                <button type="button" class="demo-tab" data-demo-state="wheel" aria-pressed="true">Roue · Le Bistro</button>
+                <button type="button" class="demo-tab" data-demo-state="scratch" aria-pressed="false">Ticket · Boutique</button>
+                <button type="button" class="demo-tab" data-demo-state="win" aria-pressed="false">Gain confirmé</button>
+              </div>
+              <div class="demo-copy" aria-live="polite" aria-atomic="true"><h3 data-demo-title>La roue avant participation</h3><p data-demo-description>Le Bistro · une capture réelle du jeu, avec un segment Dessert cohérent avec l’affiche et le gain présenté.</p></div>
+              <p class="demo-limit">Captures de démonstration locale. Ces commandes changent uniquement l’image affichée : aucune partie n’est jouée, aucun QR testé et aucun e-mail envoyé.</p>
+              <a class="button" href="https://app.okado.app/inscription">Créer mon premier jeu</a>
+            </div>
+            <div class="demo-stage" data-demo-stage data-state="wheel">
+              <img class="demo-orbit" src="assets/motifs/orbite-clair.svg" alt="" aria-hidden="true">
+              <figure class="demo-screen demo-main"><img data-demo-image src="assets/demo/wheel-restaurant.webp" alt="Capture réelle du jeu Le Bistro avant participation, avec la roue et le segment dessert." width="311" height="616"><figcaption data-demo-caption>Roue restaurant · état avant participation</figcaption></figure>
+              <figure class="demo-email" data-demo-email hidden><img src="assets/demo/gain-email.webp" alt="E-mail simulé du Bistro, à une adresse .test ; aucun e-mail envoyé." width="297" height="629"><figcaption>E-mail simulé · gain dessert</figcaption></figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="gallery section" id="modeles" aria-labelledby="gallery-title" data-section="gallery">
+        <div class="wrap">
+          <div class="section-heading heading-split"><div><p class="eyebrow">Les modèles Okado</p><h2 id="gallery-title">Un jeu aussi unique que votre commerce.</h2></div><p class="section-intro">Choisissez un univers graphique. Ajoutez votre logo, vos textes et vos lots. Roue ou ticket à gratter, la surprise porte votre signature.</p></div>
+          <div class="filter-row" role="group" aria-label="Filtrer les modèles"><button type="button" class="filter-button" data-filter="all" aria-pressed="true">Tous</button><button type="button" class="filter-button" data-filter="wheel" aria-pressed="false">Roues de la fortune</button><button type="button" class="filter-button" data-filter="scratch" aria-pressed="false">Tickets à gratter</button></div>
+          <div class="model-grid" data-model-grid>
+            <article class="model-card" data-type="scratch"><button type="button" class="model-open" data-model-open="nude"><img src="assets/gallery/model-nude-elegance.webp" alt="Aperçu du ticket à gratter Nude Élégance, exemple fictif de la collection beauté." loading="lazy"><span class="model-info"><strong>Nude Élégance</strong><small>Ticket à gratter</small><span class="model-expand">Agrandir <span aria-hidden="true">↗</span></span></span></button></article>
+            <article class="model-card" data-type="wheel"><button type="button" class="model-open" data-model-open="classic"><img src="assets/gallery/model-classique.webp" alt="Aperçu de la roue Classique, exemple fictif de la collection restauration." loading="lazy"><span class="model-info"><strong>Classique</strong><small>Roue de la fortune</small><span class="model-expand">Agrandir <span aria-hidden="true">↗</span></span></span></button></article>
+            <article class="model-card" data-type="wheel"><button type="button" class="model-open" data-model-open="beauty"><img src="assets/gallery/model-beauty-pop.webp" alt="Aperçu de la roue Beauty Pop, exemple fictif de la collection beauté." loading="lazy"><span class="model-info"><strong>Beauty Pop</strong><small>Roue de la fortune</small><span class="model-expand">Agrandir <span aria-hidden="true">↗</span></span></span></button></article>
+            <article class="model-card" data-type="scratch"><button type="button" class="model-open" data-model-open="confetti"><img src="assets/gallery/model-confetti.webp" alt="Aperçu du ticket à gratter Confetti, exemple fictif de la collection boutique." loading="lazy"><span class="model-info"><strong>Confetti</strong><small>Ticket à gratter</small><span class="model-expand">Agrandir <span aria-hidden="true">↗</span></span></span></button></article>
+          </div>
+          <p class="note">Des univers Beauté, restauration et boutique, avec enseignes et lots fictifs. Sélectionnez un modèle pour l’agrandir ; les options de couleur et de fond varient selon le modèle.</p>
+          <a class="button" href="https://app.okado.app/inscription">Créer mon jeu</a>
+        </div>
+      </section>
+
+      <section class="merchant section-dark" id="espace-marchand" aria-labelledby="merchant-title" data-section="merchant">
+        <div class="wrap">
+          <div class="section-heading heading-split heading-dark"><div><p class="eyebrow eyebrow-light">Votre espace marchand</p><h2 id="merchant-title">Toute votre opération,<br>sous contrôle.</h2></div><p class="section-intro">Retrouvez vos jeux et leurs participations. Consultez les gains attribués et les retraits validés, puis ajustez vos lots pour les prochaines parties.</p></div>
+          <div class="merchant-grid">
+            <article class="merchant-card merchant-dashboard"><div class="merchant-card-heading"><div><p class="eyebrow">01 · Vue d’ensemble</p><h3>Vos jeux en un regard</h3></div><span class="fake-data">Données fictives</span></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/dashboard.webp" data-zoom-alt="Capture du tableau de bord Okado : indicateurs et tableau de trois jeux fictifs." aria-label="Agrandir la capture du tableau de bord"><picture><source media="(max-width: 700px)" srcset="assets/merchant/dashboard-mobile.webp"><img src="assets/merchant/dashboard.webp" alt="Tableau de bord Okado : jeux actifs, participations, lots retirés et taux de consommation fictifs." loading="lazy"></picture></button><p class="screen-caption">Tableau de bord Okado · données de démonstration</p></article>
+            <article class="merchant-card merchant-editor"><div class="merchant-card-heading"><div><p class="eyebrow">02 · Personnalisation</p><h3>Choisissez votre univers</h3></div><span class="fake-data">Interface réelle</span></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/editor-appearance-mobile.webp" data-zoom-alt="Capture mobile de l’éditeur Okado à l’étape Apparence : modèles, réglages et roue sélectionnée." aria-label="Agrandir la capture de l’éditeur"><img src="assets/merchant/editor-appearance-mobile.webp" alt="Éditeur Okado réel à l’étape Apparence, avec modèles, options de couleur et aperçu de roue." loading="lazy"></button><p class="screen-caption">Étape Apparence · modèles et réglages existants</p></article>
+            <article class="merchant-card merchant-rewards"><div class="merchant-card-heading"><div><p class="eyebrow">03 · Récompenses</p><h3>Vos lots, vos règles</h3></div><span class="fake-data">45 % de chances de gagner</span></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/rewards-config.webp" data-zoom-alt="Capture de configuration Okado fictive avec cinq lots, stocks, coûts, conditions et validité de 30 jours." aria-label="Agrandir la configuration des lots"><img src="assets/merchant/rewards-config-mobile.webp" alt="Extrait de l’éditeur des lots : remise de 15 %, condition, chance et coût de revient fictifs." loading="lazy"></button><p class="screen-caption">5 lots fictifs · probabilités, coûts et validité configurés</p></article>
+            <article class="merchant-card merchant-posters"><div class="merchant-card-heading"><div><p class="eyebrow">04 · Supports</p><h3>Affichez votre jeu</h3></div><span class="fake-data">Exports A4 / A5</span></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/poster-builder.webp" data-zoom-alt="Capture du générateur d’affiches avec la galerie des modèles et l’aperçu A4/A5." aria-label="Agrandir le générateur d’affiches"><img src="assets/merchant/poster-builder-mobile.webp" alt="Interface mobile réelle du générateur Okado, avec aperçu de l’affiche A4/A5." loading="lazy"></button><p class="screen-caption">Générateur réel · export .test non utilisable</p></article>
+            <article class="merchant-card merchant-gains"><div class="merchant-card-heading"><div><p class="eyebrow">05 · Gains</p><h3>Suivez les retraits</h3></div><span class="fake-data">Statuts visibles</span></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/gains-status-redeem.webp" data-zoom-alt="Capture de gains Okado avec statuts retiré, à retirer et expiré, lots et commandes de validation." aria-label="Agrandir la capture des gains"><picture><source media="(max-width: 700px)" srcset="assets/merchant/gains-mobile-pending.webp"><img src="assets/merchant/gains-status-redeem.webp" alt="Capture focalisée sur les gains fictifs : statuts, lots, envoi d’e-mail et commandes de retrait." loading="lazy"></picture></button><p class="screen-caption">Retiré · à retirer · expiré · commandes de retrait</p></article>
+            <article class="merchant-card merchant-contacts"><div class="merchant-card-heading"><div><p class="eyebrow">06 · Contacts et consentements</p><h3>Un consentement distinct et facultatif</h3></div><span class="fake-data">Aucun CRM indépendant</span></div><div class="contact-bento"><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/contacts-opted-in.webp" data-zoom-alt="Contact fictif avec consentement enregistré et horodaté." aria-label="Agrandir l’extrait avec consentement"><img src="assets/merchant/contacts-opted-in.webp" alt="Extrait d’un contact fictif avec consentement marketing enregistré." loading="lazy"></button><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/contacts-no-consent.webp" data-zoom-alt="Contact fictif sans consentement marketing." aria-label="Agrandir l’extrait sans consentement"><img src="assets/merchant/contacts-no-consent.webp" alt="Extrait d’un contact fictif sans consentement marketing." loading="lazy"></button><p>Les données et adresses affichées sont fictives. Les adresses de démonstration utilisent le domaine réservé <code>.test</code>.</p></div></article>
+          </div>
+          <p class="merchant-footnote">Vraies interfaces de l’application Okado · données synthétiques de démonstration · aucun compte marchand réel.</p>
+          <a class="button button-light" href="https://www.okado.app/comment-ca-marche">Découvrir le suivi des gains</a>
+        </div>
+      </section>
+
+      <section class="rewards section section-warm" id="recompenses" aria-labelledby="rewards-title" data-section="rewards">
+        <div class="wrap">
+          <div class="section-heading centered"><p class="eyebrow">Des lots adaptés à votre activité</p><h2 id="rewards-title">Votre budget, vos règles.</h2><p class="section-intro">Un soin, un dessert ou un produit découverte : choisissez un cadeau qui a du sens pour vos clients et pour votre établissement.</p></div>
+          <div class="reward-examples">
+            <article class="reward-card"><img src="assets/photos/vis-30-desktop.webp" alt="Scène illustrative : cappuccino et tartelette servis sur une table de café." loading="lazy"><div><p class="eyebrow">Restauration</p><h3>Dessert offert</h3><p>Un cadeau pour une prochaine visite, avec les conditions définies par votre établissement.</p><small>Scène illustrative · lot fictif</small></div></article>
+            <article class="reward-card"><img src="assets/photos/vis-31-desktop.webp" alt="Scène illustrative : une professionnelle remet une serviette pliée à une cliente." loading="lazy"><div><p class="eyebrow">Beauté</p><h3>Un produit de soin offert</h3><p>Un produit découverte sélectionné par l’institut, selon le stock disponible et les conditions choisies.</p><small>Scène illustrative · la serviette représentée n’est pas le lot</small></div></article>
+            <article class="reward-card"><img src="assets/photos/vis-32-desktop.webp" alt="Scène illustrative : une personne en boutique remet un paquet cadeau à une cliente." loading="lazy"><div><p class="eyebrow">Boutique</p><h3>Un produit découverte</h3><p>Un petit cadeau pour accompagner un prochain achat, dans la limite du stock prévu.</p><small>Scène illustrative · lot fictif</small></div></article>
+          </div>
+          <div class="reward-details"><div><h3>Quelques idées de la bibliothèque</h3><p>French offerte · dessert offert · produit découverte · remise sur une prochaine visite.</p></div><div><h3>Vous gardez le dernier mot</h3><p>Coûts estimés, probabilités, stocks et conditions : vous choisissez vos réglages. Les idées sont indicatives et modifiables ; ce n’est pas un catalogue automatique.</p></div></div>
+          <a class="text-link" href="https://www.okado.app/guides/lots-restaurant">Choisir les lots et leurs conditions <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <section class="sectors section" id="cas-usage" aria-labelledby="sectors-title" data-section="sectors">
+        <div class="wrap">
+          <div class="section-heading heading-split"><div><p class="eyebrow">Pour les commerces locaux</p><h2 id="sectors-title">Pensé pour votre activité.</h2></div><p class="section-intro">Des animations et des récompenses à adapter à chaque établissement.</p></div>
+          <div class="sector-list">
+            <article class="sector-item"><picture><source media="(max-width: 700px)" srcset="assets/photos/vis-34-mobile.webp"><img src="assets/photos/vis-34-desktop.webp" alt="Intérieur illustratif d’un institut de beauté avec table de soin et serviettes." loading="lazy"></picture><div><h3>Beauté & bien-être</h3><p>Un masque avec un soin, une French avec une pose : des attentions liées à vos prestations.</p><a class="text-link" href="https://www.okado.app/instituts-beaute">Explorer la beauté <span aria-hidden="true">→</span></a></div></article>
+            <article class="sector-item"><picture><source media="(max-width: 700px)" srcset="assets/photos/vis-33-mobile.webp"><img src="assets/photos/vis-33-desktop.webp" alt="Intérieur illustratif d’un café lumineux avec tables, chaises et comptoir." loading="lazy"></picture><div><h3>Restaurants & cafés</h3><p>Un dessert, un café ou un avantage à savourer lors d’une prochaine visite.</p><a class="text-link" href="https://www.okado.app/restaurants">Explorer la restauration <span aria-hidden="true">→</span></a></div></article>
+            <article class="sector-item"><picture><source media="(max-width: 700px)" srcset="assets/photos/vis-35-mobile.webp"><img src="assets/photos/vis-35-desktop.webp" alt="Intérieur illustratif d’une boutique indépendante avec étagères et comptoir." loading="lazy"></picture><div><h3>Boutiques & commerces</h3><p>Un produit découverte ou un petit cadeau pour accompagner un prochain achat.</p><a class="text-link" href="#demo">Essayer le ticket boutique <span aria-hidden="true">→</span></a></div></article>
+          </div>
+          <p class="note">Illustrations de commerces fictifs. Les établissements représentés ne sont pas présentés comme des clients Okado.</p>
+        </div>
+      </section>
+
+      <section class="economics section section-lavender" id="tarifs" aria-labelledby="economics-title" data-section="pricing">
+        <div class="wrap">
+          <div class="section-heading centered"><p class="eyebrow">Rentabilité · Tarifs</p><h2 id="economics-title">Une offre simple.<br>Des coûts explicites.</h2></div>
+          <div class="economics-grid">
+            <section class="calculator" aria-labelledby="calculator-title"><p class="eyebrow">Simulation · Offre France</p><h3 id="calculator-title">Combien d’achats supplémentaires pour rentabiliser Okado ?</h3><div class="calculator-fields">
+              <label>Panier moyen HT (€)<input type="number" min="0" step="any" value="35" data-calc="basket"></label>
+              <label>Taux de marge (%)<input type="number" min="0" max="100" step="any" value="60" data-calc="rate"></label>
+              <label>Coût du cadeau par achat (€)<input type="number" min="0" step="any" value="4" data-calc="gift"></label>
+              <label>Autres coûts mensuels (€)<input type="number" min="0" step="any" value="0" data-calc="costs"></label>
+            </div><div class="calc-result"><p>Abonnement France · 20 € HT par mois</p><dl><div><dt>Marge par achat supplémentaire</dt><dd data-calc-margin>17,00 €</dd></div><div><dt>Total des coûts mensuels</dt><dd data-calc-total>20,00 €</dd></div></dl><output data-calc-output aria-live="polite">2 achats supplémentaires par mois</output><p class="calc-caveat">Cette simulation est indicative et ne constitue pas une garantie de résultat. Seuls les achats réellement supplémentaires doivent être comptabilisés. Intégrez également les coûts d’impression et les récompenses distribuées sans achat additionnel.</p><a class="button" href="https://app.okado.app/inscription">Essayer Okado gratuitement</a></div></section>
+            <section class="price-card" aria-labelledby="price-title"><p class="eyebrow eyebrow-light">Okado Pro</p><h3 id="price-title">Tous les outils pour lancer votre jeu.</h3><p class="price"><strong>20 €</strong><span>HT / mois</span></p><p class="price-tax">Soit 24,00 € TTC en France avec TVA à 20 %. Sans engagement.</p><a class="button" href="https://app.okado.app/inscription">Essayer gratuitement</a><a class="price-details" href="https://www.okado.app/tarifs">Voir tous les tarifs et conditions</a><ul class="included-list"><li>Roue et ticket à gratter personnalisables</li><li>Jeux et participations illimités, affiches A4/A5 et QR</li><li>E-mails de gain, suivi des retraits et export CSV</li><li>30 jours sans carte, puis sans engagement</li><li>Les lots et l’impression de vos supports restent à votre charge.</li></ul><p class="canada-price">Canada : 29 $ CAD / mois. Taxes calculées au moment de la facturation.</p></section>
+          </div>
+        </div>
+      </section>
+
+      <section class="faq section" id="faq" aria-labelledby="faq-title" data-section="faq">
+        <div class="wrap faq-wrap"><div class="faq-heading"><p class="eyebrow">Vos questions</p><h2 id="faq-title">Tout savoir avant de vous lancer.</h2><p>Les repères utiles avant de créer votre première animation.</p></div><div class="faq-list">
+          <details><summary>Comment mettre en place mon premier jeu ?</summary><p>Choisissez une roue ou un ticket à gratter, personnalisez le modèle et ajoutez vos lots. Testez le parcours en prévisualisation, puis publiez et affichez votre QR code. Vous n’avez pas besoin de développer une application.</p></details>
+          <details><summary>Combien coûte Okado ?</summary><p>En France, Okado Pro coûte 20 € HT par mois, sans engagement. Les lots et l’impression restent à votre charge. Consultez la page Tarifs pour les conditions et le prix au Canada.</p></details>
+          <details><summary>Puis-je arrêter après mon essai ?</summary><p>L’essai dure 30 jours, sans carte bancaire. Un abonnement est nécessaire pour poursuivre l’exploitation après l’essai. L’offre est sans engagement ; les lots restent à votre charge.</p></details>
+          <details><summary>Est-il nécessaire de connecter mon compte Instagram ou mon compte Google pour utiliser Okado ?</summary><p>Non. Vous n'avez pas besoin de connecter vos comptes Instagram ou Google à Okado. Il suffit de renseigner le lien de votre profil Instagram ou de votre fiche Google dans les informations de votre établissement, puis de choisir les actions à proposer dans votre jeu. Okado redirige vos clients vers ces liens, sans vous demander vos mots de passe ni d'autorisation d'accès à ces comptes.</p></details>
+          <details><summary>Quels cadeaux puis-je proposer ?</summary><p>Une prestation, un complément de soin, un café, un produit découverte ou une remise sur une prochaine visite. La bibliothèque propose des idées ; vous adaptez les lots, leurs stocks et leurs conditions à votre établissement.</p></details>
+          <details><summary>Combien vont me coûter les lots ?</summary><p>Les lots restent à votre charge. Vous renseignez leur coût estimé, leurs probabilités et leurs stocks. Les suggestions sont modifiables : choisissez des cadeaux compatibles avec votre coût réel et votre capacité à les remettre.</p></details>
+          <details><summary>Le joueur a-t-il besoin d’une application ou d’un compte ?</summary><p>Non. Le QR code ouvre le jeu dans le navigateur du téléphone. La collecte d’e-mail avant le jeu est optionnelle ; sinon les coordonnées nécessaires sont demandées au gagnant pour lui transmettre son gain.</p></details>
+          <details><summary>Comment mes clients récupèrent-ils leur gain ?</summary><p>Le gagnant reçoit son gain par e-mail. Dans votre établissement, l’équipe ouvre son QR individuel, vérifie les dates et conditions, puis valide le retrait avec le PIN. Un gain déjà retiré ne peut pas être remis une deuxième fois.</p></details>
+          <details><summary>Puis-je utiliser Okado sans demander d’avis Google ?</summary><p>Oui. Vous pouvez créer un jeu sans action Google. La participation et le gain ne dépendent ni du dépôt d’un avis ni de sa note. Aucun avantage n’est offert en échange d’un avis. Un clic vers Google ne prouve pas qu’un avis a été publié.</p></details>
+          <details><summary>Comment sont gérées les données des joueurs ?</summary><p>Le consentement marketing est distinct et facultatif. Il ne conditionne ni le jeu ni le gain. Vous définissez l’usage de vos contacts ; la politique de confidentialité et le DPA précisent le périmètre du service.</p></details>
+        </div><p class="faq-legal"><a href="https://www.okado.app/confidentialite">Confidentialité</a><span>·</span><a href="https://www.okado.app/cgv">CGV et DPA</a><span>·</span><a href="https://www.okado.app/guides">Guides pratiques</a></p></div>
+      </section>
+
+      <section class="final-cta section-dark" id="final-cta" aria-labelledby="final-title" data-section="final-cta"><img class="final-orbit" src="assets/motifs/orbite-prune.svg" alt="" aria-hidden="true"><div class="wrap final-inner"><div><p class="eyebrow eyebrow-light">À votre tour</p><h2 id="final-title">Quel jeu allez-vous proposer à vos clients ?</h2><p>Choisissez votre modèle, vos récompenses et l’endroit où afficher votre QR code.</p></div><div class="final-actions"><a class="button" href="https://app.okado.app/inscription">Créer mon premier jeu</a><a class="button button-outline" href="#demo">Tester un jeu</a><small>30 jours gratuits · Sans carte bancaire</small></div></div></section>
+    </main>
+
+    <footer class="site-footer" data-section="footer">
+      <div class="wrap footer-grid"><div class="footer-about"><a class="brand" href="https://www.okado.app/"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg></span><span class="brand-copy"><strong>Okado</strong><small>jeux par QR code</small></span></a><p>Créez un jeu mobile, affichez son QR code et suivez les participations, les gains et les retraits.</p><a class="contact-mail" href="mailto:contact@okado.app">contact@okado.app</a></div>
+        <nav aria-label="Découvrir"><h2>Découvrir</h2><a href="https://www.okado.app/comment-ca-marche">Comment ça marche</a><a href="https://www.okado.app/roue-de-la-fortune">Roue de la fortune</a><a href="#modeles">Modèles de jeux</a><a href="https://www.okado.app/ticket-a-gratter">Ticket à gratter</a><a href="https://www.okado.app/affiches-qr-code">Affiches et QR code</a><a href="https://www.okado.app/tarifs">Tarifs</a></nav>
+        <nav aria-label="Votre activité"><h2>Votre activité</h2><a href="https://www.okado.app/instituts-beaute">Instituts de beauté</a><a href="https://www.okado.app/restaurants">Restaurants</a><a href="https://www.okado.app/guides">Guides pratiques</a><a href="https://www.okado.app/blog">Blog marketing</a><a href="https://www.okado.app/a-propos">À propos et contact</a></nav>
+        <nav aria-label="Informations"><h2>Informations</h2><a href="https://www.okado.app/securite-et-donnees">Sécurité et données</a><a href="https://www.okado.app/confidentialite">Confidentialité</a><a href="https://www.okado.app/cgv">CGV et DPA</a><a href="https://www.okado.app/campaign/reglement">Règlement des jeux</a><a href="https://app.okado.app/connexion">Connexion</a></nav>
+      </div>
+      <p class="company-legal wrap">© 2026 Okado. Édité par BRUNELLE PEROLS INVESTISSEMENT, SAS au capital de 40 000 €, SIRET 99177964600017, RCS Versailles 991 779 646. Dammartin-en-Serve, France.</p>
+    </footer>
+
+    <dialog class="image-dialog" data-image-dialog aria-label="Aperçu agrandi de l’interface"><form method="dialog"><button type="submit" aria-label="Fermer l’aperçu">Fermer <span aria-hidden="true">×</span></button></form><img data-dialog-image alt=""><p>Capture authentique Okado · données fictives.</p></dialog>
+    <dialog class="model-dialog" data-model-dialog aria-labelledby="model-dialog-title"><form method="dialog"><button type="submit" aria-label="Fermer l’aperçu du modèle">Fermer <span aria-hidden="true">×</span></button></form><div class="model-dialog-content"><img data-model-image alt=""><div><p class="eyebrow">Aperçu du modèle</p><h2 id="model-dialog-title" data-model-title></h2><p data-model-type></p><p>Exemple fictif. Logo, textes et lots personnalisables ; les options de couleur et de fond dépendent du modèle.</p><a class="button" href="https://app.okado.app/inscription">Créer mon jeu</a></div></div></dialog>
+  </body>
+</html>

@@ -128,6 +128,51 @@
       "origin": "authentic Okado interface screenshot with synthetic local fixture"
     },
     {
+      "path": "merchant/vis-25-appearance-settings-desktop.png",
+      "format": "png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 655897,
+      "sha256": "035c62c5d4a5e24f3e365323cb2bfdcb0703886cb5c460f849ec72c4bd16e483",
+      "origin": "authentic local Okado capture; settings UI; synthetic account data only"
+    },
+    {
+      "path": "merchant/vis-25-appearance-settings-mobile.png",
+      "format": "png",
+      "width": 390,
+      "height": 844,
+      "bytes": 108096,
+      "sha256": "ff9a1c081bfd1749835e13efd4ca0148c7327f45f0fcca97d07e1de5bbc87d42",
+      "origin": "authentic local Okado mobile capture; settings UI; synthetic account data only"
+    },
+    {
+      "path": "merchant/vis-25-appearance-step-desktop.png",
+      "format": "png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 656008,
+      "sha256": "dfaf42cbd0fac5659646b8dd71233ffd4acb0fe7ce925636787def37951f9ea1",
+      "origin": "authentic local Okado capture; Appearance step and selected game preview; synthetic account data only"
+    },
+    {
+      "path": "merchant/vis-25-appearance-step-mobile.png",
+      "format": "png",
+      "width": 390,
+      "height": 844,
+      "bytes": 187141,
+      "sha256": "33f8f5ad642ca28fb8d2eec91ad1e0c76212fe52af0a9abc1e6b9c4c0db40367",
+      "origin": "authentic local Okado mobile capture; Appearance step and selected game preview; synthetic account data only"
+    },
+    {
+      "path": "merchant/vis-25-appearance-step.png",
+      "format": "png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 175664,
+      "sha256": "a9b95a7996594778eb2539ea55f12939512b4831e3a223c261af6c95a2a6c202",
+      "origin": "authentic local Okado capture; intermediate source for the Appearance step; synthetic account data only"
+    },
+    {
       "path": "merchant/vis-25-game-editor-desktop.png",
       "format": "png",
       "width": 1600,
@@ -146,6 +191,24 @@
       "origin": "authentic Okado interface screenshot with synthetic local fixture"
     },
     {
+      "path": "merchant/vis-26-rewards-config-complete-desktop.png",
+      "format": "png",
+      "width": 1600,
+      "height": 1500,
+      "bytes": 314503,
+      "sha256": "2582cc89b8522b0fe47cc9f547fcfaac939224696762b8f22405cd33a50bb740",
+      "origin": "authentic local Okado capture; complete fictitious five-prize configuration with probabilities, stock, costs and conditions"
+    },
+    {
+      "path": "merchant/vis-26-rewards-config-complete-mobile.png",
+      "format": "png",
+      "width": 390,
+      "height": 844,
+      "bytes": 60651,
+      "sha256": "045ee7ca8a93c4ba5b6676617c8d1b5ee1c79e8fca07a0269f67f9bb08869a0b",
+      "origin": "authentic local Okado mobile capture; complete fictitious five-prize configuration with probabilities, stock, costs and conditions"
+    },
+    {
       "path": "merchant/vis-26-rewards-config-desktop.png",
       "format": "png",
       "width": 1600,
@@ -155,6 +218,15 @@
       "origin": "authentic Okado interface screenshot with synthetic local fixture"
     },
     {
+      "path": "merchant/vis-26-rewards-config-list-mobile.png",
+      "format": "png",
+      "width": 390,
+      "height": 844,
+      "bytes": 46589,
+      "sha256": "501ae001c09e3f3e39bed91b82c2ee4d958a0864c0091edac7dd65508f7bbdd6",
+      "origin": "authentic local Okado mobile capture; prize list with synthetic configuration values"
+    },
+    {
       "path": "merchant/vis-26-rewards-config-mobile.png",
       "format": "png",
       "width": 360,
@@ -162,6 +234,15 @@
       "bytes": 60210,
       "sha256": "7e5563fb05519dcc2811b25d110316ca1cd4b494f68a46de5c4cc5b44cd32b93",
       "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "merchant/vis-26-rewards-config-validity-mobile.png",
+      "format": "png",
+      "width": 390,
+      "height": 844,
+      "bytes": 60651,
+      "sha256": "045ee7ca8a93c4ba5b6676617c8d1b5ee1c79e8fca07a0269f67f9bb08869a0b",
+      "origin": "authentic local Okado mobile capture; prize validity settings with synthetic configuration values"
     },
     {
       "path": "merchant/vis-27-poster-export-a4.png",
@@ -216,6 +297,33 @@
       "bytes": 1620,
       "sha256": "1df044f187e989ab59a8e77e6509722bd10922dbdb626b084676461561933e3a",
       "origin": "production export helper with synthetic demo fixture"
+    },
+    {
+      "path": "merchant/vis-28-gains-results-mobile-pending.png",
+      "format": "png",
+      "width": 390,
+      "height": 844,
+      "bytes": 40045,
+      "sha256": "2cc88881012cc2050f222183268c7f3cbca769fa076f6185e850e16fb97133d3",
+      "origin": "authentic local Okado mobile capture; pending prize and consent fixture; reserved .test email only"
+    },
+    {
+      "path": "merchant/vis-28-gains-results-mobile-redeemed.png",
+      "format": "png",
+      "width": 390,
+      "height": 844,
+      "bytes": 37599,
+      "sha256": "568550f53bb649f10a04d6683a140681b9b23b357c41128cd443990a6ba9697a",
+      "origin": "authentic local Okado mobile capture; redeemed prize and consent fixture; reserved .test email only"
+    },
+    {
+      "path": "merchant/vis-28-gains-results-mobile.png",
+      "format": "png",
+      "width": 390,
+      "height": 844,
+      "bytes": 49593,
+      "sha256": "d540d72bb1ddb2747175ad3cc26ef4c2e5878426bedad3a185489b1581a266da",
+      "origin": "authentic local Okado mobile capture; synthetic results fixture; reserved .test email only"
     },
     {
       "path": "merchant/vis-28-gains-results.png",
@@ -555,8 +663,8 @@
       "format": "png",
       "width": 1536,
       "height": 1024,
-      "bytes": 3835036,
-      "sha256": "491f06777c9e534c316b228671445de2fdc6fe3f37c2eba3810b12a2772e093d",
+      "bytes": 3964440,
+      "sha256": "87adcb48e2adae275209f83fb945e30bfca4a3c46b4780f7e60426ac7590fff7",
       "origin": "composite: generated photo base + authentic local demo screen"
     },
     {
