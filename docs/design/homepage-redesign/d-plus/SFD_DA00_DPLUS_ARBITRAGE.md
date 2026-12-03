@@ -374,3 +374,9 @@ Fournir des liens accessibles et une archive ZIP regroupant les livrables de rev
 La prochaine validation doit porter sur une véritable maquette graphique riche en ressources authentiques, et non uniquement sur des emplacements provisoires.
 
 L'objectif est de finaliser la direction artistique et de préparer l'intégration DA-01 sans engager prématurément les modifications de production.
+
+## Addendum d’avancement — 3 décembre 2026
+
+Le propriétaire a validé le Hero D+ desktop/mobile et la recommandation Playfair Display, puis demandé la production des ressources. Les captures marchandes VIS-24…29 et les ressources visuelles VIS-10, VIS-11 et VIS-30…35 sont réunies dans `docs/design/homepage-redesign/d-plus/resources/`, avec les sources, les recadrages responsive, la provenance et les limites d’usage.
+
+Le lot est remis pour revue propriétaire. La maquette complète haute fidélité ne commence qu’après validation de ce lot. L’issue #914 et la PR #909 restent ouvertes ; #910 et #912 restent distinctes et ouvertes. Aucun code applicatif, contenu commercial, parcours, analytics, consentement, déploiement ou merge n’est inclus dans cet addendum.

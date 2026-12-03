@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T21:15:15.986Z",
+  "generatedAt": "2026-12-03T10:58:24.929Z",
   "source": "index.html",
   "note": "Static visual review only. No application route or product tests are included.",
   "captures": [
@@ -41,7 +41,7 @@
       "file": "typographie-1440.webp",
       "pixelWidth": 1440,
       "pixelHeight": 935,
-      "bytes": 83320
+      "bytes": 84786
     },
     {
       "section": "typographie",
@@ -49,7 +49,7 @@
       "file": "typographie-390.webp",
       "pixelWidth": 390,
       "pixelHeight": 1704,
-      "bytes": 79966
+      "bytes": 80822
     }
   ],
   "responsive": [

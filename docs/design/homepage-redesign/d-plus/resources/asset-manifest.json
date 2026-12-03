@@ -1,0 +1,482 @@
+{
+  "generated_at": "2026-12-03",
+  "assets": [
+    {
+      "path": "demos/boutique-game-phone-screen.png",
+      "format": "png",
+      "width": 296,
+      "height": 516,
+      "bytes": 39420,
+      "sha256": "334889fd5350e44390f501fabfe2606a45a9da7a7516cfd46dfe5817273fd94a",
+      "origin": "authentic local landing demo screenshot; synthetic content only"
+    },
+    {
+      "path": "demos/boutique-scratch-before.png",
+      "format": "png",
+      "width": 311,
+      "height": 574,
+      "bytes": 49186,
+      "sha256": "6d6bbcc0eee1033a3ac6b042ddb0a18b516293fc6ea05762c48e28668eecc667",
+      "origin": "authentic local landing demo screenshot; synthetic content only"
+    },
+    {
+      "path": "demos/boutique-scratch-phone-screen.png",
+      "format": "png",
+      "width": 297,
+      "height": 517,
+      "bytes": 42890,
+      "sha256": "6f22fcc91bcf45bbb9c9a9bbbdef6bb13ad11dff120773a0bb55dbb91cd0b579",
+      "origin": "authentic local landing demo screenshot; synthetic content only"
+    },
+    {
+      "path": "demos/boutique-wheel-before.png",
+      "format": "png",
+      "width": 311,
+      "height": 616,
+      "bytes": 113876,
+      "sha256": "7976377d9984b21def7d302ec9be84991d29d0cdc44a3b7f312edb602938508d",
+      "origin": "authentic local landing demo screenshot; synthetic content only"
+    },
+    {
+      "path": "demos/boutique-wheel-screen-source-for-vis11.png",
+      "format": "png",
+      "width": 297,
+      "height": 559,
+      "bytes": 107969,
+      "sha256": "572dbc5a177e5a865faa0ef23ea5c08cf4f494a73f266d368983f49a013bcc99",
+      "origin": "authentic local landing demo screenshot; synthetic content only"
+    },
+    {
+      "path": "demos/gain-confirmation-phone.png",
+      "format": "png",
+      "width": 311,
+      "height": 678,
+      "bytes": 45247,
+      "sha256": "9f39465bd4ea9bd57a8cfde06ac5a46dde489a848b5ef724afc805d56bf88804",
+      "origin": "authentic local landing demo screenshot; synthetic content only"
+    },
+    {
+      "path": "demos/gain-confirmation-with-contextual-cta.png",
+      "format": "png",
+      "width": 1080,
+      "height": 905,
+      "bytes": 195348,
+      "sha256": "1539b7de55826dce22eef6df91d18e0d3d581a0dbef07aa762ff19dd3569f605",
+      "origin": "authentic local landing demo screenshot; synthetic content only"
+    },
+    {
+      "path": "demos/restaurant-wheel-before.png",
+      "format": "png",
+      "width": 311,
+      "height": 616,
+      "bytes": 111997,
+      "sha256": "7363d479ea7972248a32054974e7c31ea2ca84bdc4dd0665d3f01538c1375cb1",
+      "origin": "authentic local landing demo screenshot; synthetic content only"
+    },
+    {
+      "path": "demos/restaurant-wheel-phone-screen.png",
+      "format": "png",
+      "width": 297,
+      "height": 559,
+      "bytes": 106864,
+      "sha256": "d6dc38d2d2b65f42571292e4931cce083e1836a55b8ea8b0ef099f669f2f85bd",
+      "origin": "authentic local landing demo screenshot; synthetic content only"
+    },
+    {
+      "path": "demos/simulated-gain-email-phone.png",
+      "format": "png",
+      "width": 311,
+      "height": 686,
+      "bytes": 44541,
+      "sha256": "6996cf1ef4a721f9853f4baf8d615165be84e4bd71bb0525538437a0aa5e1f22",
+      "origin": "authentic local landing demo screenshot; synthetic content only"
+    },
+    {
+      "path": "demos/simulated-gain-email-screen.png",
+      "format": "png",
+      "width": 297,
+      "height": 629,
+      "bytes": 39391,
+      "sha256": "fdddbd3c95fafd454dc995c0e20218f2d03aae3cc6eed2aace594cbdae555c64",
+      "origin": "authentic local landing demo screenshot; synthetic content only"
+    },
+    {
+      "path": "merchant/contact-sheet-merchant.png",
+      "format": "png",
+      "width": 1560,
+      "height": 600,
+      "bytes": 349986,
+      "sha256": "672a0449d3bbc78f2065a085ac4df097a03969211cf4a9492873b70e5b29cafe",
+      "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "merchant/vis-24-dashboard-desktop.png",
+      "format": "png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 85754,
+      "sha256": "841cdb92865f74bb7a0db5b4db09f54b70d8b903461c5a125fe7e4be4e2b0738",
+      "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "merchant/vis-24-dashboard-mobile.png",
+      "format": "png",
+      "width": 390,
+      "height": 844,
+      "bytes": 44920,
+      "sha256": "ee0cfe14d47fc048d0e1ac0fd300447a05cf9975159b3d1fa61f782754f0a39e",
+      "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "merchant/vis-25-game-editor-desktop.png",
+      "format": "png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 325587,
+      "sha256": "1545b6ecc71f1b6ee9aefb557d5ac5f4fe47defc2502bed86c61fc5db42a56ba",
+      "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "merchant/vis-25-game-editor-mobile.png",
+      "format": "png",
+      "width": 390,
+      "height": 844,
+      "bytes": 58723,
+      "sha256": "f53e46c8b98d502bf8412e0ec6782cb8ddb34b5638fa3c3767f3cbee6c19af1f",
+      "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "merchant/vis-26-rewards-config-desktop.png",
+      "format": "png",
+      "width": 1600,
+      "height": 1250,
+      "bytes": 282445,
+      "sha256": "9b262ad8d780637fe1a229e1ab7a0a59c7d051e72ed9863b50217e8f878e27bd",
+      "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "merchant/vis-26-rewards-config-mobile.png",
+      "format": "png",
+      "width": 360,
+      "height": 1177,
+      "bytes": 60210,
+      "sha256": "7e5563fb05519dcc2811b25d110316ca1cd4b494f68a46de5c4cc5b44cd32b93",
+      "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "merchant/vis-27-poster-export-a4.png",
+      "format": "png",
+      "width": 2480,
+      "height": 3508,
+      "bytes": 394244,
+      "sha256": "a6d1499e22ff26619d37ba854b0d8344edcf9bafa60584b3932518bc9f6ce8a7",
+      "origin": "production export helper with synthetic demo fixture"
+    },
+    {
+      "path": "merchant/vis-27-poster-export-a5.png",
+      "format": "png",
+      "width": 1748,
+      "height": 2480,
+      "bytes": 394466,
+      "sha256": "da2c899f584b0a10f2bd100d6a82a09e2ea95f9199f282340da7d478fd576785",
+      "origin": "production export helper with synthetic demo fixture"
+    },
+    {
+      "path": "merchant/vis-27-poster-generator-desktop.png",
+      "format": "png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 420422,
+      "sha256": "71cf969822b8d465920983de4b93e00c12c8d4200adf4640fdfc2a62d744f325",
+      "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "merchant/vis-27-poster-generator-mobile.png",
+      "format": "png",
+      "width": 390,
+      "height": 844,
+      "bytes": 77894,
+      "sha256": "8077f6c9a356ef3343fdfedad58ac738c7b63de1e94eaf0ad960f26695189fcb",
+      "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "merchant/vis-27-poster-production.svg",
+      "format": "svg",
+      "width": 794,
+      "height": 1123,
+      "bytes": 18085,
+      "sha256": "7cda5eb143e6f78861d1180e0cd6782ea2b58bc30862d1e531112fa47a805a8e",
+      "origin": "production export helper with synthetic demo fixture"
+    },
+    {
+      "path": "merchant/vis-27-qr-example-test.svg",
+      "format": "svg",
+      "width": 1200,
+      "height": 1200,
+      "bytes": 1620,
+      "sha256": "1df044f187e989ab59a8e77e6509722bd10922dbdb626b084676461561933e3a",
+      "origin": "production export helper with synthetic demo fixture"
+    },
+    {
+      "path": "merchant/vis-28-gains-results.png",
+      "format": "png",
+      "width": 1238,
+      "height": 564,
+      "bytes": 90461,
+      "sha256": "350391977c193643d22724d15a1b1b7e6b22ae548ab65986e06a653821d95875",
+      "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "merchant/vis-29-contacts-desktop.png",
+      "format": "png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 143461,
+      "sha256": "b51e3b5a33b2c64804e96b7d8bd681688043d2af3175a5d9375e64b5d9bf17f7",
+      "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "merchant/vis-29-contacts-mobile.png",
+      "format": "png",
+      "width": 324,
+      "height": 2405,
+      "bytes": 103878,
+      "sha256": "7ec5a3674603f4959a20c25085b3801c0c8e1f995115230f940ef93506fcb1a2",
+      "origin": "authentic Okado interface screenshot with synthetic local fixture"
+    },
+    {
+      "path": "photos/contact-sheet-photos.png",
+      "format": "png",
+      "width": 1680,
+      "height": 580,
+      "bytes": 2263005,
+      "sha256": "6d33589f8ccec23090645d7a5338561b78c13492e5fae9b5de6ae02b24d9a28e",
+      "origin": "generated contact sheet"
+    },
+    {
+      "path": "photos/optimized/desktop/vis-10-cafe-dessert-handoff.webp",
+      "format": "webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 126064,
+      "sha256": "02113d59f063d1ed3d3a08a6d189f3b8e3eaafb862dad60d495483af69741710",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/desktop/vis-11-boutique-smartphone.webp",
+      "format": "webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 120560,
+      "sha256": "d2bb4a8365969cfac22683ed4372b33458a4a10493be8d2991c289f613215a91",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/desktop/vis-30-cafe-reward.webp",
+      "format": "webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 119336,
+      "sha256": "985efbe6a47ec6a8e631594b6e719e930d0104b9b4a031e8d295b4b32ea3012c",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/desktop/vis-31-beauty-reward-handoff.webp",
+      "format": "webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 135998,
+      "sha256": "e1738e6590fede7d59dbd4b37d601e39f93d30283a74540b8110ac891ac3697f",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/desktop/vis-32-boutique-gift-handoff.webp",
+      "format": "webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 160786,
+      "sha256": "aff9a05d5ff010d1879bb335fb99b0727445cfd81fd7196c841b3823a25adc5d",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/desktop/vis-33-cafe-interior.webp",
+      "format": "webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 153742,
+      "sha256": "ff844ac105a6b968bc7cf6a2a1aef83df3198545fe298b7d2ff70c3366da8c94",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/desktop/vis-34-beauty-interior.webp",
+      "format": "webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 161840,
+      "sha256": "c721e48cab109cf73d20aa5d1c780382d8905f2e6b2cd8123b0b95b9499a6bbc",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/desktop/vis-35-boutique-interior.webp",
+      "format": "webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 284272,
+      "sha256": "969b4ee8e19fe8e021316c256b82e256cdc6ff3aef9290385f28e2bfa401f43f",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/mobile/vis-10-cafe-dessert-handoff.webp",
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "bytes": 62878,
+      "sha256": "5c72ae810f0f2d2e5f6e1531e9d25ae8bdcf4e5ce5c155c24f42db39779b0565",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/mobile/vis-11-boutique-smartphone.webp",
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "bytes": 86422,
+      "sha256": "1d00471820e70a5032752ab585c4a90d7d877d712a00c3eef12772420e48e13b",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/mobile/vis-30-cafe-reward.webp",
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "bytes": 100620,
+      "sha256": "2225ec0ef37eba1dd1661dfd7e25078667f6edccb9415b6cb2c756b63281e7e4",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/mobile/vis-31-beauty-reward-handoff.webp",
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "bytes": 97594,
+      "sha256": "cc5358d21c686f3e81a5bc6d45359f2259a41b12a2a6f2b080e035d78c9f235e",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/mobile/vis-32-boutique-gift-handoff.webp",
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "bytes": 101658,
+      "sha256": "4c3bb7b19cf640046d9e5e72b54c462a5fab0d8a3c68908786a314fdd882dbdf",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/mobile/vis-33-cafe-interior.webp",
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "bytes": 113370,
+      "sha256": "97f019d76b205157eaf52c8b0d3470885b1fad08346a5d4bf06515fc4a24b7fc",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/mobile/vis-34-beauty-interior.webp",
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "bytes": 113872,
+      "sha256": "e901b462b65de7723a52868102054b96f714643b6cb417d1484e2bb27579ea2d",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/optimized/mobile/vis-35-boutique-interior.webp",
+      "format": "webp",
+      "width": 960,
+      "height": 1200,
+      "bytes": 206684,
+      "sha256": "9d38a396517b9b8c23d220e31177edd4a08ed68f9925476093110e23f3d024f7",
+      "origin": "WebP derivative from photo source; VIS-11 includes authentic game screen overlay"
+    },
+    {
+      "path": "photos/source/vis-10-cafe-dessert-handoff.png",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2310396,
+      "sha256": "2fe396c6ecd979bba1d05d1dd692c808e068dfaabd6a7a6ccbc5ffedbcb55e09",
+      "origin": "OpenAI ImageGen source"
+    },
+    {
+      "path": "photos/source/vis-11-boutique-smartphone-composite.png",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3835036,
+      "sha256": "491f06777c9e534c316b228671445de2fdc6fe3f37c2eba3810b12a2772e093d",
+      "origin": "composite: generated photo base + authentic local demo screen"
+    },
+    {
+      "path": "photos/source/vis-11-boutique-smartphone.png",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2188231,
+      "sha256": "4d9ce39864e0e86fe0455745237632b3850cd4d18e52e1eba2e784a72165e123",
+      "origin": "OpenAI ImageGen source"
+    },
+    {
+      "path": "photos/source/vis-30-cafe-reward.png",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2224541,
+      "sha256": "047f0279ed8899e9eea9da6fe72a0bccf30f308a40248cd8890b4b5f07b25cea",
+      "origin": "OpenAI ImageGen source"
+    },
+    {
+      "path": "photos/source/vis-31-beauty-reward-handoff.png",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2438371,
+      "sha256": "999c8c6621fa763563f5f4a7a14074859c18dfdd26eca3724f93f1731d7f42b1",
+      "origin": "OpenAI ImageGen source"
+    },
+    {
+      "path": "photos/source/vis-32-boutique-gift-handoff.png",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2598392,
+      "sha256": "893896cd16a786af52b8278be23ec9766b27043b2931d70aca669ec03f21b4b3",
+      "origin": "OpenAI ImageGen source"
+    },
+    {
+      "path": "photos/source/vis-33-cafe-interior.png",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2303722,
+      "sha256": "f04582fc95ad74d352cda6119e99e188242401a4b59852d1448799ef7ce12286",
+      "origin": "OpenAI ImageGen source"
+    },
+    {
+      "path": "photos/source/vis-34-beauty-interior.png",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2583312,
+      "sha256": "c64b7a1e4f8aaecf4c1bb1a2aff220100b842ba7ce9ba693c7238d08bb0a10ee",
+      "origin": "OpenAI ImageGen source"
+    },
+    {
+      "path": "photos/source/vis-35-boutique-interior.png",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3057386,
+      "sha256": "8dfb51d6fe0c6868be36c753450ca5458e40b6ea816ba5f8d026dff30c777554",
+      "origin": "OpenAI ImageGen source"
+    }
+  ]
+}

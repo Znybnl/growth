@@ -27,17 +27,17 @@ Les deux captures réutilisées proviennent du même scénario fictif « Le Bist
 
 ## Typographie
 
-Inter est inchangée pour l’interface et le texte courant. Le comparatif montre les rendus réels de Georgia, Playfair Display et DM Serif Display, avec les accents français. La recommandation de cette revue est Playfair Display pour le grand titre, en raison de son caractère éditorial équilibré avec l’identité professionnelle de D+. Le propriétaire doit valider ce choix avant de figer la maquette complète.
+Inter est inchangée pour l’interface et le texte courant. Le comparatif montre les rendus réels de Georgia, Playfair Display et DM Serif Display, avec les accents français. Playfair Display est retenue pour le grand titre, en raison de son caractère éditorial équilibré avec l’identité professionnelle de D+. Le propriétaire a validé cette recommandation le 3 décembre 2026. La maquette complète reste suspendue à la validation du lot de ressources.
 
 Les polices Playfair Display et DM Serif Display sont embarquées uniquement dans le dossier autonome de revue, sous SIL Open Font License 1.1. Elles ne sont pas ajoutées à l’application par ce lot. Georgia reste une police système et n’est pas copiée.
 
 ## Séquencement appliqué
 
 1. Arbitrage D+ documenté.
-2. Hero desktop/mobile affiné.
-3. Hero et recommandation typographique présentés pour validation.
-4. Les captures marchandes #910 commenceront après cette validation.
-5. Les photographies #912 et les variantes de motifs suivront selon la séquence convenue.
-6. La maquette complète ne commencera qu’après validation des ressources.
+2. Hero desktop/mobile affiné puis validé par le propriétaire le 3 décembre 2026, Playfair Display retenue pour les grands titres.
+3. Production lancée après cette validation : captures marchandes VIS-24…29 et scènes illustratives VIS-10, VIS-11 et VIS-30…35.
+4. Les exports desktop/mobile, les captures de démonstration, les sources et la provenance sont réunis dans [le lot de ressources](resources/README.md).
+5. Soumettre ce lot au propriétaire pour revue.
+6. Après validation des ressources, produire la maquette complète haute fidélité D+.
 
-La page complète, sa recette visuelle finale et DA-01 restent hors du jalon de revue du Hero. Ne pas fermer #914 ni fusionner automatiquement la PR #909.
+La page complète, sa recette visuelle finale et DA-01 restent hors du présent lot. Ne pas fermer #914 ni fusionner automatiquement la PR #909.

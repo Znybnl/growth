@@ -1,17 +1,20 @@
-# Décisions à valider — Hero D+
+# Décisions actées et validation restante — D+
 
-La décision D+ est reçue. Cette revue demande un accord sur l’exécution du Hero avant la production des ressources dépendantes.
+## Décisions actées
+
+Le propriétaire a validé le 3 décembre 2026 :
+
+1. La direction D — « Créativité professionnelle » comme base consolidée D+.
+2. La composition du Hero desktop/mobile présentée dans `index.html`.
+3. Playfair Display pour les grands titres ; Inter reste utilisée pour le texte courant et l’interface.
+4. Le lancement de la production des ressources marchandes et visuelles documentées dans ce dossier.
+
+## Validation restante
+
+Le [lot de ressources D+](resources/README.md) et son [archive de revue](dplus-resource-pack-review.zip) sont prêts pour examen. La validation attendue porte sur la pertinence des captures synthétiques, des scènes illustratives, de leurs recadrages et de leur provenance avant la maquette complète.
+
+Cette validation ne vaut pas approbation de la page intégrale, du code applicatif, de la modification de production ou de la fusion de la PR #909. L’issue #914 reste ouverte jusqu’à la revue des ressources puis la livraison de la maquette complète conformément au SFD.
 
 ## Recommandation
 
-Retenir **Playfair Display** pour les grands titres, Inter pour le reste, et la composition Hero représentée dans `index.html`.
-
-Pourquoi : Playfair apporte un contraste éditorial mesuré ; les paragraphes et éléments d’interface restent dans Inter, ce qui garde la lecture et les actions fonctionnelles au premier plan. La taille locale testée est de 123 Ko pour le fichier statique de comparaison ; la version réellement embarquée dans la production n’est pas choisie ni configurée ici.
-
-## Accord attendu
-
-1. Valider le principe du Hero desktop/mobile, y compris le téléphone dominant et l’affiche explicitement illustrative.
-2. Valider Playfair Display comme unique police de titre, ou choisir Georgia / DM Serif Display dans le comparatif.
-3. Signaler toute correction de composition avant de lancer les captures marchandes #910 et les photographies #912.
-
-Cette validation ne vaut pas approbation de la page complète, des ressources de #910/#912, de DA-01, du code applicatif ou de la fusion de la PR #909.
+Examiner d’abord la planche [photos](resources/photos/contact-sheet-photos.png) et la planche [captures marchandes](resources/merchant/contact-sheet-merchant.png), puis consulter les fichiers complets et leurs limites dans le dossier des ressources. Les scènes sont illustratives, les écrans utilisent des données fictives et les e-mails/QR de démonstration sont simulés ou non fonctionnels.

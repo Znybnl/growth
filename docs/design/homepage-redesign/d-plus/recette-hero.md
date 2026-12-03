@@ -1,6 +1,6 @@
 # Recette visuelle du Hero D+
 
-**Date :** 2 décembre 2026
+**Date :** 2–3 décembre 2026
 **Nature :** contrôle du prototype statique de revue ; ce n’est pas une recette de l’application.
 
 ## Rendu et contrôles responsive
@@ -12,6 +12,8 @@ node docs/design/homepage-redesign/d-plus/scripts/render-dplus.mjs
 ```
 
 Résultat : succès, sans erreur de page ni requête échouée. Captures produites pour le Hero à 1440, 768, 390 et 320 px ; comparaison typographique à 1440 et 390 px. Les dimensions, poids, polices chargées et métriques responsive sont consignés dans `screenshots/render-manifest.json`.
+
+Après la validation propriétaire du 3 décembre, le rendu a été relancé pour refléter l’état approuvé dans les libellés de revue. Les compositions restent identiques. Les six captures et les mesures responsive ont été rafraîchies.
 
 | Largeur | Débordement horizontal | Assets chargés | CTA Hero | Superposition téléphone / cartes |
 |---:|---|---:|---|---|
@@ -53,4 +55,8 @@ Ces valeurs dépassent 4,5:1 pour le texte courant. La vérification est limité
 - Le motif QR est explicitement identifié comme non fonctionnel pour les technologies d’assistance.
 - Revue visuelle manuelle effectuée aux quatre largeurs. Aucun audit axe/WCAG automatisé n’est revendiqué.
 - Aucun lint, build ou E2E applicatif n’a été relancé : aucun code applicatif n’a changé.
-- La revue ne valide ni le choix final de police, ni la maquette complète, ni les ressources #910/#912, ni l’intégration DA-01.
+- Le propriétaire a validé le Hero et Playfair Display le 3 décembre 2026 ; la recette ne couvre pas la maquette complète, les ressources #910/#912 ni l’intégration DA-01.
+
+## Décision propriétaire — 3 décembre 2026
+
+Le propriétaire a validé la composition du Hero desktop/mobile et Playfair Display pour les grands titres. Cette validation confirme la direction du Hero ; elle n’approuve ni la page complète ni les ressources photographiques et marchandes produites ensuite. Voir le [lot de ressources D+](resources/README.md) et les [décisions actées et validation restante](decisions-a-valider.md).

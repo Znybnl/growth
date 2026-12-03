@@ -1,0 +1,146 @@
+[
+  {
+    "id": "vis-10-cafe-dessert-handoff",
+    "variant": "desktop",
+    "path": "photos/optimized/desktop/vis-10-cafe-dessert-handoff.webp",
+    "width": 1440,
+    "height": 960,
+    "bytes": 126064,
+    "alt": "VIS-10 · Remise d’un dessert au café"
+  },
+  {
+    "id": "vis-11-boutique-smartphone",
+    "variant": "desktop",
+    "path": "photos/optimized/desktop/vis-11-boutique-smartphone.webp",
+    "width": 1440,
+    "height": 960,
+    "bytes": 120560,
+    "alt": "VIS-11 · Cliente découvrant un jeu en boutique"
+  },
+  {
+    "id": "vis-30-cafe-reward",
+    "variant": "desktop",
+    "path": "photos/optimized/desktop/vis-30-cafe-reward.webp",
+    "width": 1440,
+    "height": 960,
+    "bytes": 119336,
+    "alt": "VIS-30 · Récompense café"
+  },
+  {
+    "id": "vis-31-beauty-reward-handoff",
+    "variant": "desktop",
+    "path": "photos/optimized/desktop/vis-31-beauty-reward-handoff.webp",
+    "width": 1440,
+    "height": 960,
+    "bytes": 135998,
+    "alt": "VIS-31 · Remise d’une récompense en institut"
+  },
+  {
+    "id": "vis-32-boutique-gift-handoff",
+    "variant": "desktop",
+    "path": "photos/optimized/desktop/vis-32-boutique-gift-handoff.webp",
+    "width": 1440,
+    "height": 960,
+    "bytes": 160786,
+    "alt": "VIS-32 · Remise d’un cadeau en boutique"
+  },
+  {
+    "id": "vis-33-cafe-interior",
+    "variant": "desktop",
+    "path": "photos/optimized/desktop/vis-33-cafe-interior.webp",
+    "width": 1440,
+    "height": 960,
+    "bytes": 153742,
+    "alt": "VIS-33 · Intérieur de café"
+  },
+  {
+    "id": "vis-34-beauty-interior",
+    "variant": "desktop",
+    "path": "photos/optimized/desktop/vis-34-beauty-interior.webp",
+    "width": 1440,
+    "height": 960,
+    "bytes": 161840,
+    "alt": "VIS-34 · Intérieur d’institut de beauté"
+  },
+  {
+    "id": "vis-35-boutique-interior",
+    "variant": "desktop",
+    "path": "photos/optimized/desktop/vis-35-boutique-interior.webp",
+    "width": 1440,
+    "height": 960,
+    "bytes": 284272,
+    "alt": "VIS-35 · Intérieur de boutique"
+  },
+  {
+    "id": "vis-10-cafe-dessert-handoff",
+    "variant": "mobile",
+    "path": "photos/optimized/mobile/vis-10-cafe-dessert-handoff.webp",
+    "width": 960,
+    "height": 1200,
+    "bytes": 62878,
+    "alt": "VIS-10 · Remise d’un dessert au café"
+  },
+  {
+    "id": "vis-11-boutique-smartphone",
+    "variant": "mobile",
+    "path": "photos/optimized/mobile/vis-11-boutique-smartphone.webp",
+    "width": 960,
+    "height": 1200,
+    "bytes": 86422,
+    "alt": "VIS-11 · Cliente découvrant un jeu en boutique"
+  },
+  {
+    "id": "vis-30-cafe-reward",
+    "variant": "mobile",
+    "path": "photos/optimized/mobile/vis-30-cafe-reward.webp",
+    "width": 960,
+    "height": 1200,
+    "bytes": 100620,
+    "alt": "VIS-30 · Récompense café"
+  },
+  {
+    "id": "vis-31-beauty-reward-handoff",
+    "variant": "mobile",
+    "path": "photos/optimized/mobile/vis-31-beauty-reward-handoff.webp",
+    "width": 960,
+    "height": 1200,
+    "bytes": 97594,
+    "alt": "VIS-31 · Remise d’une récompense en institut"
+  },
+  {
+    "id": "vis-32-boutique-gift-handoff",
+    "variant": "mobile",
+    "path": "photos/optimized/mobile/vis-32-boutique-gift-handoff.webp",
+    "width": 960,
+    "height": 1200,
+    "bytes": 101658,
+    "alt": "VIS-32 · Remise d’un cadeau en boutique"
+  },
+  {
+    "id": "vis-33-cafe-interior",
+    "variant": "mobile",
+    "path": "photos/optimized/mobile/vis-33-cafe-interior.webp",
+    "width": 960,
+    "height": 1200,
+    "bytes": 113370,
+    "alt": "VIS-33 · Intérieur de café"
+  },
+  {
+    "id": "vis-34-beauty-interior",
+    "variant": "mobile",
+    "path": "photos/optimized/mobile/vis-34-beauty-interior.webp",
+    "width": 960,
+    "height": 1200,
+    "bytes": 113872,
+    "alt": "VIS-34 · Intérieur d’institut de beauté"
+  },
+  {
+    "id": "vis-35-boutique-interior",
+    "variant": "mobile",
+    "path": "photos/optimized/mobile/vis-35-boutique-interior.webp",
+    "width": 960,
+    "height": 1200,
+    "bytes": 206684,
+    "alt": "VIS-35 · Intérieur de boutique"
+  }
+]
