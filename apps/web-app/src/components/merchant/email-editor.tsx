@@ -160,37 +160,8 @@ export function EmailEditor({ campaign, merchant, prizes }: EmailEditorProps) {
           ) : null}
       </section>
 
-      <section className="okado-card okado-preview-surface p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p className="okado-label">Prévisualisation</p>
-            <h2 className="okado-section-title mt-2">E-mail client</h2>
-            <p className="mt-2 text-sm leading-6 text-ash">
-              Les données ci-dessous sont des exemples : elles permettent de vérifier le rendu avant envoi.
-            </p>
-          </div>
-          <span className="rounded-full bg-linen-canvas px-3 py-1.5 text-xs font-semibold text-graphite">
-            Aperçu en direct
-          </span>
-        </div>
-
-        <div className="mt-6 flex justify-center rounded-[12px] border border-border bg-linen-canvas p-4 sm:p-6">
-          <div className="w-full max-w-[680px] overflow-hidden rounded-[20px] bg-white shadow-[0_20px_50px_rgba(15,23,42,0.12)]">
-            <div className="border-b border-[#edf2f7] px-6 py-4">
-              <div className="text-xs uppercase tracking-[0.22em] text-[#94a3b8]">Objet</div>
-              <div className="mt-2 text-base font-semibold text-[#111827]">{preview.subject}</div>
-              <div className="mt-2 text-sm text-[#64748b]">{preview.preheader}</div>
-              <div className="mt-2 text-xs text-[#64748b]">
-                Expéditeur : {preview.senderName}
-                {email.replyTo ? ` · Reply-to : ${email.replyTo}` : ""}
-              </div>
-            </div>
-
-            <RewardEmailPreviewFrame html={preview.html} />
-          </div>
-        </div>
-      </section>
-
+      <div data-testid="email-editor-layout" className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
+        <div data-testid="email-editor-form" className="min-w-0 space-y-6">
       <section className="okado-card p-6">
           <p className="okado-label">Expédition</p>
           <h2 className="okado-section-title mt-2">Objet, expéditeur et reply-to</h2>
@@ -299,6 +270,39 @@ export function EmailEditor({ campaign, merchant, prizes }: EmailEditorProps) {
             </label>
           </div>
       </section>
+        </div>
+
+        <section data-testid="email-editor-preview" className="okado-card okado-preview-surface min-w-0 p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="okado-label">Prévisualisation</p>
+              <h2 className="okado-section-title mt-2">E-mail client</h2>
+              <p className="mt-2 text-sm leading-6 text-ash">
+                Les données ci-dessous sont des exemples : elles permettent de vérifier le rendu avant envoi.
+              </p>
+            </div>
+            <span className="rounded-full bg-linen-canvas px-3 py-1.5 text-xs font-semibold text-graphite">
+              Aperçu en direct
+            </span>
+          </div>
+
+          <div className="mt-6 flex justify-center rounded-[12px] border border-border bg-linen-canvas p-4 sm:p-6">
+            <div className="w-full max-w-[680px] overflow-hidden rounded-[20px] bg-white shadow-[0_20px_50px_rgba(15,23,42,0.12)]">
+              <div className="border-b border-[#edf2f7] px-6 py-4">
+                <div className="text-xs uppercase tracking-[0.22em] text-[#94a3b8]">Objet</div>
+                <div data-testid="email-preview-subject" className="mt-2 text-base font-semibold text-[#111827]">{preview.subject}</div>
+                <div className="mt-2 text-sm text-[#64748b]">{preview.preheader}</div>
+                <div className="mt-2 text-xs text-[#64748b]">
+                  Expéditeur : {preview.senderName}
+                  {email.replyTo ? ` · Reply-to : ${email.replyTo}` : ""}
+                </div>
+              </div>
+
+              <RewardEmailPreviewFrame html={preview.html} />
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
