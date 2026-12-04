@@ -1,0 +1,1542 @@
+{
+  "generatedAt": "2026-12-04T15:34:47.588Z",
+  "source": "index.html",
+  "note": "Static visual review only. DemoExplorer bundled locally with analytics disabled and read-only fixtures.",
+  "full": [
+    {
+      "file": "full/page-1440.webp",
+      "width": 1440,
+      "height": 11042,
+      "bytes": 1032452,
+      "format": "webp"
+    },
+    {
+      "file": "full/page-768.webp",
+      "width": 768,
+      "height": 13080,
+      "bytes": 887688,
+      "format": "webp"
+    },
+    {
+      "file": "full/page-390.webp",
+      "width": 390,
+      "height": 15461,
+      "bytes": 709392,
+      "format": "webp"
+    },
+    {
+      "file": "full/page-320.webp",
+      "width": 320,
+      "height": 15954,
+      "bytes": 652894,
+      "format": "webp"
+    },
+    {
+      "file": "demo/restaurant-wheel-mail-1440.webp",
+      "width": 1440,
+      "height": 1246,
+      "bytes": 48082,
+      "format": "webp"
+    },
+    {
+      "file": "demo/restaurant-scratch-1440.webp",
+      "width": 1440,
+      "height": 1047,
+      "bytes": 45800,
+      "format": "webp"
+    },
+    {
+      "file": "demo/restaurant-scratch-mail-1440.webp",
+      "width": 1440,
+      "height": 1246,
+      "bytes": 48124,
+      "format": "webp"
+    },
+    {
+      "file": "demo/beauty-wheel-mail-1440.webp",
+      "width": 1440,
+      "height": 1246,
+      "bytes": 54888,
+      "format": "webp"
+    },
+    {
+      "file": "demo/beauty-scratch-1440.webp",
+      "width": 1440,
+      "height": 1047,
+      "bytes": 53408,
+      "format": "webp"
+    },
+    {
+      "file": "demo/beauty-scratch-mail-1440.webp",
+      "width": 1440,
+      "height": 1246,
+      "bytes": 54794,
+      "format": "webp"
+    },
+    {
+      "file": "demo/retail-wheel-mail-1440.webp",
+      "width": 1440,
+      "height": 1246,
+      "bytes": 50080,
+      "format": "webp"
+    },
+    {
+      "file": "demo/retail-scratch-1440.webp",
+      "width": 1440,
+      "height": 1047,
+      "bytes": 46634,
+      "format": "webp"
+    },
+    {
+      "file": "demo/retail-scratch-mail-1440.webp",
+      "width": 1440,
+      "height": 1246,
+      "bytes": 50002,
+      "format": "webp"
+    },
+    {
+      "file": "states/gallery-wheels-1440.webp",
+      "width": 1440,
+      "height": 1103,
+      "bytes": 114240,
+      "format": "webp"
+    },
+    {
+      "file": "states/gallery-beauty-pop-preview-1440.webp",
+      "width": 920,
+      "height": 536,
+      "bytes": 34998,
+      "format": "webp"
+    },
+    {
+      "file": "states/merchant-dashboard-zoom-1440.webp",
+      "width": 1050,
+      "height": 482,
+      "bytes": 20284,
+      "format": "webp"
+    },
+    {
+      "file": "demo/restaurant-wheel-mail-768.webp",
+      "width": 768,
+      "height": 1414,
+      "bytes": 47526,
+      "format": "webp"
+    },
+    {
+      "file": "demo/restaurant-scratch-768.webp",
+      "width": 768,
+      "height": 1215,
+      "bytes": 44384,
+      "format": "webp"
+    },
+    {
+      "file": "demo/restaurant-scratch-mail-768.webp",
+      "width": 768,
+      "height": 1414,
+      "bytes": 47394,
+      "format": "webp"
+    },
+    {
+      "file": "demo/beauty-wheel-mail-768.webp",
+      "width": 768,
+      "height": 1414,
+      "bytes": 54296,
+      "format": "webp"
+    },
+    {
+      "file": "demo/beauty-scratch-768.webp",
+      "width": 768,
+      "height": 1215,
+      "bytes": 52750,
+      "format": "webp"
+    },
+    {
+      "file": "demo/beauty-scratch-mail-768.webp",
+      "width": 768,
+      "height": 1414,
+      "bytes": 54256,
+      "format": "webp"
+    },
+    {
+      "file": "demo/retail-wheel-mail-768.webp",
+      "width": 768,
+      "height": 1414,
+      "bytes": 49464,
+      "format": "webp"
+    },
+    {
+      "file": "demo/retail-scratch-768.webp",
+      "width": 768,
+      "height": 1215,
+      "bytes": 45556,
+      "format": "webp"
+    },
+    {
+      "file": "demo/retail-scratch-mail-768.webp",
+      "width": 768,
+      "height": 1414,
+      "bytes": 49328,
+      "format": "webp"
+    },
+    {
+      "file": "states/gallery-wheels-768.webp",
+      "width": 768,
+      "height": 1057,
+      "bytes": 83964,
+      "format": "webp"
+    },
+    {
+      "file": "states/gallery-beauty-pop-preview-768.webp",
+      "width": 708,
+      "height": 488,
+      "bytes": 32990,
+      "format": "webp"
+    },
+    {
+      "file": "states/merchant-dashboard-zoom-768.webp",
+      "width": 708,
+      "height": 348,
+      "bytes": 12072,
+      "format": "webp"
+    },
+    {
+      "file": "demo/restaurant-wheel-mail-390.webp",
+      "width": 390,
+      "height": 1408,
+      "bytes": 39158,
+      "format": "webp"
+    },
+    {
+      "file": "demo/restaurant-scratch-390.webp",
+      "width": 390,
+      "height": 1214,
+      "bytes": 36536,
+      "format": "webp"
+    },
+    {
+      "file": "demo/restaurant-scratch-mail-390.webp",
+      "width": 390,
+      "height": 1408,
+      "bytes": 39514,
+      "format": "webp"
+    },
+    {
+      "file": "demo/beauty-wheel-mail-390.webp",
+      "width": 390,
+      "height": 1408,
+      "bytes": 46406,
+      "format": "webp"
+    },
+    {
+      "file": "demo/beauty-scratch-390.webp",
+      "width": 390,
+      "height": 1214,
+      "bytes": 45008,
+      "format": "webp"
+    },
+    {
+      "file": "demo/beauty-scratch-mail-390.webp",
+      "width": 390,
+      "height": 1408,
+      "bytes": 46270,
+      "format": "webp"
+    },
+    {
+      "file": "demo/retail-wheel-mail-390.webp",
+      "width": 390,
+      "height": 1408,
+      "bytes": 41426,
+      "format": "webp"
+    },
+    {
+      "file": "demo/retail-scratch-390.webp",
+      "width": 390,
+      "height": 1214,
+      "bytes": 37750,
+      "format": "webp"
+    },
+    {
+      "file": "demo/retail-scratch-mail-390.webp",
+      "width": 390,
+      "height": 1408,
+      "bytes": 41310,
+      "format": "webp"
+    },
+    {
+      "file": "states/gallery-wheels-390.webp",
+      "width": 390,
+      "height": 1050,
+      "bytes": 45784,
+      "format": "webp"
+    },
+    {
+      "file": "states/gallery-beauty-pop-preview-390.webp",
+      "width": 360,
+      "height": 760,
+      "bytes": 33036,
+      "format": "webp"
+    },
+    {
+      "file": "states/merchant-dashboard-zoom-390.webp",
+      "width": 360,
+      "height": 728,
+      "bytes": 19832,
+      "format": "webp"
+    },
+    {
+      "file": "demo/restaurant-wheel-mail-320.webp",
+      "width": 320,
+      "height": 1521,
+      "bytes": 37672,
+      "format": "webp"
+    },
+    {
+      "file": "demo/restaurant-scratch-320.webp",
+      "width": 320,
+      "height": 1274,
+      "bytes": 33020,
+      "format": "webp"
+    },
+    {
+      "file": "demo/restaurant-scratch-mail-320.webp",
+      "width": 320,
+      "height": 1521,
+      "bytes": 37500,
+      "format": "webp"
+    },
+    {
+      "file": "demo/beauty-wheel-mail-320.webp",
+      "width": 320,
+      "height": 1521,
+      "bytes": 42916,
+      "format": "webp"
+    },
+    {
+      "file": "demo/beauty-scratch-320.webp",
+      "width": 320,
+      "height": 1274,
+      "bytes": 39610,
+      "format": "webp"
+    },
+    {
+      "file": "demo/beauty-scratch-mail-320.webp",
+      "width": 320,
+      "height": 1521,
+      "bytes": 42846,
+      "format": "webp"
+    },
+    {
+      "file": "demo/retail-wheel-mail-320.webp",
+      "width": 320,
+      "height": 1542,
+      "bytes": 39468,
+      "format": "webp"
+    },
+    {
+      "file": "demo/retail-scratch-320.webp",
+      "width": 320,
+      "height": 1274,
+      "bytes": 33782,
+      "format": "webp"
+    },
+    {
+      "file": "demo/retail-scratch-mail-320.webp",
+      "width": 320,
+      "height": 1542,
+      "bytes": 39292,
+      "format": "webp"
+    },
+    {
+      "file": "states/gallery-wheels-320.webp",
+      "width": 320,
+      "height": 1106,
+      "bytes": 39178,
+      "format": "webp"
+    },
+    {
+      "file": "states/gallery-beauty-pop-preview-320.webp",
+      "width": 296,
+      "height": 684,
+      "bytes": 29084,
+      "format": "webp"
+    },
+    {
+      "file": "states/merchant-dashboard-zoom-320.webp",
+      "width": 296,
+      "height": 598,
+      "bytes": 14492,
+      "format": "webp"
+    }
+  ],
+  "sections": [
+    {
+      "file": "sections/hero-h2-1440.webp",
+      "width": 1440,
+      "height": 675,
+      "bytes": 122140,
+      "format": "webp"
+    },
+    {
+      "file": "sections/header-1440.webp",
+      "width": 1440,
+      "height": 84,
+      "bytes": 7382,
+      "format": "webp"
+    },
+    {
+      "file": "sections/hero-1440.webp",
+      "width": 1440,
+      "height": 675,
+      "bytes": 81282,
+      "format": "webp"
+    },
+    {
+      "file": "sections/trust-1440.webp",
+      "width": 1440,
+      "height": 102,
+      "bytes": 9052,
+      "format": "webp"
+    },
+    {
+      "file": "sections/benefits-1440.webp",
+      "width": 1440,
+      "height": 942,
+      "bytes": 123250,
+      "format": "webp"
+    },
+    {
+      "file": "sections/steps-1440.webp",
+      "width": 1440,
+      "height": 1023,
+      "bytes": 85842,
+      "format": "webp"
+    },
+    {
+      "file": "sections/demo-1440.webp",
+      "width": 1440,
+      "height": 1017,
+      "bytes": 48224,
+      "format": "webp"
+    },
+    {
+      "file": "sections/gallery-1440.webp",
+      "width": 1440,
+      "height": 1103,
+      "bytes": 117240,
+      "format": "webp"
+    },
+    {
+      "file": "sections/merchant-1440.webp",
+      "width": 1440,
+      "height": 1546,
+      "bytes": 111322,
+      "format": "webp"
+    },
+    {
+      "file": "sections/rewards-1440.webp",
+      "width": 1440,
+      "height": 987,
+      "bytes": 135684,
+      "format": "webp"
+    },
+    {
+      "file": "sections/sectors-1440.webp",
+      "width": 1440,
+      "height": 715,
+      "bytes": 126408,
+      "format": "webp"
+    },
+    {
+      "file": "sections/pricing-1440.webp",
+      "width": 1440,
+      "height": 1079,
+      "bytes": 94736,
+      "format": "webp"
+    },
+    {
+      "file": "sections/faq-1440.webp",
+      "width": 1440,
+      "height": 991,
+      "bytes": 44302,
+      "format": "webp"
+    },
+    {
+      "file": "sections/final-cta-1440.webp",
+      "width": 1440,
+      "height": 374,
+      "bytes": 28988,
+      "format": "webp"
+    },
+    {
+      "file": "sections/footer-1440.webp",
+      "width": 1440,
+      "height": 372,
+      "bytes": 30526,
+      "format": "webp"
+    },
+    {
+      "file": "sections/hero-h2-768.webp",
+      "width": 768,
+      "height": 944,
+      "bytes": 98544,
+      "format": "webp"
+    },
+    {
+      "file": "sections/header-768.webp",
+      "width": 768,
+      "height": 84,
+      "bytes": 4676,
+      "format": "webp"
+    },
+    {
+      "file": "sections/hero-768.webp",
+      "width": 768,
+      "height": 944,
+      "bytes": 67972,
+      "format": "webp"
+    },
+    {
+      "file": "sections/trust-768.webp",
+      "width": 768,
+      "height": 102,
+      "bytes": 7312,
+      "format": "webp"
+    },
+    {
+      "file": "sections/benefits-768.webp",
+      "width": 768,
+      "height": 1176,
+      "bytes": 116650,
+      "format": "webp"
+    },
+    {
+      "file": "sections/steps-768.webp",
+      "width": 768,
+      "height": 1300,
+      "bytes": 91598,
+      "format": "webp"
+    },
+    {
+      "file": "sections/demo-768.webp",
+      "width": 768,
+      "height": 1185,
+      "bytes": 47696,
+      "format": "webp"
+    },
+    {
+      "file": "sections/gallery-768.webp",
+      "width": 768,
+      "height": 1057,
+      "bytes": 87014,
+      "format": "webp"
+    },
+    {
+      "file": "sections/merchant-768.webp",
+      "width": 768,
+      "height": 1868,
+      "bytes": 92384,
+      "format": "webp"
+    },
+    {
+      "file": "sections/rewards-768.webp",
+      "width": 768,
+      "height": 965,
+      "bytes": 97928,
+      "format": "webp"
+    },
+    {
+      "file": "sections/sectors-768.webp",
+      "width": 768,
+      "height": 720,
+      "bytes": 78680,
+      "format": "webp"
+    },
+    {
+      "file": "sections/pricing-768.webp",
+      "width": 768,
+      "height": 1666,
+      "bytes": 91582,
+      "format": "webp"
+    },
+    {
+      "file": "sections/faq-768.webp",
+      "width": 768,
+      "height": 1045,
+      "bytes": 50920,
+      "format": "webp"
+    },
+    {
+      "file": "sections/final-cta-768.webp",
+      "width": 768,
+      "height": 330,
+      "bytes": 23836,
+      "format": "webp"
+    },
+    {
+      "file": "sections/footer-768.webp",
+      "width": 768,
+      "height": 606,
+      "bytes": 30472,
+      "format": "webp"
+    },
+    {
+      "file": "sections/hero-h2-390.webp",
+      "width": 390,
+      "height": 908,
+      "bytes": 63612,
+      "format": "webp"
+    },
+    {
+      "file": "sections/header-390.webp",
+      "width": 390,
+      "height": 70,
+      "bytes": 3780,
+      "format": "webp"
+    },
+    {
+      "file": "sections/hero-390.webp",
+      "width": 390,
+      "height": 908,
+      "bytes": 48036,
+      "format": "webp"
+    },
+    {
+      "file": "sections/trust-390.webp",
+      "width": 390,
+      "height": 181,
+      "bytes": 7680,
+      "format": "webp"
+    },
+    {
+      "file": "sections/benefits-390.webp",
+      "width": 390,
+      "height": 1380,
+      "bytes": 80100,
+      "format": "webp"
+    },
+    {
+      "file": "sections/steps-390.webp",
+      "width": 390,
+      "height": 1605,
+      "bytes": 71462,
+      "format": "webp"
+    },
+    {
+      "file": "sections/demo-390.webp",
+      "width": 390,
+      "height": 1184,
+      "bytes": 40140,
+      "format": "webp"
+    },
+    {
+      "file": "sections/gallery-390.webp",
+      "width": 390,
+      "height": 1050,
+      "bytes": 45414,
+      "format": "webp"
+    },
+    {
+      "file": "sections/merchant-390.webp",
+      "width": 390,
+      "height": 2580,
+      "bytes": 95418,
+      "format": "webp"
+    },
+    {
+      "file": "sections/rewards-390.webp",
+      "width": 390,
+      "height": 1234,
+      "bytes": 74490,
+      "format": "webp"
+    },
+    {
+      "file": "sections/sectors-390.webp",
+      "width": 390,
+      "height": 899,
+      "bytes": 60398,
+      "format": "webp"
+    },
+    {
+      "file": "sections/pricing-390.webp",
+      "width": 390,
+      "height": 1927,
+      "bytes": 87926,
+      "format": "webp"
+    },
+    {
+      "file": "sections/faq-390.webp",
+      "width": 390,
+      "height": 1110,
+      "bytes": 46104,
+      "format": "webp"
+    },
+    {
+      "file": "sections/final-cta-390.webp",
+      "width": 390,
+      "height": 518,
+      "bytes": 23088,
+      "format": "webp"
+    },
+    {
+      "file": "sections/footer-390.webp",
+      "width": 390,
+      "height": 755,
+      "bytes": 26796,
+      "format": "webp"
+    },
+    {
+      "file": "sections/hero-h2-320.webp",
+      "width": 320,
+      "height": 893,
+      "bytes": 55134,
+      "format": "webp"
+    },
+    {
+      "file": "sections/header-320.webp",
+      "width": 320,
+      "height": 70,
+      "bytes": 3734,
+      "format": "webp"
+    },
+    {
+      "file": "sections/hero-320.webp",
+      "width": 320,
+      "height": 893,
+      "bytes": 43274,
+      "format": "webp"
+    },
+    {
+      "file": "sections/trust-320.webp",
+      "width": 320,
+      "height": 181,
+      "bytes": 7488,
+      "format": "webp"
+    },
+    {
+      "file": "sections/benefits-320.webp",
+      "width": 320,
+      "height": 1422,
+      "bytes": 70774,
+      "format": "webp"
+    },
+    {
+      "file": "sections/steps-320.webp",
+      "width": 320,
+      "height": 1576,
+      "bytes": 62974,
+      "format": "webp"
+    },
+    {
+      "file": "sections/demo-320.webp",
+      "width": 320,
+      "height": 1220,
+      "bytes": 36426,
+      "format": "webp"
+    },
+    {
+      "file": "sections/gallery-320.webp",
+      "width": 320,
+      "height": 1106,
+      "bytes": 41388,
+      "format": "webp"
+    },
+    {
+      "file": "sections/merchant-320.webp",
+      "width": 320,
+      "height": 2626,
+      "bytes": 85434,
+      "format": "webp"
+    },
+    {
+      "file": "sections/rewards-320.webp",
+      "width": 320,
+      "height": 1343,
+      "bytes": 68064,
+      "format": "webp"
+    },
+    {
+      "file": "sections/sectors-320.webp",
+      "width": 320,
+      "height": 869,
+      "bytes": 50952,
+      "format": "webp"
+    },
+    {
+      "file": "sections/pricing-320.webp",
+      "width": 320,
+      "height": 2108,
+      "bytes": 87006,
+      "format": "webp"
+    },
+    {
+      "file": "sections/faq-320.webp",
+      "width": 320,
+      "height": 1165,
+      "bytes": 44562,
+      "format": "webp"
+    },
+    {
+      "file": "sections/final-cta-320.webp",
+      "width": 320,
+      "height": 530,
+      "bytes": 21424,
+      "format": "webp"
+    },
+    {
+      "file": "sections/footer-320.webp",
+      "width": 320,
+      "height": 785,
+      "bytes": 28260,
+      "format": "webp"
+    }
+  ],
+  "responsive": [
+    {
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "bodyWidth": 1440,
+      "ctaFontSizes": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "ctaHeights": [
+        46,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "images": {
+        "total": 64,
+        "loaded": 64,
+        "failed": []
+      },
+      "fonts": {
+        "inter": true,
+        "playfair": true
+      },
+      "stylesheetLoaded": true,
+      "sections": [
+        {
+          "id": "header",
+          "top": 0,
+          "height": 84
+        },
+        {
+          "id": "hero",
+          "top": 128,
+          "height": 674
+        },
+        {
+          "id": "trust",
+          "top": 802,
+          "height": 101
+        },
+        {
+          "id": "benefits",
+          "top": 903,
+          "height": 941
+        },
+        {
+          "id": "steps",
+          "top": 1844,
+          "height": 1023
+        },
+        {
+          "id": "demo",
+          "top": 2867,
+          "height": 1016
+        },
+        {
+          "id": "gallery",
+          "top": 3883,
+          "height": 1102
+        },
+        {
+          "id": "merchant",
+          "top": 4984,
+          "height": 1545
+        },
+        {
+          "id": "rewards",
+          "top": 6529,
+          "height": 986
+        },
+        {
+          "id": "sectors",
+          "top": 7516,
+          "height": 714
+        },
+        {
+          "id": "pricing",
+          "top": 8229,
+          "height": 1078
+        },
+        {
+          "id": "faq",
+          "top": 9308,
+          "height": 990
+        },
+        {
+          "id": "final-cta",
+          "top": 10298,
+          "height": 373
+        },
+        {
+          "id": "footer",
+          "top": 10670,
+          "height": 372
+        }
+      ]
+    },
+    {
+      "viewport": 768,
+      "documentWidth": 768,
+      "horizontalOverflow": false,
+      "bodyWidth": 768,
+      "ctaFontSizes": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "ctaHeights": [
+        46,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "images": {
+        "total": 64,
+        "loaded": 64,
+        "failed": []
+      },
+      "fonts": {
+        "inter": true,
+        "playfair": true
+      },
+      "stylesheetLoaded": true,
+      "sections": [
+        {
+          "id": "header",
+          "top": 0,
+          "height": 84
+        },
+        {
+          "id": "hero",
+          "top": 128,
+          "height": 943
+        },
+        {
+          "id": "trust",
+          "top": 1071,
+          "height": 101
+        },
+        {
+          "id": "benefits",
+          "top": 1172,
+          "height": 1176
+        },
+        {
+          "id": "steps",
+          "top": 2348,
+          "height": 1299
+        },
+        {
+          "id": "demo",
+          "top": 3647,
+          "height": 1184
+        },
+        {
+          "id": "gallery",
+          "top": 4831,
+          "height": 1056
+        },
+        {
+          "id": "merchant",
+          "top": 5887,
+          "height": 1867
+        },
+        {
+          "id": "rewards",
+          "top": 7753,
+          "height": 964
+        },
+        {
+          "id": "sectors",
+          "top": 8718,
+          "height": 719
+        },
+        {
+          "id": "pricing",
+          "top": 9437,
+          "height": 1665
+        },
+        {
+          "id": "faq",
+          "top": 11102,
+          "height": 1043
+        },
+        {
+          "id": "final-cta",
+          "top": 12145,
+          "height": 330
+        },
+        {
+          "id": "footer",
+          "top": 12475,
+          "height": 605
+        }
+      ]
+    },
+    {
+      "viewport": 390,
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "bodyWidth": 390,
+      "ctaFontSizes": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "ctaHeights": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+      ],
+      "images": {
+        "total": 64,
+        "loaded": 64,
+        "failed": []
+      },
+      "fonts": {
+        "inter": true,
+        "playfair": true
+      },
+      "stylesheetLoaded": true,
+      "sections": [
+        {
+          "id": "header",
+          "top": 0,
+          "height": 70
+        },
+        {
+          "id": "hero",
+          "top": 142,
+          "height": 907
+        },
+        {
+          "id": "trust",
+          "top": 1049,
+          "height": 180
+        },
+        {
+          "id": "benefits",
+          "top": 1229,
+          "height": 1379
+        },
+        {
+          "id": "steps",
+          "top": 2609,
+          "height": 1604
+        },
+        {
+          "id": "demo",
+          "top": 4212,
+          "height": 1184
+        },
+        {
+          "id": "gallery",
+          "top": 5396,
+          "height": 1049
+        },
+        {
+          "id": "merchant",
+          "top": 6445,
+          "height": 2579
+        },
+        {
+          "id": "rewards",
+          "top": 9024,
+          "height": 1233
+        },
+        {
+          "id": "sectors",
+          "top": 10256,
+          "height": 898
+        },
+        {
+          "id": "pricing",
+          "top": 11154,
+          "height": 1926
+        },
+        {
+          "id": "faq",
+          "top": 13081,
+          "height": 1109
+        },
+        {
+          "id": "final-cta",
+          "top": 14190,
+          "height": 517
+        },
+        {
+          "id": "footer",
+          "top": 14707,
+          "height": 754
+        }
+      ]
+    },
+    {
+      "viewport": 320,
+      "documentWidth": 320,
+      "horizontalOverflow": false,
+      "bodyWidth": 320,
+      "ctaFontSizes": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "ctaHeights": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+      ],
+      "images": {
+        "total": 64,
+        "loaded": 64,
+        "failed": []
+      },
+      "fonts": {
+        "inter": true,
+        "playfair": true
+      },
+      "stylesheetLoaded": true,
+      "sections": [
+        {
+          "id": "header",
+          "top": 0,
+          "height": 70
+        },
+        {
+          "id": "hero",
+          "top": 142,
+          "height": 892
+        },
+        {
+          "id": "trust",
+          "top": 1034,
+          "height": 180
+        },
+        {
+          "id": "benefits",
+          "top": 1214,
+          "height": 1421
+        },
+        {
+          "id": "steps",
+          "top": 2636,
+          "height": 1575
+        },
+        {
+          "id": "demo",
+          "top": 4211,
+          "height": 1218
+        },
+        {
+          "id": "gallery",
+          "top": 5429,
+          "height": 1105
+        },
+        {
+          "id": "merchant",
+          "top": 6534,
+          "height": 2626
+        },
+        {
+          "id": "rewards",
+          "top": 9160,
+          "height": 1342
+        },
+        {
+          "id": "sectors",
+          "top": 10502,
+          "height": 868
+        },
+        {
+          "id": "pricing",
+          "top": 11370,
+          "height": 2107
+        },
+        {
+          "id": "faq",
+          "top": 13477,
+          "height": 1164
+        },
+        {
+          "id": "final-cta",
+          "top": 14641,
+          "height": 529
+        },
+        {
+          "id": "footer",
+          "top": 15169,
+          "height": 784
+        }
+      ]
+    },
+    {
+      "viewport": 390,
+      "mobileMenu": {
+        "expanded": "true",
+        "visible": true
+      }
+    }
+  ],
+  "prototypeInteractions": [
+    {
+      "interaction": "demo",
+      "sector": "restaurant",
+      "mechanic": "wheel",
+      "viewport": 1440,
+      "reward": "1 dessert"
+    },
+    {
+      "interaction": "demo",
+      "sector": "restaurant",
+      "mechanic": "scratch",
+      "viewport": 1440,
+      "reward": "1 dessert"
+    },
+    {
+      "interaction": "demo",
+      "sector": "beauty",
+      "mechanic": "wheel",
+      "viewport": 1440,
+      "reward": "un soin découverte"
+    },
+    {
+      "interaction": "demo",
+      "sector": "beauty",
+      "mechanic": "scratch",
+      "viewport": 1440,
+      "reward": "un soin découverte"
+    },
+    {
+      "interaction": "demo",
+      "sector": "retail",
+      "mechanic": "wheel",
+      "viewport": 1440,
+      "reward": "un produit découverte"
+    },
+    {
+      "interaction": "demo",
+      "sector": "retail",
+      "mechanic": "scratch",
+      "viewport": 1440,
+      "reward": "un produit découverte"
+    },
+    {
+      "interaction": "gallery-filter",
+      "selected": "wheel",
+      "visibleModels": 19
+    },
+    {
+      "interaction": "gallery-filter",
+      "selected": "scratch",
+      "visibleModels": 20
+    },
+    {
+      "interaction": "gallery-scroll",
+      "direction": "right",
+      "scrollLeft": 912
+    },
+    {
+      "interaction": "model-preview",
+      "selected": "Beauty Pop",
+      "open": true
+    },
+    {
+      "interaction": "merchant-image-zoom",
+      "open": true
+    },
+    {
+      "interaction": "demo",
+      "sector": "restaurant",
+      "mechanic": "wheel",
+      "viewport": 768,
+      "reward": "1 dessert"
+    },
+    {
+      "interaction": "demo",
+      "sector": "restaurant",
+      "mechanic": "scratch",
+      "viewport": 768,
+      "reward": "1 dessert"
+    },
+    {
+      "interaction": "demo",
+      "sector": "beauty",
+      "mechanic": "wheel",
+      "viewport": 768,
+      "reward": "un soin découverte"
+    },
+    {
+      "interaction": "demo",
+      "sector": "beauty",
+      "mechanic": "scratch",
+      "viewport": 768,
+      "reward": "un soin découverte"
+    },
+    {
+      "interaction": "demo",
+      "sector": "retail",
+      "mechanic": "wheel",
+      "viewport": 768,
+      "reward": "un produit découverte"
+    },
+    {
+      "interaction": "demo",
+      "sector": "retail",
+      "mechanic": "scratch",
+      "viewport": 768,
+      "reward": "un produit découverte"
+    },
+    {
+      "interaction": "gallery-filter",
+      "selected": "wheel",
+      "visibleModels": 19
+    },
+    {
+      "interaction": "gallery-filter",
+      "selected": "scratch",
+      "visibleModels": 20
+    },
+    {
+      "interaction": "gallery-scroll",
+      "direction": "right",
+      "scrollLeft": 552
+    },
+    {
+      "interaction": "model-preview",
+      "selected": "Beauty Pop",
+      "open": true
+    },
+    {
+      "interaction": "merchant-image-zoom",
+      "open": true
+    },
+    {
+      "interaction": "demo",
+      "sector": "restaurant",
+      "mechanic": "wheel",
+      "viewport": 390,
+      "reward": "1 dessert"
+    },
+    {
+      "interaction": "demo",
+      "sector": "restaurant",
+      "mechanic": "scratch",
+      "viewport": 390,
+      "reward": "1 dessert"
+    },
+    {
+      "interaction": "demo",
+      "sector": "beauty",
+      "mechanic": "wheel",
+      "viewport": 390,
+      "reward": "un soin découverte"
+    },
+    {
+      "interaction": "demo",
+      "sector": "beauty",
+      "mechanic": "scratch",
+      "viewport": 390,
+      "reward": "un soin découverte"
+    },
+    {
+      "interaction": "demo",
+      "sector": "retail",
+      "mechanic": "wheel",
+      "viewport": 390,
+      "reward": "un produit découverte"
+    },
+    {
+      "interaction": "demo",
+      "sector": "retail",
+      "mechanic": "scratch",
+      "viewport": 390,
+      "reward": "un produit découverte"
+    },
+    {
+      "interaction": "gallery-filter",
+      "selected": "wheel",
+      "visibleModels": 19
+    },
+    {
+      "interaction": "gallery-filter",
+      "selected": "scratch",
+      "visibleModels": 20
+    },
+    {
+      "interaction": "gallery-scroll",
+      "direction": "right",
+      "scrollLeft": 255
+    },
+    {
+      "interaction": "model-preview",
+      "selected": "Beauty Pop",
+      "open": true
+    },
+    {
+      "interaction": "merchant-image-zoom",
+      "open": true
+    },
+    {
+      "interaction": "demo",
+      "sector": "restaurant",
+      "mechanic": "wheel",
+      "viewport": 320,
+      "reward": "1 dessert"
+    },
+    {
+      "interaction": "demo",
+      "sector": "restaurant",
+      "mechanic": "scratch",
+      "viewport": 320,
+      "reward": "1 dessert"
+    },
+    {
+      "interaction": "demo",
+      "sector": "beauty",
+      "mechanic": "wheel",
+      "viewport": 320,
+      "reward": "un soin découverte"
+    },
+    {
+      "interaction": "demo",
+      "sector": "beauty",
+      "mechanic": "scratch",
+      "viewport": 320,
+      "reward": "un soin découverte"
+    },
+    {
+      "interaction": "demo",
+      "sector": "retail",
+      "mechanic": "wheel",
+      "viewport": 320,
+      "reward": "un produit découverte"
+    },
+    {
+      "interaction": "demo",
+      "sector": "retail",
+      "mechanic": "scratch",
+      "viewport": 320,
+      "reward": "un produit découverte"
+    },
+    {
+      "interaction": "gallery-filter",
+      "selected": "wheel",
+      "visibleModels": 19
+    },
+    {
+      "interaction": "gallery-filter",
+      "selected": "scratch",
+      "visibleModels": 20
+    },
+    {
+      "interaction": "gallery-scroll",
+      "direction": "right",
+      "scrollLeft": 240
+    },
+    {
+      "interaction": "model-preview",
+      "selected": "Beauty Pop",
+      "open": true
+    },
+    {
+      "interaction": "merchant-image-zoom",
+      "open": true
+    },
+    {
+      "interaction": "calculator",
+      "sliderInput": 50,
+      "numericAfterSlider": "50",
+      "numericInput": 40,
+      "sliderAfterNumeric": "40",
+      "synchronized": true,
+      "recalculated": "1 achat supplémentaire par mois",
+      "resetDefault": "2 achats supplémentaires par mois"
+    },
+    {
+      "interaction": "mobile-navigation",
+      "expanded": "true",
+      "visible": true
+    }
+  ],
+  "accessibility": [
+    {
+      "viewport": 1440,
+      "violations": []
+    },
+    {
+      "viewport": 768,
+      "violations": []
+    },
+    {
+      "viewport": 390,
+      "violations": []
+    },
+    {
+      "viewport": 320,
+      "violations": []
+    }
+  ],
+  "pageErrors": []
+}

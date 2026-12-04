@@ -48,11 +48,11 @@
     </header>
 
     <main id="contenu">
-      <section class="hero section-dark" id="hero" aria-labelledby="hero-title" data-section="hero">
-        <img class="hero-orbit" src="assets/motifs/orbite-prune.svg" alt="" aria-hidden="true">
+      <nav class="art-review wrap" aria-label="Comparer les propositions de Hero"><a href="?hero=h1#hero">H1 · Créativité lumineuse</a><a href="?hero=h2#hero">H2 · Expérience commerciale</a></nav>
+      <section class="hero art-hero" id="hero" aria-labelledby="hero-title" data-section="hero">
         <div class="hero-inner wrap">
           <div class="hero-copy">
-            <p class="eyebrow eyebrow-light">Le marketing ludique des commerces de proximité</p>
+            <p class="eyebrow">Le marketing ludique des commerces de proximité</p>
             <h1 id="hero-title">Faites jouer vos clients. <em>Donnez-leur envie de revenir.</em></h1>
             <p class="hero-lede">Créez des roues de la fortune et des tickets à gratter à votre image. Vos clients jouent grâce à un simple QR code, sans application.</p>
             <div class="hero-actions">
@@ -61,10 +61,17 @@
             </div>
             <p class="hero-assurance">30 jours gratuits · Sans carte bancaire · Sans engagement</p>
           </div>
-          <div class="hero-visual" aria-label="Parcours de démonstration du Bistro : QR code, roue, puis confirmation d’un dessert">
-            <figure class="hero-phone"><img src="assets/demo/wheel-restaurant.webp" alt="Capture de démonstration du jeu Le Bistro avec les lots dessert, boisson, café et les cases perdu ; données de démonstration." width="311" height="616" fetchpriority="high"><figcaption>02 · Jouez</figcaption></figure>
-            <figure class="hero-poster"><img src="assets/merchant/poster-a4-preview.webp" alt="Affiche A4 du Bistro avec QR de test non utilisable ; visuel de démonstration." width="620" height="877"><figcaption>01 · Scannez</figcaption></figure>
-            <figure class="hero-confirmation"><img src="assets/demo/gain-confirmation.webp" alt="Confirmation du gain : un dessert. QR de démonstration non utilisable." width="262" height="502"><figcaption>03 · Retrouvez votre gain</figcaption></figure>
+          <div class="art-visual">
+            <div class="art-set art-light">
+  <figure class="art-poster"><img src="assets/demo/poster-pop.svg" alt="Affiche Okado beauty-pop avec un QR de prévisualisation"></figure>
+  <figure class="art-phone"><img src="assets/gallery/catalog-beauty-pop.webp" alt="Aperçu du jeu Okado correspondant"></figure>
+  <div class="art-win"><span aria-hidden="true">✓</span><div><strong>Gain confirmé</strong><small>−10 % à la prochaine visite</small></div></div>
+</div>
+            <div class="art-set art-scene">
+  <figure class="art-poster"><img src="assets/demo/poster-roadtrip.svg" alt="Affiche Okado travel-scratch-roadtrip avec un QR de prévisualisation"></figure>
+  <figure class="art-phone"><img src="assets/gallery/catalog-travel-scratch-roadtrip.webp" alt="Aperçu du jeu Okado correspondant"></figure>
+  <div class="art-win"><span aria-hidden="true">✓</span><div><strong>Gain confirmé</strong><small>Un cadeau découverte</small></div></div>
+</div>
           </div>
         </div>
       </section>
@@ -93,9 +100,8 @@
               <div><p class="eyebrow">02 · Animation</p><h3>Animez votre commerce</h3><p>Une roue ou un ticket à gratter aux couleurs de votre commerce, directement depuis un QR code.</p></div>
             </article>
             <article class="benefit-side benefit-relationship">
-              <div class="contact-crops" aria-label="Deux extraits de l’interface de consentement">
-                <figure class="contact-person"><figcaption>Camille</figcaption><img src="assets/merchant/consent-row-opted-in.webp" alt="Extrait de l’interface Okado : consentement marketing enregistré le 30 novembre 2026 à 13 h ; donnée de démonstration." loading="lazy"></figure>
-                <figure class="contact-person"><figcaption>Morgan</figcaption><img src="assets/merchant/consent-row-no.webp" alt="Extrait de l’interface Okado : aucun consentement marketing enregistré ; donnée de démonstration." loading="lazy"></figure>
+              <div class="relation-art" role="img" aria-label="Les contacts recueillis lors des jeux peuvent entretenir la relation avec les clients qui acceptent les offres">
+                <span class="relation-spark" aria-hidden="true">✦</span><span class="relation-stack" aria-hidden="true">✉</span><span class="relation-label">Contacts recueillis</span><span class="relation-consent">✓ Accord facultatif</span>
               </div>
               <div><p class="eyebrow">03 · Relation client</p><h3>Développez votre relation client</h3><p>Gardez le lien avec les clients qui souhaitent recevoir vos offres. Le consentement marketing est facultatif et ne conditionne ni le jeu ni le gain.</p></div>
             </article>
@@ -116,12 +122,9 @@
         </div>
       </section>
 
-      <section class="demo section" id="demo" aria-labelledby="demo-title" data-section="demo">
+      <section class="demo section" id="demo" aria-label="Démonstration interactive" data-section="demo">
         <div class="wrap">
-          <div class="section-heading heading-split">
-            <div><p class="eyebrow">Démo interactive</p><h2 id="demo-title">Du jeu à l’e-mail de gain</h2></div>
-            <p class="section-intro">Choisissez une activité et testez le parcours avec des coordonnées de démonstration. La participation et l’e-mail sont simulés.</p>
-          </div>
+
           <div class="demo-mount" data-demo-explorer></div>
         </div>
       </section>
@@ -144,10 +147,10 @@
               </select>
             </label>
           </div>
-          <p class="catalog-count" id="catalog-count" data-catalog-count role="status" aria-live="polite">39 modèles proposés à la création · aperçu de campagne existante inclus séparément.</p>
-          <div class="gallery-rail-controls"><p>Faites défiler les aperçus ou utilisez les flèches. Les options varient selon le modèle.</p><div role="group" aria-label="Faire défiler les modèles"><button type="button" data-gallery-scroll="left" aria-label="Modèles précédents" aria-controls="model-grid">←</button><button type="button" data-gallery-scroll="right" aria-label="Modèles suivants" aria-controls="model-grid">→</button></div></div>
-          <div class="model-grid" id="model-grid" data-model-grid role="region" aria-label="Galerie défilante des modèles de jeux Okado" aria-describedby="catalog-count catalog-disclaimer" tabindex="0"></div>
-          <p class="note" id="catalog-disclaimer">Confetti est montré comme exemple d’une campagne existante et n’est plus proposé aux nouvelles créations. Les textes et les lots visibles dans les aperçus sont des données de démonstration.</p>
+          <p class="catalog-count" id="catalog-count" data-catalog-count role="status" aria-live="polite">39 modèles</p>
+          <div class="gallery-rail-controls"><p>Parcourez les modèles</p><div role="group" aria-label="Faire défiler les modèles"><button type="button" data-gallery-scroll="left" aria-label="Modèles précédents" aria-controls="model-grid">←</button><button type="button" data-gallery-scroll="right" aria-label="Modèles suivants" aria-controls="model-grid">→</button></div></div>
+          <div class="model-grid" id="model-grid" data-model-grid role="region" aria-label="Galerie défilante des modèles de jeux Okado" aria-describedby="catalog-count" tabindex="0"></div>
+
           <a class="button" href="https://app.okado.app/inscription">Créer mon jeu</a>
         </div>
       </section>
@@ -155,14 +158,14 @@
       <section class="merchant section-dark" id="espace-marchand" aria-labelledby="merchant-title" data-section="merchant">
         <div class="wrap">
           <div class="section-heading heading-split heading-dark"><div><p class="eyebrow eyebrow-light">Votre espace marchand</p><h2 id="merchant-title">Toute votre opération,<br>sous contrôle.</h2></div><p class="section-intro">Retrouvez vos jeux et leurs participations. Consultez les gains attribués et les retraits validés, puis ajustez vos lots pour les prochaines parties.</p></div>
-          <p class="merchant-proof-note"><span aria-hidden="true">●</span> Captures Okado · données de démonstration</p>
+          <p class="merchant-proof-note"><span aria-hidden="true">●</span> Indicateurs illustratifs</p>
           <div class="merchant-grid">
             <article class="merchant-card merchant-dashboard"><div class="merchant-card-heading"><div><p class="eyebrow">01 · Vue d’ensemble</p><h3>Vos jeux en un regard</h3></div></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/dashboard-overview.webp" data-zoom-src-mobile="assets/merchant/dashboard-mobile.webp" data-zoom-alt="Extrait du tableau de bord Okado : indicateurs et liste des jeux avec données de démonstration." aria-label="Agrandir l’extrait du tableau de bord"><picture><source media="(max-width: 600px)" srcset="assets/merchant/dashboard-mobile.webp"><img src="assets/merchant/dashboard-overview.webp" alt="Extrait du tableau de bord Okado avec les indicateurs et la liste des jeux ; données synthétiques de démonstration." loading="lazy"></picture></button><p class="screen-caption">Indicateurs et liste des jeux</p></article>
-            <article class="merchant-card merchant-editor"><div class="merchant-card-heading"><div><p class="eyebrow">02 · Personnalisation</p><h3>Choisissez votre univers</h3></div></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/editor-appearance.webp" data-zoom-src-mobile="assets/merchant/editor-appearance-mobile.webp" data-zoom-alt="Capture de démonstration de l’éditeur Okado à l’étape Apparence : modèles, réglages et aperçu de roue." aria-label="Agrandir la capture de l’éditeur"><img src="assets/merchant/editor-appearance-mobile.webp" alt="Éditeur Okado à l’étape Apparence, avec modèles, options de couleur et aperçu de roue." loading="lazy"></button><p class="screen-caption">Étape Apparence · modèles et réglages</p></article>
-            <article class="merchant-card merchant-rewards"><div class="merchant-card-heading"><div><p class="eyebrow">03 · Récompenses</p><h3>Vos lots, vos règles</h3></div></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/rewards-config.webp" data-zoom-alt="Capture de démonstration de l’éditeur des lots avec probabilités, stocks, coûts, conditions et validité ; valeurs synthétiques." aria-label="Agrandir la configuration des lots"><img src="assets/merchant/rewards-config.webp" alt="Configuration Okado des lots, avec répartition des chances, stocks, coûts, conditions et validité ; valeurs de démonstration." loading="lazy"></button><p class="screen-caption">Répartition des chances · stocks · conditions</p></article>
-            <article class="merchant-card merchant-posters"><div class="merchant-card-heading"><div><p class="eyebrow">04 · Supports</p><h3>Affichez votre jeu</h3></div></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/poster-builder.webp" data-zoom-alt="Capture du générateur d’affiches avec la galerie des modèles et l’aperçu A4/A5." aria-label="Agrandir le générateur d’affiches"><img src="assets/merchant/poster-builder.webp" alt="Générateur Okado avec les modèles d’affiche et l’aperçu A4/A5." loading="lazy"></button><p class="screen-caption">Choix du modèle et aperçu imprimable</p></article>
-            <article class="merchant-card merchant-gains"><div class="merchant-card-heading"><div><p class="eyebrow">05 · Gains</p><h3>Suivez les retraits</h3></div></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/gains-status-redeem.webp" data-zoom-alt="Capture de démonstration des gains Okado : statuts retiré, à retirer et expiré, lots et commandes de validation ; données synthétiques." aria-label="Agrandir la capture des gains"><img src="assets/merchant/gains-status-redeem.webp" alt="Suivi Okado des gains avec statuts, lots, envoi d’e-mail et commandes de retrait ; données de démonstration." loading="lazy"></button><p class="screen-caption">Statuts des gains · e-mail · retrait</p></article>
-            <article class="merchant-card merchant-contacts"><div class="merchant-card-heading"><div><p class="eyebrow">06 · Contacts et consentements</p><h3>Un consentement distinct et facultatif</h3></div></div><div class="contact-bento"><div class="contact-sample"><strong>Camille</strong><span>Consentement marketing</span><img src="assets/merchant/consent-row-opted-in.webp" alt="Extrait de l’interface Okado avec consentement enregistré le 30 novembre 2026 à 13 h ; donnée de démonstration." loading="lazy"></div><div class="contact-sample"><strong>Morgan</strong><span>Consentement marketing</span><img src="assets/merchant/consent-row-no.webp" alt="Extrait de l’interface Okado sans consentement marketing enregistré ; donnée de démonstration." loading="lazy"></div><p>Le consentement aux offres est facultatif. Il reste séparé de la participation et du gain.</p></div></article>
+            <article class="merchant-card merchant-editor"><div class="merchant-card-heading"><div><p class="eyebrow">02 · Personnalisation</p><h3>Choisissez votre univers</h3></div></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/editor-appearance.webp" data-zoom-src-mobile="assets/merchant/editor-appearance-mobile.webp" data-zoom-alt="Capture de démonstration de l’éditeur Okado à l’étape Apparence : modèles, réglages et aperçu de roue." aria-label="Agrandir la capture de l’éditeur"><span class="feature-art edit-art"><img src="assets/gallery/catalog-beauty-pop.webp" alt=""><img class="edit-excerpt" src="assets/merchant/appearance-settings-excerpt.webp" alt="Réglages de l’apparence : modèles, couleurs et texte, logo et arrière-plan"></span></button><p class="screen-caption">Étape Apparence · modèles et réglages</p></article>
+            <article class="merchant-card merchant-rewards"><div class="merchant-card-heading"><div><p class="eyebrow">03 · Récompenses</p><h3>Vos lots, vos règles</h3></div></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/rewards-config.webp" data-zoom-alt="Capture de démonstration de l’éditeur des lots avec probabilités, stocks, coûts, conditions et validité ; valeurs synthétiques." aria-label="Agrandir la configuration des lots"><span class="feature-art prize-art"><span class="gift-mark" aria-hidden="true">✦</span><strong>Un cadeau à gagner</strong><span class="art-chips"><span>Probabilités</span><span>Stocks</span><span>Conditions</span></span></span></button><p class="screen-caption">Répartition des chances · stocks · conditions</p></article>
+            <article class="merchant-card merchant-posters"><div class="merchant-card-heading"><div><p class="eyebrow">04 · Supports</p><h3>Affichez votre jeu</h3></div></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/poster-builder.webp" data-zoom-alt="Capture du générateur d’affiches avec la galerie des modèles et l’aperçu A4/A5." aria-label="Agrandir le générateur d’affiches"><span class="feature-art poster-art"><img src="assets/demo/poster-pop.svg" alt="Affiche Maison Botanique"><img src="assets/demo/poster-roadtrip.svg" alt="Affiche Agence Voyage"></span></button><p class="screen-caption">Choix du modèle et aperçu imprimable</p></article>
+            <article class="merchant-card merchant-gains"><div class="merchant-card-heading"><div><p class="eyebrow">05 · Gains</p><h3>Suivez les retraits</h3></div></div><button class="zoom-trigger" type="button" data-zoom-src="assets/merchant/gains-status-redeem.webp" data-zoom-alt="Capture de démonstration des gains Okado : statuts retiré, à retirer et expiré, lots et commandes de validation ; données synthétiques." aria-label="Agrandir la capture des gains"><span class="feature-art gains-art"><strong>Du gain au retrait</strong><img src="assets/merchant/gains-excerpt.webp" alt="Extrait Okado avec le statut et la commande de validation du retrait"></span></button><p class="screen-caption">Statuts des gains · e-mail · retrait</p></article>
+            <article class="merchant-card merchant-contacts"><div class="merchant-card-heading"><div><p class="eyebrow">06 · Contacts et consentements</p><h3>Un consentement distinct et facultatif</h3></div></div><div class="merchant-contact-art"><span class="contact-symbol" aria-hidden="true">◎</span><div><strong>Contacts recueillis</strong><p>Le choix de chacun reste visible.</p></div><div class="contact-states"><span>✓ Accord enregistré</span><span>— Sans accord</span></div></div></article>
           </div>
           <a class="button button-light" href="https://www.okado.app/comment-ca-marche">Découvrir le suivi des gains</a>
         </div>

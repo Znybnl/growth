@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 
 const mockup = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const screenshots = resolve(mockup, "screenshots-final");
+const screenshots = resolve(mockup, "screenshots-review");
 const fullDir = resolve(screenshots, "full");
 const sectionDir = resolve(screenshots, "sections");
 const demoDir = resolve(screenshots, "demo");
@@ -150,6 +150,10 @@ for (const viewport of viewports) {
   accessibility.push({ viewport: viewport.width, violations: accessibilityResult });
   responsive.push(measures);
   full.push(await saveScreenshot(`full/page-${viewport.name}.webp`, page.locator("body")));
+  await page.evaluate(() => { document.documentElement.dataset.hero = "h2"; });
+  await prepareImages();
+  sections.push(await saveScreenshot(`sections/hero-h2-${viewport.name}.webp`, page.locator("#hero")));
+  await page.evaluate(() => { document.documentElement.dataset.hero = "h1"; });
   {
     for (const section of measures.sections) {
       sections.push(await saveScreenshot(`sections/${section.id}-${viewport.name}.webp`, page.locator(`[data-section="${section.id}"]`)));
@@ -224,14 +228,14 @@ for (const viewport of viewports) {
     prototypeInteractions.push({ interaction: "gallery-scroll", direction: "right", scrollLeft: galleryScroll });
     await page.locator('[data-gallery-scroll="left"]').click();
     await page.waitForFunction(() => document.querySelector("[data-model-grid]").scrollLeft === 0);
-    await page.locator('[data-model-open="scratch-confetti"]').click();
+    await page.locator('[data-model-open="beauty-pop"]').click();
     await settle();
     assert.equal(await page.locator("[data-model-dialog]").evaluate((dialog) => dialog.open), true, "The model preview dialog did not open.");
-    assert.equal((await page.locator("[data-model-title]").textContent()).trim(), "Confetti", "The model dialog must show Confetti.");
-    prototypeInteractions.push({ interaction: "model-preview", selected: "Confetti", open: true });
-    full.push(await saveScreenshot(`states/gallery-confetti-preview-${viewport.name}.webp`, page.locator("[data-model-dialog]")));
+    assert.equal((await page.locator("[data-model-title]").textContent()).trim(), "Beauty Pop", "The model dialog must show Beauty Pop.");
+    prototypeInteractions.push({ interaction: "model-preview", selected: "Beauty Pop", open: true });
+    full.push(await saveScreenshot(`states/gallery-beauty-pop-preview-${viewport.name}.webp`, page.locator("[data-model-dialog]")));
     await page.keyboard.press("Escape");
-    assert.equal(await page.locator('[data-model-open="scratch-confetti"]:focus').count(), 1);
+    assert.equal(await page.locator('[data-model-open="beauty-pop"]:focus').count(), 1);
     await page.locator("[data-zoom-src]").first().click();
     await settle();
     assert.equal(await page.locator("[data-image-dialog]").evaluate((dialog) => dialog.open), true, "The merchant image preview did not open.");

@@ -1,3 +1,4 @@
+document.documentElement.dataset.hero = new URLSearchParams(location.search).get("hero") === "h2" ? "h2" : "h1";
 const menuButton = document.querySelector("[data-menu-toggle]");
 const mobileNav = document.querySelector("#navigation-mobile");
 
@@ -128,7 +129,7 @@ function updateGalleryFilters() {
     else if (visible) visibleAvailable += 1;
   }
   if (galleryCount) {
-    const availableText = `${visibleAvailable} modèle${visibleAvailable === 1 ? "" : "s"} proposé${visibleAvailable === 1 ? "" : "s"} à la création`;
+    const availableText = `${visibleAvailable} modèle${visibleAvailable === 1 ? "" : "s"}`;
     const existingText = visibleExisting ? ` · ${visibleExisting} exemple${visibleExisting === 1 ? "" : "s"} de campagne existante` : "";
     galleryCount.textContent = `${availableText}${existingText}`;
   }

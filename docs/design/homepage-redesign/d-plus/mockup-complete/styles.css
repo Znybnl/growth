@@ -722,3 +722,92 @@ h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;letter-spacin
   .merchant-dashboard picture { display: block; max-height: 410px; overflow: hidden; }
   .merchant { padding-block: 48px; }
 }
+
+/* DA-00 review proposals */
+.art-review { display:flex; flex-wrap:wrap; gap:8px 20px; padding-block:12px; font-size:13px; font-weight:700; }
+.art-hero { background:#fffbf6; color:#302039; overflow:hidden; }
+.art-hero h1 { color:#302039; }
+.art-hero h1 em { color:#5f12ba; }
+.art-hero .hero-lede,.art-hero .hero-assurance { color:#55485e; }
+.art-hero .button-outline { color:#351e44; border-color:#a48cad; background:#fff; }
+.art-visual,.art-set { position:relative; min-width:0; }
+.art-set { height:clamp(360px,43vw,550px); isolation:isolate; border-radius:36px 36px 110px 36px; overflow:hidden; }
+.art-set figure { position:absolute; margin:0; }
+.art-set figure img { display:block; width:100%; }
+.art-light { background:radial-gradient(circle at 75% 22%,#fff5fb 0 13%,transparent 14%), repeating-radial-gradient(circle at 66% 52%,transparent 0 42px,#fff7 43px 44px,transparent 45px 63px),#e8d9ff; }
+.art-poster { width:46%; left:11%; top:13%; transform:rotate(-12deg); box-shadow:0 20px 34px #30203942; }
+.art-phone { width:43%; top:18%; right:12%; border:7px solid #291d36; border-radius:25px; overflow:hidden; box-shadow:0 24px 44px #30203960; }
+.art-win { position:absolute; right:6%; bottom:10%; display:flex; align-items:center; gap:9px; background:#fff; border-radius:15px; padding:10px 14px; box-shadow:0 10px 34px #30203935; font-size:14px; color:#302039; }
+.art-win>span { background:#e4f6e8; color:#195b34; padding:3px 8px; border-radius:50%; }
+.art-win small { display:block; color:#584962; }
+.art-scene { display:none; background:linear-gradient(180deg,#34211315,#42250044),url("assets/photos/vis-35-desktop.webp") center/cover; border-radius:24px; }
+[data-hero="h2"] .art-light { display:none; }
+[data-hero="h2"] .art-scene { display:block; }
+[data-hero="h2"] .art-hero { background:#fff7eb; }
+[data-hero="h2"] .art-poster { width:43%; left:49%; top:8%; transform:rotate(5deg); }
+[data-hero="h2"] .art-phone { width:46%; top:29%; left:12%; transform:rotate(-8deg); }
+[data-hero="h2"] .art-win { right:7%; bottom:9%; }
+@media(max-width:600px) {
+  .art-hero,.art-hero .hero-inner { min-height:0; }
+  .art-set { height:clamp(290px,89vw,420px); border-radius:22px; }
+  .art-phone { border-width:5px; border-radius:18px; }
+  .art-win { font-size:12px; }
+}
+
+.relation-art { position:relative; display:grid; place-content:center; justify-items:center; gap:8px; min-height:185px; padding:16px; background:radial-gradient(circle at 70% 22%,#fff1c7 0 12%,transparent 13%),#dcc8fc; color:#352143; }
+.relation-stack { display:grid; place-items:center; width:84px; height:56px; transform:rotate(-9deg); border:2px solid #fff; border-radius:15px; background:#6c00f6; color:#fff; font-size:31px; box-shadow:10px 8px 0 #f4eafa; }
+.relation-spark { position:absolute; top:14%; right:18%; color:#6225a6; font-size:28px; }
+.relation-label,.relation-consent { font-weight:700; text-align:center; font-size:13px; }
+.relation-consent { background:#fff; padding:4px 8px; border-radius:12px; }
+.benefit-relationship>div.relation-art { align-self:stretch; padding:16px; }
+.feature-art { display:flex; position:relative; min-height:220px; overflow:hidden; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; padding:16px; color:#302039; }
+.edit-art { background:#f0dcfb; }
+.merchant-editor .edit-art img { max-width:42%; width:118px; height:auto; border:4px solid #2a1e35; border-radius:14px; }
+.edit-settings,.art-chips { display:grid; text-align:left; gap:7px; }
+.edit-settings span,.art-chips span,.contact-states span { background:#fff; padding:6px 9px; border-radius:8px; font-size:12px; }
+.prize-art { flex-direction:column; background:radial-gradient(circle at center,#fff9ec,#f7e7fa); }
+.gift-mark { display:grid; place-items:center; width:65px; height:65px; transform:rotate(-8deg); border-radius:16px; color:#fff; background:#6c00f6; font-size:40px; }
+.art-chips { display:flex; flex-wrap:wrap; justify-content:center; }
+.poster-art { background:#e7d8fb; flex-wrap:nowrap; }
+.merchant-posters .poster-art img { width:44%; height:auto; box-shadow:0 12px 25px #30203942; transform:rotate(-7deg); }
+.merchant-posters .poster-art img+img { transform:rotate(6deg); }
+.gains-art { flex-direction:column; background:#faf2e2; }
+.merchant-gains .gains-art img { height:auto; width:100%; }
+.merchant-contact-art { display:flex; align-items:center; flex-wrap:wrap; gap:16px; padding:18px; border-radius:14px; background:#efe5ff; }
+.contact-symbol { font-size:30px; color:#592090; }
+.merchant-contact-art p { margin:4px 0 0; }
+.contact-states { display:flex; gap:8px; flex-wrap:wrap; }
+@media(max-width:600px) {
+  .feature-art { min-height:170px; }
+  .model-grid .model-card { flex-basis:min(72vw,245px); }
+  .model-preview { height:235px; }
+  .model-preview>img { height:225px; }
+}
+
+/* The mounted product component keeps its state machine and focus behavior. */
+.demo-mount [data-variant] > div:has([data-testid="demo-phone"]) { display:block; border:0; background:#eee2fb; }
+.demo-mount [data-variant] > div:has([data-testid="demo-phone"]) > div:has([data-testid="demo-phone"]) { background:radial-gradient(ellipse at 50% 40%,#fff3e1 0 14%,transparent 60%),repeating-radial-gradient(circle at 50% 48%,transparent 0 55px,#fff7 56px 57px,transparent 58px 75px),#e8dafa; padding-block:18px; }
+.demo-mount [data-variant] aside { display:none; }
+.demo-mount [data-variant] aside:has(a[href$="/inscription"]) { display:grid; place-content:center; padding:10px 15px 20px; background:#e8dafa; }
+.demo-mount [data-variant] aside :is(h3,p) { display:none; }
+.demo-mount nav a { text-decoration:none; }
+.demo-mount .demo-intro { color:#584962; margin:0 0 12px; }
+@media(min-width:900px) {
+  .demo-mount > div { display:grid; grid-template-columns:minmax(0, .38fr) minmax(0, .62fr); grid-template-rows:auto auto 1fr; gap:0 26px; align-items:start; }
+  .demo-mount > div > :has(nav) { grid-column:1; grid-row:1; align-self:end; }
+  .demo-mount > div > [aria-label="Type de jeu"] { grid-column:1; grid-row:2; justify-content:start; }
+  .demo-mount [data-variant] { grid-column:2; grid-row:1/4; }
+}
+@media(max-width:899px) { .demo-mount > div > [aria-label="Type de jeu"] { display:flex; } }
+.demo-mount [data-variant] { width:100%; min-width:0; margin:0; }
+@media(min-width:900px) {
+  .demo-mount > div > :has(nav) { margin-top:clamp(38px, 8vw, 125px); }
+  .demo-mount > div > :has(nav) h2 { font-size:clamp(33px,3.8vw,58px); }
+}
+.merchant-editor .edit-art .edit-excerpt { max-width:52%; width:166px; height:auto; border:0; border-radius:10px; box-shadow:0 10px 24px #30203921; }
+.benefit-relationship>div.relation-art { grid-column:auto; grid-row:auto; }
+.benefit-relationship>div:not(.relation-art) { grid-column:auto; grid-row:auto; }
+@media(max-width:600px) {
+  .benefit-relationship>div.relation-art { grid-column:1; grid-row:1; }
+  .benefit-relationship>div:not(.relation-art) { grid-column:1; grid-row:2; }
+}
