@@ -51,16 +51,16 @@
       "source": "apps/web-app/src/lib/travel-scratch-themes.ts"
     },
     {
-      "id": "travel-sunset-drive",
-      "name": "Sunset Drive",
+      "id": "restaurant-pop",
+      "name": "Signature",
       "gameType": "wheel",
       "sectors": [
         "all"
       ],
-      "business": "travel",
-      "background": "#35166c",
-      "description": "Promenade au soleil couchant et roue corail.",
-      "source": "apps/web-app/src/lib/travel-wheel-themes.ts"
+      "business": "restaurant",
+      "background": "#ffffff",
+      "description": "Épuré et raffiné.",
+      "source": "apps/web-app/src/components/merchant/campaign-wizard.tsx"
     },
     {
       "id": "scratch-christmas-evergreen",
@@ -73,6 +73,18 @@
       "background": "#f5eddd",
       "description": "Papier vert profond, rubans rouges et paquets cadeaux.",
       "source": "apps/web-app/src/lib/christmas-scratch-templates.ts"
+    },
+    {
+      "id": "travel-sunset-drive",
+      "name": "Sunset Drive",
+      "gameType": "wheel",
+      "sectors": [
+        "all"
+      ],
+      "business": "travel",
+      "background": "#35166c",
+      "description": "Promenade au soleil couchant et roue corail.",
+      "source": "apps/web-app/src/lib/travel-wheel-themes.ts"
     },
     {
       "id": "beauty-scratch-botanical",
@@ -229,18 +241,6 @@
       "background": "#fff1f4",
       "description": "Roue lumineuse et personnalisable.",
       "source": "apps/web-app/src/components/merchant/beauty-wheel-template-gallery.tsx"
-    },
-    {
-      "id": "restaurant-pop",
-      "name": "Signature",
-      "gameType": "wheel",
-      "sectors": [
-        "all"
-      ],
-      "business": "restaurant",
-      "background": "#ffffff",
-      "description": "Épuré et raffiné.",
-      "source": "apps/web-app/src/components/merchant/campaign-wizard.tsx"
     },
     {
       "id": "beauty-nude",

@@ -48,7 +48,7 @@ Retenir :
 - Encre : #24142A.
 - Blanc : #FFFFFF.
 
-Utiliser le prune pour les chapitres à forte valeur graphique, notamment le Hero et l'espace marchand.
+Réserver le prune aux chapitres à forte valeur graphique comme l’espace marchand. Le Hero H1 utilise un fond ivoire, une scène lavande et des titres prune et violet.
 
 Conserver une majorité de surfaces lumineuses dans le reste de la page.
 
@@ -129,7 +129,7 @@ Ne pas masquer la roue de la fortune.
 
 Éviter de superposer plusieurs cadres photographiques ou plusieurs petits smartphones.
 
-La photographie de restaurant actuellement utilisée en arrière-plan est facultative. Privilégier une composition graphique épurée sur fond prune si cela améliore la lisibilité et la dimension multisectorielle.
+La composition retenue est H1 — Créativité lumineuse. Le smartphone et l’affiche restent distincts et la confirmation de gain laisse la roue lisible. H2 reste dans les archives de conception.
 
 ### Cohérence des ressources
 
@@ -380,3 +380,7 @@ L'objectif est de finaliser la direction artistique et de préparer l'intégrati
 Le propriétaire a validé le Hero D+ desktop/mobile et la recommandation Playfair Display, puis demandé la production des ressources. Les captures marchandes VIS-24…29 et les ressources visuelles VIS-10, VIS-11 et VIS-30…35 sont réunies dans `docs/design/homepage-redesign/d-plus/resources/`, avec les sources, les recadrages responsive, la provenance et les limites d’usage.
 
 Le lot est remis pour revue propriétaire. La maquette complète haute fidélité ne commence qu’après validation de ce lot. L’issue #914 et la PR #909 restent ouvertes ; #910 et #912 restent distinctes et ouvertes. Aucun code applicatif, contenu commercial, parcours, analytics, consentement, déploiement ou merge n’est inclus dans cet addendum.
+
+## Arbitrage final du propriétaire
+
+Le Hero H1 est retenu pour la maquette finale. La galerie expose les 39 modèles disponibles à la création, avec filtres, défilement et aperçu agrandi. Les modèles retirés sont exclus. La validation du prototype complet reste requise avant DA-01.

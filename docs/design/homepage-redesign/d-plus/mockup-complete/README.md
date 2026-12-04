@@ -1,6 +1,7 @@
-# Prototype D+ pour revue graphique
+# Prototype D+ — H1
 
-Ouvrir `index.html` après extraction. Les liens H1 et H2 en haut de page permettent de comparer les propositions. La démonstration interactive fonctionne localement.
+Extraire l’archive et ouvrir `index.html`. La démo fonctionne localement.
 
-- [Comparatifs, provenance et recette](../arbitrage-graphique-da00.md)
-- [Captures et contrôles](screenshots-review/render-manifest.json)
+- [Rapport de livraison](../livraison-finale-h1.md)
+- [Captures et contrôles](screenshots-delivery/render-manifest.json)
+- [Archive des propositions H1 et H2](../arbitrage-graphique-da00.md)

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 
 const mockup = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const screenshots = resolve(mockup, "screenshots-review");
+const screenshots = resolve(mockup, "screenshots-delivery");
 const fullDir = resolve(screenshots, "full");
 const sectionDir = resolve(screenshots, "sections");
 const demoDir = resolve(screenshots, "demo");
@@ -150,10 +150,6 @@ for (const viewport of viewports) {
   accessibility.push({ viewport: viewport.width, violations: accessibilityResult });
   responsive.push(measures);
   full.push(await saveScreenshot(`full/page-${viewport.name}.webp`, page.locator("body")));
-  await page.evaluate(() => { document.documentElement.dataset.hero = "h2"; });
-  await prepareImages();
-  sections.push(await saveScreenshot(`sections/hero-h2-${viewport.name}.webp`, page.locator("#hero")));
-  await page.evaluate(() => { document.documentElement.dataset.hero = "h1"; });
   {
     for (const section of measures.sections) {
       sections.push(await saveScreenshot(`sections/${section.id}-${viewport.name}.webp`, page.locator(`[data-section="${section.id}"]`)));

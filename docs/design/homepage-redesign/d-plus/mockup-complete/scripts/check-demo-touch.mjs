@@ -37,4 +37,4 @@ try {
 } finally {
   await browser.close();
 }
-await writeFile(new URL("../screenshots-review/touch-manifest.json",import.meta.url), JSON.stringify(outcomes,null,2)+"\n");
+await writeFile(new URL("../screenshots-delivery/touch-manifest.json",import.meta.url), JSON.stringify(outcomes,null,2)+"\n");

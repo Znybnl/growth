@@ -1,4 +1,3 @@
-document.documentElement.dataset.hero = new URLSearchParams(location.search).get("hero") === "h2" ? "h2" : "h1";
 const menuButton = document.querySelector("[data-menu-toggle]");
 const mobileNav = document.querySelector("#navigation-mobile");
 

@@ -811,3 +811,36 @@ h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;letter-spacin
   .benefit-relationship>div.relation-art { grid-column:1; grid-row:1; }
   .benefit-relationship>div:not(.relation-art) { grid-column:1; grid-row:2; }
 }
+
+/* H1, composition retenue */
+.art-light .art-poster { width:43%; left:6%; top:13%; transform:rotate(-8deg); }
+.art-light .art-phone { width:42%; top:12%; right:6%; }
+.art-light .art-win { right:7%; bottom:5%; }
+.relation-art { gap:14px; }
+.relation-people { display:flex; align-items:center; justify-content:center; padding-inline:8px; }
+.relation-people span { display:grid; place-items:center; width:45px; height:45px; margin-inline:-4px; border:2px solid white; border-radius:50%; background:#fff0d3; color:#4b2858; font-size:12px; font-weight:800; }
+.relation-people span:nth-child(2) { background:#8537ce; color:#fff; transform:translateY(-8px); }
+.relation-people span:nth-child(3) { background:#f7d8ed; }
+.relation-card { display:flex; align-items:center; gap:9px; border-radius:13px; padding:9px 12px; text-align:left; background:#fff; box-shadow:0 10px 24px #30203924; }
+.relation-card>span { color:#6c00f6; font-size:20px; }
+.relation-card strong,.relation-card small { display:block; font-size:12px; }
+.relation-card small { margin-top:3px; color:#55485e; }
+.demo-mount [data-variant]+div,.demo-mount nav { gap:8px; }
+.demo-mount header h2 { font-size:clamp(35px, 4vw, 58px); font-weight:400; letter-spacing:-.04em; }
+.demo-mount nav a,.demo-mount [aria-label="Type de jeu"] button { justify-content:center; text-align:center; min-height:44px; padding:8px 11px; font-size:13px; font-weight:650; }
+.demo-mount nav a[aria-current],.demo-mount [aria-label="Type de jeu"] button[aria-pressed="true"] { color:#fff; background:#5a0bc1; border-color:#5a0bc1; }
+.prize-art { display:grid; grid-template-rows:108px auto; padding:0; gap:0; }
+.merchant-rewards .prize-art .prize-photo { display:block; width:100%; height:108px; object-fit:cover; }
+.prize-detail { display:grid; padding:9px; justify-items:start; gap:5px; background:#fff; }
+.merchant-rewards .prize-detail img { max-width:100%; width:auto; height:auto; }
+.merchant-rewards .prize-detail img:first-child { width:100%; }
+.gain-detail { display:grid; justify-items:start; width:100%; gap:8px; padding:14px; border-radius:14px; background:#fff; }
+.merchant-gains .gain-detail img { width:auto; max-width:100%; height:auto; }
+.contact-states>div { display:grid; grid-template-columns:auto 1fr; gap:3px 8px; background:#fff; border-radius:11px; padding:10px 14px; }
+.contact-states>div span { grid-row:1/3; align-self:center; font-size:19px; color:#592090; }
+.contact-states small { grid-column:2; color:#55485e; }
+@media(max-width:600px) {
+  .art-light .art-poster { left:5%; width:45%; }
+  .art-light .art-phone { right:7%; width:42%; }
+  .art-light .art-win { bottom:4%; right:5%; }
+}
