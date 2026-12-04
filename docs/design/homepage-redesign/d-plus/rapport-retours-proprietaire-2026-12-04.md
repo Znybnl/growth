@@ -2,6 +2,8 @@
 
 **Date :** 4 décembre 2026 · **Référence :** retours de revue de la maquette statique D+ liée à la PR #909.
 
+> **Version historique du passage précédent.** Les mesures et le décompte de 11 images ci-dessous décrivent la première galerie marketing. Ils sont remplacés pour l’état courant par le [rapport final d’arbitrages des modèles et captures marchandes](rapport-arbitrages-modeles-espace-marchand-2026-12-04.md), qui inventorie les 39 choix actuels et sépare Confetti comme campagne existante. La recette responsive et axe-core de cette itération n’a pas été relancée dans ce passage.
+
 ## Périmètre
 
 Seuls le prototype statique `mockup-complete/`, ses images, ses captures et les documents de revue/inventaire ont été travaillés. Aucun fichier de `apps/landing-page/` ou d’une autre application n’a été modifié. La direction D+ et les contenus commerciaux approuvés restent la base ; DA-01 n’est pas engagé.

@@ -23,10 +23,10 @@ Inventaire actualisé pour la maquette complète D+ du 4 décembre 2026. Les dim
 | VIS-17 | Fond de démonstration | CSS du chapitre démo et palette D+ | Fond lavande/clair retenu pour alterner avec le Hero et le Bento prune. Aucun asset abstrait ajouté. |
 | VIS-18 | Démonstration | 3 états visuels dans `screenshots/demo/` à 1440 et 390 px | Captures authentiques de roue, ticket et gain. Contrôles de revue changent une image statique ; aucun moteur produit n’est embarqué. |
 | VIS-19 | Conversion après gain | CTA de création existant repris dans la page statique | Le prototype illustre le lien d’inscription après les captures ; il ne crée ni transfert réel de données ni conversion après un gain produit. |
-| VIS-20 | Nude Élégance | `assets/gallery/model-nude-elegance.webp` | Capture d’un ticket à gratter, affichée dans la galerie. La galerie complète compte maintenant 11 exemples marketing ; inventaire détaillé ci-dessous. |
-| VIS-21 | Classique | `assets/gallery/model-classique.webp` | Capture d’une roue, affichée dans la galerie et l’aperçu. |
-| VIS-22 | Beauty Pop | `assets/gallery/model-beauty-pop.webp` | Capture d’une roue, affichée dans la galerie. |
-| VIS-23 | Confetti | `assets/gallery/model-confetti.webp` | Capture d’un ticket à gratter pour le secteur boutique. Les modèles saisonniers existants sont aussi visibles ; leur sélection dynamique reste #913. |
+| VIS-20 | Nude Élégance | `assets/gallery/catalog-beauty-scratch-nude.webp` | Rendu de l’aperçu produit existant pour le catalogue de modèles. Le sous-ensemble marketing initial reste dans les ressources, mais le rendu de modèle complet est maintenant affiché. |
+| VIS-21 | Dynamique (`classic`) | `assets/gallery/catalog-classic.webp` | Rendu du composant réel de prévisualisation, avec fixture de démonstration ; le titre suit le nom du sélecteur. |
+| VIS-22 | Beauty Pop | `assets/gallery/catalog-beauty-pop.webp` | Rendu du composant réel de prévisualisation, rangé dans la disponibilité Beauté. |
+| VIS-23 | Confetti | `assets/gallery/catalog-scratch-confetti.webp` | Visuel marketing boutique conservé comme repère d’une campagne existante ; il est identifié séparément et n’est pas présenté comme choix de nouvelle création. |
 | VIS-24 | Tableau de bord | `resources/merchant/vis-24-dashboard-{desktop,mobile}.png`, recadrages WebP dont `assets/merchant/dashboard-overview.webp` | Vraie interface ; indicateurs et tableau synthétiques. Le cadrage publicitaire omet la mention de démonstration visible dans l’ancien cadrage ; le caractère synthétique reste documenté dans l’alt et les pièces de revue. |
 | VIS-25 | Personnalisation | Captures authentiques desktop/mobile Apparence, liste des modèles et aperçu | Recadrages pertinents utilisés pour l’étape 1 et le Bento. Les sources complètes restent conservées dans `resources/merchant/`. |
 | VIS-26 | Configuration des lots | Captures desktop/mobile d’une configuration de test complète : cinq lots, probabilités, stocks, coûts, conditions et validité | Interface réelle et valeurs synthétiques cohérentes, sans retouche artificielle. Le prototype montre un extrait lisible ; les vues complètes sont conservées. |
@@ -43,14 +43,15 @@ Inventaire actualisé pour la maquette complète D+ du 4 décembre 2026. Les dim
 | VIS-37 | Carte tarifaire | Composition HTML/CSS statique de la section prix | Copie des conditions et tarifs de la page PR au 3 décembre 2026. Aucun tarif de production n’est changé ; garder la source applicative comme vérité lors de l’intégration. |
 | VIS-38 | Illustration finale | Motif orbite retenu et composition du CTA final HTML/CSS | Pas de nouveau SVG illustratif. Titre exact validé et motif signature existant ; aucune preuve sociale inventée. |
 
-## Inventaire complet de la galerie marketing
+## Inventaire courant de la galerie de modèles
 
-La galerie du prototype reprend 11 images complètes actuellement disponibles dans `apps/landing-page/src/lib/marketing-examples.ts`. Les catégories et images sources sont les suivantes :
+La galerie actuelle montre 39 modèles présents dans les sélecteurs du projet (19 roues et 20 tickets), plus l’exemple Confetti de campagne existante. Les aperçus des choix actifs sont capturés depuis `TemplateRenderingProof` / `CampaignLivePreview`. Le catalogue statique contient l’identifiant, le nom, la mécanique, les secteurs disponibles, la description et les références source dans [`catalog.json`](d-plus/mockup-complete/assets/gallery/catalog.json).
 
-- **Roues (6) :** Classique (`game-restaurant.webp`), Beauty Pop (`game-beauty-pop.webp`), Noir & Or (`game-noir-or-wheel.webp`), Nude & Or (`game-nude-wheel.webp`), Noël traditionnel (`game-christmas.webp`) et Halloween (`game-halloween.webp`).
-- **Tickets à gratter (5) :** Nude Élégance (`game-nude-elegance.webp`), Botanique Premium (`game-botanique.webp`), Noir & Or Signature (`game-noir-or-ticket.webp`), Lilas Soin Doux (`game-lilas.webp`) et Confetti (`game-commerce.webp`). Confetti représente le secteur boutique.
+- **Roues :** 10 modèles communs, 6 dédiés à Beauté et 3 dédiés à Voyage.
+- **Tickets à gratter :** 12 modèles communs, 5 dédiés à Beauté et 3 dédiés à Voyage.
+- **Campagne existante :** Confetti conserve le visuel marketing boutique déjà présent, mais son identifiant est masqué des nouveaux sélecteurs.
 
-Ce périmètre correspond aux captures complètes d’exemples marketing disponibles, pas à l’ensemble des identifiants de fonds et de personnalisation de l’application. Un thème de fond sans rendu complet du jeu n’est pas transformé en aperçu fictif. La sélection saisonnière dynamique reste suivie dans #913.
+Quatre autres identifiants du type produit sont retirés des nouveaux sélecteurs et ne sont donc pas comptés ni présentés comme choix actifs : Orbit néon, Soleil pop, Rayons soleil et Rayons rétro. Le [rapport d’arbitrages](d-plus/rapport-arbitrages-modeles-espace-marchand-2026-12-04.md) donne la liste nominative complète et explique le statut de chaque capture marchande. La sélection saisonnière dynamique reste suivie dans #913.
 
 ## Qualité et répétitions
 

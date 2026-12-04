@@ -78,18 +78,137 @@ if (demoStage) {
   });
 }
 
-document.querySelectorAll("[data-filter]").forEach((button) => {
+const modelGrid = document.querySelector("[data-model-grid]");
+const galleryCatalog = window.okadoTemplateCatalog;
+const galleryTemplates = galleryCatalog?.templates ?? [];
+const galleryTemplateById = new Map(galleryTemplates.map((template) => [template.id, template]));
+const gallerySectorFilter = document.querySelector("[data-sector-filter]");
+const galleryCount = document.querySelector("[data-catalog-count]");
+const galleryFilters = [...document.querySelectorAll("[data-filter]")];
+const modelDialog = document.querySelector("[data-model-dialog]");
+const modelDialogImage = modelDialog?.querySelector("[data-model-image]");
+let lastModelOpener = null;
+let selectedMechanic = "all";
+
+function templateTypeLabel(template) {
+  return template.gameType === "scratch" ? "Ticket à gratter" : "Roue de la fortune";
+}
+
+function templateSectorLabel(template) {
+  if (template.status === "existing_campaign") return "Exemple boutique";
+  if (template.sectors.includes("beauty")) return "Beauté";
+  if (template.sectors.includes("travel")) return "Voyage";
+  return "Tous secteurs";
+}
+
+function createTemplateCard(template) {
+  const article = document.createElement("article");
+  article.className = `model-card${template.status === "existing_campaign" ? " is-existing-campaign" : ""}`;
+  article.dataset.type = template.gameType;
+  article.dataset.status = template.status ?? "available";
+  article.dataset.templateId = template.id;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "model-open";
+  button.dataset.modelOpen = template.id;
+  button.setAttribute("aria-label", `Agrandir ${template.name}, ${templateTypeLabel(template)} · ${templateSectorLabel(template)}`);
+
+  const preview = document.createElement("span");
+  preview.className = "model-preview";
+  preview.setAttribute("aria-hidden", "true");
+  const image = document.createElement("img");
+  image.src = `assets/gallery/catalog-${template.id}.webp`;
+  image.alt = "";
+  image.loading = "lazy";
+  image.decoding = "async";
+  preview.append(image);
+
+  const info = document.createElement("span");
+  info.className = "model-info";
+  const title = document.createElement("strong");
+  title.textContent = template.name;
+  const type = document.createElement("small");
+  type.className = "model-type";
+  type.textContent = templateTypeLabel(template);
+  const description = document.createElement("span");
+  description.className = "model-description";
+  description.textContent = template.description;
+  const meta = document.createElement("span");
+  meta.className = "model-meta";
+  const sector = document.createElement("span");
+  sector.className = "model-sector-tag";
+  sector.textContent = templateSectorLabel(template);
+  meta.append(sector);
+  if (template.status === "existing_campaign") {
+    const status = document.createElement("span");
+    status.className = "model-status-tag";
+    status.textContent = "Campagne existante";
+    meta.append(status);
+  }
+  const expand = document.createElement("span");
+  expand.className = "model-expand";
+  expand.append("Voir l’aperçu ");
+  const arrow = document.createElement("span");
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "↗";
+  expand.append(arrow);
+  info.append(title, type, description, meta, expand);
+  button.append(preview, info);
+  article.append(button);
+  return article;
+}
+
+function renderTemplateCatalog() {
+  if (!modelGrid) return;
+  modelGrid.replaceChildren(...galleryTemplates.map(createTemplateCard));
+}
+
+function updateGalleryFilters() {
+  if (!modelGrid) return;
+  const sector = gallerySectorFilter?.value ?? "all";
+  let visibleAvailable = 0;
+  let visibleExisting = 0;
+  for (const card of modelGrid.querySelectorAll(".model-card")) {
+    const template = galleryTemplateById.get(card.dataset.templateId);
+    const matchesMechanic = selectedMechanic === "all" || template?.gameType === selectedMechanic;
+    const matchesSector = sector === "all" || template?.sectors.includes("all") || template?.sectors.includes(sector);
+    const visible = Boolean(template && matchesMechanic && matchesSector);
+    card.hidden = !visible;
+    if (visible && template.status === "existing_campaign") visibleExisting += 1;
+    else if (visible) visibleAvailable += 1;
+  }
+  if (galleryCount) {
+    const availableText = `${visibleAvailable} modèle${visibleAvailable === 1 ? "" : "s"} proposé${visibleAvailable === 1 ? "" : "s"} à la création`;
+    const existingText = visibleExisting ? ` · ${visibleExisting} exemple${visibleExisting === 1 ? "" : "s"} de campagne existante` : "";
+    galleryCount.textContent = `${availableText}${existingText}`;
+  }
+  modelGrid.scrollTo({ left: 0, behavior: "instant" });
+  updateGalleryScrollControls();
+}
+
+const previousGalleryButton = document.querySelector('[data-gallery-scroll="left"]');
+const nextGalleryButton = document.querySelector('[data-gallery-scroll="right"]');
+function updateGalleryScrollControls() {
+  if (!modelGrid) return;
+  const maxScroll = Math.max(0, modelGrid.scrollWidth - modelGrid.clientWidth);
+  if (previousGalleryButton) previousGalleryButton.disabled = modelGrid.scrollLeft <= 1;
+  if (nextGalleryButton) nextGalleryButton.disabled = modelGrid.scrollLeft >= maxScroll - 1;
+}
+
+renderTemplateCatalog();
+updateGalleryFilters();
+galleryFilters.forEach((button) => {
   button.addEventListener("click", () => {
-    const filter = button.dataset.filter;
-    document.querySelectorAll("[data-filter]").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
-    document.querySelectorAll("[data-model-grid] .model-card").forEach((card) => {
-      card.hidden = filter !== "all" && card.dataset.type !== filter;
-    });
-    if (filter === "all") document.querySelector("[data-model-grid]")?.scrollTo({ left: 0 });
+    selectedMechanic = button.dataset.filter ?? "all";
+    galleryFilters.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+    updateGalleryFilters();
   });
 });
+gallerySectorFilter?.addEventListener("change", updateGalleryFilters);
+modelGrid?.addEventListener("scroll", () => requestAnimationFrame(updateGalleryScrollControls), { passive: true });
+window.addEventListener("resize", updateGalleryScrollControls);
 
-const modelGrid = document.querySelector("[data-model-grid]");
 document.querySelectorAll("[data-gallery-scroll]").forEach((button) => {
   button.addEventListener("click", () => {
     if (!modelGrid) return;
@@ -98,6 +217,7 @@ document.querySelectorAll("[data-gallery-scroll]").forEach((button) => {
     modelGrid.scrollBy({ left: direction * Math.round(modelGrid.clientWidth * 0.82), behavior });
   });
 });
+updateGalleryScrollControls();
 
 const imageDialog = document.querySelector("[data-image-dialog]");
 const dialogImage = imageDialog?.querySelector("[data-dialog-image]");
@@ -106,39 +226,29 @@ document.querySelectorAll("[data-zoom-src]").forEach((button) => {
   button.addEventListener("click", () => {
     if (!imageDialog || !dialogImage) return;
     lastZoomOpener = button;
-    dialogImage.src = button.dataset.zoomSrc;
+    const mobileSource = window.matchMedia("(max-width: 600px)").matches ? button.dataset.zoomSrcMobile : null;
+    dialogImage.src = mobileSource || button.dataset.zoomSrc;
     dialogImage.alt = button.dataset.zoomAlt ?? "Capture Okado de démonstration avec des données fictives.";
     imageDialog.showModal();
   });
 });
 imageDialog?.addEventListener("close", () => lastZoomOpener?.focus({ preventScroll: true }));
 
-const modelDefinitions = {
-  nude: { name: "Nude Élégance", type: "Ticket à gratter", image: "assets/gallery/model-nude-elegance.webp", alt: "Aperçu de démonstration du ticket à gratter Nude Élégance." },
-  classic: { name: "Classique", type: "Roue de la fortune", image: "assets/gallery/model-classique.webp", alt: "Aperçu de démonstration de la roue Classique." },
-  beauty: { name: "Beauty Pop", type: "Roue de la fortune", image: "assets/gallery/model-beauty-pop.webp", alt: "Aperçu de démonstration de la roue Beauty Pop." },
-  confetti: { name: "Confetti", type: "Ticket à gratter", image: "assets/gallery/model-confetti.webp", alt: "Aperçu de démonstration du ticket à gratter Confetti." },
-  botanique: { name: "Botanique Premium", type: "Ticket à gratter", image: "assets/gallery/model-botanique-premium.webp", alt: "Aperçu de démonstration du ticket à gratter Botanique Premium." },
-  "noir-ticket": { name: "Noir & Or Signature", type: "Ticket à gratter", image: "assets/gallery/model-noir-or-signature.webp", alt: "Aperçu de démonstration du ticket à gratter Noir & Or Signature." },
-  lilas: { name: "Lilas Soin Doux", type: "Ticket à gratter", image: "assets/gallery/model-lilas-soin-doux.webp", alt: "Aperçu de démonstration du ticket à gratter Lilas Soin Doux." },
-  "nude-wheel": { name: "Nude & Or", type: "Roue de la fortune", image: "assets/gallery/model-nude-or-wheel.webp", alt: "Aperçu de démonstration de la roue Nude & Or." },
-  "noir-wheel": { name: "Noir & Or", type: "Roue de la fortune", image: "assets/gallery/model-noir-or-wheel.webp", alt: "Aperçu de démonstration de la roue Noir & Or." },
-  christmas: { name: "Noël traditionnel", type: "Roue de la fortune · saisonnier", image: "assets/gallery/model-noel-traditionnel.webp", alt: "Aperçu de démonstration de la roue Noël traditionnel." },
-  halloween: { name: "Halloween", type: "Roue de la fortune · saisonnier", image: "assets/gallery/model-halloween.webp", alt: "Aperçu de démonstration de la roue Halloween." },
-};
-const modelDialog = document.querySelector("[data-model-dialog]");
-let lastModelOpener = null;
-document.querySelectorAll("[data-model-open]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const model = modelDefinitions[button.dataset.modelOpen];
-    if (!model || !modelDialog) return;
-    lastModelOpener = button;
-    modelDialog.querySelector("[data-model-image]").src = model.image;
-    modelDialog.querySelector("[data-model-image]").alt = model.alt;
-    modelDialog.querySelector("[data-model-title]").textContent = model.name;
-    modelDialog.querySelector("[data-model-type]").textContent = model.type;
-    modelDialog.showModal();
-  });
+modelGrid?.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-model-open]");
+  if (!button || !modelDialog || !modelDialogImage) return;
+  const model = galleryTemplateById.get(button.dataset.modelOpen);
+  if (!model) return;
+  lastModelOpener = button;
+  modelDialogImage.src = `assets/gallery/catalog-${model.id}.webp`;
+  modelDialogImage.alt = `Aperçu de démonstration : ${templateTypeLabel(model).toLowerCase()} ${model.name}.`;
+  modelDialog.querySelector("[data-model-title]").textContent = model.name;
+  modelDialog.querySelector("[data-model-type]").textContent = templateTypeLabel(model);
+  modelDialog.querySelector("[data-model-description]").textContent = model.description;
+  const status = modelDialog.querySelector("[data-model-status]");
+  status.hidden = model.status !== "existing_campaign";
+  status.textContent = model.status === "existing_campaign" ? "Exemple de campagne existante · retiré des choix de nouveaux jeux." : "";
+  modelDialog.showModal();
 });
 modelDialog?.addEventListener("close", () => lastModelOpener?.focus({ preventScroll: true }));
 

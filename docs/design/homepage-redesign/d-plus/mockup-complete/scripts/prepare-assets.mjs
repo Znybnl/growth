@@ -99,7 +99,7 @@ await webp("demo/gain-email.webp", resolve(demos, "simulated-gain-email-screen.p
 
 // Meaningful, readable crops from the authentic merchant interface captures.
 await cropWebp("merchant/dashboard.webp", resolve(merchant, "vis-24-dashboard-desktop.png"), { left: 260, top: 74, width: 1320, height: 650 }, 96);
-await cropWebp("merchant/dashboard-overview.webp", resolve(merchant, "vis-24-dashboard-desktop.png"), { left: 260, top: 536, width: 1320, height: 518 }, 96);
+await cropWebp("merchant/dashboard-overview.webp", resolve(merchant, "vis-24-dashboard-desktop.png"), { left: 323, top: 238, width: 1200, height: 470 }, 96);
 await cropWebp("merchant/dashboard-mobile.webp", resolve(merchant, "vis-24-dashboard-mobile.png"), { left: 0, top: 64, width: 390, height: 780 }, 97);
 await cropWebp("merchant/editor-appearance.webp", resolve(merchant, "vis-25-appearance-step-desktop.png"), { left: 260, top: 170, width: 1330, height: 800 }, 96);
 await cropWebp("merchant/editor-appearance-mobile.webp", resolve(merchant, "vis-25-appearance-step-mobile.png"), { left: 0, top: 180, width: 390, height: 650 }, 96);

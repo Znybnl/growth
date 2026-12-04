@@ -2,6 +2,8 @@
 
 **Date :** 4 décembre 2026 · **Support :** prototype statique isolé `mockup-complete/`.
 
+> **Portée historique.** Les mesures, captures de galerie et résultats axe-core ci-dessous proviennent du passage précédent à 11 cartes. Pour l’état actuel à 39 modèles, consulter le [rapport d’arbitrages](rapport-arbitrages-modeles-espace-marchand-2026-12-04.md) et le [manifeste des captures visuelles](mockup-complete/screenshots/capture-manifest.json). La dernière mise à jour des captures n’a pas relancé cette recette ou axe-core.
+
 ## Vérifications exécutées
 
 Depuis la racine du dépôt :

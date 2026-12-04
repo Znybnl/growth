@@ -13,6 +13,13 @@ const fullDir = resolve(screenshots, "full");
 const sectionDir = resolve(screenshots, "sections");
 const demoDir = resolve(screenshots, "demo");
 const stateDir = resolve(screenshots, "states");
+const templateCatalog = JSON.parse(await readFile(resolve(mockup, "assets/gallery/catalog.json"), "utf8"));
+const catalogCounts = {
+  selectableWheels: templateCatalog.templates.filter((template) => template.status !== "existing_campaign" && template.gameType === "wheel").length,
+  selectableScratch: templateCatalog.templates.filter((template) => template.status !== "existing_campaign" && template.gameType === "scratch").length,
+  existingExamples: templateCatalog.templates.filter((template) => template.status === "existing_campaign").length,
+  all: templateCatalog.templates.length,
+};
 const axeSource = resolve(mockup, "../../../../../node_modules/axe-core/axe.min.js");
 assert.ok(existsSync(axeSource), "axe-core must be available from the repository workspace.");
 for (const directory of [fullDir, sectionDir, demoDir, stateDir]) await mkdir(directory, { recursive: true });
@@ -163,14 +170,14 @@ for (const viewport of [viewports[0], viewports[2]]) {
   }
   if (viewport.width === 1440) {
     await page.locator('[data-filter="wheel"]').click();
-    assert.equal(await page.locator('[data-model-grid] .model-card:visible').count(), 6, "The wheel filter must show six models.");
-    prototypeInteractions.push({ interaction: "gallery-filter", selected: "wheel", visibleModels: 6 });
+    assert.equal(await page.locator('[data-model-grid] .model-card:visible').count(), catalogCounts.selectableWheels, "The wheel filter must show every selectable wheel model.");
+    prototypeInteractions.push({ interaction: "gallery-filter", selected: "wheel", visibleModels: catalogCounts.selectableWheels });
     full.push(await saveScreenshot("states/gallery-wheels-1440.webp", page.locator("#modeles")));
     await page.locator('[data-filter="scratch"]').click();
-    assert.equal(await page.locator('[data-model-grid] .model-card:visible').count(), 5, "The scratch filter must show five models.");
-    prototypeInteractions.push({ interaction: "gallery-filter", selected: "scratch", visibleModels: 5 });
+    assert.equal(await page.locator('[data-model-grid] .model-card:visible').count(), catalogCounts.selectableScratch + catalogCounts.existingExamples, "The scratch filter must show all selectable tickets and the separate existing campaign example.");
+    prototypeInteractions.push({ interaction: "gallery-filter", selected: "scratch", visibleModels: catalogCounts.selectableScratch + catalogCounts.existingExamples });
     await page.locator('[data-filter="all"]').click();
-    assert.equal(await page.locator('[data-model-grid] .model-card:visible').count(), 11, "The all-models filter must show all eleven models.");
+    assert.equal(await page.locator('[data-model-grid] .model-card:visible').count(), catalogCounts.all, "The all-models filter must show the complete catalog and its existing campaign example.");
     await page.locator('[data-gallery-scroll="right"]').click();
     await page.waitForFunction(() => document.querySelector("[data-model-grid]").scrollLeft > 0);
     const galleryScroll = await page.locator('[data-model-grid]').evaluate((grid) => Math.round(grid.scrollLeft));
@@ -178,7 +185,7 @@ for (const viewport of [viewports[0], viewports[2]]) {
     prototypeInteractions.push({ interaction: "gallery-scroll", direction: "right", scrollLeft: galleryScroll });
     await page.locator('[data-gallery-scroll="left"]').click();
     await page.waitForFunction(() => document.querySelector("[data-model-grid]").scrollLeft === 0);
-    await page.locator('[data-model-open="confetti"]').click();
+    await page.locator('[data-model-open="scratch-confetti"]').click();
     await settle();
     assert.equal(await page.locator("[data-model-dialog]").evaluate((dialog) => dialog.open), true, "The model preview dialog did not open.");
     assert.equal((await page.locator("[data-model-title]").textContent()).trim(), "Confetti", "The model dialog must show Confetti.");

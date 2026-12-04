@@ -5,9 +5,10 @@
 ## Livrables principaux
 
 - [Prototype statique complet](mockup-complete/index.html) · [guide d’ouverture et limites](mockup-complete/README.md)
-- [Capture pleine page — desktop, 1440 px](mockup-complete/screenshots/full/page-1440.webp) · [tablette, 768 px](mockup-complete/screenshots/full/page-768.webp) · [mobile, 390 px](mockup-complete/screenshots/full/page-390.webp) · [contrôle 320 px](mockup-complete/screenshots/full/page-320.webp)
+- [Capture pleine page — desktop, 1440 px](mockup-complete/screenshots/full/page-1440.webp) · [tablette, 768 px](mockup-complete/screenshots/full/page-768.webp) · [mobile, 390 px](mockup-complete/screenshots/full/page-390.webp) · [contrôle 320 px](mockup-complete/screenshots/full/page-320.jpg)
 - [Trois états de démonstration desktop/mobile](mockup-complete/screenshots/demo/) · [14 sections desktop/mobile](mockup-complete/screenshots/sections/)
-- [Compte rendu des retours propriétaire](rapport-retours-proprietaire-2026-12-04.md) · [recette de conception](recette-conception.md) · [conformité SFD](rapport-conformite-sfd.md) · [comparatif avec la page candidate #909](comparatif-candidat-pr909.md) · [écarts résiduels](ecarts-residuels.md)
+- [Compte rendu des retours propriétaire](rapport-retours-proprietaire-2026-12-04.md) · [arbitrages des modèles et captures marchandes](rapport-arbitrages-modeles-espace-marchand-2026-12-04.md) · [recette de conception](recette-conception.md) · [conformité SFD](rapport-conformite-sfd.md) · [comparatif avec la page candidate #909](comparatif-candidat-pr909.md) · [écarts résiduels](ecarts-residuels.md)
+- [Aperçus des modèles et de l’espace marchand — desktop](mockup-complete/screenshots/sections/gallery-1440.webp) · [mobile](mockup-complete/screenshots/sections/gallery-390.webp) · [espace marchand desktop](mockup-complete/screenshots/sections/merchant-1440.webp) · [mobile](mockup-complete/screenshots/sections/merchant-390.webp)
 - [Inventaire VIS-01 à VIS-38](../inventaire-visuels.md) · [ressources, textes alternatifs et limites](resources/README.md)
 - [Manifeste des ressources](resources/asset-manifest.json) · [provenance et droits](resources/provenance.md) · [méthode de capture](resources/methode-de-capture.md)
 - [Archive ZIP téléchargeable](mockup-complete-review.zip)
