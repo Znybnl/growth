@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { DialogShell } from "@/components/ui/dialog";
 import { StatusNotice } from "@/components/ui/workspace";
 
-type Destination = { id: string; companyName: string; city?: string };
+type Destination = { id: string; companyName?: string; city?: string; email?: string };
 type CreatedDraft = { id: string; locationId: string; companyName: string };
 
 export function AdminDuplicateCampaignDialog({ campaignId, onClose }: { campaignId: string; onClose: () => void }) {
@@ -85,6 +85,8 @@ export function AdminDuplicateCampaignDialog({ campaignId, onClose }: { campaign
     }
   }
 
+  const visibleDestinations = destinations.filter((destination) => Boolean(destination.companyName?.trim() || destination.city?.trim() || destination.email?.trim()));
+
   return <DialogShell open onClose={() => { if (!savingRef.current) onClose(); }} labelledBy="admin-duplicate-title" className="max-h-[calc(100dvh-56px)] max-w-2xl overflow-y-auto p-5 sm:p-6">
     <div className="flex items-start justify-between gap-4">
       <div>
@@ -95,7 +97,7 @@ export function AdminDuplicateCampaignDialog({ campaignId, onClose }: { campaign
       <button type="button" disabled={saving} onClick={onClose} aria-label="Fermer" className="rounded-[4px] p-2 text-ash hover:bg-purple-haze disabled:opacity-50"><X className="h-5 w-5" aria-hidden="true" /></button>
     </div>
     {account ? <div className="mt-5 flex items-center justify-between gap-3 rounded-[10px] bg-purple-haze p-3">
-      <p className="min-w-0 text-sm font-semibold text-carbon">{account.companyName}{account.city ? ` · ${account.city}` : ""}</p>
+      <p className="min-w-0 text-sm font-semibold text-carbon">{account.companyName || account.email || "Compte marchand"}{account.city ? ` · ${account.city}` : ""}{account.email && account.companyName ? ` · ${account.email}` : ""}</p>
       <button type="button" disabled={saving} onClick={() => chooseAccount(null)} className="shrink-0 text-sm text-aubergine underline">Changer</button>
     </div> : <label className="mt-5 block text-sm font-medium text-carbon">Rechercher un compte marchand
       <input type="search" value={query} onChange={(event) => { setLoading(true); setPage(1); setQuery(event.target.value); }} className="mt-2 h-11 w-full rounded-[10px] border border-fog bg-white px-3" placeholder="Nom du commerce" />
@@ -103,12 +105,12 @@ export function AdminDuplicateCampaignDialog({ campaignId, onClose }: { campaign
     <div className="mt-4 max-h-[min(35vh,320px)] space-y-2 overflow-y-auto" aria-busy={loading}>
       {loading ? <p role="status" className="flex items-center gap-2 py-5 text-sm text-ash"><Loader2 className="size-4 animate-spin" aria-hidden="true" /> Chargement…</p>
         : loadError ? <StatusNotice tone="danger"><p>{loadError}</p><button type="button" onClick={() => { setLoading(true); setLoadAttempt((value) => value + 1); }} className="mt-2 font-semibold underline">Réessayer</button></StatusNotice>
-        : destinations.length === 0 ? <StatusNotice tone="info">{account ? "Aucun établissement disponible." : "Aucun compte ne correspond à cette recherche."}</StatusNotice>
-          : destinations.map((destination) => account ? <label key={destination.id} className="flex items-center gap-3 rounded-[10px] border border-fog bg-white px-3 py-3 text-sm">
+        : visibleDestinations.length === 0 ? <StatusNotice tone="info">{account ? "Aucun établissement disponible." : "Aucun compte ne correspond à cette recherche."}</StatusNotice>
+          : visibleDestinations.map((destination) => account ? <label key={destination.id} className="flex items-center gap-3 rounded-[10px] border border-fog bg-white px-3 py-3 text-sm">
             <input type="checkbox" className="size-4 accent-aubergine" checked={selected.includes(destination.id)} disabled={saving || created.some(({ locationId }) => locationId === destination.id)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, destination.id] : current.filter((id) => id !== destination.id))} />
-            <span><span className="block font-semibold text-carbon">{destination.companyName}</span><span className="text-xs text-ash">{destination.city}{created.some(({ locationId }) => locationId === destination.id) ? " · Brouillon créé" : ""}</span></span>
+            <span><span className="block font-semibold text-carbon">{destination.companyName || destination.email || destination.city}</span><span className="text-xs text-ash">{[destination.city, destination.companyName ? destination.email : "", created.some(({ locationId }) => locationId === destination.id) ? "Brouillon créé" : ""].filter(Boolean).join(" · ")}</span></span>
           </label> : <button type="button" key={destination.id} onClick={() => chooseAccount(destination)} className="block w-full rounded-[10px] border border-fog bg-white px-3 py-3 text-left text-sm hover:border-lavender-mist hover:bg-purple-haze/40">
-            <span className="block font-semibold text-carbon">{destination.companyName}</span><span className="text-xs text-ash">{destination.city}</span>
+            <span className="block font-semibold text-carbon">{destination.companyName || destination.email || destination.city}</span><span className="text-xs text-ash">{[destination.city, destination.email].filter(Boolean).join(" · ")}</span>
           </button>)}
     </div>
     {!account && !loading && !loadError ? <nav aria-label="Pagination des marchands" className="mt-3 flex items-center justify-end gap-3 text-sm">
