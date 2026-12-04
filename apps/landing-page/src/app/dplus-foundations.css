@@ -1,0 +1,54 @@
+/* DA-01 foundations apply only inside a D+ review or integration surface. */
+.okado-dplus {
+  --dplus-canvas: #fffcf9;
+  --dplus-sheet: #ffffff;
+  --dplus-lavender: #f4ecff;
+  --dplus-plum: #302039;
+  --dplus-ink: #24142a;
+  --dplus-muted: #625368;
+  --dplus-violet: #6c00f6;
+  --dplus-violet-hover: #5700ce;
+  --dplus-champagne: #d8b875;
+  --dplus-border: #b6a6bf;
+  --dplus-focus: var(--dplus-violet);
+  --dplus-foreground: var(--dplus-ink);
+  --dplus-surface: var(--dplus-sheet);
+  --dplus-body-font: var(--font-inter, "Inter"), system-ui, sans-serif;
+  --dplus-display-font: var(--font-dplus-playfair, "Playfair Display"), Georgia, serif;
+  --dplus-container: 75rem;
+  --dplus-gutter: clamp(1rem, 3vw, 2rem);
+  --dplus-section: clamp(2.5rem, 7vw, 6rem);
+  --dplus-gap: clamp(.75rem, 2vw, 1.5rem);
+  --dplus-radius: 1rem;
+  --dplus-shadow: 0 12px 30px rgb(48 32 57 / .1);
+  --dplus-phone: 9 / 19.5;
+  color: var(--dplus-foreground);
+  background: var(--dplus-canvas);
+  font: 400 1rem/1.6 var(--dplus-body-font);
+}
+.okado-dplus :where(.dplus-container) { width: min(100% - 2 * var(--dplus-gutter), var(--dplus-container)); margin-inline: auto; }
+.okado-dplus :where(.dplus-section) { padding-block: var(--dplus-section); }
+.okado-dplus :where(.dplus-h1,.dplus-h2) { margin: 0; font-family: var(--dplus-display-font); font-weight: 400; line-height: 1.07; letter-spacing: -.035em; text-wrap: balance; }
+.okado-dplus :where(.dplus-h1) { font-size: clamp(2.5rem, 5vw, 4.5rem); }
+.okado-dplus :where(.dplus-h2) { font-size: clamp(2rem, 4vw, 3.5rem); }
+.okado-dplus :where(.dplus-h3) { font-size: clamp(1.2rem, 2vw, 1.65rem); line-height: 1.25; }
+.okado-dplus :where(.dplus-kicker) { font-size: .75rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.okado-dplus :where(.dplus-lede) { font-size: clamp(1.05rem, 1.7vw, 1.25rem); max-width: 58ch; }
+.okado-dplus :where(.dplus-caption) { color: var(--dplus-muted); font-size: .875rem; }
+.okado-dplus :where(.dplus-grid) { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: var(--dplus-gap); }
+.okado-dplus :where(.dplus-grid > *) { grid-column: span 4; min-width: 0; }
+.okado-dplus :where(.dplus-grid > .dplus-wide) { grid-column: span 8; }
+.okado-dplus :where(.dplus-card) { padding: clamp(1rem,2.4vw,1.75rem); border: 1px solid var(--dplus-border); border-radius: var(--dplus-radius); background: var(--dplus-surface); }
+.okado-dplus :where(.dplus-button,.dplus-select,.dplus-pill) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem 1rem; border: 1px solid var(--dplus-border); border-radius: .65rem; color: var(--dplus-foreground); background: var(--dplus-surface); font: inherit; font-weight: 650; }
+.okado-dplus :where(.dplus-button) { text-decoration: none; }
+.okado-dplus :where(.dplus-button--primary,.dplus-select[aria-pressed="true"]) { color: white; background: var(--dplus-violet); border-color: var(--dplus-violet); }
+.okado-dplus :where(.dplus-button--primary:hover,.dplus-select[aria-pressed="true"]:hover) { background: var(--dplus-violet-hover); }
+.okado-dplus :where(.dplus-button:not(.dplus-button--primary):hover,.dplus-select[aria-pressed="false"]:hover) { background: var(--dplus-lavender); color: var(--dplus-ink); }
+.okado-dplus :where(.dplus-link) { color: var(--dplus-violet); text-underline-offset: .2em; }
+.okado-dplus :where(:focus-visible) { outline: 2px solid var(--dplus-focus); outline-offset: 4px; }
+.okado-dplus :where(:disabled) { opacity: .58; cursor: not-allowed; }
+.okado-dplus :where(.dplus-dark) { --dplus-focus: var(--dplus-champagne); --dplus-muted: #e4d8ed; --dplus-foreground: var(--dplus-canvas); --dplus-surface: #422e4e; color: var(--dplus-foreground); background: var(--dplus-plum); }
+.okado-dplus :where(.dplus-dark .dplus-link) { color: var(--dplus-champagne); }
+@media (max-width: 760px) {
+  .okado-dplus :where(.dplus-grid > *,.dplus-grid > .dplus-wide) { grid-column: 1 / -1; }
+}

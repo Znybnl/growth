@@ -1,0 +1,137 @@
+{
+  "measurements": [
+    {
+      "width": 1440,
+      "board": {
+        "overflow": false,
+        "palette": "#6c00f6",
+        "fonts": [
+          [
+            "Inter",
+            "loaded"
+          ],
+          [
+            "Playfair Display",
+            "loaded"
+          ]
+        ],
+        "violations": []
+      },
+      "frames": [
+        {
+          "width": 220,
+          "height": 476.65625,
+          "ratio": 0.46154854782665705,
+          "fit": "contain"
+        },
+        {
+          "width": 100,
+          "height": 216.65625,
+          "ratio": 0.46156065195442086,
+          "fit": "contain"
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "board": {
+        "overflow": false,
+        "palette": "#6c00f6",
+        "fonts": [
+          [
+            "Inter",
+            "loaded"
+          ],
+          [
+            "Playfair Display",
+            "loaded"
+          ]
+        ],
+        "violations": []
+      },
+      "frames": [
+        {
+          "width": 220,
+          "height": 476.65625,
+          "ratio": 0.46154854782665705,
+          "fit": "contain"
+        },
+        {
+          "width": 100,
+          "height": 216.65625,
+          "ratio": 0.46156065195442086,
+          "fit": "contain"
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "board": {
+        "overflow": false,
+        "palette": "#6c00f6",
+        "fonts": [
+          [
+            "Inter",
+            "loaded"
+          ],
+          [
+            "Playfair Display",
+            "loaded"
+          ]
+        ],
+        "violations": []
+      },
+      "frames": [
+        {
+          "width": 141.59375,
+          "height": 306.78125,
+          "ratio": 0.46154629723948254,
+          "fit": "contain"
+        },
+        {
+          "width": 100,
+          "height": 216.65625,
+          "ratio": 0.46156065195442086,
+          "fit": "contain"
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "board": {
+        "overflow": false,
+        "palette": "#6c00f6",
+        "fonts": [
+          [
+            "Inter",
+            "loaded"
+          ],
+          [
+            "Playfair Display",
+            "loaded"
+          ]
+        ],
+        "violations": []
+      },
+      "frames": [
+        {
+          "width": 116,
+          "height": 251.328125,
+          "ratio": 0.4615480261112838,
+          "fit": "contain"
+        },
+        {
+          "width": 91.828125,
+          "height": 198.953125,
+          "ratio": 0.4615565852509228,
+          "fit": "contain"
+        }
+      ],
+      "overflow": false
+    }
+  ],
+  "errors": []
+}
