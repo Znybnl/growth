@@ -1,6 +1,6 @@
 # Maquette complète D+ — prototype isolé
 
-**État :** maquette complète prête pour revue propriétaire, 3 décembre 2026. La direction D+, Playfair Display, Inter et les ressources visuelles suivent les validations consignées dans le dossier D+. La PR #909 et l’issue #914 restent ouvertes ; cette livraison ne lance pas DA-01.
+**État :** maquette complète mise à jour pour revue propriétaire, 4 décembre 2026. La direction D+, Playfair Display, Inter et les ressources visuelles suivent les validations consignées dans le dossier D+. La PR #909 et l’issue #914 restent ouvertes ; cette livraison ne lance pas DA-01.
 
 ## Consulter la maquette
 
@@ -14,8 +14,8 @@ Les contrôles de galerie, d’aperçu, de calcul et les trois onglets de démon
 
 - [Desktop — 1440 px](screenshots/full/page-1440.webp)
 - [Tablette — 768 px](screenshots/full/page-768.webp)
-- [Mobile — 390 px](screenshots/full/page-390.jpg)
-- [Petit mobile — 320 px](screenshots/full/page-320.jpg)
+- [Mobile — 390 px](screenshots/full/page-390.webp)
+- [Petit mobile — 320 px](screenshots/full/page-320.webp)
 
 ### États de démonstration
 
@@ -41,12 +41,12 @@ node docs/design/homepage-redesign/d-plus/mockup-complete/scripts/refresh-resour
 node docs/design/homepage-redesign/d-plus/mockup-complete/scripts/render-mockup.mjs
 ```
 
-Le rendu démarre un serveur HTTP de boucle locale éphémère, vérifie les quatre largeurs et écrit les captures et manifestes dans ce dossier. Il n’effectue aucune requête vers un service externe. Les preuves et leurs limites sont détaillées dans [la recette de conception](../recette-conception.md), [le rapport SFD](../rapport-conformite-sfd.md), le [comparatif avec #909](../comparatif-candidat-pr909.md), les [écarts résiduels](../ecarts-residuels.md) et l’[inventaire VIS-01…38](../../inventaire-visuels.md).
+Le rendu démarre un serveur HTTP de boucle locale éphémère, vérifie les quatre largeurs et écrit les captures et manifestes dans ce dossier. Il n’effectue aucune requête vers un service externe. Les corrections, arbitrages et limites de cette reprise sont dans le [compte rendu du 4 décembre](../rapport-retours-proprietaire-2026-12-04.md). Les preuves et limites détaillées figurent aussi dans [la recette de conception](../recette-conception.md), [le rapport SFD](../rapport-conformite-sfd.md), le [comparatif avec #909](../comparatif-candidat-pr909.md), les [écarts résiduels](../ecarts-residuels.md) et l’[inventaire VIS-01…38](../../inventaire-visuels.md).
 
 ## Contenu
 
 - `index.html`, `styles.css`, `app.js` : page statique de revue.
-- `assets/` : 42 ressources locales optimisées, incluant polices, motifs et captures.
+- `assets/` : images WebP, polices, motifs et captures locales optimisées.
 - `screenshots/` : pages, sections et états visuels.
 - `scripts/` : préparation des actifs, génération du manifeste et recette Playwright/axe-core.
 - [Archive de revue](../mockup-complete-review.zip) : copie téléchargeable du prototype et des pièces documentaires.

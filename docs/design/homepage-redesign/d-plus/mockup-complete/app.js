@@ -47,8 +47,8 @@ const demoStates = {
   win: {
     image: "assets/demo/gain-confirmation.webp",
     alt: "Capture réelle de confirmation : Votre gain est confirmé ! 1 dessert. QR de démonstration non utilisable.",
-    title: "Le gain confirmé, puis l’e-mail simulé",
-    description: "Le Bistro · le dessert correspond au lot annoncé. L’e-mail affiché est une simulation sur une adresse de test.",
+    title: "Après le gain : le message de confirmation",
+    description: "Le Bistro · le message reprend le dessert annoncé et s’affiche à une adresse de test.",
     caption: "Gain confirmé · 1 dessert",
     email: true,
   },
@@ -85,6 +85,17 @@ document.querySelectorAll("[data-filter]").forEach((button) => {
     document.querySelectorAll("[data-model-grid] .model-card").forEach((card) => {
       card.hidden = filter !== "all" && card.dataset.type !== filter;
     });
+    if (filter === "all") document.querySelector("[data-model-grid]")?.scrollTo({ left: 0 });
+  });
+});
+
+const modelGrid = document.querySelector("[data-model-grid]");
+document.querySelectorAll("[data-gallery-scroll]").forEach((button) => {
+  button.addEventListener("click", () => {
+    if (!modelGrid) return;
+    const direction = button.dataset.galleryScroll === "left" ? -1 : 1;
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    modelGrid.scrollBy({ left: direction * Math.round(modelGrid.clientWidth * 0.82), behavior });
   });
 });
 
@@ -103,10 +114,17 @@ document.querySelectorAll("[data-zoom-src]").forEach((button) => {
 imageDialog?.addEventListener("close", () => lastZoomOpener?.focus({ preventScroll: true }));
 
 const modelDefinitions = {
-  nude: { name: "Nude Élégance", type: "Ticket à gratter", image: "assets/gallery/model-nude-elegance.webp", alt: "Ticket à gratter Nude Élégance, exemple fictif." },
-  classic: { name: "Classique", type: "Roue de la fortune", image: "assets/gallery/model-classique.webp", alt: "Roue Classique, exemple fictif." },
-  beauty: { name: "Beauty Pop", type: "Roue de la fortune", image: "assets/gallery/model-beauty-pop.webp", alt: "Roue Beauty Pop, exemple fictif." },
-  confetti: { name: "Confetti", type: "Ticket à gratter", image: "assets/gallery/model-confetti.webp", alt: "Ticket à gratter Confetti, exemple fictif." },
+  nude: { name: "Nude Élégance", type: "Ticket à gratter", image: "assets/gallery/model-nude-elegance.webp", alt: "Aperçu de démonstration du ticket à gratter Nude Élégance." },
+  classic: { name: "Classique", type: "Roue de la fortune", image: "assets/gallery/model-classique.webp", alt: "Aperçu de démonstration de la roue Classique." },
+  beauty: { name: "Beauty Pop", type: "Roue de la fortune", image: "assets/gallery/model-beauty-pop.webp", alt: "Aperçu de démonstration de la roue Beauty Pop." },
+  confetti: { name: "Confetti", type: "Ticket à gratter", image: "assets/gallery/model-confetti.webp", alt: "Aperçu de démonstration du ticket à gratter Confetti." },
+  botanique: { name: "Botanique Premium", type: "Ticket à gratter", image: "assets/gallery/model-botanique-premium.webp", alt: "Aperçu de démonstration du ticket à gratter Botanique Premium." },
+  "noir-ticket": { name: "Noir & Or Signature", type: "Ticket à gratter", image: "assets/gallery/model-noir-or-signature.webp", alt: "Aperçu de démonstration du ticket à gratter Noir & Or Signature." },
+  lilas: { name: "Lilas Soin Doux", type: "Ticket à gratter", image: "assets/gallery/model-lilas-soin-doux.webp", alt: "Aperçu de démonstration du ticket à gratter Lilas Soin Doux." },
+  "nude-wheel": { name: "Nude & Or", type: "Roue de la fortune", image: "assets/gallery/model-nude-or-wheel.webp", alt: "Aperçu de démonstration de la roue Nude & Or." },
+  "noir-wheel": { name: "Noir & Or", type: "Roue de la fortune", image: "assets/gallery/model-noir-or-wheel.webp", alt: "Aperçu de démonstration de la roue Noir & Or." },
+  christmas: { name: "Noël traditionnel", type: "Roue de la fortune · saisonnier", image: "assets/gallery/model-noel-traditionnel.webp", alt: "Aperçu de démonstration de la roue Noël traditionnel." },
+  halloween: { name: "Halloween", type: "Roue de la fortune · saisonnier", image: "assets/gallery/model-halloween.webp", alt: "Aperçu de démonstration de la roue Halloween." },
 };
 const modelDialog = document.querySelector("[data-model-dialog]");
 let lastModelOpener = null;
@@ -118,7 +136,7 @@ document.querySelectorAll("[data-model-open]").forEach((button) => {
     modelDialog.querySelector("[data-model-image]").src = model.image;
     modelDialog.querySelector("[data-model-image]").alt = model.alt;
     modelDialog.querySelector("[data-model-title]").textContent = model.name;
-    modelDialog.querySelector("[data-model-type]").textContent = `${model.type} · Exemple fictif`;
+    modelDialog.querySelector("[data-model-type]").textContent = model.type;
     modelDialog.showModal();
   });
 });
@@ -127,6 +145,8 @@ modelDialog?.addEventListener("close", () => lastModelOpener?.focus({ preventScr
 const money = (value) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(value);
 const calculatorInputs = [...document.querySelectorAll("[data-calc]")];
 if (calculatorInputs.length) {
+  const calculatorRanges = [...document.querySelectorAll("[data-calc-range]")];
+  const rangeByKey = new Map(calculatorRanges.map((range) => [range.dataset.calcRange, range]));
   const updateCalculator = () => {
     const values = Object.fromEntries(calculatorInputs.map((input) => [input.dataset.calc, input.value === "" ? Number.NaN : Number(input.value)]));
     const { basket, rate, gift, costs } = values;
@@ -155,5 +175,19 @@ if (calculatorInputs.length) {
       output.textContent = `${purchases.toLocaleString("fr-FR")} achat${purchases > 1 ? "s" : ""} supplémentaire${purchases > 1 ? "s" : ""} par mois`;
     }
   };
-  calculatorInputs.forEach((input) => input.addEventListener("input", updateCalculator));
+  calculatorInputs.forEach((input) => input.addEventListener("input", () => {
+    const range = rangeByKey.get(input.dataset.calc);
+    const value = Number(input.value);
+    if (range && Number.isFinite(value) && value >= 0) {
+      const fixedMaximum = input.dataset.calc === "rate";
+      if (!fixedMaximum && value > Number(range.max)) range.max = String(Math.ceil(value / 100) * 100);
+      range.value = String(Math.min(Number(range.max), Math.max(Number(range.min), value)));
+    }
+    updateCalculator();
+  }));
+  calculatorRanges.forEach((range) => range.addEventListener("input", () => {
+    const input = calculatorInputs.find((candidate) => candidate.dataset.calc === range.dataset.calcRange);
+    if (input) input.value = range.value;
+    updateCalculator();
+  }));
 }

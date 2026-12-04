@@ -5,7 +5,7 @@
 - **#910 — captures authentiques des cartes marchandes :** les captures VIS-25 à VIS-29 et leurs recadrages sont maintenant fournis avec des données synthétiques, dont les variantes mobile de gains et consentements. L’issue reste ouverte comme suivi indépendant, conformément à la demande ; son état GitHub n’a pas été modifié.
 - **#911 — témoignages et études de cas :** aucun témoignage, logo partenaire, résultat ou marchand réel n’a été inventé ni utilisé.
 - **#912 — diversification photographique :** les images D+ sont illustratives et générées. Elles ne constituent pas des photos de clients ou commerces authentiques ; l’issue reste la voie de diversification.
-- **#913 — sélection saisonnière des modèles :** aucune sélection saisonnière dynamique n’est affichée. La galerie montre Confetti pour le commerce, conformément à la maquette approuvée.
+- **#913 — sélection saisonnière des modèles :** la galerie statique inclut désormais les aperçus marketing complets Noël traditionnel et Halloween ainsi que Confetti pour le commerce. Elle ne sélectionne pas automatiquement les modèles selon la saison ; cette évolution demeure distincte.
 
 Les quatre issues demeurent non bloquantes et ouvertes. Aucune issue n’a été fermée ni réécrite dans cette livraison.
 
@@ -16,7 +16,8 @@ Les quatre issues demeurent non bloquantes et ouvertes. Aucune issue n’a été
 - La recette d’accessibilité automatisée ne remplace pas un test manuel avec clavier et lecteur d’écran ni la recette de l’application après intégration.
 - La balise de non-indexation du fichier de prototype est volontaire. Le prototype n’a pas été déployé sur Vercel ni publié comme route ; il se consulte localement ou depuis l’archive de revue.
 - Le rapport Lighthouse de la page PR #909 reste dans la description de la PR. Aucun Lighthouse complémentaire n’a été lancé sur le prototype statique.
+- Les 11 éléments de la galerie sont les exemples marketing rendus en entier disponibles dans `marketing-examples.ts`. Les identifiants de fonds et de personnalisation qui n’ont pas d’image complète de jeu ne sont pas reconstruits en aperçus.
 
 ## Décision de suite
 
-La composition D+ peut être soumise à l’approbation du propriétaire pour clôturer l’étape de conception DA-00. Ne pas engager DA-01, fusionner #909 ou déployer en production avant l’autorisation requise. Une fois la maquette validée, les écarts visuels observés pourront être traduits en tâches d’intégration distinctes.
+Le [compte rendu des retours propriétaire du 4 décembre](rapport-retours-proprietaire-2026-12-04.md) et la [recette de conception](recette-conception.md) résument les corrections, arbitrages et mesures. La maquette D+ peut être soumise à l’approbation du propriétaire pour clôturer l’étape DA-00. Ne pas engager DA-01, fusionner #909 ou déployer en production avant l’autorisation requise. Une fois la maquette validée, les écarts visuels observés pourront être traduits en tâches d’intégration distinctes.

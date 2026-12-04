@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T14:21:36.225Z",
+  "generatedAt": "2026-12-04T11:20:56.492Z",
   "note": "Crops optimized specifically for the isolated D+ static mockup. Merchant screens are authentic local captures with synthetic data; all photography is illustrative.",
   "assets": [
     {
@@ -143,6 +143,55 @@
       "bytes": 41816
     },
     {
+      "file": "gallery/model-botanique-premium.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 82104
+    },
+    {
+      "file": "gallery/model-halloween.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 176796
+    },
+    {
+      "file": "gallery/model-lilas-soin-doux.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 65010
+    },
+    {
+      "file": "gallery/model-noel-traditionnel.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 189384
+    },
+    {
+      "file": "gallery/model-noir-or-signature.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 77656
+    },
+    {
+      "file": "gallery/model-noir-or-wheel.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 70392
+    },
+    {
+      "file": "gallery/model-nude-or-wheel.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 61086
+    },
+    {
       "file": "demo/wheel-restaurant.webp",
       "width": 311,
       "height": 616,
@@ -183,6 +232,13 @@
       "height": 650,
       "format": "webp",
       "bytes": 49074
+    },
+    {
+      "file": "merchant/dashboard-overview.webp",
+      "width": 1320,
+      "height": 518,
+      "format": "webp",
+      "bytes": 13070
     },
     {
       "file": "merchant/dashboard-mobile.webp",
@@ -269,18 +325,18 @@
       "bytes": 35652
     },
     {
-      "file": "merchant/contacts-opted-in.webp",
+      "file": "merchant/consent-row-opted-in.webp",
       "width": 324,
-      "height": 600,
+      "height": 55,
       "format": "webp",
-      "bytes": 23006
+      "bytes": 3592
     },
     {
-      "file": "merchant/contacts-no-consent.webp",
+      "file": "merchant/consent-row-no.webp",
       "width": 324,
-      "height": 610,
+      "height": 55,
       "format": "webp",
-      "bytes": 22986
+      "bytes": 1832
     },
     {
       "file": "merchant/poster-a4-preview.webp",

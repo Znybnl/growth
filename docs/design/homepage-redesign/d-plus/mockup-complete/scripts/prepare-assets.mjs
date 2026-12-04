@@ -82,6 +82,13 @@ for (const [name, sourceName] of [
   ["model-classique.webp", "game-restaurant.webp"],
   ["model-beauty-pop.webp", "game-beauty-pop.webp"],
   ["model-confetti.webp", "game-commerce.webp"],
+  ["model-botanique-premium.webp", "game-botanique.webp"],
+  ["model-halloween.webp", "game-halloween.webp"],
+  ["model-lilas-soin-doux.webp", "game-lilas.webp"],
+  ["model-noel-traditionnel.webp", "game-christmas.webp"],
+  ["model-noir-or-signature.webp", "game-noir-or-ticket.webp"],
+  ["model-noir-or-wheel.webp", "game-noir-or-wheel.webp"],
+  ["model-nude-or-wheel.webp", "game-nude-wheel.webp"],
 ]) await webp(`gallery/${name}`, resolve(publicImages, sourceName), 93);
 
 await webp("demo/wheel-restaurant.webp", resolve(demos, "restaurant-wheel-before.png"), 94);
@@ -92,6 +99,7 @@ await webp("demo/gain-email.webp", resolve(demos, "simulated-gain-email-screen.p
 
 // Meaningful, readable crops from the authentic merchant interface captures.
 await cropWebp("merchant/dashboard.webp", resolve(merchant, "vis-24-dashboard-desktop.png"), { left: 260, top: 74, width: 1320, height: 650 }, 96);
+await cropWebp("merchant/dashboard-overview.webp", resolve(merchant, "vis-24-dashboard-desktop.png"), { left: 260, top: 536, width: 1320, height: 518 }, 96);
 await cropWebp("merchant/dashboard-mobile.webp", resolve(merchant, "vis-24-dashboard-mobile.png"), { left: 0, top: 64, width: 390, height: 780 }, 97);
 await cropWebp("merchant/editor-appearance.webp", resolve(merchant, "vis-25-appearance-step-desktop.png"), { left: 260, top: 170, width: 1330, height: 800 }, 96);
 await cropWebp("merchant/editor-appearance-mobile.webp", resolve(merchant, "vis-25-appearance-step-mobile.png"), { left: 0, top: 180, width: 390, height: 650 }, 96);
@@ -104,8 +112,8 @@ await webp("merchant/gains.webp", resolve(merchant, "vis-28-gains-results.png"),
 await cropWebp("merchant/gains-status-redeem.webp", resolve(merchant, "vis-28-gains-results.png"), { left: 180, top: 0, width: 900, height: 564 }, 96);
 await webp("merchant/gains-mobile-redeemed.webp", resolve(merchant, "vis-28-gains-results-mobile-redeemed.png"), 97);
 await webp("merchant/gains-mobile-pending.webp", resolve(merchant, "vis-28-gains-results-mobile-pending.png"), 97);
-await cropWebp("merchant/contacts-opted-in.webp", resolve(merchant, "vis-29-contacts-mobile.png"), { left: 0, top: 0, width: 324, height: 600 }, 97);
-await cropWebp("merchant/contacts-no-consent.webp", resolve(merchant, "vis-29-contacts-mobile.png"), { left: 0, top: 1195, width: 324, height: 610 }, 97);
+await cropWebp("merchant/consent-row-opted-in.webp", resolve(merchant, "vis-29-contacts-mobile.png"), { left: 0, top: 545, width: 324, height: 55 }, 97);
+await cropWebp("merchant/consent-row-no.webp", resolve(merchant, "vis-29-contacts-mobile.png"), { left: 0, top: 1750, width: 324, height: 55 }, 97);
 
 // Real A4/A5 production exports, scaled for preview only; QR destinations are .test.
 await save("merchant/poster-a4-preview.webp", sharp(resolve(merchant, "vis-27-poster-export-a4.png")).resize({ width: 620 }).webp({ quality: 94, effort: 6 }));

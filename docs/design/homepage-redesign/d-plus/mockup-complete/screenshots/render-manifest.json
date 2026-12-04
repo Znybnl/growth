@@ -1,97 +1,97 @@
 {
-  "generatedAt": "2026-12-03T14:38:33.185Z",
+  "generatedAt": "2026-12-04T11:26:36.572Z",
   "source": "index.html",
   "note": "Static visual review only. No application route, analytics, product API or interactive product behavior is included. JavaScript controls change prototype-only states.",
   "full": [
     {
       "file": "full/page-1440.webp",
       "width": 1440,
-      "height": 11096,
-      "bytes": 1027502,
+      "height": 10907,
+      "bytes": 980506,
       "format": "webp"
     },
     {
       "file": "full/page-768.webp",
       "width": 768,
-      "height": 14005,
-      "bytes": 913598,
+      "height": 13331,
+      "bytes": 849084,
       "format": "webp"
     },
     {
-      "file": "full/page-390.jpg",
+      "file": "full/page-390.webp",
       "width": 390,
-      "height": 18603,
-      "bytes": 983294,
-      "format": "jpeg"
+      "height": 15605,
+      "bytes": 701226,
+      "format": "webp"
     },
     {
-      "file": "full/page-320.jpg",
+      "file": "full/page-320.webp",
       "width": 320,
-      "height": 18420,
-      "bytes": 861298,
-      "format": "jpeg"
+      "height": 15913,
+      "bytes": 644142,
+      "format": "webp"
     },
     {
       "file": "demo/wheel-1440.webp",
       "width": 1440,
       "height": 920,
-      "bytes": 55786,
+      "bytes": 54808,
       "format": "webp"
     },
     {
       "file": "demo/scratch-1440.webp",
       "width": 1440,
       "height": 920,
-      "bytes": 49550,
+      "bytes": 48036,
       "format": "webp"
     },
     {
       "file": "demo/win-1440.webp",
       "width": 1440,
       "height": 920,
-      "bytes": 57270,
+      "bytes": 56310,
       "format": "webp"
     },
     {
       "file": "states/gallery-wheels-1440.webp",
       "width": 1440,
-      "height": 1029,
-      "bytes": 69210,
+      "height": 1073,
+      "bytes": 83852,
       "format": "webp"
     },
     {
       "file": "states/gallery-confetti-preview-1440.webp",
       "width": 920,
       "height": 690,
-      "bytes": 22050,
+      "bytes": 21098,
       "format": "webp"
     },
     {
       "file": "states/merchant-dashboard-zoom-1440.webp",
       "width": 1050,
-      "height": 614,
-      "bytes": 24392,
+      "height": 484,
+      "bytes": 6948,
       "format": "webp"
     },
     {
       "file": "demo/wheel-390.webp",
       "width": 390,
-      "height": 1286,
-      "bytes": 45206,
+      "height": 1266,
+      "bytes": 44994,
       "format": "webp"
     },
     {
       "file": "demo/scratch-390.webp",
       "width": 390,
-      "height": 1310,
-      "bytes": 41142,
+      "height": 1290,
+      "bytes": 40374,
       "format": "webp"
     },
     {
       "file": "demo/win-390.webp",
       "width": 390,
-      "height": 1310,
-      "bytes": 45342,
+      "height": 1266,
+      "bytes": 44250,
       "format": "webp"
     }
   ],
@@ -107,7 +107,7 @@
       "file": "sections/hero-1440.webp",
       "width": 1440,
       "height": 670,
-      "bytes": 75600,
+      "bytes": 73570,
       "format": "webp"
     },
     {
@@ -121,56 +121,56 @@
       "file": "sections/benefits-1440.webp",
       "width": 1440,
       "height": 941,
-      "bytes": 125160,
+      "bytes": 118880,
       "format": "webp"
     },
     {
       "file": "sections/steps-1440.webp",
       "width": 1440,
       "height": 1024,
-      "bytes": 85128,
+      "bytes": 84148,
       "format": "webp"
     },
     {
       "file": "sections/demo-1440.webp",
       "width": 1440,
       "height": 920,
-      "bytes": 55756,
+      "bytes": 54564,
       "format": "webp"
     },
     {
       "file": "sections/gallery-1440.webp",
       "width": 1440,
-      "height": 1029,
-      "bytes": 85248,
+      "height": 1073,
+      "bytes": 81172,
       "format": "webp"
     },
     {
       "file": "sections/merchant-1440.webp",
       "width": 1440,
-      "height": 1742,
-      "bytes": 140004,
+      "height": 1586,
+      "bytes": 113672,
       "format": "webp"
     },
     {
       "file": "sections/rewards-1440.webp",
       "width": 1440,
-      "height": 1016,
-      "bytes": 135136,
+      "height": 987,
+      "bytes": 134218,
       "format": "webp"
     },
     {
       "file": "sections/sectors-1440.webp",
       "width": 1440,
-      "height": 761,
-      "bytes": 130672,
+      "height": 715,
+      "bytes": 125270,
       "format": "webp"
     },
     {
       "file": "sections/pricing-1440.webp",
       "width": 1440,
-      "height": 1081,
-      "bytes": 94656,
+      "height": 1079,
+      "bytes": 94100,
       "format": "webp"
     },
     {
@@ -184,7 +184,7 @@
       "file": "sections/final-cta-1440.webp",
       "width": 1440,
       "height": 373,
-      "bytes": 28468,
+      "bytes": 28538,
       "format": "webp"
     },
     {
@@ -205,7 +205,7 @@
       "file": "sections/hero-390.webp",
       "width": 390,
       "height": 1086,
-      "bytes": 54192,
+      "bytes": 54050,
       "format": "webp"
     },
     {
@@ -218,78 +218,78 @@
     {
       "file": "sections/benefits-390.webp",
       "width": 390,
-      "height": 1374,
-      "bytes": 83252,
+      "height": 1420,
+      "bytes": 78596,
       "format": "webp"
     },
     {
       "file": "sections/steps-390.webp",
       "width": 390,
-      "height": 1382,
-      "bytes": 60164,
+      "height": 1604,
+      "bytes": 69726,
       "format": "webp"
     },
     {
       "file": "sections/demo-390.webp",
       "width": 390,
-      "height": 1286,
-      "bytes": 45206,
+      "height": 1266,
+      "bytes": 44994,
       "format": "webp"
     },
     {
       "file": "sections/gallery-390.webp",
       "width": 390,
-      "height": 1388,
-      "bytes": 69578,
+      "height": 1024,
+      "bytes": 38592,
       "format": "webp"
     },
     {
       "file": "sections/merchant-390.webp",
       "width": 390,
-      "height": 5286,
-      "bytes": 166218,
+      "height": 2523,
+      "bytes": 94568,
       "format": "webp"
     },
     {
       "file": "sections/rewards-390.webp",
       "width": 390,
-      "height": 1289,
-      "bytes": 79314,
+      "height": 1234,
+      "bytes": 73494,
       "format": "webp"
     },
     {
       "file": "sections/sectors-390.webp",
       "width": 390,
-      "height": 962,
-      "bytes": 63986,
+      "height": 899,
+      "bytes": 59202,
       "format": "webp"
     },
     {
       "file": "sections/pricing-390.webp",
       "width": 390,
-      "height": 1928,
-      "bytes": 85592,
+      "height": 1927,
+      "bytes": 86928,
       "format": "webp"
     },
     {
       "file": "sections/faq-390.webp",
       "width": 390,
       "height": 1110,
-      "bytes": 45552,
+      "bytes": 45544,
       "format": "webp"
     },
     {
       "file": "sections/final-cta-390.webp",
       "width": 390,
       "height": 518,
-      "bytes": 22910,
+      "bytes": 22900,
       "format": "webp"
     },
     {
       "file": "sections/footer-390.webp",
       "width": 390,
       "height": 755,
-      "bytes": 27238,
+      "bytes": 26434,
       "format": "webp"
     }
   ],
@@ -324,8 +324,8 @@
         56
       ],
       "images": {
-        "total": 35,
-        "loaded": 35,
+        "total": 42,
+        "loaded": 42,
         "failed": []
       },
       "fonts": {
@@ -367,41 +367,41 @@
         {
           "id": "gallery",
           "top": 3738,
-          "height": 1028
+          "height": 1072
         },
         {
           "id": "merchant",
-          "top": 4766,
-          "height": 1741
+          "top": 4810,
+          "height": 1584
         },
         {
           "id": "rewards",
-          "top": 6507,
-          "height": 1014
+          "top": 6394,
+          "height": 986
         },
         {
           "id": "sectors",
-          "top": 7521,
-          "height": 760
+          "top": 7380,
+          "height": 714
         },
         {
           "id": "pricing",
-          "top": 8281,
-          "height": 1080
+          "top": 8094,
+          "height": 1078
         },
         {
           "id": "faq",
-          "top": 9361,
+          "top": 9172,
           "height": 990
         },
         {
           "id": "final-cta",
-          "top": 10351,
+          "top": 10162,
           "height": 373
         },
         {
           "id": "footer",
-          "top": 10724,
+          "top": 10535,
           "height": 372
         }
       ]
@@ -436,8 +436,8 @@
         56
       ],
       "images": {
-        "total": 35,
-        "loaded": 35,
+        "total": 42,
+        "loaded": 42,
         "failed": []
       },
       "fonts": {
@@ -479,41 +479,41 @@
         {
           "id": "gallery",
           "top": 5016,
-          "height": 1470
+          "height": 1056
         },
         {
           "id": "merchant",
-          "top": 6486,
-          "height": 2100
+          "top": 6072,
+          "height": 1932
         },
         {
           "id": "rewards",
-          "top": 8586,
-          "height": 1008
+          "top": 8004,
+          "height": 964
         },
         {
           "id": "sectors",
-          "top": 9594,
-          "height": 765
+          "top": 8969,
+          "height": 719
         },
         {
           "id": "pricing",
-          "top": 10359,
-          "height": 1667
+          "top": 9688,
+          "height": 1665
         },
         {
           "id": "faq",
-          "top": 12026,
+          "top": 11353,
           "height": 1043
         },
         {
           "id": "final-cta",
-          "top": 13069,
+          "top": 12396,
           "height": 330
         },
         {
           "id": "footer",
-          "top": 13399,
+          "top": 12726,
           "height": 605
         }
       ]
@@ -548,8 +548,8 @@
         54
       ],
       "images": {
-        "total": 35,
-        "loaded": 35,
+        "total": 42,
+        "loaded": 42,
         "failed": []
       },
       "fonts": {
@@ -576,56 +576,56 @@
         {
           "id": "benefits",
           "top": 1335,
-          "height": 1373
+          "height": 1419
         },
         {
           "id": "steps",
-          "top": 2708,
-          "height": 1381
+          "top": 2754,
+          "height": 1604
         },
         {
           "id": "demo",
-          "top": 4089,
-          "height": 1285
+          "top": 4358,
+          "height": 1265
         },
         {
           "id": "gallery",
-          "top": 5374,
-          "height": 1388
+          "top": 5622,
+          "height": 1023
         },
         {
           "id": "merchant",
-          "top": 6762,
-          "height": 5285
+          "top": 6646,
+          "height": 2522
         },
         {
           "id": "rewards",
-          "top": 12046,
-          "height": 1288
+          "top": 9167,
+          "height": 1233
         },
         {
           "id": "sectors",
-          "top": 13335,
-          "height": 961
+          "top": 10400,
+          "height": 898
         },
         {
           "id": "pricing",
-          "top": 14296,
+          "top": 11298,
           "height": 1926
         },
         {
           "id": "faq",
-          "top": 16222,
+          "top": 13225,
           "height": 1109
         },
         {
           "id": "final-cta",
-          "top": 17331,
+          "top": 14334,
           "height": 517
         },
         {
           "id": "footer",
-          "top": 17848,
+          "top": 14851,
           "height": 754
         }
       ]
@@ -660,8 +660,8 @@
         54
       ],
       "images": {
-        "total": 35,
-        "loaded": 35,
+        "total": 42,
+        "loaded": 42,
         "failed": []
       },
       "fonts": {
@@ -678,66 +678,66 @@
         {
           "id": "hero",
           "top": 70,
-          "height": 1068
+          "height": 1056
         },
         {
           "id": "trust",
-          "top": 1138,
+          "top": 1126,
           "height": 180
         },
         {
           "id": "benefits",
-          "top": 1318,
-          "height": 1397
+          "top": 1306,
+          "height": 1439
         },
         {
           "id": "steps",
-          "top": 2714,
-          "height": 1396
+          "top": 2745,
+          "height": 1575
         },
         {
           "id": "demo",
-          "top": 4110,
-          "height": 1350
+          "top": 4320,
+          "height": 1330
         },
         {
           "id": "gallery",
-          "top": 5460,
-          "height": 1397
+          "top": 5650,
+          "height": 1054
         },
         {
           "id": "merchant",
-          "top": 6857,
-          "height": 4653
+          "top": 6704,
+          "height": 2414
         },
         {
           "id": "rewards",
-          "top": 11510,
-          "height": 1376
+          "top": 9118,
+          "height": 1342
         },
         {
           "id": "sectors",
-          "top": 12886,
-          "height": 950
+          "top": 10460,
+          "height": 868
         },
         {
           "id": "pricing",
-          "top": 13836,
+          "top": 11328,
           "height": 2107
         },
         {
           "id": "faq",
-          "top": 15943,
+          "top": 13436,
           "height": 1164
         },
         {
           "id": "final-cta",
-          "top": 17107,
+          "top": 14599,
           "height": 529
         },
         {
           "id": "footer",
-          "top": 17636,
+          "top": 15128,
           "height": 784
         }
       ]
@@ -775,7 +775,17 @@
     {
       "interaction": "gallery-filter",
       "selected": "wheel",
-      "visibleModels": 2
+      "visibleModels": 6
+    },
+    {
+      "interaction": "gallery-filter",
+      "selected": "scratch",
+      "visibleModels": 5
+    },
+    {
+      "interaction": "gallery-scroll",
+      "direction": "right",
+      "scrollLeft": 894
     },
     {
       "interaction": "model-preview",
@@ -809,7 +819,11 @@
     },
     {
       "interaction": "calculator",
-      "changedBasket": 40,
+      "sliderInput": 50,
+      "numericAfterSlider": "50",
+      "numericInput": 40,
+      "sliderAfterNumeric": "40",
+      "synchronized": true,
       "recalculated": "1 achat supplémentaire par mois",
       "resetDefault": "2 achats supplémentaires par mois"
     },

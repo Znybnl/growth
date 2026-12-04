@@ -58,6 +58,8 @@ page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
 page.on("requestfailed", (request) => errors.push(`requestfailed: ${request.url()} · ${request.failure()?.errorText}`));
 await page.goto(prototypeUrl, { waitUntil: "networkidle" });
 await page.addScriptTag({ path: axeSource });
+const visiblePageText = await page.locator("body").innerText();
+assert.doesNotMatch(visiblePageText, /fictif|fictive|exemple fictif/iu, "The visible marketing interface must not disclose synthetic content as a label.");
 
 async function prepareImages() {
   await page.evaluate(async () => {
@@ -161,11 +163,21 @@ for (const viewport of [viewports[0], viewports[2]]) {
   }
   if (viewport.width === 1440) {
     await page.locator('[data-filter="wheel"]').click();
-    assert.equal(await page.locator('[data-model-grid] .model-card:visible').count(), 2, "The wheel filter must show two models.");
-    prototypeInteractions.push({ interaction: "gallery-filter", selected: "wheel", visibleModels: 2 });
+    assert.equal(await page.locator('[data-model-grid] .model-card:visible').count(), 6, "The wheel filter must show six models.");
+    prototypeInteractions.push({ interaction: "gallery-filter", selected: "wheel", visibleModels: 6 });
     full.push(await saveScreenshot("states/gallery-wheels-1440.webp", page.locator("#modeles")));
+    await page.locator('[data-filter="scratch"]').click();
+    assert.equal(await page.locator('[data-model-grid] .model-card:visible').count(), 5, "The scratch filter must show five models.");
+    prototypeInteractions.push({ interaction: "gallery-filter", selected: "scratch", visibleModels: 5 });
     await page.locator('[data-filter="all"]').click();
-    assert.equal(await page.locator('[data-model-grid] .model-card:visible').count(), 4, "The all-models filter must show four models.");
+    assert.equal(await page.locator('[data-model-grid] .model-card:visible').count(), 11, "The all-models filter must show all eleven models.");
+    await page.locator('[data-gallery-scroll="right"]').click();
+    await page.waitForFunction(() => document.querySelector("[data-model-grid]").scrollLeft > 0);
+    const galleryScroll = await page.locator('[data-model-grid]').evaluate((grid) => Math.round(grid.scrollLeft));
+    assert.ok(galleryScroll > 0, "The gallery next control must scroll the model rail.");
+    prototypeInteractions.push({ interaction: "gallery-scroll", direction: "right", scrollLeft: galleryScroll });
+    await page.locator('[data-gallery-scroll="left"]').click();
+    await page.waitForFunction(() => document.querySelector("[data-model-grid]").scrollLeft === 0);
     await page.locator('[data-model-open="confetti"]').click();
     await settle();
     assert.equal(await page.locator("[data-model-dialog]").evaluate((dialog) => dialog.open), true, "The model preview dialog did not open.");
@@ -184,11 +196,17 @@ for (const viewport of [viewports[0], viewports[2]]) {
 
 await page.setViewportSize({ width: 1440, height: 1000 });
 const basketInput = page.locator('[data-calc="basket"]');
+const basketRange = page.locator('[data-calc-range="basket"]');
+await basketRange.evaluate((range) => { range.value = "50"; range.dispatchEvent(new Event("input", { bubbles: true })); });
+assert.equal(await basketInput.inputValue(), "50", "The numeric basket field must follow its slider.");
+const numericAfterSlider = await basketInput.inputValue();
 await basketInput.fill("40");
+assert.equal(await basketRange.inputValue(), "40", "The basket slider must follow its numeric field.");
+const sliderAfterNumeric = await basketRange.inputValue();
 assert.equal((await page.locator("[data-calc-output]").textContent()).trim(), "1 achat supplémentaire par mois", "The prototype calculator must recompute using the existing formula.");
 await basketInput.fill("35");
 assert.equal((await page.locator("[data-calc-output]").textContent()).trim(), "2 achats supplémentaires par mois", "The default prototype calculation must remain two additional purchases.");
-prototypeInteractions.push({ interaction: "calculator", changedBasket: 40, recalculated: "1 achat supplémentaire par mois", resetDefault: "2 achats supplémentaires par mois" });
+prototypeInteractions.push({ interaction: "calculator", sliderInput: 50, numericAfterSlider, numericInput: 40, sliderAfterNumeric, synchronized: numericAfterSlider === "50" && sliderAfterNumeric === "40", recalculated: "1 achat supplémentaire par mois", resetDefault: "2 achats supplémentaires par mois" });
 
 await page.setViewportSize({ width: 390, height: 844 });
 await page.locator("[data-menu-toggle]").click();

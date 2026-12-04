@@ -1,13 +1,13 @@
 # DA-00 D+ — maquette complète pour revue propriétaire
 
-**État :** maquette statique haute fidélité D+ prête pour revue le 3 décembre 2026. La direction D+, Playfair Display pour les grands titres, Inter et les visuels restent ceux validés. Cette livraison n’engage pas DA-01. La PR #909 et l’issue #914 restent ouvertes et non fusionnées.
+**État :** maquette statique haute fidélité D+ mise à jour le 4 décembre 2026 à partir des retours propriétaire. La direction D+, Playfair Display pour les grands titres, Inter et les visuels restent ceux validés. Cette livraison n’engage pas DA-01. La PR #909 et l’issue #914 restent ouvertes et non fusionnées.
 
 ## Livrables principaux
 
 - [Prototype statique complet](mockup-complete/index.html) · [guide d’ouverture et limites](mockup-complete/README.md)
-- [Capture pleine page — desktop, 1440 px](mockup-complete/screenshots/full/page-1440.webp) · [tablette, 768 px](mockup-complete/screenshots/full/page-768.webp) · [mobile, 390 px](mockup-complete/screenshots/full/page-390.jpg) · [contrôle 320 px](mockup-complete/screenshots/full/page-320.jpg)
+- [Capture pleine page — desktop, 1440 px](mockup-complete/screenshots/full/page-1440.webp) · [tablette, 768 px](mockup-complete/screenshots/full/page-768.webp) · [mobile, 390 px](mockup-complete/screenshots/full/page-390.webp) · [contrôle 320 px](mockup-complete/screenshots/full/page-320.webp)
 - [Trois états de démonstration desktop/mobile](mockup-complete/screenshots/demo/) · [14 sections desktop/mobile](mockup-complete/screenshots/sections/)
-- [Recette de conception](recette-conception.md) · [conformité SFD](rapport-conformite-sfd.md) · [comparatif avec la page candidate #909](comparatif-candidat-pr909.md) · [écarts résiduels](ecarts-residuels.md)
+- [Compte rendu des retours propriétaire](rapport-retours-proprietaire-2026-12-04.md) · [recette de conception](recette-conception.md) · [conformité SFD](rapport-conformite-sfd.md) · [comparatif avec la page candidate #909](comparatif-candidat-pr909.md) · [écarts résiduels](ecarts-residuels.md)
 - [Inventaire VIS-01 à VIS-38](../inventaire-visuels.md) · [ressources, textes alternatifs et limites](resources/README.md)
 - [Manifeste des ressources](resources/asset-manifest.json) · [provenance et droits](resources/provenance.md) · [méthode de capture](resources/methode-de-capture.md)
 - [Archive ZIP téléchargeable](mockup-complete-review.zip)
