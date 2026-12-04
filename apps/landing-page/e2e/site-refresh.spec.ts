@@ -97,8 +97,8 @@ test("l’accueil expose son parcours, les secteurs et un suivi compact", async 
   await expect(hero.getByRole("link", { name: "Créer mon premier jeu", exact: true })).toHaveAttribute("href", "https://app.okado.app/inscription");
   await expect(hero.getByRole("link", { name: "Tester un jeu", exact: true })).toHaveAttribute("href", "#demo");
   await expect(hero.getByRole("link")).toHaveCount(2);
-  await expect(hero.getByRole("img")).toHaveCount(3);
-  await expect(hero).toContainText("Un simple QR code suffit pour faire jouer vos clients");
+  await expect(hero.getByRole("img")).toHaveCount(2);
+  await expect(hero).toContainText("Vos clients jouent grâce à un simple QR code, sans application.");
   await expect(hero).toContainText("30 jours gratuits · Sans carte bancaire · Sans engagement");
   await expect(hero).not.toContainText(/Voir la démo|Jeux interactifs|Jeux personnalisables|Lots maîtrisés|Retraits suivis/);
   await expect(page.locator("#benefices")).toBeVisible();
@@ -133,7 +133,7 @@ test("hero produit : texte, CTA et visuels sans débordement @visual-1280", asyn
     if (width >= 1024) expect(stage.x).toBeGreaterThan(title.x + title.width);
     else expect(stage.y).toBeGreaterThan(secondary.y + secondary.height);
     expect(primary.y).toBeGreaterThan(title.y + title.height);
-    await expect(hero.getByRole("img")).toHaveCount(3);
+    await expect(hero.getByRole("img")).toHaveCount(2);
     measurements.push({ width, height, title, stage });
     await page.screenshot({ path: info.outputPath(`hero-${width}x${height}.png`) });
   }

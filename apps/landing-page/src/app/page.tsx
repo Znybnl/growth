@@ -1,4 +1,5 @@
 import Link from "next/link";
+import localFont from "next/font/local";
 import { Check } from "lucide-react";
 import { DemoExplorer } from "@/components/marketing/demo-explorer";
 import { GiftSuggestions } from "@/components/marketing/gift-suggestions";
@@ -20,6 +21,13 @@ import { accountConnectionFaq } from "@/lib/marketing-faqs";
 import { APP_URL, pageMetadata, reviewIndependence } from "@/lib/site";
 import styles from "@/components/marketing/showcase.module.css";
 
+const playfairDisplay = localFont({
+  src: "../../../../docs/design/homepage-redesign/d-plus/fonts/playfair-display-regular.ttf",
+  weight: "400",
+  display: "swap",
+  variable: "--font-dplus-playfair",
+});
+
 export const metadata = pageMetadata("/", "Jeux par QR code pour commerces : roue et ticket à gratter | Okado",
   "Donnez à vos clients une raison de revenir avec une roue ou un ticket à gratter par QR code. Jeux personnalisables, lots et retraits suivis. Essai de 30 jours.");
 
@@ -37,7 +45,7 @@ const faqs = [
 ];
 
 export default function IndexPage() {
-  return <main id="contenu" className={styles.home}>
+  return <main id="contenu" className={`${styles.home} okado-dplus ${playfairDisplay.variable}`}>
     <PageSchema path="/" name="Okado — jeux par QR code" faqs={faqs} />
     <HomeHero />
     <TrustBar />

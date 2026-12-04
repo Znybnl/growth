@@ -3,8 +3,8 @@ import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
 import dashboard from "../../../public/images/merchant-dashboard.webp";
 import counter from "../../../public/images/restaurant-a5-counter.webp";
-import wheel from "../../../public/images/game-restaurant.webp";
-import ticket from "../../../public/images/game-noir-or-ticket.webp";
+import heroPoster from "../../../public/images/homepage/maison-botanique.svg";
+import heroGame from "../../../public/images/game-beauty-pop.webp";
 import beautyShop from "../../../public/images/blog/animation-institut-beaute.webp";
 import retailShop from "../../../public/images/blog/animation-boutique-vetements.webp";
 import cafe from "../../../public/images/restaurant-qr-table.webp";
@@ -15,38 +15,73 @@ import styles from "./showcase.module.css";
 export function HomeHero() {
   return (
     <section
-      className={styles.container + " " + styles.hero}
+      id="hero"
+      className={styles.heroDplus}
       aria-labelledby="home-hero-title"
     >
-      <div className={styles.heroCopy}>
-        <p className={styles.heroEyebrow}>
+      <div className={styles.heroCopyDplus}>
+        <p className={styles.heroEyebrowDplus}>
           Le marketing ludique des commerces de proximité
         </p>
-        <h1 id="home-hero-title">
-          Faites jouer vos clients. <em>Donnez-leur envie de revenir.</em>
+        <h1 id="home-hero-title" className={`${styles.heroTitleDplus} dplus-h1`}>
+          <span>Faites jouer vos clients.</span>
+          <em>Donnez-leur envie de revenir.</em>
         </h1>
-        <p className={styles.heroDescription}>
+        <p className={styles.heroDescriptionDplus}>
           Créez des roues de la fortune et des tickets à gratter à votre image.
-          Un simple QR code suffit pour faire jouer vos clients et leur donner envie de revenir.
+          {" "}Vos clients jouent grâce à un simple QR code, sans application.
         </p>
-      <div className={styles.heroSignup}>
-        <PrimaryButton
-          href={APP_URL + "/inscription"}
-          trackingName="start_trial"
-          trackingLocation="hero"
+        <div className={styles.heroActionsDplus}>
+          <PrimaryButton
+            href={`${APP_URL}/inscription`}
+            trackingName="start_trial"
+            trackingLocation="hero"
+            className="dplus-button dplus-button--primary dplus-hero-cta"
+          >
+            Créer mon premier jeu
+          </PrimaryButton>
+          <Link href="#demo" className={styles.heroSecondaryDplus}>
+            Tester un jeu <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          <p className={styles.heroAssuranceDplus}>
+            30 jours gratuits · Sans carte bancaire · Sans engagement
+          </p>
+        </div>
+      </div>
+      <figure
+        className={styles.heroVisualDplus}
+        aria-label="Affiche et jeu de démonstration Maison Botanique"
+      >
+        <span className={`${styles.heroOrbitDplus} dplus-motif-wheel`} aria-hidden="true" />
+        <span className={`${styles.heroSparkleDplus} dplus-motif-surprise`} aria-hidden="true" />
+        <Image
+          src={heroPoster}
+          alt="Affiche de démonstration Maison Botanique avec QR code de prévisualisation non opérationnel."
+          sizes="(min-width: 1024px) 290px, 44vw"
+          className={styles.heroPosterDplus}
+          loading="eager"
+        />
+        <div className={styles.heroPhoneDplus}>
+          <Image
+            src={heroGame}
+            alt="Jeu Beauty Pop de Maison Botanique : roue de fortune rose et or avec un lot de réduction pour une prochaine visite."
+            sizes="(min-width: 1024px) 248px, 40vw"
+            className={styles.heroGameDplus}
+            fetchPriority="high"
+            loading="eager"
+          />
+        </div>
+        <aside
+          className={styles.heroRewardDplus}
+          aria-label="Exemple de gain confirmé : moins dix pour cent à la prochaine visite"
         >
-          Créer mon premier jeu
-        </PrimaryButton>
-        <Link href="#demo" className={styles.secondaryButton}>
-          Tester un jeu <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-        <p>30 jours gratuits · Sans carte bancaire · Sans engagement</p>
-      </div>
-      </div>
-      <figure className={styles.heroStage}>
-        <Image src={counter} alt="Affiche de jeu Okado sur un comptoir" sizes="(min-width: 1024px) 48vw, 94vw" fetchPriority="high" loading="eager" />
-        <Image src={ticket} alt="Aperçu d’un ticket à gratter Okado" sizes="120px" className={styles.heroTicket} />
-        <Image src={wheel} alt="Aperçu d’une roue de la fortune Okado sur téléphone" sizes="160px" className={styles.heroWheel} />
+          <span aria-hidden="true"><Check /></span>
+          <span><strong>Gain confirmé</strong><small>−10 % à la prochaine visite</small></span>
+        </aside>
+        <figcaption className="sr-only">
+          Affiche Maison Botanique et aperçu du jeu Beauty Pop. Le gain présenté
+          correspond à une réduction visible sur la roue.
+        </figcaption>
       </figure>
     </section>
   );
@@ -54,27 +89,27 @@ export function HomeHero() {
 
 export function TrustBar() {
   return (
-    <aside className={styles.trustBar} aria-label="Repères Okado">
-      <ul className={styles.trustList}>
+    <aside className={styles.dplusTrustBar} aria-label="Repères Okado">
+      <ul className={styles.dplusTrustList}>
         <li>
-          <Check aria-hidden="true" />
-          <span>
-            <strong>30 jours d’essai</strong>
-            <small>sans carte bancaire</small>
-          </span>
-        </li>
-        <li>
-          <Check aria-hidden="true" />
+          <Check className="dplus-icon" aria-hidden="true" />
           <span>
             <strong>Aucune application</strong>
             <small>à installer côté joueur</small>
           </span>
         </li>
         <li>
-          <Check aria-hidden="true" />
+          <Check className="dplus-icon" aria-hidden="true" />
           <span>
             <strong>Vos lots, vos règles</strong>
             <small>vous choisissez les conditions</small>
+          </span>
+        </li>
+        <li>
+          <Check className="dplus-icon" aria-hidden="true" />
+          <span>
+            <strong>Un suivi clair</strong>
+            <small>participations, gains et retraits</small>
           </span>
         </li>
       </ul>
