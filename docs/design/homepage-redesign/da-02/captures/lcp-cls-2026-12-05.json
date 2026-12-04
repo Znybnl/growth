@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-05",
+  "codeCommit": "873f52eb7c8edda35cc57dd6cde2ea2de05efff4",
+  "currentValidatedDeployment": {
+    "commit": "90e34db65f5d5738bf262fee87453bb94f3c6194",
+    "url": "https://okado-index-aimfprjnm-pierrehbrunelle-8100s-projects.vercel.app/",
+    "applicationSourceChangedSinceMeasurement": false
+  },
+  "targets": {
+    "production": "https://www.okado.app/",
+    "previewDeployment": "https://okado-index-gblmesn4h-pierrehbrunelle-8100s-projects.vercel.app/"
+  },
+  "method": {
+    "tool": "Playwright PerformanceObserver in Chromium",
+    "runsPerTargetAndViewport": 3,
+    "viewports": {
+      "desktop": { "width": 1440, "height": 900 },
+      "mobile": { "width": 390, "height": 844 }
+    },
+    "deviceScaleFactor": 1,
+    "cpuAndNetworkThrottling": false,
+    "waitAfterDomContentLoadedMs": 1500,
+    "analyticsRequests": "blocked by the measurement harness"
+  },
+  "measurementsMs": {
+    "production": {
+      "desktop": {
+        "lcp": [424, 1040, 3988],
+        "cls": [0, 0.0008084036619084361, 0.0008084036619084361],
+        "ttfb": [103, 260, 2484]
+      },
+      "mobile": {
+        "lcp": [436, 748, 7464],
+        "cls": [0, 0, 0],
+        "ttfb": [45, 54, 4262]
+      }
+    },
+    "preview": {
+      "desktop": {
+        "lcp": [1052, 1908, 4396],
+        "cls": [0, 0, 0.000069181281614369],
+        "ttfb": [81, 552, 2390]
+      },
+      "mobile": {
+        "lcp": [676, 1928, 5540],
+        "cls": [0, 0, 0],
+        "ttfb": [76, 985, 4709]
+      }
+    }
+  },
+  "assessment": "Exploratory, unthrottled, remote comparison. TTFB and LCP varied materially across repeated runs; this dataset is inconclusive and must not be presented as Lighthouse output or as proof of no performance regression."
+}

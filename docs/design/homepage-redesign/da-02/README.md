@@ -41,15 +41,25 @@ Les vérifications suivantes portent sur le code de ce lot et utilisent Next.js 
 | `e2e/site-refresh.spec.ts --project=desktop` | 4 réussis : galerie et aperçus, parcours de l’accueil, texte et Hero aux dimensions cibles. Les assertions ont été alignées sur les deux visuels et le texte du Hero validé. |
 | `e2e/analytics-consent.spec.ts --project=desktop` | 4 réussis : refus, acceptation puis retrait, choix périmé, consentement et UTM autorisées. Le build de cette suite a utilisé une fausse clé locale, sans fichier `.env` ni secret enregistré. |
 | `e2e/seo-public-pages.spec.ts --project=desktop` | 7 réussis : canonicals, robots, sitemap, métadonnées, liens internes, articles et rendu. Les domaines analytics externes sont simulés par Playwright afin que la recette ne génère pas d’événements réseau. |
+| `e2e/multisector-demo.spec.ts --project=desktop` | 5 réussis, 1 ignoré (parcours tactile réservé au projet mobile). La suite couvre les trois secteurs, les six combinaisons jusqu’à l’e-mail, le changement de secteur, l’historique et le Hero à cinq largeurs. Le test Hero avait gardé une attente de trois images après validation du Hero à deux images ; l’assertion a été corrigée et la suite relancée avec succès. |
+| `npm run lint -w @okado/landing-page` après cette correction | Réussi. |
 
 La première tentative SEO a atteint `ERR_INSUFFICIENT_RESOURCES` après un long parcours des routes alors que le build de test envoyait des appels analytics externes. Le test isole maintenant ces domaines ; la relance complète a réussi, 7/7. La suite e2e globale du dépôt n’a pas été présentée comme réussie dans le cadre de ce lot.
 
-Le premier build Preview Vercel a échoué car la police Playfair Display était référencée en dehors de la racine `apps/landing-page`. L’asset licencié a été copié sous `src/assets/fonts` avec sa licence OFL pour rendre la ressource autonome. Le build Preview final est revérifié après le commit correctif.
+Le premier build Preview Vercel a échoué car la police Playfair Display était référencée en dehors de la racine `apps/landing-page`. L’asset licencié a été copié sous `src/assets/fonts` avec sa licence OFL pour rendre la ressource autonome. Le build Preview du commit `90e34db` est prêt à [cette URL](https://okado-index-aimfprjnm-pierrehbrunelle-8100s-projects.vercel.app/). Sa réponse 200 porte `X-Robots-Tag: noindex` et sert le H1 validé. La production publique répond en 200 sans cet en-tête.
 
 L’ajout de `axe-core` est déclaré directement comme dépendance de développement, car le test DA-02/DA-03 l’importe explicitement. L’installation npm a signalé un avis de sévérité élevée ; l’audit n’a pas été désactivé et le suivi de la vulnérabilité existante reste dans l’issue #916.
 
-## À terminer avant clôture PR
+## Dernière comparaison LCP / CLS
 
-- Vérifier le déploiement Preview associé au commit final, son en-tête `X-Robots-Tag: noindex` et les checks GitHub/Vercel du commit.
-- Mettre à jour la description de la PR #909 avec le commit, les captures et cette recette. Garder la PR ouverte pour validation propriétaire ; ne pas fusionner automatiquement.
-- Les issues #917 et #918 restent ouvertes en attente de validation propriétaire. L’issue #915 couvre DA-01 et peut être clôturée après ajout de ce compte rendu.
+Une comparaison exploratoire a été faite le 5 décembre entre la production publique et la préversion du code applicatif livré dans `873f52e`, avec Chromium/Playwright, sans limitation réseau ou CPU, à 1440 × 900 et 390 × 844. Trois passages par cible ont donné des LCP de 424 à 3 988 ms sur desktop et de 436 à 7 464 ms sur mobile en production ; sur la préversion, de 1 052 à 4 396 ms sur desktop et de 676 à 5 540 ms sur mobile. Les CLS mesurés sont inférieurs à 0,001. Le déploiement `90e34db` contient le même code applicatif ; ce commit ne change que l’assertion E2E du nombre d’images du Hero.
+
+La latence TTFB a varié jusqu’à 4,7 s au fil de la session ; ces mesures ne sont donc pas assez stables pour conclure à une différence de LCP. Ce n’est pas un rapport Lighthouse et aucune absence de régression de performance n’en est déduite. Les valeurs brutes et les paramètres sont consignés dans [l’artefact LCP/CLS](captures/lcp-cls-2026-12-05.json). Les scores Lighthouse 13.6.0 déjà inscrits dans la description de la PR concernent un commit antérieur et ne sont pas attribués à `873f52e`.
+
+## État avant validation propriétaire
+
+- La correction de l’assertion Hero est livrée dans le commit `90e34db`. La suite E2E démonstration et le lint passent localement après cette correction.
+- Le [Quality gate #1369](https://github.com/Znybnl/growth/actions/runs/47445407396) du commit `90e34db` a réussi pour les jobs Landing, visuel et PostHog. Il échoue uniquement dans `Verify source and web build`, à l’audit des dépendances de production : l’audit identifie un finding élevé sur `dompurify`, suivi séparément dans [#916](https://github.com/Znybnl/growth/issues/916). L’audit reste actif ; le Quality gate n’est donc pas entièrement vert.
+- Le run précédent `873f52e` avait également révélé l’assertion E2E Hero obsolète (trois images attendues, deux réellement présentes). Cette régression de test est corrigée dans `90e34db` et le nouveau job Landing réussit.
+- La PR [#909](https://github.com/Znybnl/growth/pull/909) reste ouverte et non fusionnée. Les issues [#917](https://github.com/Znybnl/growth/issues/917) et [#918](https://github.com/Znybnl/growth/issues/918) restent ouvertes pour validation propriétaire. Les issues #910 à #913 restent des évolutions non bloquantes.
+- Aucun travail DA-04 ou ultérieur n’est engagé.
