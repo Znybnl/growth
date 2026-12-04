@@ -21,6 +21,7 @@ export default async function PreviewEmbedPage({ params, searchParams }: Preview
     searchParams: Promise.resolve({
       preview: "1",
       previewToken: query.previewToken,
+      previewEmbed: "1",
     }),
   });
 }

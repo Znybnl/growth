@@ -6,7 +6,9 @@ import {
   ArrowRight,
   AtSign,
   Camera,
+  Download,
   Gift,
+  LoaderCircle,
   Mail,
   Music2,
   Star,
@@ -15,6 +17,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { captureClientProductEvent } from "@/lib/client-product-analytics";
+import { downloadGamePreviewImage } from "@/lib/game-preview-image";
 import { useProductStepTracking } from "@/components/analytics/product-step-tracking";
 import { requiresGoogleClick } from "@/lib/google-click-policy";
 import { runOnceForSession } from "@/lib/session-action-guard";
@@ -77,6 +80,7 @@ type CampaignExperienceProps = {
   campaignId: string;
   initialCampaign: PublicCampaign;
   isPreview?: boolean;
+  showPreviewDownload?: boolean;
   previewToken?: string;
 };
 
@@ -471,10 +475,14 @@ export function CampaignExperience({
   campaignId,
   initialCampaign,
   isPreview = false,
+  showPreviewDownload = true,
   previewToken: initialPreviewToken,
 }: CampaignExperienceProps) {
   const [campaign, setCampaign] = useState(initialCampaign);
   const [stage, setStage] = useState<ExperienceStage>("idle");
+  const [previewImageDownloading, setPreviewImageDownloading] = useState(false);
+  const [previewImageError, setPreviewImageError] = useState<string | null>(null);
+  const previewRootRef = useRef<HTMLDivElement>(null);
   useProductStepTracking("game_stage_viewed", isPreview ? undefined : stage, { campaignId, gameType: campaign.gameType });
   const [blockedMessage, setBlockedMessage] = useState(
     "Une seule participation est possible par jour. Revenez demain pour tenter votre chance à nouveau.",
@@ -502,6 +510,20 @@ export function CampaignExperience({
   const [rulesOpen, setRulesOpen] = useState(false);
   const [autoSpinKey, setAutoSpinKey] = useState<string | null>(null);
   const previewTokenRequestRef = useRef<Promise<string> | null>(null);
+
+  async function downloadPreviewImage() {
+    const target = previewRootRef.current;
+    if (!target || previewImageDownloading) return;
+    setPreviewImageDownloading(true);
+    setPreviewImageError(null);
+    try {
+      await downloadGamePreviewImage(target, document);
+    } catch {
+      setPreviewImageError("Impossible de préparer le PNG. Vérifiez le chargement du jeu puis réessayez.");
+    } finally {
+      setPreviewImageDownloading(false);
+    }
+  }
 
   const segments = useMemo(() => buildWheelSegments(campaign), [campaign]);
   const winningSegmentId =
@@ -991,6 +1013,7 @@ export function CampaignExperience({
 
   return (
     <div
+      ref={previewRootRef}
       className={`okado-public-experience relative min-h-screen ${isTravelScratch ? "flex flex-col overflow-x-hidden" : "overflow-hidden"} ${pageTemplate === "beauty-rose" ? "okado-rose-powder-surface" : ""}`}
       data-template-id={pageTemplate}
       data-replay-visible={isPreview ? "" : undefined}
@@ -1029,10 +1052,16 @@ export function CampaignExperience({
       ) : null}
       {isPreview ? (
         <div
+          data-preview-banner
           role="status"
-          className="sticky top-0 z-50 flex min-h-11 items-center justify-center border-b border-[#d7a91f] bg-[#f4c14a] px-4 text-center text-xs font-semibold tracking-[0.01em] text-[#111827] shadow-[0_8px_24px_rgba(122,91,0,0.22)] sm:text-sm"
+          className="sticky top-0 z-50 flex min-h-11 flex-wrap items-center justify-center gap-2 border-b border-[#d7a91f] bg-[#f4c14a] px-3 py-1 text-center text-xs font-semibold tracking-[0.01em] text-[#111827] shadow-[0_8px_24px_rgba(122,91,0,0.22)] sm:justify-between sm:px-4 sm:text-sm"
         >
-          Mode prévisualisation — cette participation est simulée et n&apos;affecte ni vos statistiques ni vos stocks.
+          <span>Mode prévisualisation — cette participation est simulée et n&apos;affecte ni vos statistiques ni vos stocks.</span>
+          {showPreviewDownload ? <button type="button" onClick={() => void downloadPreviewImage()} disabled={previewImageDownloading} aria-busy={previewImageDownloading} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#111827]/20 bg-white/80 px-2.5 py-1.5 font-semibold disabled:opacity-60">
+            {previewImageDownloading ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
+            Télécharger le PNG
+          </button> : null}
+          {previewImageError ? <span role="alert" className="basis-full text-red-900">{previewImageError}</span> : null}
         </div>
       ) : null}
       {pageTemplate === "beauty-rose" && !nativeWheelBackgroundUrl && campaign.presentation.background.mode !== "image" ? <RosePowderDecor primaryColor={primaryColor} /> : null}

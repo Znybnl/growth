@@ -1,0 +1,29 @@
+export const GAME_PREVIEW_IMAGE_PIXEL_RATIO = 3;
+export const GAME_PREVIEW_IMAGE_FILENAME = "apercu-jeu-okado.png";
+
+/** Captures only the game page, omitting the preview notice and its controls. */
+export async function downloadGamePreviewImage(target: HTMLElement, downloadDocument: Document) {
+  await target.ownerDocument.fonts?.ready;
+  await Promise.all([...target.querySelectorAll("img")].map((image) => image.decode().catch(() => undefined)));
+
+  const { toBlob } = await import("html-to-image");
+  const blob = await toBlob(target, {
+    width: Math.max(1, target.scrollWidth),
+    height: Math.max(1, target.scrollHeight),
+    pixelRatio: GAME_PREVIEW_IMAGE_PIXEL_RATIO,
+    backgroundColor: "#ffffff",
+    filter: (node) => node.nodeType !== 1 || !(node as Element).matches("[data-preview-banner]"),
+  });
+  if (!blob) throw new Error("Image PNG impossible à générer.");
+
+  const urlApi = downloadDocument.defaultView?.URL ?? URL;
+  const objectUrl = urlApi.createObjectURL(blob);
+  const link = downloadDocument.createElement("a");
+  link.href = objectUrl;
+  link.download = GAME_PREVIEW_IMAGE_FILENAME;
+  link.hidden = true;
+  downloadDocument.body.append(link);
+  link.click();
+  link.remove();
+  downloadDocument.defaultView?.setTimeout(() => urlApi.revokeObjectURL(objectUrl), 1_000);
+}

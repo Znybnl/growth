@@ -320,6 +320,8 @@ légende, sélection et mise au point clavier.
 - **Résultat attendu** : il teste le parcours complet, y compris l'e-mail de gain, sans modifier les stocks ni les indicateurs de production.
 - **Mesure de réussite** : les participations de prévisualisation restent isolées des données de production.
 
+**Télécharger le visuel de l’aperçu — #920** : depuis l’aperçu du jeu, le marchand peut télécharger l’image de la page prévisualisée au format PNG. L’image reprend le jeu sans barre de l’éditeur, bandeau de prévisualisation ni interface du navigateur ; elle est produite à trois fois la résolution CSS et inclut le contenu défilant. L’action est accessible dans la popin desktop et dans l’aperçu plein écran sur mobile, pour la roue et le ticket à gratter. Le téléchargement ne publie pas le jeu et ne modifie aucune donnée du jeu ou de prévisualisation.
+
 ### P-06 — Piloter plusieurs établissements
 
 - **Acteur** : marchand disposant de plusieurs établissements.

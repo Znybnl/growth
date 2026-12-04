@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 import { signIn } from "./auth-session";
 
 test("aperçu compact, chargement, réouverture et viewport mobile", async ({ page }, testInfo) => {
@@ -26,7 +27,21 @@ test("aperçu compact, chargement, réouverture et viewport mobile", async ({ pa
     await dialog.screenshot({ path: testInfo.outputPath("loading.png") });
     release();
     await expect(dialog.getByRole("status")).toBeHidden({ timeout: 90_000 });
+    const imageButton = dialog.getByRole("button", { name: "Télécharger le PNG" });
+    await expect(imageButton).toBeEnabled();
     const frame = dialog.locator("iframe");
+    const capturedSize = await frame.evaluate((element) => {
+      const target = (element as HTMLIFrameElement).contentDocument?.querySelector<HTMLElement>(".okado-public-experience");
+      return target ? { width: target.scrollWidth, height: target.scrollHeight } : null;
+    });
+    expect(capturedSize).not.toBeNull();
+    const imageDownloadPromise = page.waitForEvent("download");
+    await imageButton.click();
+    const imageDownload = await imageDownloadPromise;
+    const imagePath = testInfo.outputPath("preview-image.png");
+    await imageDownload.saveAs(imagePath);
+    const imageMetadata = await sharp(imagePath).metadata();
+    expect(imageMetadata).toMatchObject({ format: "png", width: capturedSize!.width * 3, height: capturedSize!.height * 3 });
     await expect(frame).toBeVisible();
     expect(await frame.evaluate(el => (el as HTMLIFrameElement).contentWindow?.innerWidth)).toBe(390);
     for (const [width, height] of [[1920,1080],[1440,900],[1366,768],[1024,768]]) {
