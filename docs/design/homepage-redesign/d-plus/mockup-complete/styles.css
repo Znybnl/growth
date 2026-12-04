@@ -710,3 +710,15 @@ h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;letter-spacin
   .contact-sample{padding:10px 8px}
   .calculator-control{grid-template-columns:minmax(0,1fr) 78px}
 }
+
+.demo-mount { container-type: inline-size; }
+.demo-mount [data-variant="beauty"] [data-testid="demo-phone"] { background-image: url("assets/demo/beauty-rose-satin.webp") !important; }
+.demo-mount [aria-label="Type de jeu"] { display: flex; flex-wrap: wrap; gap: 8px; }
+.demo-mount [aria-label="Type de jeu"] button { min-height: 44px; padding: 8px 14px; border: 1px solid #d9c9e2; border-radius: 10px; background: white; color: #513049; cursor: pointer; }
+.demo-mount [aria-label="Type de jeu"] button[aria-pressed="true"] { background: #6c00f6; color: white; }
+.demo-mount a[href$="/inscription"] { display: inline-flex; gap: 8px; align-items: center; padding: 12px 16px; border-radius: 10px; background: #6c00f6; color: white; }
+.demo-mount a[href$="/inscription"] svg { width: 16px; height: 16px; }
+@media (max-width: 600px) {
+  .merchant-dashboard picture { display: block; max-height: 410px; overflow: hidden; }
+  .merchant { padding-block: 48px; }
+}

@@ -10,6 +10,8 @@
     <title>Okado — Faites jouer vos clients. Donnez-leur envie de revenir.</title>
     <link rel="stylesheet" href="styles.css">
     <script defer src="assets/gallery/catalog.js"></script>
+    <link rel="stylesheet" href="assets/demo/explorer.css">
+    <script defer src="assets/demo/explorer.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -116,25 +118,11 @@
 
       <section class="demo section" id="demo" aria-labelledby="demo-title" data-section="demo">
         <div class="wrap">
-          <div class="section-heading heading-split"><div><p class="eyebrow">Démo visuelle</p><h2 id="demo-title">À vous de jouer.</h2></div><p class="section-intro">Découvrez quelques états du parcours de vos clients, du jeu à l’e-mail de gain.</p></div>
-          <div class="demo-panel">
-            <div class="demo-controls">
-              <p class="demo-label">Choisir un aperçu</p>
-              <div class="demo-tabs" role="group" aria-label="États de la démonstration">
-                <button type="button" class="demo-tab" data-demo-state="wheel" aria-pressed="true">01 · Roue · Le Bistro</button>
-                <button type="button" class="demo-tab" data-demo-state="scratch" aria-pressed="false">02 · Ticket · Boutique</button>
-                <button type="button" class="demo-tab" data-demo-state="win" aria-pressed="false">03 · Gain et e-mail</button>
-              </div>
-              <div class="demo-copy" aria-live="polite" aria-atomic="true"><h3 data-demo-title>La roue avant participation</h3><p data-demo-description>Le Bistro · une capture réelle du jeu, avec un segment Dessert cohérent avec l’affiche et le gain présenté.</p></div>
-              <p class="demo-limit">Choisissez une étape pour afficher sa capture. Ce parcours visuel n’active ni le jeu ni le QR code ; aucun e-mail n’est envoyé.</p>
-              <a class="button" href="https://app.okado.app/inscription">Créer mon premier jeu</a>
-            </div>
-            <div class="demo-stage" data-demo-stage data-state="wheel">
-              <img class="demo-orbit" src="assets/motifs/orbite-clair.svg" alt="" aria-hidden="true">
-              <figure class="demo-screen demo-main"><img data-demo-image src="assets/demo/wheel-restaurant.webp" alt="Capture réelle du jeu Le Bistro avant participation, avec la roue et le segment dessert." width="311" height="616"><figcaption data-demo-caption>Roue restaurant · état avant participation</figcaption></figure>
-              <figure class="demo-email" data-demo-email hidden><img src="assets/demo/gain-email.webp" alt="E-mail simulé du Bistro, à une adresse .test ; aucun e-mail envoyé." width="297" height="629"><figcaption>E-mail simulé · gain dessert</figcaption></figure>
-            </div>
+          <div class="section-heading heading-split">
+            <div><p class="eyebrow">Démo interactive</p><h2 id="demo-title">Du jeu à l’e-mail de gain</h2></div>
+            <p class="section-intro">Choisissez une activité et testez le parcours avec des coordonnées de démonstration. La participation et l’e-mail sont simulés.</p>
           </div>
+          <div class="demo-mount" data-demo-explorer></div>
         </div>
       </section>
 

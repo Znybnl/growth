@@ -1,5 +1,7 @@
 # DA-00 D+ — maquette complète pour revue propriétaire
 
+> Archive des itérations précédentes. La version interactive et ses preuves figurent dans la [recette finale DA-00](recette-finale-da00.md).
+
 **État :** maquette statique haute fidélité D+ mise à jour le 4 décembre 2026 à partir des retours propriétaire. La direction D+, Playfair Display pour les grands titres, Inter et les visuels restent ceux validés. Cette livraison n’engage pas DA-01. La PR #909 et l’issue #914 restent ouvertes et non fusionnées.
 
 ## Livrables principaux

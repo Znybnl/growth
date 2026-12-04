@@ -1,5 +1,7 @@
 # Rapport de conformité — SFD D+ complète
 
+> Archive des itérations précédentes. La version interactive et ses preuves figurent dans la [recette finale DA-00](recette-finale-da00.md).
+
 **Référence :** `docs/specifications/SFD_DA00_DPLUS_ARBITRAGE.md` et cahier de réalisation DA-00 du 3 décembre 2026. **État :** prototype complet préparé pour validation propriétaire. L’avis ici porte sur la maquette visuelle isolée, pas sur sa mise en œuvre produit.
 
 | SFD | Résultat dans le prototype | État / limite |

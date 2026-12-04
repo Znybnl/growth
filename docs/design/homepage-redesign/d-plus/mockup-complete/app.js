@@ -27,57 +27,6 @@ if (menuButton && mobileNav) {
   });
 }
 
-const demoStates = {
-  wheel: {
-    image: "assets/demo/wheel-restaurant.webp",
-    alt: "Capture réelle du jeu Le Bistro avant participation, avec la roue et le segment dessert.",
-    title: "La roue avant participation",
-    description: "Le Bistro · une capture réelle du jeu, avec un segment Dessert cohérent avec l’affiche et le gain présenté.",
-    caption: "Roue restaurant · état avant participation",
-    email: false,
-  },
-  scratch: {
-    image: "assets/demo/scratch-retail.webp",
-    alt: "Capture réelle du ticket à gratter boutique avant participation.",
-    title: "Le ticket à gratter avant participation",
-    description: "La petite boutique · la capture présente le ticket dans son état initial, avant toute interaction.",
-    caption: "Ticket boutique · état avant participation",
-    email: false,
-  },
-  win: {
-    image: "assets/demo/gain-confirmation.webp",
-    alt: "Capture réelle de confirmation : Votre gain est confirmé ! 1 dessert. QR de démonstration non utilisable.",
-    title: "Après le gain : le message de confirmation",
-    description: "Le Bistro · le message reprend le dessert annoncé et s’affiche à une adresse de test.",
-    caption: "Gain confirmé · 1 dessert",
-    email: true,
-  },
-};
-
-const demoStage = document.querySelector("[data-demo-stage]");
-if (demoStage) {
-  const demoImage = demoStage.querySelector("[data-demo-image]");
-  const demoCaption = demoStage.querySelector("[data-demo-caption]");
-  const email = demoStage.querySelector("[data-demo-email]");
-  const title = document.querySelector("[data-demo-title]");
-  const description = document.querySelector("[data-demo-description]");
-  document.querySelectorAll("[data-demo-state]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const stateName = button.dataset.demoState;
-      const state = demoStates[stateName];
-      if (!state) return;
-      document.querySelectorAll("[data-demo-state]").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
-      demoStage.dataset.state = stateName;
-      demoImage.src = state.image;
-      demoImage.alt = state.alt;
-      demoCaption.textContent = state.caption;
-      title.textContent = state.title;
-      description.textContent = state.description;
-      email.hidden = !state.email;
-    });
-  });
-}
-
 const modelGrid = document.querySelector("[data-model-grid]");
 const galleryCatalog = window.okadoTemplateCatalog;
 const galleryTemplates = galleryCatalog?.templates ?? [];
