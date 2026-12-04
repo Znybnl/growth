@@ -9,7 +9,7 @@
 | Chapitre | Décision | Motif et preuve produit |
 | --- | --- | --- |
 | Header | Réutilisation du Header existant, avec destinations et menu mobile conservés. Le CTA continue d’utiliser `PrimaryButton`, son attribution et son événement. | Aucun parcours de connexion ou d’inscription n’est remplacé. La barre d’essai répétitive est masquée uniquement sur l’accueil, où le CTA et sa réassurance sont déjà présents. À 320 px, le CTA passe sur une ligne en retirant seulement la flèche décorative. |
-| H1 | Reprise de la proposition H1 validée dans DA-00 : « Faites jouer vos clients. Donnez-leur envie de revenir. » | Le H1 reste dans le DOM comme un seul titre, avec la seconde phrase mise en couleur. |
+| H1 | Reprise de la proposition H1 validée dans DA-00 : « Faites jouer vos clients. Donnez-leur envie de revenir. » | Le H1 reste dans le DOM comme un seul titre, avec la seconde phrase mise en couleur. Playfair Display et sa licence OFL sont incluses sous `apps/landing-page/src/assets/fonts/`, dans la racine du projet Vercel. |
 | Affiche | Utilisation de l’affiche Maison Botanique déjà approuvée dans la maquette. Son QR reste une illustration statique. | Elle reprend l’exemple marchand existant sans prétendre lancer une participation. Le texte alternatif indique clairement que le QR est une prévisualisation non opérationnelle. |
 | Téléphone | Remplacement du visuel portrait trop court par le rendu réel Beauty Pop de 780 × 1688 px dans un cadre 9:19,5. | Le ratio du source et celui rendu par le navigateur sont testés ; `object-fit: contain` préserve les proportions du jeu. |
 | Gain | Carte HTML compacte « Gain confirmé — −10 % à la prochaine visite ». | Le gain est visible sur la roue Beauty Pop utilisée dans le Hero. La carte ne couvre pas la roue et n’imite pas un écran de l’application marchande. |
@@ -43,6 +43,8 @@ Les vérifications suivantes portent sur le code de ce lot et utilisent Next.js 
 | `e2e/seo-public-pages.spec.ts --project=desktop` | 7 réussis : canonicals, robots, sitemap, métadonnées, liens internes, articles et rendu. Les domaines analytics externes sont simulés par Playwright afin que la recette ne génère pas d’événements réseau. |
 
 La première tentative SEO a atteint `ERR_INSUFFICIENT_RESOURCES` après un long parcours des routes alors que le build de test envoyait des appels analytics externes. Le test isole maintenant ces domaines ; la relance complète a réussi, 7/7. La suite e2e globale du dépôt n’a pas été présentée comme réussie dans le cadre de ce lot.
+
+Le premier build Preview Vercel a échoué car la police Playfair Display était référencée en dehors de la racine `apps/landing-page`. L’asset licencié a été copié sous `src/assets/fonts` avec sa licence OFL pour rendre la ressource autonome. Le build Preview final est revérifié après le commit correctif.
 
 L’ajout de `axe-core` est déclaré directement comme dépendance de développement, car le test DA-02/DA-03 l’importe explicitement. L’installation npm a signalé un avis de sévérité élevée ; l’audit n’a pas été désactivé et le suivi de la vulnérabilité existante reste dans l’issue #916.
 

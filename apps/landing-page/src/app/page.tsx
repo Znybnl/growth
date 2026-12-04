@@ -22,7 +22,7 @@ import { APP_URL, pageMetadata, reviewIndependence } from "@/lib/site";
 import styles from "@/components/marketing/showcase.module.css";
 
 const playfairDisplay = localFont({
-  src: "../../../../docs/design/homepage-redesign/d-plus/fonts/playfair-display-regular.ttf",
+  src: "../assets/fonts/playfair-display-regular.ttf",
   weight: "400",
   display: "swap",
   variable: "--font-dplus-playfair",
