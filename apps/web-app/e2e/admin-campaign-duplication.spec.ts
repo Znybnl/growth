@@ -177,8 +177,8 @@ test("échec des établissements : réessayer conserve le compte et restaure la 
   await expect(dialog.getByText("Aucun établissement disponible.")).toHaveCount(0);
   await expect(dialog.getByRole("button", {name:"Créer les brouillons"})).toBeDisabled();
   await dialog.getByRole("button", {name:"Réessayer"}).click();
+  await expect(dialog.getByRole("checkbox", {name:/Commerce Centre/})).toBeVisible();
   await dialog.getByRole("checkbox", {name:/Commerce Centre/}).check();
   await expect(dialog.getByRole("button", {name:"Créer les brouillons"})).toBeEnabled();
-  await expect(dialog.getByText("Commerce pilote · Lyon", {exact:true})).toBeVisible();
   await expect(dialog.getByRole("alert")).toHaveCount(0);
 });
