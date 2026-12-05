@@ -4,6 +4,10 @@ import { publicContent } from "../src/lib/public-content";
 
 test("production excludes drafts from routes, listing, sitemap and public links", async ({ request }) => {
   const drafts = blogPosts.filter((post) => post.draft);
+  const easterGuide = blogPosts.find((post) => post.path === "/blog/animation-commerciale-paques");
+  expect(easterGuide?.draft).toBeFalsy();
+  expect(easterGuide?.requiresApproval).toBe(true);
+  expect(easterGuide?.publicationApproval).toEqual({ approver: "Pierre-Henri BRUNELLE", date: "2026-12-05" });
   expect(drafts.map((post) => post.path)).not.toContain("/blog/animation-salon-coiffure");
   expect(drafts).toHaveLength(1);
   expect(drafts.map((post) => post.path)).toEqual(["/blog/jeu-qr-code-file-attente-commerce"]);
@@ -24,6 +28,31 @@ test("production excludes drafts from routes, listing, sitemap and public links"
     const html = await response.text();
     for (const draft of drafts) expect(html, path).not.toContain(`href="${draft.path}`);
   }
+});
+
+test("approved Easter 2027 guide is public with real publication metadata", async ({ page, request }) => {
+  const slug = "/blog/animation-commerciale-paques";
+  expect((await page.goto(slug))?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1, name: "Animation de Pâques en magasin : 5 idées à organiser" })).toBeVisible();
+  await expect(page).toHaveTitle(/Animation commerciale à Pâques : 5 idées pour votre magasin/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", "Chasse aux indices, atelier, découverte produit ou jeu QR : comparez cinq idées d’animation de Pâques selon le budget et les contraintes de votre commerce.");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://www.okado.app${slug}`);
+  await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute("content", "2026-12-05");
+  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute("content", "2026-12-05");
+  await expect(page.getByRole("link", { name: "Découvrir le fonctionnement d’Okado", exact: true })).toHaveAttribute("href", "/comment-ca-marche");
+  await expect(page.getByRole("link", { name: "fonctionnement d’Okado", exact: true })).toHaveAttribute("href", "/comment-ca-marche");
+  for (const related of ["/blog/cout-animation-commerciale-commerce", "/blog/choisir-lots-jeu-qr-code-commerce"]) {
+    expect(await page.locator(`a[href="${related}"]`).count()).toBeGreaterThan(0);
+  }
+  await expect(page.getByRole("img", { name: "Illustration d’une commerçante préparant une vitrine de printemps avec des décorations de Pâques" })).toBeVisible();
+  expect((await request.get("/images/blog/animation-commerciale-paques.webp")).status()).toBe(200);
+  const graph = (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap((value) => JSON.parse(value)["@graph"] ?? []);
+  expect(graph.find((item) => item["@type"] === "BlogPosting")).toMatchObject({
+    datePublished: "2026-12-05",
+    dateModified: "2026-12-05",
+    headline: "Animation de Pâques en magasin : 5 idées à organiser",
+  });
+  expect(await (await request.get("/sitemap.xml")).text()).toContain(`https://www.okado.app${slug}`);
 });
 
 test("approved pilot is visible with valid metadata and incoming links", async ({ page, request }, testInfo) => {

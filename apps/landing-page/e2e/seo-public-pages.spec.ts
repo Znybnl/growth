@@ -249,12 +249,37 @@ test("tous les articles exposent liens, sources et métadonnées cohérentes dan
       await region.focus();
       await expect(region).toBeFocused();
       if (page.viewportSize()!.width <= 390) {
-        await page.keyboard.press("ArrowRight");
-        const dimensions = await region.evaluate(element => ({ width: element.clientWidth, content: element.scrollWidth }));
-        if (post.guide) {
-          expect(dimensions.content).toBeLessThanOrEqual(dimensions.width);
-        } else {
-          expect(dimensions.content).toBeGreaterThan(dimensions.width);
+        const dimensions = await region.evaluate(element => {
+          const cells = Array.from(element.querySelectorAll<HTMLElement>("th, td"));
+          const clippedText = cells.some(cell =>
+            [cell, ...cell.querySelectorAll<HTMLElement>("*")].some(node => {
+              const style = getComputedStyle(node);
+              const lineClamp = Number.parseInt(style.getPropertyValue("-webkit-line-clamp"), 10);
+              return style.textOverflow === "ellipsis" || lineClamp > 0 ||
+                (node.scrollWidth > node.clientWidth + 1 && ["hidden", "clip"].includes(style.overflowX)) ||
+                (node.scrollHeight > node.clientHeight + 1 && ["hidden", "clip"].includes(style.overflowY));
+            }),
+          );
+          return {
+            width: element.clientWidth,
+            content: element.scrollWidth,
+            overflowX: getComputedStyle(element).overflowX,
+            clippedText,
+            smallestFontSize: Math.min(...cells.map(cell => Number.parseFloat(getComputedStyle(cell).fontSize))),
+          };
+        });
+        expect(dimensions.clippedText, `${post.path} — ${section.table!.caption}`).toBe(false);
+        expect(dimensions.smallestFontSize, `${post.path} — taille minimale du texte du tableau`).toBeGreaterThanOrEqual(12);
+        if (dimensions.content > dimensions.width) {
+          expect(["auto", "scroll"], `${post.path} — ${section.table!.caption}`).toContain(dimensions.overflowX);
+          const canScroll = await region.evaluate(element => {
+            const startingPosition = element.scrollLeft;
+            element.scrollLeft = element.scrollWidth;
+            const moved = element.scrollLeft > startingPosition;
+            element.scrollLeft = startingPosition;
+            return moved;
+          });
+          expect(canScroll, `${post.path} — ${section.table!.caption} doit pouvoir défiler horizontalement`).toBe(true);
         }
       }
       if (["/blog/idees-animations-commerciales-boutique", "/blog/cout-animation-commerciale-commerce", "/blog/attirer-clients-fleuriste"].includes(post.path)) {
