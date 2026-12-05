@@ -170,7 +170,7 @@ La popin QR remplace temporairement Jeu prêt, sans empiler les fenêtres.
 
 ## Relance avant expiration — #304
 
-Mon compte → Utilisateur affiche un réglage commun à tous les établissements : case décochée par défaut et nombre de jours avant expiration, initialement 7. Seul propriétaire/administrateur du compte peut sauvegarder ; les membres actifs consultent sans écrire. L’e-mail de service reprend le format du gain initial et est destiné au gagnant : une seule relance le jour civil J−N au passage quotidien, sans rattrapage d’un jour passé. Le propriétaire confirme le 12 octobre que 9 h est approximatif : planification Vercel Hobby, envoi Resend existant, aucun secret ou job Supabase à configurer. Les notifications personnelles de gains et leurs fréquences restent indépendantes. [Périmètre, horaires indicatifs et recette](releases/reward-expiry-reminders-304.md).
+Mon compte → Utilisateur affiche un réglage commun à tous les établissements : case décochée par défaut et nombre de jours avant expiration, initialement 7. La case est centrée verticalement sur son libellé, y compris si celui-ci passe sur plusieurs lignes (issue #927). Seul propriétaire/administrateur du compte peut sauvegarder ; les membres actifs consultent sans écrire. L’e-mail de service reprend le format du gain initial et est destiné au gagnant : une seule relance le jour civil J−N au passage quotidien, sans rattrapage d’un jour passé. Le propriétaire confirme le 12 octobre que 9 h est approximatif : planification Vercel Hobby, envoi Resend existant, aucun secret ou job Supabase à configurer. Les notifications personnelles de gains et leurs fréquences restent indépendantes. [Périmètre, horaires indicatifs et recette](releases/reward-expiry-reminders-304.md).
 
 ## Notifications de gains au marchand (Issues #473 et #484)
 
@@ -283,8 +283,16 @@ Le sous-titre de roue est augmenté de 2 px dans les rendus public et aperçu,
 en conservant les adaptations typographiques de chaque thème.
 Cet aperçu visuel utilise uniquement
 le brouillon en mémoire et n’effectue aucune participation ni sauvegarde.
-Le bouton Voir l’aperçu reste disponible lorsque le téléphone ne tient pas
-dans la colonne. Le libellé Aperçu en direct et l’action Agrandir sont retirés.
+Depuis #923, dès que la zone de travail atteint 900 px (environ 940 px de
+fenêtre), le téléphone de prévisualisation reste affiché à côté du formulaire
+dans une colonne de 200 à 260 px. Dans la disposition compacte, la progression
+occupe la colonne du formulaire et la preview commence en haut de la seconde
+colonne, pour rester visible dans la hauteur disponible. Entre 1024 et 1199 px
+de fenêtre, la navigation générale du compte devient un tiroir ouvert par son
+bouton ; les autres pages gardent leur navigation habituelle. Si la hauteur
+disponible ne permet pas un téléphone lisible, le bouton Voir l’aperçu ouvre
+toujours sa fenêtre adaptée. Le libellé Aperçu en direct et l’action Agrandir
+sont retirés.
 Les cartes de modèles Beauté et classiques partagent cadre, hauteur de visuel,
 légende, sélection et mise au point clavier.
 
@@ -320,6 +328,8 @@ légende, sélection et mise au point clavier.
 - **Résultat attendu** : il teste le parcours complet, y compris l'e-mail de gain, sans modifier les stocks ni les indicateurs de production.
 - **Mesure de réussite** : les participations de prévisualisation restent isolées des données de production.
 
+**Télécharger le visuel de l’aperçu — #920** : depuis l’aperçu du jeu, le marchand peut télécharger l’image de la page prévisualisée au format PNG avec le bouton « Télécharger l’aperçu ». L’image reprend la largeur réellement affichée, sans débordement horizontal rogné ni gouttière de barre de défilement, et le contenu vertical complet. Elle ne contient pas la barre de l’éditeur, le bandeau de prévisualisation ni l’interface du navigateur ; elle est produite à trois fois la résolution CSS. L’action est accessible dans la popin desktop et dans l’aperçu plein écran sur mobile, pour la roue et le ticket à gratter. Le téléchargement ne publie pas le jeu et ne modifie aucune donnée du jeu ou de prévisualisation.
+
 ### P-06 — Piloter plusieurs établissements
 
 - **Acteur** : marchand disposant de plusieurs établissements.
@@ -354,6 +364,8 @@ L’inscription par e-mail demande uniquement l’e-mail et le mot de passe. Le 
 
 - L’e-mail de gain recommandé (Issue #454) présente, dans cet ordre, « Félicitations [prénom] 🎁 », le lot et l’établissement, les instructions de présentation du QR code à la prochaine visite, les conditions effectivement configurées et la période réelle de validité, puis le QR code de retrait et le code de secours accompagné d’une explication en cas de difficulté de scan. L’usage unique est rappelé. Les anciens textes standards sont mis à niveau au rendu sans migration ; les textes personnalisés sont conservés. Les aperçus marchand utilisent le même HTML que l’envoi. Le lien de rendez-vous reste conditionnel et ni l’envoi ni les règles de retrait ne sont modifiés.
   - Les données du gain ne sont pas des exemples figés : prénom, établissement, lot, conditions, dates, QR et code de secours viennent du gain concerné. Le logo configuré pour la campagne reste en en-tête ; en son absence, le nom de l’établissement est affiché. Dans le modèle recommandé, l’instruction est « Présentez ce QR code lors de votre prochaine visite. ». « Code de secours : [code] » apparaît sur une ligne en gras, puis « En cas de problème avec le QR code, présentez ce code à l’établissement. » (retours PR #455).
+
+- Éditeur de l’e-mail de gain (#921) : sur desktop large, les champs restent dans la colonne gauche et l’aperçu en direct dans la colonne droite. Sur écran étroit, le formulaire précède l’aperçu et les deux restent dans la largeur disponible. Le contenu de l’e-mail, sa sauvegarde et son rendu ne changent pas.
 
 - Les pages marketing Accueil, Restaurants et Instituts de beauté partagent le logo étoile Okado et une FAQ expliquant que les actions Instagram/Google sont configurées par les liens de l'établissement, sans connexion de ces comptes à Okado ni demande de mot de passe ou d'autorisation d'accès (Issue #452). Cette information ne concerne pas la connexion optionnelle à l'espace marchand avec Google.
 - Lors de l’initialisation d’un nouveau ticket à gratter, le template par défaut est **Nude Élégance** pour le secteur Beauté, et **Nude** pour les autres secteurs (y compris un secteur non renseigné). Un template déjà enregistré ou un choix déjà effectué n’est pas remplacé (Issue #441 / PR #442).
@@ -572,6 +584,10 @@ champagne ou dorée, avec une palette de grattage fixe. L'aperçu est non intera
 la page de jeu conserve le moteur de grattage et les règles de tirage existants.
 Les anciens modèles et les modèles par défaut de chaque activité restent inchangés.
 [Périmètre et recette](releases/2026-10-28-christmas-scratch-676.md).
+
+## Illustration cadeau dans le Wizard — #926
+
+Sur les tickets à gratter qui affichent le cadeau, les rubans horizontal et vertical restent à l’intérieur des contours du paquet ; le ruban vertical est centré et raccordé au nœud. Cette correction d’illustration ne change ni le contenu ni le comportement du ticket.
 
 Issue #724 propose trois styles de ticket festifs non saisonniers à tous les
 secteurs : Vert bouteille & rubans, Ivoire & champagne et Satin noir & or. Leurs

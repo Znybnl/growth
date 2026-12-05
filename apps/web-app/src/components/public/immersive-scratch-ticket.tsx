@@ -139,11 +139,11 @@ function highestContrastTextColor(color: string) {
 
 function GiftIllustration({ color }: { color: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 220 220" className="h-full w-full">
+    <svg aria-hidden="true" data-testid="gift-illustration" viewBox="0 0 220 220" className="h-full w-full">
       <g fill="none" stroke={color} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M46 86h128v88H46z" fill={withAlpha(color, "38")} strokeWidth="5" />
-        <path d="M38 70h144v28H38z" fill={withAlpha(color, "58")} strokeWidth="5" />
-        <path d="M110 70v104" strokeWidth="7" />
+        <path data-testid="gift-package-body" d="M46 86h128v88H46z" fill={withAlpha(color, "38")} strokeWidth="5" />
+        <path data-testid="gift-ribbon-horizontal" d="M46 70h128v28H46z" fill={withAlpha(color, "58")} strokeWidth="5" />
+        <path data-testid="gift-ribbon-vertical" d="M110 74v95" strokeWidth="7" />
         <path d="M65 70c-33-34 13-53 45 0M155 70c33-34-13-53-45 0" strokeWidth="7" />
         <path d="M54 116h112M54 145h112" opacity=".42" strokeWidth="3" />
       </g>

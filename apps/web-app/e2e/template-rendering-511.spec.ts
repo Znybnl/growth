@@ -271,6 +271,47 @@ test("game-preview : les textures d’origine des tickets sont réellement peint
   }
 });
 
+test("Wizard : le ruban du cadeau reste dans le paquet sur les largeurs prises en charge", async ({ page }, info) => {
+  await isolate(page);
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto(url("game-preview", "scratch-lilac"));
+    const illustration = page.getByTestId("gift-illustration");
+    await expect(illustration).toBeVisible();
+    const bounds = await illustration.evaluate((svg) => {
+      const strokedBox = (selector: string) => {
+        const element = svg.querySelector<SVGGraphicsElement>(`[data-testid="${selector}"]`);
+        if (!element) throw new Error(`Illustration cadeau incomplète : ${selector}`);
+        const box = element.getBBox();
+        const stroke = Number.parseFloat(element.getAttribute("stroke-width") ?? "0") / 2;
+        return { left: box.x - stroke, top: box.y - stroke, right: box.x + box.width + stroke, bottom: box.y + box.height + stroke };
+      };
+      const body = strokedBox("gift-package-body");
+      const horizontal = strokedBox("gift-ribbon-horizontal");
+      const vertical = strokedBox("gift-ribbon-vertical");
+      const lid = horizontal;
+      const packageBounds = {
+        left: Math.min(body.left, lid.left),
+        top: Math.min(body.top, lid.top),
+        right: Math.max(body.right, lid.right),
+        bottom: body.bottom,
+      };
+      return {
+        horizontalInsideBody: horizontal.left >= body.left && horizontal.right <= body.right,
+        verticalInsidePackage: vertical.left >= packageBounds.left && vertical.right <= packageBounds.right
+          && vertical.top >= packageBounds.top && vertical.bottom <= packageBounds.bottom,
+        verticalCentered: Math.abs((vertical.left + vertical.right) / 2 - (body.left + body.right) / 2) < 0.01,
+      };
+    });
+    expect(bounds.horizontalInsideBody, `ruban horizontal à ${width}px`).toBe(true);
+    expect(bounds.verticalInsidePackage, `ruban vertical à ${width}px`).toBe(true);
+    expect(bounds.verticalCentered, `ruban centré à ${width}px`).toBe(true);
+    if (width === 320 || width === 1280) {
+      await page.getByTestId("scratch-ticket-surface").screenshot({ path: info.outputPath(`issue-926-gift-${width}.png`) });
+    }
+  }
+});
+
 for (const mode of ["wizard", "editor"]) {
   test(`${mode} : modifier la couleur principale de Bicolore met à jour son fond`, async ({ page }) => {
     await isolate(page);

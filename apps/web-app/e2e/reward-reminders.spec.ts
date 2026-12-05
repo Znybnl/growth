@@ -19,7 +19,13 @@ for (const width of [320, 390, 1280]) {
     await expect(checkbox).toBeEnabled(); await expect(checkbox).not.toBeChecked(); await expect(days).toHaveValue("7");
     await expect(page.getByText(/passage quotidien le matin à heure indicative/)).toBeVisible();
     await expect(save).toBeDisabled();
-    await checkbox.check(); await days.fill("3"); await save.click();
+    const labelText = page.getByText("Relancer les gagnants avant l’expiration de leur gain", { exact: true });
+    const checkboxBounds = await checkbox.boundingBox();
+    const labelBounds = await labelText.boundingBox();
+    expect(checkboxBounds).not.toBeNull(); expect(labelBounds).not.toBeNull();
+    expect(Math.abs((checkboxBounds!.y + checkboxBounds!.height / 2) - (labelBounds!.y + labelBounds!.height / 2))).toBeLessThanOrEqual(1);
+    await labelText.click(); await expect(checkbox).toBeChecked();
+    await days.fill("3"); await save.click();
     await expect(page.getByRole("status").filter({ hasText: "réglage commun" })).toBeVisible(); expect(writes).toBe(1);
     const readsBeforeSiteChange = reads; // Strict Mode may restart the initial, aborted GET.
     await page.getByRole("button", { name: "Établissement 2" }).click();

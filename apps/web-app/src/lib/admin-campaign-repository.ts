@@ -112,7 +112,7 @@ export async function getAdminDuplicationAccounts(adminEmail: string, query = ""
   let request = getSupabaseAdmin().from("merchants")
     // Notifications also relate merchants to users. Select the account FK,
     // never the notification-recipient relationship (PostgREST PGRST201).
-    .select("id,company_name,city,merchant_users!merchant_users_merchant_id_fkey!inner(id)")
+    .select("id,company_name,city,merchant_users!merchant_users_merchant_id_fkey!inner(email)")
     .eq("location_status", "active")
     .order("company_name").order("id");
   if (query.trim()) request = request.ilike("company_name", `%${query.trim().replace(/[\\%_]/g, "\\$&")}%`);
@@ -120,9 +120,19 @@ export async function getAdminDuplicationAccounts(adminEmail: string, query = ""
   const result = await request.range(offset, offset + ADMIN_CAMPAIGNS_PAGE_SIZE);
   if (result.error) throw new Error("Lecture des comptes marchands impossible.", { cause: { code: result.error.code } });
   return {
-    accounts: (result.data ?? []).slice(0, ADMIN_CAMPAIGNS_PAGE_SIZE).map((row) => ({
-      id: row.id, companyName: row.company_name, city: row.city,
-    })),
+    accounts: (result.data ?? []).slice(0, ADMIN_CAMPAIGNS_PAGE_SIZE).flatMap((row) => {
+      const users = Array.isArray(row.merchant_users) ? row.merchant_users : row.merchant_users ? [row.merchant_users] : [];
+      const email = users.find((user) => typeof user.email === "string" && user.email.trim())?.email.trim();
+      const companyName = typeof row.company_name === "string" ? row.company_name.trim() : "";
+      const city = typeof row.city === "string" ? row.city.trim() : "";
+      if (!companyName && !city && !email) return [];
+      return [{
+        id: row.id,
+        ...(companyName ? { companyName } : {}),
+        ...(city ? { city } : {}),
+        ...(email ? { email } : {}),
+      }];
+    }),
     hasNextPage: (result.data?.length ?? 0) > ADMIN_CAMPAIGNS_PAGE_SIZE,
     page: safePage,
   };

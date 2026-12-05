@@ -938,6 +938,10 @@ select {
 .okado-wizard[data-layout="compact"][data-inline-preview="true"] .wizard-layout {
   grid-template-columns: minmax(0, 1fr) 240px;
 }
+.okado-wizard[data-layout="compact"][data-inline-preview="true"] .wizard-progress {
+  grid-column: 1;
+  grid-row: 1;
+}
 .okado-wizard .wizard-save-toolbar {
   display: block;
 }
@@ -985,7 +989,7 @@ select {
 .okado-wizard[data-layout="wide"] .wizard-form { grid-column: 2; grid-row: 1; }
 .okado-wizard[data-layout="wide"] .wizard-live-preview { grid-column: 3; grid-row: 1; }
 .okado-wizard[data-layout="compact"] .wizard-form { grid-column: 1; grid-row: 2; }
-.okado-wizard[data-layout="compact"] .wizard-live-preview { grid-column: 2; grid-row: 2; }
+.okado-wizard[data-layout="compact"] .wizard-live-preview { grid-column: 2; grid-row: 1 / span 2; }
 
 @media (max-width: 767px) {
   .okado-wizard { gap: 0.75rem; }
@@ -1035,6 +1039,30 @@ select {
     outline-offset: 2px;
   }
   .okado-wizard .wizard-appearance-anchor { scroll-margin-top: calc(var(--wizard-toolbar-height, 0px) + 0.75rem); }
+}
+
+/* Keep enough room for the Wizard's live preview on medium desktop screens.
+   The merchant navigation becomes a drawer only while the Wizard is open. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .okado-workspace-shell:has(.okado-wizard) .okado-merchant-sidebar {
+    transition: translate 200ms ease;
+    visibility: hidden;
+    translate: -100% 0;
+  }
+  .okado-workspace-shell:has(.okado-wizard):has(button[aria-controls="merchant-navigation"][aria-expanded="true"]) .okado-merchant-sidebar {
+    visibility: visible;
+    translate: 0 0;
+  }
+  .okado-workspace-shell:has(.okado-wizard) > div.flex.h-full.min-w-0.flex-col {
+    margin-left: 0;
+  }
+  .okado-workspace-shell:has(.okado-wizard) header button[aria-controls="merchant-navigation"],
+  .okado-workspace-shell:has(.okado-wizard) .okado-merchant-sidebar button[aria-label="Fermer le menu"] {
+    display: inline-flex;
+  }
+  .okado-workspace-shell:has(.okado-wizard) > button[aria-hidden="true"] {
+    display: block;
+  }
 }
 
 .okado-workspace-shell .okado-cashier :where(aside > section) {
