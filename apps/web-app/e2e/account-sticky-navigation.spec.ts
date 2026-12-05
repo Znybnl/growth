@@ -43,6 +43,17 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600
     }
     const notifications = page.locator("section").filter({ has: page.getByRole("heading", { name: "Notifications de gains" }) });
     await notifications.scrollIntoViewIfNeeded();
+    const notificationHeading = notifications.getByRole("heading", { name: "Notifications de gains" });
+    const sectionBox = await notifications.boundingBox();
+    const tabsBox = await tabs.boundingBox();
+    expect(sectionBox).not.toBeNull();
+    expect(tabsBox).not.toBeNull();
+    if (sectionBox!.y < tabsBox!.y + tabsBox!.height + 20) {
+      await main.evaluate((node, offset) => { node.scrollTop -= offset; }, tabsBox!.y + tabsBox!.height + 20 - sectionBox!.y);
+    }
+    await expect(notificationHeading).toBeInViewport();
+    const [visibleSection, visibleTabs] = await Promise.all([notifications.boundingBox(), tabs.boundingBox()]);
+    expect(visibleSection!.y).toBeGreaterThanOrEqual(visibleTabs!.y + visibleTabs!.height + 12);
     await expect(notifications).toContainText("Ce réglage est personnel et s’applique à tous les établissements auxquels vous avez accès.");
     await expect(notifications).toContainText("Maison Douceur — deuxième site");
     if (viewport.width === 1280) {
