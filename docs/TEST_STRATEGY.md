@@ -552,7 +552,7 @@ Un changement qui touche l'un de ces parcours doit avoir une preuve de test auto
 
 ### Relances d’expiration — #304
 
-`test:reward-reminders` exécute le vrai SQL sous PostgreSQL PGlite (défauts sans écriture, droits, isolation, 20 jours, DST, J−N, passages tardifs, activation avant le passage, minuit local, exclusions, payload immuable, reprise/lease/verrou, désactivation, absence de doublon et rollback). La correction quotidienne est réexécutable, préserve les préférences/données et désactive uniquement le job Supabase obsolète s’il existe. Les vrais handlers/worker sont testés avec dépendances isolées : origine/session/compte, secret cron commun, ancien schéma refusé, arrêt serveur, reprises dans le budget, idempotence, rendu et données non nominatives. La configuration Vercel teste un seul ajout quotidien et les trois crons existants inchangés. `reward-reminders.spec.ts` couvre le composant réel sur fixture de développement, API interceptées, à 320/390/1280 px ; compte/site, persistance, lecture seule, validation indépendante de l’autre formulaire. Rejouer les tests e-mail initial, notifications et Supervision. Maquettes 680/390/320 px issues du vrai renderer, QR fictif ; fixture HTTP 404 en production, routes sans session/secret 401. Aucun test ne programme ni n’envoie de relance réelle.
+`test:reward-reminders` exécute le vrai SQL sous PostgreSQL PGlite (défauts sans écriture, droits, isolation, 20 jours, DST, J−N, passages tardifs, activation avant le passage, minuit local, exclusions, payload immuable, reprise/lease/verrou, désactivation, absence de doublon et rollback). La correction quotidienne est réexécutable, préserve les préférences/données et désactive uniquement le job Supabase obsolète s’il existe. Les vrais handlers/worker sont testés avec dépendances isolées : origine/session/compte, secret cron commun, ancien schéma refusé, arrêt serveur, reprises dans le budget, idempotence, rendu et données non nominatives. La configuration Vercel teste un seul ajout quotidien et les trois crons existants inchangés. `reward-reminders.spec.ts` couvre le composant réel sur fixture de développement, API interceptées, à 320/390/1280 px ; compte/site, persistance, lecture seule, validation indépendante de l’autre formulaire, centrage de la case sur le libellé et activation par clic sur le texte (#927). Rejouer les tests e-mail initial, notifications et Supervision. Maquettes 680/390/320 px issues du vrai renderer, QR fictif ; fixture HTTP 404 en production, routes sans session/secret 401. Aucun test ne programme ni n’envoie de relance réelle.
 
 - **Changement visuel localisé** : lint, build et vérification visuelle de la page touchée.
 - **Changement métier ou API** : lint, build, test du parcours concerné et non-régression des autorisations/données.
@@ -642,6 +642,10 @@ Recette : Pilotage → Voir les jeux → QR de diffusion, puis Modifier le jeu e
 ## Surface opaque du ticket à gratter — #633
 
 `e2e/template-rendering-511.spec.ts` vérifie sur les onze templates que le canvas de jeu contient bien un revêtement opaque avec le motif effectivement peint, et pas seulement une image source chargée. `e2e/game-screen-layout.spec.ts` vérifie aussi visuellement à 963×555 que la texture WebP originale Noir & Or est visible dans l’aperçu avant hydratation, quand le canvas est encore vierge. La recette couvre la prévisualisation, le jeu public et la prévisualisation de jeu ; elle ne modifie ni le grattage ni les probabilités.
+
+## Ruban de l’illustration cadeau — #926
+
+`e2e/template-rendering-511.spec.ts` vérifie dans l’aperçu du jeu que les rubans du ticket Cadeau lilas restent dans les contours du paquet et que le ruban vertical est centré, à 320, 390 et 1280 px. La correction est limitée à l’illustration SVG ; contenu et mécanique de grattage inchangés.
 
 ## Forme et occultation des tickets festifs — #724
 

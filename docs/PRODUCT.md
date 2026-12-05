@@ -170,7 +170,7 @@ La popin QR remplace temporairement Jeu prêt, sans empiler les fenêtres.
 
 ## Relance avant expiration — #304
 
-Mon compte → Utilisateur affiche un réglage commun à tous les établissements : case décochée par défaut et nombre de jours avant expiration, initialement 7. Seul propriétaire/administrateur du compte peut sauvegarder ; les membres actifs consultent sans écrire. L’e-mail de service reprend le format du gain initial et est destiné au gagnant : une seule relance le jour civil J−N au passage quotidien, sans rattrapage d’un jour passé. Le propriétaire confirme le 12 octobre que 9 h est approximatif : planification Vercel Hobby, envoi Resend existant, aucun secret ou job Supabase à configurer. Les notifications personnelles de gains et leurs fréquences restent indépendantes. [Périmètre, horaires indicatifs et recette](releases/reward-expiry-reminders-304.md).
+Mon compte → Utilisateur affiche un réglage commun à tous les établissements : case décochée par défaut et nombre de jours avant expiration, initialement 7. La case est centrée verticalement sur son libellé, y compris si celui-ci passe sur plusieurs lignes (issue #927). Seul propriétaire/administrateur du compte peut sauvegarder ; les membres actifs consultent sans écrire. L’e-mail de service reprend le format du gain initial et est destiné au gagnant : une seule relance le jour civil J−N au passage quotidien, sans rattrapage d’un jour passé. Le propriétaire confirme le 12 octobre que 9 h est approximatif : planification Vercel Hobby, envoi Resend existant, aucun secret ou job Supabase à configurer. Les notifications personnelles de gains et leurs fréquences restent indépendantes. [Périmètre, horaires indicatifs et recette](releases/reward-expiry-reminders-304.md).
 
 ## Notifications de gains au marchand (Issues #473 et #484)
 
@@ -584,6 +584,10 @@ champagne ou dorée, avec une palette de grattage fixe. L'aperçu est non intera
 la page de jeu conserve le moteur de grattage et les règles de tirage existants.
 Les anciens modèles et les modèles par défaut de chaque activité restent inchangés.
 [Périmètre et recette](releases/2026-10-28-christmas-scratch-676.md).
+
+## Illustration cadeau dans le Wizard — #926
+
+Sur les tickets à gratter qui affichent le cadeau, les rubans horizontal et vertical restent à l’intérieur des contours du paquet ; le ruban vertical est centré et raccordé au nœud. Cette correction d’illustration ne change ni le contenu ni le comportement du ticket.
 
 Issue #724 propose trois styles de ticket festifs non saisonniers à tous les
 secteurs : Vert bouteille & rubans, Ivoire & champagne et Satin noir & or. Leurs
