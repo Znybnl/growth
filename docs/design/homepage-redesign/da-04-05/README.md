@@ -10,7 +10,7 @@
 | VIS-10 — fidélisation | Grande carte photographique à gauche, avec le texte « Fidélisez vos clients » et la copie validée. | Montre la remise d’une récompense dans un commerce, sans revendiquer de résultat client. La carte occupe environ 59 % de la grille desktop. |
 | VIS-11 — animation | Carte secondaire avec la photographie validée, adaptée au mobile, et le titre exact « Animez votre commerce et gagnez en visibilité ». | La copie validée invite à découvrir l’établissement en ligne et à partager son expérience sur Google. Elle ne promet ni classement ni volume de visites ou d’avis. |
 | Indépendance des avis | Mention visible sous la carte Animation : la publication, le contenu et la note n’influencent ni la participation ni l’obtention du gain. | Préserve la séparation entre avis Google, jeu et récompenses ; aucune action Google n’est une condition du parcours. |
-| VIS-12 — relation client | Deux recadrages réels de la liste de contacts montrent un consentement enregistré et un refus. | Appuie le bénéfice sur l’interface et ses états réellement disponibles ; le consentement marketing reste facultatif et indépendant du jeu et du gain. |
+| VIS-12 — relation client | Transposition dans le composant React de la composition HTML/CSS D+ approuvée : trois contacts, la carte « Un carnet qui grandit » et l’éclat décoratif. | Reprend les classes source `relation-art`, `relation-people`, `relation-card` et `relation-spark`, sans réinterprétation ni capture d’un écran de consentement. La copie adjacente précise que l’accord marketing est facultatif et indépendant du jeu et du gain. |
 
 La composition conserve la hiérarchie approuvée — carte principale large, Animation et Relation client à droite — puis se replie en deux colonnes tablette et une colonne mobile. Les images sont servies en WebP et recadrées dans la mise en page sans étirer les sujets.
 
@@ -33,7 +33,7 @@ Les compositions réutilisent les sources produit et visuels approuvés. Les tro
 | --- | --- | ---: |
 | VIS-10 — fidélisation | `vis-10-desktop.webp` | 142 390 o |
 | VIS-11 — animation et visibilité locale | `vis-11-desktop.webp`, `vis-11-mobile.webp` | 215 982 o |
-| VIS-12 — consentement | `vis-12-consent-recorded.webp`, `vis-12-consent-declined.webp` | 5 424 o |
+| VIS-12 — références de consentement | `vis-12-consent-recorded.webp`, `vis-12-consent-declined.webp` — états de référence conservés dans le dépôt, non affichés dans l’illustration marketing | 5 424 o |
 | VIS-13 — éditeur | `editor-appearance.webp`, `editor-appearance-mobile.webp` | 256 906 o |
 | VIS-14 — affiches et QR | `poster-maison-botanique.svg`, `poster-agence-voyage.svg`, `poster-qr-alone.svg` | 31 100 o |
 | VIS-15 — jeu sur téléphone | `retail-scratch-play.png` | 60 514 o |
