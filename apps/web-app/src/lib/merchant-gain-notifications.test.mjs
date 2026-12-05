@@ -8,6 +8,7 @@ const migration = readFileSync(new URL("../../../../supabase/migrations/20261006
 const schemaCompatibilityMigration = readFileSync(new URL("../../../../supabase/migrations/20261007_fix_gain_notification_claim_lead_name_schema.sql",import.meta.url),"utf8");
 const multiNotificationMigration = readFileSync(new URL("../../../../supabase/migrations/20261007_multi_gain_notifications_484.sql",import.meta.url),"utf8");
 const digestContextMigration = readFileSync(new URL("../../../../supabase/migrations/20261007110000_gain_notification_digest_context_484.sql",import.meta.url),"utf8");
+const userPreferenceMigration = readFileSync(new URL("../../../../supabase/migrations/20261205_user_gain_notification_preferences_928.sql",import.meta.url),"utf8");
 const digestContextRollback = readFileSync(new URL("../../../../supabase/rollback/20261007110000_gain_notification_digest_context_484.sql",import.meta.url),"utf8");
 const rollback = readFileSync(new URL("../../../../supabase/rollback/20261006_merchant_gain_notifications_473.sql",import.meta.url),"utf8");
 async function database(applyChannelMigration = true) {
@@ -22,10 +23,12 @@ async function database(applyChannelMigration = true) {
     create table prizes(id text primary key,campaign_id text,label text,total_quantity integer,remaining_quantity integer,created_at timestamptz default now());
     create table leads(id text primary key,campaign_id text,prize_id text,status text,created_at timestamptz,first_name text,reward_expires_at timestamptz,redeemed_at timestamptz);
     create table preview_participations(like leads);
-    insert into merchants values ('a','Institut Démo','w','active','Europe/Paris'),('b','Autre site','w2','active','Europe/Paris');
-    insert into merchant_users values ('u','owner@example.test'),('v','other@example.test');
-    insert into merchant_workspace_memberships values ('wu','w','u','owner','active'),('wv','w2','v','manager','active');
-    insert into merchant_membership_locations values ('wv','b');
+    insert into merchants values ('a','Institut Démo','w','active','Europe/Paris'),('a2','Deuxième site','w','active','Europe/Paris'),('b','Autre site','w2','active','Europe/Paris');
+    insert into merchant_users values ('u','owner@example.test'),('v','other@example.test'),('m','multi@example.test');
+    insert into merchant_workspace_memberships values
+      ('wu','w','u','owner','active'),('wv','w2','v','manager','active'),
+      ('wm-a','w','m','manager','active'),('wm-b','w2','m','manager','active');
+    insert into merchant_membership_locations values ('wv','b'),('wm-a','a'),('wm-b','b');
     insert into campaigns(id,merchant_id,title,game_type) values ('c','a','Jeu Démo','wheel'),('s','a','Ticket Démo','scratch'),('x','b','Autre Jeu','wheel'),('inactive','a','Jeu arrêté','wheel');
     update campaigns set is_active=false where id='inactive';
     insert into prizes(id,campaign_id,label,total_quantity,remaining_quantity) values
@@ -36,6 +39,7 @@ async function database(applyChannelMigration = true) {
   await db.exec(schemaCompatibilityMigration);
   if (applyChannelMigration) await db.exec(multiNotificationMigration);
   if (applyChannelMigration) await db.exec(digestContextMigration);
+  if (applyChannelMigration) await db.exec(userPreferenceMigration);
   return db;
 }
 const pref = (db,f="daily",user="u",site="a") =>
@@ -54,16 +58,39 @@ test("migration : conserve les sélections et associe l'outbox existant à son c
   const db=await database(false);
   try {
     await pref(db,"daily");
+    await pref(db,"weekly","u","a2");
     await gain(db,"already-prepared","2026-10-05T12:00Z");
     await gain(db,"still-pending","2026-10-06T12:00Z");
     const prepared=await claim(db,"2026-10-06T07:00Z");
     assert.equal(prepared.frequency,"daily");
     await db.exec(multiNotificationMigration);
-    assert.deepEqual((await db.query("select enabled_frequencies from merchant_gain_notification_preferences where user_id='u'")).rows[0].enabled_frequencies,["daily"]);
+    await db.exec(digestContextMigration);
+    await db.exec(userPreferenceMigration);
+    assert.deepEqual((await db.query("select enabled_frequencies from merchant_gain_notification_user_preferences where user_id='u'")).rows[0].enabled_frequencies,["daily","weekly"]);
+    assert.deepEqual((await db.query("select distinct enabled_frequencies from merchant_gain_notification_preferences where user_id='u'")).rows.map(row=>row.enabled_frequencies),[["daily","weekly"]]);
     assert.deepEqual((await db.query("select lead_id,frequency,job_id from merchant_gain_notification_events order by lead_id")).rows.map(row=>[row.lead_id,row.frequency,row.job_id===null]),[
       ["already-prepared","daily",false],["still-pending","daily",true],
     ]);
     assert.equal((await db.query("select id from merchant_gain_notification_jobs where id=$1",[prepared.id])).rows.length,1);
+  } finally { await db.close(); }
+});
+
+test("une préférence globale par utilisateur alimente les établissements autorisés sans mélanger les comptes",async()=>{
+  const db=await database();
+  try {
+    await prefs(db,["instant","daily"],"m","a");
+    await prefs(db,["weekly"],"v","b");
+    await gain(db,"site-a","2026-10-06T09:00Z","c","p");
+    await gain(db,"site-b","2026-10-06T09:00Z","x","px");
+    assert.deepEqual((await db.query("select merchant_id,frequency from merchant_gain_notification_events where user_id='m' and frequency='instant' order by merchant_id")).rows,
+      [{merchant_id:"a",frequency:"instant"},{merchant_id:"b",frequency:"instant"}]);
+    assert.deepEqual((await db.query("select merchant_id,frequency from merchant_gain_notification_events where user_id='v' order by merchant_id,frequency")).rows,
+      [{merchant_id:"b",frequency:"weekly"}]);
+    const jobs=[await claim(db,"2026-10-06T09:01Z"),await claim(db,"2026-10-06T09:01Z")];
+    assert.deepEqual(jobs.map(job=>job.merchant_id).sort(),["a","b"]);
+    assert.equal(jobs[0].recipient,"multi@example.test");
+    await db.exec("delete from merchant_membership_locations where membership_id='wm-b'");
+    assert.equal((await db.query("select authorize_merchant_gain_notification($1,$2) ok",[jobs[1].id,jobs[1].lease_token])).rows[0].ok,false);
   } finally { await db.close(); }
 });
 
@@ -227,6 +254,7 @@ test("RLS et RPC privées, autorisations multisites, conservation des données e
     await db.exec(migration);assert.deepEqual(await db.query("select * from campaigns order by id"),before);
     for(const role of ["anon","authenticated"]){await db.exec(`set role ${role}`);
       await assert.rejects(db.query("select * from merchant_gain_notification_events"),/permission denied/);
+      await assert.rejects(db.query("select * from merchant_gain_notification_user_preferences"),/permission denied/);
       await assert.rejects(db.exec("select claim_merchant_gain_notification()"),/permission denied/);await db.exec("reset role");}
     await db.exec(rollback);assert.deepEqual(await db.query("select * from campaigns order by id"),before);
     assert.equal((await db.query("select frequency from merchant_gain_notification_preferences where user_id='u'")).rows[0].frequency,"disabled");
@@ -287,6 +315,7 @@ test("rendu nominatif autorisé, listing détaillé, statut de retrait exclusif 
     assert.match(email.html,/Soin offert/);assert.match(email.text,/06\/10.*14:00/);
     assert.match(email.html,/location=a/);assert.doesNotMatch(email.html,/QR code|Code de retrait|participant@example/);
     assert.match(email.html,/Camille Martin/);assert.match(email.text,/Camille Martin/);
+    assert.match(email.html,/les établissements auxquels vous avez accès/);
     assert.doesNotMatch(email.html,/✦ Okado|<img|Vos gains/);
     assert.match(email.html,/modifier vos options de notification/);
     assert.match(email.html,/\/api\/merchant\/gain-notifications\/account\?location=a/);

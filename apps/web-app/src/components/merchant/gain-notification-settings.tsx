@@ -8,7 +8,7 @@ import {
 } from "@/lib/merchant-gain-notification-email";
 import type { GainNotificationPreference } from "@/lib/merchant-gain-notifications";
 
-type Props = { locationId: string; merchantName: string; email: string; timeZone: string };
+type Props = { establishments: string[]; email: string };
 export function GainNotificationSettings(props: Props) {
   const [loaded, setLoaded] = useState(false);
   const [value, setValue] = useState<GainNotificationFrequency[]>([]);
@@ -18,8 +18,7 @@ export function GainNotificationSettings(props: Props) {
   const [message, setMessage] = useState("");
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`/api/merchant/gain-notifications?location=${encodeURIComponent(props.locationId)}`,
-      { cache: "no-store", signal: controller.signal })
+    fetch("/api/merchant/gain-notifications", { cache: "no-store", signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error("Chargement impossible. Rechargez la page pour réessayer.");
         return response.json() as Promise<GainNotificationPreference>;
@@ -27,17 +26,17 @@ export function GainNotificationSettings(props: Props) {
       .then(preference => { setSaved(preference); setValue(preference.frequencies); setLoaded(true); })
       .catch(error => { if (!controller.signal.aborted) setError(error.message); });
     return () => controller.abort();
-  }, [props.locationId]);
+  }, []);
   async function save() {
     setBusy(true); setError(""); setMessage("");
     try {
       const response = await fetch("/api/merchant/gain-notifications", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ location: props.locationId, frequencies: value }),
+        body: JSON.stringify({ frequencies: value }),
       });
       if (!response.ok) throw new Error("Enregistrement impossible. Réessayez.");
       const preference = await response.json() as GainNotificationPreference;
-      captureClientProductEvent("notification_preferences_saved", { preferenceKind: "gain_notifications", merchantId: props.locationId, enabledCount: preference.frequencies.length });
+      captureClientProductEvent("notification_preferences_saved", { preferenceKind: "gain_notifications", enabledCount: preference.frequencies.length });
       setSaved(preference); setValue(preference.frequencies); setMessage("Vos préférences de notification sont enregistrées.");
     } catch {
       captureClientProductEvent("notification_preferences_save_failed", { preferenceKind: "gain_notifications", errorType: "request_failed" });
@@ -45,7 +44,7 @@ export function GainNotificationSettings(props: Props) {
     } finally { setBusy(false); }
   }
   return <AccountSectionCard icon={Bell} eyebrow="Préférences personnelles" title="Notifications de gains"
-    description={`Recevez les gains des jeux de ${props.merchantName}. Ce réglage est personnel et propre à cet établissement.`}>
+    description="Ce réglage est personnel et s’applique à tous les établissements auxquels vous avez accès.">
     <p className="mb-4 break-words text-sm text-ash">Destinataire : <strong className="text-graphite">{props.email}</strong> (e-mail de votre compte)</p>
     <div>
       <fieldset disabled={!loaded || busy}>
@@ -72,9 +71,10 @@ export function GainNotificationSettings(props: Props) {
         {busy ? "Enregistrement…" : "Enregistrer les notifications"}
       </button>
     </div>
-    <p className="mt-3 text-xs leading-5 text-ash">À chaque gain : envoi après confirmation. Les synthèses sont préparées le matin à horaire indicatif, selon le fuseau de l’établissement ({props.timeZone}) : quotidienne pour la veille, hebdomadaire pour la semaine précédente, mensuelle pour le mois précédent. Aucun e-mail si la période ne contient aucun gain.</p>
+    <p className="mt-3 text-xs leading-5 text-ash">À chaque gain : un e-mail est envoyé après confirmation pour l’établissement concerné. Les synthèses suivent le fuseau horaire de chaque établissement et sont préparées le matin à horaire indicatif : quotidienne pour la veille, hebdomadaire pour la semaine précédente, mensuelle pour le mois précédent. Aucun e-mail si la période ne contient aucun gain.</p>
+    <p className="mt-2 text-xs leading-5 text-ash">Établissements auxquels vous avez accès : {props.establishments.join(", ") || "aucun"}. Les notifications ne sont envoyées que pour les établissements auxquels vous êtes autorisé à accéder au moment de l’envoi.</p>
     <p className="mt-2 text-xs leading-5 text-ash">Chaque option est indépendante ; un même gain peut apparaître dans plusieurs synthèses sélectionnées. L’activation n’est pas rétroactive. Les e-mails déjà préparés conservent leur contenu. Désactiver une option annule ses envois en attente ; les e-mails déjà transmis ne peuvent pas être rappelés.</p>
-    {saved?.updatedAt ? <p className="mt-2 text-xs text-ash">Réglage enregistré le {new Date(saved.updatedAt).toLocaleString("fr-FR", { timeZone: props.timeZone })}.</p> : null}
+    {saved?.updatedAt ? <p className="mt-2 text-xs text-ash">Réglage enregistré le {new Date(saved.updatedAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}.</p> : null}
     {!loaded && !error ? <p role="status" className="mt-3 text-sm text-ash">Chargement des préférences…</p> : null}
     {error ? <p role="alert" className="mt-3 text-sm text-red-700">{error}</p> : null}
     {message ? <p role="status" className="mt-3 text-sm text-green-800">{message}</p> : null}

@@ -44,7 +44,7 @@ export function TrackingCoverageFixture() {
     <button onClick={() => prepare("slow")}>Préparation à annuler</button>
     <DownloadFeedbackDialog state={task.state} title="QR fictif" onClose={task.close} onRetry={() => prepare("success")} />
     <DataCampaignSelector campaigns={[{ id: "campaign-one", title: "Jeu fictif A", scans: 1 }, { id: "campaign-two", title: "Jeu fictif B", scans: 1 }]} selectedCampaignId="campaign-one" />
-    <GainNotificationSettings locationId="merchant-tracking-fixture" merchantName="Commerce fictif" email="tracking-fixture@example.test" timeZone="Europe/Paris" />
+    <GainNotificationSettings establishments={["Commerce fictif"]} email="tracking-fixture@example.test" />
     <RewardReminderSettings accountKey="account-tracking-fixture" />
   </main>;
 }

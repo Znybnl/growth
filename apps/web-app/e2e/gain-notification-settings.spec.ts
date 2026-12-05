@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 test("routes réelles : visiteur refusé et cron protégé, aucun accès aux données", async ({ request, baseURL }) => {
-  expect((await request.get("/api/merchant/gain-notifications?location=site-a")).status()).toBe(401);
+  expect((await request.get("/api/merchant/gain-notifications")).status()).toBe(401);
   expect((await request.post("/api/merchant/gain-notifications", {
-    headers: { Origin: new URL(baseURL!).origin }, data: { location: "site-a", frequencies: ["daily"] },
+    headers: { Origin: new URL(baseURL!).origin }, data: { frequencies: ["daily"] },
   })).status()).toBe(401);
   expect((await request.get("/api/internal/gain-notifications")).status()).toBe(401);
   expect((await request.get("/api/internal/gain-notifications/recovery")).status()).toBe(401);
@@ -15,18 +15,17 @@ test("routes réelles : visiteur refusé et cron protégé, aucun accès aux don
 });
 
 for (const width of [320, 390, 1280]) {
-  test(`réglage personnel, défaut désactivé, choix multiples et isolation des sites à ${width}px`, async ({ page }, testInfo) => {
+  test(`réglage personnel global, défaut désactivé et multi-sites à ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     const errors: string[] = []; const writes: unknown[] = [];
-    const saved: Record<string, string[]> = {};
+    let saved: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.route("**/api/merchant/gain-notifications*", async route => {
       if (route.request().method() === "POST") {
-        const data = route.request().postDataJSON(); writes.push(data); saved[data.location] = data.frequencies;
+        const data = route.request().postDataJSON(); writes.push(data); saved = data.frequencies;
         await route.fulfill({ json: { frequencies: data.frequencies, updatedAt: "2026-10-06T10:00Z" } });
       } else {
-        const site = new URL(route.request().url()).searchParams.get("location")!;
-        await route.fulfill({ json: { frequencies: saved[site] ?? [], updatedAt: null } });
+        await route.fulfill({ json: { frequencies: saved, updatedAt: null } });
       }
     });
     await page.goto("/dev/gain-notification-proof");
@@ -39,19 +38,17 @@ for (const width of [320, 390, 1280]) {
     await daily.check(); await weekly.check(); await instant.check(); await button.click();
     await expect(page.getByRole("status")).toContainText("enregistrées");
     await expect(button).toBeDisabled();
+    await expect(page.getByText(/Atelier Lumière Centre, Atelier Lumière Nord/)).toBeVisible();
+    await expect(page.getByText(/tous les établissements auxquels vous avez accès/)).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath(`notifications-${width}.png`), fullPage: true });
-    await page.getByLabel("Établissement de test").selectOption("site-b");
-    await expect(daily).toBeEnabled(); await expect(daily).not.toBeChecked();
-    await expect(weekly).not.toBeChecked(); await expect(instant).not.toBeChecked();
-    await page.getByLabel("Établissement de test").selectOption("site-a");
     await expect(daily).toBeEnabled(); await expect(daily).toBeChecked();
     await expect(weekly).toBeChecked(); await expect(instant).toBeChecked();
     await daily.uncheck(); await weekly.uncheck(); await instant.uncheck(); await button.click();
     await expect(page.getByRole("status")).toContainText("enregistrées");
     await page.reload(); await expect(daily).toBeEnabled(); await expect(daily).not.toBeChecked();
     expect(writes).toEqual([
-      { location: "site-a", frequencies: ["instant", "daily", "weekly"] },
-      { location: "site-a", frequencies: [] },
+      { frequencies: ["instant", "daily", "weekly"] },
+      { frequencies: [] },
     ]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
     expect(errors).toEqual([]);

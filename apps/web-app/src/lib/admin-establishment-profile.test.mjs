@@ -43,15 +43,16 @@ beforeEach(() => {
     session:{user:{email:adminEmail}},reads:[],logs:[],
     profiles:{root:profile("root"),site:profile("site"),foreign:profile("foreign"),archived:{...profile("archived"),locationStatus:"archived"}},
     memberships:{"root-user":["root","site","site","archived"]},
-    users:[{id:"root-user",merchant_id:"root"},{id:"foreign-user",merchant_id:"foreign"}],preferences:[],preferenceReads:[],
+    users:[{id:"root-user",merchant_id:"root"},{id:"foreign-user",merchant_id:"foreign"}],preferences:null,preferenceReads:[],
   };
   state.db = {from(table) {
-    assert.ok(["merchant_users","merchant_gain_notification_preferences"].includes(table));
+    assert.ok(["merchant_users","merchant_gain_notification_user_preferences"].includes(table));
     const filters = [];
     const result = () => {
-      if (table === "merchant_gain_notification_preferences") state.preferenceReads.push(table);
-      return {data:(table === "merchant_users" ? state.users : state.preferences).filter(row=>filters.every(f=>f(row))),
-        error:state.dbError || (table === "merchant_gain_notification_preferences" && state.preferenceError) ? {message:"PRIVATE DATABASE DETAIL"} : null};
+      if (table === "merchant_gain_notification_user_preferences") state.preferenceReads.push(table);
+      const rows = table === "merchant_users" ? state.users : state.preferences ? [state.preferences] : [];
+      return {data:rows.filter(row=>filters.every(f=>f(row))),
+        error:state.dbError || (table === "merchant_gain_notification_user_preferences" && state.preferenceError) ? {message:"PRIVATE DATABASE DETAIL"} : null};
     };
     const q = {
       select() {return q;},eq(key,value) {filters.push(row=>row[key]===value);return q;},
@@ -106,19 +107,15 @@ test("absence de préférence : notifications désactivées sans aucune écritur
     assert.deepEqual(p.gainNotification,{frequencies:[],updatedAt:null});
   }
   assert.equal(state.preferenceReads.length,1);
-  assert.deepEqual(state.preferences,[]);
+  assert.equal(state.preferences,null);
 });
-test("sélections exactes, personnelles et distinctes par site, lecture groupée", async () => {
+test("préférence personnelle unique et cohérente sur tous les établissements autorisés", async () => {
   for (const frequencies of [[],["instant"],["daily","weekly","monthly"]]) {
-    state.preferences=[
-      {user_id:"root-user",merchant_id:"root",enabled_frequencies:frequencies,updated_at:"2026-10-06T10:00:00Z"},
-      {user_id:"foreign-user",merchant_id:"root",enabled_frequencies:["instant"],updated_at:"PRIVATE"},
-      {user_id:"root-user",merchant_id:"foreign",enabled_frequencies:["weekly"],updated_at:"PRIVATE"},
-    ];
+    state.preferences={user_id:"root-user",enabled_frequencies:frequencies,updated_at:"2026-10-06T10:00:00Z"};
     const response=await GET(request(),params());
     const payload=await response.json();
     assert.deepEqual(payload.locations[0].gainNotification,{frequencies,updatedAt:"2026-10-06T10:00:00Z"});
-    assert.deepEqual(payload.locations[1].gainNotification,{frequencies:[],updatedAt:null});
+    assert.deepEqual(payload.locations[1].gainNotification,{frequencies,updatedAt:"2026-10-06T10:00:00Z"});
     assert.ok(!JSON.stringify(payload).includes("PRIVATE"));
   }
   assert.equal(state.preferenceReads.length,3);
@@ -126,7 +123,7 @@ test("sélections exactes, personnelles et distinctes par site, lecture groupée
 test("deux utilisateurs du même compte : aucun mélange de sites et préférences", async () => {
   state.users.push({id:"other-user",merchant_id:"root"});
   state.memberships["other-user"]=["root","foreign"];
-  state.preferences=[{user_id:"other-user",merchant_id:"root",enabled_frequencies:["daily","monthly"],updated_at:"2026-10-06T10:00:00Z"}];
+  state.preferences={user_id:"other-user",enabled_frequencies:["daily","monthly"],updated_at:"2026-10-06T10:00:00Z"};
   const own=await (await GET(request(),params())).json();
   assert.deepEqual(own.locations.map(p=>p.id),["root","site"]);
   assert.deepEqual(own.locations[0].gainNotification.frequencies,[]);
@@ -138,7 +135,7 @@ test("erreur de lecture ou fréquence invalide : jamais de faux statut désactiv
   state.preferenceError=true;
   assert.equal((await GET(request(),params())).status,503);
   state.preferenceError=false;
-  state.preferences=[{user_id:"root-user",merchant_id:"root",enabled_frequencies:["INVALID"],updated_at:null}];
+  state.preferences={user_id:"root-user",enabled_frequencies:["INVALID"],updated_at:null};
   assert.equal((await GET(request(),params())).status,503);
 });
 test("DTO explicite excluant même des secrets ajoutés au profil à l'exécution", async () => {

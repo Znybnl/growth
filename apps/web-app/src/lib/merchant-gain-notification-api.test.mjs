@@ -37,7 +37,7 @@ beforeEach(()=>{
       if(name==="get_merchant_gain_notification_digest_context")return {data:state.digestContext??{redeemedCount:0,stocks:[]}};
       if(name==="authorize_merchant_gain_notification")return {data:state.authorized??true};
       if(name==="prepare_merchant_gain_notification_payload")return {data:state.frozenPayload??args.p_payload};
-      if(name==="set_merchant_gain_notification_preferences")return {data:{enabled_frequencies:args.p_frequencies,updated_at:"2026-10-06T12:00Z"}};
+      if(name==="set_merchant_gain_notification_user_preferences")return {data:{enabled_frequencies:args.p_frequencies,updated_at:"2026-10-06T12:00Z"}};
       return {data:null};
     },
   };
@@ -45,27 +45,28 @@ beforeEach(()=>{
 const request=body=>new Request("https://app.okado.app/api/merchant/gain-notifications",{
   method:"POST",headers:{"origin":"https://app.okado.app","content-type":"application/json"},body:JSON.stringify(body),
 });
-test("préférence : authentification, cloisonnement, origine, sélections multiples et destinataire non injectable",async()=>{
+test("préférence personnelle globale : authentification, origine, sélections multiples et destinataire non injectable",async()=>{
   state.session=null;assert.equal((await route.GET(new Request("https://app.okado.app/api/merchant/gain-notifications"))).status,401);
   assert.equal(state.calls.length,0);
-  state.session={user:{id:"u"},merchant:{id:"a"},locations:[{merchant:{id:"a"}}]};
-  assert.equal((await route.GET(new Request("https://app.okado.app/api/merchant/gain-notifications?location=b"))).status,403);
-  assert.equal((await route.POST(request({location:"b",frequencies:["daily"]}))).status,403);
-  assert.equal((await route.POST(request({location:"a",frequencies:["inconnu"]}))).status,400);
-  assert.equal((await route.POST(request({location:"a",frequencies:["daily","disabled"]}))).status,400);
+  state.session={user:{id:"u"},merchant:{id:"a"},locations:[]};
+  assert.equal((await route.GET(new Request("https://app.okado.app/api/merchant/gain-notifications"))).status,403);
+  assert.equal((await route.POST(request({frequencies:["daily"]}))).status,403);
+  state.session.locations=[{merchant:{id:"a"}},{merchant:{id:"b"}}];
+  assert.equal((await route.POST(request({frequencies:["inconnu"]}))).status,400);
+  assert.equal((await route.POST(request({frequencies:["daily","disabled"]}))).status,400);
   const crossOrigin=new Request("https://app.okado.app/api/merchant/gain-notifications",{method:"POST",headers:{origin:"https://evil.test"},body:"{}"});
   assert.equal((await route.POST(crossOrigin)).status,403);
-  const defaults=await route.GET(new Request("https://app.okado.app/api/merchant/gain-notifications?location=a"));
+  const defaults=await route.GET(new Request("https://app.okado.app/api/merchant/gain-notifications"));
   assert.equal(defaults.headers.get("cache-control"),"private, no-store");
   assert.deepEqual((await defaults.json()).frequencies,[]);
-  const response=await route.POST(request({location:"a",frequencies:["daily","weekly","daily"],userId:"v",recipient:"injected@example.test"}));
+  const response=await route.POST(request({frequencies:["daily","weekly","daily"],userId:"v",recipient:"injected@example.test"}));
   assert.equal(response.status,200);
   assert.deepEqual(await response.json(),{frequencies:["daily","weekly"],updatedAt:"2026-10-06T12:00Z"});
-  assert.deepEqual(state.calls.at(-1),["set_merchant_gain_notification_preferences",{p_user:"u",p_merchant:"a",p_frequencies:["daily","weekly"]}]);
+  assert.deepEqual(state.calls.at(-1),["set_merchant_gain_notification_user_preferences",{p_user:"u",p_frequencies:["daily","weekly"]}]);
 });
 test("réponses d’erreur sans secret, pas de préférence faussement enregistrée",async()=>{
   state.dbError={message:"secret@example.test"};
-  const response=await route.POST(request({location:"a",frequencies:["daily"]}));
+  const response=await route.POST(request({frequencies:["daily"]}));
   assert.equal(response.status,503);assert.doesNotMatch(await response.text(),/secret/);
 });
 test("lien résultats authentifié vers le bon site, aucun accès élargi ni token public",async()=>{
