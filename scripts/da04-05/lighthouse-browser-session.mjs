@@ -30,18 +30,24 @@ try {
     let response = await page.goto(previewUrl, { waitUntil: "load", timeout: 60_000 });
     let state = await page.evaluate(() => ({
       redirects: performance.getEntriesByType("navigation")[0]?.redirectCount ?? -1,
-      hasSiteHeader: document.querySelector("[data-site-header], .site-header") !== null,
+      hasSiteHeader: document.querySelector("header.sticky, [data-site-header], .site-header") !== null,
+      title: document.title,
+      pathname: location.pathname,
+      bodyStart: document.body?.innerText.slice(0, 120) ?? "",
     }));
     if (!response || response.status() !== 200 || state.redirects !== 0 || !state.hasSiteHeader) {
       // The first direct navigation can complete the Vercel share-cookie handoff.
       response = await page.goto(previewUrl, { waitUntil: "load", timeout: 60_000 });
       state = await page.evaluate(() => ({
         redirects: performance.getEntriesByType("navigation")[0]?.redirectCount ?? -1,
-        hasSiteHeader: document.querySelector("[data-site-header], .site-header") !== null,
+        hasSiteHeader: document.querySelector("header.sticky, [data-site-header], .site-header") !== null,
+        title: document.title,
+        pathname: location.pathname,
+        bodyStart: document.body?.innerText.slice(0, 120) ?? "",
       }));
     }
     if (!response || response.status() !== 200 || state.redirects !== 0 || !state.hasSiteHeader) {
-      throw new Error(`Deployment access was not established: status=${response?.status()}, redirects=${state.redirects}, app-header=${state.hasSiteHeader}.`);
+      throw new Error(`Deployment access was not established: status=${response?.status()}, redirects=${state.redirects}, app-header=${state.hasSiteHeader}, title=${state.title}, path=${state.pathname}, body=${JSON.stringify(state.bodyStart)}.`);
     }
     console.log("Preview share access established; direct preview navigation has no redirect.");
   }

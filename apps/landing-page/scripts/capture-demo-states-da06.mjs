@@ -44,6 +44,7 @@ try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   if (shareUrl) await page.goto(shareUrl, { waitUntil: "domcontentloaded" });
   await page.goto(url, { waitUntil: "load" });
+  await page.addStyleTag({ content: "header.sticky, [data-site-header], .site-header { visibility: hidden !important; }" });
   await page.evaluate(() => {
     document.addEventListener("click", event => {
       const link = event.target instanceof Element ? event.target.closest("#demo a") : null;
@@ -72,7 +73,7 @@ try {
       await expect(phone).not.toContainText("camille@example.test");
       const signup = demo.getByRole("link", { name: /Créer un jeu comme celui-ci/ });
       await expect(signup).toHaveAttribute("href", "https://app.okado.app/inscription");
-      await phone.screenshot({
+      await demo.screenshot({
         path: resolve(outputDirectory, `demo-${sector.slug}-${mechanic.slug}-email.png`),
         animations: "disabled",
       });

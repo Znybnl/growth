@@ -204,6 +204,8 @@ jobs:
         run: npm ci
       - name: Validate editorial content
         run: npm run content:test && npm run content:briefs && npm run content:audit
+      - name: Verify the homepage gallery matches guided template availability
+        run: npm run check:homepage-gallery -w @okado/landing-page
       - name: Test editorial Google imports
         run: python -m unittest discover -s content-engine/scripts -p "test_google_import.py"
       - name: Lint landing page

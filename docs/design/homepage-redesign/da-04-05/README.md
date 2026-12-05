@@ -1,7 +1,7 @@
 # DA-04 / DA-05 — Bénéfices commerciaux et parcours en quatre étapes
 
 **Périmètre :** issues [#924](https://github.com/Znybnl/growth/issues/924) et [#925](https://github.com/Znybnl/growth/issues/925), intégrées à la PR [#909](https://github.com/Znybnl/growth/pull/909).
-**État :** implémentation et recette locale terminées ; validation propriétaire attendue. Les issues #917, #918, #924 et #925 restent ouvertes. DA-06 n’est pas engagé.
+**État :** compte rendu historique de la recette DA-04/05 au commit `dec2e734`. Pour la livraison finale DA-00 à DA-07, consulter le [rapport DA-06/07](../da-06-07/README.md), qui complète les preuves et remplace les anciennes prévisions de périmètre. Les issues #917, #918, #924 et #925 restent ouvertes jusqu’à validation du propriétaire.
 
 ## Arbitrages DA-04
 

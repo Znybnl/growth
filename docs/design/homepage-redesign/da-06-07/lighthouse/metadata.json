@@ -1,0 +1,8 @@
+{
+  "lighthouseVersion": "13.6.0",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.0.0 Safari/537.36",
+  "chromePath": "C:\\Users\\PBRUNELLE\\AppData\\Local\\ms-playwright\\chromium-1234\\chrome-win64\\chrome.exe",
+  "generatedTime": "2026-12-05T18:49:54.145Z",
+  "runCountPerTargetAndProfile": 5,
+  "note": "One persistent headless Chromium profile; Vercel share access is seeded once, then the direct preview host is audited without an auth redirect. HTTP cache and web storage are cleared before each run while the host-scoped access cookie is retained. PostHog and Vercel Insights requests are blocked for both targets. Production and preview alternate under the same Lighthouse mobile or desktop profile; temporary share URLs and cookies are not written to reports."
+}

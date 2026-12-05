@@ -46,9 +46,20 @@ try {
     }
 
     await page.goto(url, { waitUntil: "load" });
+    const appState = await page.evaluate(() => ({
+      origin: location.origin,
+      hasSiteHeader: document.querySelector("[data-site-header]") !== null,
+      title: document.title,
+    }));
+    if (!isMockup && (appState.origin !== origin || !appState.hasSiteHeader)) {
+      throw new Error(`Expected the app at ${origin}; got ${appState.origin}, app-header=${appState.hasSiteHeader} (${appState.title}).`);
+    }
     await page.evaluate(() => document.fonts.ready);
     const missingImages = await page.evaluate(async () => {
-      const images = [...document.images].filter(image => (image.getAttribute("src") ?? "").trim() || (image.getAttribute("srcset") ?? "").trim());
+      const images = [...document.images].filter(image => {
+        const source = image.currentSrc || image.getAttribute("src") || image.getAttribute("srcset");
+        return Boolean(source?.trim() && new URL(source, document.baseURI).origin === location.origin);
+      });
       images.forEach(image => { image.loading = "eager"; });
       await Promise.all(images.map(image => image.decode().catch(() => undefined)));
       return images.filter(image => !image.complete || image.naturalWidth === 0).map(image => image.currentSrc || image.src);
@@ -59,7 +70,7 @@ try {
     if (width === 1440 || width === 390) {
       await page.screenshot({ path: resolve(outputDirectory, `full-page-${width}.png`), fullPage: true, animations: "disabled" });
     }
-    await page.addStyleTag({ content: "[data-site-header], .site-header { display: none !important; }" });
+    await page.addStyleTag({ content: "header.sticky, [data-site-header], .site-header { display: none !important; }" });
 
     for (const [id, fileName] of [["demo", "demo"], ["modeles", "modeles"]]) {
       const section = page.locator(`#${id}`);

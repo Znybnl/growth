@@ -34,15 +34,12 @@ $rows = [System.Collections.Generic.List[object]]::new()
 $metadata = $null
 $tempDirectory = Join-Path $env:TEMP ("okado-lighthouse-reports-" + [guid]::NewGuid().ToString("N"))
 $profileDirectory = Join-Path $env:TEMP ("okado-lighthouse-profile-" + [guid]::NewGuid().ToString("N"))
-$chromeProcess = $null
+$script:chromeProcess = $null
 New-Item -ItemType Directory -Path $tempDirectory | Out-Null
 New-Item -ItemType Directory -Path $profileDirectory | Out-Null
 
 function Start-LighthouseBrowser {
-  if ($null -ne $script:chromeProcess -and -not $script:chromeProcess.HasExited) {
-    Stop-Process -Id $script:chromeProcess.Id -Force -ErrorAction SilentlyContinue
-    try { Wait-Process -Id $script:chromeProcess.Id -Timeout 10 -ErrorAction SilentlyContinue } catch { }
-  }
+  Stop-LighthouseBrowser
   $chromeArguments = @(
     "--headless=new",
     "--disable-gpu",
@@ -74,6 +71,17 @@ function Start-LighthouseBrowser {
   & $nodeCommand.Source @seedArguments
   if ($LASTEXITCODE -ne 0) { throw "Could not establish direct Vercel preview access." }
 
+}
+
+function Stop-LighthouseBrowser {
+  $browserProcess = $script:chromeProcess
+  if ($null -eq $browserProcess) { return }
+  if (-not $browserProcess.HasExited) {
+    try { $browserProcess.Kill($true) }
+    catch { Stop-Process -Id $browserProcess.Id -Force -ErrorAction SilentlyContinue }
+    try { [void]$browserProcess.WaitForExit(10000) } catch { }
+  }
+  $script:chromeProcess = $null
 }
 
 function Clear-LighthouseBrowserState([string]$Origin) {
@@ -186,6 +194,7 @@ try {
         if ($KeepReports) {
           Copy-Item -LiteralPath $reportPath -Destination (Join-Path $outputPath "$($profile)-$($target.Name)-$run.json")
         }
+        Remove-Item -LiteralPath $reportPath -Force
       }
     }
   }
@@ -223,14 +232,17 @@ try {
   Write-Host "Saved Lighthouse runs and medians to $outputPath"
 }
 finally {
-  if ($null -ne $chromeProcess -and -not $chromeProcess.HasExited) {
-    Stop-Process -Id $chromeProcess.Id -Force -ErrorAction SilentlyContinue
-    try { Wait-Process -Id $chromeProcess.Id -Timeout 10 -ErrorAction SilentlyContinue } catch { }
-  }
+  Stop-LighthouseBrowser
   $tempRoot = [System.IO.Path]::GetFullPath($env:TEMP).TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
   $profileFullPath = [System.IO.Path]::GetFullPath($profileDirectory)
   if ($profileFullPath.StartsWith($tempRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
-    Remove-Item -LiteralPath $profileFullPath -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $profileFullPath -Recurse -Force -ErrorAction Stop
   }
-  Remove-Item -LiteralPath $tempDirectory -Recurse -Force -ErrorAction SilentlyContinue
+  if (Test-Path -LiteralPath $tempDirectory) {
+    $reportFullPath = [System.IO.Path]::GetFullPath($tempDirectory)
+    if (-not $reportFullPath.StartsWith($tempRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+      throw "Refusing to delete reports outside the temporary directory."
+    }
+    Remove-Item -LiteralPath $reportFullPath -Recurse -Force -ErrorAction Stop
+  }
 }
