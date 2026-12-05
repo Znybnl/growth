@@ -298,6 +298,26 @@ une mesure du zoom du navigateur, du facteur d'échelle OS ou de conformité
 WCAG complète. API/HTTPS interceptées, aucun stockage ou e-mail réel.
 [Mesures, analyse et recette](releases/2026-10-18-responsive-wizard-576.md).
 
+`e2e/wizard-intermediate-preview.spec.ts` (#923) vérifie que la preview reste
+à droite du formulaire sur les largeurs de fenêtre 940/1024/1180/1200/1366/1410
+px, que le téléphone garde au moins 200 px et qu'il n'y a pas de débordement.
+Le test ouvre et ferme aussi la navigation en tiroir à 1024 px, confirme la
+preview intégrée à 1280×720, et vérifie l’accès par fenêtre quand la hauteur
+est trop courte (1280×600) ou la largeur sous le seuil (900×900). Le seuil est
+aussi vérifié à 940×720. Captures visuelles 940×900 et 1280×720/600 ; APIs
+interceptées, données synthétiques.
+
+### Image PNG de la prévisualisation — #920
+
+`e2e/preview-image-export.spec.ts` utilise la vraie page de prévisualisation sur
+fixture de développement pour une roue et un ticket à gratter. Il vérifie le
+téléchargement d’un PNG ouvrable en résolution 3×, l’action sur mobile et
+l’absence de bande latérale en exportant la largeur cliente visible, ainsi que
+le libellé et l’interligne du bouton « Télécharger l’aperçu ». Le test couvre
+roue et ticket à gratter. `e2e/preview-dialog.spec.ts` vérifie aussi l’export
+depuis l’iframe de la popin desktop avec le parcours marchand existant. Les
+fixtures synthétiques n’accèdent ni à Supabase ni à un jeu réel.
+
 ### QR de prévisualisation — #578
 
 `npm run test:preview-qr -w @okado/web-app` teste le handler, le SVG et les jetons
@@ -395,6 +415,14 @@ deux clics volontaires distincts et aucun événement en preview. API intercept�
 aucune écriture métier réelle ni e-mail pendant les tests.
 
 #496 : `npm run test:participations -w @okado/web-app` exécute la migration réelle sous PGlite, les vrais handlers avec infrastructure isolée, les capacités signées et le client de grattage. Couvrir pertes anonymes, gain/perte avec formulaire avant/après jeu, doublons, 1 005 parties, UTC, sites, RLS, sessions expirées/brouillons, anciennes preuves et rollback sans suppression de données. `e2e/participation.spec.ts` utilise le vrai parcours sur fixture développement à 320/390/1280 px, toutes API interceptées : préparation non comptée, premier grattage sans coordonnées, absence de deuxième requête et preview sans compteur réel. Aucun accès base ni e-mail réel ; fixture HTTP 404 en production.
+
+### Disposition de l’éditeur d’e-mail de gain — #921
+
+`e2e/reward-email-editor-layout.spec.ts` contrôle le formulaire à gauche et
+l’aperçu à droite en 1280×720 et 1280×600, puis leur empilement à 390×844.
+Le test vérifie l’absence de débordement et que l’objet modifié apparaît dans
+l’aperçu en direct. La fixture utilise des données synthétiques ; aucune
+sauvegarde ni aucun e-mail réel ne sont effectués.
 
 | Contrôle | Usage |
 |---|---|
@@ -524,7 +552,7 @@ Un changement qui touche l'un de ces parcours doit avoir une preuve de test auto
 
 ### Relances d’expiration — #304
 
-`test:reward-reminders` exécute le vrai SQL sous PostgreSQL PGlite (défauts sans écriture, droits, isolation, 20 jours, DST, J−N, passages tardifs, activation avant le passage, minuit local, exclusions, payload immuable, reprise/lease/verrou, désactivation, absence de doublon et rollback). La correction quotidienne est réexécutable, préserve les préférences/données et désactive uniquement le job Supabase obsolète s’il existe. Les vrais handlers/worker sont testés avec dépendances isolées : origine/session/compte, secret cron commun, ancien schéma refusé, arrêt serveur, reprises dans le budget, idempotence, rendu et données non nominatives. La configuration Vercel teste un seul ajout quotidien et les trois crons existants inchangés. `reward-reminders.spec.ts` couvre le composant réel sur fixture de développement, API interceptées, à 320/390/1280 px ; compte/site, persistance, lecture seule, validation indépendante de l’autre formulaire. Rejouer les tests e-mail initial, notifications et Supervision. Maquettes 680/390/320 px issues du vrai renderer, QR fictif ; fixture HTTP 404 en production, routes sans session/secret 401. Aucun test ne programme ni n’envoie de relance réelle.
+`test:reward-reminders` exécute le vrai SQL sous PostgreSQL PGlite (défauts sans écriture, droits, isolation, 20 jours, DST, J−N, passages tardifs, activation avant le passage, minuit local, exclusions, payload immuable, reprise/lease/verrou, désactivation, absence de doublon et rollback). La correction quotidienne est réexécutable, préserve les préférences/données et désactive uniquement le job Supabase obsolète s’il existe. Les vrais handlers/worker sont testés avec dépendances isolées : origine/session/compte, secret cron commun, ancien schéma refusé, arrêt serveur, reprises dans le budget, idempotence, rendu et données non nominatives. La configuration Vercel teste un seul ajout quotidien et les trois crons existants inchangés. `reward-reminders.spec.ts` couvre le composant réel sur fixture de développement, API interceptées, à 320/390/1280 px ; compte/site, persistance, lecture seule, validation indépendante de l’autre formulaire, centrage de la case sur le libellé et activation par clic sur le texte (#927). Rejouer les tests e-mail initial, notifications et Supervision. Maquettes 680/390/320 px issues du vrai renderer, QR fictif ; fixture HTTP 404 en production, routes sans session/secret 401. Aucun test ne programme ni n’envoie de relance réelle.
 
 - **Changement visuel localisé** : lint, build et vérification visuelle de la page touchée.
 - **Changement métier ou API** : lint, build, test du parcours concerné et non-régression des autorisations/données.
@@ -614,6 +642,10 @@ Recette : Pilotage → Voir les jeux → QR de diffusion, puis Modifier le jeu e
 ## Surface opaque du ticket à gratter — #633
 
 `e2e/template-rendering-511.spec.ts` vérifie sur les onze templates que le canvas de jeu contient bien un revêtement opaque avec le motif effectivement peint, et pas seulement une image source chargée. `e2e/game-screen-layout.spec.ts` vérifie aussi visuellement à 963×555 que la texture WebP originale Noir & Or est visible dans l’aperçu avant hydratation, quand le canvas est encore vierge. La recette couvre la prévisualisation, le jeu public et la prévisualisation de jeu ; elle ne modifie ni le grattage ni les probabilités.
+
+## Ruban de l’illustration cadeau — #926
+
+`e2e/wizard-responsive.spec.ts` vérifie sur la carte de choix « Ticket à gratter » du Wizard que le ruban horizontal reste dans les contours du paquet, le ruban vertical est contenu et centré, et le nœud est centré et raccordé, à 320, 390 et 1280 px. Captures de la carte à 320 et 1280 px. Contenu et mécanique de grattage inchangés.
 
 ## Forme et occultation des tickets festifs — #724
 

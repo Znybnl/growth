@@ -91,8 +91,10 @@ function ScratchIllustration() {
         <rect x="84" y="72" width="108" height="49" rx="8" fill="url(#scratch-foil)" stroke="#aab0bd" strokeWidth="1" />
         <path d="M94 113l16-32m1 36 18-38m3 35 14-29m5 31 15-31m3 29 10-21" stroke="#fff" strokeWidth="2" opacity="0.68" />
         <text x="137" y="101" textAnchor="middle" fill="#616778" fontFamily="Arial, sans-serif" fontSize="8" fontWeight="700" letterSpacing="1.1">GRATTEZ ICI</text>
-        <path d="M204 94h37M222 75v38" stroke="#642080" strokeWidth="1.7" strokeLinecap="round" />
-        <path d="M210 87h25v18h-25zM207 82h31v7h-31zM222 82v23M215 82c-6-7 3-10 7 0 4-10 13-7 7 0" fill="none" stroke="#642080" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" />
+        <path data-testid="scratch-gift-ribbon-horizontal" d="M211 94h23" stroke="#642080" strokeWidth="1.7" strokeLinecap="round" />
+        <path data-testid="scratch-gift-package" d="M210 87h25v18h-25zM207 82h31v7h-31z" fill="none" stroke="#642080" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" />
+        <path data-testid="scratch-gift-ribbon-vertical" d="M222.5 82v21" stroke="#642080" strokeWidth="1.7" strokeLinecap="round" />
+        <path data-testid="scratch-gift-bow" d="M215.5 82c-6-7 3-10 7 0 4-10 13-7 7 0" fill="none" stroke="#642080" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" />
         <path d="M82 130h164" stroke="#f4c14a" strokeWidth="3" strokeLinecap="round" />
       </g>
       <circle cx="79" cy="157" r="3" fill="#8fa89a" />

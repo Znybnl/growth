@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 import { selectWizardStep } from "./helpers/wizard-step";
+import { openWizardPreviewFrame } from "./helpers/wizard-preview";
 
 test.beforeEach(async ({ page, context, baseURL }) => {
   await rejectAnalyticsForVisualTests(context, baseURL!);
@@ -119,8 +120,7 @@ test("@visual-1280 Sunset Drive : couleurs fixes, police, taille et espacements 
   const spacings = ["Espacement sous le logo (px)", "Espacement entre le texte principal et le sous-titre (px)", "Espacement entre le texte et la roue (px)"];
   for (const label of spacings) await page.getByRole("slider", { name: label }).fill("0");
   async function previewMargins() {
-    await page.getByRole("button", { name: "Voir l’aperçu", exact: true }).click();
-    const preview = page.getByRole("dialog", { name: "Aperçu du jeu" }).frameLocator('iframe[data-replay-preview]');
+    const preview = await openWizardPreviewFrame(page);
     const title = preview.locator("h1").first();
     const subtitle = preview.getByTestId("christmas-wheel-subtitle").first();
     await expect(title).toHaveCSS("color", "rgb(255, 240, 214)");
@@ -133,7 +133,6 @@ test("@visual-1280 Sunset Drive : couleurs fixes, police, taille et espacements 
       const wheel = root.querySelector('[data-testid="christmas-wheel"]')!;
       return [parseFloat(getComputedStyle(root.querySelector("header")!).marginBottom), parseFloat(getComputedStyle(subtitle).marginTop), parseFloat(getComputedStyle(wheel.parentElement!).marginTop), parseFloat(getComputedStyle(title).fontSize), parseFloat(getComputedStyle(root.querySelector("header p")!).fontSize)];
     });
-    await page.keyboard.press("Escape");
     return values;
   }
   const zero = await previewMargins();
@@ -149,8 +148,8 @@ test("@visual-1280 Sunset Drive : couleurs fixes, police, taille et espacements 
   expect(smallLogo[4]).toBeLessThan(smaller[4]);
   await page.getByLabel("Couleur du texte principal").scrollIntoViewIfNeeded();
   await captureVisualAt1280(page, info, "sunset-reglages");
-  await page.getByRole("button", { name: "Voir l’aperçu", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Aperçu du jeu" })).toBeVisible();
+  const preview = await openWizardPreviewFrame(page);
+  await expect(preview.locator("h1").first()).toBeVisible();
   await captureVisualAt1280(page, info, "sunset-apercu-titre");
 });
 

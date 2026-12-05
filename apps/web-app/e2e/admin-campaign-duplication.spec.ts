@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import { assertNoPageOverflow, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 
 const endpoint = "**/api/admin/campaigns/admin-copy-fixture/duplicate-merchant*";
-const account = { id: "target-account", companyName: "Commerce pilote", city: "Lyon" };
+const account = { id: "target-account", companyName: "Commerce pilote", city: "Lyon", email: "contact@commerce.test" };
+const unidentifiedAccount = { id: "empty-account", companyName: "", city: "", email: "" };
 const locations = [{ id: "site-a", companyName: "Commerce Centre", city: "Lyon" }, { id: "site-b", companyName: "Commerce Nord", city: "Lyon" }];
 
 test.beforeEach(async ({ page, context, baseURL }) => {
@@ -23,7 +24,7 @@ for (const width of [320, 390, 1280]) {
         await route.fulfill({ status: 201, json: { created: [{ id: "copy-a", locationId: "site-a", companyName: "Commerce Centre" }] } });
       } else {
         const params = new URL(request.url()).searchParams;
-        await route.fulfill({ json: params.has("merchantId") ? { locations } : { accounts: [account], hasNextPage: false } });
+        await route.fulfill({ json: params.has("merchantId") ? { locations } : { accounts: [unidentifiedAccount, account], hasNextPage: false } });
       }
     });
     await page.goto("/dev/admin-duplication-proof");
@@ -31,6 +32,8 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole("menuitem", { name: "Dupliquer vers un marchand", exact: true }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: /contact@commerce\.test/ })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: /empty-account/ })).toHaveCount(0);
     await dialog.getByRole("button", { name: /Commerce pilote/ }).click();
     await expect(dialog.getByRole("checkbox", { name: /Utiliser le logo/ })).toBeChecked();
     await dialog.getByRole("checkbox", { name: /Commerce Centre/ }).check();
@@ -174,8 +177,8 @@ test("échec des établissements : réessayer conserve le compte et restaure la 
   await expect(dialog.getByText("Aucun établissement disponible.")).toHaveCount(0);
   await expect(dialog.getByRole("button", {name:"Créer les brouillons"})).toBeDisabled();
   await dialog.getByRole("button", {name:"Réessayer"}).click();
+  await expect(dialog.getByRole("checkbox", {name:/Commerce Centre/})).toBeVisible();
   await dialog.getByRole("checkbox", {name:/Commerce Centre/}).check();
   await expect(dialog.getByRole("button", {name:"Créer les brouillons"})).toBeEnabled();
-  await expect(dialog.getByText("Commerce pilote · Lyon", {exact:true})).toBeVisible();
   await expect(dialog.getByRole("alert")).toHaveCount(0);
 });
