@@ -6,10 +6,11 @@ const appDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repoDir = resolve(appDir, "../..");
 const productDir = resolve(repoDir, "apps/web-app/src");
 const mockupGallery = resolve(repoDir, "docs/design/homepage-redesign/d-plus/mockup-complete/assets/gallery");
+const renderDir = resolve(repoDir, "docs/design/homepage-redesign/da-08-09/galerie");
 const publicGallery = resolve(appDir, "public/images/homepage/catalog");
 const appCatalogFile = resolve(appDir, "src/lib/homepage-template-catalog.json");
 const mockupCatalog = JSON.parse(await readFile(resolve(mockupGallery, "catalog.json"), "utf8"));
-const renderManifest = JSON.parse(await readFile(resolve(mockupGallery, "catalog-renders-manifest.json"), "utf8"));
+const renderManifest = JSON.parse(await readFile(resolve(renderDir, "catalog-renders-manifest.json"), "utf8"));
 const productTypeSource = await readFile(resolve(productDir, "lib/types.ts"), "utf8");
 const hiddenScratchSource = await readFile(resolve(productDir, "lib/beauty-scratch-templates.ts"), "utf8");
 const wizardSource = await readFile(resolve(productDir, "components/merchant/campaign-wizard.tsx"), "utf8");
@@ -52,7 +53,7 @@ const output = [];
 for (const template of orderedTemplates) {
   const rendered = renderById.get(template.id);
   if (!rendered) throw new Error(`Aucun aperçu produit authentique pour ${template.id}.`);
-  const source = resolve(repoDir, "docs/design/homepage-redesign/d-plus/mockup-complete", rendered.file);
+  const source = resolve(renderDir, rendered.file);
   const destination = resolve(publicGallery, `catalog-${template.id}.webp`);
   await copyFile(source, destination);
   output.push({

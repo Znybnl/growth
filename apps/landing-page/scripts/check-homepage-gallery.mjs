@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { readFile, stat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +10,8 @@ const galleryDir = resolve(appDir, "public/images/homepage/catalog");
 const mockupGallery = resolve(repoDir, "docs/design/homepage-redesign/d-plus/mockup-complete/assets/gallery");
 const catalog = JSON.parse(await readFile(resolve(appDir, "src/lib/homepage-template-catalog.json"), "utf8"));
 const sourceCatalog = JSON.parse(await readFile(resolve(mockupGallery, "catalog.json"), "utf8"));
-const sourceRenders = JSON.parse(await readFile(resolve(mockupGallery, "catalog-renders-manifest.json"), "utf8"));
+const renderDir = resolve(repoDir, "docs/design/homepage-redesign/da-08-09/galerie");
+const sourceRenders = JSON.parse(await readFile(resolve(renderDir, "catalog-renders-manifest.json"), "utf8"));
 const typeSource = await readFile(resolve(productDir, "lib/types.ts"), "utf8");
 const hiddenSource = await readFile(resolve(productDir, "lib/beauty-scratch-templates.ts"), "utf8");
 const wizardSource = await readFile(resolve(productDir, "components/merchant/campaign-wizard.tsx"), "utf8");
@@ -41,11 +43,17 @@ if (new Set(actual).size !== actual.length) throw new Error("Identifiants dupliq
 if (sourceCatalog.availableCount !== expected.length) throw new Error(`Le manifeste D+ annonce ${sourceCatalog.availableCount} modèles, attendu ${expected.length}.`);
 for (const model of catalog) {
   const path = resolve(galleryDir, `catalog-${model.id}.webp`);
-  const [source, copy] = await Promise.all([
-    stat(resolve(repoDir, "docs/design/homepage-redesign/d-plus/mockup-complete", sourceRenders.previews.find((item) => item.id === model.id).file)),
+  const rendered = sourceRenders.previews.find((item) => item.id === model.id);
+  if (!rendered) throw new Error(`Manifeste de rendu incomplet pour ${model.id}.`);
+  const [source, copy, metadata] = await Promise.all([
+    stat(resolve(renderDir, rendered.file)),
     stat(path),
+    sharp(path).metadata(),
   ]);
   if (source.size !== copy.size) throw new Error(`Aperçu optimisé divergent pour ${model.id}.`);
+  if (copy.size !== rendered.bytes || metadata.width !== rendered.width || metadata.height !== rendered.height || model.width !== rendered.width || model.height !== rendered.height) {
+    throw new Error(`Dimensions ou poids incohérents pour ${model.id}.`);
+  }
   if (!model.name || !model.description || !["wheel", "scratch"].includes(model.gameType)) throw new Error(`Métadonnées incomplètes pour ${model.id}.`);
 }
 const totalBytes = await Promise.all(catalog.map((model) => stat(resolve(galleryDir, `catalog-${model.id}.webp`)).then((item) => item.size))).then((sizes) => sizes.reduce((sum, size) => sum + size, 0));

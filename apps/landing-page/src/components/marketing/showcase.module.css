@@ -268,9 +268,9 @@
 .homeModelArt { display: grid; min-height: 23rem; place-items: center; overflow: hidden; padding: 1.125rem; background: radial-gradient(ellipse at 50% 30%, #fff 0%, #f5edfa 62%, #eee4f3 100%); }
 .homeModelCard:nth-child(4n + 2) .homeModelArt { background: radial-gradient(ellipse at 50% 30%, #fff 0%, #f0f3eb 62%, #e8eee1 100%); }
 .homeModelCard:nth-child(4n + 3) .homeModelArt { background: radial-gradient(ellipse at 50% 30%, #fff 0%, #f8f0e7 62%, #f2e7db 100%); }
-.homeModelPhone { position: relative; width: min(100%, 12.25rem); aspect-ratio: 9 / 19.1; overflow: hidden; border: 7px solid #28252c; border-radius: 2rem; background: #fff; box-shadow: 0 20px 36px rgb(36 20 42 / .2), 0 0 0 1px rgb(255 255 255 / .9); }
+.homeModelPhone { position: relative; width: min(100%, 12.25rem); aspect-ratio: 390 / 844; overflow: hidden; border: 7px solid #28252c; border-radius: 2rem; background: #fff; box-shadow: 0 20px 36px rgb(36 20 42 / .2), 0 0 0 1px rgb(255 255 255 / .9); }
 .homeModelPhone::before { position: absolute; z-index: 1; top: .45rem; left: 50%; width: 26%; height: .3rem; border-radius: 999px; background: #28252c; content: ""; transform: translateX(-50%); }
-.homeModelPhone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.homeModelPhone img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center top; }
 .homeModelCopy { display: grid; min-height: 5.25rem; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: .3rem .6rem; padding: .9rem 1rem 1rem; }
 .homeModelCopy strong { overflow: hidden; color: #302039; font-size: .95rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
 .homeModelCopy > span { grid-column: 1; color: #6a5d70; font-size: .75rem; }

@@ -215,7 +215,13 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
   if (mode === "game-preview") return <CampaignExperience campaignId={form.id} initialCampaign={publicCampaign} isPreview previewToken="fixture-only" />;
   if (mode === "wizard") return <CampaignWizard merchant={merchant} initialCampaign={performance} />;
   if (mode === "editor") return <CampaignEditor merchant={merchant} initialCampaign={performance} deferInlineAssets />;
+  const livePreview = buildCampaignLivePreviewModel(form, merchant);
+  if (mode === "catalog-mobile") {
+    return <main className="mx-auto min-h-screen w-full max-w-[390px] overflow-x-hidden bg-white">
+      <CampaignLivePreview merchant={merchant} preview={livePreview} mobileViewport flushTop />
+    </main>;
+  }
   return <main style={{ maxWidth: 390, margin: "auto" }}>
-    <CampaignLivePreview merchant={merchant} preview={buildCampaignLivePreviewModel(form, merchant)} compact />
+    <CampaignLivePreview merchant={merchant} preview={livePreview} compact />
   </main>;
 }

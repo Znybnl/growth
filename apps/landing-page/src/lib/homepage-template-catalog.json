@@ -9,8 +9,8 @@
     ],
     "description": "Rose éclatant et dorures.",
     "preview": "/images/homepage/catalog/catalog-beauty-pop.webp",
-    "width": 390,
-    "height": 613
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "travel-scratch-roadtrip",
@@ -22,8 +22,8 @@
     ],
     "description": "Terracotta, crème et esprit grand départ.",
     "preview": "/images/homepage/catalog/catalog-travel-scratch-roadtrip.webp",
-    "width": 390,
-    "height": 506
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "restaurant-pop",
@@ -35,8 +35,8 @@
     ],
     "description": "Épuré et raffiné.",
     "preview": "/images/homepage/catalog/catalog-restaurant-pop.webp",
-    "width": 390,
-    "height": 538
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "scratch-christmas-evergreen",
@@ -48,8 +48,8 @@
     ],
     "description": "Papier vert profond, rubans rouges et paquets cadeaux.",
     "preview": "/images/homepage/catalog/catalog-scratch-christmas-evergreen.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "travel-sunset-drive",
@@ -61,8 +61,8 @@
     ],
     "description": "Promenade au soleil couchant et roue corail.",
     "preview": "/images/homepage/catalog/catalog-travel-sunset-drive.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "beauty-scratch-botanical",
@@ -74,8 +74,8 @@
     ],
     "description": "Ivoire et feuillages sauge, naturel et apaisant.",
     "preview": "/images/homepage/catalog/catalog-beauty-scratch-botanical.webp",
-    "width": 390,
-    "height": 822
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "cocorico-duo-wheel",
@@ -87,8 +87,8 @@
     ],
     "description": "Bleu clair, jaune et pictogrammes cadeaux.",
     "preview": "/images/homepage/catalog/catalog-cocorico-duo-wheel.webp",
-    "width": 390,
-    "height": 525
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "beauty-scratch-nude",
@@ -100,8 +100,8 @@
     ],
     "description": "Crème, sable et détails fins pour un rendu intemporel.",
     "preview": "/images/homepage/catalog/catalog-beauty-scratch-nude.webp",
-    "width": 390,
-    "height": 822
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "classic",
@@ -113,8 +113,8 @@
     ],
     "description": "Rayonnant et spectaculaire.",
     "preview": "/images/homepage/catalog/catalog-classic.webp",
-    "width": 390,
-    "height": 538
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "beauty-rose",
@@ -126,8 +126,8 @@
     ],
     "description": "Doux et élégant.",
     "preview": "/images/homepage/catalog/catalog-beauty-rose.webp",
-    "width": 390,
-    "height": 550
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "scratch-halloween-gold",
@@ -139,8 +139,8 @@
     ],
     "description": "Roses noires, bougies et dorures pour une surprise d’Halloween.",
     "preview": "/images/homepage/catalog/catalog-scratch-halloween-gold.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "beauty-scratch-noir-or",
@@ -152,8 +152,8 @@
     ],
     "description": "Noir mat et champagne doré, sobre et exclusif.",
     "preview": "/images/homepage/catalog/catalog-beauty-scratch-noir-or.webp",
-    "width": 390,
-    "height": 822
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "christmas-rose",
@@ -165,8 +165,8 @@
     ],
     "description": "Sapin givré, boules roses et douceur nacrée.",
     "preview": "/images/homepage/catalog/catalog-christmas-rose.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "christmas-natural",
@@ -178,8 +178,8 @@
     ],
     "description": "Sapin, eucalyptus, papier kraft et dorures.",
     "preview": "/images/homepage/catalog/catalog-christmas-natural.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "christmas-traditional",
@@ -191,8 +191,8 @@
     ],
     "description": "Rouge profond, vert sapin et lumières dorées.",
     "preview": "/images/homepage/catalog/catalog-christmas-traditional.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "halloween-gold",
@@ -204,8 +204,8 @@
     ],
     "description": "Roses noires et dorures, décor et palette fixes.",
     "preview": "/images/homepage/catalog/catalog-halloween-gold.webp",
-    "width": 390,
-    "height": 694
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "cocorico-wheel",
@@ -217,8 +217,8 @@
     ],
     "description": "Bleu, blanc et pictogrammes cadeaux.",
     "preview": "/images/homepage/catalog/catalog-cocorico-wheel.webp",
-    "width": 390,
-    "height": 525
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "rose-institut",
@@ -230,8 +230,8 @@
     ],
     "description": "Roue lumineuse et personnalisable.",
     "preview": "/images/homepage/catalog/catalog-rose-institut.webp",
-    "width": 390,
-    "height": 697
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "beauty-nude",
@@ -243,8 +243,8 @@
     ],
     "description": "Minimal et premium.",
     "preview": "/images/homepage/catalog/catalog-beauty-nude.webp",
-    "width": 390,
-    "height": 553
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "beauty-botanical",
@@ -256,8 +256,8 @@
     ],
     "description": "Naturel et apaisant.",
     "preview": "/images/homepage/catalog/catalog-beauty-botanical.webp",
-    "width": 390,
-    "height": 553
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "beauty-editorial",
@@ -269,8 +269,8 @@
     ],
     "description": "Sobre et précieux.",
     "preview": "/images/homepage/catalog/catalog-beauty-editorial.webp",
-    "width": 390,
-    "height": 553
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "beauty-tech",
@@ -282,8 +282,8 @@
     ],
     "description": "Moderne et lumineux.",
     "preview": "/images/homepage/catalog/catalog-beauty-tech.webp",
-    "width": 390,
-    "height": 553
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "travel-elegant",
@@ -295,8 +295,8 @@
     ],
     "description": "Passeport vert et dorures.",
     "preview": "/images/homepage/catalog/catalog-travel-elegant.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "travel-tropical",
@@ -308,8 +308,8 @@
     ],
     "description": "Lagon turquoise et plage ensoleillée.",
     "preview": "/images/homepage/catalog/catalog-travel-tropical.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "travel-roadtrip",
@@ -321,8 +321,8 @@
     ],
     "description": "Montagnes, route et coucher de soleil.",
     "preview": "/images/homepage/catalog/catalog-travel-roadtrip.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "beauty-scratch-lilas",
@@ -334,8 +334,8 @@
     ],
     "description": "Lavande et ivoire dans une ambiance douce et sereine.",
     "preview": "/images/homepage/catalog/catalog-beauty-scratch-lilas.webp",
-    "width": 390,
-    "height": 822
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "beauty-scratch-corail",
@@ -347,8 +347,8 @@
     ],
     "description": "Pêche et corail lumineux, chaleureux et contemporain.",
     "preview": "/images/homepage/catalog/catalog-beauty-scratch-corail.webp",
-    "width": 390,
-    "height": 822
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "travel-scratch-sunset-drive",
@@ -360,8 +360,8 @@
     ],
     "description": "Promenade au soleil couchant et ticket corail.",
     "preview": "/images/homepage/catalog/catalog-travel-scratch-sunset-drive.webp",
-    "width": 390,
-    "height": 511
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "scratch-christmas-rose",
@@ -373,8 +373,8 @@
     ],
     "description": "Sapin givré, boules roses et douceur nacrée.",
     "preview": "/images/homepage/catalog/catalog-scratch-christmas-rose.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "scratch-christmas-natural",
@@ -386,8 +386,8 @@
     ],
     "description": "Sapin, eucalyptus, papier kraft et dorures.",
     "preview": "/images/homepage/catalog/catalog-scratch-christmas-natural.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "scratch-christmas-traditional",
@@ -399,8 +399,8 @@
     ],
     "description": "Rouge profond, vert sapin et lumières dorées.",
     "preview": "/images/homepage/catalog/catalog-scratch-christmas-traditional.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "scratch-christmas-champagne",
@@ -412,8 +412,8 @@
     ],
     "description": "Fond ivoire lumineux, feuillages vert profond et rubans dorés.",
     "preview": "/images/homepage/catalog/catalog-scratch-christmas-champagne.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "scratch-christmas-noir-or",
@@ -425,8 +425,8 @@
     ],
     "description": "Rubans métallisés et éclats dorés sur fond noir profond.",
     "preview": "/images/homepage/catalog/catalog-scratch-christmas-noir-or.webp",
-    "width": 390,
-    "height": 740
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "scratch-nude-classic",
@@ -438,8 +438,8 @@
     ],
     "description": "Un fond doux et neutre, personnalisable avec votre image.",
     "preview": "/images/homepage/catalog/catalog-scratch-nude-classic.webp",
-    "width": 390,
-    "height": 822
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "scratch-vault",
@@ -451,8 +451,8 @@
     ],
     "description": "Coffre illustré avant grattage.",
     "preview": "/images/homepage/catalog/catalog-scratch-vault.webp",
-    "width": 390,
-    "height": 822
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "scratch-coral",
@@ -464,8 +464,8 @@
     ],
     "description": "Clair et chaleureux.",
     "preview": "/images/homepage/catalog/catalog-scratch-coral.webp",
-    "width": 390,
-    "height": 822
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "scratch-lilac",
@@ -477,8 +477,8 @@
     ],
     "description": "Cadeau clair et contrasté.",
     "preview": "/images/homepage/catalog/catalog-scratch-lilac.webp",
-    "width": 390,
-    "height": 822
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "travel-scratch-elegant",
@@ -490,8 +490,8 @@
     ],
     "description": "Ivoire, vert profond et accents dorés.",
     "preview": "/images/homepage/catalog/catalog-travel-scratch-elegant.webp",
-    "width": 390,
-    "height": 506
+    "width": 780,
+    "height": 1688
   },
   {
     "id": "travel-scratch-tropical",
@@ -503,7 +503,7 @@
     ],
     "description": "Turquoise lagon, sable clair et soleil.",
     "preview": "/images/homepage/catalog/catalog-travel-scratch-tropical.webp",
-    "width": 390,
-    "height": 506
+    "width": 780,
+    "height": 1688
   }
 ]
