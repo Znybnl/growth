@@ -15,6 +15,10 @@ export async function downloadGamePreviewImage(target: HTMLElement, downloadDocu
     height: Math.max(1, target.scrollHeight),
     pixelRatio: GAME_PREVIEW_IMAGE_PIXEL_RATIO,
     backgroundColor: "#ffffff",
+    // Next's image optimizer serves distinct assets from the same /_next/image
+    // path. Keep query parameters in html-to-image's resource cache key so a
+    // background image cannot replace a transparent logo during capture.
+    includeQueryParams: true,
     filter: (node) => node.nodeType !== 1 || !(node as Element).matches("[data-preview-banner]"),
   });
   if (!blob) throw new Error("Image PNG impossible à générer.");

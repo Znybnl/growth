@@ -42,3 +42,54 @@ for (const [template, mechanic] of [["classic", "roue"], ["beauty-scratch-nude",
     expect(writes).toEqual([]);
   });
 }
+
+test("l’export PNG conserve la transparence d’un logo face aux URLs d’images paramétrées", async ({ page }) => {
+  const transparentLogo = Buffer.alloc(100 * 100 * 4);
+  for (let y = 0; y < 100; y += 1) {
+    for (let x = 0; x < 100; x += 1) {
+      const offset = (y * 100 + x) * 4;
+      const border = x < 12 || x >= 88 || y < 12 || y >= 88;
+      transparentLogo[offset] = border ? 255 : 0;
+      transparentLogo[offset + 1] = border ? 255 : 0;
+      transparentLogo[offset + 2] = border ? 255 : 0;
+      transparentLogo[offset + 3] = border ? 255 : 0;
+    }
+  }
+  const transparentLogoWebp = await sharp(transparentLogo, { raw: { width: 100, height: 100, channels: 4 } }).webp({ quality: 85, effort: 4 }).toBuffer();
+  const backgroundResourceWebp = await sharp({ create: { width: 100, height: 100, channels: 4, background: "#a527d4" } }).webp().toBuffer();
+  await page.route(/\/preview-resource\?/, (route) => {
+    const variant = new URL(route.request().url()).searchParams.get("variant");
+    return route.fulfill({
+      contentType: "image/webp",
+      body: variant === "logo" ? transparentLogoWebp : backgroundResourceWebp,
+      headers: { "cache-control": "no-store" },
+    });
+  });
+  await page.goto("/dev/template-rendering-proof?mode=image-export-alpha-proof");
+  const target = page.getByTestId("transparent-logo-capture");
+  await target.evaluate(async (element) => {
+    const url = getComputedStyle(element).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
+    if (!url) throw new Error("Image de fond de preuve introuvable.");
+    const background = new Image();
+    background.src = url;
+    await background.decode();
+  });
+  const screen = await target.screenshot();
+  const screenPixel = await sharp(screen).extract({ left: 32, top: 32, width: 1, height: 1 }).removeAlpha().raw().toBuffer();
+  expect([...screenPixel]).toEqual([165, 39, 212]);
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Télécharger le test" }).click();
+  const download = await downloadPromise;
+  const path = await download.path();
+  expect(path).not.toBeNull();
+  const image = await sharp(path!).metadata();
+  expect(image.format).toBe("png");
+  expect(image.width).toBe(192);
+  expect(image.height).toBe(192);
+  const exportedTransparentPixel = await sharp(path!).extract({ left: 96, top: 96, width: 1, height: 1 }).removeAlpha().raw().toBuffer();
+  expect([...exportedTransparentPixel]).toEqual([165, 39, 212]);
+  const exportedLogoPixel = await sharp(path!).extract({ left: 15, top: 96, width: 1, height: 1 }).removeAlpha().raw().toBuffer();
+  expect([...exportedLogoPixel]).toEqual([255, 255, 255]);
+  await download.delete();
+});
