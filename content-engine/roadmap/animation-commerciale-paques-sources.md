@@ -1,6 +1,6 @@
 # Dossier de sources — animation commerciale à Pâques
 
-**Statut :** READY_FOR_HUMAN_REVIEW ; aucune approbation éditoriale. Sources consultées le 5 décembre 2026. L’analyse d’intention s’appuie sur un échantillon de pages accessibles et ne mesure ni les positions ni le trafic.
+**Statut :** publié le 5 décembre 2026 après approbation éditoriale de Pierre-Henri BRUNELLE. Sources consultées le 5 décembre 2026. L’analyse d’intention s’appuie sur un échantillon de pages accessibles et ne mesure ni les positions ni le trafic.
 
 ## Données de recherche et périmètre
 

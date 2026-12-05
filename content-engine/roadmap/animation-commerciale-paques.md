@@ -4,7 +4,9 @@
 
 **Meta description :** Chasse aux indices, atelier, découverte produit ou jeu QR : comparez cinq idées d’animation de Pâques selon le budget et les contraintes de votre commerce.
 
-**URL locale :** http://localhost:3000/blog/animation-commerciale-paques
+**URL publique :** https://www.okado.app/blog/animation-commerciale-paques
+
+**Approbation éditoriale :** Pierre-Henri BRUNELLE, 5 décembre 2026. **Publication réelle :** 5 décembre 2026.
 
 Pour Pâques 2027, une boutique peut organiser une chasse aux indices, un atelier créatif à heure fixe, une découverte guidée d’un produit de saison, une animation familiale ou un jeu QR facultatif. Le bon format dépend surtout du temps disponible, de l’espace, du budget et de la capacité de l’équipe à remettre les lots. Le dimanche de Pâques tombe le 28 mars 2027 ; le lundi 29 mars est le lundi de Pâques. Vérifiez vos jours d’ouverture avant de retenir une date.
 

@@ -18,7 +18,7 @@ Les périodes ci-dessous sont des fenêtres de production conseillées, pas des 
 
 | Priorité | Événement | Intérêt et proximité produit | Intention à vérifier | Risque de doublon | Fenêtre conseillée |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Pâques | Jeu QR et lots compatibles ; l’exemple saisonnier doit rester réalisable par petite équipe | Animation de Pâques en magasin ; chasse/jeu concours commercial | Modéré avec calendrier, animations boutique et événement local ; page saisonnière à différencier | Publier déc. 2026–janv. 2027, puis actualiser chaque année |
+| 1 | Pâques | Jeu QR et lots compatibles ; l’exemple saisonnier doit rester réalisable par petite équipe | Animation de Pâques en magasin ; chasse/jeu concours commercial | Modéré avec calendrier, animations boutique et événement local ; page saisonnière à différencier | Publié le 5 déc. 2026 ; actualiser chaque année |
 | 2 | Saint-Valentin | Pertinent pour fleuristes, restaurants, beauté ; jeu mobile possible mais ne convient pas à chaque commerce | Idées d’animation commerciale pour la Saint-Valentin | Moyen avec guides fleuriste, restaurant et beauté | Publier dès déc. 2026–début janv. 2027 |
 | 3 | Fête des Mères | Lots et animations de proximité pertinents pour fleuristes, beauté et cadeaux | Animation boutique Fête des Mères, jeu/atelier local | Moyen avec articles métiers et guide général boutique | Publier fév.–mars 2027 |
 | 4 | Halloween | Jeu roue/ticket proche ; ateliers et chasse enfants demandent encadrement | Animation Halloween magasin, jeu QR ou concours | Modéré avec événement local et jeux concours | Publier juin–août 2027 |
@@ -28,7 +28,7 @@ Les périodes ci-dessous sont des fenêtres de production conseillées, pas des 
 
 **Base du classement :** adéquation supposée aux clients et aux capacités d’Okado, différenciation possible et calendrier de préparation. Aucune ligne n’est étayée par des volumes Google ou des impressions de requêtes locales ; toutes sont des hypothèses. Le Black Friday est volontairement conditionnel, car une requête de remise peut être mieux satisfaite par une page promotionnelle existante.
 
-Comme l’article de Pâques est déjà préparé, **la Saint-Valentin est la prochaine fenêtre calendaire à étudier** si un seul nouveau sujet est retenu. Cette recommandation dépend du délai de production (publication indicative en décembre 2026–janvier 2027), pas d’un volume ou d’une performance Google mesurés.
+L’article de Pâques est publié ; **la Saint-Valentin est la prochaine fenêtre calendaire à étudier** si un seul nouveau sujet est retenu. Cette recommandation dépend du délai de production (publication indicative en décembre 2026–janvier 2027), pas d’un volume ou d’une performance Google mesurés.
 
 ## Données qui amélioreraient la décision
 

@@ -7029,8 +7029,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     path: "/blog/animation-commerciale-paques",
-    draft: true,
     requiresApproval: true,
+    publicationApproval: { approver: "Pierre-Henri BRUNELLE", date: "2026-12-05" },
     title: "Animation de Pâques en magasin : 5 idées à organiser",
     seoTitle: "Animation commerciale à Pâques : 5 idées pour votre magasin",
     description: "Chasse aux indices, atelier, découverte produit ou jeu QR : comparez cinq idées d’animation de Pâques selon le budget et les contraintes de votre commerce.",
