@@ -5,8 +5,11 @@ import { publicContent } from "../src/lib/public-content";
 test("production excludes drafts from routes, listing, sitemap and public links", async ({ request }) => {
   const drafts = blogPosts.filter((post) => post.draft);
   expect(drafts.map((post) => post.path)).not.toContain("/blog/animation-salon-coiffure");
-  expect(drafts).toHaveLength(1);
-  expect(drafts.map((post) => post.path)).toEqual(["/blog/jeu-qr-code-file-attente-commerce"]);
+  expect(drafts).toHaveLength(2);
+  expect(drafts.map((post) => post.path).sort()).toEqual([
+    "/blog/animation-commerciale-paques",
+    "/blog/jeu-qr-code-file-attente-commerce",
+  ]);
   expect(blogPosts.some((post) => post.path === "/blog/jeu-qr-code-salon-coiffure")).toBe(false);
   expect((await request.get("/blog/jeu-qr-code-salon-coiffure")).status()).toBe(404);
   expect(drafts.length).toBeGreaterThan(0);
