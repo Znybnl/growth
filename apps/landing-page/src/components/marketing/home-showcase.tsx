@@ -1,7 +1,17 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
-import dashboard from "../../../public/images/merchant-dashboard.webp";
+import merchantDashboard from "../../../public/images/homepage/da-08-09/merchant/dashboard-overview.webp";
+import merchantDashboardMobile from "../../../public/images/homepage/da-08-09/merchant/dashboard-mobile.webp";
+import merchantEditor from "../../../public/images/homepage/da-08-09/merchant/editor-appearance.webp";
+import merchantEditorMobile from "../../../public/images/homepage/da-08-09/merchant/editor-appearance-mobile.webp";
+import merchantAppearanceControls from "../../../public/images/homepage/da-08-09/merchant/appearance-settings-excerpt.webp";
+import merchantPrizeRow from "../../../public/images/homepage/da-08-09/merchant/prize-row.webp";
+import merchantPosterA4 from "../../../public/images/homepage/da-08-09/merchant/poster-a4-preview.webp";
+import merchantPosterA5 from "../../../public/images/homepage/da-08-09/merchant/poster-a5-preview.webp";
+import merchantGainLot from "../../../public/images/homepage/da-08-09/merchant/gain-lot.webp";
+import merchantGainStatus from "../../../public/images/homepage/da-08-09/merchant/gain-status.webp";
+import merchantGainAction from "../../../public/images/homepage/da-08-09/merchant/gain-action.webp";
 import vis10Desktop from "../../../public/images/homepage/da-04-05/vis-10-desktop.webp";
 import vis11Desktop from "../../../public/images/homepage/da-04-05/vis-11-desktop.webp";
 import vis11Mobile from "../../../public/images/homepage/da-04-05/vis-11-mobile.webp";
@@ -477,67 +487,124 @@ export function CompactTracking() {
       aria-labelledby="tracking-title"
       className={styles.section + " " + styles.tracking}
     >
-      <div className={styles.container + " " + styles.trackingGrid}>
-        <div>
+      <div className={styles.container}>
+        <header className={styles.trackingHeader}>
+          <div>
           <p className={styles.eyebrow}>Votre espace marchand</p>
           <h2 id="tracking-title" className={styles.heading + " mt-4"}>
             Toute votre opération, sous contrôle.
           </h2>
-          <p className={styles.intro}>
+          </div>
+          <p className={styles.trackingIntro}>
             Retrouvez vos jeux et leurs participations. Consultez les gains
             attribués et les retraits validés, puis ajustez vos lots pour les
             prochaines parties.
           </p>
+        </header>
+        <div className={styles.merchantBento}>
+          <article className={`${styles.merchantCard} ${styles.merchantDashboardCard}`}>
+            <header className={styles.merchantCardHeader}>
+              <div><p>01 · Vue d’ensemble</p><h3>Vos jeux en un regard</h3></div>
+              <span aria-hidden="true">TABLEAU DE BORD</span>
+            </header>
+            <figure className={styles.merchantDashboardFigure}>
+              <a href={merchantDashboard.src} target="_blank" rel="noreferrer" aria-label="Agrandir le tableau de bord marchand">
+                <picture>
+                  <source media="(max-width: 600px)" srcSet={merchantDashboardMobile.src} />
+                  <Image src={merchantDashboard} alt="Tableau de bord Okado : indicateurs d’activité et liste des jeux avec leurs participations et retraits." sizes="(min-width: 1200px) 740px, (min-width: 768px) 58vw, 100vw" />
+                </picture>
+              </a>
+              <figcaption>Indicateurs d’activité et liste des jeux actifs.</figcaption>
+            </figure>
+          </article>
+
+          <article className={`${styles.merchantCard} ${styles.merchantEditorCard}`}>
+            <header className={styles.merchantCardHeader}>
+              <div><p>02 · Personnalisation</p><h3>Choisissez votre univers</h3></div>
+            </header>
+            <figure className={styles.merchantEditorComposition}>
+              <picture>
+                <source media="(max-width: 600px)" srcSet={merchantEditorMobile.src} />
+                <Image src={merchantEditor} alt="Éditeur Okado à l’étape Apparence : modèles de jeu et aperçu sur téléphone." sizes="(min-width: 1200px) 460px, (min-width: 768px) 38vw, 100vw" />
+              </picture>
+              <div className={styles.merchantAppearanceCallout}>
+                <Image src={merchantAppearanceControls} alt="" aria-hidden="true" />
+                <span>Modèles · couleurs · textes · logo et fond</span>
+              </div>
+              <figcaption>Un aperçu fidèle accompagne les réglages de votre jeu.</figcaption>
+            </figure>
+          </article>
+
+          <article className={`${styles.merchantCard} ${styles.merchantRewardsCard}`}>
+            <header className={styles.merchantCardHeader}>
+              <div><p>03 · Récompenses</p><h3>Vos lots, vos règles</h3></div>
+            </header>
+            <div className={styles.merchantPrizeComposition}>
+              <div className={styles.merchantPrizeName}>
+                <Image src={merchantPrizeRow} alt="Lot configuré : Produit de soin découverte, sélectionné par l’institut dans la limite du stock." />
+              </div>
+              <dl className={styles.merchantPrizeValues} data-testid="merchant-prize-values" aria-label="Exemple de réglages du lot dans l’éditeur">
+                <div><dt>Probabilité</dt><dd>10 %</dd></div>
+                <div><dt>Stock</dt><dd>20</dd></div>
+                <div><dt>Coût estimé</dt><dd>4,00 €</dd></div>
+              </dl>
+            </div>
+            <p className={styles.merchantCardCaption}>Une chance, un stock et un coût clairement identifiés.</p>
+          </article>
+
+          <article className={`${styles.merchantCard} ${styles.merchantPostersCard}`}>
+            <header className={styles.merchantCardHeader}>
+              <div><p>04 · Supports</p><h3>Affichez votre jeu</h3></div>
+            </header>
+            <figure className={styles.merchantPosterComposition} aria-label="Affiches Okado disponibles en formats A4 et A5">
+              <div className={styles.merchantPosterPrints}>
+                <figure className={styles.merchantPosterSheet}>
+                  <Image src={merchantPosterA4} alt="Affiche de jeu A4 du bistro, avec un QR code pour participer." sizes="(min-width: 768px) 160px, 40vw" />
+                  <figcaption>A4</figcaption>
+                </figure>
+                <figure className={`${styles.merchantPosterSheet} ${styles.merchantPosterSheetSmall}`}>
+                  <Image src={merchantPosterA5} alt="Affiche de jeu A5 du bistro, avec un QR code pour participer." sizes="(min-width: 768px) 128px, 34vw" />
+                  <figcaption>A5</figcaption>
+                </figure>
+              </div>
+              <span className={styles.merchantPosterCaption}>Supports imprimables avec le QR code du jeu</span>
+            </figure>
+            <p className={styles.merchantCardCaption}>Téléchargez une affiche ou le QR code de votre jeu.</p>
+          </article>
+
+          <article className={`${styles.merchantCard} ${styles.merchantGainsCard}`}>
+            <header className={styles.merchantCardHeader}>
+              <div><p>05 · Gains</p><h3>Suivez les retraits</h3></div>
+            </header>
+            <div className={styles.merchantGainComposition} aria-label="Exemple de suivi d’un gain à retirer">
+              <div className={styles.merchantGainLot}><span>LOT</span><Image src={merchantGainLot} alt="" aria-hidden="true" /></div>
+              <div className={styles.merchantGainStep}><span>STATUT</span><Image src={merchantGainStatus} alt="Gain à retirer" /></div>
+              <div className={styles.merchantGainStep}><span>RETRAIT</span><Image src={merchantGainAction} alt="Action : Marquer récupéré" /></div>
+            </div>
+            <p className={styles.merchantCardCaption}>Repérez le gain à remettre et validez son retrait.</p>
+          </article>
+
+          <article className={`${styles.merchantCard} ${styles.merchantContactsCard}`}>
+            <div className={styles.merchantContactsCopy}>
+              <header className={styles.merchantCardHeader}>
+                <div><p>06 · Contacts et consentements</p><h3>Retrouvez les contacts de vos jeux</h3></div>
+              </header>
+              <p>Le consentement à recevoir des offres reste facultatif et indépendant du jeu et des gains.</p>
+            </div>
+            <div className={styles.merchantConsentStates} aria-label="Le consentement marketing est facultatif">
+              <div><span aria-hidden="true">✓</span><strong>Accord enregistré</strong><small>Offres marketing acceptées</small></div>
+              <div><span aria-hidden="true">—</span><strong>Sans accord</strong><small>Pas d’envoi d’offres marketing</small></div>
+            </div>
+          </article>
+        </div>
+        <div className={styles.trackingAction}>
           <Link href="/comment-ca-marche" className={styles.link}>
             Découvrir le suivi des gains{" "}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
-        <figure className={styles.dashboardFigure}>
-          <a
-            href={dashboard.src}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Agrandir la capture du tableau de bord marchand"
-          >
-            <Image
-              src={dashboard}
-              alt="Tableau de bord Okado : indicateurs et tableau de trois jeux avec scans, participations et conversion"
-              sizes="(min-width: 768px) 680px, 100vw"
-            />
-          </a>
-          <figcaption>
-            Vraie interface Okado · données fictives ·{" "}
-            <a href={dashboard.src} target="_blank" rel="noreferrer">
-              Agrandir la capture
-            </a>
-          </figcaption>
-        </figure>
       </div>
-      <dl className={styles.container + " " + styles.trackingLabels}>
-        <div>
-          <dt>Participations</dt>
-          <dd>Les parties effectivement commencées.</dd>
-        </div>
-        <div>
-          <dt>Gains attribués</dt>
-          <dd>Les cadeaux remportés par vos clients.</dd>
-        </div>
-        <div>
-          <dt>Lots récupérés</dt>
-          <dd>Les retraits validés par votre équipe.</dd>
-        </div>
-      </dl>
-      <ul className={styles.container + " " + styles.merchantBento}>
-        {[
-          ["Éditeur et personnalisation", "Créez une roue ou un ticket aux couleurs de votre commerce."],
-          ["Récompenses", "Définissez les coûts estimés, les probabilités et les stocks."],
-          ["Affiches et QR codes", "Téléchargez les supports A4 et A5 ou le QR seul."],
-          ["Suivi des gains", "Retrouvez les gains attribués et les retraits validés."],
-          ["Contacts et consentements", "Consultez les contacts collectés selon vos réglages. Le consentement marketing reste facultatif."],
-        ].map(([title, description]) => <li key={title}><h3>{title}</h3><p>{description}</p></li>)}
-      </ul>
-      <p className={styles.container + " " + styles.note + " mt-7"}>
+      <p className={styles.container + " " + styles.merchantDisclosure}>
         Un retrait confirme l’utilisation d’un gain. Il ne prouve pas, à lui
         seul, une vente supplémentaire.{" "}
         <Link
