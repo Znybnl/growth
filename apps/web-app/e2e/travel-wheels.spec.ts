@@ -6,6 +6,7 @@ import { TRAVEL_SCRATCH_THEMES } from "../src/lib/travel-scratch-themes";
 import { rejectAnalyticsForVisualTests, captureVisualAt1280 } from "./helpers/visual-1280";
 import { selectWizardStep } from "./helpers/wizard-step";
 import { wheelHeadingFontForTemplateSelection } from "../src/lib/campaign-defaults";
+import { openWizardPreviewFrame } from "./helpers/wizard-preview";
 
 test.beforeEach(async ({ page, context, baseURL }) => {
   await rejectAnalyticsForVisualTests(context, baseURL!);
@@ -149,8 +150,7 @@ test("@visual-1280 section Voyage dédiée dans les deux éditeurs", async ({ pa
       await expect(card).toHaveAttribute("aria-pressed", "true");
       await expect(page.getByTestId("classic-template-options").getByRole("button", { name: new RegExp(theme.name) })).toHaveCount(0);
       if (mode.startsWith("wizard")) {
-        await page.getByRole("button", { name: "Voir l’aperçu", exact: true }).click();
-        const preview = page.getByRole("dialog", { name: "Aperçu du jeu" }).frameLocator('iframe[data-replay-preview]');
+        const preview = await openWizardPreviewFrame(page);
         const artwork = preview.locator(`img[data-template-art="${theme.id}"]`);
         await expect(artwork).toHaveJSProperty("complete", true);
         expect(await artwork.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
@@ -179,8 +179,7 @@ test("aperçu intégré Voyage : un titre long ne coupe pas la zone à gratter",
   const title = encodeURIComponent("Une très belle surprise pour votre prochain voyage\nDécouvrez toutes les destinations\nPréparez votre prochaine aventure");
   await page.goto(`/dev/template-rendering-proof?mode=wizard-responsive-edit&business=travel&template=travel-scratch-tropical&headingSize=72&headline=${title}`);
   await selectWizardStep(page, 2);
-  await page.getByRole("button", { name: "Voir l’aperçu", exact: true }).click();
-  const preview = page.getByRole("dialog", { name: "Aperçu du jeu" }).getByTestId("draft-preview-viewport");
+  const preview = await openWizardPreviewFrame(page);
   const scratch = preview.getByTestId("scratch-ticket-surface");
   await scratch.scrollIntoViewIfNeeded();
   await expect(scratch).toBeInViewport({ ratio: 0.99 });
@@ -200,10 +199,8 @@ test("@visual-1280 section Voyage dédiée aux tickets dans les deux éditeurs",
       await expect(card).toHaveAttribute("aria-pressed", "true");
       await expect(page.getByTestId("classic-template-options").getByRole("button", { name: new RegExp(theme.name) })).toHaveCount(0);
       if (mode.startsWith("wizard")) {
-        await page.getByRole("button", { name: "Voir l’aperçu", exact: true }).click();
-        const preview = page.getByRole("dialog", { name: "Aperçu du jeu" });
-        await expect(preview).toBeVisible();
-        const viewport = preview.frameLocator('iframe[data-replay-preview]').locator('html');
+        const preview = await openWizardPreviewFrame(page);
+        const viewport = preview.locator("html");
         expect(await viewport.evaluate(node => node.scrollHeight - node.clientHeight)).toBeLessThanOrEqual(1);
         await page.screenshot({ path: info.outputPath(`ticket-voyage-preview-${theme.id}.png`), animations: "disabled" });
         await page.keyboard.press("Escape");

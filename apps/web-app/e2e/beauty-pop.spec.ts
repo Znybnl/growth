@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openWizardPreviewFrame } from "./helpers/wizard-preview";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { builtInBackgroundAssets } from "../src/lib/background-library";
@@ -99,9 +100,7 @@ test("@visual-1280 Beauty Pop dans le vrai wizard, 1280×720 et 1280×600",async
     await expect(page.locator('img[data-template-art="beauty-pop"]').first()).toHaveJSProperty("complete",true);
     await captureVisualAt1280(page,info,"beauty-pop-apparence",height);
     await expect(page.getByTestId("wizard-footer").getByRole("button",{name:/Enregistrer/})).toBeEnabled();
-    await page.getByRole("button",{name:"Voir l’aperçu",exact:true}).click();
-    const dialog=page.getByRole("dialog",{name:"Aperçu du jeu"});
-    const phone=dialog.frameLocator('iframe[data-replay-preview]');
+    const phone=await openWizardPreviewFrame(page);
     await expect(phone.getByTestId("game-wheel-frame").locator("button").first()).toBeInViewport();
     await expect(phone.locator('img[data-template-art="beauty-pop"]')).toHaveJSProperty("complete",true);
     await captureVisualAt1280(page,info,"beauty-pop-apercu",height);
