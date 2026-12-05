@@ -16,6 +16,13 @@ const routes = [
   ...blogPosts.map((post) => post.path),
 ];
 
+test.beforeEach(async ({ page }) => {
+  await page.route(/https:\/\/[^/]*posthog\.com\//, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: '{"status":1}' }),
+  );
+  await page.route("**/_vercel/insights/**", (route) => route.fulfill({ status: 200, body: "" }));
+});
+
 test("chaque page publique : HTML indexable, canonical, image sociale et navigation mobile", async ({
   page,
 }, testInfo) => {

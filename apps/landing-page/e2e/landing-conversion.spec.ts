@@ -332,9 +332,47 @@ test("les pages et CTA conservent uniquement le contexte d’acquisition autoris
   expect(JSON.stringify(events)).not.toMatch(/private@example|token=secret/);
   await page.goto("/?utm_source=fixture&utm_medium=seo");
   await expect.poll(() => events.filter(event => event.event === "$pageview" && event.properties.page === "/").length).toBeGreaterThan(0);
-  await page.getByRole("region", { name: /Donnez à vos clients/ }).getByRole("link", { name: "Essayer gratuitement", exact: true }).click();
+  await page.getByRole("region", { name: /Faites jouer vos clients/ }).getByRole("link", { name: "Créer mon premier jeu", exact: true }).click();
   await expect.poll(() => events.filter(event => event.event === "marketing_cta_clicked" && event.properties.location === "hero").length).toBe(1);
   expect(events.find(event => event.event === "marketing_cta_clicked" && event.properties.location === "hero")!.properties).toMatchObject({
     cta: "start_trial", page: "/", location: "hero", destination: "/inscription", utmSource: "fixture", utmMedium: "seo",
   });
+});
+
+test("accueil : CTA et mécanique après consentement", async ({ page }) => {
+  const events = await capturePackets(page);
+  await page.route("https://app.okado.app/inscription**", route =>
+    route.fulfill({ contentType: "text/html", body: "<h1>Inscription simulée</h1>" }));
+  const home = "/?utm_source=fixture&email=private%40example.test";
+  await page.goto(home);
+  await page.getByRole("button", { name: "Accepter", exact: true }).click();
+  const demo = page.locator("#demo");
+  await demo.getByRole("button", { name: "Ticket à gratter", exact: true }).click();
+  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+  await demo.getByRole("button", { name: "Jouer maintenant" }).click();
+  await demo.getByRole("button", { name: "Révéler le ticket" }).click();
+  await demo.getByLabel("E-mail de démonstration").fill("demo-private@example.test");
+  await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
+  for (const event of ["marketing_demo_started", "marketing_demo_completed"]) {
+    await expect.poll(() => events.filter(item => item.event === event).map(item => item.properties.game_type)).toEqual(["scratch"]);
+  }
+  await demo.getByRole("link", { name: "Créer un jeu comme celui-ci" }).click();
+  await expect(page).toHaveURL("https://app.okado.app/inscription?utm_source=fixture");
+  await page.goto(home);
+  await page.getByRole("link", { name: "Essayer Okado gratuitement" }).click();
+  await expect(page).toHaveURL("https://app.okado.app/inscription?utm_source=fixture");
+  await page.goto(home);
+  await page.getByRole("button", { name: /Voir le modèle Confetti/ }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Créer mon jeu" }).click();
+  await expect(page).toHaveURL("https://app.okado.app/inscription?utm_source=fixture");
+  await page.goto(home);
+  await page.getByRole("region", { name: /Faites jouer vos clients/ }).getByRole("link", { name: "Créer mon premier jeu" }).click();
+  await expect(page).toHaveURL("https://app.okado.app/inscription?utm_source=fixture");
+  for (const location of ["demo_complete", "break_even", "model_preview", "hero"]) {
+    await expect.poll(() => events.filter(item => item.event === "marketing_cta_clicked" &&
+      item.properties.cta === "start_trial" && item.properties.location === location).length).toBe(1);
+  }
+  expect(events.find(item => item.properties.cta === "start_trial" && item.properties.location === "model_preview")?.properties.variant).toBe("scratch-confetti");
+  expect(events.some(item => item.properties.consentVersion === ANALYTICS_CONSENT_VERSION)).toBe(true);
+  expect(JSON.stringify(events)).not.toMatch(/demo-private|private@example|email=/);
 });

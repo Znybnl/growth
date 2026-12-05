@@ -41,6 +41,16 @@ const beautyWheelSegments = [
   { label: "Trousse", dark: false },
   { label: "Perdu", dark: true },
 ];
+const retailWheelSegments = [
+  { label: "Produit découverte", dark: false },
+  { label: "Perdu", dark: true },
+  { label: "Cadeau", dark: false },
+  { label: "Perdu", dark: true },
+  { label: "Remise", dark: false },
+  { label: "Perdu", dark: true },
+  { label: "Échantillon", dark: false },
+  { label: "Perdu", dark: true },
+];
 const demoChartData = [
   { day: "Lun.", scans: 22, leads: 7 },
   { day: "Mar.", scans: 34, leads: 11 },
@@ -78,14 +88,21 @@ function wheelPoint(degrees: number) {
   return `${150 + 146 * Math.cos(radians)},${150 + 146 * Math.sin(radians)}`;
 }
 
+import { APP_URL } from "@/lib/site";
+import { PrimaryButton } from "./primary-button";
+
 export function LandingDemo({
   variant = "restaurant",
   specialty,
   hideHeading = false,
+  homepage = false,
+  mechanic,
 }: {
   variant?: DemoSector;
   specialty?: BeautyDemoSpecialty;
   hideHeading?: boolean;
+  homepage?: boolean;
+  mechanic?: "wheel" | "scratch";
 }) {
   const id = useId();
   const [step, setStep] = useState<DemoStep>("intro");
@@ -99,12 +116,13 @@ export function LandingDemo({
   const previousStep = useRef<DemoStep>("intro");
   const isBeauty = variant === "beauty";
   const isRetail = variant === "retail";
+  const isScratch = mechanic ? mechanic === "scratch" : isRetail;
   const beautyReward = isBeauty && specialty ? beautyDemoRewards[specialty] : undefined;
   const segments = isBeauty
     ? beautyWheelSegments.map((segment, index) => beautyReward && !segment.dark
       ? { ...segment, label: index === 0 ? beautyReward.wheelLabel : beautyReward.otherLabels[index / 2 - 1] }
       : segment)
-    : wheelSegments;
+    : isRetail ? retailWheelSegments : wheelSegments;
   const segmentDegrees = 360 / segments.length;
   const winningSegmentCenterDegrees = segmentDegrees / 2;
   const winningRotationDegrees = 360 - winningSegmentCenterDegrees;
@@ -137,12 +155,12 @@ export function LandingDemo({
   }
 
   function beginDemo() {
-    captureMarketingEvent("marketing_demo_started", { variant, specialty });
+    captureMarketingEvent("marketing_demo_started", { variant, specialty, game_type: isScratch ? "scratch" : "wheel" });
     setStep("action");
   }
 
   function startSpin() {
-    if (isRetail) { setStep("scratching"); return; }
+    if (isScratch) { setStep("scratching"); return; }
     setStep("spinning");
     setRotation((value) => {
       const normalized = ((value % 360) + 360) % 360;
@@ -162,7 +180,7 @@ export function LandingDemo({
 
   function complete() {
     setStep("done");
-    captureMarketingEvent("marketing_demo_completed", { variant, specialty });
+    captureMarketingEvent("marketing_demo_completed", { variant, specialty, game_type: isScratch ? "scratch" : "wheel" });
   }
 
   return (
@@ -363,12 +381,12 @@ export function LandingDemo({
                   aria-hidden={hasPanel || undefined}
                 >
                   <p className={styles.gameTitle}>
-                    {isRetail ? <>Une surprise<br />vous attend.</> : isBeauty ? <>Prenez soin<br />de vous.</> : <>Jouez<br />et gagnez.</>}
+                    {isScratch ? <>Une surprise<br />vous attend.</> : isBeauty ? <>Prenez soin<br />de vous.</> : <>Jouez<br />et gagnez.</>}
                   </p>
                   <p className={styles.gameHint}>
-                    {isRetail ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
+                    {isScratch ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
                   </p>
-                  {isRetail ? step === "scratching" ? <DemoScratchCard onReveal={() => setStep("form")} /> : <div className={styles.scratchGame}>
+                  {isScratch ? step === "scratching" ? <DemoScratchCard onReveal={() => setStep("form")} /> : <div className={styles.scratchGame}>
                     <button ref={playButton} type="button" onClick={beginDemo} className={styles.scratchStart} aria-label="Jouer"><Gift size={54} strokeWidth={1.2} aria-hidden="true" /><span>Jouer</span></button>
                   </div> : <div className={styles.wheel}>
                     <div className={styles.wheelFrame} aria-hidden="true" />
@@ -474,7 +492,14 @@ export function LandingDemo({
             Redémarrer la démo
           </button>
         </div>
-        <div className={styles.merchant}>
+        {homepage ? <aside className={styles.merchant}>
+          <div className={styles.resultsHeading}>
+            <p className={styles.eyebrow}>Le parcours de vos clients</p>
+            <h3>{stage === 2 ? "Imaginez cette expérience avec votre propre marque." : "Du QR code au cadeau"}</h3>
+            <p>Essayez le jeu puis ouvrez l’aperçu du gain. Les lots, les avis et les e-mails de la démo sont fictifs.</p>
+            {stage === 2 && <div className="mt-5"><PrimaryButton href={APP_URL + "/inscription"} trackingName="start_trial" trackingLocation="demo_complete">Créer un jeu comme celui-ci</PrimaryButton></div>}
+          </div>
+        </aside> : <div className={styles.merchant}>
           <div className={styles.columnLabel}>
             <span>02</span> Côté commerce{" "}
             <span className={styles.example}>Exemple fictif</span>
@@ -543,7 +568,7 @@ export function LandingDemo({
             Données illustratives, pas une promesse de résultats. La conversion
             correspond aux participations divisées par les scans.
           </p>
-        </div>
+        </div>}
       </div>
     </div>
   );

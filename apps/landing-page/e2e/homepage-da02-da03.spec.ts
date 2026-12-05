@@ -1,0 +1,192 @@
+import { expect, test } from "@playwright/test";
+import axe from "axe-core";
+import {
+  ANALYTICS_CONSENT_COOKIE,
+  ANALYTICS_CONSENT_VERSION,
+} from "../src/lib/analytics-consent";
+
+const responsiveWidths = [1920, 1440, 1280, 1024, 768, 390, 320] as const;
+const captureWidths = new Set([1440, 768, 390, 320]);
+
+test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs cibles", async ({ page, context, baseURL }, testInfo) => {
+  await context.addCookies([{
+    name: ANALYTICS_CONSENT_COOKIE,
+    value: encodeURIComponent(JSON.stringify({
+      version: ANALYTICS_CONSENT_VERSION,
+      choice: "rejected",
+      decidedAt: Date.now(),
+    })),
+    url: baseURL!,
+  }]);
+
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/", { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+
+  const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
+  const heading = hero.getByRole("heading", { level: 1 });
+  const game = hero.getByAltText(/Jeu Beauty Pop de Maison Botanique/);
+  const trial = page.locator("[data-site-header]").getByRole("link", { name: "Essai gratuit", exact: true });
+
+  await expect(heading).toBeVisible();
+  await expect(heading).toContainText("Donnez-leur envie de revenir.");
+  await expect(heading).toHaveCSS("font-family", /playfairDisplay/i);
+  await expect(hero.getByText("30 jours gratuits · Sans carte bancaire · Sans engagement", { exact: true })).toBeVisible();
+  await expect(page.locator("[data-homepage-trial-strip]")).toBeHidden();
+  await expect(trial).toHaveAttribute("href", "https://app.okado.app/inscription");
+  await expect(game).toBeVisible();
+
+  for (const width of responsiveWidths) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/", { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await game.evaluate(image => (image as HTMLImageElement).decode());
+
+    expect(await page.evaluate(() => window.scrollY), `page starts at the top at ${width}px`).toBe(0);
+    const headerBounds = await page.locator("[data-site-header]").boundingBox();
+    const eyebrow = hero.locator("p").first();
+    const eyebrowBounds = await eyebrow.boundingBox();
+    expect(headerBounds).not.toBeNull();
+    expect(eyebrowBounds).not.toBeNull();
+    await expect(eyebrow).toBeVisible();
+    expect(eyebrowBounds!.y).toBeGreaterThanOrEqual(headerBounds!.y + headerBounds!.height - 1);
+    expect(eyebrowBounds!.y + eyebrowBounds!.height).toBeLessThanOrEqual(900);
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await page.locator("[data-site-header-inner]").evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(0);
+
+    const mobileMenu = page.getByRole("button", { name: "Ouvrir le menu" });
+    if (width <= 360) {
+      const trialLayout = await trial.evaluate(element => ({
+        whiteSpace: getComputedStyle(element).whiteSpace,
+        arrowDisplay: getComputedStyle(element.querySelector("svg")!).display,
+      }));
+      expect(trialLayout).toEqual({ whiteSpace: "nowrap", arrowDisplay: "none" });
+    }
+    if (width < 1024) await expect(mobileMenu).toBeVisible();
+    else await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
+
+    const phone = await game.evaluate(image => {
+      const bounds = image.getBoundingClientRect();
+      const element = image as HTMLImageElement;
+      return {
+        sourceRatio: element.naturalWidth / element.naturalHeight,
+        renderedRatio: bounds.width / bounds.height,
+        objectFit: getComputedStyle(element).objectFit,
+      };
+    });
+    expect(phone.sourceRatio).toBeCloseTo(9 / 19.5, 2);
+    expect(phone.renderedRatio).toBeCloseTo(9 / 19.5, 2);
+    expect(phone.objectFit).toBe("contain");
+
+    if (width === 320) {
+      const overlap = await page.evaluate(() => {
+        const reward = document.querySelector('#hero aside[aria-label^="Exemple de gain confirmé"]')!.getBoundingClientRect();
+        const phone = document.querySelector('#hero img[alt^="Jeu Beauty Pop"]')!.parentElement!.getBoundingClientRect();
+        return !(reward.right <= phone.left || reward.left >= phone.right || reward.bottom <= phone.top || reward.top >= phone.bottom);
+      });
+      expect(overlap, "the reward confirmation must not cover the phone or wheel at 320px").toBe(false);
+    }
+
+    if (captureWidths.has(width)) {
+      await page.screenshot({ path: testInfo.outputPath(`homepage-da02-da03-${width}.png`), fullPage: false, animations: "disabled" });
+      await hero.screenshot({ path: testInfo.outputPath(`homepage-da02-da03-hero-${width}.png`), animations: "disabled" });
+    }
+  }
+
+  expect(errors).toEqual([]);
+});
+
+test("DA-02 : le menu mobile reste accessible et garde les destinations de compte", async ({ page, context, baseURL }, testInfo) => {
+  await context.addCookies([{
+    name: ANALYTICS_CONSENT_COOKIE,
+    value: encodeURIComponent(JSON.stringify({
+      version: ANALYTICS_CONSENT_VERSION,
+      choice: "rejected",
+      decidedAt: Date.now(),
+    })),
+    url: baseURL!,
+  }]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/", { waitUntil: "load" });
+
+  const header = page.locator("[data-site-header]");
+  const trigger = header.locator('button[aria-controls="mobile-navigation"]');
+  const nav = page.getByRole("navigation", { name: "Navigation mobile" });
+
+  await expect(header.getByRole("link", { name: "Essai gratuit", exact: true })).toHaveAttribute("href", "https://app.okado.app/inscription");
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(nav).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("homepage-da02-da03-mobile-menu-open.png"), animations: "disabled" });
+  await page.keyboard.press("Tab");
+  await expect(nav.getByRole("link").first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(nav).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await expect(nav.getByRole("link", { name: "Connexion", exact: true })).toHaveAttribute("href", "https://app.okado.app/connexion");
+  await nav.getByRole("link", { name: "Roue de la fortune", exact: true }).click();
+  await expect(page).toHaveURL(/\/roue-de-la-fortune$/);
+});
+
+test("DA-02/DA-03 : axe-core ne signale pas de violation dans le Header, le Hero et la réassurance", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/", { waitUntil: "load" });
+  await page.addScriptTag({ content: axe.source });
+
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const violations = await page.evaluate(async () => {
+      const { axe } = window as unknown as {
+        axe: { run: (context: Element[]) => Promise<{ violations: Array<{ id: string; impact: string | null; help: string; nodes: Array<{ target: string[] }> }> }> };
+      };
+      const selectors = [
+        document.querySelector("[data-site-header]"),
+        document.querySelector("#hero"),
+        document.querySelector('aside[aria-label="Repères Okado"]'),
+      ];
+      const roots = selectors.filter((root): root is Element => root !== null);
+      const result = await axe.run(roots);
+      return {
+        rootCount: roots.length,
+        violations: result.violations.map(({ id, impact, help, nodes }) => ({
+          id,
+          impact,
+          help,
+          targets: nodes.map(node => node.target),
+        })),
+      };
+    });
+    expect(violations.rootCount, `all DA-02/DA-03 regions must be audited at ${width}px`).toBe(3);
+    expect(violations.violations, `axe-core violations at ${width}px: ${JSON.stringify(violations.violations)}`).toEqual([]);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const menu = page.locator('[data-site-header] button[aria-controls="mobile-navigation"]');
+  await menu.click();
+  const openMenuViolations = await page.evaluate(async () => {
+    const { axe } = window as unknown as {
+      axe: { run: (context: Element[]) => Promise<{ violations: Array<{ id: string; impact: string | null; help: string; nodes: Array<{ target: string[] }> }> }> };
+    };
+    const roots = [
+      document.querySelector("[data-site-header]")!,
+      document.querySelector("#hero")!,
+      document.querySelector('aside[aria-label="Repères Okado"]')!,
+    ];
+    const result = await axe.run(roots);
+    return {
+      rootCount: roots.length,
+      violations: result.violations.map(({ id, impact, help, nodes }) => ({
+        id,
+        impact,
+        help,
+        targets: nodes.map(node => node.target),
+      })),
+    };
+  });
+  expect(openMenuViolations.rootCount, "all DA-02/DA-03 regions must be audited with the mobile menu open").toBe(3);
+  expect(openMenuViolations.violations, `axe-core violations with mobile menu open: ${JSON.stringify(openMenuViolations.violations)}`).toEqual([]);
+});

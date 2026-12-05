@@ -1,0 +1,45 @@
+{
+  "sections": [
+    {
+      "index": 1,
+      "heading": "Donnez à vos clients une bonne raison de revenir."
+    },
+    {
+      "index": 2,
+      "heading": "Réassurance"
+    },
+    {
+      "index": 3,
+      "heading": "Un jeu qui ressemble à votre établissement."
+    },
+    {
+      "index": 4,
+      "heading": "Pas d’idée de cadeau ? On vous aide."
+    },
+    {
+      "index": 5,
+      "heading": "Votre activité. Vos clients. Votre jeu."
+    },
+    {
+      "index": 6,
+      "heading": "Vos jeux, vos gains. Vous gardez la main."
+    },
+    {
+      "index": 7,
+      "heading": "Une offre simple. Des coûts explicites."
+    },
+    {
+      "index": 8,
+      "heading": "Les réponses avant de vous lancer."
+    },
+    {
+      "index": 9,
+      "heading": "Prêt à donner une nouvelle raison de revenir à vos clients ?"
+    }
+  ],
+  "viewportWidths": [
+    1440,
+    390
+  ],
+  "stickyHeaderHidden": true
+}

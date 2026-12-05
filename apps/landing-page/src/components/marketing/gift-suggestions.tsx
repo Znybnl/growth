@@ -46,7 +46,7 @@ export function GiftSuggestions() {
   const example = examples[sector];
   return <section id="fonctionnalites" aria-labelledby="gift-title" className={`${styles.gifts} ${styles.section}`}>
     <div className={`${styles.container} ${styles.giftGrid}`}>
-      <div><p className={styles.eyebrow}>Des lots adaptés à votre activité</p><h2 id="gift-title" className={styles.heading}>Pas d’idée de cadeau ?<br />On vous aide.</h2>
+      <div><p className={styles.eyebrow}>Des lots adaptés à votre activité</p><h2 id="gift-title" className={styles.heading}>Votre budget, vos règles.</h2>
         <p className={styles.intro}>Un soin, un dessert ou un produit découverte : choisissez un cadeau qui a du sens pour vos clients et pour votre établissement.</p>
         <ul className={styles.giftList}>
           <li><Gift aria-hidden="true" /><strong>Des exemples concrets</strong><p>Des idées pour votre métier, à adapter à votre offre.</p></li>

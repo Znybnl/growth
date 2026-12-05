@@ -1,0 +1,67 @@
+{
+  "capturedAt": "2026-12-02T18:12:20.719Z",
+  "source": "recommended.html",
+  "pageErrors": [],
+  "results": [
+    {
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "pageHeight": 10142,
+      "mainSections": 12,
+      "trustStrip": 1,
+      "loadedImages": 13,
+      "totalImages": 13,
+      "interLoaded": true,
+      "width": 1440,
+      "height": 1000,
+      "file": "recommended-1440.webp",
+      "bytes": 605092
+    },
+    {
+      "viewport": 768,
+      "documentWidth": 768,
+      "horizontalOverflow": false,
+      "pageHeight": 10500,
+      "mainSections": 12,
+      "trustStrip": 1,
+      "loadedImages": 13,
+      "totalImages": 13,
+      "interLoaded": true,
+      "width": 768,
+      "height": 1024,
+      "file": "recommended-768.webp",
+      "bytes": 496956
+    },
+    {
+      "viewport": 390,
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "pageHeight": 11534,
+      "mainSections": 12,
+      "trustStrip": 1,
+      "loadedImages": 13,
+      "totalImages": 13,
+      "interLoaded": true,
+      "width": 390,
+      "height": 844,
+      "file": "recommended-390.webp",
+      "bytes": 410046
+    },
+    {
+      "viewport": 320,
+      "documentWidth": 320,
+      "horizontalOverflow": false,
+      "pageHeight": 12478,
+      "mainSections": 12,
+      "trustStrip": 1,
+      "loadedImages": 13,
+      "totalImages": 13,
+      "interLoaded": true,
+      "width": 320,
+      "height": 760,
+      "file": "recommended-320.webp",
+      "bytes": 401286
+    }
+  ]
+}

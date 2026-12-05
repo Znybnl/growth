@@ -1,0 +1,376 @@
+{
+  "capturedAt": "2026-12-04T12:54:52.720Z",
+  "source": "apps/web-app/src/app/dev/template-rendering-proof + TemplateRenderingProof/CampaignLivePreview ; aperçu marketing existant pour Confetti, non sélectionnable en nouvelle création",
+  "note": "Captures statiques des rendus de modèles existants. La fixture utilise des textes et lots synthétiques pour illustrer l'apparence des thèmes.",
+  "selectableCount": 39,
+  "existingCampaignExampleCount": 1,
+  "retiredIds": [
+    "cosmic-orbit",
+    "sunburst-festival",
+    "scratch-sunburst",
+    "scratch-christmas-retro",
+    "scratch-confetti"
+  ],
+  "previews": [
+    {
+      "id": "beauty-scratch-nude",
+      "file": "assets/gallery/catalog-beauty-scratch-nude.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 21904,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "classic",
+      "file": "assets/gallery/catalog-classic.webp",
+      "width": 390,
+      "height": 538,
+      "format": "webp",
+      "bytes": 42060,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "beauty-pop",
+      "file": "assets/gallery/catalog-beauty-pop.webp",
+      "width": 390,
+      "height": 613,
+      "format": "webp",
+      "bytes": 45054,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "scratch-confetti",
+      "file": "assets/gallery/catalog-scratch-confetti.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 40256,
+      "source": "apps/landing-page/public/images/game-commerce.webp · aperçu marketing déjà présent dans la maquette"
+    },
+    {
+      "id": "beauty-scratch-botanical",
+      "file": "assets/gallery/catalog-beauty-scratch-botanical.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 37888,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "travel-sunset-drive",
+      "file": "assets/gallery/catalog-travel-sunset-drive.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 81046,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "beauty-rose",
+      "file": "assets/gallery/catalog-beauty-rose.webp",
+      "width": 390,
+      "height": 550,
+      "format": "webp",
+      "bytes": 32606,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "scratch-halloween-gold",
+      "file": "assets/gallery/catalog-scratch-halloween-gold.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 83794,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "beauty-scratch-noir-or",
+      "file": "assets/gallery/catalog-beauty-scratch-noir-or.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 36006,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "christmas-rose",
+      "file": "assets/gallery/catalog-christmas-rose.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 86136,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "christmas-natural",
+      "file": "assets/gallery/catalog-christmas-natural.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 84430,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "christmas-traditional",
+      "file": "assets/gallery/catalog-christmas-traditional.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 87970,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "halloween-gold",
+      "file": "assets/gallery/catalog-halloween-gold.webp",
+      "width": 390,
+      "height": 694,
+      "format": "webp",
+      "bytes": 79464,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "cocorico-wheel",
+      "file": "assets/gallery/catalog-cocorico-wheel.webp",
+      "width": 390,
+      "height": 525,
+      "format": "webp",
+      "bytes": 34396,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "cocorico-duo-wheel",
+      "file": "assets/gallery/catalog-cocorico-duo-wheel.webp",
+      "width": 390,
+      "height": 525,
+      "format": "webp",
+      "bytes": 35018,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "rose-institut",
+      "file": "assets/gallery/catalog-rose-institut.webp",
+      "width": 390,
+      "height": 697,
+      "format": "webp",
+      "bytes": 27646,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "restaurant-pop",
+      "file": "assets/gallery/catalog-restaurant-pop.webp",
+      "width": 390,
+      "height": 538,
+      "format": "webp",
+      "bytes": 28156,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "beauty-nude",
+      "file": "assets/gallery/catalog-beauty-nude.webp",
+      "width": 390,
+      "height": 553,
+      "format": "webp",
+      "bytes": 35578,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "beauty-botanical",
+      "file": "assets/gallery/catalog-beauty-botanical.webp",
+      "width": 390,
+      "height": 553,
+      "format": "webp",
+      "bytes": 44794,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "beauty-editorial",
+      "file": "assets/gallery/catalog-beauty-editorial.webp",
+      "width": 390,
+      "height": 553,
+      "format": "webp",
+      "bytes": 42094,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "beauty-tech",
+      "file": "assets/gallery/catalog-beauty-tech.webp",
+      "width": 390,
+      "height": 553,
+      "format": "webp",
+      "bytes": 26996,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "travel-elegant",
+      "file": "assets/gallery/catalog-travel-elegant.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 44156,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "travel-tropical",
+      "file": "assets/gallery/catalog-travel-tropical.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 64380,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "travel-roadtrip",
+      "file": "assets/gallery/catalog-travel-roadtrip.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 77674,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "beauty-scratch-lilas",
+      "file": "assets/gallery/catalog-beauty-scratch-lilas.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 27784,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "beauty-scratch-corail",
+      "file": "assets/gallery/catalog-beauty-scratch-corail.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 30380,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "travel-scratch-sunset-drive",
+      "file": "assets/gallery/catalog-travel-scratch-sunset-drive.webp",
+      "width": 390,
+      "height": 511,
+      "format": "webp",
+      "bytes": 60892,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "scratch-christmas-rose",
+      "file": "assets/gallery/catalog-scratch-christmas-rose.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 82762,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "scratch-christmas-natural",
+      "file": "assets/gallery/catalog-scratch-christmas-natural.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 80284,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "scratch-christmas-traditional",
+      "file": "assets/gallery/catalog-scratch-christmas-traditional.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 88618,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "scratch-christmas-evergreen",
+      "file": "assets/gallery/catalog-scratch-christmas-evergreen.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 54928,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "scratch-christmas-champagne",
+      "file": "assets/gallery/catalog-scratch-christmas-champagne.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 42676,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "scratch-christmas-noir-or",
+      "file": "assets/gallery/catalog-scratch-christmas-noir-or.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 62154,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "scratch-nude-classic",
+      "file": "assets/gallery/catalog-scratch-nude-classic.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 23432,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "scratch-vault",
+      "file": "assets/gallery/catalog-scratch-vault.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 20564,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "scratch-coral",
+      "file": "assets/gallery/catalog-scratch-coral.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 18724,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "scratch-lilac",
+      "file": "assets/gallery/catalog-scratch-lilac.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 19350,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "travel-scratch-elegant",
+      "file": "assets/gallery/catalog-travel-scratch-elegant.webp",
+      "width": 390,
+      "height": 506,
+      "format": "webp",
+      "bytes": 28288,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "travel-scratch-tropical",
+      "file": "assets/gallery/catalog-travel-scratch-tropical.webp",
+      "width": 390,
+      "height": 506,
+      "format": "webp",
+      "bytes": 47798,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    },
+    {
+      "id": "travel-scratch-roadtrip",
+      "file": "assets/gallery/catalog-travel-scratch-roadtrip.webp",
+      "width": 390,
+      "height": 506,
+      "format": "webp",
+      "bytes": 57258,
+      "source": "TemplateRenderingProof/CampaignLivePreview"
+    }
+  ]
+}

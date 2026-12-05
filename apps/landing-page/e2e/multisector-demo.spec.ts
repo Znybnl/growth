@@ -15,13 +15,11 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   page.on("request", request => { if (request.method() !== "GET" || /posthog\.com/.test(request.url())) outgoing.push(request.url()); });
   await page.goto("/?utm_source=fixture&utm_campaign=multisector_607");
   const models = page.locator("#modeles").getByRole("button", { name: /^Voir le modèle / });
-  await expect(models).toHaveCount(6);
+  await expect(models).toHaveCount(4);
   await expect(models.nth(0)).toHaveAccessibleName("Voir le modèle Nude Élégance — Ticket à gratter");
   await expect(models.nth(1)).toHaveAccessibleName("Voir le modèle Classique — Roue de la fortune");
   await expect(models.nth(2)).toHaveAccessibleName("Voir le modèle Beauty Pop — Roue de la fortune");
-  await expect(page.locator("#modeles")).not.toContainText("Confetti");
-  await expect(models.nth(4)).toHaveAccessibleName("Voir le modèle Noël traditionnel — Roue de la fortune");
-  await expect(models.nth(5)).toHaveAccessibleName("Voir le modèle Halloween — Roue de la fortune");
+  await expect(models.nth(3)).toHaveAccessibleName("Voir le modèle Confetti — Ticket à gratter");
   const storage = await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage)]);
   const demo = page.locator("#demo");
   const choices = demo.getByRole("navigation", { name: "Activité de la démo" });
@@ -139,15 +137,15 @@ test("changer d’activité annule la rotation et respecte l’historique", asyn
   await expect(demo.getByTestId("demo-phone")).toContainText("Le bistro");
 });
 
-test("@visual-1280 hero compact et sélecteur accessible", async ({ page }, info) => {
+test("@visual-1280 hero produit et sélecteur accessible", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Une seule matrice visuelle.");
   for (const width of [320, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 720 });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    const hero = page.getByRole("region", { name: /Donnez à vos clients/ });
-    await expect(hero.locator("img, figure")).toHaveCount(0);
-    await expect(hero.getByRole("link")).toHaveCount(1);
+    const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
+    await expect(hero.getByRole("img")).toHaveCount(2);
+    await expect(hero.getByRole("link")).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: info.outputPath(`home-${width}.png`) });
     await page.goto("/#demo-retail");

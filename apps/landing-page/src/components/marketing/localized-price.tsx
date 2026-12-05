@@ -1,5 +1,6 @@
 "use client";
 
+import { franceMonthlyPrice } from "@/lib/marketing-prices";
 import { useSyncExternalStore } from "react";
 
 const subscribe = () => () => {};
@@ -27,7 +28,7 @@ export function LocalizedPrice() {
     <>
       <div className="mt-4 flex items-end gap-2">
         <span className="text-6xl font-bold tracking-[-0.06em] text-[#0f172b]">
-          {country === "CA" ? "29 $" : "20 €"}
+          {country === "CA" ? "29 $" : `${franceMonthlyPrice} €`}
         </span>
         <span className="pb-2 text-sm font-medium text-[#475569]">
           {country === "CA" ? "CAD / mois" : "HT / mois"}

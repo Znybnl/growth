@@ -1,0 +1,254 @@
+{
+  "generatedAt": "2026-12-03T10:58:24.929Z",
+  "source": "index.html",
+  "note": "Static visual review only. No application route or product tests are included.",
+  "captures": [
+    {
+      "section": "hero",
+      "viewport": 1440,
+      "file": "hero-1440.webp",
+      "pixelWidth": 1440,
+      "pixelHeight": 774,
+      "bytes": 74162
+    },
+    {
+      "section": "hero",
+      "viewport": 768,
+      "file": "hero-768.webp",
+      "pixelWidth": 768,
+      "pixelHeight": 1149,
+      "bytes": 69750
+    },
+    {
+      "section": "hero",
+      "viewport": 390,
+      "file": "hero-390.webp",
+      "pixelWidth": 390,
+      "pixelHeight": 1095,
+      "bytes": 56604
+    },
+    {
+      "section": "hero",
+      "viewport": 320,
+      "file": "hero-320.webp",
+      "pixelWidth": 320,
+      "pixelHeight": 1129,
+      "bytes": 50708
+    },
+    {
+      "section": "typographie",
+      "viewport": 1440,
+      "file": "typographie-1440.webp",
+      "pixelWidth": 1440,
+      "pixelHeight": 935,
+      "bytes": 84786
+    },
+    {
+      "section": "typographie",
+      "viewport": 390,
+      "file": "typographie-390.webp",
+      "pixelWidth": 390,
+      "pixelHeight": 1704,
+      "bytes": 80822
+    }
+  ],
+  "responsive": [
+    {
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "primaryCtaFontSizes": [
+        "16px",
+        "16px"
+      ],
+      "primaryCtaHeights": [
+        56,
+        56
+      ],
+      "heroTitleFits": true,
+      "images": {
+        "loaded": 3,
+        "total": 3,
+        "failed": []
+      },
+      "fonts": {
+        "inter": true,
+        "playfair": true,
+        "dmSerif": true,
+        "georgia": true
+      },
+      "heroHeight": 774,
+      "phone": {
+        "x": 877,
+        "y": 207,
+        "width": 258,
+        "height": 510
+      },
+      "poster": {
+        "x": 687,
+        "y": 478,
+        "width": 165,
+        "height": 226
+      },
+      "confirmation": {
+        "x": 1204,
+        "y": 232,
+        "width": 112,
+        "height": 244
+      },
+      "visualOverlap": {
+        "phonePoster": false,
+        "phoneConfirmation": false,
+        "posterConfirmation": false
+      }
+    },
+    {
+      "viewport": 768,
+      "documentWidth": 768,
+      "horizontalOverflow": false,
+      "primaryCtaFontSizes": [
+        "16px",
+        "16px"
+      ],
+      "primaryCtaHeights": [
+        56,
+        56
+      ],
+      "heroTitleFits": true,
+      "images": {
+        "loaded": 3,
+        "total": 3,
+        "failed": []
+      },
+      "fonts": {
+        "inter": true,
+        "playfair": true,
+        "dmSerif": true,
+        "georgia": true
+      },
+      "heroHeight": 1149,
+      "phone": {
+        "x": 255,
+        "y": 624,
+        "width": 258,
+        "height": 510
+      },
+      "poster": {
+        "x": 58,
+        "y": 879,
+        "width": 165,
+        "height": 226
+      },
+      "confirmation": {
+        "x": 588,
+        "y": 667,
+        "width": 112,
+        "height": 244
+      },
+      "visualOverlap": {
+        "phonePoster": false,
+        "phoneConfirmation": false,
+        "posterConfirmation": false
+      }
+    },
+    {
+      "viewport": 390,
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "primaryCtaFontSizes": [
+        "16px",
+        "16px"
+      ],
+      "primaryCtaHeights": [
+        54,
+        54
+      ],
+      "heroTitleFits": true,
+      "images": {
+        "loaded": 3,
+        "total": 3,
+        "failed": []
+      },
+      "fonts": {
+        "inter": true,
+        "playfair": true,
+        "dmSerif": true,
+        "georgia": true
+      },
+      "heroHeight": 1094,
+      "phone": {
+        "x": 22,
+        "y": 671,
+        "width": 205,
+        "height": 404
+      },
+      "poster": {
+        "x": 233,
+        "y": 664,
+        "width": 138,
+        "height": 182
+      },
+      "confirmation": {
+        "x": 251,
+        "y": 853,
+        "width": 103,
+        "height": 227
+      },
+      "visualOverlap": {
+        "phonePoster": false,
+        "phoneConfirmation": false,
+        "posterConfirmation": false
+      }
+    },
+    {
+      "viewport": 320,
+      "documentWidth": 320,
+      "horizontalOverflow": false,
+      "primaryCtaFontSizes": [
+        "16px",
+        "16px"
+      ],
+      "primaryCtaHeights": [
+        54,
+        54
+      ],
+      "heroTitleFits": true,
+      "images": {
+        "loaded": 3,
+        "total": 3,
+        "failed": []
+      },
+      "fonts": {
+        "inter": true,
+        "playfair": true,
+        "dmSerif": true,
+        "georgia": true
+      },
+      "heroHeight": 1128,
+      "phone": {
+        "x": 18,
+        "y": 777,
+        "width": 166,
+        "height": 329
+      },
+      "poster": {
+        "x": 188,
+        "y": 760,
+        "width": 116,
+        "height": 160
+      },
+      "confirmation": {
+        "x": 204,
+        "y": 925,
+        "width": 84,
+        "height": 197
+      },
+      "visualOverlap": {
+        "phonePoster": false,
+        "phoneConfirmation": false,
+        "posterConfirmation": false
+      }
+    }
+  ],
+  "pageErrors": []
+}
