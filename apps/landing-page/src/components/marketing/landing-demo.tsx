@@ -126,6 +126,8 @@ export function LandingDemo({
   const segmentDegrees = 360 / segments.length;
   const winningSegmentCenterDegrees = segmentDegrees / 2;
   const winningRotationDegrees = 360 - winningSegmentCenterDegrees;
+  const wheelDarkStart = homepage && !isBeauty && !isRetail ? "var(--demo-accent)" : isBeauty ? "#ad6078" : "#916337";
+  const wheelDarkEnd = homepage && !isBeauty && !isRetail ? "var(--demo-deep)" : isBeauty ? "#62304a" : "#49351e";
   const businessName = isRetail ? "La petite boutique" : isBeauty ? "L’atelier beauté" : "Le bistro";
   const rewardLabel = isRetail ? "un produit découverte" : isBeauty ? beautyReward?.reward ?? "un soin découverte" : "1 dessert";
   const hasPanel = step !== "intro" && step !== "spinning" && step !== "scratching";
@@ -184,7 +186,7 @@ export function LandingDemo({
   }
 
   return (
-    <div className={styles.demo} data-variant={variant}>
+    <div className={`${styles.demo}${homepage ? ` ${styles.demoHomepage}` : ""}`} data-variant={variant} data-homepage={homepage ? "true" : undefined}>
       {!hideHeading && <header className={styles.heading}>
         <p className={styles.eyebrow}>
           <span className={styles.liveDot} /> Démo interactive
@@ -403,11 +405,11 @@ export function LandingDemo({
                         <defs>
                           <linearGradient id={`${id}-light`} x1="0" y1="0" x2="1" y2="1">
                             <stop stopColor={isBeauty ? "#fff9f5" : "#fffdf5"} />
-                            <stop offset="1" stopColor={isBeauty ? "#f2d6dc" : "#e7d0a9"} />
+                            <stop offset="1" stopColor={isBeauty ? "#f2d6dc" : homepage && !isRetail ? "#e8def5" : "#e7d0a9"} />
                           </linearGradient>
                           <linearGradient id={`${id}-dark`} x1="0" y1="0" x2="1" y2="1">
-                            <stop stopColor={isBeauty ? "#ad6078" : "#916337"} />
-                            <stop offset="1" stopColor={isBeauty ? "#62304a" : "#49351e"} />
+                            <stop stopColor={wheelDarkStart} />
+                            <stop offset="1" stopColor={wheelDarkEnd} />
                           </linearGradient>
                         </defs>
                         {segments.map((segment, index) => (
@@ -492,12 +494,14 @@ export function LandingDemo({
             Redémarrer la démo
           </button>
         </div>
-        {homepage ? <aside className={styles.merchant}>
+        {homepage ? <aside className={`${styles.merchant} ${styles.homeConversion}`} aria-live="polite">
           <div className={styles.resultsHeading}>
             <p className={styles.eyebrow}>Le parcours de vos clients</p>
             <h3>{stage === 2 ? "Imaginez cette expérience avec votre propre marque." : "Du QR code au cadeau"}</h3>
-            <p>Essayez le jeu puis ouvrez l’aperçu du gain. Les lots, les avis et les e-mails de la démo sont fictifs.</p>
-            {stage === 2 && <div className="mt-5"><PrimaryButton href={APP_URL + "/inscription"} trackingName="start_trial" trackingLocation="demo_complete">Créer un jeu comme celui-ci</PrimaryButton></div>}
+            <p>{stage === 2
+              ? "Personnalisez votre jeu, choisissez vos cadeaux et préparez votre affiche QR code."
+              : "Suivez le parcours du jeu jusqu’à la confirmation et à l’e-mail de gain."}</p>
+            {stage === 2 && <div className={styles.homeConversionAction}><PrimaryButton href={APP_URL + "/inscription"} trackingName="start_trial" trackingLocation="demo_complete">Créer un jeu comme celui-ci.</PrimaryButton></div>}
           </div>
         </aside> : <div className={styles.merchant}>
           <div className={styles.columnLabel}>

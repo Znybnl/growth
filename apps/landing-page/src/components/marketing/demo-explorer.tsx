@@ -23,15 +23,29 @@ export function DemoExplorer({ sector, compact = false }: { sector?: DemoSector;
   const selection = specialty ?? variant;
   const sectorChoices = !sector ? <nav className={styles.sectorChoices} aria-label="Activité de la démo">
     {demoSectors.map(item => <a key={item.id} href={`#demo-${item.id}`} aria-label={item.label} aria-current={variant === item.id ? "true" : undefined}
-      onClick={() => captureMarketingEvent("marketing_cta_clicked", { cta: "select_demo_sector", location: "demo_selector", variant: item.id, destination: "/" })}><span className={styles.sectorFull}>{item.label}</span><span className={styles.sectorShort}>{item.id === "beauty" ? "Beauté" : item.id === "restaurant" ? "Restaurant" : "Boutique"}</span></a>)}
+      onClick={() => captureMarketingEvent("marketing_cta_clicked", { cta: "select_demo_sector", location: "demo_selector", variant: item.id, destination: "/" })}>{item.label}</a>)}
   </nav> : specialty ? <p className={styles.selectedSpecialty}>Exemple · {beautyDemoRewards[specialty].label} <a href="#demo-beauty">Revenir à la démo beauté générale</a></p> : null;
 
   return <div className={`${styles.explorer}${compact ? ` ${styles.explorerCompact}` : ""}`}>
     {(sector === "beauty" ? ["beauty", ...Object.keys(beautyDemoRewards)] : demoSectors.map(item => item.id)).map(id =>
       <span key={id} id={`demo-${id}`} className={styles.anchor} aria-hidden="true" />)}
-    {compact ? <div className={styles.compactToolbar}>
-      <header className={styles.heading}><h2>À vous de jouer !</h2></header>
-      {sectorChoices}
+    {compact ? <div className={styles.homeExperience}>
+      <div className={styles.homeControls}>
+        <header className={styles.homeHeading}>
+          <h2>À vous de jouer !</h2>
+          <p>Essayez une roue ou un ticket, puis découvrez votre gain.</p>
+        </header>
+        {sectorChoices}
+        <div role="group" aria-label="Type de jeu" className={styles.mechanicChoices}>
+          {(["wheel", "scratch"] as const).map(type => (
+            <button key={type} type="button" aria-pressed={mechanic === type}
+              onClick={() => setChoice({ sector: variant, mechanic: type })}>
+              {type === "wheel" ? "Roue de la fortune" : "Ticket à gratter"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <LandingDemo key={`${selection}-${mechanic}`} variant={variant} specialty={specialty} hideHeading homepage mechanic={mechanic} />
     </div> : <>
       <header className={styles.heading}>
         <p className={styles.eyebrow}>Démo interactive</p>
@@ -40,12 +54,6 @@ export function DemoExplorer({ sector, compact = false }: { sector?: DemoSector;
       </header>
       {sectorChoices}
     </>}
-    {compact && <div role="group" aria-label="Type de jeu" className={styles.sectorChoices}>
-      {(["wheel", "scratch"] as const).map(type => (
-        <button key={type} type="button" aria-pressed={mechanic === type} className="rounded-lg border border-[#d9c9e2] px-4 py-2 aria-pressed:bg-[#6c00f6] aria-pressed:text-white"
-          onClick={() => setChoice({ sector: variant, mechanic: type })}>{type === "wheel" ? "Roue de la fortune" : "Ticket à gratter"}</button>
-      ))}
-    </div>}
-    <LandingDemo key={compact ? `${selection}-${mechanic}` : selection} variant={variant} specialty={specialty} hideHeading homepage={compact} mechanic={compact ? mechanic : undefined} />
+    {!compact && <LandingDemo key={selection} variant={variant} specialty={specialty} hideHeading />}
   </div>;
 }

@@ -1,11 +1,76 @@
 import { expect, test } from "@playwright/test";
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 import { beautyDemoRewards } from "../src/lib/demo-examples";
+import catalog from "../src/lib/homepage-template-catalog.json";
 
 test.beforeEach(async ({ context, baseURL, page }) => {
   await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })), url: baseURL! }]);
   await context.route("**/_vercel/insights/**", route => route.abort());
   await page.emulateMedia({ reducedMotion: "reduce" });
+});
+
+test("les six parcours d’accueil gardent lot, e-mail, inscription et redémarrage cohérents", async ({ page }, testInfo) => {
+  test.setTimeout(90000);
+  const outgoing: string[] = [];
+  const errors: string[] = [];
+  page.on("request", request => { if (request.method() !== "GET") outgoing.push(request.url()); });
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/?utm_source=da06_e2e&utm_campaign=six_combinations");
+  await page.evaluate(() => {
+    document.addEventListener("click", (event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("#demo a") : null;
+      if (link && new URL(link.href).origin === "https://app.okado.app") event.preventDefault();
+    }, true);
+  });
+
+  const demo = page.locator("#demo");
+  const sectors = page.getByRole("navigation", { name: "Activité de la démo" });
+  const mechanics = demo.getByRole("group", { name: "Type de jeu" });
+  const scenarios = [
+    ["Restaurants & cafés", "Le bistro", "1 dessert"],
+    ["Beauté & bien-être", "L’atelier beauté", "un soin découverte"],
+    ["Boutiques & commerces", "La petite boutique", "un produit découverte"],
+  ] as const;
+  let finalSignup = demo.getByRole("link", { name: /Créer un jeu comme celui-ci/ });
+
+  for (const [sector, business, reward] of scenarios) {
+    await sectors.getByRole("link", { name: sector, exact: true }).click();
+    await expect(sectors.getByRole("link", { name: sector, exact: true })).toHaveAttribute("aria-current", "true");
+    await expect(demo.getByTestId("demo-phone")).toContainText(business);
+
+    for (const [mechanic, gameType] of [["Roue de la fortune", "wheel"], ["Ticket à gratter", "scratch"]] as const) {
+      const mechanicButton = mechanics.getByRole("button", { name: mechanic, exact: true });
+      await mechanicButton.click();
+      await expect(mechanicButton).toHaveAttribute("aria-pressed", "true");
+      await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+      await demo.getByRole("button", { name: "Jouer maintenant", exact: true }).click();
+      if (gameType === "scratch") await demo.getByRole("button", { name: "Révéler le ticket", exact: true }).click();
+      await expect(demo.getByRole("heading", { name: new RegExp(`Félicitations.*${reward}`) })).toBeFocused();
+      await demo.getByLabel("Prénom de démonstration").fill("Camille");
+      await demo.getByLabel("E-mail de démonstration").fill("local-only@example.test");
+      await demo.getByRole("button", { name: "Recevoir mon gain", exact: true }).click();
+      await expect(demo.getByRole("heading", { name: "Votre gain est confirmé !" })).toBeFocused();
+      await demo.getByRole("button", { name: "Voir l’e-mail", exact: true }).click();
+      await expect(demo.getByTestId("demo-phone")).toContainText(reward);
+      await expect(demo.getByTestId("demo-phone")).not.toContainText("local-only@example.test");
+      finalSignup = demo.getByRole("link", { name: /Créer un jeu comme celui-ci/ });
+      await expect(finalSignup).toHaveAttribute("href", "https://app.okado.app/inscription");
+      if (sector === "Boutiques & commerces" && gameType === "scratch") {
+        await demo.getByTestId("demo-phone").screenshot({ path: testInfo.outputPath("da06-retail-scratch-email.png") });
+      }
+      await finalSignup.click();
+      await expect(finalSignup).toHaveAttribute("href", /app\.okado\.app\/inscription\?utm_source=da06_e2e&utm_campaign=six_combinations/);
+      if (!(sector === "Boutiques & commerces" && gameType === "scratch")) {
+        await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
+        await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeFocused();
+        await expect(demo.getByLabel("E-mail de démonstration")).toHaveCount(0);
+      }
+    }
+  }
+
+  expect(catalog).toHaveLength(39);
+  expect(outgoing).toEqual([]);
+  expect(errors).toEqual([]);
 });
 
 test("les trois secteurs, lots et destinations restent cohérents sans collecte", async ({ page }, info) => {
@@ -14,12 +79,13 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   page.on("pageerror", error => errors.push(error.message));
   page.on("request", request => { if (request.method() !== "GET" || /posthog\.com/.test(request.url())) outgoing.push(request.url()); });
   await page.goto("/?utm_source=fixture&utm_campaign=multisector_607");
-  const models = page.locator("#modeles").getByRole("button", { name: /^Voir le modèle / });
-  await expect(models).toHaveCount(4);
-  await expect(models.nth(0)).toHaveAccessibleName("Voir le modèle Nude Élégance — Ticket à gratter");
-  await expect(models.nth(1)).toHaveAccessibleName("Voir le modèle Classique — Roue de la fortune");
-  await expect(models.nth(2)).toHaveAccessibleName("Voir le modèle Beauty Pop — Roue de la fortune");
-  await expect(models.nth(3)).toHaveAccessibleName("Voir le modèle Confetti — Ticket à gratter");
+  const homepageGallery = page.locator("#modeles").getByRole("region", { name: /Galerie des modèles Okado/ });
+  await expect(homepageGallery.locator("article")).toHaveCount(39);
+  await expect(homepageGallery.locator("article").nth(0)).toContainText("Beauty Pop");
+  await expect(homepageGallery.locator("article").nth(1)).toContainText("Road trip");
+  await expect(homepageGallery.locator("article").nth(2)).toContainText("Signature");
+  await expect(homepageGallery.locator("article").nth(3)).toContainText("Vert bouteille & rubans");
+  await expect(homepageGallery).not.toContainText(/Confetti|Exemple fictif|données de démonstration/i);
   const storage = await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage)]);
   const demo = page.locator("#demo");
   const choices = demo.getByRole("navigation", { name: "Activité de la démo" });

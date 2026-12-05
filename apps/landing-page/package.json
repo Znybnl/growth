@@ -7,6 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "sync:homepage-gallery": "node scripts/sync-homepage-gallery.mjs",
+    "check:homepage-gallery": "node scripts/check-homepage-gallery.mjs",
+    "capture:homepage-da06-da07": "node scripts/capture-da06-da07.mjs",
+    "capture:demo-states-da06": "node scripts/capture-demo-states-da06.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

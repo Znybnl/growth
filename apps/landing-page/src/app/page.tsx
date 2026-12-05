@@ -51,7 +51,7 @@ export default function IndexPage() {
     <TrustBar />
     <ValueBenefits />
     <HowItWorks />
-    <section id="demo" aria-label="Démonstration interactive" className={styles.demo}><DemoExplorer compact /></section>
+    <section id="demo" aria-label="Démonstration interactive" className={`${styles.demo} ${styles.homeDemoSection}`}><DemoExplorer compact /></section>
     <TemplateGallery multisector />
     <CompactTracking />
     <GiftSuggestions />

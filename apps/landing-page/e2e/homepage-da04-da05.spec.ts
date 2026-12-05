@@ -43,8 +43,8 @@ test("DA-04/DA-05 : compositions, ressources, lisibilité et accessibilité resp
   await expect(steps.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfair/i);
   await expect(benefits.getByRole("heading", { name: "Fidélisez vos clients" })).toBeVisible();
   await expect(benefits.getByRole("heading", { name: "Animez votre commerce et gagnez en visibilité" })).toBeVisible();
-  await expect(benefits.getByText(/partager leur expérience sur Google/)).toBeVisible();
-  await expect(benefits.getByText(/La publication, le contenu et la note d’un avis ne conditionnent ni la participation ni l’obtention d’un gain\./)).toBeVisible();
+  await expect(benefits.getByText(/découvrir votre fiche Google et à partager leur expérience/)).toBeVisible();
+  await expect(benefits.getByText(/Les avis restent facultatifs et indépendants du jeu et des gains\./)).toBeVisible();
   await expect(benefits.getByText(/Le consentement marketing est facultatif et ne conditionne ni le jeu ni le gain\./)).toBeVisible();
   await expect(steps.getByRole("heading", { level: 2 })).toHaveText("Votre premier jeu en quatre étapes.");
   await expect(steps.locator(":scope > div > ol > li")).toHaveCount(4);

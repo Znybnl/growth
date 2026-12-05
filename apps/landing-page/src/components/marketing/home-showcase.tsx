@@ -5,8 +5,6 @@ import dashboard from "../../../public/images/merchant-dashboard.webp";
 import vis10Desktop from "../../../public/images/homepage/da-04-05/vis-10-desktop.webp";
 import vis11Desktop from "../../../public/images/homepage/da-04-05/vis-11-desktop.webp";
 import vis11Mobile from "../../../public/images/homepage/da-04-05/vis-11-mobile.webp";
-import vis12ConsentRecorded from "../../../public/images/homepage/da-04-05/vis-12-consent-recorded.webp";
-import vis12ConsentDeclined from "../../../public/images/homepage/da-04-05/vis-12-consent-declined.webp";
 import editorAppearance from "../../../public/images/homepage/da-04-05/editor-appearance.webp";
 import editorAppearanceMobile from "../../../public/images/homepage/da-04-05/editor-appearance-mobile.webp";
 import posterMaisonBotanique from "../../../public/images/homepage/da-04-05/poster-maison-botanique.svg";
@@ -180,14 +178,13 @@ export function ValueBenefits() {
               <p className={styles.da04CardEyebrow}>02 · Visibilité locale</p>
               <h3>Animez votre commerce et gagnez en visibilité</h3>
               <p>
-                Proposez un jeu à vos couleurs, accessible depuis un simple QR
-                code. Encouragez vos clients à découvrir votre établissement en
-                ligne et à partager leur expérience sur Google.
+                Animez votre établissement avec un jeu à vos couleurs.
+                Encouragez vos clients à découvrir votre fiche Google et à
+                partager leur expérience.
               </p>
             </div>
             <p className={styles.da04Independence}>
-              La publication, le contenu et la note d’un avis ne conditionnent
-              ni la participation ni l’obtention d’un gain.
+              Les avis restent facultatifs et indépendants du jeu et des gains.
             </p>
           </article>
 
@@ -195,23 +192,16 @@ export function ValueBenefits() {
             <div
               className={styles.da04ContactArt}
               role="img"
-              aria-label="Extraits de la liste de contacts Okado, avec un consentement enregistré et un refus."
+              aria-label="Trois contacts, une enveloppe et un carnet de contacts."
             >
-              <div className={styles.da04ContactRows} aria-hidden="true">
-                <Image
-                  src={vis12ConsentRecorded}
-                  alt=""
-                  sizes="(min-width: 1024px) 20vw, 82vw"
-                />
-                <Image
-                  src={vis12ConsentDeclined}
-                  alt=""
-                  sizes="(min-width: 1024px) 18vw, 76vw"
-                />
+              <div className={styles.da04ContactPeople} aria-hidden="true">
+                <span>CL</span><span>EM</span><span>AN</span>
               </div>
-              <span className={styles.da04ContactSpark} aria-hidden="true">
-                ✦
-              </span>
+              <div className={styles.da04ContactBook}>
+                <span aria-hidden="true">✉</span>
+                <div><strong>Un carnet qui grandit</strong><small>Les contacts de vos jeux</small></div>
+              </div>
+              <span className={styles.da04ContactSpark} aria-hidden="true">✦</span>
             </div>
             <div className={styles.da04SideCopy}>
               <p className={styles.da04CardEyebrow}>03 · Relation client</p>
@@ -248,7 +238,7 @@ export function HowItWorks() {
           </p>
         </header>
         <ol className={styles.da05Grid}>
-          <li className={styles.da05Card}>
+          <li className={`${styles.da05Card} ${styles.da05CardEditor}`}>
             <figure className={`${styles.da05Visual} ${styles.da05EditorVisual}`}>
               <div
                 className={styles.da05EditorCrops}
@@ -291,7 +281,7 @@ export function HowItWorks() {
             </div>
           </li>
 
-          <li className={styles.da05Card}>
+          <li className={`${styles.da05Card} ${styles.da05CardPosters}`}>
             <figure className={`${styles.da05Visual} ${styles.da05PosterVisual}`}>
               <div className={styles.da05PosterComposition}>
                 <div className={`${styles.da05PosterSheet} ${styles.da05PosterA4}`}>
@@ -381,8 +371,9 @@ export function HowItWorks() {
                 votre campagne.
               </p>
               <p className={styles.da05PinNote}>
-                Le gagnant présente son QR individuel. Votre équipe vérifie les
-                conditions et valide la remise avec son PIN.
+                Le gagnant reçoit la confirmation par e-mail, puis présente son
+                QR individuel. Votre équipe vérifie les conditions et valide la
+                remise avec son PIN.
               </p>
             </div>
           </li>

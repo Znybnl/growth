@@ -7,7 +7,7 @@ test.beforeEach(async ({ context, baseURL, page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
-test("modèles en grille et aperçu accessible sans appel métier @visual-1280", async ({ page }, info) => {
+test("galerie exhaustive et aperçu accessible sans appel métier @visual-1280", async ({ page }, info) => {
   if (info.project.name === "desktop") await page.setViewportSize({ width: 1280, height: 720 });
   const mutations: string[] = [];
   const analytics: string[] = [];
@@ -18,29 +18,58 @@ test("modèles en grille et aperçu accessible sans appel métier @visual-1280",
   for (const path of ["/", "/ticket-a-gratter"]) {
     await page.goto(path);
     const gallery = page.locator("#modeles");
-    await expect(gallery.getByRole("button", { name: /^Voir le modèle / })).toHaveCount(path === "/" ? 4 : 6);
-    const grid = gallery.getByRole("region", { name: "Galerie des modèles de jeux" });
-    await expect(gallery.getByRole("button", { name: /Modèles (suivants|précédents)/ })).toHaveCount(0);
-    await expect(grid).toHaveCSS("display", "grid");
-    expect(await grid.evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(await grid.evaluate(el => el.clientWidth));
-    const bounds = (await grid.boundingBox())!;
-    const cards = await grid.locator("article").all();
-    for (const card of cards) {
-      await expect(card).toBeVisible();
-      const box = (await card.boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(bounds.x - 1);
-      expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
-    }
-    const first = (await cards[0].boundingBox())!;
     const width = page.viewportSize()!.width;
-    const columns = width < 768 ? 2 : path === "/" ? (width >= 900 ? 4 : 2) : width >= 1200 ? 6 : 3;
-    expect((await cards[columns - 1].boundingBox())!.y).toBe(first.y);
-    if (columns < cards.length) expect((await cards[columns].boundingBox())!.y).toBeGreaterThan(first.y + first.height);
-    if (path === "/") await expect(grid).toContainText("Confetti");
-    const examples = [["Nude Élégance", "Ticket à gratter"], ["Beauty Pop", "Roue de la fortune"],
-      ...(path === "/" ? [["Classique", "Roue de la fortune"]] : [])];
-    for (const [name, type] of examples) {
-      const opener = gallery.getByRole("button", { name: `Voir le modèle ${name} — ${type}`, exact: true });
+    if (path === "/") {
+      const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
+      await expect(rail.locator("article")).toHaveCount(39);
+      await expect(gallery.getByRole("button", { name: /Modèles (suivants|précédents)/ })).toHaveCount(2);
+      expect(await rail.evaluate(el => el.scrollWidth)).toBeGreaterThan(await rail.evaluate(el => el.clientWidth));
+      for (const [name, type] of [["Beauty Pop", "Roue de la fortune"], ["Signature", "Roue de la fortune"], ["Road trip", "Ticket à gratter"]]) {
+        const opener = gallery.getByRole("button", { name: `Agrandir ${name}, ${type}`, exact: true });
+        await opener.click();
+        const dialog = page.getByRole("dialog", { name, exact: true });
+        await expect(dialog).toBeVisible();
+        await expect(dialog).not.toContainText(/Exemple fictif|données de démonstration/i);
+        await expect(dialog.getByRole("link", { name: "Créer mon jeu" })).toBeVisible();
+        await expect.poll(() => dialog.locator("img").evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+        const close = dialog.getByRole("button", { name: "Fermer l’aperçu du modèle" });
+        await expect(close).toBeFocused();
+        await page.keyboard.press("Tab");
+        expect(await page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement?.closest("dialog")))).toBe(true);
+        await page.keyboard.press("Shift+Tab");
+        await expect(close).toBeFocused();
+        if (width >= 1200) await page.screenshot({ path: info.outputPath(`${name.toLowerCase().replaceAll(" ", "-")}-dialog.png`) });
+        await page.keyboard.press("Escape");
+        await expect(dialog).not.toBeVisible();
+        await expect(opener).toBeFocused();
+      }
+      await rail.focus();
+      const scrollStart = await rail.evaluate(el => el.scrollLeft);
+      await page.keyboard.press("ArrowRight");
+      await expect.poll(() => rail.evaluate(el => el.scrollLeft)).toBeGreaterThan(scrollStart);
+      await page.screenshot({ path: info.outputPath("models-viewport.png") });
+      await gallery.screenshot({ path: info.outputPath("models.png"), style: "header.sticky { visibility: hidden !important; }" });
+    } else {
+      const grid = gallery.getByRole("region", { name: "Galerie des modèles de jeux" });
+      const models = gallery.getByRole("button", { name: /^Voir le modèle / });
+      await expect(models).toHaveCount(6);
+      await expect(gallery.getByRole("button", { name: /Modèles (suivants|précédents)/ })).toHaveCount(0);
+      await expect(grid).toHaveCSS("display", "grid");
+      expect(await grid.evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(await grid.evaluate(el => el.clientWidth));
+      const bounds = (await grid.boundingBox())!;
+      const cards = await grid.locator("article").all();
+      for (const card of cards) {
+        await expect(card).toBeVisible();
+        const box = (await card.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(bounds.x - 1);
+        expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
+      }
+      const first = (await cards[0].boundingBox())!;
+      const columns = width < 768 ? 2 : width >= 1200 ? 6 : 3;
+      expect((await cards[columns - 1].boundingBox())!.y).toBe(first.y);
+      if (columns < cards.length) expect((await cards[columns].boundingBox())!.y).toBeGreaterThan(first.y + first.height);
+      for (const [name, type] of [["Nude Élégance", "Ticket à gratter"], ["Beauty Pop", "Roue de la fortune"]]) {
+        const opener = gallery.getByRole("button", { name: `Voir le modèle ${name} — ${type}`, exact: true });
       await opener.click();
       const dialog = page.getByRole("dialog", { name, exact: true });
       await expect(dialog).toBeVisible();
@@ -54,17 +83,11 @@ test("modèles en grille et aperçu accessible sans appel métier @visual-1280",
       expect(await page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement?.closest("dialog")))).toBe(true);
       await page.keyboard.press("Shift+Tab");
       await expect(close).toBeFocused();
-      if (path === "/") await page.screenshot({ path: info.outputPath(`${name === "Noël traditionnel" ? "christmas" : name.toLowerCase().replaceAll(" ", "-")}-dialog.png`) });
       await page.keyboard.press("Escape");
       await expect(dialog).not.toBeVisible();
       await expect(opener).toBeFocused();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
-    if (path === "/") {
-      await gallery.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
-      if (width >= 1200) for (const card of cards) await expect(card).toBeInViewport({ ratio: 1 });
-      await page.screenshot({ path: info.outputPath("models-viewport.png") });
-      await gallery.screenshot({ path: info.outputPath("models.png"), style: "header.sticky { visibility: hidden !important; }" });
     }
   }
   expect(mutations).toEqual([]);
@@ -77,8 +100,8 @@ test("galerie : accès aux aperçus des roues à 1280 × 600 @visual-1280", asyn
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto("/#modeles");
   const gallery = page.locator("#modeles");
-  for (const name of ["Classique", "Beauty Pop"]) {
-    const opener = gallery.getByRole("button", { name: `Voir le modèle ${name} — Roue de la fortune` });
+  for (const name of ["Signature", "Beauty Pop"]) {
+    const opener = gallery.getByRole("button", { name: `Agrandir ${name}, Roue de la fortune` });
     await opener.click();
     const dialog = page.getByRole("dialog", { name, exact: true });
     const close = dialog.getByRole("button", { name: "Fermer l’aperçu du modèle" });

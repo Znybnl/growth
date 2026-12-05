@@ -122,7 +122,7 @@ test("les nouveaux clics modèles et spécialités gardent le contexte de consen
   await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "accepted", decidedAt: Date.now() })), url: baseURL! }]);
   const events = await capturePackets(page);
   await page.goto("/?utm_source=fixture&utm_medium=test&utm_campaign=site_601");
-  await page.getByRole("button", { name: "Voir le modèle Nude Élégance — Ticket à gratter", exact: true }).click();
+  await page.getByRole("button", { name: "Agrandir Nude Élégance, Ticket à gratter", exact: true }).click();
   await expect.poll(() => events.filter(event => event.event === "marketing_cta_clicked").length).toBe(1);
   expect(events.find(event => event.event === "marketing_cta_clicked")!.properties).toMatchObject({ cta: "model_preview", location: "models", variant: "beauty-scratch-nude", page: "/", utmSource: "fixture", consentVersion: ANALYTICS_CONSENT_VERSION });
   await page.keyboard.press("Escape");
@@ -362,7 +362,7 @@ test("accueil : CTA et mécanique après consentement", async ({ page }) => {
   await page.getByRole("link", { name: "Essayer Okado gratuitement" }).click();
   await expect(page).toHaveURL("https://app.okado.app/inscription?utm_source=fixture");
   await page.goto(home);
-  await page.getByRole("button", { name: /Voir le modèle Confetti/ }).click();
+  await page.getByRole("button", { name: "Agrandir Beauty Pop, Roue de la fortune", exact: true }).click();
   await page.getByRole("dialog").getByRole("link", { name: "Créer mon jeu" }).click();
   await expect(page).toHaveURL("https://app.okado.app/inscription?utm_source=fixture");
   await page.goto(home);
@@ -372,7 +372,7 @@ test("accueil : CTA et mécanique après consentement", async ({ page }) => {
     await expect.poll(() => events.filter(item => item.event === "marketing_cta_clicked" &&
       item.properties.cta === "start_trial" && item.properties.location === location).length).toBe(1);
   }
-  expect(events.find(item => item.properties.cta === "start_trial" && item.properties.location === "model_preview")?.properties.variant).toBe("scratch-confetti");
+  expect(events.find(item => item.properties.cta === "start_trial" && item.properties.location === "model_preview")?.properties.variant).toBe("beauty-pop");
   expect(events.some(item => item.properties.consentVersion === ANALYTICS_CONSENT_VERSION)).toBe(true);
   expect(JSON.stringify(events)).not.toMatch(/demo-private|private@example|email=/);
 });
