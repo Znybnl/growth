@@ -283,8 +283,16 @@ Le sous-titre de roue est augmenté de 2 px dans les rendus public et aperçu,
 en conservant les adaptations typographiques de chaque thème.
 Cet aperçu visuel utilise uniquement
 le brouillon en mémoire et n’effectue aucune participation ni sauvegarde.
-Le bouton Voir l’aperçu reste disponible lorsque le téléphone ne tient pas
-dans la colonne. Le libellé Aperçu en direct et l’action Agrandir sont retirés.
+Depuis #923, dès que la zone de travail atteint 900 px (environ 940 px de
+fenêtre), le téléphone de prévisualisation reste affiché à côté du formulaire
+dans une colonne de 200 à 260 px. Dans la disposition compacte, la progression
+occupe la colonne du formulaire et la preview commence en haut de la seconde
+colonne, pour rester visible dans la hauteur disponible. Entre 1024 et 1199 px
+de fenêtre, la navigation générale du compte devient un tiroir ouvert par son
+bouton ; les autres pages gardent leur navigation habituelle. Si la hauteur
+disponible ne permet pas un téléphone lisible, le bouton Voir l’aperçu ouvre
+toujours sa fenêtre adaptée. Le libellé Aperçu en direct et l’action Agrandir
+sont retirés.
 Les cartes de modèles Beauté et classiques partagent cadre, hauteur de visuel,
 légende, sélection et mise au point clavier.
 

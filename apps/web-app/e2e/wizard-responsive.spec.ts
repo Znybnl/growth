@@ -135,12 +135,20 @@ test("@visual-1280 : création, accès aux étapes et état conservés au zoom/r
   await expect(page.getByRole("navigation", { name: "Étapes de création" }).getByRole("button").nth(3)).toBeDisabled();
   await page.getByRole("button", { name: "Ticket à gratter", exact: false }).click();
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
+  await expect(page.locator(".okado-wizard")).toHaveAttribute("data-inline-preview", "true");
+  await expect(page.getByTestId("wizard-phone-preview")).toBeVisible();
   await page.getByPlaceholder("Ex. La roue gourmande de juin").fill("Création responsive");
   for (const percent of [125, 150, 200]) {
     // CSS viewport reduction exercises reflow, not an assertion about a
     // particular browser's zoom UI or OS display scaling.
     await page.setViewportSize({ width: Math.round(1280 * 100 / percent), height: Math.round(720 * 100 / percent) });
-    await expect(page.getByRole("combobox", { name: "Étape de création" })).toHaveValue("1");
+    const stepSelect = page.getByRole("combobox", { name: "Étape de création" });
+    if (await stepSelect.isVisible()) {
+      await expect(stepSelect).toHaveValue("1");
+    } else {
+      await expect(page.getByRole("navigation", { name: "Étapes de création" }).getByRole("button").nth(1))
+        .toHaveAttribute("aria-current", "step");
+    }
     await expect(page.getByPlaceholder("Ex. La roue gourmande de juin")).toHaveValue("Création responsive");
     await assertNoPageOverflow(page);
   }

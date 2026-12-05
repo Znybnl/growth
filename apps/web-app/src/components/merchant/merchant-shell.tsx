@@ -82,13 +82,17 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
 
     const trigger = menuButtonRef.current;
     const desktop = window.matchMedia("(min-width: 1024px)");
+    const wideWizard = window.matchMedia("(min-width: 1200px)");
     const closeOnDesktop = () => {
-      if (desktop.matches) setMenuOpen(false);
+      const isWizardPage = Boolean(document.querySelector(".okado-wizard"));
+      if (desktop.matches && (!isWizardPage || wideWizard.matches)) setMenuOpen(false);
     };
     desktop.addEventListener("change", closeOnDesktop);
+    wideWizard.addEventListener("change", closeOnDesktop);
     const frame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
     return () => {
       desktop.removeEventListener("change", closeOnDesktop);
+      wideWizard.removeEventListener("change", closeOnDesktop);
       window.cancelAnimationFrame(frame);
       trigger?.focus();
     };

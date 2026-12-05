@@ -298,6 +298,15 @@ une mesure du zoom du navigateur, du facteur d'échelle OS ou de conformité
 WCAG complète. API/HTTPS interceptées, aucun stockage ou e-mail réel.
 [Mesures, analyse et recette](releases/2026-10-18-responsive-wizard-576.md).
 
+`e2e/wizard-intermediate-preview.spec.ts` (#923) vérifie que la preview reste
+à droite du formulaire sur les largeurs de fenêtre 940/1024/1180/1200/1366/1410
+px, que le téléphone garde au moins 200 px et qu'il n'y a pas de débordement.
+Le test ouvre et ferme aussi la navigation en tiroir à 1024 px, confirme la
+preview intégrée à 1280×720, et vérifie l’accès par fenêtre quand la hauteur
+est trop courte (1280×600) ou la largeur sous le seuil (900×900). Le seuil est
+aussi vérifié à 940×720. Captures visuelles 940×900 et 1280×720/600 ; APIs
+interceptées, données synthétiques.
+
 ### Image PNG de la prévisualisation — #920
 
 `e2e/preview-image-export.spec.ts` utilise la vraie page de prévisualisation sur
