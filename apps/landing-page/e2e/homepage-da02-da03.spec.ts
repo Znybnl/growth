@@ -39,8 +39,19 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
 
   for (const width of responsiveWidths) {
     await page.setViewportSize({ width, height: 900 });
+    await page.goto("/", { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     await game.evaluate(image => (image as HTMLImageElement).decode());
+
+    expect(await page.evaluate(() => window.scrollY), `page starts at the top at ${width}px`).toBe(0);
+    const headerBounds = await page.locator("[data-site-header]").boundingBox();
+    const eyebrow = hero.locator("p").first();
+    const eyebrowBounds = await eyebrow.boundingBox();
+    expect(headerBounds).not.toBeNull();
+    expect(eyebrowBounds).not.toBeNull();
+    await expect(eyebrow).toBeVisible();
+    expect(eyebrowBounds!.y).toBeGreaterThanOrEqual(headerBounds!.y + headerBounds!.height - 1);
+    expect(eyebrowBounds!.y + eyebrowBounds!.height).toBeLessThanOrEqual(900);
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     expect(await page.locator("[data-site-header-inner]").evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(0);
@@ -68,6 +79,15 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
     expect(phone.sourceRatio).toBeCloseTo(9 / 19.5, 2);
     expect(phone.renderedRatio).toBeCloseTo(9 / 19.5, 2);
     expect(phone.objectFit).toBe("contain");
+
+    if (width === 320) {
+      const overlap = await page.evaluate(() => {
+        const reward = document.querySelector('#hero aside[aria-label^="Exemple de gain confirmé"]')!.getBoundingClientRect();
+        const phone = document.querySelector('#hero img[alt^="Jeu Beauty Pop"]')!.parentElement!.getBoundingClientRect();
+        return !(reward.right <= phone.left || reward.left >= phone.right || reward.bottom <= phone.top || reward.top >= phone.bottom);
+      });
+      expect(overlap, "the reward confirmation must not cover the phone or wheel at 320px").toBe(false);
+    }
 
     if (captureWidths.has(width)) {
       await page.screenshot({ path: testInfo.outputPath(`homepage-da02-da03-${width}.png`), fullPage: false, animations: "disabled" });
@@ -123,20 +143,25 @@ test("DA-02/DA-03 : axe-core ne signale pas de violation dans le Header, le Hero
       const { axe } = window as unknown as {
         axe: { run: (context: Element[]) => Promise<{ violations: Array<{ id: string; impact: string | null; help: string; nodes: Array<{ target: string[] }> }> }> };
       };
-      const roots = [
+      const selectors = [
         document.querySelector("[data-site-header]"),
         document.querySelector("#hero"),
-        document.querySelector(".dplusTrustBar"),
-      ].filter((root): root is Element => root !== null);
+        document.querySelector('aside[aria-label="Repères Okado"]'),
+      ];
+      const roots = selectors.filter((root): root is Element => root !== null);
       const result = await axe.run(roots);
-      return result.violations.map(({ id, impact, help, nodes }) => ({
-        id,
-        impact,
-        help,
-        targets: nodes.map(node => node.target),
-      }));
+      return {
+        rootCount: roots.length,
+        violations: result.violations.map(({ id, impact, help, nodes }) => ({
+          id,
+          impact,
+          help,
+          targets: nodes.map(node => node.target),
+        })),
+      };
     });
-    expect(violations, `axe-core violations at ${width}px: ${JSON.stringify(violations)}`).toEqual([]);
+    expect(violations.rootCount, `all DA-02/DA-03 regions must be audited at ${width}px`).toBe(3);
+    expect(violations.violations, `axe-core violations at ${width}px: ${JSON.stringify(violations.violations)}`).toEqual([]);
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -146,16 +171,22 @@ test("DA-02/DA-03 : axe-core ne signale pas de violation dans le Header, le Hero
     const { axe } = window as unknown as {
       axe: { run: (context: Element[]) => Promise<{ violations: Array<{ id: string; impact: string | null; help: string; nodes: Array<{ target: string[] }> }> }> };
     };
-    const result = await axe.run([
+    const roots = [
       document.querySelector("[data-site-header]")!,
       document.querySelector("#hero")!,
-    ]);
-    return result.violations.map(({ id, impact, help, nodes }) => ({
-      id,
-      impact,
-      help,
-      targets: nodes.map(node => node.target),
-    }));
+      document.querySelector('aside[aria-label="Repères Okado"]')!,
+    ];
+    const result = await axe.run(roots);
+    return {
+      rootCount: roots.length,
+      violations: result.violations.map(({ id, impact, help, nodes }) => ({
+        id,
+        impact,
+        help,
+        targets: nodes.map(node => node.target),
+      })),
+    };
   });
-  expect(openMenuViolations, `axe-core violations with mobile menu open: ${JSON.stringify(openMenuViolations)}`).toEqual([]);
+  expect(openMenuViolations.rootCount, "all DA-02/DA-03 regions must be audited with the mobile menu open").toBe(3);
+  expect(openMenuViolations.violations, `axe-core violations with mobile menu open: ${JSON.stringify(openMenuViolations.violations)}`).toEqual([]);
 });

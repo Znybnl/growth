@@ -337,3 +337,140 @@
 @media (prefers-reduced-motion: reduce) {
   .heroActionsDplus > .heroSecondaryDplus { transition: none; }
 }
+
+/* DA-04: editorial benefit compositions from the approved D+ mockup. */
+.da04Section { padding-block: clamp(4.5rem, 7vw, 6rem); background: #fff; }
+.da04Header { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .75fr); align-items: end; gap: clamp(2rem, 4vw, 3.75rem); margin-bottom: 2rem; }
+.da04Header .heading, .da05Header .heading { margin-top: .875rem; font-family: var(--dplus-display-font, "Playfair Display", Georgia, serif); font-weight: 400; letter-spacing: -.035em; }
+.da04Intro { max-width: 27rem; margin: 0 0 .1875rem; color: var(--dplus-muted, #645d69); font-size: 1.0625rem; line-height: 1.6; }
+.da04Grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .95fr); grid-template-rows: repeat(2, minmax(15rem, 1fr)); gap: 1.125rem; }
+.da04Feature, .da04Side { position: relative; min-width: 0; overflow: hidden; border-radius: var(--dplus-radius-composition, 1.375rem); }
+.da04Feature { grid-row: 1 / 3; min-height: 31.5rem; background: var(--dplus-lavender, #f1eafb); }
+.da04Feature::after { position: absolute; inset: 35% 0 0; background: linear-gradient(180deg, transparent 0%, rgb(36 20 42 / .68) 100%); content: ""; pointer-events: none; }
+.da04FeatureImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.da04FeatureCopy { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; padding: 2rem 2.375rem 2.5625rem; color: #fff; }
+.da04CardEyebrow { margin: 0 0 .625rem; color: var(--dplus-violet, #6c00f6); font-size: .6875rem; font-weight: 800; letter-spacing: .1em; line-height: 1.4; text-transform: uppercase; }
+.da04FeatureCopy .da04CardEyebrow { color: #f2d89e; }
+.da04FeatureCopy h3, .da04SideCopy h3 { margin: 0 0 .5rem; color: var(--dplus-plum, #24142a); font-size: clamp(1.1875rem, 1.6vw, 1.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+.da04FeatureCopy h3 { color: #fff; font-size: clamp(1.5rem, 2vw, 1.75rem); }
+.da04FeatureCopy > p:last-child { max-width: 32rem; margin: 0; color: #fff; font-size: 1rem; line-height: 1.55; }
+.da04Side { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); grid-template-rows: 1fr auto; align-items: stretch; min-height: 15.125rem; background: #fbf8f2; }
+.da04AnimationMedia { position: relative; grid-column: 1; grid-row: 1 / 3; min-width: 0; min-height: 15.125rem; overflow: hidden; }
+.da04AnimationMedia img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.da04SideCopy { align-self: center; min-width: 0; padding: 1.5rem 1.375rem; }
+.da04SideCopy h3 { font-size: 1.1875rem; }
+.da04SideCopy > p:last-child { margin: 0; color: var(--dplus-muted, #645d69); font-size: .875rem; line-height: 1.55; }
+.da04Independence { grid-column: 2; grid-row: 2; margin: 0; padding: 0 1.375rem 1.125rem; color: #625a67; font-size: .8125rem; line-height: 1.45; }
+.da04Relationship { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #f8f5fb; }
+.da04ContactArt { position: relative; display: grid; min-width: 0; min-height: 15.125rem; align-content: center; justify-items: center; overflow: hidden; padding: 1.25rem; background: #e0c8fb; }
+.da04ContactRows { display: grid; width: min(100%, 20.25rem); gap: .75rem; transform: rotate(-2deg); }
+.da04ContactRows img { display: block; width: 100%; height: auto; border: 1px solid rgb(48 32 57 / .08); border-radius: .5rem; background: #fff; box-shadow: 0 .625rem 1.5rem rgb(48 32 57 / .14); }
+.da04ContactRows img:nth-child(2) { width: 92%; justify-self: end; transform: rotate(2deg); }
+.da04ContactSpark { position: absolute; top: 15%; right: 16%; color: #6c00f6; font-size: 1.375rem; }
+
+/* DA-05: four visual product steps, with real exports and demo states. */
+.da05Section { padding-block: clamp(4.5rem, 7vw, 6rem); background: #fffcf9; }
+.da05Header { max-width: 52.5rem; margin: 0 auto 2.25rem; text-align: center; }
+.da05Header h2 { max-width: 52.5rem; margin-inline: auto; text-align: center; text-wrap: balance; }
+.da05Header .intro { max-width: 42.5rem; margin: 1.0625rem auto 0; text-align: center; }
+.da05Grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.da05Card { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid #e9e1eb; border-radius: 1.125rem; background: #fff; box-shadow: 0 .75rem 2.25rem rgb(48 32 57 / .045); }
+.da05Visual { position: relative; display: flex; min-width: 0; min-height: 15.625rem; flex: 0 0 auto; align-items: center; justify-content: center; gap: .5625rem; overflow: hidden; margin: 0; padding: 1rem; background: #f7f2fa; aspect-ratio: 4 / 3; }
+.da05Caption { position: absolute; z-index: 1; right: .5rem; bottom: .4375rem; left: .5rem; padding: .25rem .4375rem; border-radius: .375rem; color: #554b5a; background: rgb(255 252 249 / .93); text-align: center; font-size: .6875rem; line-height: 1.35; }
+.da05Copy { min-width: 0; padding: 1.1875rem 1.25rem 1.4375rem; }
+.da05Number { display: inline-block; margin-bottom: .5rem; color: var(--dplus-violet, #6c00f6); font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+.da05Copy h3 { margin: 0 0 .5rem; color: var(--dplus-plum, #24142a); font-size: 1.25rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
+.da05Copy p { margin: 0; color: var(--dplus-muted, #645d69); font-size: .875rem; line-height: 1.55; }
+.da05PinNote { margin-top: .625rem !important; font-size: .8125rem !important; }
+.da05EditorCrops { display: grid; width: 100%; height: 100%; max-height: 13.875rem; grid-template-columns: minmax(0, 1.3fr) minmax(4.25rem, .7fr); gap: .5rem; }
+.da05EditorSettingsCrop, .da05EditorPreviewCrop { position: relative; min-width: 0; overflow: hidden; border: 1px solid #ece6ef; border-radius: .75rem; background: #fff; }
+.da05EditorSettingsCrop img, .da05EditorPreviewCrop img { width: 100%; height: 100%; object-fit: cover; }
+.da05EditorSettingsCrop img { object-position: 34% center; }
+.da05EditorPreviewCrop img { object-position: right center; }
+.da05EditorMobile { display: none; width: 100%; height: 100%; overflow: hidden; border-radius: .75rem; background: #fff; }
+.da05EditorMobile img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.da05PosterComposition { display: flex; width: 100%; height: 100%; align-items: end; justify-content: center; gap: .5625rem; padding-bottom: 1.125rem; }
+.da05PosterSheet { position: relative; display: grid; min-width: 0; align-items: center; justify-items: center; padding: .25rem; border-radius: .3125rem; background: #fff; box-shadow: 0 .5rem 1.375rem rgb(48 32 57 / .12); }
+.da05PosterA4 { width: 37%; height: 13.875rem; }
+.da05PosterA5 { width: 33%; height: 11.75rem; }
+.da05PosterSheet img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.da05PosterSheet > span { position: absolute; top: .25rem; left: .25rem; padding: .125rem .3125rem; border-radius: .25rem; color: #513049; background: rgb(255 252 249 / .92); font-size: .625rem; font-weight: 800; }
+.da05QrSolo { display: grid; width: 22%; min-width: 3.25rem; align-self: end; justify-items: center; gap: .25rem; padding: .375rem; border-radius: .625rem; background: #fff; box-shadow: 0 .5rem 1.375rem rgb(48 32 57 / .12); }
+.da05QrSolo img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.da05QrSolo span { color: #554b5a; font-size: .625rem; font-weight: 700; line-height: 1.25; text-align: center; }
+.da05PhoneImage { display: block; width: auto; max-width: 100%; height: 14.125rem; border-radius: 1rem; object-fit: contain; box-shadow: 0 .5rem 1.375rem rgb(48 32 57 / .18); }
+.da05GainVisual { gap: .5625rem; }
+.da05GainImage { display: block; width: 42%; max-width: 8rem; height: 13.75rem; border-radius: .75rem; background: #fff; object-fit: contain; box-shadow: 0 .5rem 1.375rem rgb(48 32 57 / .12); }
+.da05Actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.375rem; margin-top: 1.75rem; }
+
+@media (max-width: 63.999rem) {
+  .da04Section, .da05Section { padding-block: 4.6875rem; }
+  .da04Header { grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.625rem; }
+  .da04Intro { max-width: 40.625rem; font-size: 1rem; }
+  .da04Grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; gap: 1rem; }
+  .da04Feature { display: grid; grid-column: 1 / -1; grid-row: auto; grid-template-rows: 27.5rem auto; min-height: 0; }
+  .da04Feature::after { display: none; }
+  .da04FeatureImage { position: relative; width: 100%; height: 27.5rem; object-position: center; }
+  .da04FeatureCopy { position: relative; padding: 1.5rem 1.375rem 1.875rem; color: var(--dplus-plum, #24142a); background: #f2eafb; }
+  .da04FeatureCopy .da04CardEyebrow { color: var(--dplus-violet, #6c00f6); }
+  .da04FeatureCopy h3 { color: var(--dplus-plum, #24142a); font-size: 1.5rem; }
+  .da04FeatureCopy > p:last-child { color: var(--dplus-muted, #645d69); font-size: .9375rem; }
+  .da04Side { grid-template-columns: 1fr; grid-template-rows: 11.25rem auto auto; min-height: 0; }
+  .da04AnimationMedia { grid-column: 1; grid-row: 1; min-height: 11.25rem; }
+  .da04SideCopy { padding: 1.125rem 1.125rem .75rem; }
+  .da04SideCopy > p:last-child { font-size: .8125rem; }
+  .da04Independence { grid-column: 1; grid-row: 3; padding: .625rem 1.125rem 1rem; }
+  .da04ContactArt { min-height: 11.25rem; }
+  .da04Relationship { grid-template-columns: 1fr; grid-template-rows: 10.625rem auto; }
+  .da04Relationship .da04ContactArt { min-height: 10.625rem; }
+  .da04Relationship .da04SideCopy { padding: 1.0625rem 1.0625rem 1.4375rem; }
+  .da05Grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 47.999rem) {
+  .da04Section, .da05Section { padding-block: 3.875rem; }
+  .da04Header { gap: .8125rem; margin-bottom: 1.625rem; }
+  .da04Grid { grid-template-columns: 1fr; gap: .75rem; }
+  .da04Feature { grid-column: auto; grid-template-rows: 14.375rem auto; }
+  .da04FeatureImage { height: 14.375rem; }
+  .da04FeatureCopy { padding: 1.4375rem 1.375rem 1.875rem; }
+  .da04Animation { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); grid-template-rows: minmax(13.75rem, auto) auto; }
+  .da04AnimationMedia { grid-column: 1; grid-row: 1; min-height: 13.75rem; }
+  .da04Animation .da04SideCopy { grid-column: 2; grid-row: 1; align-self: center; padding: 1.1875rem 1rem; }
+  .da04Animation .da04CardEyebrow { margin-bottom: .5rem; font-size: .625rem; }
+  .da04Animation .da04SideCopy h3 { font-size: clamp(1rem, 5vw, 1.1875rem); }
+  .da04Animation .da04SideCopy > p:last-child { font-size: .8125rem; line-height: 1.5; }
+  .da04Animation .da04Independence { grid-column: 1 / -1; grid-row: 2; padding: .6875rem 1rem .9375rem; border-top: 1px solid #e6dce8; font-size: .75rem; }
+  .da04ContactArt { min-height: 10.625rem; }
+  .da04Relationship { grid-template-columns: 1fr; grid-template-rows: 10.625rem auto; }
+  .da04Relationship .da04ContactArt { min-height: 10.625rem; }
+  .da04Relationship .da04SideCopy { padding: 1.0625rem 1.0625rem 1.4375rem; }
+  .da05Header { margin-bottom: 1.625rem; }
+  .da05Header .intro { margin-top: .8125rem; }
+  .da05Grid { grid-template-columns: 1fr; gap: .75rem; }
+  .da05Card { min-height: 0; }
+  .da05Card:not(.da05CardPhone):not(.da05CardGain) { display: flex; flex-direction: column; }
+  .da05CardPhone { display: grid; grid-template-columns: minmax(7.1875rem, .72fr) minmax(0, 1.28fr); align-items: stretch; min-height: 13.75rem; }
+  .da05CardPhone .da05Visual { min-height: 13.75rem; padding: .75rem; aspect-ratio: auto; }
+  .da05CardPhone .da05Copy { align-self: center; padding: 1.25rem 1rem; }
+  .da05Visual { min-height: 13.75rem; padding: .75rem; aspect-ratio: auto; }
+  .da05Card:not(.da05CardPhone):not(.da05CardGain) .da05Visual { min-height: 13.75rem; }
+  .da05EditorCrops { display: none; }
+  .da05EditorMobile { display: block; }
+  .da05EditorMobile img { object-position: top center; }
+  .da05PosterComposition { gap: .5rem; padding: .375rem .625rem 1.25rem; }
+  .da05PosterA4 { width: 36%; height: 13.75rem; }
+  .da05PosterA5 { width: 32%; height: 11.5rem; }
+  .da05QrSolo { width: 20%; min-width: 3.125rem; }
+  .da05PhoneImage { height: 11.5rem; }
+  .da05GainVisual { min-height: 13.75rem; }
+  .da05GainImage { width: 42%; height: clamp(10rem, 56vw, 13rem); }
+  .da05Copy { padding: 1.1875rem 1.25rem 1.4375rem; }
+  .da05CardPhone .da05Copy h3 { font-size: 1.1875rem; }
+  .da05Actions { align-items: stretch; flex-direction: column; gap: .875rem; margin-top: 1.375rem; }
+  .da05Actions > a { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 22.5rem) {
+  .heroVisualDplus { aspect-ratio: .82; }
+}
