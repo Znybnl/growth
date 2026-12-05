@@ -43,6 +43,22 @@ try {
     await page.evaluate(() => document.fonts.ready);
     const suffix = `${width}x${height}`;
 
+    if (width === 1440 || width === 1280 || width === 390) {
+      const missingImages = await page.evaluate(async ({ fullPage }) => {
+        const images = [...document.images].filter(image => {
+          if (fullPage) return true;
+          const bounds = image.getBoundingClientRect();
+          return bounds.bottom > 0 && bounds.top < window.innerHeight;
+        });
+        images.forEach(image => { image.loading = "eager"; });
+        await Promise.all(images.map(image => image.decode().catch(() => undefined)));
+        return images.filter(image => !image.complete || image.naturalWidth === 0).map(image => image.currentSrc || image.src);
+      }, { fullPage: width === 1440 || width === 390 });
+      if (missingImages.length) {
+        throw new Error(`${width}px screenshot has unloaded images: ${missingImages.join(", ")}`);
+      }
+    }
+
     await page.addStyleTag({ content: ".skip-link, .skip-to-content { display: none !important; }" });
     if (width === 1280) {
       await page.evaluate(() => window.scrollTo(0, 0));
