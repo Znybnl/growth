@@ -37,9 +37,9 @@ export function getMerchantGainNotificationFailureContext(error: unknown) {
   return { stage: "unknown" as const };
 }
 
-export async function getGainNotificationPreference(userId: string, merchantId: string): Promise<GainNotificationPreference> {
-  const { data, error } = await getSupabaseAdmin().from("merchant_gain_notification_preferences")
-    .select("enabled_frequencies,updated_at").eq("user_id", userId).eq("merchant_id", merchantId).maybeSingle();
+export async function getGainNotificationPreference(userId: string): Promise<GainNotificationPreference> {
+  const { data, error } = await getSupabaseAdmin().from("merchant_gain_notification_user_preferences")
+    .select("enabled_frequencies,updated_at").eq("user_id", userId).maybeSingle();
   if (error) throw new Error("Impossible de charger les préférences de notification.");
   const frequencies = data?.enabled_frequencies;
   if (frequencies != null && (!Array.isArray(frequencies) || frequencies.some((frequency) =>
@@ -48,9 +48,9 @@ export async function getGainNotificationPreference(userId: string, merchantId: 
   }
   return { frequencies: (frequencies ?? []) as GainNotificationFrequency[], updatedAt: data?.updated_at ?? null };
 }
-export async function saveGainNotificationPreferences(userId: string, merchantId: string, frequencies: GainNotificationFrequency[]) {
-  const { data, error } = await getSupabaseAdmin().rpc("set_merchant_gain_notification_preferences", {
-    p_user: userId, p_merchant: merchantId, p_frequencies: frequencies,
+export async function saveGainNotificationPreferences(userId: string, frequencies: GainNotificationFrequency[]) {
+  const { data, error } = await getSupabaseAdmin().rpc("set_merchant_gain_notification_user_preferences", {
+    p_user: userId, p_frequencies: frequencies,
   });
   if (error || !data) throw new Error("Impossible d’enregistrer les préférences de notification.");
   return { frequencies: data.enabled_frequencies, updatedAt: data.updated_at } as GainNotificationPreference;

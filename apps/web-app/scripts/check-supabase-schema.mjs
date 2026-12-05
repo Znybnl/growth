@@ -81,6 +81,7 @@ for (const [table, columns] of [
   ["campaign_actions", "id,campaign_id,position"],
   ["reward_email_deliveries", "id,lead_id,status,support_handled_at,support_handled_by,support_handled_event_at,support_handled_status,support_is_handled"],
   ["merchant_gain_notification_preferences", "user_id,merchant_id,frequency,updated_at"],
+  ["merchant_gain_notification_user_preferences", "user_id,enabled_frequencies,updated_at"],
   ["merchant_gain_notification_events", "user_id,merchant_id,lead_id,job_id,won_at"],
   ["merchant_gain_notification_jobs", "id,status,lease_token,gains,email_payload,recipient"],
   ["reward_reminder_settings", "workspace_id,enabled,days,version,updated_at"],
@@ -99,8 +100,12 @@ for (const [table, columns] of [
 for (const table of ["merchants", "campaigns", "leads", "reward_email_deliveries"]) {
   await checkPublicAccessIsBlocked(table);
 }
+for (const table of ["merchant_gain_notification_preferences", "merchant_gain_notification_user_preferences"]) {
+  await checkPublicAccessIsBlocked(table);
+}
 for (const [table, columns] of [
   ["merchant_gain_notification_preferences", "user_id"],
+  ["merchant_gain_notification_user_preferences", "user_id"],
   ["merchant_gain_notification_events", "lead_id"],
   ["merchant_gain_notification_jobs", "id"],
   ["reward_reminder_settings", "workspace_id"],
@@ -165,6 +170,17 @@ if (monitoringPublicError?.code !== "42501") throw new Error("La RPC de Supervis
 checks.push({ type: "rls", name: "get_support_monitoring", ok: true, access: "denied" });
 const permissionArgs = { p_user: "schema-probe-no-user", p_merchant: "schema-probe-no-site" };
 await checkRpc("can_receive_merchant_gain_notification", permissionArgs);
+const { error: globalPreferenceError } = await supabase.rpc("set_merchant_gain_notification_user_preferences", {
+  p_user: permissionArgs.p_user, p_frequencies: [],
+});
+if (!globalPreferenceError || globalPreferenceError.code === "PGRST202") {
+  throw new Error("La RPC de préférence globale par utilisateur est absente ou inaccessible.");
+}
+checks.push({ type: "rpc", name: "set_merchant_gain_notification_user_preferences", ok: true });
+const { error: globalPreferencePublicError } = await supabasePublic.rpc("set_merchant_gain_notification_user_preferences", {
+  p_user: permissionArgs.p_user, p_frequencies: [],
+});
+if (globalPreferencePublicError?.code !== "42501") throw new Error("La RPC de préférence globale n’est pas privée.");
 const { error: gainRpcPublicError } = await supabasePublic.rpc("can_receive_merchant_gain_notification", permissionArgs);
 if (gainRpcPublicError?.code !== "42501") throw new Error("La RPC de notification n’est pas privée.");
 checks.push({ type: "rls", name: "gain_notification_rpc", ok: true, access: "denied" });
@@ -215,6 +231,7 @@ const migrationChecks = [
   ["20261011220000_support_monitoring_491.sql", ["get_support_monitoring", "security definer", "revoke all"]],
   ["20261011_support_email_incidents_487.sql", ["support_is_handled", "handle_support_email_incident", "revoke all"]],
   ["20261006_merchant_gain_notifications_473.sql", ["merchant_gain_notification_preferences", "prepare_merchant_gain_notification_payload", "enable row level security"]],
+  ["20261205_user_gain_notification_preferences_928.sql", ["merchant_gain_notification_user_preferences", "enabled_frequencies", "set_merchant_gain_notification_user_preferences", "enable row level security"]],
   ["20260710_security_p0_hardening.sql", ["enable row level security", "consume_public_rate_limit", "claim_daily_participation_lock"]],
   ["20260718_cashier_redemption.sql", ["cashier_redemption_audits", "redeem_cashier_lead_prize"]],
   ["20260720_fix_cashier_rpc_status_scope.sql", ["redeem_cashier_lead_prize", "p_merchant_id"]],

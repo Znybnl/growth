@@ -15,18 +15,19 @@ export async function getAdminEstablishmentProfiles(accountMerchantId: string, a
   if (!user.data) return [];
   const locations = await getAdminCampaignLocations(accountMerchantId, targetUserId);
   if (!locations.length) return [];
-  const preferences = await db.from("merchant_gain_notification_preferences")
-    .select("merchant_id,enabled_frequencies,updated_at")
-    .eq("user_id", targetUserId).in("merchant_id", locations.map(({ id }) => id));
+  const preferences = await db.from("merchant_gain_notification_user_preferences")
+    .select("enabled_frequencies,updated_at")
+    .eq("user_id", targetUserId).maybeSingle();
   if (preferences.error) throw new Error("Lecture des préférences de notification impossible.");
-  const byLocation = new Map<string, { frequencies: GainNotificationFrequency[]; updatedAt: string | null }>();
-  for (const row of preferences.data ?? []) {
+  let preference: { frequencies: GainNotificationFrequency[]; updatedAt: string | null } = { frequencies: [], updatedAt: null };
+  if (preferences.data) {
+    const row = preferences.data;
     if (!Array.isArray(row.enabled_frequencies) || row.enabled_frequencies.some((frequency: string) =>
       !GAIN_NOTIFICATION_FREQUENCIES.includes(frequency as GainNotificationFrequency))) {
       throw new Error("Préférence de notification invalide.");
     }
-    byLocation.set(row.merchant_id, { frequencies: row.enabled_frequencies as GainNotificationFrequency[], updatedAt: row.updated_at });
+    preference = { frequencies: row.enabled_frequencies as GainNotificationFrequency[], updatedAt: row.updated_at };
   }
   return locations.map(location => toAdminEstablishmentProfile(location,
-    byLocation.get(location.id) ?? { frequencies: [], updatedAt: null }));
+    preference));
 }

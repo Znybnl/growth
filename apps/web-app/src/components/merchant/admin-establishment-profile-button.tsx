@@ -121,7 +121,7 @@ function ProfileDetails({ profile }: { profile: AdminEstablishmentProfile }) {
             : profile.gainNotification.frequencies.map(frequency => GAIN_NOTIFICATION_LABELS[frequency]).join(", ")
           : "Non disponible"} />
         <Field label="Dernière modification" value={displayDate(profile.gainNotification?.updatedAt ?? undefined)} />
-        <Field label="Portée" value="Réglage personnel du compte consulté pour cet établissement." />
+        <Field label="Portée" value="Préférence personnelle globale, appliquée à tous les établissements autorisés du compte." />
         <Field label="Modification" value="Mon compte → Utilisateur." />
       </Section>
     </div>
