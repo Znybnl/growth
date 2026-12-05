@@ -8,7 +8,10 @@ export async function downloadGamePreviewImage(target: HTMLElement, downloadDocu
 
   const { toBlob } = await import("html-to-image");
   const blob = await toBlob(target, {
-    width: Math.max(1, target.scrollWidth),
+    // Use the rendered viewport width. scrollWidth can include clipped
+    // horizontal overflow or a reserved scrollbar gutter, which exports as
+    // a blank strip beside the game.
+    width: Math.max(1, target.clientWidth),
     height: Math.max(1, target.scrollHeight),
     pixelRatio: GAME_PREVIEW_IMAGE_PIXEL_RATIO,
     backgroundColor: "#ffffff",

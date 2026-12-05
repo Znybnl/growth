@@ -146,9 +146,9 @@ function PreviewSession({
       <div className="flex flex-col gap-3 border-t border-fog px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="text-xs text-ash">Viewport utile de référence : {GAME_PREVIEW_VIEWPORT.width} × {GAME_PREVIEW_VIEWPORT.height} px</p>
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
-          <button type="button" onClick={() => void downloadPreviewImage()} disabled={!isLoaded || downloading || hasError} className="okado-secondary-action gap-2 px-4 disabled:opacity-50" aria-busy={downloading}>
+          <button type="button" onClick={() => void downloadPreviewImage()} disabled={!isLoaded || downloading || hasError} className="okado-secondary-action gap-2 whitespace-nowrap px-4 disabled:opacity-50" style={{ lineHeight: 1 }} aria-busy={downloading}>
             {downloading ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
-            Télécharger le PNG
+            Télécharger l’aperçu
           </button>
           <button type="button" onClick={onClose} className="okado-secondary-action px-4">
             Fermer

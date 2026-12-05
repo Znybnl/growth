@@ -312,7 +312,9 @@ interceptées, données synthétiques.
 `e2e/preview-image-export.spec.ts` utilise la vraie page de prévisualisation sur
 fixture de développement pour une roue et un ticket à gratter. Il vérifie le
 téléchargement d’un PNG ouvrable en résolution 3×, l’action sur mobile et
-l’absence d’écriture métier. `e2e/preview-dialog.spec.ts` vérifie aussi l’export
+l’absence de bande latérale en exportant la largeur cliente visible, ainsi que
+le libellé et l’interligne du bouton « Télécharger l’aperçu ». Le test couvre
+roue et ticket à gratter. `e2e/preview-dialog.spec.ts` vérifie aussi l’export
 depuis l’iframe de la popin desktop avec le parcours marchand existant. Les
 fixtures synthétiques n’accèdent ni à Supabase ni à un jeu réel.
 

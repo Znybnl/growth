@@ -14,12 +14,21 @@ for (const [template, mechanic] of [["classic", "roue"], ["beauty-scratch-nude",
     await page.route("**/api/**", (route) => route.fulfill({ json: { campaign: { actions: [] }, suggestions: [], items: [], assets: {}, emailCount: 0 } }));
     await page.goto(`/dev/template-rendering-proof?mode=game-preview&template=${template}`);
 
-    const button = page.getByRole("button", { name: "Télécharger le PNG" });
+    const button = page.getByRole("button", { name: "Télécharger l’aperçu", exact: true });
     await expect(button).toBeVisible();
+    const mobileButtonMetrics = await button.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { lineHeight: Number.parseFloat(style.lineHeight), fontSize: Number.parseFloat(style.fontSize) };
+    });
+    expect(mobileButtonMetrics.lineHeight).toBeLessThanOrEqual(mobileButtonMetrics.fontSize);
     const capturedSize = await page.locator(".okado-public-experience").evaluate((element) => ({
-      width: element.scrollWidth,
+      width: element.clientWidth,
+      scrollWidth: element.scrollWidth,
       height: element.scrollHeight,
     }));
+    expect(capturedSize.width).toBeLessThanOrEqual(390);
+    expect(capturedSize.scrollWidth).toBeGreaterThanOrEqual(capturedSize.width);
+    if (template === "classic") expect(capturedSize.scrollWidth).toBeGreaterThan(capturedSize.width);
     const downloadPromise = page.waitForEvent("download");
     await button.click();
     const download = await downloadPromise;

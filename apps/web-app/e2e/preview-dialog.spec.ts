@@ -27,12 +27,17 @@ test("aperçu compact, chargement, réouverture et viewport mobile", async ({ pa
     await dialog.screenshot({ path: testInfo.outputPath("loading.png") });
     release();
     await expect(dialog.getByRole("status")).toBeHidden({ timeout: 90_000 });
-    const imageButton = dialog.getByRole("button", { name: "Télécharger le PNG" });
+    const imageButton = dialog.getByRole("button", { name: "Télécharger l’aperçu", exact: true });
     await expect(imageButton).toBeEnabled();
+    const buttonMetrics = await imageButton.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { lineHeight: Number.parseFloat(style.lineHeight), fontSize: Number.parseFloat(style.fontSize) };
+    });
+    expect(buttonMetrics.lineHeight).toBeLessThanOrEqual(buttonMetrics.fontSize);
     const frame = dialog.locator("iframe");
     const capturedSize = await frame.evaluate((element) => {
       const target = (element as HTMLIFrameElement).contentDocument?.querySelector<HTMLElement>(".okado-public-experience");
-      return target ? { width: target.scrollWidth, height: target.scrollHeight } : null;
+      return target ? { width: target.clientWidth, height: target.scrollHeight } : null;
     });
     expect(capturedSize).not.toBeNull();
     const imageDownloadPromise = page.waitForEvent("download");

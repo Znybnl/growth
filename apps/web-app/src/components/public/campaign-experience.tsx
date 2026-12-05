@@ -1057,9 +1057,9 @@ export function CampaignExperience({
           className="sticky top-0 z-50 flex min-h-11 flex-wrap items-center justify-center gap-2 border-b border-[#d7a91f] bg-[#f4c14a] px-3 py-1 text-center text-xs font-semibold tracking-[0.01em] text-[#111827] shadow-[0_8px_24px_rgba(122,91,0,0.22)] sm:justify-between sm:px-4 sm:text-sm"
         >
           <span>Mode prévisualisation — cette participation est simulée et n&apos;affecte ni vos statistiques ni vos stocks.</span>
-          {showPreviewDownload ? <button type="button" onClick={() => void downloadPreviewImage()} disabled={previewImageDownloading} aria-busy={previewImageDownloading} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#111827]/20 bg-white/80 px-2.5 py-1.5 font-semibold disabled:opacity-60">
+          {showPreviewDownload ? <button type="button" onClick={() => void downloadPreviewImage()} disabled={previewImageDownloading} aria-busy={previewImageDownloading} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#111827]/20 bg-white/80 px-2.5 py-1.5 font-semibold disabled:opacity-60" style={{ lineHeight: 1 }}>
             {previewImageDownloading ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
-            Télécharger le PNG
+            Télécharger l’aperçu
           </button> : null}
           {previewImageError ? <span role="alert" className="basis-full text-red-900">{previewImageError}</span> : null}
         </div>
