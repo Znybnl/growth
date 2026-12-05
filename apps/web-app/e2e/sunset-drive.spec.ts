@@ -48,6 +48,55 @@ test("Sunset Drive : typographie, fond, lots et interaction", async ({ page }, i
   await expect(page.getByTestId("result-count")).toHaveText("1", { timeout: 8000 });
 });
 
+test("@visual-1280 Sunset Drive replie le texte principal long dans le jeu et l’aperçu du Wizard", async ({ page }, info) => {
+  const headline = "Jouez et gagnez une promo";
+  const encodedHeadline = encodeURIComponent(headline);
+
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const mode of ["public", "game-preview"]) {
+      await page.goto(`/dev/template-rendering-proof?mode=${mode}&business=travel&template=travel-sunset-drive&background=%2335166c&headline=${encodedHeadline}`);
+      const scene = page.getByTestId("christmas-wheel-scene");
+      const title = scene.locator("h1");
+      await expect(title).toHaveText(headline);
+      const metrics = await title.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const box = element.getBoundingClientRect();
+        const text = range.getBoundingClientRect();
+        return {
+          lines: range.getClientRects().length,
+          left: text.left,
+          right: text.right,
+          boxLeft: box.left,
+          boxRight: box.right,
+          pageWidth: document.documentElement.scrollWidth,
+          viewportWidth: window.innerWidth,
+        };
+      });
+      expect(metrics.lines).toBeGreaterThan(1);
+      expect(metrics.left).toBeGreaterThanOrEqual(metrics.boxLeft - 1);
+      expect(metrics.right).toBeLessThanOrEqual(metrics.boxRight + 1);
+      expect(metrics.pageWidth).toBeLessThanOrEqual(metrics.viewportWidth);
+    }
+  }
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(`/dev/template-rendering-proof?mode=wizard-responsive-edit&business=travel&template=travel-sunset-drive&headline=${encodedHeadline}`);
+  await selectWizardStep(page, 2);
+  const preview = await openWizardPreviewFrame(page);
+  const previewTitle = preview.locator("h1").first();
+  await expect(previewTitle).toHaveText(headline);
+  const previewLines = await previewTitle.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getClientRects().length;
+  });
+  expect(previewLines).toBeGreaterThan(1);
+  await captureVisualAt1280(page, info, "sunset-retour-automatique");
+  await captureVisualAt1280(page, info, "sunset-retour-automatique", 600);
+});
+
 test("@visual-1280 Sunset Drive dans les éditeurs", async ({ page }, info) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   for (const mode of ["wizard-responsive-edit", "editor-prize-budget"]) {

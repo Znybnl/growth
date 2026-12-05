@@ -323,6 +323,13 @@ logo. Il utilise des images partageant le même chemin avec des paramètres
 différents, comme les ressources servies par l’optimiseur Next, pour détecter
 une substitution dans le cache d’images.
 
+### Texte principal Sunset Drive — #934
+
+`e2e/sunset-drive.spec.ts` vérifie le retour automatique à la ligne du texte
+principal long dans la page de jeu et sa prévisualisation aux largeurs 320,
+390 et 768 px, puis dans l’aperçu du Wizard à 1280×720 et 1280×600. Le test existant
+`e2e/sunset-scratch.spec.ts` protège les retours à la ligne explicites.
+
 ### QR de prévisualisation — #578
 
 `npm run test:preview-qr -w @okado/web-app` teste le handler, le SVG et les jetons
