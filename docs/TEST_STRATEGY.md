@@ -715,7 +715,7 @@ Non-régression #492 : `e2e/support-scroll.spec.ts` utilise le vrai cadre marcha
 
 ### Reprise des événements Brevo — #816
 
-`npm run test:brevo-event-retries -w @okado/web-app` vérifie la politique de délais et la limite de tentatives, la RPC SQL sous PGlite (réclamation exclusive, reprise due, échec ancien, interruption ambiguë, RLS, absence d’adresse/clé brute dans Supervision et rollback), et l’authentification/les réponses non nominatives de la route cron. `test:support-incidents` couvre l’ajout de la nouvelle section admin à la DAL et au rendu ; `e2e/support-monitoring.spec.ts` contrôle la table Brevo et la page aux largeurs 320/390/1280 px. Aucun appel réel à Brevo ni changement dans son compte n’est effectué.
+`npm run test:brevo-event-retries -w @okado/web-app` vérifie la politique de délais et la limite de tentatives, la RPC SQL sous PGlite (réclamation exclusive, reprise due, échec ancien, interruption ambiguë, RLS, absence d’adresse/clé brute dans Supervision et rollback), l’authentification/les réponses non nominatives de la route cron, ainsi que `is_backfill=false` pour un événement ordinaire et la préservation de `is_backfill=true` lors d’un rattrapage explicite ou d’une reprise du ledger. `test:support-incidents` couvre l’ajout de la nouvelle section admin à la DAL et au rendu ; `e2e/support-monitoring.spec.ts` contrôle la table Brevo et la page aux largeurs 320/390/1280 px. Aucun appel réel à Brevo ni changement dans son compte n’est effectué.
 
 ### Incidents d’e-mail traités — #487
 

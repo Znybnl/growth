@@ -90,6 +90,7 @@ function onboardingEventProperties(merchant: Merchant): Record<string, BrevoEven
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://app.okado.app").replace(/\/$/, "");
 
   return {
+    is_backfill: false,
     merchant_id: merchant.id,
     merchant_name: merchant.companyName,
     industry: merchant.industry ?? null,
