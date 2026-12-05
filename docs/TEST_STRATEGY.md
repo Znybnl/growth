@@ -645,7 +645,7 @@ Recette : Pilotage → Voir les jeux → QR de diffusion, puis Modifier le jeu e
 
 ## Ruban de l’illustration cadeau — #926
 
-`e2e/template-rendering-511.spec.ts` vérifie dans l’aperçu du jeu que les rubans du ticket Cadeau lilas restent dans les contours du paquet et que le ruban vertical est centré, à 320, 390 et 1280 px. La correction est limitée à l’illustration SVG ; contenu et mécanique de grattage inchangés.
+`e2e/wizard-responsive.spec.ts` vérifie sur la carte de choix « Ticket à gratter » du Wizard que le ruban horizontal reste dans les contours du paquet, le ruban vertical est contenu et centré, et le nœud est centré et raccordé, à 320, 390 et 1280 px. Captures de la carte à 320 et 1280 px. Contenu et mécanique de grattage inchangés.
 
 ## Forme et occultation des tickets festifs — #724
 

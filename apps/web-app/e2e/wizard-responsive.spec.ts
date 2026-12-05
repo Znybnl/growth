@@ -55,6 +55,48 @@ test("@visual-1280 : jeu et lots lisibles dans le vrai shell à 1280×600/720", 
   }
 });
 
+test("Wizard : le ruban du cadeau reste dans le paquet sur les largeurs prises en charge", async ({ page }, info) => {
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await openWizard(page);
+    const scratchChoice = page.getByTestId("wizard-game-choices").getByRole("button", { name: /Ticket à gratter/ });
+    await scratchChoice.scrollIntoViewIfNeeded();
+    const illustration = scratchChoice.getByTestId("game-type-illustration").locator("svg");
+    await expect(illustration).toBeVisible();
+    const bounds = await illustration.evaluate((svg) => {
+      const strokedBox = (selector: string) => {
+        const element = svg.querySelector<SVGGraphicsElement>(`[data-testid="${selector}"]`);
+        if (!element) throw new Error(`Illustration cadeau incomplète : ${selector}`);
+        const box = element.getBBox();
+        const stroke = Number.parseFloat(getComputedStyle(element).strokeWidth) / 2;
+        return { left: box.x - stroke, top: box.y - stroke, right: box.x + box.width + stroke, bottom: box.y + box.height + stroke };
+      };
+      const gift = strokedBox("scratch-gift-package");
+      const horizontal = strokedBox("scratch-gift-ribbon-horizontal");
+      const vertical = strokedBox("scratch-gift-ribbon-vertical");
+      const bow = strokedBox("scratch-gift-bow");
+      const center = (gift.left + gift.right) / 2;
+      return {
+        horizontalInsidePackage: horizontal.left >= gift.left && horizontal.right <= gift.right
+          && horizontal.top >= gift.top && horizontal.bottom <= gift.bottom,
+        verticalInsidePackage: vertical.left >= gift.left && vertical.right <= gift.right
+          && vertical.top >= gift.top && vertical.bottom <= gift.bottom,
+        verticalCentered: Math.abs((vertical.left + vertical.right) / 2 - center) < 0.01,
+        bowCentered: Math.abs((bow.left + bow.right) / 2 - center) < 0.01,
+        bowConnectedToRibbon: bow.bottom >= vertical.top && bow.top <= vertical.bottom,
+      };
+    });
+    expect(bounds.horizontalInsidePackage, `ruban horizontal à ${width}px`).toBe(true);
+    expect(bounds.verticalInsidePackage, `ruban vertical à ${width}px`).toBe(true);
+    expect(bounds.verticalCentered, `ruban centré à ${width}px`).toBe(true);
+    expect(bounds.bowCentered, `nœud centré à ${width}px`).toBe(true);
+    expect(bounds.bowConnectedToRibbon, `nœud raccordé à ${width}px`).toBe(true);
+    if (width === 320 || width === 1280) {
+      await illustration.screenshot({ path: info.outputPath(`issue-926-card-${width}.png`) });
+    }
+  }
+});
+
 for (const [width, height] of [[320, 740], [390, 844], [768, 900], [1024, 768], [1366, 768], [1440, 900], [1536, 864], [1920, 1080]]) {
   test(`mise en page et toutes les étapes à ${width}×${height}`, async ({ page }, info) => {
     await page.setViewportSize({ width, height });

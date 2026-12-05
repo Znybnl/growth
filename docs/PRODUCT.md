@@ -587,7 +587,7 @@ Les anciens modèles et les modèles par défaut de chaque activité restent inc
 
 ## Illustration cadeau dans le Wizard — #926
 
-Sur les tickets à gratter qui affichent le cadeau, les rubans horizontal et vertical restent à l’intérieur des contours du paquet ; le ruban vertical est centré et raccordé au nœud. Cette correction d’illustration ne change ni le contenu ni le comportement du ticket.
+Sur la carte de choix « Ticket à gratter » du Wizard, les rubans de l’illustration du cadeau restent dans les contours du paquet ; le ruban vertical est centré et raccordé au nœud sans dépasser le bord inférieur. Le contenu et le comportement du ticket restent inchangés.
 
 Issue #724 propose trois styles de ticket festifs non saisonniers à tous les
 secteurs : Vert bouteille & rubans, Ivoire & champagne et Satin noir & or. Leurs
