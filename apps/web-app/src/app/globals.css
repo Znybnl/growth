@@ -2227,6 +2227,9 @@ button:disabled,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .okado-signature-wheel-rotor {
+    transition-duration: 150ms !important;
+  }
   .okado-public-experience[data-template-id^="beauty-"] .transition-transform {
     transition-duration: 0.01ms !important;
   }

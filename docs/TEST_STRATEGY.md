@@ -655,6 +655,16 @@ Recette : Pilotage → Voir les jeux → QR de diffusion, puis Modifier le jeu e
 
 `e2e/template-rendering-511.spec.ts` vérifie sur les onze templates que le canvas de jeu contient bien un revêtement opaque avec le motif effectivement peint, et pas seulement une image source chargée. `e2e/game-screen-layout.spec.ts` vérifie aussi visuellement à 963×555 que la texture WebP originale Noir & Or est visible dans l’aperçu avant hydratation, quand le canvas est encore vierge. La recette couvre la prévisualisation, le jeu public et la prévisualisation de jeu ; elle ne modifie ni le grattage ni les probabilités.
 
+## Finition Glossy V2 de la roue Signature — #937
+
+`e2e/signature-wheel-glossy.spec.ts` vérifie le disque clipsé, le liseré simple,
+les huit segments Signature, l’ordre des séparateurs/libellés, le centre et le
+halo alimentés par la couleur principale, et la finition commune au jeu public,
+à la prévisualisation et au Wizard. Les captures `@visual-1280` couvrent le jeu
+public à 1280×720/600 et l’aperçu du Wizard à 1280×720 ; des contrôles mobiles
+et des palettes claire, sombre et saturée vérifient le débordement, le clavier
+et la réduction des animations. Données synthétiques, aucune campagne écrite.
+
 ## Ruban de l’illustration cadeau — #926
 
 `e2e/wizard-responsive.spec.ts` vérifie sur la carte de choix « Ticket à gratter » du Wizard que le ruban horizontal reste dans les contours du paquet, le ruban vertical est contenu et centré, et le nœud est centré et raccordé, à 320, 390 et 1280 px. Captures de la carte à 320 et 1280 px. Contenu et mécanique de grattage inchangés.

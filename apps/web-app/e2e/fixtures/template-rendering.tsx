@@ -68,8 +68,8 @@ function AnalyticsIdentityProof() {
 }
 
 /** Synthetic rendering only: tests intercept every API request, no session bypass. */
-export function TemplateRenderingProof({ mode = "preview", templateId = "classic", background = "#ffffff", ink, font, secondary, business, button, buttonText, prizeCase, headline, headingSize, savedStyles, logo }: {
-  mode?: string; templateId?: GamePageTemplateId; background?: string; ink?: string; font?: TextFont; secondary?: string; business?: string; button?: string; buttonText?: string; prizeCase?: string; headline?: string; headingSize?: string; savedStyles?: string; logo?: string;
+export function TemplateRenderingProof({ mode = "preview", templateId = "classic", background = "#ffffff", ink, font, secondary, wheelPrimary, wheelSecondary, business, button, buttonText, prizeCase, headline, headingSize, savedStyles, logo }: {
+  mode?: string; templateId?: GamePageTemplateId; background?: string; ink?: string; font?: TextFont; secondary?: string; wheelPrimary?: string; wheelSecondary?: string; business?: string; button?: string; buttonText?: string; prizeCase?: string; headline?: string; headingSize?: string; savedStyles?: string; logo?: string;
 }) {
   if (mode === "image-export-alpha-proof") return <TransparentLogoExportProof />;
   if (mode === "analytics-identity") return <AnalyticsIdentityProof />;
@@ -115,7 +115,11 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
         imageUrl: backgroundImage },
       logo: { ...halloweenFixture.presentation.logo, textColor: logoColor, marginBottomPx: business ? 64 : 20 },
       heading: { ...halloweenFixture.presentation.heading, textColor: color, fontSizePx: headingSize ? Number(headingSize) : business === "retail" ? 34 : 40, fontFamily: font ?? "poppins" as const },
-      wheel: wheelPaletteForTemplate(templateId, halloweenFixture.presentation.wheel),
+      wheel: {
+        ...wheelPaletteForTemplate(templateId, halloweenFixture.presentation.wheel),
+        ...(wheelPrimary ? { loseColor: wheelPrimary } : {}),
+        ...(wheelSecondary ? { winColor: wheelSecondary } : {}),
+      },
       layout: { ...halloweenFixture.presentation.layout, templateId, blockSpacingPx: business && !scratch ? 64 : 25,
         wheelTemplateStyles: savedStyles ? JSON.parse(savedStyles) : undefined,
         scratchSubtitle: secondary ?? "Découvrez votre cadeau", wheelSubtitle: secondary ?? "" },
