@@ -88,21 +88,20 @@ function wheelPoint(degrees: number) {
   return `${150 + 146 * Math.cos(radians)},${150 + 146 * Math.sin(radians)}`;
 }
 
-import { APP_URL } from "@/lib/site";
-import { PrimaryButton } from "./primary-button";
-
 export function LandingDemo({
   variant = "restaurant",
   specialty,
   hideHeading = false,
   homepage = false,
   mechanic,
+  onStageChange,
 }: {
   variant?: DemoSector;
   specialty?: BeautyDemoSpecialty;
   hideHeading?: boolean;
   homepage?: boolean;
   mechanic?: "wheel" | "scratch";
+  onStageChange?: (stage: 0 | 1 | 2) => void;
 }) {
   const id = useId();
   const [step, setStep] = useState<DemoStep>("intro");
@@ -146,6 +145,10 @@ export function LandingDemo({
       playButton.current?.focus({ preventScroll: true });
     previousStep.current = step;
   }, [step, hasPanel]);
+
+  useEffect(() => {
+    onStageChange?.(stage);
+  }, [onStageChange, stage]);
 
   function resetDemo() {
     if (timer.current) clearTimeout(timer.current);
@@ -494,16 +497,7 @@ export function LandingDemo({
             Redémarrer la démo
           </button>
         </div>
-        {homepage ? <aside className={`${styles.merchant} ${styles.homeConversion}`} aria-live="polite">
-          <div className={styles.resultsHeading}>
-            <p className={styles.eyebrow}>Le parcours de vos clients</p>
-            <h3>{stage === 2 ? "Imaginez cette expérience avec votre propre marque." : "Du QR code au cadeau"}</h3>
-            <p>{stage === 2
-              ? "Personnalisez votre jeu, choisissez vos cadeaux et préparez votre affiche QR code."
-              : "Suivez le parcours du jeu jusqu’à la confirmation et à l’e-mail de gain."}</p>
-            {stage === 2 && <div className={styles.homeConversionAction}><PrimaryButton href={APP_URL + "/inscription"} trackingName="start_trial" trackingLocation="demo_complete">Créer un jeu comme celui-ci.</PrimaryButton></div>}
-          </div>
-        </aside> : <div className={styles.merchant}>
+        {!homepage && <div className={styles.merchant}>
           <div className={styles.columnLabel}>
             <span>02</span> Côté commerce{" "}
             <span className={styles.example}>Exemple fictif</span>

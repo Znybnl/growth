@@ -13,8 +13,10 @@ for (const sector of sectors) {
       await page.goto(`/#demo-${sector.id}`);
       const demo = page.locator("#demo");
       const phone = demo.getByTestId("demo-phone");
+      const contextCard = demo.getByTestId("demo-context-card");
       const picker = demo.getByRole("group", { name: "Type de jeu" });
       await expect(phone).toContainText(sector.business);
+      await expect(contextCard).toContainText("Du QR code au cadeau");
       await picker.getByRole("button", { name: mechanic, exact: true }).click();
       await expect(picker.getByRole("button", { name: mechanic, exact: true })).toHaveAttribute("aria-pressed", "true");
       if (mechanic === "Roue de la fortune") {
@@ -30,10 +32,21 @@ for (const sector of sectors) {
       await expect(demo.getByRole("heading", { name: /Félicitations/ })).toContainText(sector.prize);
       await demo.getByLabel("E-mail de démonstration").fill("demo@example.test");
       await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
+      await expect(contextCard).toContainText("Imaginez cette expérience avec votre propre marque.");
+      const conversionCta = demo.getByRole("link", { name: "Créer un jeu comme celui-ci" });
+      await expect(conversionCta).toHaveCount(1);
+      const contextBox = await contextCard.boundingBox();
+      const phoneBox = await phone.boundingBox();
+      expect(contextBox && phoneBox).not.toBeNull();
+      if (page.viewportSize()!.width < 768) {
+        expect(contextBox!.y).toBeGreaterThan(phoneBox!.y + phoneBox!.height);
+      } else {
+        expect(contextBox!.x + contextBox!.width).toBeLessThan(phoneBox!.x);
+      }
       await expect(phone).toContainText(sector.prize);
       await demo.getByRole("button", { name: "Voir l’e-mail" }).click();
       await expect(phone).toContainText(sector.prize);
-      const signup = demo.getByRole("link", { name: "Créer un jeu comme celui-ci" });
+      const signup = conversionCta;
       await expect(signup).toHaveAttribute("href", "https://app.okado.app/inscription");
       await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
       await expect(signup).toHaveCount(0);
