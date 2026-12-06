@@ -223,6 +223,9 @@ jobs:
       - name: Verify deferred loading, demo and consent
         working-directory: apps/landing-page
         run: npx playwright test e2e/mobile-performance.spec.ts e2e/landing-demo.spec.ts e2e/multisector-demo.spec.ts e2e/analytics-consent.spec.ts --project=desktop --project=mobile
+      - name: Verify landing chapters and scoped axe audits
+        working-directory: apps/landing-page
+        run: npx playwright test e2e/homepage-da02-da03.spec.ts e2e/homepage-da04-da05.spec.ts e2e/da-08-da-09.spec.ts e2e/homepage-final.spec.ts --project=desktop
       - name: Verify operational privacy notice at desktop and mobile widths
         working-directory: apps/landing-page
         run: npx playwright test e2e/operational-privacy.spec.ts --project=desktop

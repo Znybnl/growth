@@ -7,6 +7,7 @@ const args = new Map();
 for (let index = 2; index < process.argv.length; index += 2) args.set(process.argv[index], process.argv[index + 1]);
 const url = args.get("--url") ?? "http://127.0.0.1:3200/";
 const shareUrl = args.get("--share-url");
+const width = Number(args.get("--width") ?? 390);
 const appDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repoDirectory = resolve(appDirectory, "../..");
 const outputDirectory = resolve(repoDirectory, args.get("--out") ?? "docs/design/homepage-redesign/da-06-07/captures/states");
@@ -24,7 +25,7 @@ const mechanics = [
 ];
 const browser = await chromium.launch({ headless: true });
 try {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1 });
   await context.addCookies([{
     name: "okado_analytics_consent",
     value: encodeURIComponent(JSON.stringify({ version: "2026-10-15", choice: "rejected", decidedAt: Date.now() })),
@@ -65,6 +66,10 @@ try {
       await demo.getByRole("button", { name: "Jouer maintenant", exact: true }).click();
       if (mechanic.slug === "scratch") await demo.getByRole("button", { name: "Révéler le ticket", exact: true }).click();
       await expect(demo.getByRole("heading", { name: new RegExp(`Félicitations.*${sector.reward}`) })).toBeVisible();
+      await demo.screenshot({
+        path: resolve(outputDirectory, `demo-${sector.slug}-${mechanic.slug}-confirmation.png`),
+        animations: "disabled",
+      });
       await demo.getByLabel("Prénom de démonstration").fill("Camille");
       await demo.getByLabel("E-mail de démonstration").fill("camille@example.test");
       await demo.getByRole("button", { name: "Recevoir mon gain", exact: true }).click();
@@ -88,4 +93,4 @@ try {
   await browser.close();
 }
 
-console.log(`Captured six deterministic demo email states to ${outputDirectory}`);
+console.log(`Captured six confirmation and email states at ${width}px to ${outputDirectory}`);

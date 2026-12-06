@@ -55,6 +55,10 @@ try {
       throw new Error(`Expected the app at ${origin}; got ${appState.origin}, app-header=${appState.hasSiteHeader} (${appState.title}).`);
     }
     await page.evaluate(() => document.fonts.ready);
+    const failedFonts = await page.evaluate(() => [...document.fonts].filter(font => font.status === "error").map(font => font.family));
+    if (failedFonts.length) throw new Error(`${width}px fonts unavailable: ${failedFonts.join(", ")}`);
+    const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    if (horizontalOverflow) throw new Error(`${width}px has unintended horizontal overflow (${await page.evaluate(() => document.documentElement.scrollWidth)}px).`);
     const missingImages = await page.evaluate(async () => {
       const images = [...document.images].filter(image => {
         const source = image.currentSrc || image.getAttribute("src") || image.getAttribute("srcset");
@@ -75,6 +79,10 @@ try {
       window.scrollTo(0, 0);
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
+    await page.addStyleTag({
+      content: "main#contenu > section { content-visibility: visible !important; contain-intrinsic-block-size: auto !important; }",
+    });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await page.screenshot({ path: resolve(outputDirectory, `full-page-${width}.png`), fullPage: true, animations: "disabled" });
     await page.addStyleTag({ content: "header.sticky, [data-site-header], .site-header { display: none !important; }" });
 
