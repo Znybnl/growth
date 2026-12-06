@@ -405,6 +405,8 @@ lisibilité dédiée ; les affiches et exports sont hors périmètre.
 
 Rose poudré utilise par défaut une image raster de satin rosé et de pétales sur les bords ; ses couleurs, segments, centre et textes ne changent pas. Noir & Or remplace le nom et l’habillage d’Éditorial chic, tout en conservant l’identifiant `beauty-editorial` : fond du ticket Noir & Or Signature, titre champagne, logo/sous-titre ivoire, roue noire/ivoire/or et contours dorés. Les nouveaux choix sont centrés ; les alignements déjà mémorisés restent prioritaires. Les miniatures reprennent ces fonds et palettes.
 
+L’issue #951 applique à la roue Noir & Or le même dessin de contour métallique et de pointeur fixe que Noël traditionnel, avec la teinte or de Noir & Or. Son centre, ses segments et leur rendu, ses libellés, sa palette, son fond et son animation restent inchangés ; Noël traditionnel et les autres modèles gardent leur rendu.
+
 Les images natives sont résolues à l’affichage, jamais enregistrées comme un choix marchand. Une image manuelle ou une couleur de fond explicitement enregistrée différente du nouveau défaut reste prioritaire. Ainsi une ancienne campagne Éditorial chic avec fond ivoire enregistré n’est pas convertie silencieusement en fond sombre, ce qui préserve la lisibilité de ses textes sombres ; sélectionner le nouvel habillage sur une campagne sans réglages mémorisés propose Noir & Or. Aucun changement du moteur de jeu, des lots, des probabilités ou des tickets à gratter.
 
 ## Finitions des roues Beauté — issue #460

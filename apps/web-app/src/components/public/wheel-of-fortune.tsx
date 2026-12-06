@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { BeautyPopRim } from "./beauty-pop-rim";
 import { HalloweenWheelVisual } from "@/components/public/halloween-wheel-art";
-import { ChristmasWheelVisual } from "@/components/public/christmas-wheel-art";
+import { ChristmasWheelVisual, TraditionalGoldWheelPointer, TraditionalGoldWheelRim } from "@/components/public/christmas-wheel-art";
 import { isChristmasWheelTemplate, type ChristmasWheelTemplateId } from "@/lib/christmas-wheel-themes";
 import { halloweenWheelVisualSegments } from "@/lib/halloween-wheel-theme";
 import { BeautyWheelPointer, BeautyWheelRim } from "@/components/public/beauty-wheel-finishes";
@@ -263,6 +263,7 @@ export function WheelOfFortune({
   const isRestaurantPopTemplate = pageTemplate === "restaurant-pop";
   const isRoseInstitutTemplate = pageTemplate === "rose-institut";
   const isBeautyTemplate = isBeautyWheelTemplate(pageTemplate);
+  const isBeautyEditorial = pageTemplate === "beauty-editorial";
   // Éclat keeps its original center, pointer and white rim (PR #461).
   const hasBeautyFinish = isBeautyTemplate;
   const isRosePowderTemplate = pageTemplate === "beauty-rose";
@@ -315,6 +316,7 @@ export function WheelOfFortune({
   const isBeautyPop = pageTemplate === "beauty-pop";
   const popGradientId = `beauty-pop-segments-${useId().replace(/:/g, "")}`;
   const signatureFinishId = `signature-finish-${useId().replace(/:/g, "")}`;
+  const noirGoldHardwareId = `noir-gold-${useId().replace(/:/g, "")}`;
   const beautyOuterRingColor = beautyWheelRimColor(pageTemplate, colors.rimColor, colors.loseColor);
   const beautyWheelShadow = pageTemplate === "beauty-tech"
     ? "drop-shadow(0 10px 22px rgba(124,77,255,.12))"
@@ -534,7 +536,7 @@ export function WheelOfFortune({
           />
         ) : null}
         <div
-          data-testid={isBeautyPop ? "beauty-pop-rotor" : isRestaurantPopTemplate ? "signature-wheel-rotor" : undefined}
+          data-testid={isBeautyPop ? "beauty-pop-rotor" : isRestaurantPopTemplate ? "signature-wheel-rotor" : isBeautyEditorial ? "noir-gold-wheel-rotor" : undefined}
           className={`absolute inset-0 rounded-full transition-transform duration-[4200ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${isRestaurantPopTemplate ? "okado-signature-wheel-rotor" : ""} ${
             isRoseInstitutTemplate ? "drop-shadow-[0_14px_24px_rgba(11,78,162,0.11)]" : ""
           }`}
@@ -576,9 +578,9 @@ export function WheelOfFortune({
             </defs>
             {isRestaurantPopTemplate ? (
               <circle data-testid="signature-wheel-rim" cx={CENTER} cy={CENTER} r={OUTER_RADIUS + 5} fill={SIGNATURE_FINISH_WHITE} />
-            ) : isBeautyPop ? <circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS} fill={beautyTheme!.secondary} /> : hasBeautyFinish ? (
+            ) : isBeautyPop ? <circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS} fill={beautyTheme!.secondary} /> : hasBeautyFinish && !isBeautyEditorial ? (
               <BeautyWheelRim color={isRosePowderTemplate ? roseAccent : beautyOuterRingColor} width={beautyRimWidth} fill={beautyTheme?.secondary ?? "#ffffff"} />
-            ) : isRoseInstitutTemplate ? (
+            ) : isBeautyEditorial ? null : isRoseInstitutTemplate ? (
               <g data-testid="eclat-wheel-rim">
                 <circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS + 18} fill="#ffffff" stroke="#ffffff" strokeWidth="18" />
                 <circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS + 8} fill="none" stroke="rgba(11,78,162,0.12)" strokeWidth="2" />
@@ -646,9 +648,10 @@ export function WheelOfFortune({
           </svg>
         </div>
 
+        {isBeautyEditorial ? <TraditionalGoldWheelRim id={noirGoldHardwareId} rim={beautyOuterRingColor} testId="noir-gold-wheel-rim" includeCenterHub={false} /> : null}
         {isBeautyPop ? <BeautyPopRim color={beautyOuterRingColor} /> : null}
         <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
-          {hasBeautyFinish ? (
+          {isBeautyEditorial ? <TraditionalGoldWheelPointer id={noirGoldHardwareId} testId="noir-gold-wheel-pointer" /> : hasBeautyFinish ? (
             <BeautyWheelPointer color={isBeautyPop ? centerButtonBackground : isRosePowderTemplate ? roseAccent : beautyOuterRingColor}
               edgeColor={isBeautyPop ? beautyOuterRingColor : undefined}
               path={beautyPointerTemplateId ? BEAUTY_POINTER_PATHS[beautyPointerTemplateId] : undefined}
