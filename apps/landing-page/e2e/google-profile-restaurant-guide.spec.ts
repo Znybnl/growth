@@ -17,9 +17,17 @@ test("guide restaurant : choisir son point d’entrée, consulter la carte et v�
   page.on("pageerror", error => errors.push(error.message));
   expect((await page.goto(path))?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Créer une fiche Google pour un restaurant : le guide pratique");
-  await expect(page.getByRole("navigation", {
+  const navigation = page.getByRole("navigation", {
     name: page.viewportSize()!.width >= 1024 ? "Navigation principale" : "Navigation mobile",
-  })).toBeVisible();
+  });
+  if (page.viewportSize()!.width < 1024) {
+    await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+    await expect(navigation).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(navigation).toBeHidden();
+  } else {
+    await expect(navigation).toBeVisible();
+  }
   await page.screenshot({ path: testInfo.outputPath("restaurant-guide-header.png") });
   const entries = page.getByRole("navigation", { name: "Choisir votre situation" }).getByRole("link");
   await expect(entries).toHaveCount(3);
