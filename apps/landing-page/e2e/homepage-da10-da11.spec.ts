@@ -1,0 +1,166 @@
+import { expect, test } from "@playwright/test";
+import axe from "axe-core";
+import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
+
+test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
+  test("photos des secteurs, parcours retail et disposition responsive", async ({ page, context, baseURL }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "les sept largeurs sont exercées dans le test desktop");
+    await context.addCookies([{
+      name: ANALYTICS_CONSENT_COOKIE,
+      value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })),
+      url: baseURL!,
+    }]);
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto("/#cas-usage");
+
+    const sectors = page.locator("#cas-usage");
+    await expect(sectors.getByRole("heading", { level: 2 })).toHaveText("Pensé pour votre activité.");
+    await expect(sectors.locator("article h3")).toHaveText([
+      "Beauté & bien-être",
+      "Restaurants & cafés",
+      "Boutiques & commerces",
+    ]);
+    const cards = sectors.locator("article");
+    const images = cards.locator("img");
+    await expect(images).toHaveCount(3);
+    for (const [index, alt] of [
+      "Intérieur illustratif d’un institut de beauté avec table de soin et serviettes.",
+      "Intérieur illustratif d’un café lumineux avec tables, chaises et comptoir.",
+      "Intérieur illustratif d’une boutique de prêt-à-porter.",
+    ].entries()) {
+      const image = images.nth(index);
+      await expect(image).toHaveAttribute("alt", alt);
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0)).toBe(true);
+    }
+    await expect(sectors.getByRole("link", { name: /Explorer la beauté/ })).toHaveAttribute("href", "/instituts-beaute");
+    await expect(sectors.getByRole("link", { name: /Explorer la restauration/ })).toHaveAttribute("href", "/restaurants");
+    await expect(sectors.getByRole("link", { name: /Essayer le ticket boutique/ })).toHaveAttribute("href", "#demo-retail");
+    await expect(sectors).toContainText("visibilité locale");
+    await expect(sectors).toContainText("la publication d’un avis ne conditionne ni la participation au jeu ni l’obtention d’un gain");
+
+    await page.goto("/#demo-beauty");
+    const demo = page.locator("#demo");
+    await demo.getByRole("button", { name: "Ticket à gratter", exact: true }).click();
+    await expect(demo.getByRole("button", { name: "Ticket à gratter", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await page.goto("/#cas-usage");
+    await sectors.getByRole("link", { name: /Essayer le ticket boutique/ }).click();
+    await expect(page).toHaveURL(/#demo-retail$/);
+    await expect(demo.getByRole("navigation", { name: "Activité de la démo" }).getByRole("link", { name: "Boutiques & commerces" })).toHaveAttribute("aria-current", "true");
+    await expect(demo.getByRole("button", { name: "Ticket à gratter", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+    for (const width of [1920, 1440, 1280, 1024, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: width <= 600 ? 844 : 960 });
+      await page.evaluate(() => document.fonts.ready);
+      for (const image of await images.all()) {
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(node => (node as HTMLImageElement).decode());
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `débordement global à ${width}px`).toBeLessThanOrEqual(width);
+      expect(await sectors.evaluate(section => section.scrollWidth), `débordement de la section secteur à ${width}px`).toBeLessThanOrEqual(await sectors.evaluate(section => section.clientWidth) + 1);
+      if (width <= 600) {
+        const mobileSources = await images.evaluateAll(nodes => nodes.map(node => (node as HTMLImageElement).currentSrc));
+        expect(mobileSources.every(src => src.includes("vis-3")), `source mobile du secteur à ${width}px`).toBe(true);
+      }
+      if ([1440, 768, 390, 320].includes(width)) {
+        await sectors.screenshot({ path: testInfo.outputPath(`sectors-${width}.png`), animations: "disabled" });
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("simulateur synchronisé, limites métier, prix FR/CA et accessibilité axe", async ({ page, context, baseURL }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "le parcours complet et axe-core sont exercés dans le test desktop");
+    await context.addCookies([{
+      name: ANALYTICS_CONSENT_COOKIE,
+      value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })),
+      url: baseURL!,
+    }]);
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto("/#tarifs");
+    const economics = page.locator("#tarifs");
+    await expect(economics.getByRole("heading", { level: 2 })).toHaveText("Une offre simple. Des coûts explicites.");
+    await expect(economics.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfairDisplay/i);
+    const result = economics.locator("output");
+    await expect(result).toHaveText("2 achats supplémentaires par mois");
+    await expect(economics.getByRole("link", { name: /Essayer Okado gratuitement/ })).toHaveAttribute("href", "https://app.okado.app/inscription");
+    await expect(economics.getByRole("link", { name: /Essayer gratuitement/ })).toHaveAttribute("href", "https://app.okado.app/inscription");
+
+    const basket = economics.getByRole("spinbutton", { name: "Panier moyen HT (€)" });
+    const rate = economics.getByRole("spinbutton", { name: "Taux de marge (%)" });
+    const gift = economics.getByRole("spinbutton", { name: "Coût du cadeau par achat supplémentaire (€)" });
+    const costs = economics.getByRole("spinbutton", { name: "Autres coûts mensuels (€)" });
+    const basketRange = economics.getByRole("slider", { name: "Ajuster visuellement panier moyen ht (€)" });
+    await basket.fill("40");
+    await expect(basketRange).toHaveValue("40");
+    await expect(result).toHaveText("1 achat supplémentaire par mois");
+    await basketRange.focus();
+    await page.keyboard.press("Home");
+    await expect(basket).toHaveValue("0");
+    await expect(result).toContainText("doit être positive");
+
+    await basket.fill("350");
+    await expect(basket).toHaveValue("350");
+    await expect(basketRange).toHaveValue("300");
+    await expect(basketRange).toHaveAttribute("aria-valuetext", /350.*plafonné à 300/);
+    await basket.fill("35");
+    await gift.fill("21");
+    await expect(result).toContainText("doit être positive");
+    await gift.fill("4");
+    await rate.fill("");
+    await expect(result).toHaveText("Vérifiez les valeurs saisies.");
+    await rate.fill("101");
+    await expect(result).toHaveText("Vérifiez les valeurs saisies.");
+    await rate.fill("60");
+    await costs.fill("1001");
+    await expect(costs).toHaveValue("1001");
+    await expect(economics.getByRole("slider", { name: "Ajuster visuellement autres coûts mensuels (€)" })).toHaveValue("1000");
+    await costs.fill("0");
+
+    await page.goto("/?country=CA#tarifs");
+    await expect(economics).toContainText("29 $");
+    await expect(economics).toContainText("Taxes calculées au moment de la facturation.");
+    await page.goto("/?country=FR#tarifs");
+    await expect(economics).toContainText("20 €");
+    await expect(economics).toContainText("24,00 € TTC en France avec TVA à 20 %.");
+
+    await page.addScriptTag({ content: axe.source });
+    const accessibility = await page.evaluate(async () => {
+      const roots = ["#cas-usage", "#tarifs"].map(selector => document.querySelector(selector)).filter((root): root is Element => root !== null);
+      if (roots.length !== 2) return ["missing DA-10/DA-11 regions"];
+      const result = await (window as unknown as { axe: { run: (context: Element[]) => Promise<{ violations: Array<{ id: string; impact: string | null; nodes: Array<{ target: string[] }> }> }> } }).axe.run(roots);
+      return result.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(node => node.target) }));
+    });
+    expect(accessibility, JSON.stringify(accessibility)).toEqual([]);
+    expect(errors).toEqual([]);
+
+    for (const width of [1440, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: width <= 600 ? 844 : 900 });
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => window.scrollTo(0, document.querySelector("#tarifs")!.getBoundingClientRect().top + window.scrollY));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `débordement global à ${width}px`).toBeLessThanOrEqual(width);
+      await economics.screenshot({ path: testInfo.outputPath(`pricing-${width}.png`), animations: "disabled" });
+    }
+  });
+
+  test("les curseurs du simulateur répondent à un geste tactile", async ({ page, context, baseURL }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile", "le geste tactile est exercé dans le projet mobile");
+    await context.addCookies([{
+      name: ANALYTICS_CONSENT_COOKIE,
+      value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })),
+      url: baseURL!,
+    }]);
+    await page.goto("/#tarifs");
+    const economics = page.locator("#tarifs");
+    const basketRange = economics.getByRole("slider", { name: "Ajuster visuellement panier moyen ht (€)" });
+    const basket = economics.getByRole("spinbutton", { name: "Panier moyen HT (€)" });
+    await basketRange.scrollIntoViewIfNeeded();
+    const bounds = await basketRange.boundingBox();
+    expect(bounds).not.toBeNull();
+    await page.touchscreen.tap(bounds!.x + bounds!.width * .75, bounds!.y + bounds!.height / 2);
+    await expect(basket).not.toHaveValue("35");
+    expect(Number(await basket.inputValue())).toBeGreaterThan(35);
+  });
+});

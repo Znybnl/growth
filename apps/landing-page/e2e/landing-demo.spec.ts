@@ -62,7 +62,7 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
     await page.goto(path);
     const demo = page.locator("#demo");
     await expect(demo.getByRole("heading", { level: 2 })).toHaveText(
-      path === "/" ? "Essayez le parcours de vos clients" : "À vous de jouer.",
+      path === "/" ? "À vous de jouer !" : "À vous de jouer.",
     );
     const phoneScreen = demo.getByTestId("demo-phone");
     await expect(phoneScreen).toContainText(
@@ -103,11 +103,15 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
         .locator("svg text")
         .filter({ hasText: "Perdu" }),
     ).toHaveCount(4);
-    await expect(demo.getByText("320", { exact: true })).toBeVisible();
-    await expect(demo.getByText("117", { exact: true })).toBeVisible();
-    await expect(
-      demo.getByRole("img", { name: /320 scans et 117 contacts/ }),
-    ).toBeVisible();
+    if (path === "/") {
+      await expect(demo.getByText("320", { exact: true })).toHaveCount(0);
+    } else {
+      await expect(demo.getByText("320", { exact: true })).toBeVisible();
+      await expect(demo.getByText("117", { exact: true })).toBeVisible();
+      await expect(
+        demo.getByRole("img", { name: /320 scans et 117 contacts/ }),
+      ).toBeVisible();
+    }
     const wheel = await demo
       .getByTestId("demo-wheel")
       .locator("..")
@@ -363,8 +367,12 @@ test("Google simulé : aucune note, 1 ou 5 étoiles donnent le même gain sans �
       await expect(
         demo.getByRole("heading", { name: "Votre gain est confirmé !" }),
       ).toBeFocused();
-      await expect(demo.getByText("320", { exact: true })).toBeVisible();
-      await expect(demo.getByText("117", { exact: true })).toBeVisible();
+      if (path === "/") {
+        await expect(demo.getByRole("link", { name: "Créer un jeu comme celui-ci" })).toBeVisible();
+      } else {
+        await expect(demo.getByText("320", { exact: true })).toBeVisible();
+        await expect(demo.getByText("117", { exact: true })).toBeVisible();
+      }
       expect(
         await page.evaluate(() => [
           Object.entries(localStorage),

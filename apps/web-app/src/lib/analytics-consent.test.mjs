@@ -167,8 +167,15 @@ for (const app of ["web-app", "landing-page"]) {
     assert.ok(refusalCount > 1, "le refus ne bloque pas la mesure cookieless");
     consent.saveAnalyticsConsent("accepted");
     if (app === "web-app") client.captureCookielessProductEvent("signup_completed", { method: "google" });
-    else client.captureCookielessMarketingEvent("marketing_demo_started", { variant: "beauty", specialty: "private@example.test" });
+    else client.captureCookielessMarketingEvent("marketing_demo_started", { variant: "beauty", game_type: "wheel", specialty: "private@example.test" });
     await new Promise((resolve) => setImmediate(resolve));
+    if (app === "landing-page") {
+      const [, properties] = state.events.at(-1);
+      assert.equal(properties.game_type, "wheel");
+      assert.equal(properties.specialty, undefined);
+      const filtered = config.before_send({ event: "marketing_demo_started", properties });
+      assert.equal(filtered.properties.game_type, "wheel");
+    }
     assert.ok(state.events.length > refusalCount, "l’accord n’est pas requis et ne désactive pas la voie cookieless");
     assert.equal(state.init.length, 1);
     if (app === "web-app") {

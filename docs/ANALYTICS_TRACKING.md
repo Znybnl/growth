@@ -77,8 +77,8 @@ Référence : [API PostHog — endpoints publics et privés, authentification](h
 | `draw_finalized` | participation finalisée | `campaignId`, `gameType` |
 | `prize_redeemed` | lot validé par un marchand | `campaignId`, `source` |
 | `marketing_cta_clicked` | clic sur un CTA du site public | `cta`, `location`, `destination`, `page`, UTM sans donnée personnelle |
-| `marketing_demo_started` | clic Jouer ouvrant l'invitation, une fois par tentative ; reset seul non compté | `variant`, `page`, UTM sans donnée personnelle |
-| `marketing_demo_completed` | confirmation de la démo publique | `variant`, `page`, UTM sans donnée personnelle |
+| `marketing_demo_started` | clic Jouer ouvrant l'invitation, une fois par tentative ; reset seul non compté | `variant`, `game_type` (`wheel` ou `scratch`), `page`, UTM sans donnée personnelle |
+| `marketing_demo_completed` | confirmation de la démo publique | `variant`, `game_type` (`wheel` ou `scratch`), `page`, UTM sans donnée personnelle |
 | `signup_started` | soumission du formulaire d'inscription | `method` |
 | `signup_failed` | inscription refusée ou échouée côté formulaire | `method` |
 

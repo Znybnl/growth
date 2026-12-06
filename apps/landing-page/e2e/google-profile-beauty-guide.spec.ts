@@ -17,9 +17,17 @@ test("guide Google : captures lisibles, agrandissement et tableaux sans déborde
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/blog/creer-fiche-google-institut-beaute");
   await expect(page.locator("h1")).toContainText("Créer une fiche Google");
-  await expect(page.getByRole("navigation", {
+  const navigation = page.getByRole("navigation", {
     name: page.viewportSize()!.width >= 1024 ? "Navigation principale" : "Navigation mobile",
-  })).toBeVisible();
+  });
+  if (page.viewportSize()!.width < 1024) {
+    await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+    await expect(navigation).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(navigation).toBeHidden();
+  } else {
+    await expect(navigation).toBeVisible();
+  }
   await page.screenshot({ path: testInfo.outputPath("google-guide-header.png") });
 
   const entry = page.getByRole("navigation", { name: "Choisir votre situation" });

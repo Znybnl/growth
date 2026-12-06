@@ -18,7 +18,7 @@ test("découverte : consentement compact, menu et présentation produit @visual-
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
       await page.screenshot({ path: info.outputPath(`consent-${width}x${height}.png`) });
       await cookies.getByText("Détails de la mesure et confidentialité", { exact: true }).click();
-      await expect(cookies.getByText(/votre e-mail de connexion identifie/)).toBeVisible();
+      await expect(cookies.getByText(/seul l’e-mail de connexion du compte peut figurer dans ce profil/)).toBeVisible();
       await page.screenshot({ path: info.outputPath(`consent-details-${width}x${height}.png`) });
       await cookies.getByRole("button", { name: "Refuser", exact: true }).click();
       await expect(cookies).toBeHidden();
@@ -43,12 +43,15 @@ test("découverte : consentement compact, menu et présentation produit @visual-
       for (const id of ["modeles", "cas-usage", "suivi"]) {
         const section = page.locator(`#${id}`);
         await section.scrollIntoViewIfNeeded();
-        await expect.poll(() => section.locator("img").evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
+        const imagesToCheck = id === "modeles"
+          ? section.locator("[id$='-rail'] article").first().locator("img")
+          : section.locator("img");
+        await expect.poll(() => imagesToCheck.evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         await section.screenshot({ path: info.outputPath(`${id}-${width}x${height}.png`), style: "header.sticky { visibility: hidden !important; }" });
       }
-      await expect(page.locator("#suivi")).toContainText("Vraie interface Okado · données fictives");
-      await expect(page.locator("#suivi").getByRole("link", { name: "Agrandir la capture du tableau de bord marchand" })).toHaveAttribute("target", "_blank");
+      await expect(page.locator("#suivi")).toContainText("INDICATEURS ILLUSTRATIFS");
+      await expect(page.locator("#suivi").getByRole("link", { name: "Agrandir le tableau de bord marchand" })).toHaveAttribute("target", "_blank");
       expect(calls).toEqual([]);
     } finally { await context.close(); }
   }

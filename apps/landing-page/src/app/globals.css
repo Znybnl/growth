@@ -1,8 +1,27 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./dplus-foundations.css";
 
 @custom-variant dark (&:is(.dark *));
+
+@media (min-width: 768px) and (max-height: 640px) {
+  #okado-cookie-preferences { padding: 0.75rem; }
+  #okado-cookie-preferences > p { margin-top: 0.375rem; }
+  #okado-cookie-preferences > details { margin-top: 0.375rem; }
+  #okado-cookie-preferences > div { margin-top: 0.75rem; }
+  #okado-cookie-preferences > button:last-child { margin-top: 0.5rem; }
+}
+
+@media (max-width: 22.5rem) {
+  #okado-cookie-preferences { padding: 0.75rem; }
+  #okado-cookie-preferences > h2 { line-height: 1.25; }
+  #okado-cookie-preferences > p { margin-top: 0.375rem; line-height: 1.25rem; }
+  #okado-cookie-preferences > details { margin-top: 0.375rem; }
+  #okado-cookie-preferences > details p { margin-top: 0.5rem; line-height: 1.25rem; }
+  #okado-cookie-preferences > div { margin-top: 0.75rem; }
+  #okado-cookie-preferences > button:last-child { margin-top: 0.5rem; }
+}
 
 :root {
   --color-linen-canvas: #fcfcfc;
@@ -248,5 +267,50 @@ select {
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Keep the long homepage light on phones while preserving measured section heights. */
+@media (max-width: 24.375rem) {
+  @supports (content-visibility: auto) and (contain-intrinsic-block-size: auto 1000px) {
+    #contenu > #benefices,
+    #contenu > #fonctionnement,
+    #contenu > #demo,
+    #contenu > #modeles,
+    #contenu > #suivi,
+    #contenu > #fonctionnalites,
+    #contenu > #cas-usage,
+    #contenu > section[aria-labelledby="break-even-title"],
+    #contenu > #tarifs,
+    #contenu > #faq,
+    #contenu > #faq + section { content-visibility: auto; }
+
+    #contenu > #benefices { contain-intrinsic-block-size: auto 1456px; }
+    #contenu > #fonctionnement { contain-intrinsic-block-size: auto 1599px; }
+    #contenu > #demo { contain-intrinsic-block-size: auto 1336px; }
+    #contenu > #modeles { contain-intrinsic-block-size: auto 1172px; }
+    #contenu > #suivi { contain-intrinsic-block-size: auto 2401px; }
+    #contenu > #fonctionnalites { contain-intrinsic-block-size: auto 1791px; }
+    #contenu > #cas-usage { contain-intrinsic-block-size: auto 1606px; }
+    #contenu > section[aria-labelledby="break-even-title"] { contain-intrinsic-block-size: auto 1234px; }
+    #contenu > #tarifs { contain-intrinsic-block-size: auto 873px; }
+    #contenu > #faq { contain-intrinsic-block-size: auto 1156px; }
+    #contenu > #faq + section { contain-intrinsic-block-size: auto 436px; }
+  }
+}
+
+@media (max-width: 22.5rem) {
+  @supports (content-visibility: auto) and (contain-intrinsic-block-size: auto 1000px) {
+    #contenu > #benefices { contain-intrinsic-block-size: auto 1619px; }
+    #contenu > #fonctionnement { contain-intrinsic-block-size: auto 1690px; }
+    #contenu > #demo { contain-intrinsic-block-size: auto 1314px; }
+    #contenu > #modeles { contain-intrinsic-block-size: auto 1184px; }
+    #contenu > #suivi { contain-intrinsic-block-size: auto 2564px; }
+    #contenu > #fonctionnalites { contain-intrinsic-block-size: auto 2035px; }
+    #contenu > #cas-usage { contain-intrinsic-block-size: auto 1625px; }
+    #contenu > section[aria-labelledby="break-even-title"] { contain-intrinsic-block-size: auto 1294px; }
+    #contenu > #tarifs { contain-intrinsic-block-size: auto 873px; }
+    #contenu > #faq { contain-intrinsic-block-size: auto 1258px; }
+    #contenu > #faq + section { contain-intrinsic-block-size: auto 498px; }
   }
 }

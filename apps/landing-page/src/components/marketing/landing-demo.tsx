@@ -41,6 +41,16 @@ const beautyWheelSegments = [
   { label: "Trousse", dark: false },
   { label: "Perdu", dark: true },
 ];
+const retailWheelSegments = [
+  { label: "Produit découverte", dark: false },
+  { label: "Perdu", dark: true },
+  { label: "Cadeau", dark: false },
+  { label: "Perdu", dark: true },
+  { label: "Remise", dark: false },
+  { label: "Perdu", dark: true },
+  { label: "Échantillon", dark: false },
+  { label: "Perdu", dark: true },
+];
 const demoChartData = [
   { day: "Lun.", scans: 22, leads: 7 },
   { day: "Mar.", scans: 34, leads: 11 },
@@ -82,10 +92,16 @@ export function LandingDemo({
   variant = "restaurant",
   specialty,
   hideHeading = false,
+  homepage = false,
+  mechanic,
+  onStageChange,
 }: {
   variant?: DemoSector;
   specialty?: BeautyDemoSpecialty;
   hideHeading?: boolean;
+  homepage?: boolean;
+  mechanic?: "wheel" | "scratch";
+  onStageChange?: (stage: 0 | 1 | 2) => void;
 }) {
   const id = useId();
   const [step, setStep] = useState<DemoStep>("intro");
@@ -99,15 +115,18 @@ export function LandingDemo({
   const previousStep = useRef<DemoStep>("intro");
   const isBeauty = variant === "beauty";
   const isRetail = variant === "retail";
+  const isScratch = mechanic ? mechanic === "scratch" : isRetail;
   const beautyReward = isBeauty && specialty ? beautyDemoRewards[specialty] : undefined;
   const segments = isBeauty
     ? beautyWheelSegments.map((segment, index) => beautyReward && !segment.dark
       ? { ...segment, label: index === 0 ? beautyReward.wheelLabel : beautyReward.otherLabels[index / 2 - 1] }
       : segment)
-    : wheelSegments;
+    : isRetail ? retailWheelSegments : wheelSegments;
   const segmentDegrees = 360 / segments.length;
   const winningSegmentCenterDegrees = segmentDegrees / 2;
   const winningRotationDegrees = 360 - winningSegmentCenterDegrees;
+  const wheelDarkStart = homepage && !isBeauty && !isRetail ? "var(--demo-accent)" : isBeauty ? "#ad6078" : "#916337";
+  const wheelDarkEnd = homepage && !isBeauty && !isRetail ? "var(--demo-deep)" : isBeauty ? "#62304a" : "#49351e";
   const businessName = isRetail ? "La petite boutique" : isBeauty ? "L’atelier beauté" : "Le bistro";
   const rewardLabel = isRetail ? "un produit découverte" : isBeauty ? beautyReward?.reward ?? "un soin découverte" : "1 dessert";
   const hasPanel = step !== "intro" && step !== "spinning" && step !== "scratching";
@@ -127,6 +146,10 @@ export function LandingDemo({
     previousStep.current = step;
   }, [step, hasPanel]);
 
+  useEffect(() => {
+    onStageChange?.(stage);
+  }, [onStageChange, stage]);
+
   function resetDemo() {
     if (timer.current) clearTimeout(timer.current);
     setStep("intro");
@@ -137,12 +160,12 @@ export function LandingDemo({
   }
 
   function beginDemo() {
-    captureMarketingEvent("marketing_demo_started", { variant, specialty });
+    captureMarketingEvent("marketing_demo_started", { variant, specialty, game_type: isScratch ? "scratch" : "wheel" });
     setStep("action");
   }
 
   function startSpin() {
-    if (isRetail) { setStep("scratching"); return; }
+    if (isScratch) { setStep("scratching"); return; }
     setStep("spinning");
     setRotation((value) => {
       const normalized = ((value % 360) + 360) % 360;
@@ -162,11 +185,11 @@ export function LandingDemo({
 
   function complete() {
     setStep("done");
-    captureMarketingEvent("marketing_demo_completed", { variant, specialty });
+    captureMarketingEvent("marketing_demo_completed", { variant, specialty, game_type: isScratch ? "scratch" : "wheel" });
   }
 
   return (
-    <div className={styles.demo} data-variant={variant}>
+    <div className={`${styles.demo}${homepage ? ` ${styles.demoHomepage}` : ""}`} data-variant={variant} data-homepage={homepage ? "true" : undefined}>
       {!hideHeading && <header className={styles.heading}>
         <p className={styles.eyebrow}>
           <span className={styles.liveDot} /> Démo interactive
@@ -363,12 +386,12 @@ export function LandingDemo({
                   aria-hidden={hasPanel || undefined}
                 >
                   <p className={styles.gameTitle}>
-                    {isRetail ? <>Une surprise<br />vous attend.</> : isBeauty ? <>Prenez soin<br />de vous.</> : <>Jouez<br />et gagnez.</>}
+                    {isScratch ? <>Une surprise<br />vous attend.</> : isBeauty ? <>Prenez soin<br />de vous.</> : <>Jouez<br />et gagnez.</>}
                   </p>
                   <p className={styles.gameHint}>
-                    {isRetail ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
+                    {isScratch ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
                   </p>
-                  {isRetail ? step === "scratching" ? <DemoScratchCard onReveal={() => setStep("form")} /> : <div className={styles.scratchGame}>
+                  {isScratch ? step === "scratching" ? <DemoScratchCard onReveal={() => setStep("form")} /> : <div className={styles.scratchGame}>
                     <button ref={playButton} type="button" onClick={beginDemo} className={styles.scratchStart} aria-label="Jouer"><Gift size={54} strokeWidth={1.2} aria-hidden="true" /><span>Jouer</span></button>
                   </div> : <div className={styles.wheel}>
                     <div className={styles.wheelFrame} aria-hidden="true" />
@@ -385,11 +408,11 @@ export function LandingDemo({
                         <defs>
                           <linearGradient id={`${id}-light`} x1="0" y1="0" x2="1" y2="1">
                             <stop stopColor={isBeauty ? "#fff9f5" : "#fffdf5"} />
-                            <stop offset="1" stopColor={isBeauty ? "#f2d6dc" : "#e7d0a9"} />
+                            <stop offset="1" stopColor={isBeauty ? "#f2d6dc" : homepage && !isRetail ? "#e8def5" : "#e7d0a9"} />
                           </linearGradient>
                           <linearGradient id={`${id}-dark`} x1="0" y1="0" x2="1" y2="1">
-                            <stop stopColor={isBeauty ? "#ad6078" : "#916337"} />
-                            <stop offset="1" stopColor={isBeauty ? "#62304a" : "#49351e"} />
+                            <stop stopColor={wheelDarkStart} />
+                            <stop offset="1" stopColor={wheelDarkEnd} />
                           </linearGradient>
                         </defs>
                         {segments.map((segment, index) => (
@@ -474,7 +497,7 @@ export function LandingDemo({
             Redémarrer la démo
           </button>
         </div>
-        <div className={styles.merchant}>
+        {!homepage && <div className={styles.merchant}>
           <div className={styles.columnLabel}>
             <span>02</span> Côté commerce{" "}
             <span className={styles.example}>Exemple fictif</span>
@@ -543,7 +566,7 @@ export function LandingDemo({
             Données illustratives, pas une promesse de résultats. La conversion
             correspond aux participations divisées par les scans.
           </p>
-        </div>
+        </div>}
       </div>
     </div>
   );

@@ -1,0 +1,30 @@
+{
+  "capturedAt": "2026-12-05T22:54:22.836Z",
+  "source": "Ressources catalogue générées depuis CampaignLivePreview en viewport mobile 390×844, puis contrôlées dans le ratio des cartes et modales de la galerie.",
+  "sheets": [
+    {
+      "file": "planches-cartes-19-roues.png",
+      "width": 802,
+      "height": 1938,
+      "models": 19
+    },
+    {
+      "file": "planches-cartes-20-tickets.png",
+      "width": 802,
+      "height": 1938,
+      "models": 20
+    },
+    {
+      "file": "planches-modales-19-roues.png",
+      "width": 1106,
+      "height": 2758,
+      "models": 19
+    },
+    {
+      "file": "planches-modales-20-tickets.png",
+      "width": 1106,
+      "height": 2758,
+      "models": 20
+    }
+  ]
+}

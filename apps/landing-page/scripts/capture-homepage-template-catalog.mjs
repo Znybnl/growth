@@ -1,0 +1,93 @@
+import sharp from "sharp";
+import { chromium } from "playwright";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const root = resolve(scriptDir, "../../..");
+const appCatalogPath = resolve(scriptDir, "../src/lib/homepage-template-catalog.json");
+const productCatalogPath = resolve(root, "docs/design/homepage-redesign/d-plus/mockup-complete/assets/gallery/catalog.json");
+const reportDir = resolve(root, "docs/design/homepage-redesign/da-08-09/galerie");
+const outputDir = resolve(reportDir, "renders");
+const previewUrl = process.argv[2] ?? "http://127.0.0.1:3108/dev/template-rendering-proof";
+const appCatalog = JSON.parse(await readFile(appCatalogPath, "utf8"));
+const productCatalog = JSON.parse(await readFile(productCatalogPath, "utf8"));
+const productTemplates = new Map(productCatalog.templates.map((template) => [template.id, template]));
+
+if (appCatalog.length !== 39 || productTemplates.size !== appCatalog.length) {
+  throw new Error(`Le catalogue attendu compte 39 modèles, reçu : application=${appCatalog.length}, produit=${productTemplates.size}.`);
+}
+if (new Set(appCatalog.map((template) => template.id)).size !== appCatalog.length) {
+  throw new Error("Le catalogue de l’application contient des identifiants en double.");
+}
+
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce", colorScheme: "light" });
+const errors = [];
+page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+page.on("console", (message) => { if (message.type() === "error") errors.push(`console: ${message.text()}`); });
+page.on("requestfailed", (request) => errors.push(`requestfailed: ${request.url()} · ${request.failure()?.errorText}`));
+await page.route("**/*", (route) => {
+  const url = new URL(route.request().url());
+  if (url.pathname === "/_next/image") {
+    const source = url.searchParams.get("url");
+    if (!source?.startsWith("/")) return route.abort("blockedbyclient");
+    return route.continue({ url: new URL(source, url.origin).toString() });
+  }
+  if (["127.0.0.1", "localhost"].includes(url.hostname)) return route.continue();
+  return route.abort("blockedbyclient");
+});
+
+const captured = [];
+try {
+  await mkdir(outputDir, { recursive: true });
+  await mkdir(reportDir, { recursive: true });
+  for (const template of appCatalog) {
+    const source = productTemplates.get(template.id);
+    if (!source || source.gameType !== template.gameType) throw new Error(`${template.id}: l’inventaire source ne correspond pas au catalogue applicatif.`);
+    const url = new URL(previewUrl);
+    url.search = new URLSearchParams({ mode: "catalog-mobile", template: template.id, business: source.business, background: source.background }).toString();
+    const response = await page.goto(url.toString(), { waitUntil: "networkidle", timeout: 90000 });
+    if (!response?.ok()) throw new Error(`${template.id}: rendu source ${response?.status() ?? "sans réponse"}.`);
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => document.querySelectorAll("nextjs-portal").forEach((portal) => portal.remove()));
+    const dimensions = await page.evaluate(() => ({
+      viewportWidth: innerWidth,
+      viewportHeight: innerHeight,
+      documentWidth: document.documentElement.scrollWidth,
+      documentHeight: document.documentElement.scrollHeight,
+      main: document.querySelector("main")?.getBoundingClientRect().toJSON(),
+      fontStatus: document.fonts.status,
+      brokenImages: Array.from(document.images).filter((image) => !image.complete || image.naturalWidth === 0).map((image) => image.currentSrc),
+    }));
+    if (dimensions.viewportWidth !== 390 || dimensions.viewportHeight !== 844 || dimensions.documentWidth !== 390 || Math.round(dimensions.main?.width ?? 0) !== 390 || Math.round(dimensions.main?.height ?? 0) !== 844) {
+      throw new Error(`${template.id}: viewport mobile inattendu (${JSON.stringify(dimensions)}).`);
+    }
+    if (dimensions.fontStatus !== "loaded" || dimensions.brokenImages.length) throw new Error(`${template.id}: ressource incomplète (${JSON.stringify(dimensions)}).`);
+
+    const imageName = `catalog-${template.id}.webp`;
+    const destination = resolve(outputDir, imageName);
+    const screenshot = await page.locator("main").screenshot({ type: "png", scale: "device", animations: "disabled", timeout: 60000 });
+    await sharp(screenshot).webp({ quality: 87, effort: 6, smartSubsample: true }).toFile(destination);
+    const metadata = await sharp(destination).metadata();
+    if (metadata.width !== 780 || metadata.height !== 1688) throw new Error(`${template.id}: fichier de capture ${metadata.width}×${metadata.height} inattendu.`);
+    const bytes = (await stat(destination)).size;
+    captured.push({ id: template.id, name: template.name, gameType: template.gameType, business: source.business, file: `renders/${imageName}`, width: metadata.width, height: metadata.height, format: metadata.format, bytes, source: "CampaignLivePreview · mode mobile du fixture de rendu produit", viewport: "390×844 CSS, DPR 2" });
+  }
+  if (errors.length) throw new Error(errors.join("\n"));
+
+  const manifest = {
+    capturedAt: new Date().toISOString(),
+    source: "apps/web-app/src/components/merchant/campaign-live-preview.tsx via apps/web-app/e2e/fixtures/template-rendering.tsx?mode=catalog-mobile",
+    fixture: "Rendus locaux isolés, sans requête vers une API ni collecte de données. Le composant produit réel est rendu en viewport mobile 390×844 CSS ; chaque image exportée est en DPR 2.",
+    count: captured.length,
+    countsByMechanic: Object.fromEntries(["wheel", "scratch"].map((gameType) => [gameType, captured.filter((entry) => entry.gameType === gameType).length])),
+    totalBytes: captured.reduce((total, entry) => total + entry.bytes, 0),
+    previews: captured,
+  };
+  await writeFile(resolve(reportDir, "catalog-renders-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+  process.stdout.write(`${JSON.stringify({ count: captured.length, countsByMechanic: manifest.countsByMechanic, totalBytes: manifest.totalBytes, errors }, null, 2)}\n`);
+} finally {
+  await browser.close();
+}

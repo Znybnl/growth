@@ -1,0 +1,17 @@
+[
+  {
+    "sector": "restaurant",
+    "gesture": "touch",
+    "revealed": true
+  },
+  {
+    "sector": "beauty",
+    "gesture": "touch",
+    "revealed": true
+  },
+  {
+    "sector": "retail",
+    "gesture": "touch",
+    "revealed": true
+  }
+]

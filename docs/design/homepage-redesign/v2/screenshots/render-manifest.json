@@ -1,0 +1,533 @@
+{
+  "capturedAt": "2026-12-02T20:02:47.043Z",
+  "source": "comparatif.html",
+  "pageErrors": [],
+  "captures": [
+    {
+      "direction": "a",
+      "kind": "hero",
+      "width": 1440,
+      "file": "a-hero-1440.webp",
+      "pixelWidth": 1440,
+      "pixelHeight": 797,
+      "bytes": 81994
+    },
+    {
+      "direction": "a",
+      "kind": "merchant",
+      "width": 1440,
+      "file": "a-merchant-1440.webp",
+      "pixelWidth": 1440,
+      "pixelHeight": 1103,
+      "bytes": 73118
+    },
+    {
+      "direction": "b",
+      "kind": "hero",
+      "width": 1440,
+      "file": "b-hero-1440.webp",
+      "pixelWidth": 1440,
+      "pixelHeight": 777,
+      "bytes": 77432
+    },
+    {
+      "direction": "b",
+      "kind": "merchant",
+      "width": 1440,
+      "file": "b-merchant-1440.webp",
+      "pixelWidth": 1440,
+      "pixelHeight": 1103,
+      "bytes": 64696
+    },
+    {
+      "direction": "c",
+      "kind": "hero",
+      "width": 1440,
+      "file": "c-hero-1440.webp",
+      "pixelWidth": 1440,
+      "pixelHeight": 771,
+      "bytes": 69958
+    },
+    {
+      "direction": "c",
+      "kind": "merchant",
+      "width": 1440,
+      "file": "c-merchant-1440.webp",
+      "pixelWidth": 1440,
+      "pixelHeight": 1103,
+      "bytes": 62274
+    },
+    {
+      "direction": "d",
+      "kind": "hero",
+      "width": 1440,
+      "file": "d-hero-1440.webp",
+      "pixelWidth": 1440,
+      "pixelHeight": 771,
+      "bytes": 91494
+    },
+    {
+      "direction": "d",
+      "kind": "merchant",
+      "width": 1440,
+      "file": "d-merchant-1440.webp",
+      "pixelWidth": 1440,
+      "pixelHeight": 1103,
+      "bytes": 65582
+    },
+    {
+      "direction": "a",
+      "kind": "hero",
+      "width": 390,
+      "file": "a-hero-390.webp",
+      "pixelWidth": 390,
+      "pixelHeight": 1091,
+      "bytes": 53930
+    },
+    {
+      "direction": "a",
+      "kind": "merchant",
+      "width": 390,
+      "file": "a-merchant-390.webp",
+      "pixelWidth": 390,
+      "pixelHeight": 1658,
+      "bytes": 63810
+    },
+    {
+      "direction": "b",
+      "kind": "hero",
+      "width": 390,
+      "file": "b-hero-390.webp",
+      "pixelWidth": 390,
+      "pixelHeight": 1096,
+      "bytes": 54210
+    },
+    {
+      "direction": "b",
+      "kind": "merchant",
+      "width": 390,
+      "file": "b-merchant-390.webp",
+      "pixelWidth": 390,
+      "pixelHeight": 1577,
+      "bytes": 55156
+    },
+    {
+      "direction": "c",
+      "kind": "hero",
+      "width": 390,
+      "file": "c-hero-390.webp",
+      "pixelWidth": 390,
+      "pixelHeight": 1096,
+      "bytes": 48794
+    },
+    {
+      "direction": "c",
+      "kind": "merchant",
+      "width": 390,
+      "file": "c-merchant-390.webp",
+      "pixelWidth": 390,
+      "pixelHeight": 1586,
+      "bytes": 52384
+    },
+    {
+      "direction": "d",
+      "kind": "hero",
+      "width": 390,
+      "file": "d-hero-390.webp",
+      "pixelWidth": 390,
+      "pixelHeight": 1061,
+      "bytes": 57018
+    },
+    {
+      "direction": "d",
+      "kind": "merchant",
+      "width": 390,
+      "file": "d-merchant-390.webp",
+      "pixelWidth": 390,
+      "pixelHeight": 1578,
+      "bytes": 54046
+    }
+  ],
+  "responsive": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "interLoaded": true,
+      "images": {
+        "loaded": 21,
+        "total": 21,
+        "failed": []
+      },
+      "primaryCtaFontSizes": [
+        "16px",
+        "16px",
+        "16px",
+        "16px"
+      ],
+      "boardStats": [
+        {
+          "id": "direction-a",
+          "kind": "hero",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "overflow": false
+        },
+        {
+          "id": "direction-a",
+          "kind": "merchant",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "overflow": false
+        },
+        {
+          "id": "direction-b",
+          "kind": "hero",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "overflow": false
+        },
+        {
+          "id": "direction-b",
+          "kind": "merchant",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "overflow": false
+        },
+        {
+          "id": "direction-c",
+          "kind": "hero",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "overflow": false
+        },
+        {
+          "id": "direction-c",
+          "kind": "merchant",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "overflow": false
+        },
+        {
+          "id": "direction-d",
+          "kind": "hero",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "overflow": false
+        },
+        {
+          "id": "direction-d",
+          "kind": "merchant",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "viewport": 768,
+      "documentWidth": 768,
+      "horizontalOverflow": false,
+      "interLoaded": true,
+      "images": {
+        "loaded": 21,
+        "total": 21,
+        "failed": []
+      },
+      "primaryCtaFontSizes": [
+        "16px",
+        "16px",
+        "16px",
+        "16px"
+      ],
+      "boardStats": [
+        {
+          "id": "direction-a",
+          "kind": "hero",
+          "width": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "overflow": false
+        },
+        {
+          "id": "direction-a",
+          "kind": "merchant",
+          "width": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "overflow": false
+        },
+        {
+          "id": "direction-b",
+          "kind": "hero",
+          "width": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "overflow": false
+        },
+        {
+          "id": "direction-b",
+          "kind": "merchant",
+          "width": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "overflow": false
+        },
+        {
+          "id": "direction-c",
+          "kind": "hero",
+          "width": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "overflow": false
+        },
+        {
+          "id": "direction-c",
+          "kind": "merchant",
+          "width": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "overflow": false
+        },
+        {
+          "id": "direction-d",
+          "kind": "hero",
+          "width": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "overflow": false
+        },
+        {
+          "id": "direction-d",
+          "kind": "merchant",
+          "width": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "viewport": 390,
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "interLoaded": true,
+      "images": {
+        "loaded": 21,
+        "total": 21,
+        "failed": []
+      },
+      "primaryCtaFontSizes": [
+        "16px",
+        "16px",
+        "16px",
+        "16px"
+      ],
+      "boardStats": [
+        {
+          "id": "direction-a",
+          "kind": "hero",
+          "width": 390,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        {
+          "id": "direction-a",
+          "kind": "merchant",
+          "width": 390,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        {
+          "id": "direction-b",
+          "kind": "hero",
+          "width": 390,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        {
+          "id": "direction-b",
+          "kind": "merchant",
+          "width": 390,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        {
+          "id": "direction-c",
+          "kind": "hero",
+          "width": 390,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        {
+          "id": "direction-c",
+          "kind": "merchant",
+          "width": 390,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        {
+          "id": "direction-d",
+          "kind": "hero",
+          "width": 390,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        {
+          "id": "direction-d",
+          "kind": "merchant",
+          "width": 390,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "height": 760,
+      "viewport": 320,
+      "documentWidth": 320,
+      "horizontalOverflow": false,
+      "interLoaded": true,
+      "images": {
+        "loaded": 21,
+        "total": 21,
+        "failed": []
+      },
+      "primaryCtaFontSizes": [
+        "16px",
+        "16px",
+        "16px",
+        "16px"
+      ],
+      "boardStats": [
+        {
+          "id": "direction-a",
+          "kind": "hero",
+          "width": 320,
+          "scrollWidth": 320,
+          "clientWidth": 320,
+          "overflow": false
+        },
+        {
+          "id": "direction-a",
+          "kind": "merchant",
+          "width": 320,
+          "scrollWidth": 320,
+          "clientWidth": 320,
+          "overflow": false
+        },
+        {
+          "id": "direction-b",
+          "kind": "hero",
+          "width": 320,
+          "scrollWidth": 320,
+          "clientWidth": 320,
+          "overflow": false
+        },
+        {
+          "id": "direction-b",
+          "kind": "merchant",
+          "width": 320,
+          "scrollWidth": 320,
+          "clientWidth": 320,
+          "overflow": false
+        },
+        {
+          "id": "direction-c",
+          "kind": "hero",
+          "width": 320,
+          "scrollWidth": 320,
+          "clientWidth": 320,
+          "overflow": false
+        },
+        {
+          "id": "direction-c",
+          "kind": "merchant",
+          "width": 320,
+          "scrollWidth": 320,
+          "clientWidth": 320,
+          "overflow": false
+        },
+        {
+          "id": "direction-d",
+          "kind": "hero",
+          "width": 320,
+          "scrollWidth": 320,
+          "clientWidth": 320,
+          "overflow": false
+        },
+        {
+          "id": "direction-d",
+          "kind": "merchant",
+          "width": 320,
+          "scrollWidth": 320,
+          "clientWidth": 320,
+          "overflow": false
+        }
+      ]
+    }
+  ],
+  "fullPage": [
+    {
+      "file": "comparatif-full-1440.webp",
+      "pixelWidth": 1440,
+      "pixelHeight": 10129,
+      "bytes": 584748
+    },
+    {
+      "file": "comparatif-full-390.webp",
+      "pixelWidth": 390,
+      "pixelHeight": 13928,
+      "bytes": 446654
+    }
+  ],
+  "contactSheets": [
+    {
+      "file": "heroes-desktop-comparatif.webp",
+      "pixelWidth": 1454,
+      "pixelHeight": 888,
+      "bytes": 113800
+    },
+    {
+      "file": "heroes-mobile-comparatif.webp",
+      "pixelWidth": 794,
+      "pixelHeight": 2282,
+      "bytes": 186930
+    },
+    {
+      "file": "marchand-desktop-comparatif.webp",
+      "pixelWidth": 1454,
+      "pixelHeight": 1194,
+      "bytes": 88320
+    },
+    {
+      "file": "marchand-mobile-comparatif.webp",
+      "pixelWidth": 794,
+      "pixelHeight": 3406,
+      "bytes": 196972
+    }
+  ]
+}

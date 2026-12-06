@@ -7,6 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "sync:homepage-gallery": "node scripts/sync-homepage-gallery.mjs",
+    "check:homepage-gallery": "node scripts/check-homepage-gallery.mjs",
+    "capture:template-catalog": "node scripts/capture-homepage-template-catalog.mjs",
+    "capture:gallery-sheets": "node scripts/create-template-gallery-contact-sheets.mjs",
+    "capture:homepage-da06-da07": "node scripts/capture-da06-da07.mjs",
+    "capture:demo-states-da06": "node scripts/capture-demo-states-da06.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -35,6 +41,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "axe-core": "^4.12.1",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "shadcn": "^4.12.0",

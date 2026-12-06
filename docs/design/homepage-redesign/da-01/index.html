@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Okado D+ — planche de référence</title>
+<link rel="stylesheet" href="../../../../apps/landing-page/src/app/dplus-foundations.css">
+<style>
+@font-face {font-family:Inter;src:url("../d-plus/mockup-complete/assets/fonts/inter-latin.woff2");font-weight:100 900;font-display:swap}
+@font-face {font-family:"Playfair Display";src:url("../d-plus/mockup-complete/assets/fonts/playfair-display-regular.ttf");font-display:swap}
+* {box-sizing:border-box}
+body {margin:0}
+.swatches {display:flex;flex-wrap:wrap;gap:12px;padding:0;list-style:none}
+.swatches li {border-radius:12px;padding:14px;border:1px solid var(--dplus-border);min-width:110px}
+.actions {display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.orbit {display:grid;place-items:center;min-height:130px;border-radius:var(--dplus-radius);background:repeating-radial-gradient(circle at center,transparent 0 30px,currentColor 31px,transparent 32px 43px)}
+</style>
+<body class="okado-dplus">
+<main>
+<header class="dplus-container dplus-section"><p class="dplus-kicker">Okado · DA-01</p><h1 class="dplus-h1">Créativité lumineuse</h1><p class="dplus-lede">Fondations graphiques de la page d’accueil.</p></header>
+<section class="dplus-container" aria-labelledby="palette">
+<h2 class="dplus-h2" id="palette">Palette</h2>
+<ul class="swatches">
+<li style="background:#302039;color:white">Prune<br>#302039</li><li style="background:#6c00f6;color:white">Violet<br>#6C00F6</li><li style="background:#d8b875">Champagne<br>#D8B875</li><li style="background:#fffcf9">Ivoire<br>#FFFCF9</li><li style="background:#f4ecff">Lavande<br>#F4ECFF</li><li style="background:#24142a;color:white">Encre<br>#24142A</li><li style="background:#fff">Blanc<br>#FFFFFF</li>
+</ul>
+</section>
+<section class="dplus-container dplus-section" aria-labelledby="primitive">
+<h2 id="primitive" class="dplus-h2">Grille et interactions</h2>
+<div class="dplus-grid">
+<article class="dplus-card dplus-wide"><p class="dplus-kicker">Typographie</p><h3 class="dplus-h3">Votre premier jeu</h3><p class="dplus-lede">Une introduction sur plusieurs lignes pour apprécier la largeur de lecture.</p><p class="dplus-caption">Légende et information secondaire</p><div class="actions"><a class="dplus-button dplus-button--primary" href="#palette">Voir la palette</a><a class="dplus-button" href="#surfaces">Voir les surfaces</a><a class="dplus-link" href="#primitive">Lien éditorial</a></div></article>
+<article class="dplus-card"><h3 class="dplus-h3">États des sélecteurs</h3><div class="actions" role="group" aria-label="Mécanique de la planche"><button class="dplus-select" aria-pressed="true" type="button">Roue</button><button class="dplus-select" aria-pressed="false" type="button">Ticket</button><button class="dplus-select" disabled type="button">Indisponible</button></div><p><span class="dplus-pill">Exemple</span></p></article>
+</div>
+</section>
+<section class="dplus-dark dplus-section" id="surfaces"><div class="dplus-container"><h2 class="dplus-h2">Surfaces et motifs</h2><div class="dplus-grid"><div class="dplus-card dplus-wide"><div class="orbit" aria-hidden="true"></div></div><div class="dplus-card"><p class="dplus-kicker">Surface prune</p><p class="dplus-caption">Légende sur fond sombre</p><a class="dplus-link" href="#palette">Revoir les couleurs</a></div></div></div></section>
+</main>
+<script>
+const buttons = [...document.querySelectorAll("button[aria-pressed]")];
+for (const button of buttons) button.addEventListener("click", () => {
+  for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
+});
+</script>
+</body>
+</html>

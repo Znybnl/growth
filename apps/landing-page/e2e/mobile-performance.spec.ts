@@ -36,7 +36,7 @@ test("miniatures au DPR mobile et aperçu agrandi conservent leur définition", 
     await context.route("**/_vercel/insights/**", route => route.abort());
     const page = await context.newPage();
     await page.goto("/");
-    const opener = page.getByRole("button", { name: "Voir le modèle Nude Élégance — Ticket à gratter", exact: true });
+    const opener = page.getByRole("button", { name: "Agrandir Nude Élégance, Ticket à gratter", exact: true });
     await opener.scrollIntoViewIfNeeded();
     const thumbnail = opener.locator("img");
     await expect.poll(() => thumbnail.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
