@@ -5,7 +5,8 @@
 `test:poster-composition` vérifie les titres et sous-titres courts et longs,
 les logos texte et image ainsi que l’absence de logo, et l’indépendance du
 dessin de la roue vis-à-vis des lots. Il convertit aussi le SVG produit par
-le chemin serveur en PNG, vérifie la présence du décor et compare les
+le chemin serveur en PNG, vérifie l’ordre des calques (roue puis décor),
+confirme le rendu commun aux deux types de jeu et compare les
 modules du QR au lien du jeu. L’export QR seul utilise le générateur existant.
 
 `e2e/poster-christmas.spec.ts` couvre les quatre combinaisons de palette et de

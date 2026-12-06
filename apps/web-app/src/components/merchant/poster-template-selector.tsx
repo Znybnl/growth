@@ -266,7 +266,7 @@ export function PosterTemplateSelector({
       <p className="okado-label">Template</p>
       <h2 className="okado-section-title mt-2">Choisir le design de l&apos;affiche</h2>
       <p className="mt-2 text-sm leading-6 text-ash">
-        Le même design est utilisé pour la roue et le ticket ; seul le visuel central change.
+        Les modèles sont disponibles pour les roues et les tickets à gratter.
       </p>
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         {POSTER_TEMPLATE_CHOICES.map((template) => {

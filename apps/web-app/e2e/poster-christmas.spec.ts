@@ -15,8 +15,8 @@ for (const label of ["Noël rose champagne", "Noël sauge et or"]) {
       await page.goto(`/dev/template-rendering-proof?mode=poster-download&template=${template}&secondary=Une%20surprise%20pour%20les%20fêtes`);
       const option = page.getByRole("button", { name: new RegExp(`^${label}`) });
       const thumbnail = option.getByTestId("christmas-poster-thumbnail");
-      await expect(thumbnail.locator(`[data-poster-game="${game}"]`)).toHaveCount(1);
-      await expect(thumbnail.getByText("Scannez pour jouer", { exact: true })).toBeVisible();
+      await expect(thumbnail.locator('[data-poster-game="wheel"]')).toHaveCount(1);
+      await expect(thumbnail.getByText("SCANNEZ POUR JOUER", { exact: true })).toBeVisible();
       await option.scrollIntoViewIfNeeded();
       await option.screenshot({ path: info.outputPath("miniature.png"), animations: "disabled" });
       await option.click();
@@ -26,6 +26,14 @@ for (const label of ["Noël rose champagne", "Noël sauge et or"]) {
       const preview = page.getByAltText("Prévisualisation affiche");
       await expect(downloadButton).toBeEnabled();
       await expect(preview).toBeVisible();
+      const frame = page.getByTestId("poster-preview-frame");
+      const spacing = await frame.evaluate(element => ({
+        headlineSize: Number(element.getAttribute("data-headline-size")),
+        headlineLastBaseline: Number(element.getAttribute("data-headline-last-baseline")),
+        subtitleBaseline: Number(element.getAttribute("data-subtitle-first-baseline")),
+      }));
+      expect(spacing.headlineSize).toBeGreaterThan(74);
+      expect(spacing.subtitleBaseline - spacing.headlineLastBaseline).toBeLessThan(72);
       const bytes = Buffer.from(await preview.evaluate(async img => {
         const response = await fetch((img as HTMLImageElement).src);
         return Array.from(new Uint8Array(await response.arrayBuffer()));

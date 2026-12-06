@@ -112,15 +112,19 @@ test("Noël : titres et logos éditables, visuel indépendant des lots et QR dé
           };
           const layout = getPosterSubtitleLayout(campaign, poster, template);
           assert.equal(layout.lines.join(" "), subtitle);
-          const headline = getPremiumHeadlineLayout(poster.headline, poster, template, undefined, layout.top - layout.headlineGap);
-          assert.ok(headline.top + headline.lines.length * headline.size * template.headlineLineHeightMultiplier <= layout.top);
-          const args = { campaign, poster, prizes: [], qrDataUrl: "QR-NOEL", premiumBackdropSource: "DECOR-NOEL" };
+          const headline = getPremiumHeadlineLayout(poster.headline, poster, template, undefined, layout.headlineLimit);
+          const headlineBottom = headline.top + headline.size * (1 + (headline.lines.length - 1) * template.headlineLineHeightMultiplier);
+          assert.ok(Math.abs(layout.top - headlineBottom - layout.headlineGap) < 0.001);
+          const args = { campaign, poster, prizes: [], qrDataUrl: "QR-NOEL", premiumBackdropSource: "DECOR-NOEL", christmasWheelSource: "ROUE-NOEL" };
           const svg = buildPosterSvg(args);
           assert.equal(svg, buildPosterSvg({ ...args, prizes: [{ label: "Lot réel confidentiel" }] }));
-          assert.match(svg, new RegExp(`data-poster-game="${gameType}"`));
+          assert.equal(svg, buildPosterSvg({ ...args, campaign: { ...campaign, gameType: gameType === "wheel" ? "scratch" : "wheel" } }));
+          assert.match(svg, /data-poster-game="wheel"/);
+          assert.ok(svg.indexOf('href="ROUE-NOEL"') < svg.indexOf('href="DECOR-NOEL"'));
           assert.match(svg, /href="QR-NOEL"/);
           assert.match(svg, /href="DECOR-NOEL"/);
-          assert.match(svg, />Scannez pour jouer<\/text>/);
+          assert.match(svg, />SCANNEZ POUR JOUER<\/text>/);
+          assert.match(svg, /fill="url\(#christmasCta\)"/);
           assert.match(svg, /data-poster-headline="christmas"[^>]+font-family="[^"]*Cormorant/);
           assert.equal(svg.includes("Maison de test"), logoMode === "text");
           assert.equal(svg.includes("PHN2Zy8+"), logoMode === "image");
@@ -147,7 +151,7 @@ test("Noël : le PNG serveur contient le décor et le QR de diffusion du jeu", a
         },
         prizes: [],
       }, publicUrl);
-      assert.match(svg, /href="data:image\/jpeg;base64,/);
+      assert.equal((svg.match(/href="data:image\/png;base64,/g) ?? []).length, 3);
       const png = sharp(Buffer.from(svg));
       const { data, info } = await png.removeAlpha().raw().toBuffer({ resolveWithObject: true });
       const redAt = (x, y) => data[(Math.floor(y) * info.width + Math.floor(x)) * info.channels];

@@ -19,11 +19,7 @@ import type { CampaignPerformance, CampaignPosterSettings } from "@/lib/types";
 const posterFontSources = new Map<string, string>();
 const posterBackdropSources = new Map<string, string>();
 
-function getPosterBackdropSource(
-  templateId: CampaignPosterSettings["templateId"],
-  backgroundMotif: CampaignPosterSettings["backgroundMotif"],
-) {
-  const asset = getPosterTemplate(templateId, backgroundMotif).backdropAsset;
+function getPosterArtworkSource(asset: string | undefined) {
   if (!asset) {
     return undefined;
   }
@@ -34,8 +30,7 @@ function getPosterBackdropSource(
   }
 
   const filePath = path.join(process.cwd(), "public", "backgrounds", asset);
-  const mimeType = asset.endsWith(".jpg") ? "image/jpeg" : "image/png";
-  const source = `data:${mimeType};base64,${readFileSync(filePath).toString("base64")}`;
+  const source = `data:image/png;base64,${readFileSync(filePath).toString("base64")}`;
   posterBackdropSources.set(asset, source);
   return source;
 }
@@ -196,6 +191,7 @@ export async function createCampaignPosterSvg(
       light: "#ffffff",
     },
   });
+  const template = getPosterTemplate(poster.templateId, poster.backgroundMotif);
   return buildPosterSvg({
     campaign,
     poster,
@@ -206,6 +202,7 @@ export async function createCampaignPosterSvg(
       getPosterSubtitleFont(campaign.presentation.heading.fontFamily),
     ),
     logoDataSource,
-    premiumBackdropSource: getPosterBackdropSource(poster.templateId, poster.backgroundMotif),
+    premiumBackdropSource: getPosterArtworkSource(template.backdropAsset),
+    christmasWheelSource: getPosterArtworkSource(template.christmas?.wheelAsset),
   });
 }
