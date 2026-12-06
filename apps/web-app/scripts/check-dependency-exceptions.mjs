@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 const repoRoot = path.resolve(process.cwd(), "../..");
@@ -15,11 +16,19 @@ const args =
   process.platform === "win32"
     ? ["/d", "/s", "/c", `npm audit ${includeDevelopment ? "" : "--omit=dev "}--json`]
     : ["audit", ...(includeDevelopment ? [] : ["--omit=dev"]), "--json"];
-const result = spawnSync(command, args, {
-  cwd: repoRoot,
-  encoding: "utf8",
-  windowsHide: true,
-});
+const auditCache = fs.mkdtempSync(path.join(tmpdir(), "okado-npm-audit-"));
+let result;
+try {
+  result = spawnSync(command, args, {
+    cwd: repoRoot,
+    encoding: "utf8",
+    windowsHide: true,
+    // npm may restore a shared cache in CI. Isolate this audit and its descendants.
+    env: { ...process.env, npm_config_cache: auditCache },
+  });
+} finally {
+  fs.rmSync(auditCache, { recursive: true, force: true });
+}
 
 let audit;
 try {
