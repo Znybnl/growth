@@ -1,5 +1,16 @@
 # Stratégie de test — Okado
 
+## Chargement des vues marchandes — #946, #947, #948
+
+`e2e/merchant-loading.spec.ts` retarde des données synthétiques dans les
+fixtures locales pour observer les composants de chargement utilisés par
+l’Accueil, Mes jeux et Résultats à 1280 × 720, 390 × 844 et 320 × 568. Il vérifie
+les en-têtes, le remplacement des squelettes par les données, l’absence de
+débordement, le vide de Mes jeux et le chargement indépendant des détails de
+Résultats. Les suites `page-performance`, `results-visual-fixture` et
+`campaign-list-mobile-pagination` complètent la couverture des contacts,
+des filtres et de la pagination.
+
 ## Navigation du Wizard mobile — #762
 
 `e2e/wizard-mobile-navigation.spec.ts` contrôle le contexte de campagne et la

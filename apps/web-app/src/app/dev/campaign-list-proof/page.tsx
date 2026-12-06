@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import CampaignsLoading from "@/app/(merchant)/campaigns/(list)/loading";
+import { DelayedProof } from "../delayed-proof";
 import { notFound } from "next/navigation";
 import { CampaignListTable } from "@/components/merchant/campaign-list-table";
 import { CampaignListFilters } from "@/components/merchant/campaign-list-filters";
@@ -31,7 +34,7 @@ const campaigns: CampaignListItem[] = [
   })),
 ];
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string; empty?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string; empty?: string; slow?: string }> }) {
   if (process.env.NODE_ENV !== "development") notFound();
   const params = await searchParams;
   const query = params.q?.toLowerCase() ?? "";
@@ -48,17 +51,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   const requestedPage = Number.parseInt(params.page ?? "1", 10);
   const page = Number.isFinite(requestedPage) ? Math.min(Math.max(1, requestedPage), pageCount) : 1;
   const visible = filtered.slice((page - 1) * CAMPAIGN_LIST_PAGE_SIZE, page * CAMPAIGN_LIST_PAGE_SIZE);
+  const content = (
+    <div className="space-y-6">
+      <PageHeader eyebrow="Gestion des animations" title="Vos jeux" />
+      <CampaignListFilters query={params.q ?? ""} status={status} counts={counts} action="/dev/campaign-list-proof" />
+      <CampaignListTable campaigns={visible} hasGames={sourceCampaigns.length > 0} />
+      <CampaignListPagination page={page} total={filtered.length} query={params.q ?? ""} status={status} action="/dev/campaign-list-proof" />
+    </div>
+  );
+
   return (
     <MerchantShell merchant={merchant}
       user={{ id: "campaign-list-user", merchantId: merchant.id, firstName: "Camille", lastName: "Test",
         email: "campaign-list@example.test", password: "", createdAt: merchant.createdAt }}
       locations={[{ merchant, role: "owner" }]} activeLocationId={merchant.id} isSaasAdmin={false}>
-      <div className="space-y-6">
-        <PageHeader eyebrow="Gestion des animations" title="Vos jeux" />
-        <CampaignListFilters query={params.q ?? ""} status={status} counts={counts} action="/dev/campaign-list-proof" />
-        <CampaignListTable campaigns={visible} hasGames={sourceCampaigns.length > 0} />
-        <CampaignListPagination page={page} total={filtered.length} query={params.q ?? ""} status={status} action="/dev/campaign-list-proof" />
-      </div>
+      {params.slow === "1" ? (
+        <Suspense fallback={<CampaignsLoading />}><DelayedProof>{content}</DelayedProof></Suspense>
+      ) : content}
     </MerchantShell>
   );
 }

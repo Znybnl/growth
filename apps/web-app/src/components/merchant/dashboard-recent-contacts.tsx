@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { DataSkeletonStatus, SkeletonRows } from "@/components/merchant/merchant-data-skeleton";
 import { EmptyState, StatusNotice } from "@/components/ui/workspace";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDateTime, leadStatusLabel } from "@/lib/format";
@@ -23,9 +24,9 @@ export function DashboardRecentContacts(props: Props) {
       </div>
       <div className="mt-6 min-h-28">
         <Suspense fallback={
-          <p role="status" className="rounded-lg border border-fog px-4 py-6 text-sm text-ash">
-            Chargement des contacts récents…
-          </p>
+          <DataSkeletonStatus label="Chargement des contacts récents…">
+            <SkeletonRows count={5} />
+          </DataSkeletonStatus>
         }>
           <RecentContactRows {...props} />
         </Suspense>
