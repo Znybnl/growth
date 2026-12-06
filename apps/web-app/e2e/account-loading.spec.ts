@@ -59,7 +59,9 @@ test("@visual-1280 Mon compte charge le PIN et l’affiliation à la demande", a
   await expect(pin).toHaveValue("1357");
   await page.getByRole("button", { name: /Annexe test/ }).click();
   await page.getByRole("button", { name: "Afficher l’établissement", exact: true }).click();
-  await expect(pin).toBeDisabled();
+  await expect(pin).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "Chargement du PIN…" })).toBeVisible();
+  await captureVisualAt1280(page, info, "compte-pin-chargement");
   await expect(page.getByRole("button", { name: "Enregistrer", exact: true })).toBeDisabled();
   releasePin();
   await expect(pin).toHaveValue("5678");
@@ -84,4 +86,32 @@ test("@visual-1280 Mon compte ouvre Abonnement au retour de Stripe", async ({ pa
   await expect(page.getByRole("heading", { name: "Votre abonnement" })).toBeVisible();
   await expect(page.getByText("Abonnement actif", { exact: true }).first()).toBeVisible();
   await captureVisualAt1280(page, info, "compte-retour-stripe");
+});
+
+test("@visual-1280 Mon compte masque les préférences jusqu’à leur chargement", async ({ page }, info) => {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/merchant/gain-notifications", async route => {
+    await pending;
+    await route.fulfill({ json: { frequencies: ["daily"] } });
+  });
+  await page.route("**/api/merchant/reward-reminders", async route => {
+    await pending;
+    await route.fulfill({ json: { enabled: true, days: 12, canEdit: true } });
+  });
+  try {
+    await page.goto("/dev/affiliate-accounts?mode=account");
+    await page.getByRole("tab", { name: "Utilisateur" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Chargement des préférences" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Chargement du réglage" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Notifications à recevoir" })).toHaveCount(0);
+    await expect(page.getByRole("spinbutton", { name: "Nombre de jours avant l’expiration" })).toHaveCount(0);
+    await page.getByRole("heading", { name: "Relance avant expiration" }).scrollIntoViewIfNeeded();
+    await captureVisualAt1280(page, info, "compte-preferences-chargement");
+    await captureVisualAt1280(page, info, "compte-preferences-chargement", 600);
+  } finally {
+    release();
+  }
+  await expect(page.getByRole("group", { name: "Notifications à recevoir" }).getByRole("checkbox", { checked: true })).toHaveCount(1);
+  await expect(page.getByRole("spinbutton", { name: "Nombre de jours avant l’expiration" })).toHaveValue("12");
 });

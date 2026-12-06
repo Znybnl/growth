@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Clock3 } from "lucide-react";
 import { captureClientProductEvent } from "@/lib/client-product-analytics";
+import { AccountFieldsSkeleton } from "@/components/merchant/account-fields-skeleton";
 import { AccountSectionCard } from "@/components/merchant/account-section-card";
 import type { RewardReminderSettings as Settings } from "@/lib/reward-reminder-settings";
 
@@ -38,6 +39,7 @@ export function RewardReminderSettings({ accountKey }: { accountKey: string }) {
   }
   return <AccountSectionCard icon={Clock3} eyebrow="E-mails aux gagnants" title="Relance avant expiration"
     description="Un réglage commun à tous les établissements de votre compte marchand.">
+    {saved ? (
     <fieldset disabled={!saved?.canEdit || busy}>
       <legend className="sr-only">Activation et délai de la relance</legend>
       <label className="flex items-center gap-3 rounded-lg border border-border bg-white p-4 text-sm">
@@ -54,9 +56,9 @@ export function RewardReminderSettings({ accountKey }: { accountKey: string }) {
       <button type="button" onClick={save} disabled={!valid || !saved || (enabled === saved.enabled && Number(days) === saved.days)}
         className="okado-primary-action mt-4 px-4 disabled:opacity-50">{busy ? "Enregistrement…" : "Enregistrer la relance"}</button>
     </fieldset>
+    ) : !error ? <AccountFieldsSkeleton label="Chargement du réglage…" fields={2} action /> : null}
     <p className="mt-3 text-xs leading-5 text-ash">Désactivée par défaut. Une seule relance par gain, lors d’un passage quotidien le matin à heure indicative en France. Le jour de relance est calculé dans le fuseau de l’établissement, sans rattrapage d’un jour passé. Seuls les gains non retirés, encore valides et dont la validité initiale est d’au moins 20 jours sont concernés. L’e-mail initial de gain reste inchangé.</p>
     {saved && !saved.canEdit ? <p className="mt-2 text-sm text-ash">Seul un propriétaire ou administrateur du compte peut modifier ce réglage commun.</p> : null}
-    {!saved && !error ? <p role="status" className="mt-3 text-sm">Chargement du réglage…</p> : null}
     {message ? <p role="status" className="mt-3 text-sm text-green-800">{message}</p> : null}
     {error ? <p role="alert" className="mt-3 text-sm text-red-700">{error}</p> : null}
   </AccountSectionCard>;
