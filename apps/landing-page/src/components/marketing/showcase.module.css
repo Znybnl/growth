@@ -583,7 +583,7 @@
 .merchantGainComposition { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 11px 14px; padding: 16px; border: 1px solid #e8dfea; border-radius: 12px; background: #fff; }
 .merchantGainLot { grid-column: 1 / -1; display: grid; gap: 6px; min-width: 0; }
 .merchantGainLot > span, .merchantGainStep > span { color: #65566b; font-size: 10px; font-weight: 750; letter-spacing: .1em; }
-.merchantGainLot img { display: block; width: 100%; max-width: 220px; height: auto; }
+.merchantGainLabel { max-width: 100%; margin: 0; color: #172033; font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .merchantGainStep { display: grid; justify-items: start; gap: 7px; min-width: 0; }
 .merchantGainStep img { display: block; width: auto; max-width: 100%; height: 32px; object-fit: contain; object-position: left center; }
 .merchantContactsCopy > .merchantCardHeader { margin-bottom: 8px; }

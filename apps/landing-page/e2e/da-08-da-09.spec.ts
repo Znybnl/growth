@@ -31,6 +31,8 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   ]);
   await expect(merchant.getByTestId("merchant-prize-values").locator("dt")).toHaveText(["Probabilité", "Stock", "Coût estimé"]);
   await expect(merchant.getByTestId("merchant-prize-values").locator("dd")).toHaveText(["10 %", "20", "4,00 €"]);
+  const gainLabel = merchant.getByTestId("merchant-gain-label");
+  await expect(gainLabel).toHaveText("Massage éclat visage — 30 minutes");
   await expect(merchant).not.toContainText(/Adresse de démon|nextjs-portal|Exemple fictif|données de démonstration/i);
   await expect(merchant.getByRole("link", { name: "Découvrir le suivi des gains" })).toHaveAttribute("href", "/comment-ca-marche");
   await expect(merchant).toContainText("Le consentement à recevoir des offres reste facultatif et indépendant du jeu et des gains.");
@@ -72,6 +74,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
     for (const section of [merchant, gifts]) {
       expect(await section.evaluate(element => element.scrollWidth), `débordement de ${await section.getAttribute("id")} à ${width}px`).toBeLessThanOrEqual(await section.evaluate(element => element.clientWidth) + 1);
     }
+    expect(await gainLabel.evaluate(element => element.scrollWidth), `libellé de lot tronqué à ${width}px`).toBeLessThanOrEqual(await gainLabel.evaluate(element => element.clientWidth));
     const images = await page.locator("#suivi img, #fonctionnalites img").evaluateAll((nodes) => nodes.map((node) => {
       const image = node as HTMLImageElement;
       return { complete: image.complete, width: image.naturalWidth, src: image.currentSrc };

@@ -9,7 +9,6 @@ import merchantAppearanceControls from "../../../public/images/homepage/da-08-09
 import merchantPrizeRow from "../../../public/images/homepage/da-08-09/merchant/prize-row.webp";
 import merchantPosterA4 from "../../../public/images/homepage/da-08-09/merchant/poster-a4-preview.webp";
 import merchantPosterA5 from "../../../public/images/homepage/da-08-09/merchant/poster-a5-preview.webp";
-import merchantGainLot from "../../../public/images/homepage/da-08-09/merchant/gain-lot.webp";
 import merchantGainStatus from "../../../public/images/homepage/da-08-09/merchant/gain-status.webp";
 import merchantGainAction from "../../../public/images/homepage/da-08-09/merchant/gain-action.webp";
 import vis10Desktop from "../../../public/images/homepage/da-04-05/vis-10-desktop.webp";
@@ -577,7 +576,12 @@ export function CompactTracking() {
               <div><p>05 · Gains</p><h3>Suivez les retraits</h3></div>
             </header>
             <div className={styles.merchantGainComposition} aria-label="Exemple de suivi d’un gain à retirer">
-              <div className={styles.merchantGainLot}><span>LOT</span><Image src={merchantGainLot} alt="" aria-hidden="true" /></div>
+              <div className={styles.merchantGainLot}>
+                <span>LOT</span>
+                <p className={styles.merchantGainLabel} data-testid="merchant-gain-label">
+                  Massage éclat visage — 30 minutes
+                </p>
+              </div>
               <div className={styles.merchantGainStep}><span>STATUT</span><Image src={merchantGainStatus} alt="Gain à retirer" /></div>
               <div className={styles.merchantGainStep}><span>RETRAIT</span><Image src={merchantGainAction} alt="Action : Marquer récupéré" /></div>
             </div>

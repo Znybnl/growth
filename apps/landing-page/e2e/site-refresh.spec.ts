@@ -113,7 +113,7 @@ test("galerie : accès aux aperçus des roues à 1280 × 600 @visual-1280", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
 });
 
-test("l’accueil expose son parcours, les secteurs et un suivi compact", async ({ page }, info) => {
+test("l’accueil expose son parcours, les secteurs et un tableau de suivi explicite", async ({ page }, info) => {
   await page.goto("/");
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
   const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
@@ -132,7 +132,7 @@ test("l’accueil expose son parcours, les secteurs et un suivi compact", async 
   for (const [label, href] of [["Explorer la beauté", "/instituts-beaute"], ["Explorer la restauration", "/restaurants"], ["Essayer le ticket boutique", "#demo-retail"]]) {
     await expect(sectors.getByRole("link", { name: label })).toHaveAttribute("href", href);
   }
-  await expect(page.locator("#suivi dt")).toHaveText(["Participations", "Gains attribués", "Lots récupérés"]);
+  await expect(page.locator("#suivi dt")).toHaveText(["Probabilité", "Stock", "Coût estimé"]);
   await expect(page.locator("#suivi")).toContainText("Il ne prouve pas, à lui seul, une vente supplémentaire");
   await expect(page.locator("#suivi").getByTestId("merchant-digest-example")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("home-hero.png") });
