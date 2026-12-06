@@ -176,9 +176,9 @@ const CHRISTMAS_COMPOSITION = {
   qrX: 448,
   qrY: 500,
   qrSize: 248,
-  ctaX: 392,
+  ctaX: 382,
   ctaY: 779,
-  ctaWidth: 360,
+  ctaWidth: 380,
   ctaHeight: 72,
   ctaRotation: 0,
 } satisfies Partial<PosterTemplateConfig>;
@@ -631,7 +631,7 @@ export const POSTER_TEMPLATES: PosterTemplateConfig[] = [
     backdropAsset: "christmas-rose-poster.png",
     christmas: {
       paper: "#f7e4e6", wheelAsset: "christmas-rose-wheel.png",
-      buttonLight: "#ca7182", buttonMiddle: "#c76b7e", buttonDark: "#ad5268",
+      buttonLight: "#d88796", buttonMiddle: "#d47f90", buttonDark: "#c16f83",
     },
     wheel: {
       winColor: "#cf8090", alternateWinColor: "#fff3e7",
@@ -653,7 +653,7 @@ export const POSTER_TEMPLATES: PosterTemplateConfig[] = [
     backdropAsset: "christmas-sage-poster.png",
     christmas: {
       paper: "#edf0e3", wheelAsset: "christmas-sage-wheel.png",
-      buttonLight: "#839879", buttonMiddle: "#7d936f", buttonDark: "#687f5d",
+      buttonLight: "#96a88d", buttonMiddle: "#90a284", buttonDark: "#7d936f",
     },
     wheel: {
       winColor: "#849575", alternateWinColor: "#fff3d9",

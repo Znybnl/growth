@@ -1075,7 +1075,7 @@ function renderQrAndCta(qrDataUrl: string, template: PosterTemplateConfig) {
       <g data-poster-christmas-qr="" filter="url(#posterSoftShadow)">
         <rect x="${qrX - inset}" y="${qrY - inset}" width="${frameSize}" height="${frameSize}" rx="28" fill="#ffffff" stroke="${qrFrame}" stroke-width="3"/>
         <image href="${escapeXml(qrDataUrl)}" x="${qrX}" y="${qrY}" width="${qrSize}" height="${qrSize}"/>
-        <rect x="${ctaX}" y="${buttonY}" width="${ctaWidth}" height="${ctaHeight}" rx="36" fill="url(#christmasCta)" stroke="#ffffff" stroke-width="4"/>
+        <rect x="${ctaX}" y="${buttonY}" width="${ctaWidth}" height="${ctaHeight}" rx="36" fill="url(#christmasCta)" stroke="#ffffff" stroke-width="6"/>
         <text x="${ctaX + ctaWidth / 2}" y="${buttonY + 48}" text-anchor="middle" fill="#ffffff"
           font-family="${SAFE_FONT}" font-size="27" font-weight="800">SCANNEZ POUR JOUER</text>
       </g>
@@ -1506,9 +1506,9 @@ export function buildPosterSvg(args: {
         </linearGradient>
         ${template.christmas ? `<filter id="christmasBrightness" color-interpolation-filters="sRGB">
           <feComponentTransfer>
-            <feFuncR type="linear" slope="1.04" intercept="0.02"/>
-            <feFuncG type="linear" slope="1.04" intercept="0.02"/>
-            <feFuncB type="linear" slope="1.04" intercept="0.02"/>
+            <feFuncR type="linear" slope="1" intercept="0.18"/>
+            <feFuncG type="linear" slope="1" intercept="0.18"/>
+            <feFuncB type="linear" slope="1" intercept="0.18"/>
           </feComponentTransfer>
         </filter>
         <linearGradient id="christmasCta" x1="0%" y1="0%" x2="0%" y2="100%">
