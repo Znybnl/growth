@@ -39,17 +39,17 @@ for (const label of ["Noël rose champagne", "Noël sauge et or"]) {
         const { data, info: dimensions } = await sharp(bytes).resize({ width }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
         const scale = width / 794;
         const pixel = (x: number, y: number) => data[(Math.floor(y * scale) * width + Math.floor(x * scale)) * dimensions.channels];
-        const module = 248 / (matrix.size + 2);
+        const moduleSize = 248 / (matrix.size + 2);
         let mismatches = 0;
         for (let row = 0; row < matrix.size; row++) {
           for (let col = 0; col < matrix.size; col++) {
-            if ((pixel(448 + module * (col + 1.5), 500 + module * (row + 1.5)) < 128) !== Boolean(matrix.get(row, col))) mismatches++;
+            if ((pixel(448 + moduleSize * (col + 1.5), 500 + moduleSize * (row + 1.5)) < 128) !== Boolean(matrix.get(row, col))) mismatches++;
           }
         }
         expect(mismatches).toBe(0);
-        const quiet = 3.8 * module;
-        expect(pixel(448 + module - quiet, 624)).toBeGreaterThan(245);
-        expect(pixel(696 - module + quiet, 624)).toBeGreaterThan(245);
+        const quiet = 3.8 * moduleSize;
+        expect(pixel(448 + moduleSize - quiet, 624)).toBeGreaterThan(245);
+        expect(pixel(696 - moduleSize + quiet, 624)).toBeGreaterThan(245);
       }
 
       const downloading = page.waitForEvent("download");
