@@ -594,7 +594,7 @@ export function getPosterSubtitleLayout(
       ? template.headlineY
       : logo.bottomY + (template.headlineLogoGapPx ?? 0);
     const earliestTop = headlineTop + 72 + headlineGap;
-    let fontSize = 27;
+    let fontSize = 29;
     let lineHeight = fontSize * 1.15;
     let lines = wrapIvorySubtitle(text, width, fontSize, 0);
     let top = bottom - fontSize - Math.max(0, lines.length - 1) * lineHeight;
@@ -844,7 +844,7 @@ function renderHeadline(campaign: Campaign, poster: CampaignPosterSettings, temp
     const lineHeight = layout.size * (template.headlineLineHeightMultiplier ?? 1);
     return `
       <text data-poster-headline="christmas" x="${layout.x}" y="${layout.top + layout.size * 0.82}"
-        text-anchor="middle" fill="${color}" font-family="${family}" font-size="${layout.size}" font-weight="700">
+        text-anchor="middle" fill="${color}" font-family="${family}" font-size="${layout.size}" font-weight="${template.headlineFontWeight ?? 700}">
         ${layout.lines.map((line, index) => `<tspan x="${layout.x}" dy="${index === 0 ? 0 : lineHeight}">${escapeXml(line)}</tspan>`).join("")}
       </text>
     `;
