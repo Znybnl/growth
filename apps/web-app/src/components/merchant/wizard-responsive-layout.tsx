@@ -18,21 +18,21 @@ export function useWizardLayout() {
       const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
       const scroller = node.closest("main");
       const grid = node.querySelector(".wizard-layout");
-      const progress = node.querySelector(".wizard-progress");
       const toolbarHeight = node.querySelector(".wizard-save-toolbar")?.getBoundingClientRect().height ?? 0;
       node.style.setProperty("--wizard-toolbar-height", `${toolbarHeight}px`);
       const bottom = Math.min(viewportHeight, scroller?.getBoundingClientRect().bottom ?? viewportHeight);
       // Use the initial scroll position, so scrolling never changes the layout
       // or shifts the form sideways. Observe actual headers as they wrap.
       const gridTop = (grid?.getBoundingClientRect().top ?? 0) + (scroller?.scrollTop ?? window.scrollY);
-      const progressHeight = width >= 1200 ? 0 : (progress?.getBoundingClientRect().height ?? 0) + 20;
-      const availableHeight = Math.round(bottom - gridTop - progressHeight - 16);
+      // In compact inline mode the preview sits beside the progress row, so
+      // measure from the start of the grid instead of subtracting that row.
+      const availableHeight = Math.round(bottom - gridTop - 16);
       setSize((previous) => previous.width === width && previous.availableHeight === availableHeight
         ? previous : { width, availableHeight });
     };
     const observer = new ResizeObserver(update);
     observer.observe(node);
-    for (const child of node.querySelectorAll(".wizard-heading, .wizard-progress, .wizard-save-toolbar")) observer.observe(child);
+    for (const child of node.querySelectorAll(".wizard-heading, .wizard-save-toolbar")) observer.observe(child);
     window.addEventListener("resize", update);
     window.visualViewport?.addEventListener("resize", update);
     update();

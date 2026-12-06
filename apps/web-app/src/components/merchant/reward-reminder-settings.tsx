@@ -40,8 +40,8 @@ export function RewardReminderSettings({ accountKey }: { accountKey: string }) {
     description="Un réglage commun à tous les établissements de votre compte marchand.">
     <fieldset disabled={!saved?.canEdit || busy}>
       <legend className="sr-only">Activation et délai de la relance</legend>
-      <label className="flex items-start gap-3 rounded-lg border border-border bg-white p-4 text-sm">
-        <input type="checkbox" form="reward-reminder-preferences" checked={enabled} onChange={event => { setEnabled(event.target.checked); setMessage(""); }} className="mt-0.5 h-4 w-4 accent-aubergine" />
+      <label className="flex items-center gap-3 rounded-lg border border-border bg-white p-4 text-sm">
+        <input type="checkbox" form="reward-reminder-preferences" checked={enabled} onChange={event => { setEnabled(event.target.checked); setMessage(""); }} className="h-4 w-4 shrink-0 accent-aubergine" />
         <span>Relancer les gagnants avant l’expiration de leur gain</span>
       </label>
       <label className="mt-4 block text-sm text-graphite">Nombre de jours avant l’expiration

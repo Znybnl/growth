@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openWizardPreviewFrame } from "./helpers/wizard-preview";
 import { CHRISTMAS_SCRATCH_TEMPLATES, christmasScratchTemplate } from "../src/lib/christmas-scratch-templates";
 const SELECTABLE_FESTIVE_TEMPLATES = CHRISTMAS_SCRATCH_TEMPLATES.filter(({ id }) => id !== "scratch-christmas-retro");
 const NON_SEASONAL_TEMPLATES = new Set([
@@ -213,8 +214,7 @@ test("@visual-1280 tickets festifs dans le wizard et aperçu, 1280×720 / 1280×
       await expect(card).toHaveAttribute("aria-pressed", "true");
       if (NON_SEASONAL_TEMPLATES.has(theme.id)) await expect(card).not.toContainText(/noël/i);
       await captureVisualAt1280(page, info, theme.id, height);
-      await page.getByRole("button", { name: "Voir l’aperçu", exact: true }).click();
-      const frame = page.getByRole("dialog", { name: "Aperçu du jeu" }).frameLocator('iframe[data-replay-preview]');
+      const frame = await openWizardPreviewFrame(page);
       await expect(frame.locator(`canvas[data-foil-texture="${theme.id}"]`)).toHaveAttribute("data-foil-loaded", "true");
       await captureVisualAt1280(page, info, `${theme.id}-apercu`, height);
       await page.keyboard.press("Escape");

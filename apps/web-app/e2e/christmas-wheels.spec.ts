@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { CHRISTMAS_WHEEL_THEMES } from "../src/lib/christmas-wheel-themes";
 import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 import { selectWizardStep } from "./helpers/wizard-step";
+import { openWizardPreviewFrame } from "./helpers/wizard-preview";
 
 test.beforeEach(async ({ page, context, baseURL }) => {
   await rejectAnalyticsForVisualTests(context, baseURL!);
@@ -125,9 +126,7 @@ test("@visual-1280 les trois modèles dans le vrai wizard, 1280×720 et 1280×60
       await expect(card.locator("img")).toHaveJSProperty("complete", true);
       await captureVisualAt1280(page, info, theme.id, height);
       await expect(page.getByTestId("wizard-footer").getByRole("button", { name: /Enregistrer/ })).toBeEnabled();
-      await page.getByRole("button", { name: "Voir l’aperçu", exact: true }).click();
-      const dialog = page.getByRole("dialog", { name: "Aperçu du jeu" });
-      const phone = dialog.frameLocator('iframe[data-replay-preview]');
+      const phone = await openWizardPreviewFrame(page);
       await expect(phone.getByRole("button", { name: "Jouer à la roue" })).toBeInViewport();
       await expect(phone.locator(`img[data-template-art="${theme.id}"]`)).toHaveJSProperty("complete", true);
       await captureVisualAt1280(page, info, `${theme.id}-apercu`, height);

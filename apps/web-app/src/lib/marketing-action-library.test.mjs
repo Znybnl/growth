@@ -80,6 +80,13 @@ test("catalogue : 7 services sans réservation, URL réutilisables et destinatio
   assert.throws(() => library.normalizeMarketingActionUrl("website", "halle_gourmande82"), /adresse web publique/);
   assert.equal(library.configuredMarketingUrl({ instagramUrl: "https://halle_gourmande82/" }, "instagram"), "https://www.instagram.com/halle_gourmande82");
   const accountInput = { email: "owner@example.test", redemptionPin: "0000" };
+  const accountWithoutNames = parseMerchantAccountSettingsInput({ ...accountInput, firstName: "", lastName: "" });
+  assert.equal(accountWithoutNames.firstName, "");
+  assert.equal(accountWithoutNames.lastName, "");
+  const accountForm = readFileSync(new URL("../components/merchant/account-settings-form.tsx", import.meta.url), "utf8");
+  assert.match(accountForm, /Prénom <span className="text-xs">\(facultatif\)<\/span>/);
+  assert.match(accountForm, /Nom <span className="text-xs">\(facultatif\)<\/span>/);
+  assert.doesNotMatch(accountForm.slice(accountForm.indexOf("Prénom"), accountForm.indexOf("E-mail de connexion")), /required/);
   assert.equal(parseMerchantAccountSettingsInput({ ...accountInput, websiteUrl: "halle_gourmande82" }).websiteUrl, "https://halle_gourmande82/");
   assert.equal(new URL(parseMerchantAccountSettingsInput({ ...accountInput, instagramUrl: "halle_gourmande82" }).instagramUrl).href, "https://www.instagram.com/halle_gourmande82");
   assert.equal(new URL(parseMerchantAccountSettingsInput({ ...accountInput, instagramUrl: "https://halle_gourmande82/" }).instagramUrl).href, "https://www.instagram.com/halle_gourmande82");

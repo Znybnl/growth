@@ -382,29 +382,27 @@ export function AccountSettingsForm({
         icon={UserRound}
       >
         <p className="mb-4 text-xs text-ash">
-          <span className="text-coral-alert" aria-hidden="true">*</span> Champs obligatoires
+          Le prénom et le nom sont facultatifs. L’e-mail de connexion est obligatoire.
         </p>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <label className="text-sm">
             <span className="mb-2 block text-ash">
-              Prénom <span className="text-coral-alert" aria-hidden="true">*</span>
+              Prénom <span className="text-xs">(facultatif)</span>
             </span>
             <input
               value={form.firstName}
               onChange={(event) => updateField("firstName", event.target.value)}
               className={inputClass}
-              required
             />
           </label>
           <label className="text-sm">
             <span className="mb-2 block text-ash">
-              Nom <span className="text-coral-alert" aria-hidden="true">*</span>
+              Nom <span className="text-xs">(facultatif)</span>
             </span>
             <input
               value={form.lastName}
               onChange={(event) => updateField("lastName", event.target.value)}
               className={inputClass}
-              required
             />
           </label>
           <label className="text-sm md:col-span-2">
@@ -421,9 +419,10 @@ export function AccountSettingsForm({
           </label>
         </div>
         </AccountSectionCard>
-        <GainNotificationSettings key={selectedMerchant.id} locationId={selectedMerchant.id}
-          merchantName={selectedMerchant.companyName} email={notificationEmail}
-          timeZone={selectedMerchant.timeZone ?? "Europe/Paris"} />
+        <GainNotificationSettings
+          establishments={locations.map(({ merchant: location }) => location.companyName)}
+          email={notificationEmail}
+        />
         <RewardReminderSettings key={selectedMerchant.workspaceId ?? selectedMerchant.id} accountKey={selectedMerchant.workspaceId ?? selectedMerchant.id} />
         {loadAffiliate && !affiliation.data ? (
           <AccountDetailFeedback loading="Chargement de l’affiliation…"

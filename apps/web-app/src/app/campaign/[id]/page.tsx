@@ -16,6 +16,7 @@ type CampaignPageProps = {
   searchParams: Promise<{
     preview?: string;
     previewToken?: string;
+    previewEmbed?: string;
   }>;
 };
 
@@ -118,8 +119,9 @@ function InvalidPreviewNotice() {
 
 export default async function CampaignPage({ params, searchParams }: CampaignPageProps) {
   const { id } = await params;
-  const { preview, previewToken } = await searchParams;
+  const { preview, previewToken, previewEmbed } = await searchParams;
   const isPreview = preview === "1";
+  const isPreviewEmbed = previewEmbed === "1";
   const hasValidPreviewToken = Boolean(
     isPreview && previewToken && verifyPreviewAccessToken(previewToken, id),
   );
@@ -146,6 +148,7 @@ export default async function CampaignPage({ params, searchParams }: CampaignPag
         campaignId={id}
         initialCampaign={previewCampaign}
         isPreview
+        showPreviewDownload={!isPreviewEmbed}
         previewToken={previewToken ?? issuePreviewAccessToken(id)}
       />
     );
@@ -178,6 +181,7 @@ export default async function CampaignPage({ params, searchParams }: CampaignPag
       campaignId={id}
       initialCampaign={campaign}
       isPreview={isPreview}
+      showPreviewDownload={!isPreviewEmbed}
       previewToken={previewToken}
     />
   );

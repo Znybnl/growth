@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { assertNoPageOverflow, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
+import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 
 for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600 }, { width: 390, height: 844 }, { width: 320, height: 740 }, { width: 412, height: 844 }]) {
   test(`@visual-1280 Mon compte : navigation stable au défilement ${viewport.width}x${viewport.height}`, async ({ page, context, baseURL }, info) => {
@@ -33,6 +33,32 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600
     await assertNoPageOverflow(page);
     await page.screenshot({ path: info.outputPath(`account-scrolled-${viewport.width}x${viewport.height}.png`) });
     await tabs.getByRole("tab", { name: "Utilisateur", exact: true }).click();
+    await main.evaluate(node => { node.scrollTop = 0; });
+    const firstNameLabel = page.getByText("Prénom (facultatif)", { exact: true });
+    const lastNameLabel = page.getByText("Nom (facultatif)", { exact: true });
+    await expect(firstNameLabel).toBeInViewport();
+    await expect(lastNameLabel).toBeInViewport();
+    if (viewport.width === 1280) {
+      await captureVisualAt1280(page, info, "mon-compte-noms-facultatifs", viewport.height);
+    }
+    const notifications = page.locator("section").filter({ has: page.getByRole("heading", { name: "Notifications de gains" }) });
+    await notifications.scrollIntoViewIfNeeded();
+    const notificationHeading = notifications.getByRole("heading", { name: "Notifications de gains" });
+    const sectionBox = await notifications.boundingBox();
+    const tabsBox = await tabs.boundingBox();
+    expect(sectionBox).not.toBeNull();
+    expect(tabsBox).not.toBeNull();
+    if (sectionBox!.y < tabsBox!.y + tabsBox!.height + 20) {
+      await main.evaluate((node, offset) => { node.scrollTop -= offset; }, tabsBox!.y + tabsBox!.height + 20 - sectionBox!.y);
+    }
+    await expect(notificationHeading).toBeInViewport();
+    const [visibleSection, visibleTabs] = await Promise.all([notifications.boundingBox(), tabs.boundingBox()]);
+    expect(visibleSection!.y).toBeGreaterThanOrEqual(visibleTabs!.y + visibleTabs!.height + 12);
+    await expect(notifications).toContainText("Ce réglage est personnel et s’applique à tous les établissements auxquels vous avez accès.");
+    await expect(notifications).toContainText("Maison Douceur — deuxième site");
+    if (viewport.width === 1280) {
+      await captureVisualAt1280(page, info, "mon-compte-notifications-globales", viewport.height);
+    }
     await page.getByLabel("Prénom").fill("Camille modifiée");
     await main.evaluate(node => { node.scrollTop = node.scrollHeight; });
     await tabs.getByRole("tab", { name: "Abonnement", exact: true }).click();

@@ -31,10 +31,10 @@ registerHooks({
   },
 });
 
-const { dispatchBrevoEventRetries } = await import("./brevo.ts");
+const { dispatchBrevoEventRetries, emitBrevoOnboardingMilestone } = await import("./brevo.ts");
 const job = {
   dedupe_key: "hashed-retry-key", merchant_id: "merchant-demo", merchant_user_id: "user-demo",
-  event_name: "okado_trial_started", event_properties: { merchant_id: "merchant-demo" },
+  event_name: "okado_trial_started", event_properties: { merchant_id: "merchant-demo", is_backfill: true },
   attempts: 2, created_at: "2026-11-17T10:00:00.000Z",
 };
 let state;
@@ -63,6 +63,71 @@ function makeDb(row = job) {
   };
 }
 
+function makeEmissionDb() {
+  const state = { inserted: [], updates: [] };
+  return {
+    ...state,
+    inserted: state.inserted,
+    updates: state.updates,
+    from(table) {
+      assert.equal(table, "brevo_event_deliveries");
+      return {
+        select() {
+          return { eq() { return { maybeSingle: async () => ({ data: null, error: null }) }; } };
+        },
+        insert(values) {
+          state.inserted.push(values);
+          return { error: null };
+        },
+        update(values) {
+          state.updates.push(values);
+          return { eq: async () => ({ error: null }) };
+        },
+      };
+    },
+  };
+}
+
+async function captureOnboardingEvent(properties) {
+  const previousKey = process.env.BREVO_API_KEY;
+  const previousSequenceSync = process.env.BREVO_SEQUENCE_STATE_ATTRIBUTES_ENABLED;
+  const previousFetch = globalThis.fetch;
+  const merchant = {
+    id: "merchant-test", companyName: "Test merchant", logoText: "OK", createdAt: "2026-12-01T10:00:00Z",
+    stripeSubscriptionStatus: "none", timeZone: "Europe/Paris", onboardingCompleted: false,
+  };
+  const user = {
+    id: "user-test", merchantId: merchant.id, firstName: "Test", lastName: "Merchant",
+    email: "merchant@example.test", password: "", createdAt: "2026-12-01T10:00:00Z",
+  };
+  try {
+    process.env.BREVO_API_KEY = "test-api-key";
+    process.env.BREVO_SEQUENCE_STATE_ATTRIBUTES_ENABLED = "false";
+    state.db = makeEmissionDb();
+    let payload;
+    globalThis.fetch = async (url, options) => {
+      assert.equal(url, "https://api.brevo.com/v3/events");
+      payload = JSON.parse(options.body);
+      return new Response(null, { status: 204 });
+    };
+    const result = await emitBrevoOnboardingMilestone({
+      merchant,
+      user,
+      eventName: "okado_onboarding_completed",
+      dedupeKey: "onboarding_completed:merchant-test",
+      properties,
+    });
+    assert.equal(result, "sent");
+    return { payload, ledger: state.db.inserted[0] };
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousKey === undefined) delete process.env.BREVO_API_KEY;
+    else process.env.BREVO_API_KEY = previousKey;
+    if (previousSequenceSync === undefined) delete process.env.BREVO_SEQUENCE_STATE_ATTRIBUTES_ENABLED;
+    else process.env.BREVO_SEQUENCE_STATE_ATTRIBUTES_ENABLED = previousSequenceSync;
+  }
+}
+
 beforeEach(() => {
   state = globalThis.__brevoWorker = { logs: [], db: null };
 });
@@ -77,6 +142,7 @@ test("un HTTP 503 conserve l’événement en reprise et ne journalise pas l’a
       const payload = JSON.parse(options.body);
       assert.equal(payload.event_date, job.created_at);
       assert.equal(payload.identifiers.email_id, "merchant@example.test");
+      assert.equal(payload.event_properties.is_backfill, true);
       return new Response(null, { status: 503 });
     };
     const result = await dispatchBrevoEventRetries();
@@ -90,6 +156,19 @@ test("un HTTP 503 conserve l’événement en reprise et ne journalise pas l’a
     if (previousKey === undefined) delete process.env.BREVO_API_KEY;
     else process.env.BREVO_API_KEY = previousKey;
   }
+});
+
+test("les événements ordinaires portent is_backfill=false", async () => {
+  const { payload, ledger } = await captureOnboardingEvent();
+  assert.equal(payload.event_properties.is_backfill, false);
+  assert.equal(ledger.event_properties.is_backfill, false);
+  assert.equal(Object.hasOwn(payload.event_properties, "backfill_run_id"), false);
+});
+
+test("un événement historique conserve is_backfill=true", async () => {
+  const { payload, ledger } = await captureOnboardingEvent({ is_backfill: true });
+  assert.equal(payload.event_properties.is_backfill, true);
+  assert.equal(ledger.event_properties.is_backfill, true);
 });
 
 test("une réponse réseau ambiguë passe à vérifier sans nouvelle échéance", async () => {

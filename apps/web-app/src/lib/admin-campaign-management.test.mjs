@@ -87,6 +87,7 @@ function fakeDb() {
         }
         const rows = table === "campaigns" ? state.campaigns
           : table === "merchant_users" ? [{id:"user-root",merchant_id:"root"}]
+          : table === "merchants" && projection?.includes("merchant_users!merchant_users_merchant_id_fkey!inner") ? state.accountRows
           : Object.values(state.profiles).map(p => ({id:p.id,company_name:p.companyName,location_status:p.locationStatus ?? "active",city:p.city}));
         let data = rows.filter(row => filters.every(filter => filter(row)));
         if (projection?.includes("merchant_users!merchant_users_merchant_id_fkey!inner") && state.accountUserMerchants) {
@@ -103,6 +104,7 @@ beforeEach(() => {
   state = globalThis.__adminCampaignTest = {
     session:{user:{id:"admin-user",email:adminEmail},merchant:{id:"admin-own-location"}},
     profiles:{root:{id:"root",companyName:"Marchand pilote"},site:{id:"site",companyName:"Établissement pilote",logoText:"Logo marchand"},other:{id:"other",companyName:"Autre marchand"}},
+    accountRows:[{id:"root",company_name:"Marchand pilote",city:null,location_status:"active",merchant_users:[{email:"contact@marchand.test"}]},{id:"other",company_name:"Autre marchand",city:null,location_status:"active",merchant_users:[{email:"other@marchand.test"}]},{id:"anonymous",company_name:null,city:null,location_status:"active",merchant_users:[{email:"user@marchand.test"}]},{id:"empty",company_name:null,city:null,location_status:"active",merchant_users:[]}],
     associated:{root:["root","site"],site:["site"],other:["other"]},
     campaigns:[{id:"existing",merchant_id:"site",title:"Jeu existant",is_active:true,created_at:"2026-10-01",campaign_local_settings:{}},{id:"foreign",merchant_id:"other",title:"Autre jeu",is_active:false,created_at:"2026-09-01"}],
     reads:[],projections:[],saves:[],posters:[],logs:[],qrUrls:[],analytics:[],
@@ -469,12 +471,12 @@ test("duplication : échec partiel explicitement remonté sans recommencer les c
   assert.deepEqual((await response.json()).created.map(c=>c.locationId),["root"]);
   assert.equal(state.saves.length,1);
 });
-test("sélecteur admin léger : pagination/recherche sans données personnelles ou statistiques", async () => {
+test("sélecteur admin : e-mail du compte et établissements identifiables seulement", async () => {
   const result=await getAdminDuplicationAccounts(adminEmail,"100%_",NaN);
   assert.equal(result.page,1);assert.equal(state.pattern,"%100\\%\\_%");
-  assert.deepEqual(Object.keys(result.accounts[0]),["id","companyName","city"]);
+  assert.deepEqual(result.accounts,[{id:"root",companyName:"Marchand pilote",email:"contact@marchand.test"},{id:"other",companyName:"Autre marchand",email:"other@marchand.test"},{id:"anonymous",email:"user@marchand.test"}]);
   assert.deepEqual(state.reads,["merchants"]);
-  assert.equal(state.projections[0],"id,company_name,city,merchant_users!merchant_users_merchant_id_fkey!inner(id)");
+  assert.equal(state.projections[0],"id,company_name,city,merchant_users!merchant_users_merchant_id_fkey!inner(email)");
 });
 
 test("sélecteur : utilise le rattachement du compte, jamais les destinataires de notifications", async () => {
@@ -488,7 +490,7 @@ test("sélecteur : utilise le rattachement du compte, jamais les destinataires d
 });
 
 test("sélecteur : pagination de comptes au-delà de 50 et page vide", async () => {
-  state.profiles = Object.fromEntries(Array.from({length: 105}, (_, i) => [`account-${i}`, {id:`account-${i}`,companyName:`Compte ${i}`} ]));
+  state.accountRows = Array.from({length: 105}, (_, i) => ({id:`account-${i}`,company_name:`Compte ${i}`,location_status:"active",merchant_users:[{email:`user-${i}@merchant.test`}]}));
   const first = await getAdminDuplicationAccounts(adminEmail, "", 1);
   const second = await getAdminDuplicationAccounts(adminEmail, "", 2);
   const third = await getAdminDuplicationAccounts(adminEmail, "", 3);

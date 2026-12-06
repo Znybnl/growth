@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
+import { openWizardPreviewFrame } from "./helpers/wizard-preview";
 
 test.beforeEach(async ({ page, context, baseURL }) => {
   await rejectAnalyticsForVisualTests(context, baseURL!);
@@ -44,9 +45,8 @@ test("@visual-1280 Nude : tous les lots dans le vrai cadre du wizard à 1280×72
   for (const height of [720, 600]) {
     await page.setViewportSize({ width: 1280, height });
     await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=beauty-nude&business=beauty&prizes=headspa");
-    await page.getByRole("button", { name: "Voir l’aperçu", exact: true }).click();
-    const dialog = page.getByRole("dialog", { name: "Aperçu du jeu" });
-    const labels = dialog.frameLocator('iframe[data-replay-preview]').getByTestId("game-wheel-frame").locator("svg text");
+    const preview = await openWizardPreviewFrame(page);
+    const labels = preview.getByTestId("game-wheel-frame").locator("svg text");
     await expect(labels).toHaveCount(8);
     expect((await labels.allTextContents()).some(text => text.includes("HEADSPA"))).toBe(true);
     await expect.poll(async () => Number(await labels.filter({hasText:/LUXOPUNCTURE/}).getAttribute("font-size"))).toBeLessThan(25);

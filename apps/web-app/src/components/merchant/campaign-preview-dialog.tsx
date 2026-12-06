@@ -1,11 +1,12 @@
 "use client";
 
-import { LoaderCircle, X } from "lucide-react";
+import { Download, LoaderCircle, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { DialogShell } from "@/components/ui/dialog";
 import styles from "./campaign-preview-dialog.module.css";
 import { GAME_PREVIEW_VIEWPORT } from "@/lib/game-preview-viewport";
+import { downloadGamePreviewImage } from "@/lib/game-preview-image";
 
 const PREVIEW_PATH = (campaignId: string) => `/campaign/${campaignId}/preview-embed?preview=1`;
 
@@ -35,10 +36,31 @@ function PreviewSession({
   const [errorFrameKey, setErrorFrameKey] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [scale, setScale] = useState(0.5);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const frameKey = `${campaignId}:${attempt}`;
   const isLoaded = loadedFrameKey === frameKey;
   const hasError = errorFrameKey === frameKey;
+
+  async function downloadPreviewImage() {
+    const target = frameRef.current?.contentDocument?.querySelector<HTMLElement>(".okado-public-experience");
+    if (downloading) return;
+    if (!target) {
+      setDownloadError("Prévisualisation indisponible pour le téléchargement. Fermez puis rouvrez l’aperçu.");
+      return;
+    }
+    setDownloading(true);
+    setDownloadError(null);
+    try {
+      await downloadGamePreviewImage(target, document);
+    } catch {
+      setDownloadError("Impossible de préparer le PNG. Vérifiez le chargement du jeu puis réessayez.");
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -106,6 +128,7 @@ function PreviewSession({
             </div>
           ) : null}
           <iframe
+            ref={frameRef}
             data-replay-preview={previewPath ? undefined : ""}
             key={frameKey}
             title="Prévisualisation mobile du jeu"
@@ -120,11 +143,18 @@ function PreviewSession({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-fog px-5 py-3 sm:px-6">
+      <div className="flex flex-col gap-3 border-t border-fog px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="text-xs text-ash">Viewport utile de référence : {GAME_PREVIEW_VIEWPORT.width} × {GAME_PREVIEW_VIEWPORT.height} px</p>
-        <button type="button" onClick={onClose} className="okado-secondary-action px-4">
-          Fermer
-        </button>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row">
+          <button type="button" onClick={() => void downloadPreviewImage()} disabled={!isLoaded || downloading || hasError} className="okado-secondary-action gap-2 whitespace-nowrap px-4 disabled:opacity-50" style={{ lineHeight: 1 }} aria-busy={downloading}>
+            {downloading ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
+            Télécharger l’aperçu
+          </button>
+          <button type="button" onClick={onClose} className="okado-secondary-action px-4">
+            Fermer
+          </button>
+        </div>
+        {downloadError ? <p role="alert" className="text-sm text-red-700 sm:basis-full">{downloadError}</p> : null}
       </div>
     </DialogShell>
   );
