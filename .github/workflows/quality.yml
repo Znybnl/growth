@@ -99,6 +99,8 @@ jobs:
         run: node --test scripts/conversion-audit-results.test.mjs
       - name: Test dependency audit guard
         run: npm run test:dependency-audit -w @okado/web-app
+      - name: Compare dependency audits with restored and empty npm caches
+        run: npm run test:dependency-audit-cache -w @okado/web-app
       - name: Test private operational telemetry and closed API routes
         run: npm run test:operational-telemetry -w @okado/web-app
       - name: Test every configured wheel reward and exact drawn result stays visible
