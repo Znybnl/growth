@@ -26,7 +26,7 @@ await mkdir(outputDirectory, { recursive: true });
 
 const browser = await chromium.launch({ headless: true });
 try {
-  for (const [width, height] of [[1440, 900], [768, 900], [390, 844], [320, 844]]) {
+  for (const [width, height] of [[1440, 900], [1280, 720], [768, 900], [390, 844], [320, 844]]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
     const page = await context.newPage();
     page.on("pageerror", error => failures.push(`${width}px: ${error.message}`));
@@ -88,13 +88,24 @@ try {
 
     const sections = isMockup
       ? [["[data-section='demo']", "demo"], ["[data-section='gallery']", "modeles"], ["[data-section='merchant']", "merchant"], ["[data-section='rewards']", "rewards"]]
-      : [["#demo", "demo"], ["#modeles", "modeles"], ["#suivi", "merchant"], ["#fonctionnalites", "rewards"]];
+      : [["#demo", "demo"], ["#modeles", "modeles"], ["#suivi", "merchant"], ["#fonctionnalites", "rewards"], ["#cas-usage", "sectors"], ["#tarifs", "pricing"]];
     for (const [selector, fileName] of sections) {
       const section = page.locator(selector);
       if (!(await section.count())) throw new Error(`Missing ${selector} at ${width}px on ${url}`);
       await section.scrollIntoViewIfNeeded();
       await section.screenshot({
         path: resolve(outputDirectory, `${fileName}-${width}x${height}.png`),
+        animations: "disabled",
+        caret: "hide",
+      });
+    }
+    if (!isMockup) {
+      await page.goto(new URL("/?country=CA#tarifs", url).href, { waitUntil: "load" });
+      await page.addStyleTag({ content: "header.sticky, [data-site-header], .site-header { display: none !important; }" });
+      const localizedPricing = page.locator("#tarifs");
+      await localizedPricing.scrollIntoViewIfNeeded();
+      await localizedPricing.screenshot({
+        path: resolve(outputDirectory, `pricing-ca-${width}x${height}.png`),
         animations: "disabled",
         caret: "hide",
       });
@@ -106,4 +117,4 @@ try {
 }
 
 if (failures.length) throw new Error(`Browser errors:\n${failures.join("\n")}`);
-console.log(`Captured homepage sections and full-page snapshots at four widths to ${outputDirectory}`);
+console.log(`Captured homepage sections and full-page snapshots at five widths to ${outputDirectory}`);

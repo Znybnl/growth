@@ -33,11 +33,11 @@
 }
 .explorer { max-width: 1080px; margin: 48px auto 0; }
 .explorerCompact { max-width: none; margin: 0; }
-.homeExperience { display: grid; width: min(100%, 1240px); grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); grid-template-rows: auto minmax(min-content, 1fr); grid-template-areas: "controls game" "story game"; align-items: stretch; gap: 1.25rem clamp(2rem, 4vw, 4rem); margin-inline: auto; }
-.homeControls { display: grid; grid-area: controls; align-content: start; gap: 1.5rem; min-width: 0; }
+.homeExperience { display: grid; width: min(100%, 1240px); grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); grid-template-areas: "controls game"; align-items: center; gap: 1.5rem clamp(2rem, 4vw, 4rem); margin-inline: auto; }
+.homeControls { display: grid; grid-area: controls; align-content: center; gap: 1.5rem; min-width: 0; }
 .homeGame { grid-area: game; min-width: 0; }
 .homeExperience .sectorChoices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.homeStory { grid-area: story; align-self: end; min-width: 0; min-height: 10.5rem; padding: 1.25rem 1.35rem; border: 1px solid #e5d8f2; border-radius: 18px; background: rgb(255 255 255 / .9); box-shadow: 0 12px 30px rgb(48 32 57 / .08); color: #3e2855; }
+.homeStory { min-width: 0; margin-top: 0; padding: 1.25rem 1.35rem; border: 1px solid #e5d8f2; border-radius: 18px; background: rgb(255 255 255 / .9); box-shadow: 0 12px 30px rgb(48 32 57 / .08); color: #3e2855; }
 .homeStoryEyebrow { margin: 0 0 .45rem; color: #6c00f6; font-size: .68rem; font-weight: 750; letter-spacing: .12em; line-height: 1.4; text-transform: uppercase; }
 .homeStory h3 { max-width: 28rem; margin: 0; color: #24142a; font-family: var(--font-dplus-playfair, "Playfair Display", Georgia, serif); font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 400; line-height: 1.18; }
 .homeStory > p:not(.homeStoryEyebrow) { margin: .55rem 0 0; color: #584962; font-size: .875rem; line-height: 1.5; }
@@ -97,8 +97,9 @@
   .demoHomepage .phone { width: min(100%, 370px); max-width: 370px; }
 }
 @media (max-width: 767px) {
-  .homeExperience { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "controls" "game" "story"; gap: 1.5rem; }
-  .homeControls { gap: 1.125rem; }
+  .homeExperience { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; gap: 1.5rem; }
+  .homeControls { display: contents; }
+  .homeGame { grid-area: auto; order: 1; }
   .homeHeading h2 { font-size: clamp(2.25rem, 10.5vw, 3rem); }
   .homeHeading p { margin-top: .75rem; font-size: .9375rem; }
   .demoHomepage .phone { width: min(100%, 330px); }
@@ -106,7 +107,7 @@
   .demoHomepage .columnLabel { align-self: center; margin-inline: 0; }
   .demoHomepage .progress { gap: clamp(8px, 3vw, 15px); margin-block: 14px 18px; }
   .demoHomepage .merchant { width: 100%; }
-  .homeStory { min-height: 10rem; }
+  .homeStory { order: 2; }
   .homeExperience .sectorChoices a { min-height: 58px; padding-inline: 7px; font-size: 11px; line-height: 1.25; }
 }
 .heading {

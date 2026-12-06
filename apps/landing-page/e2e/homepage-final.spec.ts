@@ -94,9 +94,9 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
 
   const simulator = page.getByRole("region", { name: /rentabiliser Okado/ });
   const result = simulator.locator("output");
-  const basket = simulator.getByLabel("Panier moyen HT");
-  const rate = simulator.getByLabel("Taux de marge");
-  const gift = simulator.getByLabel("Coût du cadeau par achat");
+  const basket = simulator.getByRole("spinbutton", { name: "Panier moyen HT (€)" });
+  const rate = simulator.getByRole("spinbutton", { name: "Taux de marge (%)" });
+  const gift = simulator.getByRole("spinbutton", { name: "Coût du cadeau par achat supplémentaire (€)" });
   await expect(result).toHaveText("2 achats supplémentaires par mois");
   for (const [input, value, expected, reset] of [
     [gift, "21", /doit être positive/, "4"],

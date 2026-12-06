@@ -9,10 +9,10 @@ import { captureMarketingEvent } from "@/lib/marketing-analytics";
 import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
 
-import cafeReward from "../../../public/images/homepage/da-08-09/rewards/vis-30-cafe-reward.webp";
-import cafeRewardMobile from "../../../public/images/homepage/da-08-09/rewards/vis-30-cafe-reward-mobile.webp";
-import beautyReward from "../../../public/images/homepage/da-08-09/rewards/vis-31-beauty-reward-handoff.webp";
-import beautyRewardMobile from "../../../public/images/homepage/da-08-09/rewards/vis-31-beauty-reward-handoff-mobile.webp";
+import cafeReward from "../../../public/images/homepage/da-09-final/rewards/vis-30-cafe-reward.webp";
+import cafeRewardMobile from "../../../public/images/homepage/da-09-final/rewards/vis-30-cafe-reward-mobile.webp";
+import beautyReward from "../../../public/images/homepage/da-09-final/rewards/vis-31-beauty-gift-box.webp";
+import beautyRewardMobile from "../../../public/images/homepage/da-09-final/rewards/vis-31-beauty-gift-box.webp";
 import boutiqueReward from "../../../public/images/homepage/da-08-09/rewards/vis-32-boutique-gift-handoff.webp";
 import boutiqueRewardMobile from "../../../public/images/homepage/da-08-09/rewards/vis-32-boutique-gift-handoff-mobile.webp";
 
@@ -84,7 +84,7 @@ export function GiftSuggestions() {
       <div className={styles.container}>
         <header className={styles.giftHeader}>
           <p className={styles.eyebrow}>Des lots adaptés à votre activité</p>
-          <h2 id="gift-title" className={styles.heading}>Votre budget, vos règles.</h2>
+          <h2 id="gift-title" className={`${styles.heading} ${styles.dplusHeading}`}>Votre budget, vos règles.</h2>
           <p className={styles.intro}>Un soin, un dessert ou un produit découverte : choisissez un cadeau qui a du sens pour vos clients et pour votre établissement.</p>
         </header>
 

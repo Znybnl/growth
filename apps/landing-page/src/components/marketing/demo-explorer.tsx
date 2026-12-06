@@ -50,23 +50,23 @@ export function DemoExplorer({ sector, compact = false }: { sector?: DemoSector;
             </button>
           ))}
         </div>
+        <aside className={styles.homeStory} data-testid="demo-context-card" aria-live="polite" aria-atomic="true">
+          {stage === 2 ? <>
+            <p className={styles.homeStoryEyebrow}>Le parcours de vos clients</p>
+            <h3>Imaginez cette expérience avec votre propre marque.</h3>
+            <p>Personnalisez votre jeu, choisissez vos cadeaux et préparez votre affiche QR code.</p>
+            <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="demo_complete">
+              Créer un jeu comme celui-ci
+            </PrimaryButton>
+          </> : <>
+            <p className={styles.homeStoryEyebrow}>Du QR code au cadeau</p>
+            <p>Suivez le parcours du jeu jusqu’à la confirmation et à l’e-mail de gain.</p>
+          </>}
+        </aside>
       </div>
       <div className={styles.homeGame}>
         <LandingDemo key={scenario} variant={variant} specialty={specialty} hideHeading homepage mechanic={mechanic} onStageChange={reportStage} />
       </div>
-      <aside className={styles.homeStory} data-testid="demo-context-card" aria-live="polite" aria-atomic="true">
-        {stage === 2 ? <>
-          <p className={styles.homeStoryEyebrow}>Le parcours de vos clients</p>
-          <h3>Imaginez cette expérience avec votre propre marque.</h3>
-          <p>Personnalisez votre jeu, choisissez vos cadeaux et préparez votre affiche QR code.</p>
-          <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="demo_complete">
-            Créer un jeu comme celui-ci
-          </PrimaryButton>
-        </> : <>
-          <p className={styles.homeStoryEyebrow}>Du QR code au cadeau</p>
-          <p>Suivez le parcours du jeu jusqu’à la confirmation et à l’e-mail de gain.</p>
-        </>}
-      </aside>
     </div> : <>
       <header className={styles.heading}>
         <p className={styles.eyebrow}>Démo interactive</p>

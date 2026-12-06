@@ -24,6 +24,8 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   const merchant = page.locator("#suivi");
   const gifts = page.locator("#fonctionnalites");
   await expect(merchant.getByRole("heading", { level: 2 })).toHaveText("Toute votre opération, sous contrôle.");
+  await expect(merchant.getByText("INDICATEURS ILLUSTRATIFS", { exact: true })).toBeVisible();
+  await expect(merchant.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfairDisplay/i);
   await expect(merchant.locator("article h3")).toHaveText([
     "Vos jeux en un regard",
     "Choisissez votre univers",
@@ -43,6 +45,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await expect(merchant).toContainText("Sans accord");
 
   await expect(gifts.getByRole("heading", { level: 2 })).toHaveText("Votre budget, vos règles.");
+  await expect(gifts.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfairDisplay/i);
   await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" }).locator("article")).toHaveCount(3);
   await expect(gifts.locator("article h3")).toHaveText(["Dessert offert", "Un produit de soin offert", "Un produit découverte"]);
   await expect(gifts.getByRole("heading", { name: "Des réglages adaptés à votre activité." })).toBeVisible();
@@ -86,7 +89,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
     if (width <= 600) {
       expect(images.some(image => image.src.includes("-mobile")), "sources adaptées au mobile").toBe(true);
       expect(await page.locator("#benefices picture source").getAttribute("srcset")).toContain("vis-11-mobile-optimized");
-      await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" })).toHaveCSS("overflow-x", "auto");
+      await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" })).toHaveCSS("overflow-x", "visible");
     }
     await merchant.screenshot({ path: info.outputPath(`da-08-merchant-${width}.png`), animations: "disabled", style: "header.sticky { visibility: hidden !important; }" });
     await gifts.screenshot({ path: info.outputPath(`da-09-rewards-${width}.png`), animations: "disabled", style: "header.sticky { visibility: hidden !important; }" });

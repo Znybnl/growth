@@ -1,6 +1,5 @@
 import Link from "next/link";
 import localFont from "next/font/local";
-import { Check } from "lucide-react";
 import { DemoExplorer } from "@/components/marketing/demo-explorer";
 import { GiftSuggestions } from "@/components/marketing/gift-suggestions";
 import { franceMonthlyPrice } from "@/lib/marketing-prices";
@@ -14,7 +13,6 @@ import {
   ValueBenefits,
 } from "@/components/marketing/home-showcase";
 import { TemplateGallery } from "@/components/marketing/template-gallery";
-import { LocalizedPrice } from "@/components/marketing/localized-price";
 import { PrimaryButton } from "@/components/marketing/primary-button";
 import { PageSchema } from "@/components/marketing/structured-data";
 import { accountConnectionFaq } from "@/lib/marketing-faqs";
@@ -57,13 +55,6 @@ export default function IndexPage() {
     <GiftSuggestions />
     <SectorExamples />
     <BreakEven monthlyPrice={franceMonthlyPrice} />
-    <section id="tarifs" aria-labelledby="pricing-title" className={`${styles.container} ${styles.section}`}>
-      <h2 id="pricing-title" className={styles.heading}>Une offre simple.<br />Des coûts explicites.</h2>
-      <div className={`${styles.pricing} mt-8`}>
-        <div><h3>Okado Pro</h3><LocalizedPrice /><div className="mt-6"><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="pricing">Essayer gratuitement</PrimaryButton></div><Link href="/tarifs" className={`${styles.link} mt-3`}>Voir tous les tarifs et conditions</Link></div>
-        <ul>{["Roue et ticket à gratter personnalisables", "Jeux et participations illimités, affiches A4/A5 et QR", "E-mails de gain, suivi des retraits et export CSV", "30 jours sans carte, puis sans engagement"].map(item => <li key={item}><Check aria-hidden="true" />{item}</li>)}<li>Les lots et l’impression de vos supports restent à votre charge.</li></ul>
-      </div>
-    </section>
     <section id="faq" aria-labelledby="faq-title" className={`${styles.container} ${styles.section} ${styles.faq}`}>
       <h2 id="faq-title" className={styles.heading}>Tout savoir avant de vous lancer.</h2>
       <div className="mt-8">{faqs.map(item => <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div>

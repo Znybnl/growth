@@ -1,16 +1,29 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { APP_URL } from "@/lib/site";
 import { PrimaryButton } from "./primary-button";
+import { LocalizedPrice } from "./localized-price";
 import styles from "./showcase.module.css";
 
 const fields = [
-  { name: "basket", label: "Panier moyen HT (€)", value: "35" },
-  { name: "rate", label: "Taux de marge (%)", value: "60", max: 100 },
-  { name: "gift", label: "Coût du cadeau par achat (€)", value: "4" },
-  { name: "costs", label: "Autres coûts mensuels (€)", value: "0" },
+  { name: "basket", label: "Panier moyen HT (€)", value: "35", max: 300, step: 0.01, unit: "€" },
+  { name: "rate", label: "Taux de marge (%)", value: "60", max: 100, step: 0.1, unit: "%" },
+  { name: "gift", label: "Coût du cadeau par achat supplémentaire (€)", value: "4", max: 100, step: 0.01, unit: "€" },
+  { name: "costs", label: "Autres coûts mensuels (€)", value: "0", max: 1000, step: 0.01, unit: "€" },
 ] as const;
+
+function displayRangeValue(value: string, field: (typeof fields)[number], fallback: number) {
+  const parsed = Number(value);
+  if (value === "" || !Number.isFinite(parsed)) {
+    return `Valeur numérique invalide, curseur visuel à ${fallback} ${field.unit}`;
+  }
+  const formatted = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(parsed);
+  return parsed > field.max
+    ? `${formatted} ${field.unit}, curseur visuel plafonné à ${field.max} ${field.unit}`
+    : `${formatted} ${field.unit}`;
+}
 
 export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
   const [values, setValues] = useState<string[]>(fields.map((field) => field.value));
@@ -21,38 +34,77 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
   const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
   const purchases = Math.ceil(monthlyCosts / margin);
 
+  function updateValue(index: number, value: string) {
+    setValues((current) => current.map((entry, position) => position === index ? value : entry));
+  }
+
   return (
-    <section className={`${styles.container} ${styles.section}`} aria-labelledby="break-even-title">
-      <p className={styles.eyebrow}>Simulation · Offre France</p>
-      <h2 id="break-even-title" className={`${styles.heading} mt-4`}>Combien d’achats supplémentaires pour rentabiliser Okado ?</h2>
-      <div className={`${styles.pricing} mt-8`}>
-        <div className="grid gap-4">
-          {fields.map((field, index) => (
-            <label key={field.name} className="grid gap-1 text-sm font-semibold">
-              {field.label}
-              <input
-                type="number"
-                min={0}
-                max={"max" in field ? field.max : undefined}
-                step="any"
-                value={values[index]}
-                onChange={(event) => {
-                  const value = event.currentTarget.value;
-                  setValues((current) => current.map((entry, position) => position === index ? value : entry));
-                }}
-                className="w-full rounded-lg border border-[#d9c9e2] bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-[#6c00f6]"
-              />
-            </label>
-          ))}
-        </div>
-        <div className="self-center rounded-2xl bg-[#302039] p-6 text-white">
-          <p>Abonnement France · {monthlyPrice} € HT par mois</p>
-          {valid && <dl className="mt-4 grid gap-2 text-sm"><div><dt>Marge par achat supplémentaire</dt><dd>{euros.format(margin)}</dd></div><div><dt>Total des coûts mensuels</dt><dd>{euros.format(monthlyCosts)}</dd></div></dl>}
-          <output className="my-4 block text-2xl font-bold" aria-live="polite">
-            {!valid ? "Vérifiez les valeurs saisies." : margin <= 0 ? "La marge par achat doit être positive." : !Number.isSafeInteger(purchases) ? "Le nombre d’achats dépasse la plage de calcul." : `${purchases.toLocaleString("fr-FR")} achat${purchases > 1 ? "s" : ""} supplémentaire${purchases > 1 ? "s" : ""} par mois`}
-          </output>
-          <p className="text-sm text-[#f3edf6]">Cette simulation est indicative et ne constitue pas une garantie de résultat. Seuls les achats réellement supplémentaires doivent être comptabilisés. Intégrez également les coûts d’impression et les récompenses distribuées sans achat additionnel.</p>
-          <div className="mt-5"><PrimaryButton href={APP_URL + "/inscription"} trackingName="start_trial" trackingLocation="break_even">Essayer Okado gratuitement</PrimaryButton></div>
+    <section id="tarifs" className={`${styles.section} ${styles.economicsSection}`} aria-labelledby="pricing-title">
+      <div className={styles.container}>
+        <header className={styles.economicsHeader}>
+          <p className={styles.eyebrow}>Rentabilité · Tarifs</p>
+          <h2 id="pricing-title" className={`${styles.heading} ${styles.dplusHeading}`}>Une offre simple. Des coûts explicites.</h2>
+        </header>
+
+        <div className={styles.economicsGrid}>
+          <section className={styles.calculatorCard} aria-labelledby="break-even-title">
+            <p className={styles.eyebrow}>Simulation · Offre France</p>
+            <h3 id="break-even-title">Combien d’achats supplémentaires pour rentabiliser Okado ?</h3>
+            <div className={styles.calculatorFields}>
+              {fields.map((field, index) => {
+                const parsed = Number(values[index]);
+                const fallback = Number(field.value);
+                const sliderValue = values[index] !== "" && Number.isFinite(parsed)
+                  ? Math.min(field.max, Math.max(0, parsed))
+                  : fallback;
+                return (
+                  <div key={field.name} className={styles.calculatorField}>
+                    <label htmlFor={`calc-${field.name}`}>{field.label}</label>
+                    <div className={styles.calculatorControl}>
+                      <input
+                        type="range"
+                        min={0}
+                        max={field.max}
+                        step={field.step}
+                        value={sliderValue}
+                        aria-label={`Ajuster visuellement ${field.label.toLowerCase()}`}
+                        aria-valuetext={displayRangeValue(values[index], field, fallback)}
+                        onChange={(event) => updateValue(index, event.currentTarget.value)}
+                      />
+                      <input
+                        id={`calc-${field.name}`}
+                        type="number"
+                        min={0}
+                        max={field.name === "rate" ? field.max : undefined}
+                        step="any"
+                        value={values[index]}
+                        onChange={(event) => updateValue(index, event.currentTarget.value)}
+                        className={styles.calculatorNumber}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className={styles.calcResult}>
+              <p>Abonnement France · {monthlyPrice} € HT par mois</p>
+              {valid && <dl className={styles.calcFigures}><div><dt>Marge par achat supplémentaire</dt><dd>{euros.format(margin)}</dd></div><div><dt>Total des coûts mensuels</dt><dd>{euros.format(monthlyCosts)}</dd></div></dl>}
+              <output className={styles.calcOutput} aria-live="off">
+                {!valid ? "Vérifiez les valeurs saisies." : margin <= 0 ? "La marge par achat doit être positive." : !Number.isSafeInteger(purchases) ? "Le nombre d’achats dépasse la plage de calcul." : `${purchases.toLocaleString("fr-FR")} achat${purchases > 1 ? "s" : ""} supplémentaire${purchases > 1 ? "s" : ""} par mois`}
+              </output>
+              <p className={styles.calcCaveat}>Cette simulation est indicative et ne constitue pas une garantie de résultat. Seuls les achats réellement supplémentaires doivent être comptabilisés. Intégrez également les coûts d’impression et les récompenses distribuées sans achat additionnel.</p>
+              <PrimaryButton href={APP_URL + "/inscription"} trackingName="start_trial" trackingLocation="break_even">Essayer Okado gratuitement</PrimaryButton>
+            </div>
+          </section>
+
+          <section className={styles.priceCard} aria-labelledby="price-title">
+            <p className={styles.priceEyebrow}>Okado Pro</p>
+            <h3 id="price-title">Tous les outils pour lancer votre jeu.</h3>
+            <LocalizedPrice inverse />
+            <div className={styles.priceAction}><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="pricing">Essayer gratuitement</PrimaryButton></div>
+            <Link href="/tarifs" className={styles.priceDetails}>Voir tous les tarifs et conditions</Link>
+            <ul className={styles.includedList}>{["Roue et ticket à gratter personnalisables", "Jeux et participations illimités, affiches A4/A5 et QR", "E-mails de gain, suivi des retraits et export CSV", "30 jours sans carte, puis sans engagement", "Les lots et l’impression de vos supports restent à votre charge."].map(item => <li key={item}>{item}</li>)}</ul>
+          </section>
         </div>
       </div>
     </section>

@@ -7,8 +7,6 @@ import merchantEditor from "../../../public/images/homepage/da-08-09/merchant/ed
 import merchantEditorMobile from "../../../public/images/homepage/da-08-09/merchant/editor-appearance-mobile.webp";
 import merchantAppearanceControls from "../../../public/images/homepage/da-08-09/merchant/appearance-settings-excerpt.webp";
 import merchantPrizeRow from "../../../public/images/homepage/da-08-09/merchant/prize-row.webp";
-import merchantPosterA4 from "../../../public/images/homepage/da-08-09/merchant/poster-a4-preview.webp";
-import merchantPosterA5 from "../../../public/images/homepage/da-08-09/merchant/poster-a5-preview.webp";
 import merchantGainStatus from "../../../public/images/homepage/da-08-09/merchant/gain-status.webp";
 import merchantGainAction from "../../../public/images/homepage/da-08-09/merchant/gain-action.webp";
 import vis10Desktop from "../../../public/images/homepage/da-04-05/vis-10-desktop.webp";
@@ -24,9 +22,12 @@ import retailGainConfirmation from "../../../public/images/homepage/da-04-05/ret
 import retailGainEmail from "../../../public/images/homepage/da-04-05/retail-gain-email.png";
 import heroPoster from "../../../public/images/homepage/maison-botanique.svg";
 import heroGame from "../../../public/images/game-beauty-pop.webp";
-import beautyShop from "../../../public/images/blog/animation-institut-beaute.webp";
-import retailShop from "../../../public/images/blog/animation-boutique-vetements.webp";
-import cafe from "../../../public/images/restaurant-qr-table.webp";
+import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-desktop.webp";
+import beautySectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-mobile.webp";
+import restaurantSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-33-restaurant-desktop.webp";
+import restaurantSectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-33-restaurant-mobile.webp";
+import retailSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-35-retail-desktop.webp";
+import retailSectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-35-retail-mobile.webp";
 import { APP_URL } from "@/lib/site";
 import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
@@ -412,7 +413,9 @@ export function SectorExamples() {
       text: "Un masque avec un soin, une French avec une pose : des attentions liées à vos prestations.",
       href: "/instituts-beaute",
       action: "Explorer la beauté",
-      image: beautyShop,
+      image: beautySectorDesktop,
+      mobileImage: beautySectorMobile,
+      alt: "Intérieur illustratif d’un institut de beauté avec table de soin et serviettes.",
       variant: "beauty",
     },
     {
@@ -420,7 +423,9 @@ export function SectorExamples() {
       text: "Un dessert, un café ou un avantage à savourer lors d’une prochaine visite.",
       href: "/restaurants",
       action: "Explorer la restauration",
-      image: cafe,
+      image: restaurantSectorDesktop,
+      mobileImage: restaurantSectorMobile,
+      alt: "Intérieur illustratif d’un café lumineux avec tables, chaises et comptoir.",
       variant: "restaurant",
     },
     {
@@ -428,7 +433,9 @@ export function SectorExamples() {
       text: "Un produit découverte ou un petit cadeau pour accompagner un prochain achat.",
       href: "#demo-retail",
       action: "Essayer le ticket boutique",
-      image: retailShop,
+      image: retailSectorDesktop,
+      mobileImage: retailSectorMobile,
+      alt: "Intérieur illustratif d’une boutique de prêt-à-porter.",
       variant: "retail",
     },
   ];
@@ -439,22 +446,25 @@ export function SectorExamples() {
       aria-labelledby="sectors-title"
       className={styles.section + " " + styles.container}
     >
-      <p className={styles.eyebrow}>Pour les commerces locaux</p>
-      <h2 id="sectors-title" className={styles.heading + " mt-4"}>
-        Pensé pour votre activité.
-      </h2>
-      <p className={styles.intro}>
-        Des animations et des récompenses à adapter à chaque établissement.
-      </p>
+      <header className={styles.sectorsHeader}>
+        <div>
+          <p className={styles.eyebrow}>Pour les commerces locaux</p>
+          <h2 id="sectors-title" className={`${styles.heading} ${styles.sectorsHeading}`}>
+            Pensé pour votre activité.
+          </h2>
+        </div>
+        <p className={styles.intro}>
+          Des animations et des récompenses à adapter à chaque établissement.
+        </p>
+      </header>
       <div className={styles.sectorGrid}>
         {sectors.map((sector) => (
           <article key={sector.title} className={styles.sectorCard}>
             <div className={styles.sectorArt}>
-              <Image
-                src={sector.image}
-                alt=""
-                sizes="(min-width: 768px) 33vw, 94vw"
-              />
+              <picture>
+                <source media="(max-width: 700px)" srcSet={sector.mobileImage.src} />
+                <Image src={sector.image} alt={sector.alt} sizes="(min-width: 1200px) 370px, (min-width: 768px) 33vw, 36vw" />
+              </picture>
             </div>
             <div className={styles.sectorCopy}>
               <h3>{sector.title}</h3>
@@ -475,6 +485,9 @@ export function SectorExamples() {
       <p className={styles.note + " mt-5"}>
         Illustrations de commerces. Les établissements représentés ne sont pas présentés comme des clients Okado.
       </p>
+      <p className={styles.sectorVisibility}>
+        Renforcez votre visibilité locale en facilitant l’accès à votre fiche Google. Un lien vers Google peut être proposé en option ; la publication d’un avis ne conditionne ni la participation au jeu ni l’obtention d’un gain.
+      </p>
     </section>
   );
 }
@@ -490,7 +503,7 @@ export function CompactTracking() {
         <header className={styles.trackingHeader}>
           <div>
           <p className={styles.eyebrow}>Votre espace marchand</p>
-          <h2 id="tracking-title" className={styles.heading + " mt-4"}>
+          <h2 id="tracking-title" className={`${styles.heading} ${styles.dplusHeading} mt-4`}>
             Toute votre opération, sous contrôle.
           </h2>
           </div>
@@ -504,7 +517,7 @@ export function CompactTracking() {
           <article className={`${styles.merchantCard} ${styles.merchantDashboardCard}`}>
             <header className={styles.merchantCardHeader}>
               <div><p>01 · Vue d’ensemble</p><h3>Vos jeux en un regard</h3></div>
-              <span aria-hidden="true">TABLEAU DE BORD</span>
+              <span>INDICATEURS ILLUSTRATIFS</span>
             </header>
             <figure className={styles.merchantDashboardFigure}>
               <a href={merchantDashboard.src} target="_blank" rel="noreferrer" aria-label="Agrandir le tableau de bord marchand">
@@ -558,12 +571,12 @@ export function CompactTracking() {
             <figure className={styles.merchantPosterComposition} aria-label="Affiches Okado disponibles en formats A4 et A5">
               <div className={styles.merchantPosterPrints}>
                 <figure className={styles.merchantPosterSheet}>
-                  <Image src={merchantPosterA4} alt="Affiche de jeu A4 du bistro, avec un QR code pour participer." sizes="(min-width: 768px) 160px, 40vw" />
-                  <figcaption>A4</figcaption>
+                  <Image src={posterMaisonBotanique} alt="Affiche de jeu A4 de Maison Botanique, avec le QR code de participation." sizes="(min-width: 768px) 160px, 40vw" />
+                  <figcaption>Maison Botanique · A4</figcaption>
                 </figure>
                 <figure className={`${styles.merchantPosterSheet} ${styles.merchantPosterSheetSmall}`}>
-                  <Image src={merchantPosterA5} alt="Affiche de jeu A5 du bistro, avec un QR code pour participer." sizes="(min-width: 768px) 128px, 34vw" />
-                  <figcaption>A5</figcaption>
+                  <Image src={posterAgenceVoyage} alt="Affiche de jeu A5 de l’Agence Voyage, avec le QR code de participation." sizes="(min-width: 768px) 128px, 34vw" />
+                  <figcaption>Agence Voyage · A5</figcaption>
                 </figure>
               </div>
               <span className={styles.merchantPosterCaption}>Supports imprimables avec le QR code du jeu</span>
