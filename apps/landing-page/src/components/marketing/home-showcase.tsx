@@ -13,7 +13,7 @@ import merchantGainStatus from "../../../public/images/homepage/da-08-09/merchan
 import merchantGainAction from "../../../public/images/homepage/da-08-09/merchant/gain-action.webp";
 import vis10Desktop from "../../../public/images/homepage/da-04-05/vis-10-desktop.webp";
 import vis11Desktop from "../../../public/images/homepage/da-04-05/vis-11-desktop.webp";
-import vis11Mobile from "../../../public/images/homepage/da-04-05/vis-11-mobile.webp";
+import vis11Mobile from "../../../public/images/homepage/da-04-05/vis-11-mobile-optimized.webp";
 import editorAppearance from "../../../public/images/homepage/da-04-05/editor-appearance.webp";
 import editorAppearanceMobile from "../../../public/images/homepage/da-04-05/editor-appearance-mobile.webp";
 import posterMaisonBotanique from "../../../public/images/homepage/da-04-05/poster-maison-botanique.svg";
@@ -78,6 +78,7 @@ export function HomeHero() {
           alt="Affiche de démonstration Maison Botanique avec QR code de prévisualisation non opérationnel."
           sizes="(min-width: 1024px) 290px, 44vw"
           className={styles.heroPosterDplus}
+          fetchPriority="high"
           loading="eager"
         />
         <div className={styles.heroPhoneDplus}>
@@ -86,7 +87,6 @@ export function HomeHero() {
             alt="Jeu Beauty Pop de Maison Botanique : roue de fortune rose et or avec un lot de réduction pour une prochaine visite."
             sizes="(min-width: 1024px) 248px, 40vw"
             className={styles.heroGameDplus}
-            fetchPriority="high"
             loading="eager"
           />
         </div>

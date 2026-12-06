@@ -18,6 +18,9 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await page.route(/https:\/\/[^/]*posthog\.com\//, route => route.abort());
   await page.goto("/");
 
+  await expect(page.locator("#hero img").first()).toHaveAttribute("fetchpriority", "high");
+  await expect(page.locator("#hero img").nth(1)).not.toHaveAttribute("fetchpriority", "high");
+
   const merchant = page.locator("#suivi");
   const gifts = page.locator("#fonctionnalites");
   await expect(merchant.getByRole("heading", { level: 2 })).toHaveText("Toute votre opération, sous contrôle.");
@@ -82,6 +85,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
     expect(images.every(image => image.complete && image.width > 0), `image indisponible à ${width}px`).toBe(true);
     if (width <= 600) {
       expect(images.some(image => image.src.includes("-mobile")), "sources adaptées au mobile").toBe(true);
+      expect(await page.locator("#benefices picture source").getAttribute("srcset")).toContain("vis-11-mobile-optimized");
       await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" })).toHaveCSS("overflow-x", "auto");
     }
     await merchant.screenshot({ path: info.outputPath(`da-08-merchant-${width}.png`), animations: "disabled", style: "header.sticky { visibility: hidden !important; }" });
