@@ -279,8 +279,9 @@ function renderBackground(
 
   if (template.backdropAsset) {
     if (premiumBackdropSource) {
+      const christmasBrightness = template.christmas ? ' filter="url(#christmasBrightness)"' : "";
       const backdrop = `
-        <image href="${escapeXml(premiumBackdropSource)}" x="0" y="0" width="${A4_WIDTH}" height="${A4_HEIGHT}" preserveAspectRatio="xMidYMid slice"/>
+        <image href="${escapeXml(premiumBackdropSource)}" x="0" y="0" width="${A4_WIDTH}" height="${A4_HEIGHT}" preserveAspectRatio="xMidYMid slice"${christmasBrightness}/>
       `;
       if (template.id === "botanical-editorial-poster") {
         return `${backdrop}
@@ -593,13 +594,13 @@ export function getPosterSubtitleLayout(
       ? template.headlineY
       : logo.bottomY + (template.headlineLogoGapPx ?? 0);
     const earliestTop = headlineTop + 72 + headlineGap;
-    let fontSize = 23;
-    let lineHeight = fontSize * 1.22;
+    let fontSize = 27;
+    let lineHeight = fontSize * 1.15;
     let lines = wrapIvorySubtitle(text, width, fontSize, 0);
     let top = bottom - fontSize - Math.max(0, lines.length - 1) * lineHeight;
     while (top < earliestTop && fontSize > 12) {
       fontSize -= 1;
-      lineHeight = fontSize * 1.22;
+      lineHeight = fontSize * 1.15;
       lines = wrapIvorySubtitle(text, width, fontSize, 0);
       top = bottom - fontSize - Math.max(0, lines.length - 1) * lineHeight;
     }
@@ -975,7 +976,7 @@ function renderChristmasWheel(template: PosterTemplateConfig, wheelSource?: stri
   if (!wheelSource) return "";
   const size = template.wheelRadius * 2;
   return `<image data-poster-game="wheel" href="${escapeXml(wheelSource)}" x="${template.wheelX - size / 2}"
-    y="${template.wheelY - size / 2}" width="${size}" height="${size}" aria-hidden="true"/>`;
+    y="${template.wheelY - size / 2}" width="${size}" height="${size}" filter="url(#christmasBrightness)" aria-hidden="true"/>`;
 }
 
 function renderWheel(template: PosterTemplateConfig, poster: CampaignPosterSettings, prizes: Prize[] | Array<Pick<Prize, "label">>) {
@@ -1074,9 +1075,9 @@ function renderQrAndCta(qrDataUrl: string, template: PosterTemplateConfig) {
       <g data-poster-christmas-qr="" filter="url(#posterSoftShadow)">
         <rect x="${qrX - inset}" y="${qrY - inset}" width="${frameSize}" height="${frameSize}" rx="28" fill="#ffffff" stroke="${qrFrame}" stroke-width="3"/>
         <image href="${escapeXml(qrDataUrl)}" x="${qrX}" y="${qrY}" width="${qrSize}" height="${qrSize}"/>
-        <rect x="${ctaX}" y="${buttonY}" width="${ctaWidth}" height="${ctaHeight}" rx="32" fill="url(#christmasCta)" stroke="#ffffff" stroke-width="4"/>
-        <text x="${ctaX + ctaWidth / 2}" y="${buttonY + 41}" text-anchor="middle" fill="#ffffff"
-          font-family="${SAFE_FONT}" font-size="23" font-weight="800">SCANNEZ POUR JOUER</text>
+        <rect x="${ctaX}" y="${buttonY}" width="${ctaWidth}" height="${ctaHeight}" rx="36" fill="url(#christmasCta)" stroke="#ffffff" stroke-width="4"/>
+        <text x="${ctaX + ctaWidth / 2}" y="${buttonY + 48}" text-anchor="middle" fill="#ffffff"
+          font-family="${SAFE_FONT}" font-size="27" font-weight="800">SCANNEZ POUR JOUER</text>
       </g>
     `;
   }
@@ -1503,10 +1504,17 @@ export function buildPosterSvg(args: {
           <stop offset="0%" stop-color="#e3c7ed"/>
           <stop offset="100%" stop-color="#f4cbdc"/>
         </linearGradient>
-        ${template.christmas ? `<linearGradient id="christmasCta" x1="0%" y1="0%" x2="0%" y2="100%">
+        ${template.christmas ? `<filter id="christmasBrightness" color-interpolation-filters="sRGB">
+          <feComponentTransfer>
+            <feFuncR type="linear" slope="1.04" intercept="0.02"/>
+            <feFuncG type="linear" slope="1.04" intercept="0.02"/>
+            <feFuncB type="linear" slope="1.04" intercept="0.02"/>
+          </feComponentTransfer>
+        </filter>
+        <linearGradient id="christmasCta" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stop-color="${template.christmas.buttonLight}"/>
-          <stop offset="52%" stop-color="${template.accent}"/>
-          <stop offset="100%" stop-color="${template.accentDark}"/>
+          <stop offset="52%" stop-color="${template.christmas.buttonMiddle}"/>
+          <stop offset="100%" stop-color="${template.christmas.buttonDark}"/>
         </linearGradient>` : ""}
         <linearGradient id="scratchMetal" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#dbe2ee"/>

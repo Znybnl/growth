@@ -82,7 +82,13 @@ export type PosterTemplateConfig = {
   supportingTextLetterSpacing?: number;
   footerVariant?: "premium" | "botanical" | "botanical-editorial";
   backdropAsset?: string;
-  christmas?: { paper: string; wheelAsset: string; buttonLight: string };
+  christmas?: {
+    paper: string;
+    wheelAsset: string;
+    buttonLight: string;
+    buttonMiddle: string;
+    buttonDark: string;
+  };
   /**
    * The template supplies its own decorative composition and must not render
    * a game-specific wheel or scratch ticket over the backdrop.
@@ -149,13 +155,13 @@ const CHRISTMAS_COMPOSITION = {
   headlineBlockBottom: 416,
   headlineLogoGapPx: 34,
   headlineSizeMultiplier: 1.24,
-  headlineLineHeightMultiplier: 0.96,
+  headlineLineHeightMultiplier: 0.88,
   headlineFontWeight: 700,
   headlineFontFamily: "cormorant",
   headlineTextAnchor: "middle",
   headlineX: 397,
   headlineMaxWidth: 574,
-  subtitleMaxWidth: 538,
+  subtitleMaxWidth: 620,
   logoVariant: "lined",
   logoFontFamily: "cormorant",
   logoFontWeight: 700,
@@ -170,10 +176,10 @@ const CHRISTMAS_COMPOSITION = {
   qrX: 448,
   qrY: 500,
   qrSize: 248,
-  ctaX: 415,
+  ctaX: 392,
   ctaY: 779,
-  ctaWidth: 314,
-  ctaHeight: 65,
+  ctaWidth: 360,
+  ctaHeight: 72,
   ctaRotation: 0,
 } satisfies Partial<PosterTemplateConfig>;
 
@@ -623,7 +629,10 @@ export const POSTER_TEMPLATES: PosterTemplateConfig[] = [
     logoUnderlineColor: "#dba3a9",
     qrFrame: "#dba3a9",
     backdropAsset: "christmas-rose-poster.png",
-    christmas: { paper: "#f7e4e6", wheelAsset: "christmas-rose-wheel.png", buttonLight: "#b95770" },
+    christmas: {
+      paper: "#f7e4e6", wheelAsset: "christmas-rose-wheel.png",
+      buttonLight: "#ca7182", buttonMiddle: "#c76b7e", buttonDark: "#ad5268",
+    },
     wheel: {
       winColor: "#cf8090", alternateWinColor: "#fff3e7",
       loseColor: "#cf8090", alternateLoseColor: "#fff3e7", rimColor: "#b57939",
@@ -642,7 +651,10 @@ export const POSTER_TEMPLATES: PosterTemplateConfig[] = [
     logoUnderlineColor: "#9eaf93",
     qrFrame: "#9eaf93",
     backdropAsset: "christmas-sage-poster.png",
-    christmas: { paper: "#edf0e3", wheelAsset: "christmas-sage-wheel.png", buttonLight: "#6d825f" },
+    christmas: {
+      paper: "#edf0e3", wheelAsset: "christmas-sage-wheel.png",
+      buttonLight: "#839879", buttonMiddle: "#7d936f", buttonDark: "#687f5d",
+    },
     wheel: {
       winColor: "#849575", alternateWinColor: "#fff3d9",
       loseColor: "#849575", alternateLoseColor: "#fff3d9", rimColor: "#ac7533",
