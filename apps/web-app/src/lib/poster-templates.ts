@@ -82,6 +82,7 @@ export type PosterTemplateConfig = {
   supportingTextLetterSpacing?: number;
   footerVariant?: "premium" | "botanical" | "botanical-editorial";
   backdropAsset?: string;
+  christmas?: { paper: string; foil: string };
   /**
    * The template supplies its own decorative composition and must not render
    * a game-specific wheel or scratch ticket over the backdrop.
@@ -140,6 +141,41 @@ const LEGACY_POSTER_MOTIFS: Partial<Record<PosterTemplateId, PosterBackgroundMot
 export function legacyPosterTemplateMotif(templateId?: PosterTemplateId) {
   return templateId ? LEGACY_POSTER_MOTIFS[templateId] : undefined;
 }
+
+const CHRISTMAS_COMPOSITION = {
+  headlineStroke: "none",
+  headlineFontSizePx: 74,
+  headlineY: 105,
+  headlineBlockBottom: 416,
+  headlineLogoGapPx: 34,
+  headlineSizeMultiplier: 1,
+  headlineLineHeightMultiplier: 0.96,
+  headlineFontWeight: 700,
+  headlineFontFamily: "cormorant",
+  headlineTextAnchor: "middle",
+  headlineX: 397,
+  headlineMaxWidth: 538,
+  subtitleMaxWidth: 538,
+  logoVariant: "lined",
+  logoFontFamily: "cormorant",
+  logoFontWeight: 700,
+  logoTextMaxCharactersPerLine: 24,
+  logoUnderlineWidth: 82,
+  logoUnderlineGapPx: 15,
+  logoUnderlineCentered: true,
+  colorsCustomizable: false,
+  wheelX: 221,
+  wheelY: 641,
+  wheelRadius: 167,
+  qrX: 448,
+  qrY: 500,
+  qrSize: 248,
+  ctaX: 415,
+  ctaY: 779,
+  ctaWidth: 314,
+  ctaHeight: 65,
+  ctaRotation: 0,
+} satisfies Partial<PosterTemplateConfig>;
 
 export const POSTER_TEMPLATES: PosterTemplateConfig[] = [
   {
@@ -572,6 +608,44 @@ export const POSTER_TEMPLATES: PosterTemplateConfig[] = [
       loseColor: "#fffdf8",
       alternateLoseColor: "#fffdf8",
       rimColor: "#f2c3b2",
+    },
+  },
+  {
+    ...CHRISTMAS_COMPOSITION,
+    id: "christmas-rose-poster",
+    label: "Noël rose champagne",
+    description: "Branches enneigées, rubans roses et dorures champagne.",
+    background: "#fff8f5",
+    accent: "#9c3855",
+    accentDark: "#551827",
+    headline: "#551827",
+    headlineTextColor: "#551827",
+    logoUnderlineColor: "#dba3a9",
+    qrFrame: "#dba3a9",
+    backdropAsset: "christmas-rose-poster.jpg",
+    christmas: { paper: "#f7e4e6", foil: "#dba45e" },
+    wheel: {
+      winColor: "#cf8090", alternateWinColor: "#fff3e7",
+      loseColor: "#cf8090", alternateLoseColor: "#fff3e7", rimColor: "#b57939",
+    },
+  },
+  {
+    ...CHRISTMAS_COMPOSITION,
+    id: "christmas-sage-poster",
+    label: "Noël sauge et or",
+    description: "Feuillages vert sauge, cadeaux et ornements dorés.",
+    background: "#fffaf1",
+    accent: "#50654c",
+    accentDark: "#193c2a",
+    headline: "#193c2a",
+    headlineTextColor: "#193c2a",
+    logoUnderlineColor: "#9eaf93",
+    qrFrame: "#9eaf93",
+    backdropAsset: "christmas-sage-poster.jpg",
+    christmas: { paper: "#edf0e3", foil: "#e5b96b" },
+    wheel: {
+      winColor: "#849575", alternateWinColor: "#fff3d9",
+      loseColor: "#849575", alternateLoseColor: "#fff3d9", rimColor: "#ac7533",
     },
   },
 ];

@@ -1,5 +1,30 @@
 # Stratégie de test — Okado
 
+## Affiches de Noël pour roue et ticket — #950
+
+`test:poster-composition` vérifie les titres et sous-titres courts et longs,
+les logos texte et image ainsi que l’absence de logo, et l’indépendance du
+dessin de la roue vis-à-vis des lots. Il convertit aussi le SVG produit par
+le chemin serveur en PNG, vérifie la présence du décor et compare les
+modules du QR au lien du jeu. L’export QR seul utilise le générateur existant.
+
+`e2e/poster-christmas.spec.ts` couvre les quatre combinaisons de palette et de
+jeu dans l’éditeur local. Il contrôle la miniature, l’aperçu à 1280 × 720 et
+390 × 844, l’identité du PNG téléchargé avec l’aperçu et le QR à la taille
+d’origine et après un redimensionnement à la largeur A5. Les données sont
+synthétiques et les sauvegardes interceptées.
+
+## Chargement des vues marchandes — #946, #947, #948
+
+`e2e/merchant-loading.spec.ts` retarde des données synthétiques dans les
+fixtures locales pour observer les composants de chargement utilisés par
+l’Accueil, Mes jeux et Résultats à 1280 × 720, 390 × 844 et 320 × 568. Il vérifie
+les en-têtes, le remplacement des squelettes par les données, l’absence de
+débordement, le vide de Mes jeux et le chargement indépendant des détails de
+Résultats. Les suites `page-performance`, `results-visual-fixture` et
+`campaign-list-mobile-pagination` complètent la couverture des contacts,
+des filtres et de la pagination.
+
 ## Navigation du Wizard mobile — #762
 
 `e2e/wizard-mobile-navigation.spec.ts` contrôle le contexte de campagne et la
