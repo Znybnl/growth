@@ -24,12 +24,25 @@ test("@visual-1280 Signature Glossy V2 adapte ses effets aux couleurs et reste c
     const svg = frame.locator('svg[viewBox="0 0 640 640"]');
     await expect(svg).toBeVisible();
     await expect(svg.getByTestId("signature-wheel-rim")).toHaveCount(1);
+    await expect(svg.getByTestId("signature-wheel-rim")).toHaveAttribute("r", "309");
+    await expect(svg.getByTestId("signature-wheel-rim")).toHaveAttribute("fill", "#F3EFF6");
+    await expect(svg.locator(':scope > path[stroke="#F3EFF6"][stroke-width="6"]')).toHaveCount(8);
+    const sectors = await svg.locator('g > path[fill]:not([fill="none"])').evaluateAll(paths =>
+      paths.map(path => path.getAttribute("d")!.split(" ")),
+    );
+    sectors.forEach((sector, i) => {
+      const next = sectors[(i + 1) % sectors.length];
+      expect(sector.slice(12, 14).map(Number)).toEqual(next.slice(4, 6).map(Number));
+    });
     await expect(svg.getByTestId("signature-wheel-gloss")).toHaveAttribute("clip-path", /signature-finish/);
     await expect(svg.locator('path[fill]:not([fill="none"])')).toHaveCount(8);
     await expect(frame.getByTestId("signature-wheel-halo")).toBeVisible();
     await expect(frame.getByTestId("signature-wheel-pointer")).toBeVisible();
+    await expect(frame.getByTestId("signature-wheel-pointer").locator("path")).toHaveCount(1);
+    await expect(frame.getByTestId("signature-wheel-rotor")).toHaveCSS("filter", /drop-shadow/);
     const center = frame.getByTestId("signature-wheel-center");
     await expect(center).toBeEnabled();
+    await expect(center).toHaveCSS("border-top-width", "3px");
     await center.focus();
     await expect(center).toBeFocused();
     await expect(center).toHaveCSS("background-image", /linear-gradient/);
