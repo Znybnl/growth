@@ -140,7 +140,7 @@ try {
           "--output=json", "--output-path=$reportPath", "--quiet",
           "--disable-full-page-screenshot", "--throttling-method=simulate",
           "--hostname=127.0.0.1", "--port=$debuggingPort", "--disable-storage-reset",
-          "--blocked-url-patterns=*posthog*,*/_vercel/insights*"
+          "--blocked-url-patterns=*posthog*,*/_vercel/insights*,*vercel.live*"
         )
         if ($profile -eq "desktop") { $lighthouseArgs += "--preset=desktop" }
         else { $lighthouseArgs += "--form-factor=mobile" }
@@ -171,7 +171,7 @@ try {
             chromePath = $chromePath
             generatedTime = $report.fetchTime
             runCountPerTargetAndProfile = $Runs
-            note = "One persistent headless Chromium profile; Vercel share access is seeded once, then the direct preview host is audited without an auth redirect. HTTP cache and web storage are cleared before each run while the host-scoped access cookie is retained. PostHog and Vercel Insights requests are blocked for both targets. Production and preview alternate under the same Lighthouse mobile or desktop profile; temporary share URLs and cookies are not written to reports."
+            note = "One persistent headless Chromium profile; Vercel share access is seeded once, then the direct preview host is audited without an auth redirect. HTTP cache and web storage are cleared before each run while the host-scoped access cookie is retained. PostHog, Vercel Insights and the Vercel Live feedback overlay are blocked for both targets. Production and preview alternate under the same Lighthouse mobile or desktop profile; temporary share URLs and cookies are not written to reports."
           }
         }
         $rows.Add([pscustomobject]@{

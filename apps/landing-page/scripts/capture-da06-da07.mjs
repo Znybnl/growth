@@ -67,14 +67,23 @@ try {
     if (missingImages.length) throw new Error(`${width}px images unavailable: ${missingImages.join(", ")}`);
 
     await page.addStyleTag({ content: ".skip-link, .skip-to-content { display: none !important; }" });
-    if (width === 1440 || width === 390) {
-      await page.screenshot({ path: resolve(outputDirectory, `full-page-${width}.png`), fullPage: true, animations: "disabled" });
-    }
+    await page.evaluate(async () => {
+      for (const section of document.querySelectorAll("main#contenu > section")) {
+        section.scrollIntoView({ block: "start" });
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
+      window.scrollTo(0, 0);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    await page.screenshot({ path: resolve(outputDirectory, `full-page-${width}.png`), fullPage: true, animations: "disabled" });
     await page.addStyleTag({ content: "header.sticky, [data-site-header], .site-header { display: none !important; }" });
 
-    for (const [id, fileName] of [["demo", "demo"], ["modeles", "modeles"]]) {
-      const section = page.locator(`#${id}`);
-      if (!(await section.count())) throw new Error(`Missing #${id} at ${width}px on ${url}`);
+    const sections = isMockup
+      ? [["[data-section='demo']", "demo"], ["[data-section='gallery']", "modeles"], ["[data-section='merchant']", "merchant"], ["[data-section='rewards']", "rewards"]]
+      : [["#demo", "demo"], ["#modeles", "modeles"], ["#suivi", "merchant"], ["#fonctionnalites", "rewards"]];
+    for (const [selector, fileName] of sections) {
+      const section = page.locator(selector);
+      if (!(await section.count())) throw new Error(`Missing ${selector} at ${width}px on ${url}`);
       await section.scrollIntoViewIfNeeded();
       await section.screenshot({
         path: resolve(outputDirectory, `${fileName}-${width}x${height}.png`),
@@ -89,4 +98,4 @@ try {
 }
 
 if (failures.length) throw new Error(`Browser errors:\n${failures.join("\n")}`);
-console.log(`Captured DA-06/DA-07 sections at four widths to ${outputDirectory}`);
+console.log(`Captured homepage sections and full-page snapshots at four widths to ${outputDirectory}`);
