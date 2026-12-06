@@ -318,7 +318,7 @@ export function getPosterLogoLayout(
   visualBottomY: number;
   bottomY: number;
 } {
-  const logoSize = clamp((poster.logoSizePercent / 100) * (template.christmas ? 85 : 170), 72, template.christmas ? 170 : 300);
+  const logoSize = clamp((poster.logoSizePercent / 100) * 170, 72, 300);
   const logoY = getPosterLogoTopY(poster.logoMode);
   const logoMode = poster.logoMode ?? "none";
 
