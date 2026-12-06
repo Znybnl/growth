@@ -14,7 +14,7 @@ import {
   resolvePosterLogoSettings,
 } from "@/lib/poster-utils";
 import { getPosterTemplate, POSTER_TEMPLATES } from "@/lib/poster-templates";
-import { CampaignPerformance, CampaignPosterSettings } from "@/lib/types";
+import type { CampaignPerformance, CampaignPosterSettings } from "@/lib/types";
 
 const posterFontSources = new Map<string, string>();
 const posterBackdropSources = new Map<string, string>();
@@ -34,7 +34,8 @@ function getPosterBackdropSource(
   }
 
   const filePath = path.join(process.cwd(), "public", "backgrounds", asset);
-  const source = `data:image/png;base64,${readFileSync(filePath).toString("base64")}`;
+  const mimeType = asset.endsWith(".jpg") ? "image/jpeg" : "image/png";
+  const source = `data:${mimeType};base64,${readFileSync(filePath).toString("base64")}`;
   posterBackdropSources.set(asset, source);
   return source;
 }

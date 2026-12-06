@@ -510,7 +510,7 @@ export function PosterEditor({ campaign, prizes, settingsEndpoint, returnHref, a
       poster,
       posterTemplate,
       headlineMeasure,
-      (posterTemplate.id === "premium-wheel" || posterTemplate.id === "botanical-editorial-poster") && posterSubtitleLayout
+      (posterTemplate.id === "premium-wheel" || posterTemplate.id === "botanical-editorial-poster" || posterTemplate.christmas) && posterSubtitleLayout
         ? posterSubtitleLayout.top - posterSubtitleLayout.headlineGap
         : undefined,
     )

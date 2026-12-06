@@ -1,5 +1,19 @@
 # Stratégie de test — Okado
 
+## Affiches de Noël pour roue et ticket — #950
+
+`test:poster-composition` vérifie les titres et sous-titres courts et longs,
+les logos texte et image ainsi que l’absence de logo, et l’indépendance du
+dessin de la roue vis-à-vis des lots. Il convertit aussi le SVG produit par
+le chemin serveur en PNG, vérifie la présence du décor et compare les
+modules du QR au lien du jeu. L’export QR seul utilise le générateur existant.
+
+`e2e/poster-christmas.spec.ts` couvre les quatre combinaisons de palette et de
+jeu dans l’éditeur local. Il contrôle la miniature, l’aperçu à 1280 × 720 et
+390 × 844, l’identité du PNG téléchargé avec l’aperçu et le QR à la taille
+d’origine et après un redimensionnement à la largeur A5. Les données sont
+synthétiques et les sauvegardes interceptées.
+
 ## Chargement des vues marchandes — #946, #947, #948
 
 `e2e/merchant-loading.spec.ts` retarde des données synthétiques dans les

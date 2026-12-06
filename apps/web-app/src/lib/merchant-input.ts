@@ -125,6 +125,8 @@ const POSTER_TEMPLATE_IDS = new Set<PosterTemplateId>([
   "botanical-editorial-poster",
   "pastel-editorial-wheel",
   "ivory-editorial-wheel",
+  "christmas-rose-poster",
+  "christmas-sage-poster",
 ]);
 const POSTER_BACKGROUND_MOTIFS = new Set<PosterBackgroundMotif>([
   "plain",
