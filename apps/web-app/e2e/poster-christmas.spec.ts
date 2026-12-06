@@ -47,7 +47,7 @@ for (const label of ["Noël rose champagne", "Noël sauge et or"]) {
         const { data, info: dimensions } = await sharp(bytes).resize({ width }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
         const scale = width / 794;
         const pixel = (x: number, y: number) => data[(Math.floor(y * scale) * width + Math.floor(x * scale)) * dimensions.channels];
-        const moduleSize = 248 / (matrix.size + 2);
+      const moduleSize = 260 / (matrix.size + 2);
         let mismatches = 0;
         for (let row = 0; row < matrix.size; row++) {
           for (let col = 0; col < matrix.size; col++) {

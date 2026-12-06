@@ -117,6 +117,12 @@ test("Noël : titres et logos éditables, visuel indépendant des lots et QR dé
           assert.ok(Math.abs(layout.top - headlineBottom - layout.headlineGap) < 0.001);
           const args = { campaign, poster, prizes: [], qrDataUrl: "QR-NOEL", premiumBackdropSource: "DECOR-NOEL", christmasWheelSource: "ROUE-NOEL" };
           const svg = buildPosterSvg(args);
+          if (headline.lines.length > 1) {
+            const headlineMarkup = svg.match(/<text data-poster-headline="christmas"[^>]*>([\s\S]*?)<\/text>/)?.[1] ?? "";
+            const lineSpacings = [...headlineMarkup.matchAll(/<tspan [^>]*dy="([^"]+)"/g)].map((match) => Number(match[1]));
+            assert.equal(lineSpacings.length, headline.lines.length);
+            assert.ok(Math.abs(lineSpacings[1] - headline.size * 0.82) < 0.001);
+          }
           assert.equal(svg, buildPosterSvg({ ...args, prizes: [{ label: "Lot réel confidentiel" }] }));
           assert.equal(svg, buildPosterSvg({ ...args, campaign: { ...campaign, gameType: gameType === "wheel" ? "scratch" : "wheel" } }));
           assert.match(svg, /data-poster-game="wheel"/);
@@ -126,6 +132,8 @@ test("Noël : titres et logos éditables, visuel indépendant des lots et QR dé
           assert.match(svg, />SCANNEZ POUR JOUER<\/text>/);
           assert.match(svg, /fill="url\(#christmasCta\)"/);
           assert.match(svg, /data-poster-headline="christmas"[^>]+font-family="[^"]*Cormorant/);
+          assert.match(svg, /<image data-poster-game="wheel"[^>]+x="13"[\s\S]*?width="416" height="416"/);
+          assert.match(svg, /<g data-poster-christmas-qr=""[^>]*>\s*<rect x="422" y="474" width="312" height="312"/);
           assert.equal(svg.includes("Maison de test"), logoMode === "text");
           assert.equal(svg.includes("PHN2Zy8+"), logoMode === "image");
         }
@@ -139,7 +147,7 @@ test("Noël : le PNG serveur contient le décor et le QR de diffusion du jeu", a
   const publicUrl = "https://example.test/campaign/fixture-game";
   const qrOnly = await createCampaignQrSvg(publicUrl);
   const matrix = QRCode.create(publicUrl, { errorCorrectionLevel: "M" }).modules;
-  const moduleSize = 248 / (matrix.size + 2);
+  const moduleSize = 260 / (matrix.size + 2);
   for (const id of ["christmas-rose-poster", "christmas-sage-poster"]) {
     for (const gameType of ["wheel", "scratch"]) {
       const { campaign, poster } = fixture(id, gameType);
@@ -162,7 +170,7 @@ test("Noël : le PNG serveur contient le décor et le QR de diffusion du jeu", a
       assert.ok(topLeft.size > 20, "Le décor est présent après conversion PNG serveur");
       for (let row = 0; row < matrix.size; row++) {
         for (let col = 0; col < matrix.size; col++) {
-          assert.equal(redAt(448 + moduleSize * (col + 1.5), 500 + moduleSize * (row + 1.5)) < 128, Boolean(matrix.get(row, col)));
+          assert.equal(redAt(448 + moduleSize * (col + 1.5), 500 + moduleSize * (row + 1.5)) < 128, Boolean(matrix.get(row, col)), `${id}/${gameType}: QR row ${row} col ${col}`);
         }
       }
       assert.equal(await createCampaignQrSvg(publicUrl), qrOnly);

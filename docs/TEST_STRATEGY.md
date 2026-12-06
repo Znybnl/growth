@@ -12,7 +12,9 @@ modules du QR au lien du jeu. L’export QR seul utilise le générateur existan
 `e2e/poster-christmas.spec.ts` couvre les quatre combinaisons de palette et de
 jeu dans l’éditeur local. Il contrôle la miniature, l’aperçu à 1280 × 720 et
 390 × 844, l’identité du PNG téléchargé avec l’aperçu et le QR à la taille
-d’origine et après un redimensionnement à la largeur A5. Les données sont
+d’origine et après un redimensionnement à la largeur A5. `test:poster-composition`
+vérifie aussi l’échelle de la roue et les dimensions du cadre QR ; le rendu du
+titre contrôle son interligne sur les titres multilignes. Les données sont
 synthétiques et les sauvegardes interceptées.
 
 ## Chargement des vues marchandes — #946, #947, #948

@@ -1067,8 +1067,8 @@ function renderQrAndCta(qrDataUrl: string, template: PosterTemplateConfig) {
 
   if (template.christmas) {
     const { qrX, qrY, qrSize, qrFrame, ctaX, ctaWidth, ctaHeight } = template;
-    // Keep at least four white modules including the QR's built-in margin.
-    const inset = 34;
+    // Keep the QR's built-in quiet zone and a restrained white frame around it.
+    const inset = 26;
     const frameSize = qrSize + inset * 2;
     const buttonY = qrY + qrSize + inset + 12;
     return `

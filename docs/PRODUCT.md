@@ -587,6 +587,15 @@ la page de jeu conserve le moteur de grattage et les règles de tirage existants
 Les anciens modèles et les modèles par défaut de chaque activité restent inchangés.
 [Périmètre et recette](releases/2026-10-28-christmas-scratch-676.md).
 
+## Affiches de Noël pour roue et ticket — #950
+
+Les affiches Noël rose champagne et Noël sauge et or utilisent la même composition
+pour une roue et un ticket à gratter. La roue décorative reste derrière le fond
+et les cadeaux. Son échelle conserve une présence équilibrée face au QR ; le cadre
+blanc autour du QR reste contenu tout en préservant sa marge intégrée. Le titre
+principal garde un interligne compact, légèrement ouvert pour les retours à la ligne.
+Le logo, les deux palettes, le lien du QR et la mécanique du jeu restent inchangés.
+
 ## Illustration cadeau dans le Wizard — #926
 
 Sur la carte de choix « Ticket à gratter » du Wizard, les rubans de l’illustration du cadeau restent dans les contours du paquet ; le ruban vertical est centré et raccordé au nœud sans dépasser le bord inférieur. Le contenu et le comportement du ticket restent inchangés.
