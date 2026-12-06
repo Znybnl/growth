@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Link2, ShieldCheck, Store, UserRound } from "lucide-react";
 
+import { AccountFieldsSkeleton } from "@/components/merchant/account-fields-skeleton";
 import { AccountSectionCard } from "@/components/merchant/account-section-card";
 import { AffiliateReferralCard } from "@/components/merchant/affiliate-referral-card";
 import type { AffiliateSummary } from "@/lib/types";
@@ -87,7 +88,7 @@ function AccountDetailFeedback({ loading, error, retry }: { loading: string; err
       <p>{error}</p>
       <Button type="button" variant="secondary" onClick={retry}>Réessayer</Button>
     </div>
-  ) : <p className="text-sm text-ash" role="status">{loading}</p>;
+  ) : <AccountFieldsSkeleton label={loading} />;
 }
 
 const inputClass =
@@ -667,7 +668,7 @@ export function AccountSettingsForm({
               <p className="mt-1 text-sm text-ash">Le PIN de {selectedMerchant.companyName} permet à un employé de valider un lot depuis le QR code.</p>
             </div>
             <div className="grid gap-4 md:grid-cols-2 md:items-end">
-          <label className="text-sm">
+          {selectedPinState ? <label className="text-sm">
             <span className="mb-2 block text-ash">PIN commerçant</span>
             <input
               type="text"
@@ -678,14 +679,15 @@ export function AccountSettingsForm({
               minLength={4}
               required
               value={form.redemptionPin ?? selectedPinState?.value ?? ""}
-              disabled={!selectedPinState}
               onChange={(event) => updateField("redemptionPin", event.target.value.replace(/\D/g, ""))}
               placeholder="0000"
               aria-describedby="account-pin-help"
               className={inputClass}
             />
-          </label>
-              <div id="account-pin-help" className={`rounded-[8px] px-4 py-3 text-sm ${selectedPinState?.recoverable ? "bg-purple-haze text-charcoal" : "border border-amber-200 bg-amber-50 text-amber-900"}`}>
+          </label> : pinRead.data !== null ? (
+            <AccountFieldsSkeleton label="Chargement du PIN…" />
+          ) : null}
+              {selectedPinState || pinRead.data === null ? <div id="account-pin-help" className={`rounded-[8px] px-4 py-3 text-sm ${selectedPinState?.recoverable ? "bg-purple-haze text-charcoal" : "border border-amber-200 bg-amber-50 text-amber-900"}`}>
             {!selectedPinState ? (
               <AccountDetailFeedback loading="Chargement du PIN…"
                 error={pinRead.data === null ? "Impossible de charger le PIN." : undefined}
@@ -695,7 +697,7 @@ export function AccountSettingsForm({
               : selectedPinState?.configured
                 ? "Ce PIN existait déjà mais n’est pas récupérable depuis son ancien stockage sécurisé. Saisissez un nouveau PIN de 4 chiffres pour le remplacer."
                 : "Aucun PIN n’est configuré. Le PIN 0000 sera utilisé par défaut après l’enregistrement."}
-              </div>
+              </div> : null}
             </div>
           </div>
         </div>
