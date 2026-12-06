@@ -57,12 +57,14 @@ test("l’export PNG conserve la transparence d’un logo face aux URLs d’imag
   }
   const transparentLogoWebp = await sharp(transparentLogo, { raw: { width: 100, height: 100, channels: 4 } }).webp({ quality: 85, effort: 4 }).toBuffer();
   const backgroundResourceWebp = await sharp({ create: { width: 100, height: 100, channels: 4, background: "#a527d4" } }).webp().toBuffer();
+  const opaqueLogo = await sharp(transparentLogoWebp).flatten({ background: "#000000" }).jpeg().toBuffer();
   await page.route(/\/preview-resource\?/, (route) => {
     const variant = new URL(route.request().url()).searchParams.get("variant");
+    const losesAlpha = variant === "logo" && !route.request().headers().accept?.includes("image/webp");
     return route.fulfill({
-      contentType: "image/webp",
-      body: variant === "logo" ? transparentLogoWebp : backgroundResourceWebp,
-      headers: { "cache-control": "no-store" },
+      contentType: losesAlpha ? "image/jpeg" : "image/webp",
+      body: losesAlpha ? opaqueLogo : variant === "logo" ? transparentLogoWebp : backgroundResourceWebp,
+      headers: { "cache-control": "no-store", vary: "Accept" },
     });
   });
   await page.goto("/dev/template-rendering-proof?mode=image-export-alpha-proof");

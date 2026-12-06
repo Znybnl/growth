@@ -19,6 +19,11 @@ export async function downloadGamePreviewImage(target: HTMLElement, downloadDocu
     // path. Keep query parameters in html-to-image's resource cache key so a
     // background image cannot replace a transparent logo during capture.
     includeQueryParams: true,
+    // The library refetches images with Fetch rather than as image requests.
+    // Ask the CDN for formats that can preserve transparency.
+    fetchRequestInit: {
+      headers: { Accept: "image/avif,image/webp,image/png,image/*,*/*;q=0.8" },
+    },
     filter: (node) => node.nodeType !== 1 || !(node as Element).matches("[data-preview-banner]"),
   });
   if (!blob) throw new Error("Image PNG impossible à générer.");
