@@ -316,7 +316,19 @@ l’absence de bande latérale en exportant la largeur cliente visible, ainsi qu
 le libellé et l’interligne du bouton « Télécharger l’aperçu ». Le test couvre
 roue et ticket à gratter. `e2e/preview-dialog.spec.ts` vérifie aussi l’export
 depuis l’iframe de la popin desktop avec le parcours marchand existant. Les
-fixtures synthétiques n’accèdent ni à Supabase ni à un jeu réel.
+fixtures synthétiques n’accèdent ni à Supabase ni à un jeu réel. Le scénario
+« l’export PNG conserve la transparence d’un logo » compare un pixel sous un
+logo WebP transparent au rendu navigateur et vérifie aussi un pixel opaque du
+logo. Il utilise des images partageant le même chemin avec des paramètres
+différents, comme les ressources servies par l’optimiseur Next, pour détecter
+une substitution dans le cache d’images.
+
+### Texte principal Sunset Drive — #934
+
+`e2e/sunset-drive.spec.ts` vérifie le retour automatique à la ligne du texte
+principal long dans la page de jeu et sa prévisualisation aux largeurs 320,
+390 et 768 px, puis dans l’aperçu du Wizard à 1280×720 et 1280×600. Le test existant
+`e2e/sunset-scratch.spec.ts` protège les retours à la ligne explicites.
 
 ### QR de prévisualisation — #578
 
@@ -642,6 +654,16 @@ Recette : Pilotage → Voir les jeux → QR de diffusion, puis Modifier le jeu e
 ## Surface opaque du ticket à gratter — #633
 
 `e2e/template-rendering-511.spec.ts` vérifie sur les onze templates que le canvas de jeu contient bien un revêtement opaque avec le motif effectivement peint, et pas seulement une image source chargée. `e2e/game-screen-layout.spec.ts` vérifie aussi visuellement à 963×555 que la texture WebP originale Noir & Or est visible dans l’aperçu avant hydratation, quand le canvas est encore vierge. La recette couvre la prévisualisation, le jeu public et la prévisualisation de jeu ; elle ne modifie ni le grattage ni les probabilités.
+
+## Finition Glossy V2 de la roue Signature — #937
+
+`e2e/signature-wheel-glossy.spec.ts` vérifie le disque clipsé, le liseré simple,
+les huit segments Signature, l’ordre des séparateurs/libellés, le centre et le
+halo alimentés par la couleur principale, et la finition commune au jeu public,
+à la prévisualisation et au Wizard. Les captures `@visual-1280` couvrent le jeu
+public à 1280×720/600 et l’aperçu du Wizard à 1280×720 ; des contrôles mobiles
+et des palettes claire, sombre et saturée vérifient le débordement, le clavier
+et la réduction des animations. Données synthétiques, aucune campagne écrite.
 
 ## Ruban de l’illustration cadeau — #926
 
