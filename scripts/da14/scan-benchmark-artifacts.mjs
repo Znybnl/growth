@@ -1,4 +1,4 @@
-import { readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.argv[2];
@@ -14,6 +14,7 @@ const signatures = [
   { name: "common-secret-field", pattern: /["'](?:client[_-]?secret|access[_-]?token|api[_-]?key)["']\s*:\s*["'][A-Za-z0-9._~+/-]{20,}["']/i },
 ];
 
+await mkdir(root, { recursive: true });
 await walk(root);
 if (findings.length) {
   console.error(JSON.stringify({ passed: false, fileCount: files.length, findings }, null, 2));

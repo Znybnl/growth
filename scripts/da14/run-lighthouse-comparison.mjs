@@ -13,7 +13,7 @@ const outputRoot = requiredEnv("BENCHMARK_OUTPUT");
 const productionSha = requiredEnv("PRODUCTION_SHA");
 const candidateSha = requiredEnv("CANDIDATE_SHA");
 const lighthouseVersion = "13.4.1";
-const chromeVersion = "158.0.8127.107";
+const chromeVersion = "152.0.7977.82";
 const lighthouseBin = process.env.LIGHTHOUSE_BIN || "lighthouse";
 const blockedUrlPatterns = [
   "https://*.posthog.com/*",
@@ -21,7 +21,8 @@ const blockedUrlPatterns = [
   "https://*.vercel.live/*",
 ].join(",");
 
-if (await stat(outputRoot).then(() => true, () => false) && (await readdir(outputRoot)).length > 0) {
+const preexistingOutputFiles = await stat(outputRoot).then(async () => (await readdir(outputRoot)).filter((name) => !["chrome-startup.json", "chrome-startup.log"].includes(name)), () => []);
+if (preexistingOutputFiles.length > 0) {
   throw new Error(`Benchmark output directory must be empty: ${outputRoot}`);
 }
 await mkdir(outputRoot, { recursive: true });
