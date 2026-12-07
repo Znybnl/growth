@@ -14,6 +14,7 @@ test("@visual-1280 Signature Glossy V2 adapte ses effets aux couleurs et reste c
   const wheel = new URLSearchParams({
     template: "signature-glossy",
     background: "#f7f4ef",
+    button: "#17634b",
     wheelPrimary: "#35106f",
     wheelSecondary: "#f72db6",
   });
@@ -47,7 +48,11 @@ test("@visual-1280 Signature Glossy V2 adapte ses effets aux couleurs et reste c
     await expect(center).toBeFocused();
     await expect(center).toHaveCSS("background-image", /linear-gradient/);
     const centerColor = await center.evaluate(element => getComputedStyle(element).backgroundImage);
-    expect(centerColor).toContain("53, 16, 111");
+    expect(centerColor).toContain("23, 99, 75");
+    expect(centerColor).not.toContain("53, 16, 111");
+    const centerTextColor = await center.evaluate(element => getComputedStyle(element).color);
+    const textHex = `#${centerTextColor.match(/[\d.]+/g)!.slice(0, 3).map(channel => Number(channel).toString(16).padStart(2, "0")).join("")}`;
+    expect(contrastRatio("#17634b", textHex)).toBeGreaterThanOrEqual(4.5);
     const ids = await svg.locator("[id]").evaluateAll(nodes => nodes.map(node => node.id));
     expect(new Set(ids).size).toBe(ids.length);
     if (mode === "public") {
@@ -73,6 +78,8 @@ test("@visual-1280 Signature Glossy V2 adapte ses effets aux couleurs et reste c
   const previewSvg = preview.locator('[data-testid="game-wheel-frame"] svg[viewBox="0 0 640 640"]');
   await expect(previewSvg.getByTestId("signature-wheel-gloss")).toBeVisible();
   await expect(previewSvg.getByTestId("signature-wheel-rim")).toHaveCount(1);
+  const previewCenter = preview.getByTestId("signature-wheel-center");
+  await expect(previewCenter).toHaveCSS("background-image", /23, 99, 75/);
   await captureVisualAt1280(page, info, "signature-glossy-wizard-preview");
 
   const flatWheel = new URLSearchParams({ ...Object.fromEntries(wheel), template: "restaurant-pop" });
@@ -94,13 +101,16 @@ test("@visual-1280 Signature Glossy V2 adapte ses effets aux couleurs et reste c
 
 test("Signature Glossy : centre et halo suivent les palettes claires et très saturées", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const [primary, secondary] of [["#f1d8b8", "#4d315f"], ["#ef159f", "#162950"]]) {
-    const query = new URLSearchParams({ mode: "public", template: "signature-glossy", background: "#171126", wheelPrimary: primary, wheelSecondary: secondary });
+  for (const [primary, secondary, button] of [["#f1d8b8", "#4d315f", "#17634b"], ["#ef159f", "#162950", "#a3265b"]]) {
+    const query = new URLSearchParams({ mode: "public", template: "signature-glossy", background: "#171126", wheelPrimary: primary, wheelSecondary: secondary, button });
     await page.goto(`/dev/template-rendering-proof?${query}`);
     const frame = page.getByTestId("game-wheel-frame");
     const center = frame.getByTestId("signature-wheel-center");
+    const expectedButtonRgb = button.match(/[a-f\d]{2}/gi)!.map(channel => Number.parseInt(channel, 16)).join(", ");
     const expectedPrimaryRgb = primary.match(/[a-f\d]{2}/gi)!.map(channel => Number.parseInt(channel, 16)).join(", ");
-    expect(await center.evaluate(element => getComputedStyle(element).backgroundImage)).toContain(expectedPrimaryRgb);
+    const centerBackground = await center.evaluate(element => getComputedStyle(element).backgroundImage);
+    expect(centerBackground).toContain(expectedButtonRgb);
+    expect(centerBackground).not.toContain(expectedPrimaryRgb);
     await expect(frame.getByTestId("signature-wheel-halo")).toHaveAttribute("style", /radial-gradient/);
     const svg = frame.locator('svg[viewBox="0 0 640 640"]');
     const fills = await svg.locator('path[fill]:not([fill="none"])').evaluateAll(nodes => nodes.map(node => node.getAttribute("fill")!));
@@ -108,6 +118,41 @@ test("Signature Glossy : centre et halo suivent les palettes claires et très sa
     expect(fills).toHaveLength(8);
     expect(labels).toHaveLength(8);
     fills.forEach((fill, index) => expect(contrastRatio(fill, labels[index]), `${fill} / ${labels[index]}`).toBeGreaterThanOrEqual(4.5));
+    const centerTextColor = await center.evaluate(element => getComputedStyle(element).color);
+    const textHex = `#${centerTextColor.match(/[\d.]+/g)!.slice(0, 3).map(channel => Number(channel).toString(16).padStart(2, "0")).join("")}`;
+    expect(contrastRatio(button, textHex)).toBeGreaterThanOrEqual(4.5);
     await assertNoPageOverflow(page);
   }
+});
+
+test("Signature Glossy : la couleur du bouton enregistrée est conservée au rechargement et sur le jeu public", async ({ page }) => {
+  const button = "#17634b";
+  const initialQuery = new URLSearchParams({ mode: "wizard-responsive-edit", template: "signature-glossy", button: "#375129" });
+  const writes: Array<{ presentation: { button: { backgroundColor: string } } }> = [];
+  await page.route("**/api/campaigns/setup", route => {
+    writes.push(route.request().postDataJSON());
+    return route.fulfill({ json: { campaign: { id: "template-proof-campaign" } } });
+  });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(`/dev/template-rendering-proof?${initialQuery}`);
+  await selectWizardStep(page, 2);
+  const buttonColorInput = page.getByLabel("Couleur du bouton JOUER");
+  await expect(buttonColorInput).toHaveValue("#375129");
+  await buttonColorInput.evaluate((element, nextColor) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    setter?.call(element, nextColor);
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+  }, button);
+  await expect(buttonColorInput).toHaveValue(button);
+  const preview = await openWizardPreviewFrame(page);
+  await expect(preview.getByTestId("signature-wheel-center")).toHaveCSS("background-image", /23, 99, 75/);
+  await page.getByTestId("wizard-save-toolbar").getByRole("button", { name: "Enregistrer le brouillon", exact: true }).click();
+  await page.getByRole("dialog", { name: "Votre jeu est enregistré.", exact: true }).getByRole("button", { name: "Fermer la confirmation d’enregistrement" }).click();
+  expect(writes).toHaveLength(1);
+  expect(writes[0].presentation.button.backgroundColor).toBe(button);
+
+  const reloadedQuery = new URLSearchParams({ mode: "public", template: "signature-glossy", button: writes[0].presentation.button.backgroundColor });
+  await page.goto(`/dev/template-rendering-proof?${reloadedQuery}`);
+  await expect(page.getByTestId("signature-wheel-center")).toHaveCSS("background-image", /23, 99, 75/);
 });
