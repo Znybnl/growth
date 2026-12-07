@@ -170,7 +170,7 @@ if (!consentOnly) for (const { width, height } of viewports) {
       const section = sections.nth(index);
       const label = (await section.getAttribute("id")) ?? (await section.getAttribute("aria-labelledby")) ?? `chapter-${index + 1}`;
       const safeLabel = label.replace(/[^a-z0-9-]+/gi, "-").toLowerCase();
-      await section.scrollIntoViewIfNeeded();
+      await scrollSectionBelowHeader(section);
       await page.waitForTimeout(100);
       await section.screenshot({
         path: path.join(outputDir, `section-${safeLabel}-${width}.jpg`),

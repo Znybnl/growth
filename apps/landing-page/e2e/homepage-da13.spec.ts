@@ -88,7 +88,7 @@ test("DA-13 : le panneau de consentement et son bouton ne recouvrent pas les com
     for (const control of await controls.all()) {
       await control.scrollIntoViewIfNeeded();
       const overlap = await control.evaluate(node => {
-        const trigger = document.querySelector<HTMLElement>(".okado-cookie-floating-trigger");
+        const trigger = document.querySelector<HTMLElement>(".okado-cookie-trigger");
         if (!trigger) return false;
         const a = trigger.getBoundingClientRect();
         const b = node.getBoundingClientRect();
@@ -96,6 +96,35 @@ test("DA-13 : le panneau de consentement et son bouton ne recouvrent pas les com
       });
       expect(overlap, `Le bouton Gérer les cookies ne doit pas recouvrir une commande à ${viewport.width}px`).toBe(false);
     }
+  }
+});
+
+test("DA-13 : le lanceur cookies ne recouvre pas les indicateurs de l’espace marchand", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "Les différents formats sont exercés dans un seul projet.");
+
+  for (const viewport of [
+    { width: 320, height: 844 },
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 1024, height: 900 },
+    { width: 1280, height: 900 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/#suivi", { waitUntil: "load" });
+    const preferences = page.locator("#okado-cookie-preferences");
+    if (await preferences.isVisible()) await preferences.getByRole("button", { name: "Refuser" }).click();
+
+    const metric = page.locator("#suivi dt").filter({ hasText: "Coût estimé" });
+    await expect(metric).toBeVisible();
+    const overlap = await metric.evaluate(node => {
+      const trigger = document.querySelector<HTMLElement>(".okado-cookie-trigger");
+      if (!trigger) return false;
+      const a = trigger.getBoundingClientRect();
+      const b = node.getBoundingClientRect();
+      return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    });
+    expect(overlap, `Le lanceur cookies ne doit pas recouvrir le coût du lot à ${viewport.width}px`).toBe(false);
   }
 });
 
