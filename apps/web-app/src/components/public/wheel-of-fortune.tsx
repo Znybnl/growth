@@ -355,7 +355,7 @@ export function WheelOfFortune({
     buttonStyle?.backgroundColor ?? colors.rimColor,
     centerButtonTextColor,
   );
-  const signatureCenterColor = buttonEnabled && !hasSpun ? visibleCenterBackground : "#7f8a9d";
+  const signatureCenterColor = buttonEnabled && !hasSpun ? centerButtonBackground : "#7f8a9d";
   const signatureCenterTextColor = highContrastTextColor(signatureCenterColor);
   const isDefaultRoseColor = colors.loseColor.toLowerCase() === "#d58a9a";
   const roseIvory = colors.alternateLoseColor.toLowerCase() === "#fff7f8" ? "#fffdfc" : colors.alternateLoseColor;

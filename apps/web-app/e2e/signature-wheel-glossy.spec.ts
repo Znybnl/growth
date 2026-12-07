@@ -133,7 +133,7 @@ test("Signature Glossy : centre et halo suivent les palettes claires et très sa
 });
 
 test("Signature Glossy : la couleur du bouton enregistrée est conservée au rechargement et sur le jeu public", async ({ page }) => {
-  const button = "#17634b";
+  const button = "#ffffff";
   const initialQuery = new URLSearchParams({ mode: "wizard-responsive-edit", template: "signature-glossy", button: "#375129" });
   const writes: Array<{ presentation: { button: { backgroundColor: string } } }> = [];
   await page.route("**/api/campaigns/setup", route => {
@@ -153,7 +153,15 @@ test("Signature Glossy : la couleur du bouton enregistrée est conservée au rec
   }, button);
   await expect(buttonColorInput).toHaveValue(button);
   const preview = await openWizardPreviewFrame(page);
-  await expect(preview.getByTestId("signature-wheel-center")).toHaveCSS("background-image", /23, 99, 75/);
+  const previewCenter = preview.getByTestId("signature-wheel-center");
+  const assertWhiteGlossyButton = async (center: typeof previewCenter) => {
+    const backgroundImage = await center.evaluate(element => getComputedStyle(element).backgroundImage);
+    expect(backgroundImage).toMatch(/linear-gradient\(155deg, rgb\(255, 255, 255\) 0%, rgb\(255, 255, 255\) 56%/);
+    const textColor = await center.evaluate(element => getComputedStyle(element).color);
+    const textHex = `#${textColor.match(/[\d.]+/g)!.slice(0, 3).map(channel => Number(channel).toString(16).padStart(2, "0")).join("")}`;
+    expect(contrastRatio("#ffffff", textHex)).toBeGreaterThanOrEqual(4.5);
+  };
+  await assertWhiteGlossyButton(previewCenter);
   await page.getByTestId("wizard-save-toolbar").getByRole("button", { name: "Enregistrer le brouillon", exact: true }).click();
   await page.getByRole("dialog", { name: "Votre jeu est enregistré.", exact: true }).getByRole("button", { name: "Fermer la confirmation d’enregistrement" }).click();
   expect(writes).toHaveLength(1);
@@ -161,5 +169,5 @@ test("Signature Glossy : la couleur du bouton enregistrée est conservée au rec
 
   const reloadedQuery = new URLSearchParams({ mode: "public", template: "signature-glossy", button: writes[0].presentation.button.backgroundColor });
   await page.goto(`/dev/template-rendering-proof?${reloadedQuery}`);
-  await expect(page.getByTestId("signature-wheel-center")).toHaveCSS("background-image", /23, 99, 75/);
+  await assertWhiteGlossyButton(page.getByTestId("signature-wheel-center"));
 });
