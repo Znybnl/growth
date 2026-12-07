@@ -1,5 +1,7 @@
 # Rapport de recette — DA-12 (lot G)
 
+> **Rapport historique DA-12.** Son état et son plan DA-13/DA-14 ci-dessous décrivent la situation au moment de sa rédaction et ne sont plus le statut courant. Consulter le [rapport final DA-13/DA-14](../da-13-14/REPORT-FINAL.md) et les [comparatifs finaux](../da-13-14/COMPARATIFS.md). La mesure Lighthouse DA-14 reste à réaliser sur une préversion mesurable ; voir la réserve documentée dans ce rapport final.
+
 ## État de livraison
 
 - Issue [#952 — FAQ, CTA final et footer](https://github.com/Znybnl/growth/issues/952) : ouverte, en attente de validation propriétaire.
