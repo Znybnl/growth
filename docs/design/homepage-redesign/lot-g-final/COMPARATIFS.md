@@ -2,7 +2,7 @@
 
 ## Pleine page desktop
 
-Les trois captures montrent respectivement la maquette approuvée, l’application avant DA-12 et la préversion du commit PR `b61465056cea01ce7351b807f5fbfc4d2e4608b2`. Le commit PR ne touche pas au code applicatif, resté en `044c40d856309096b8d2da00683b73450d6593ce`.
+Les trois captures montrent respectivement la maquette approuvée, l’application avant DA-12 et la préversion du commit PR `b61465056cea01ce7351b807f5fbfc4d2e4608b2`. Le code applicatif rendu est `044c40d856309096b8d2da00683b73450d6593ce`. Le head PR `3c777328bf2d3455a0d6aee1e4821a4c5d39f899` a ensuite servi une préversion `READY` ([ouvrir la landing](https://okado-index-5cttsje70-pierrehbrunelle-8100s-projects.vercel.app/)) sans modification applicative ; les comparatifs restent donc fidèles à la même version du produit.
 
 | Maquette D+ approuvée | Application avant DA-12 | Application DA-12 |
 |---|---|---|

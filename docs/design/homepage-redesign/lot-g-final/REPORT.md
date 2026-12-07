@@ -5,9 +5,9 @@
 - Issue [#952 — FAQ, CTA final et footer](https://github.com/Znybnl/growth/issues/952) : ouverte, en attente de validation propriétaire.
 - PR [#909](https://github.com/Znybnl/growth/pull/909) : ouverte, non fusionnée. Aucun auto-merge ni déploiement de production n’a été déclenché.
 - Commit applicatif rendu : `044c40d856309096b8d2da00683b73450d6593ce` (`feat(landing): complete lot G DA-12`).
-- Commit PR de documentation et de captures : `b61465056cea01ce7351b807f5fbfc4d2e4608b2`. Il ne change aucun fichier applicatif.
-- Préversion Vercel de ce commit PR : [ouvrir la landing](https://okado-index-lqsx2wd2j-pierrehbrunelle-8100s-projects.vercel.app/). Le déploiement `dpl_DH81BFmVJfJRHJe88UTN6JkXLWPT` est `READY` et protégé par l’authentification Vercel.
-- Les captures de ce rapport viennent de cette préversion du commit PR `b614650`, dont le code applicatif est identique à `044c40d`. Le commit de documentation est ainsi distingué du commit qui porte l’implémentation.
+- Commit PR de documentation et de captures examiné : `3c777328bf2d3455a0d6aee1e4821a4c5d39f899`. Il ne change aucun fichier applicatif.
+- Préversion Vercel du head PR `3c77732`, statut `READY` : [ouvrir la landing](https://okado-index-5cttsje70-pierrehbrunelle-8100s-projects.vercel.app/) (`dpl_5M2Qf8E59cuFrds4PargA16TGbAA`). Elle est protégée par Vercel Authentication.
+- Les captures de ce rapport viennent de la préversion exacte du commit PR `b61465056cea01ce7351b807f5fbfc4d2e4608b2`, dont le code applicatif est identique à `044c40d`. Le commit `3c77732` ne change pas davantage le code applicatif ; les captures gardent ainsi une provenance de rendu distincte du commit qui porte l’implémentation.
 
 ## Réalisation
 
@@ -64,14 +64,14 @@ Les captures pleine page desktop 1440, tablette 768, mobile 390 et 320, ainsi qu
 
 ### SEO et indexabilité
 
-- Préversion DA-12 : HTTP 200, `X-Robots-Tag: noindex`, titre « Jeux par QR code pour commerces : roue et ticket à gratter | Okado », canonical `https://www.okado.app`, un `FAQPage` avec dix questions.
+- Préversion DA-12 (déploiement du head PR `3c77732`) : HTTP 200, `X-Robots-Tag: noindex`, titre « Jeux par QR code pour commerces : roue et ticket à gratter | Okado », canonical `https://www.okado.app`, un `FAQPage` avec dix questions. Le HTML expose deux graphes JSON-LD distincts et un seul nœud `FAQPage`.
 - Production actuelle contrôlée en lecture seule : HTTP 200, pas de `X-Robots-Tag: noindex`, canonical `https://www.okado.app`, un `FAQPage` avec neuf questions correspondant à la version actuellement publiée. Aucun déploiement de production n’a été fait.
 - Les deux schémas de la préversion sont les graphes distincts décrits plus haut ; le balisage structuré n’a pas été supprimé.
 
 ### CI et Vercel
 
 - Sur le commit applicatif `044c40d`, les checks Vercel `okado-index` et `growth` sont réussis. Le Quality Gate GitHub [#1421](https://github.com/Znybnl/growth/actions/runs/47720489914) est réussi (**4/4 jobs** : build/source, PostHog/consentement, landing/axe et contrôle visuel).
-- Les captures et cette documentation ne modifient pas le code applicatif servi par la préversion. Le Quality Gate du commit documentaire final de la PR est à vérifier après son push.
+- Pour le head documentaire/captures `b614650`, le Quality Gate [#1422](https://github.com/Znybnl/growth/actions/runs/47724306039) est terminé avec **4/4 jobs réussis**. Pour le head PR `3c77732`, le Quality Gate [#1423](https://github.com/Znybnl/growth/actions/runs/47725373585) est également terminé avec **4/4 jobs réussis** (source/build, PostHog/consentement, landing/axe et contrôle visuel) ; les checks Vercel `okado-index` et `growth` sont verts. Aucun de ces commits documentaires ne modifie le code applicatif (`044c40d`).
 
 ## Comparatifs et captures
 
