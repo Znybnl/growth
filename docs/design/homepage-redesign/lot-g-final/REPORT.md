@@ -4,9 +4,10 @@
 
 - Issue [#952 — FAQ, CTA final et footer](https://github.com/Znybnl/growth/issues/952) : ouverte, en attente de validation propriétaire.
 - PR [#909](https://github.com/Znybnl/growth/pull/909) : ouverte, non fusionnée. Aucun auto-merge ni déploiement de production n’a été déclenché.
-- Commit applicatif capturé : `044c40d856309096b8d2da00683b73450d6593ce` (`feat(landing): complete lot G DA-12`).
-- Préversion Vercel associée au commit : [ouvrir la landing](https://okado-index-n35fqyjyt-pierrehbrunelle-8100s-projects.vercel.app/). Le déploiement `dpl_CvcDzDNMJP5Es7726jySwqkBMasz` est `READY` et protégé par l’authentification Vercel.
-- Les captures de ce rapport viennent de la préversion du commit applicatif ci-dessus. Le commit de documentation et les éventuels checks PR ultérieurs sont distingués du commit rendu par la préversion.
+- Commit applicatif rendu : `044c40d856309096b8d2da00683b73450d6593ce` (`feat(landing): complete lot G DA-12`).
+- Commit PR de documentation et de captures : `b61465056cea01ce7351b807f5fbfc4d2e4608b2`. Il ne change aucun fichier applicatif.
+- Préversion Vercel de ce commit PR : [ouvrir la landing](https://okado-index-lqsx2wd2j-pierrehbrunelle-8100s-projects.vercel.app/). Le déploiement `dpl_DH81BFmVJfJRHJe88UTN6JkXLWPT` est `READY` et protégé par l’authentification Vercel.
+- Les captures de ce rapport viennent de cette préversion du commit PR `b614650`, dont le code applicatif est identique à `044c40d`. Le commit de documentation est ainsi distingué du commit qui porte l’implémentation.
 
 ## Réalisation
 
@@ -46,7 +47,7 @@ Le HTML servi par la préversion comporte deux blocs JSON-LD distincts. Le premi
 
 ### Contrôle visuel et responsive
 
-Les captures ont été produites depuis la préversion exacte du commit applicatif `044c40d` : **1920, 1440, 1280 × 720, 1280 × 600, 1024, 768, 390 et 320 px**. Le dossier de préversion recense 89 fichiers (pleines pages, sections, FAQ ouvertes et focus) pour 22,22 MB.
+Les captures ont été produites depuis la préversion exacte du commit PR `b614650` (application `044c40d`) : **1920, 1440, 1280 × 720, 1280 × 600, 1024, 768, 390 et 320 px**. Le dossier de préversion recense 89 fichiers (pleines pages, sections, FAQ ouvertes et focus) pour environ 22,2 MB.
 
 Sur les huit largeurs : HTTP 200, aucune erreur JavaScript, aucune image de contenu en échec, aucune largeur de document supérieure au viewport et les polices Inter/Playfair Display sont chargées. Le script préserve l’accès temporaire Vercel sans écrire le paramètre de partage dans le manifeste. Le focus de la capture dédiée est atteint par `Maj+Tab`, puis vérifié avec `:focus-visible`.
 
@@ -75,10 +76,10 @@ Les captures pleine page desktop 1440, tablette 768, mobile 390 et 320, ainsi qu
 ## Comparatifs et captures
 
 - [Comparatifs D+ / version avant DA-12 / DA-12](COMPARATIFS.md).
-- [Captures exactes de la préversion DA-12](captures/vercel-044c40d-final/).
+- [Captures exactes de la préversion DA-12](captures/vercel-pr-b614650/).
 - [Captures des choix de consentement en build local de fixture du commit `044c40d`](captures/local-fixture-044c40d/) ; elles ne sont pas présentées comme des captures du déploiement Vercel.
-- [FAQ au clavier et réponses longues](captures/vercel-044c40d-final/faq-keyboard-focus-320.jpg) · [FAQ ouverte mobile](captures/vercel-044c40d-final/faq-open-390.jpg) · [CTA final mobile](captures/vercel-044c40d-final/final-cta-390x844.jpg) · [Footer mobile](captures/vercel-044c40d-final/footer-390x844.jpg).
-- [Manifeste responsive](captures/vercel-044c40d-final/manifest.json) et [ressource VIS-38](../../../../apps/landing-page/public/images/homepage/da-12/vis-38-orbite-prune.svg).
+- [FAQ au clavier et réponses longues](captures/vercel-pr-b614650/faq-keyboard-focus-320.jpg) · [FAQ ouverte mobile](captures/vercel-pr-b614650/faq-open-390.jpg) · [CTA final mobile](captures/vercel-pr-b614650/final-cta-390x844.jpg) · [Footer mobile](captures/vercel-pr-b614650/footer-390x844.jpg).
+- [Manifeste responsive](captures/vercel-pr-b614650/manifest.json) et [ressource VIS-38](../../../../apps/landing-page/public/images/homepage/da-12/vis-38-orbite-prune.svg).
 
 ## Suivi séparé — sécurité #916 / PR #944
 
