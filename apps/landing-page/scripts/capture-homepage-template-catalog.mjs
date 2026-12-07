@@ -15,8 +15,8 @@ const appCatalog = JSON.parse(await readFile(appCatalogPath, "utf8"));
 const productCatalog = JSON.parse(await readFile(productCatalogPath, "utf8"));
 const productTemplates = new Map(productCatalog.templates.map((template) => [template.id, template]));
 
-if (appCatalog.length !== 39 || productTemplates.size !== appCatalog.length) {
-  throw new Error(`Le catalogue attendu compte 39 modèles, reçu : application=${appCatalog.length}, produit=${productTemplates.size}.`);
+if (productTemplates.size !== appCatalog.length) {
+  throw new Error(`Le catalogue D+ compte ${appCatalog.length} modèles, le catalogue produit en expose ${productTemplates.size}.`);
 }
 if (new Set(appCatalog.map((template) => template.id)).size !== appCatalog.length) {
   throw new Error("Le catalogue de l’application contient des identifiants en double.");

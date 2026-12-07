@@ -23,17 +23,18 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
   const activityFilter = gallery.getByRole("group", { name: "Filtrer par activité" });
   const mechanicFilter = gallery.getByRole("group", { name: "Filtrer par mécanique" });
-  await expect(rail.locator("article")).toHaveCount(39);
+  await expect(rail.locator("article")).toHaveCount(40);
   await expect(rail.locator("article").nth(0)).toContainText("Beauty Pop");
   await expect(rail.locator("article").nth(1)).toContainText("Road trip");
   await expect(rail.locator("article").nth(2)).toContainText("Signature");
   await expect(rail.locator("article").nth(3)).toContainText("Vert bouteille & rubans");
+  await expect(rail.locator("article").nth(4)).toContainText("Signature Glossy");
   await expect(gallery).not.toContainText(/Confetti|Exemple fictif|données de démonstration/i);
-  expect(catalog).toHaveLength(39);
+  expect(catalog).toHaveLength(40);
   expect(await rail.evaluate(element => element.scrollWidth)).toBeGreaterThan(await rail.evaluate(element => element.clientWidth));
 
   await mechanicFilter.getByRole("button", { name: "Roue de la fortune", exact: true }).click();
-  await expect(rail.locator("article")).toHaveCount(19);
+  await expect(rail.locator("article")).toHaveCount(20);
   const beautyWheel = gallery.getByRole("button", { name: "Agrandir Beauty Pop, Roue de la fortune", exact: true });
   await beautyWheel.click();
     const dialog = page.getByRole("dialog");

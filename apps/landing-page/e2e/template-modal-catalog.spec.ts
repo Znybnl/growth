@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
 import catalog from "../src/lib/homepage-template-catalog.json";
 
-test("les 39 aperçus agrandis des modèles utilisent le rendu mobile complet et restent accessibles", async ({ page }) => {
+test("les aperçus agrandis de tous les modèles utilisent le rendu mobile complet et restent accessibles", async ({ page }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#modeles");
   const gallery = page.locator("#modeles");
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
-  await expect(rail.locator("article")).toHaveCount(39);
+  await expect(rail.locator("article")).toHaveCount(catalog.length);
 
   for (const model of catalog) {
     const gameType = model.gameType === "wheel" ? "Roue de la fortune" : "Ticket à gratter";

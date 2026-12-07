@@ -1,13 +1,13 @@
 {
-  "capturedAt": "2026-12-07T05:26:15.894Z",
+  "capturedAt": "2026-12-07T17:16:08.232Z",
   "source": "apps/web-app/src/components/merchant/campaign-live-preview.tsx via apps/web-app/e2e/fixtures/template-rendering.tsx?mode=catalog-mobile",
   "fixture": "Rendus locaux isolés, sans requête vers une API ni collecte de données. Le composant produit réel est rendu en viewport mobile 390×844 CSS ; le canevas restant sous la hauteur du jeu reprend la couleur de fond configurée dans le catalogue produit. Chaque image exportée est en DPR 2.",
-  "count": 39,
+  "count": 40,
   "countsByMechanic": {
-    "wheel": 19,
+    "wheel": 20,
     "scratch": 20
   },
-  "totalBytes": 4670792,
+  "totalBytes": 4729580,
   "previews": [
     {
       "id": "beauty-pop",
@@ -44,7 +44,20 @@
       "width": 780,
       "height": 1688,
       "format": "webp",
-      "bytes": 59242,
+      "bytes": 60656,
+      "source": "CampaignLivePreview · mode mobile du fixture de rendu produit",
+      "viewport": "390×844 CSS, DPR 2"
+    },
+    {
+      "id": "signature-glossy",
+      "name": "Signature Glossy",
+      "gameType": "wheel",
+      "business": "restaurant",
+      "file": "renders/catalog-signature-glossy.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 59726,
       "source": "CampaignLivePreview · mode mobile du fixture de rendu produit",
       "viewport": "390×844 CSS, DPR 2"
     },
@@ -278,7 +291,7 @@
       "width": 780,
       "height": 1688,
       "format": "webp",
-      "bytes": 98066,
+      "bytes": 95714,
       "source": "CampaignLivePreview · mode mobile du fixture de rendu produit",
       "viewport": "390×844 CSS, DPR 2"
     },

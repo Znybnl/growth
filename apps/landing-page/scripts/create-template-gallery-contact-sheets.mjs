@@ -55,10 +55,10 @@ async function createSheet(templates, { filename, previewWidth, title }) {
 const wheelModels = catalog.filter((template) => template.gameType === "wheel");
 const scratchModels = catalog.filter((template) => template.gameType === "scratch");
 const sheets = [
-  await createSheet(wheelModels, { filename: "planches-cartes-19-roues.png", previewWidth: 132, title: "Cartes de galerie · 19 roues" }),
-  await createSheet(scratchModels, { filename: "planches-cartes-20-tickets.png", previewWidth: 132, title: "Cartes de galerie · 20 tickets à gratter" }),
-  await createSheet(wheelModels, { filename: "planches-modales-19-roues.png", previewWidth: 208, title: "Aperçus agrandis · 19 roues" }),
-  await createSheet(scratchModels, { filename: "planches-modales-20-tickets.png", previewWidth: 208, title: "Aperçus agrandis · 20 tickets à gratter" }),
+  await createSheet(wheelModels, { filename: `planches-cartes-${wheelModels.length}-roues.png`, previewWidth: 132, title: `Cartes de galerie · ${wheelModels.length} roues` }),
+  await createSheet(scratchModels, { filename: `planches-cartes-${scratchModels.length}-tickets.png`, previewWidth: 132, title: `Cartes de galerie · ${scratchModels.length} tickets à gratter` }),
+  await createSheet(wheelModels, { filename: `planches-modales-${wheelModels.length}-roues.png`, previewWidth: 208, title: `Aperçus agrandis · ${wheelModels.length} roues` }),
+  await createSheet(scratchModels, { filename: `planches-modales-${scratchModels.length}-tickets.png`, previewWidth: 208, title: `Aperçus agrandis · ${scratchModels.length} tickets à gratter` }),
 ];
 const report = { capturedAt: new Date().toISOString(), source: "Ressources catalogue générées depuis CampaignLivePreview en viewport mobile 390×844, puis contrôlées dans le ratio des cartes et modales de la galerie.", sheets };
 await writeFile(resolve(outputDir, "contact-sheets-manifest.json"), `${JSON.stringify(report, null, 2)}\n`, "utf8");

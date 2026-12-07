@@ -56,6 +56,20 @@
     "height": 1688
   },
   {
+    "id": "signature-glossy",
+    "name": "Signature Glossy",
+    "gameType": "wheel",
+    "business": "restaurant",
+    "sectors": [
+      "all"
+    ],
+    "description": "Finition lumineuse et en relief Glossy V2.",
+    "previewBackground": "#fffdfa",
+    "preview": "/images/homepage/catalog/catalog-signature-glossy.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
     "id": "travel-sunset-drive",
     "name": "Sunset Drive",
     "gameType": "wheel",

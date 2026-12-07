@@ -1,11 +1,13 @@
 {
-  "inventoryDate": "2026-12-04",
-  "availableCount": 39,
+  "inventoryDate": "2026-12-07",
+  "availableCount": 40,
   "existingCampaignExampleCount": 0,
   "retiredCount": 5,
   "sourceFiles": [
     "apps/web-app/src/lib/types.ts",
     "apps/web-app/src/components/merchant/campaign-wizard.tsx",
+    "apps/web-app/src/components/merchant/wheel-template-thumbnail.tsx",
+    "apps/web-app/src/lib/campaign-defaults.ts",
     "apps/web-app/src/components/merchant/beauty-wheel-template-gallery.tsx",
     "apps/web-app/src/components/merchant/beauty-scratch-template-gallery.tsx",
     "apps/web-app/src/components/merchant/travel-scratch-template-gallery.tsx",
@@ -60,6 +62,18 @@
       "business": "restaurant",
       "background": "#ffffff",
       "description": "Épuré et raffiné.",
+      "source": "apps/web-app/src/components/merchant/campaign-wizard.tsx"
+    },
+    {
+      "id": "signature-glossy",
+      "name": "Signature Glossy",
+      "gameType": "wheel",
+      "sectors": [
+        "all"
+      ],
+      "business": "restaurant",
+      "background": "#fffdfa",
+      "description": "Finition lumineuse et en relief Glossy V2.",
       "source": "apps/web-app/src/components/merchant/campaign-wizard.tsx"
     },
     {
