@@ -1,0 +1,2313 @@
+{
+  "captureMode": "full-responsive",
+  "appCommit": "044c40d856309096b8d2da00683b73450d6593ce",
+  "repositoryCommit": "044c40d856309096b8d2da00683b73450d6593ce",
+  "baseURL": "https://okado-index-n35fqyjyt-pierrehbrunelle-8100s-projects.vercel.app/",
+  "accessProtectedPreview": true,
+  "captureOverride": "Content-visibility forced visible for complete screenshot painting only; no application styles changed.",
+  "errors": [],
+  "results": [
+    {
+      "type": "viewport",
+      "width": 1920,
+      "height": 1080,
+      "status": 200,
+      "scrollWidth": 1920,
+      "typography": {
+        "display": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+        "body": "Inter, \"Inter Fallback\", system-ui, sans-serif",
+        "displayWeight": "400",
+        "bodyWeight": "700",
+        "fontStatus": "loaded",
+        "loadedFaces": [
+          "Inter",
+          "Inter Fallback",
+          "playfairDisplay"
+        ]
+      },
+      "images": [
+        {
+          "src": "/_next/static/immutable/media/maison-botanique.1z25t_8-bebvo.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgame-beauty-pop.1a26_j6jl78i6.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-10-desktop.0c012o-3kaf69.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-11-desktop.1q6b_i8hl_sdp.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance-mobile.05fnu808eeo10.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-qr-alone.41kyxkibaae6t.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-scratch-play.0ntzb3q7mu701.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-confirmation.1-czdqujk-7gx.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-email.37v1z0duxr8nu.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-restaurant-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-evergreen.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-duo-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-rose-institut.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-editorial.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-tech.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-lilas.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-corail.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-champagne.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-nude-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-vault.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-coral.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-lilac.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fdashboard-overview.0o3yhexw0b4bd.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fappearance-settings-excerpt.3xi80prl1z7k3.webp&w=828&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fprize-row.3ruub43mdcqfg.webp&w=1080&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-status.0h1l_zkf6mucd.webp&w=256&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-action.1-oqgf13m7i_e.webp&w=384&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-30-cafe-reward.06hd2-dr8y61_.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-31-beauty-gift-box.0t-e77k7z9sof.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-32-boutique-gift-handoff.3wbwdmuc2hkmg.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-34-beauty-desktop.1u6k5edh_a3kk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-33-restaurant-desktop.0wu9xxrqumua1.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-35-retail-desktop.3dp8vdtmynvb8.webp&w=3840&q=75",
+          "loaded": true
+        }
+      ],
+      "orbitStatus": 200
+    },
+    {
+      "type": "viewport",
+      "width": 1440,
+      "height": 900,
+      "status": 200,
+      "scrollWidth": 1440,
+      "typography": {
+        "display": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+        "body": "Inter, \"Inter Fallback\", system-ui, sans-serif",
+        "displayWeight": "400",
+        "bodyWeight": "700",
+        "fontStatus": "loaded",
+        "loadedFaces": [
+          "Inter",
+          "Inter Fallback",
+          "playfairDisplay"
+        ]
+      },
+      "images": [
+        {
+          "src": "/_next/static/immutable/media/maison-botanique.1z25t_8-bebvo.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgame-beauty-pop.1a26_j6jl78i6.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-10-desktop.0c012o-3kaf69.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-11-desktop.1q6b_i8hl_sdp.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance-mobile.05fnu808eeo10.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-qr-alone.41kyxkibaae6t.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-scratch-play.0ntzb3q7mu701.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-confirmation.1-czdqujk-7gx.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-email.37v1z0duxr8nu.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-restaurant-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-evergreen.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-duo-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-rose-institut.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-editorial.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-tech.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-lilas.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-corail.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-champagne.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-nude-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-vault.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-coral.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-lilac.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fdashboard-overview.0o3yhexw0b4bd.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fappearance-settings-excerpt.3xi80prl1z7k3.webp&w=828&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fprize-row.3ruub43mdcqfg.webp&w=1080&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-status.0h1l_zkf6mucd.webp&w=256&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-action.1-oqgf13m7i_e.webp&w=384&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-30-cafe-reward.06hd2-dr8y61_.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-31-beauty-gift-box.0t-e77k7z9sof.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-32-boutique-gift-handoff.3wbwdmuc2hkmg.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-34-beauty-desktop.1u6k5edh_a3kk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-33-restaurant-desktop.0wu9xxrqumua1.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-35-retail-desktop.3dp8vdtmynvb8.webp&w=3840&q=75",
+          "loaded": true
+        }
+      ],
+      "orbitStatus": 200
+    },
+    {
+      "type": "viewport",
+      "width": 1280,
+      "height": 720,
+      "status": 200,
+      "scrollWidth": 1280,
+      "typography": {
+        "display": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+        "body": "Inter, \"Inter Fallback\", system-ui, sans-serif",
+        "displayWeight": "400",
+        "bodyWeight": "700",
+        "fontStatus": "loaded",
+        "loadedFaces": [
+          "Inter",
+          "Inter Fallback",
+          "playfairDisplay"
+        ]
+      },
+      "images": [
+        {
+          "src": "/_next/static/immutable/media/maison-botanique.1z25t_8-bebvo.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgame-beauty-pop.1a26_j6jl78i6.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-10-desktop.0c012o-3kaf69.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-11-desktop.1q6b_i8hl_sdp.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance-mobile.05fnu808eeo10.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-qr-alone.41kyxkibaae6t.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-scratch-play.0ntzb3q7mu701.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-confirmation.1-czdqujk-7gx.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-email.37v1z0duxr8nu.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-restaurant-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-evergreen.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-duo-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-rose-institut.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-editorial.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-tech.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-lilas.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-corail.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-champagne.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-nude-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-vault.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-coral.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-lilac.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fdashboard-overview.0o3yhexw0b4bd.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fappearance-settings-excerpt.3xi80prl1z7k3.webp&w=828&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fprize-row.3ruub43mdcqfg.webp&w=1080&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-status.0h1l_zkf6mucd.webp&w=256&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-action.1-oqgf13m7i_e.webp&w=384&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-30-cafe-reward.06hd2-dr8y61_.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-31-beauty-gift-box.0t-e77k7z9sof.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-32-boutique-gift-handoff.3wbwdmuc2hkmg.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-34-beauty-desktop.1u6k5edh_a3kk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-33-restaurant-desktop.0wu9xxrqumua1.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-35-retail-desktop.3dp8vdtmynvb8.webp&w=3840&q=75",
+          "loaded": true
+        }
+      ],
+      "orbitStatus": 200
+    },
+    {
+      "type": "viewport",
+      "width": 1280,
+      "height": 600,
+      "status": 200,
+      "scrollWidth": 1280,
+      "typography": {
+        "display": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+        "body": "Inter, \"Inter Fallback\", system-ui, sans-serif",
+        "displayWeight": "400",
+        "bodyWeight": "700",
+        "fontStatus": "loaded",
+        "loadedFaces": [
+          "Inter",
+          "Inter Fallback",
+          "playfairDisplay"
+        ]
+      },
+      "images": [
+        {
+          "src": "/_next/static/immutable/media/maison-botanique.1z25t_8-bebvo.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgame-beauty-pop.1a26_j6jl78i6.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-10-desktop.0c012o-3kaf69.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-11-desktop.1q6b_i8hl_sdp.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance-mobile.05fnu808eeo10.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-qr-alone.41kyxkibaae6t.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-scratch-play.0ntzb3q7mu701.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-confirmation.1-czdqujk-7gx.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-email.37v1z0duxr8nu.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-restaurant-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-evergreen.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-duo-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-rose-institut.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-editorial.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-tech.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-lilas.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-corail.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-champagne.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-nude-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-vault.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-coral.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-lilac.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fdashboard-overview.0o3yhexw0b4bd.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fappearance-settings-excerpt.3xi80prl1z7k3.webp&w=828&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fprize-row.3ruub43mdcqfg.webp&w=1080&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-status.0h1l_zkf6mucd.webp&w=256&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-action.1-oqgf13m7i_e.webp&w=384&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-30-cafe-reward.06hd2-dr8y61_.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-31-beauty-gift-box.0t-e77k7z9sof.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-32-boutique-gift-handoff.3wbwdmuc2hkmg.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-34-beauty-desktop.1u6k5edh_a3kk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-33-restaurant-desktop.0wu9xxrqumua1.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-35-retail-desktop.3dp8vdtmynvb8.webp&w=3840&q=75",
+          "loaded": true
+        }
+      ],
+      "orbitStatus": 200
+    },
+    {
+      "type": "viewport",
+      "width": 1024,
+      "height": 900,
+      "status": 200,
+      "scrollWidth": 1024,
+      "typography": {
+        "display": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+        "body": "Inter, \"Inter Fallback\", system-ui, sans-serif",
+        "displayWeight": "400",
+        "bodyWeight": "700",
+        "fontStatus": "loaded",
+        "loadedFaces": [
+          "Inter",
+          "Inter Fallback",
+          "playfairDisplay"
+        ]
+      },
+      "images": [
+        {
+          "src": "/_next/static/immutable/media/maison-botanique.1z25t_8-bebvo.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgame-beauty-pop.1a26_j6jl78i6.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-10-desktop.0c012o-3kaf69.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-11-desktop.1q6b_i8hl_sdp.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance-mobile.05fnu808eeo10.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-qr-alone.41kyxkibaae6t.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-scratch-play.0ntzb3q7mu701.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-confirmation.1-czdqujk-7gx.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-email.37v1z0duxr8nu.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-restaurant-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-evergreen.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-duo-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-rose-institut.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-editorial.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-tech.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-lilas.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-corail.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-champagne.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-nude-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-vault.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-coral.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-lilac.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fdashboard-overview.0o3yhexw0b4bd.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fappearance-settings-excerpt.3xi80prl1z7k3.webp&w=828&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fprize-row.3ruub43mdcqfg.webp&w=1080&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-status.0h1l_zkf6mucd.webp&w=256&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-action.1-oqgf13m7i_e.webp&w=384&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-30-cafe-reward.06hd2-dr8y61_.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-31-beauty-gift-box.0t-e77k7z9sof.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-32-boutique-gift-handoff.3wbwdmuc2hkmg.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-34-beauty-desktop.1u6k5edh_a3kk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-33-restaurant-desktop.0wu9xxrqumua1.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-35-retail-desktop.3dp8vdtmynvb8.webp&w=3840&q=75",
+          "loaded": true
+        }
+      ],
+      "orbitStatus": 200
+    },
+    {
+      "type": "viewport",
+      "width": 768,
+      "height": 1024,
+      "status": 200,
+      "scrollWidth": 768,
+      "typography": {
+        "display": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+        "body": "Inter, \"Inter Fallback\", system-ui, sans-serif",
+        "displayWeight": "400",
+        "bodyWeight": "700",
+        "fontStatus": "loaded",
+        "loadedFaces": [
+          "Inter",
+          "Inter Fallback",
+          "playfairDisplay"
+        ]
+      },
+      "images": [
+        {
+          "src": "/_next/static/immutable/media/maison-botanique.1z25t_8-bebvo.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgame-beauty-pop.1a26_j6jl78i6.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-10-desktop.0c012o-3kaf69.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-11-desktop.1q6b_i8hl_sdp.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance-mobile.05fnu808eeo10.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-qr-alone.41kyxkibaae6t.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-scratch-play.0ntzb3q7mu701.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-confirmation.1-czdqujk-7gx.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-email.37v1z0duxr8nu.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-restaurant-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-evergreen.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-duo-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-rose-institut.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-editorial.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-tech.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-lilas.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-corail.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-champagne.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-nude-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-vault.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-coral.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-lilac.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fdashboard-overview.0o3yhexw0b4bd.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fappearance-settings-excerpt.3xi80prl1z7k3.webp&w=828&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fprize-row.3ruub43mdcqfg.webp&w=1080&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-status.0h1l_zkf6mucd.webp&w=256&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-action.1-oqgf13m7i_e.webp&w=384&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-30-cafe-reward.06hd2-dr8y61_.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-31-beauty-gift-box.0t-e77k7z9sof.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-32-boutique-gift-handoff.3wbwdmuc2hkmg.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-34-beauty-desktop.1u6k5edh_a3kk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-33-restaurant-desktop.0wu9xxrqumua1.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-35-retail-desktop.3dp8vdtmynvb8.webp&w=3840&q=75",
+          "loaded": true
+        }
+      ],
+      "orbitStatus": 200
+    },
+    {
+      "type": "viewport",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "scrollWidth": 390,
+      "typography": {
+        "display": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+        "body": "Inter, \"Inter Fallback\", system-ui, sans-serif",
+        "displayWeight": "400",
+        "bodyWeight": "700",
+        "fontStatus": "loaded",
+        "loadedFaces": [
+          "Inter",
+          "Inter Fallback",
+          "playfairDisplay"
+        ]
+      },
+      "images": [
+        {
+          "src": "/_next/static/immutable/media/maison-botanique.1z25t_8-bebvo.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgame-beauty-pop.1a26_j6jl78i6.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-10-desktop.0c012o-3kaf69.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-11-desktop.1q6b_i8hl_sdp.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance-mobile.05fnu808eeo10.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-qr-alone.41kyxkibaae6t.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-scratch-play.0ntzb3q7mu701.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-confirmation.1-czdqujk-7gx.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-email.37v1z0duxr8nu.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-restaurant-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-evergreen.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-duo-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-rose-institut.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-editorial.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-tech.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-lilas.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-corail.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-champagne.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-nude-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-vault.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-coral.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-lilac.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fdashboard-overview.0o3yhexw0b4bd.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fappearance-settings-excerpt.3xi80prl1z7k3.webp&w=828&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fprize-row.3ruub43mdcqfg.webp&w=1080&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-status.0h1l_zkf6mucd.webp&w=256&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-action.1-oqgf13m7i_e.webp&w=384&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-30-cafe-reward.06hd2-dr8y61_.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-31-beauty-gift-box.0t-e77k7z9sof.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-32-boutique-gift-handoff.3wbwdmuc2hkmg.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-34-beauty-desktop.1u6k5edh_a3kk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-33-restaurant-desktop.0wu9xxrqumua1.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-35-retail-desktop.3dp8vdtmynvb8.webp&w=3840&q=75",
+          "loaded": true
+        }
+      ],
+      "orbitStatus": 200
+    },
+    {
+      "type": "viewport",
+      "width": 320,
+      "height": 844,
+      "status": 200,
+      "scrollWidth": 320,
+      "typography": {
+        "display": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+        "body": "Inter, \"Inter Fallback\", system-ui, sans-serif",
+        "displayWeight": "400",
+        "bodyWeight": "700",
+        "fontStatus": "loaded",
+        "loadedFaces": [
+          "Inter",
+          "Inter Fallback",
+          "playfairDisplay"
+        ]
+      },
+      "images": [
+        {
+          "src": "/_next/static/immutable/media/maison-botanique.1z25t_8-bebvo.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgame-beauty-pop.1a26_j6jl78i6.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-10-desktop.0c012o-3kaf69.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-11-desktop.1q6b_i8hl_sdp.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance-mobile.05fnu808eeo10.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-qr-alone.41kyxkibaae6t.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-scratch-play.0ntzb3q7mu701.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-confirmation.1-czdqujk-7gx.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fretail-gain-email.37v1z0duxr8nu.png&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-restaurant-pop.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-evergreen.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-duo-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-halloween-gold.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-cocorico-wheel.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-rose-institut.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-nude.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-botanical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-editorial.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-tech.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-roadtrip.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-lilas.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-beauty-scratch-corail.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-sunset-drive.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-rose.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-natural.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-traditional.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-champagne.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-christmas-noir-or.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-nude-classic.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-vault.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-coral.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-scratch-lilac.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-elegant.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2Fimages%2Fhomepage%2Fcatalog%2Fcatalog-travel-scratch-tropical.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fdashboard-overview.0o3yhexw0b4bd.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Feditor-appearance.0f-e7_pdbdebk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fappearance-settings-excerpt.3xi80prl1z7k3.webp&w=828&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fprize-row.3ruub43mdcqfg.webp&w=1080&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-maison-botanique.2xccb6f1ovgy3.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/static/immutable/media/poster-agence-voyage.3cau5on-bigrv.svg",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-status.0h1l_zkf6mucd.webp&w=256&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fgain-action.1-oqgf13m7i_e.webp&w=384&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-30-cafe-reward.06hd2-dr8y61_.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-31-beauty-gift-box.0t-e77k7z9sof.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-32-boutique-gift-handoff.3wbwdmuc2hkmg.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-34-beauty-desktop.1u6k5edh_a3kk.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-33-restaurant-desktop.0wu9xxrqumua1.webp&w=3840&q=75",
+          "loaded": true
+        },
+        {
+          "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fvis-35-retail-desktop.3dp8vdtmynvb8.webp&w=3840&q=75",
+          "loaded": true
+        }
+      ],
+      "orbitStatus": 200
+    },
+    {
+      "type": "consent",
+      "consent": "Accepter",
+      "width": 390,
+      "available": false,
+      "reason": "Le contrôle de gestion des cookies est absent."
+    },
+    {
+      "type": "consent",
+      "consent": "Refuser",
+      "width": 320,
+      "available": false,
+      "reason": "Le contrôle de gestion des cookies est absent."
+    }
+  ]
+}

@@ -4,9 +4,11 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 
 const root = process.cwd();
-const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
-const label = process.env.CAPTURE_SET ?? `preview-${commit.slice(0, 7)}`;
+const repositoryCommit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
+const appCommit = process.env.CAPTURE_APP_COMMIT ?? repositoryCommit;
+const label = process.env.CAPTURE_SET ?? `preview-${appCommit.slice(0, 7)}`;
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3200";
+const publicBaseURL = baseURL.split("?")[0];
 const captureRoot = process.env.CAPTURE_ROOT ?? path.resolve(root, "docs/design/homepage-redesign/lot-g-final/captures");
 const outputDir = path.resolve(captureRoot, label);
 const viewports = (process.env.CAPTURE_VIEWPORTS ?? "1920x1080,1440x900,1280x720,1280x600,1024x900,768x1024,390x844,320x844")
@@ -17,6 +19,7 @@ const viewports = (process.env.CAPTURE_VIEWPORTS ?? "1920x1080,1440x900,1280x720
     return { width, height };
   });
 const errors = [];
+const consentOnly = process.env.CAPTURE_CONSENT_ONLY === "true";
 
 try {
   await access(outputDir);
@@ -37,7 +40,7 @@ async function newPage(width, height, { dismissConsent = true } = {}) {
   await context.route(/(posthog\.com|vercel-insights\.com|va\.vercel-scripts\.com)/i, route => route.abort());
   const page = await context.newPage();
   page.on("pageerror", error => errors.push(error.message));
-  const response = await page.goto(new URL("/", baseURL).href, { waitUntil: "load" });
+  const response = await page.goto(baseURL, { waitUntil: "load" });
   if (response?.status() !== 200) throw new Error(`La page d’accueil a répondu ${response?.status() ?? "sans réponse"} à ${baseURL}`);
   await page.waitForTimeout(300);
 
@@ -66,15 +69,31 @@ async function newPage(width, height, { dismissConsent = true } = {}) {
   return { context, page, response };
 }
 
+async function scrollSectionBelowHeader(section) {
+  await section.evaluate(element => {
+    const header = document.querySelector("[data-site-header]");
+    const offset = (header?.getBoundingClientRect().height ?? 0) + 12;
+    const top = element.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+  });
+  await section.page().evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
 async function captureConsent(choice, width) {
   const { context, page } = await newPage(width, 844, { dismissConsent: false });
   const panel = page.locator("#okado-cookie-preferences");
   if (!(await panel.isVisible().catch(() => false))) {
-    await context.close();
-    results.push({ consent: choice, width, available: false, reason: "Le build ne rend pas les préférences analytiques." });
-    return;
+    const launcher = page.getByRole("button", { name: "Gérer les cookies" });
+    if (!(await launcher.isVisible().catch(() => false))) {
+      await context.close();
+      results.push({ type: "consent", consent: choice, width, available: false, reason: "Le contrôle de gestion des cookies est absent." });
+      return;
+    }
+    await launcher.click();
+    await panel.waitFor({ state: "visible" });
   }
   await panel.getByRole("button", { name: choice }).click();
+  await panel.waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "Gérer les cookies" }).click();
   await panel.waitFor({ state: "visible" });
   await page.screenshot({
@@ -87,7 +106,7 @@ async function captureConsent(choice, width) {
   await context.close();
 }
 
-for (const { width, height } of viewports) {
+if (!consentOnly) for (const { width, height } of viewports) {
   const { context, page } = await newPage(width, height);
   const imageStatus = await page.locator("main img").evaluateAll(images => images.map(image => ({
     src: image.getAttribute("src"),
@@ -125,17 +144,17 @@ for (const { width, height } of viewports) {
     animations: "disabled",
   });
   const faqSection = page.locator("#faq");
-  await faqSection.scrollIntoViewIfNeeded();
+  await scrollSectionBelowHeader(faqSection);
   await page.screenshot({ path: path.join(outputDir, `faq-${width}x${height}.jpg`), type: "jpeg", quality: 90, animations: "disabled" });
   const finalCta = page.locator('section[aria-labelledby="final-cta-title"]');
-  await finalCta.scrollIntoViewIfNeeded();
+  await scrollSectionBelowHeader(finalCta);
   await page.screenshot({ path: path.join(outputDir, `final-cta-${width}x${height}.jpg`), type: "jpeg", quality: 90, animations: "disabled" });
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
   await page.screenshot({ path: path.join(outputDir, `footer-${width}x${height}.jpg`), type: "jpeg", quality: 90, animations: "disabled" });
 
   if (width === 1280) {
     for (const [sectionName, section] of [["faq", faqSection], ["final-cta", finalCta], ["footer", page.locator("footer")]]) {
-      await section.scrollIntoViewIfNeeded();
+      await scrollSectionBelowHeader(section);
       await page.screenshot({
         path: path.join(outputDir, `${sectionName}-viewport-${width}x${height}.jpg`),
         type: "jpeg",
@@ -173,8 +192,14 @@ for (const { width, height } of viewports) {
       fullPage: true,
       animations: "disabled",
     });
-    await faq.scrollIntoViewIfNeeded();
-    await faq.locator("summary").first().focus();
+    await scrollSectionBelowHeader(faq);
+    const summaries = faq.locator("summary");
+    await summaries.nth(1).focus();
+    await page.keyboard.press("Shift+Tab");
+    const keyboardFocusVisible = await summaries.first().evaluate(element =>
+      element === document.activeElement && element.matches(":focus-visible"),
+    );
+    if (!keyboardFocusVisible) throw new Error(`Le focus clavier de la FAQ n'est pas visible à ${width}px`);
     await page.screenshot({
       path: path.join(outputDir, `faq-keyboard-focus-${width}.jpg`),
       type: "jpeg",
@@ -183,7 +208,7 @@ for (const { width, height } of viewports) {
     });
   }
 
-  results.push({ type: "viewport", width, height, status: 200, scrollWidth, typography, images: imageStatus, orbitStatus: orbit.status() });
+    results.push({ type: "viewport", width, height, status: 200, scrollWidth, typography, images: imageStatus, orbitStatus: orbit.status() });
   await context.close();
 }
 
@@ -193,10 +218,13 @@ await browser.close();
 
 if (errors.length) throw new Error(`Erreurs JavaScript : ${JSON.stringify(errors)}`);
 await writeFile(path.join(outputDir, "manifest.json"), JSON.stringify({
-  commit,
-  baseURL,
+  captureMode: consentOnly ? "consent-only" : "full-responsive",
+  appCommit,
+  repositoryCommit,
+  baseURL: publicBaseURL,
+  accessProtectedPreview: baseURL.includes("_vercel_share="),
   captureOverride: "Content-visibility forced visible for complete screenshot painting only; no application styles changed.",
   errors,
   results,
 }, null, 2));
-console.log(JSON.stringify({ outputDir, commit, viewports: results.filter(result => result.type === "viewport").map(({ width, height }) => `${width}x${height}`), errors }, null, 2));
+console.log(JSON.stringify({ outputDir, appCommit, repositoryCommit, captureMode: consentOnly ? "consent-only" : "full-responsive", viewports: results.filter(result => result.type === "viewport").map(({ width, height }) => `${width}x${height}`), consent: results.filter(result => result.type === "consent").map(({ consent, width, available }) => ({ consent, width, available })), errors }, null, 2));
