@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
+import catalog from "../src/lib/homepage-template-catalog.json";
 
 test.beforeEach(async ({ context, baseURL, page }) => {
   await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })), url: baseURL! }]);
@@ -21,7 +22,7 @@ test("galerie exhaustive et aperçu accessible sans appel métier @visual-1280",
     const width = page.viewportSize()!.width;
     if (path === "/") {
       const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
-      await expect(rail.locator("article")).toHaveCount(39);
+      await expect(rail.locator("article")).toHaveCount(catalog.length);
       await expect(gallery.getByRole("button", { name: /Modèles (suivants|précédents)/ })).toHaveCount(2);
       expect(await rail.evaluate(el => el.scrollWidth)).toBeGreaterThan(await rail.evaluate(el => el.clientWidth));
       for (const [name, type] of [["Beauty Pop", "Roue de la fortune"], ["Signature", "Roue de la fortune"], ["Road trip", "Ticket à gratter"]]) {

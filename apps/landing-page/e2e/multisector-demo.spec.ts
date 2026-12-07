@@ -68,7 +68,7 @@ test("les six parcours d’accueil gardent lot, e-mail, inscription et redémarr
     }
   }
 
-  expect(catalog).toHaveLength(39);
+  expect(catalog).toHaveLength(40);
   expect(outgoing).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -80,7 +80,7 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   page.on("request", request => { if (request.method() !== "GET" || /posthog\.com/.test(request.url())) outgoing.push(request.url()); });
   await page.goto("/?utm_source=fixture&utm_campaign=multisector_607");
   const homepageGallery = page.locator("#modeles").getByRole("region", { name: /Galerie des modèles Okado/ });
-  await expect(homepageGallery.locator("article")).toHaveCount(39);
+  await expect(homepageGallery.locator("article")).toHaveCount(catalog.length);
   await expect(homepageGallery.locator("article").nth(0)).toContainText("Beauty Pop");
   await expect(homepageGallery.locator("article").nth(1)).toContainText("Road trip");
   await expect(homepageGallery.locator("article").nth(2)).toContainText("Signature");
