@@ -240,6 +240,7 @@ async function measure({ order, series, round, profile, target, server, headersF
     "--output=json",
     `--output-path=${reportPath}`,
     `--port=${chromeDebugPort}`,
+    "--hostname=127.0.0.1",
     `--blocked-url-patterns=${blockedUrlPatterns}`,
   ];
   if (profile === "desktop") args.push("--preset=desktop");
