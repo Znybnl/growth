@@ -180,7 +180,7 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
                     onClick={(event) => openPreview(model, event.currentTarget)}
                   >
                     <div className={styles.homeModelArt}>
-                      <HomepagePreview model={model} sizes="(min-width: 1200px) 196px, (min-width: 768px) 38vw, 78vw" />
+                      <HomepagePreview model={model} sizes="(min-width: 768px) 182px, (min-width: 390px) 174px, 158px" />
                     </div>
                     <div className={styles.homeModelCopy}>
                       <strong>{model.name}</strong>

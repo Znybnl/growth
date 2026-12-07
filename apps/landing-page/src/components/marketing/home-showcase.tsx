@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { ArrowRight, Check } from "lucide-react";
 import merchantDashboard from "../../../public/images/homepage/da-08-09/merchant/dashboard-overview.webp";
 import merchantDashboardMobile from "../../../public/images/homepage/da-08-09/merchant/dashboard-mobile.webp";
@@ -28,6 +28,11 @@ import retailSectorMobile from "../../../public/images/homepage/da-10-11/sectors
 import { APP_URL } from "@/lib/site";
 import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
+
+const vis11MobileImageProps = getImageProps({ src: vis11Mobile, alt: "", sizes: "43vw", quality: 82 }).props;
+const beautySectorMobileImageProps = getImageProps({ src: beautySectorMobile, alt: "", sizes: "35vw", quality: 82 }).props;
+const restaurantSectorMobileImageProps = getImageProps({ src: restaurantSectorMobile, alt: "", sizes: "35vw", quality: 82 }).props;
+const retailSectorMobileImageProps = getImageProps({ src: retailSectorMobile, alt: "", sizes: "35vw", quality: 82 }).props;
 
 export function HomeHero() {
   return (
@@ -174,7 +179,7 @@ export function ValueBenefits() {
 
           <article className={`${styles.da04Side} ${styles.da04Animation}`}>
             <picture className={styles.da04AnimationMedia}>
-              <source media="(max-width: 700px)" srcSet={vis11Mobile.src} />
+              <source media="(max-width: 700px)" srcSet={vis11MobileImageProps.srcSet} sizes={vis11MobileImageProps.sizes} />
               <Image
                 src={vis11Desktop}
                 alt="Une cliente tient un téléphone affichant la roue Okado dans une boutique."
@@ -411,7 +416,7 @@ export function SectorExamples() {
       href: "/instituts-beaute",
       action: "Explorer la beauté",
       image: beautySectorDesktop,
-      mobileImage: beautySectorMobile,
+      mobileImageProps: beautySectorMobileImageProps,
       alt: "Intérieur illustratif d’un institut de beauté avec table de soin et serviettes.",
       variant: "beauty",
     },
@@ -421,7 +426,7 @@ export function SectorExamples() {
       href: "/restaurants",
       action: "Explorer la restauration",
       image: restaurantSectorDesktop,
-      mobileImage: restaurantSectorMobile,
+      mobileImageProps: restaurantSectorMobileImageProps,
       alt: "Intérieur illustratif d’un café lumineux avec tables, chaises et comptoir.",
       variant: "restaurant",
     },
@@ -431,7 +436,7 @@ export function SectorExamples() {
       href: "#demo-retail",
       action: "Essayer le ticket boutique",
       image: retailSectorDesktop,
-      mobileImage: retailSectorMobile,
+      mobileImageProps: retailSectorMobileImageProps,
       alt: "Intérieur illustratif d’une boutique de prêt-à-porter.",
       variant: "retail",
     },
@@ -459,7 +464,7 @@ export function SectorExamples() {
           <article key={sector.title} className={styles.sectorCard}>
             <div className={styles.sectorArt}>
               <picture>
-                <source media="(max-width: 700px)" srcSet={sector.mobileImage.src} />
+                <source media="(max-width: 700px)" srcSet={sector.mobileImageProps.srcSet} sizes={sector.mobileImageProps.sizes} />
                 <Image src={sector.image} alt={sector.alt} sizes="(min-width: 1200px) 370px, (min-width: 768px) 33vw, 36vw" />
               </picture>
             </div>

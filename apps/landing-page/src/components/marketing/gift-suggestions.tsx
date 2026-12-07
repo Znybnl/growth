@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, SlidersHorizontal } from "lucide-react";
 import { demoSectors, type DemoSector } from "@/lib/demo-examples";
@@ -49,6 +49,12 @@ const examples: Record<DemoSector, { title: string; note: string; guide?: string
   },
 };
 
+const rewardMobileImageProps = {
+  restaurant: getImageProps({ src: cafeRewardMobile, alt: "", sizes: "35vw", quality: 82 }).props,
+  beauty: getImageProps({ src: beautyRewardMobile, alt: "", sizes: "35vw", quality: 82 }).props,
+  boutique: getImageProps({ src: boutiqueRewardMobile, alt: "", sizes: "35vw", quality: 82 }).props,
+};
+
 export function GiftSuggestions() {
   const [sector, setSector] = useState<DemoSector>("beauty");
   const example = examples[sector];
@@ -59,7 +65,7 @@ export function GiftSuggestions() {
       copy: "Un cadeau pour une prochaine visite, selon les conditions de votre établissement.",
       alt: "Cappuccino et tartelette servis sur une table de café.",
       desktop: cafeReward,
-      mobile: cafeRewardMobile,
+      mobileProps: rewardMobileImageProps.restaurant,
     },
     {
       label: "Beauté",
@@ -67,7 +73,7 @@ export function GiftSuggestions() {
       copy: "Un produit découverte sélectionné par l’institut, selon le stock disponible et les conditions choisies.",
       alt: "Coffret de soins avec sérum et crème présenté à la cliente.",
       desktop: beautyReward,
-      mobile: beautyRewardMobile,
+      mobileProps: rewardMobileImageProps.beauty,
     },
     {
       label: "Boutique",
@@ -75,7 +81,7 @@ export function GiftSuggestions() {
       copy: "Un petit cadeau pour accompagner un prochain achat, dans la limite du stock prévu.",
       alt: "Une commerçante remet un paquet cadeau à une cliente dans sa boutique.",
       desktop: boutiqueReward,
-      mobile: boutiqueRewardMobile,
+      mobileProps: rewardMobileImageProps.boutique,
     },
   ];
 
@@ -93,7 +99,7 @@ export function GiftSuggestions() {
             <article key={reward.label} className={styles.giftRewardCard}>
               <figure>
                 <picture>
-                  <source media="(max-width: 600px)" srcSet={reward.mobile.src} />
+                  <source media="(max-width: 600px)" srcSet={reward.mobileProps.srcSet} sizes={reward.mobileProps.sizes} />
                   <Image src={reward.desktop} alt={reward.alt} sizes="(min-width: 1200px) 350px, (min-width: 768px) 30vw, 82vw" />
                 </picture>
                 <figcaption className={styles.giftRewardCopy}>

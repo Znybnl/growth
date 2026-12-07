@@ -28,4 +28,4 @@ Les états de confirmation et les e-mails simulés des six combinaisons sont cap
 
 Le dossier [da14-final-reviewed-5227dd1](captures/da14-final-reviewed-5227dd1/) inclut les pleines pages aux largeurs 1920, 1440, 1280×720, 1280×600, 1024, 768, 390 et 320 px, chaque section aux largeurs desktop, tablette et mobile, les états FAQ et consentement, et le [manifeste de recette](captures/da14-final-reviewed-5227dd1/manifest.json).
 
-La mesure Lighthouse du build final n’a pas été produite ; la section performance du [rapport final](REPORT-FINAL.md#da-14--performance--mesure-encore-manquante) explique le blocage de la preview protégée et distingue les chiffres historiques des résultats de cette livraison.
+La comparaison Lighthouse locale contrôlée (avant optimisation et candidat final, cinq passages alternés par cible et profil) est documentée dans le [rapport final DA-13/DA-14](REPORT-FINAL.md#da-14--lighthouse--comparaison-locale-achevée-objectifs-partiellement-atteints). Elle ne remplace pas une mesure du déploiement Vercel, qui reste protégé.
