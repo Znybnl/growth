@@ -49,18 +49,30 @@ for (const template of templates) {
         const labelBox = (await label.boundingBox())!;
         expect(labelBox.width).toBeLessThan(buttonBox.width - 4);
         await expect(surface.getByTestId("beauty-logo-rule")).toHaveCount(1);
-        const ring = surface.getByTestId("beauty-wheel-rim");
-        await expect(ring.locator("circle")).toHaveCount(template === "beauty-pop" ? 4 : 2);
-        if (template !== "beauty-pop") await expect(ring.locator("circle").first()).toHaveAttribute("stroke", "#ffffff");
-        await expect(surface.getByTestId("beauty-wheel-colored-rim")).toHaveAttribute("stroke-width", template === "beauty-nude" ? "2.5" : template === "beauty-pop" ? "3.2" : "3");
-        const whiteStroke = Number(await ring.locator("circle").first().getAttribute("stroke-width"));
-        const colorStroke = Number(await surface.getByTestId("beauty-wheel-colored-rim").getAttribute("stroke-width"));
-        if (template !== "beauty-pop") expect((whiteStroke - colorStroke) / 2).toBeCloseTo(2);
-        const pointer = surface.getByTestId("beauty-wheel-pointer");
-        await expect(pointer).toHaveCSS("filter", /drop-shadow/);
-        await expect(pointer.getByTestId("beauty-pointer-body")).toHaveAttribute("fill", /url\(#beauty-pointer-/);
-        const midStop = pointer.locator("stop").nth(1);
-        expect(await midStop.evaluate((node) => getComputedStyle(node).stopColor)).not.toBe("rgb(0, 0, 0)");
+        if (template === "beauty-editorial") {
+          await expect(surface.getByTestId("beauty-wheel-rim")).toHaveCount(0);
+          const ring = surface.getByTestId("noir-gold-wheel-rim");
+          await expect(ring.locator("circle")).toHaveCount(5);
+          await expect(ring.locator("circle").first()).toHaveAttribute("stroke", "#fff9e5");
+          await expect(ring.locator('[id$="-gold"] stop').nth(1)).toHaveAttribute("stop-color", "#b99a68");
+          const pointer = surface.getByTestId("noir-gold-wheel-pointer");
+          await expect(pointer).toHaveCSS("filter", /drop-shadow/);
+          await expect(pointer.locator("path").first()).toHaveAttribute("fill", /url\(#noir-gold-/);
+          await expect(pointer.locator("path")).toHaveCount(3);
+        } else {
+          const ring = surface.getByTestId("beauty-wheel-rim");
+          await expect(ring.locator("circle")).toHaveCount(template === "beauty-pop" ? 4 : 2);
+          if (template !== "beauty-pop") await expect(ring.locator("circle").first()).toHaveAttribute("stroke", "#ffffff");
+          await expect(surface.getByTestId("beauty-wheel-colored-rim")).toHaveAttribute("stroke-width", template === "beauty-nude" ? "2.5" : template === "beauty-pop" ? "3.2" : "3");
+          const whiteStroke = Number(await ring.locator("circle").first().getAttribute("stroke-width"));
+          const colorStroke = Number(await surface.getByTestId("beauty-wheel-colored-rim").getAttribute("stroke-width"));
+          if (template !== "beauty-pop") expect((whiteStroke - colorStroke) / 2).toBeCloseTo(2);
+          const pointer = surface.getByTestId("beauty-wheel-pointer");
+          await expect(pointer).toHaveCSS("filter", /drop-shadow/);
+          await expect(pointer.getByTestId("beauty-pointer-body")).toHaveAttribute("fill", /url\(#beauty-pointer-/);
+          const midStop = pointer.locator("stop").nth(1);
+          expect(await midStop.evaluate((node) => getComputedStyle(node).stopColor)).not.toBe("rgb(0, 0, 0)");
+        }
         const lotLabels = surface.locator("svg text");
         await expect(lotLabels).toHaveCount(8);
         await expect(lotLabels.first()).toHaveAttribute("font-family", "var(--font-dm-sans), sans-serif");
@@ -92,6 +104,14 @@ for (const template of templates) {
     await expect(page.getByTestId("result-count")).toHaveText("1");
     await expect(page.locator(".okado-wheel-center-button")).toBeDisabled();
     await expect(page.getByTestId("action-count")).toHaveText("1");
+    if (template === "beauty-editorial") {
+      const rotor = page.getByTestId("noir-gold-wheel-rotor");
+      await expect(rotor).not.toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+      for (const hardware of [page.getByTestId("noir-gold-wheel-rim"), page.getByTestId("noir-gold-wheel-pointer")]) {
+        await expect(hardware).toHaveCSS("transform", "none");
+        expect(await hardware.evaluate((node) => node.closest('[data-testid="noir-gold-wheel-rotor"]'))).toBeNull();
+      }
+    }
   });
 }
 

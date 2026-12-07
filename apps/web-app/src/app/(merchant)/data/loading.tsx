@@ -1,26 +1,25 @@
-import { LoadingSkeleton } from "@/components/ui/workspace";
+import { DataSkeletonStatus, MetricSkeletons } from "@/components/merchant/merchant-data-skeleton";
+import { ResultsDetailsSkeleton } from "@/components/merchant/results-skeleton";
+import { LoadingSkeleton, PageHeader } from "@/components/ui/workspace";
 
 export default function DataLoading() {
   return (
-    <div className="space-y-6" aria-label="Chargement des résultats" role="status">
-      <section className="space-y-5 px-1 py-2">
-        <div className="space-y-3">
-          <LoadingSkeleton className="h-3 w-32" />
-          <LoadingSkeleton className="h-10 w-72" />
-          <LoadingSkeleton className="h-4 w-full max-w-2xl" />
-        </div>
-        <LoadingSkeleton className="h-12 w-full max-w-xl" />
+    <div className="space-y-6">
+      <section className="px-1 py-1">
+        <PageHeader
+          title="Résultats"
+          description="Suivez les performances de vos jeux, vos contacts et vos gains."
+          className="[&_.okado-page-title]:mt-0"
+          actions={<LoadingSkeleton className="h-11 w-36" />}
+        />
+        <LoadingSkeleton className="mt-4 h-12 w-full max-w-2xl" />
+        <LoadingSkeleton className="mt-3 h-10 w-44 max-w-full" />
       </section>
-      <section className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
-        {Array.from({ length: 6 }, (_, index) => (
-          <div key={index} className="okado-card h-32 bg-purple-haze" />
-        ))}
-      </section>
-      <section className="grid gap-6 xl:grid-cols-2">
-        {Array.from({ length: 2 }, (_, index) => (
-          <div key={index} className="okado-card h-72 bg-purple-haze" />
-        ))}
-      </section>
+      <DataSkeletonStatus label="Chargement des indicateurs de résultats…">
+        <LoadingSkeleton className="mb-4 h-6 w-48 max-w-full" />
+        <MetricSkeletons count={6} className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 md:gap-x-5 xl:grid-cols-6 [&>div]:min-h-[88px] [&>div]:!p-3" />
+      </DataSkeletonStatus>
+      <ResultsDetailsSkeleton />
     </div>
   );
 }

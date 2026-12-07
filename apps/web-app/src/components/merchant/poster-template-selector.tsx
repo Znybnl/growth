@@ -5,6 +5,7 @@ import {
   POSTER_TEMPLATE_CHOICES,
   PosterTemplateConfig,
 } from "@/lib/poster-templates";
+import { buildPosterThumbnailSvg } from "@/lib/poster-render";
 import { Gift, QrCode } from "lucide-react";
 import Image from "next/image";
 
@@ -170,6 +171,20 @@ function EditorialPosterThumbnail({
   );
 }
 
+function ChristmasPosterThumbnail({ gameType, template }: { gameType: GameType; template: PosterTemplateConfig }) {
+  // The markup contains built-in demo copy, a preview QR and a local backdrop.
+  // Prefix SVG references so displaying two thumbnails side by side is safe.
+  const svg = buildPosterThumbnailSvg(gameType, template.id)
+    .replace(/^<\?xml[^>]+>\s*/, "")
+    .replaceAll("<![CDATA[", "").replaceAll("]]>", "")
+    .replaceAll('id="', `id="${template.id}-`)
+    .replaceAll("url(#", `url(#${template.id}-`);
+  return (
+    <span className="block h-full [&>svg]:size-full" data-testid="christmas-poster-thumbnail"
+      dangerouslySetInnerHTML={{ __html: svg }} />
+  );
+}
+
 function ClassicPosterThumbnail({ posterSvg }: { posterSvg: string }) {
   return (
     <Image
@@ -251,7 +266,7 @@ export function PosterTemplateSelector({
       <p className="okado-label">Template</p>
       <h2 className="okado-section-title mt-2">Choisir le design de l&apos;affiche</h2>
       <p className="mt-2 text-sm leading-6 text-ash">
-        Le même design est utilisé pour la roue et le ticket ; seul le visuel central change.
+        Les modèles sont disponibles pour les roues et les tickets à gratter.
       </p>
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         {POSTER_TEMPLATE_CHOICES.map((template) => {
@@ -280,7 +295,9 @@ export function PosterTemplateSelector({
               <span aria-hidden="true" className="relative block h-[220px] overflow-hidden" style={{
                 background: visualTemplate.background,
               }}>
-                {visualTemplate.id === "ivory-editorial-wheel" ? (
+                {visualTemplate.christmas ? (
+                  <ChristmasPosterThumbnail gameType={gameType} template={visualTemplate} />
+                ) : visualTemplate.id === "ivory-editorial-wheel" ? (
                   <IvoryEditorialThumbnail qrDataUrl={qrDataUrl} />
                 ) : visualTemplate.id === "pastel-editorial-wheel" ? (
                   <EditorialPosterThumbnail gameType={gameType} qrDataUrl={qrDataUrl} />

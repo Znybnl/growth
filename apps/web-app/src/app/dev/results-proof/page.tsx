@@ -1,3 +1,8 @@
+import { Suspense } from "react";
+import DataLoading from "@/app/(merchant)/data/loading";
+import { ResultsDetailsSkeleton } from "@/components/merchant/results-skeleton";
+import { DelayedProof } from "../delayed-proof";
+import { PerformanceProof } from "../page-performance/proof";
 import { notFound } from "next/navigation";
 
 import { DataResultsPageView, ResultsCampaignView } from "@/components/merchant/data-results-view";
@@ -39,7 +44,7 @@ const demoCampaignOptions: DataCampaignOption[] = [
 ];
 
 export default async function ResultsProofPage({ searchParams }: {
-  searchParams: Promise<{ scenario?: string; layout?: string; q?: string; code?: string; emailStatus?: string; page?: string }>;
+  searchParams: Promise<{ scenario?: string; layout?: string; q?: string; code?: string; emailStatus?: string; page?: string; slow?: string }>;
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
 
@@ -55,23 +60,36 @@ export default async function ResultsProofPage({ searchParams }: {
 
   const dataView = makeFixture(scenario as Scenario, query, emailStatus, page);
 
+  const details = <ResultsCampaignView campaignId={campaignId} dataView={dataView} query={query} emailStatus={emailStatus} />;
+  const content = layout === "before" ? (
+    <BeforeResultsView dataView={dataView} />
+  ) : (
+    <DataResultsPageView
+      campaigns={demoCampaignOptions}
+      selectedCampaign={demoCampaignOptions[0]}
+      query={query}
+      emailStatus={emailStatus}
+      kpis={dataView.performance.kpis}
+    >
+      {params.slow === "details" ? (
+        <Suspense fallback={<ResultsDetailsSkeleton />}><DelayedProof>{details}</DelayedProof></Suspense>
+      ) : details}
+    </DataResultsPageView>
+  );
+
+  if (params.slow === "1" || params.slow === "details") {
+    return (
+      <PerformanceProof>
+        {params.slow === "1" ? (
+          <Suspense fallback={<DataLoading />}><DelayedProof>{content}</DelayedProof></Suspense>
+        ) : content}
+      </PerformanceProof>
+    );
+  }
+
   return (
     <main className="mx-auto min-h-screen max-w-[1440px] bg-soft-white px-4 py-6 text-carbon sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-6">
-        {layout === "before" ? (
-          <BeforeResultsView dataView={dataView} />
-        ) : (
-          <DataResultsPageView
-            campaigns={demoCampaignOptions}
-            selectedCampaign={demoCampaignOptions[0]}
-            query={query}
-            emailStatus={emailStatus}
-            kpis={dataView.performance.kpis}
-          >
-            <ResultsCampaignView campaignId={campaignId} dataView={dataView} query={query} emailStatus={emailStatus} />
-          </DataResultsPageView>
-        )}
-      </div>
+      <div className="mx-auto max-w-7xl space-y-6">{content}</div>
     </main>
   );
 }
