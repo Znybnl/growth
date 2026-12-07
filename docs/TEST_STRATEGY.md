@@ -628,6 +628,16 @@ Un changement qui touche l'un de ces parcours doit avoir une preuve de test auto
 
 Rejouer `beauty-wheel-backgrounds.spec.ts`, `beauty-rose-noir.spec.ts`, `beauty-wheel-polish.spec.ts`, `beauty-wheel-themes.spec.ts`, `wheel-template-background.spec.ts` et `halloween-wheel.spec.ts` en Chromium sur le serveur de développement. Contrôles : fonds natifs/manuels/couleurs sans mutation, anciennes couleurs enregistrées, images décodées, galerie, mobile 320/390 px, couverture à 1280 px, roue centrée Noir & Or, vrais lots/contrastes/voisins, clic/résultat unique et finitions #461. Pour #951, comparer Noël traditionnel et Noir & Or en aperçu et en public : seules les formes du contour et du pointeur sont communes, avec l’or Noir & Or préservé ; le centre, les lots, la rotation et les autres modèles restent inchangés. Les appels de jeu sont interceptés, sans écriture métier. Après build, contrôler les URL statiques et optimisées des deux fonds sur le SHA candidat Vercel ; la fixture doit rester HTTP 404 en production.
 
+## Texte principal du template Noël rouge — #960
+
+`christmas-wheels.spec.ts` teste les descendantes `j`, `p`, `g`, `q` et `y`
+dans un titre long, avec un sous-titre long, sur Noël traditionnel en page
+publique et aperçu Wizard à 320 et 390 px. Le titre et le sous-titre courts
+sont également vérifiés ensemble. Les modèles Noël rose poudré et Noël naturel
+sont audités avec le texte long ; les captures sont inspectées pour confirmer
+qu’aucun glyphe n’est rogné, que l’espace entre les deux textes reste équilibré
+et que le pointeur/roue ne chevauche pas le sous-titre.
+
 ## Roue Halloween dorée — #456
 
 - Unitaire : `node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/halloween-wheel-theme.test.mjs` depuis `apps/web-app` : tous les lots et le résultat conservés, 1 à 50 lots, aucune mutation des sources.

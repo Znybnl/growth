@@ -18,6 +18,7 @@
   width: 76%; margin: 0 auto; line-height: 1.04; letter-spacing: -.025em;
   white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance;
 }
+.traditional .title { line-height: 1.12; }
 .goldTitle {
   background: linear-gradient(178deg, #fff5d1 10%, #f6dc98 35%, #c99a41 62%, #fff0b5 79%, #e4bc67 100%);
   background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
