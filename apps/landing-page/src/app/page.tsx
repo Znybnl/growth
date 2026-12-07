@@ -55,21 +55,47 @@ export default function IndexPage() {
     <GiftSuggestions />
     <SectorExamples />
     <BreakEven monthlyPrice={franceMonthlyPrice} />
-    <section id="faq" aria-labelledby="faq-title" className={`${styles.container} ${styles.section} ${styles.faq}`}>
-      <h2 id="faq-title" className={styles.heading}>Tout savoir avant de vous lancer.</h2>
-      <div className="mt-8">{faqs.map(item => <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div>
-      <p className={`${styles.note} mt-6`}><Link href="/confidentialite" className="underline underline-offset-4">Confidentialité</Link> · <Link href="/cgv" className="underline underline-offset-4">CGV et DPA</Link> · <Link href="/guides" className="underline underline-offset-4">Guides pratiques</Link></p>
-    </section>
-    <section className={`${styles.container} pb-16`}>
-      <div className={styles.finalCta}>
-        <div>
-          <h2 className={styles.heading}>Quel jeu allez-vous proposer à vos clients ?</h2>
-          <p className={styles.intro}>Choisissez votre modèle, vos récompenses et l’endroit où afficher votre QR code.</p>
+    <section id="faq" aria-labelledby="faq-title" className={styles.faq}>
+      <div className={styles.faqInner}>
+        <div className={styles.faqHeading}>
+          <p className={styles.faqEyebrow}>Vos questions</p>
+          <h2 id="faq-title" className={styles.faqTitle}>Tout savoir avant de vous lancer.</h2>
+          <p className={styles.faqIntro}>Les repères utiles avant de créer votre première animation.</p>
         </div>
-        <div className="shrink-0">
-          <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="footer">Créer mon premier jeu</PrimaryButton>
-          <Link href="#demo" className={styles.link}>Tester un jeu</Link>
-          <p className={styles.note}>30 jours gratuits · Sans carte bancaire</p>
+        <div className={styles.faqContent}>
+          <div className={styles.faqList}>
+            {faqs.map(item => (
+              <details key={item.question} className={styles.faqItem}>
+                <summary className={styles.faqSummary}>
+                  <span>{item.question}</span>
+                  <span className={styles.faqIcon} aria-hidden="true" />
+                </summary>
+                <p className={styles.faqAnswer}>{item.answer}</p>
+              </details>
+            ))}
+          </div>
+          <p className={styles.faqLegal}>
+            <Link href="/confidentialite">Confidentialité</Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/cgv">CGV et DPA</Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/guides">Guides pratiques</Link>
+          </p>
+        </div>
+      </div>
+    </section>
+    <section className={styles.finalCta} aria-labelledby="final-cta-title">
+      <span className={styles.finalOrbit} aria-hidden="true" />
+      <div className={styles.finalInner}>
+        <div className={styles.finalCopy}>
+          <p className={styles.finalEyebrow}>À votre tour</p>
+          <h2 id="final-cta-title" className={styles.finalTitle}>Quel jeu allez-vous proposer à vos clients ?</h2>
+          <p className={styles.finalDescription}>Choisissez votre modèle, vos récompenses et l’endroit où afficher votre QR code.</p>
+        </div>
+        <div className={styles.finalActions}>
+          <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="footer" className={styles.finalPrimary}>Créer mon premier jeu</PrimaryButton>
+          <Link href="#demo" className={styles.finalSecondary}>Tester un jeu</Link>
+          <p className={styles.finalReassurance}>30 jours gratuits · Sans carte bancaire</p>
         </div>
       </div>
     </section>

@@ -368,10 +368,16 @@ test("accueil : CTA et mécanique après consentement", async ({ page }) => {
   await page.goto(home);
   await page.getByRole("region", { name: /Faites jouer vos clients/ }).getByRole("link", { name: "Créer mon premier jeu" }).click();
   await expect(page).toHaveURL("https://app.okado.app/inscription?utm_source=fixture");
-  for (const location of ["demo_complete", "break_even", "model_preview", "hero"]) {
+  await page.goto(home);
+  await page.locator('section[aria-labelledby="final-cta-title"]').getByRole("link", { name: "Créer mon premier jeu" }).click();
+  await expect(page).toHaveURL("https://app.okado.app/inscription?utm_source=fixture");
+  for (const location of ["demo_complete", "break_even", "model_preview", "hero", "footer"]) {
     await expect.poll(() => events.filter(item => item.event === "marketing_cta_clicked" &&
       item.properties.cta === "start_trial" && item.properties.location === location).length).toBe(1);
   }
+  expect(events.find(item => item.properties.cta === "start_trial" && item.properties.location === "footer")?.properties).toMatchObject({
+    cta: "start_trial", page: "/", location: "footer", destination: "/inscription", utmSource: "fixture",
+  });
   expect(events.find(item => item.properties.cta === "start_trial" && item.properties.location === "model_preview")?.properties.variant).toBe("beauty-pop");
   expect(events.some(item => item.properties.consentVersion === ANALYTICS_CONSENT_VERSION)).toBe(true);
   expect(JSON.stringify(events)).not.toMatch(/demo-private|private@example|email=/);

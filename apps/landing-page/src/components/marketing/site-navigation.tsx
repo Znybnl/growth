@@ -4,6 +4,7 @@ import { PrimaryButton } from "@/components/marketing/primary-button";
 import { APP_URL } from "@/lib/site";
 import { DesktopNavigation } from "./desktop-navigation";
 import { MobileNavigation } from "./mobile-navigation";
+import footerStyles from "./site-footer.module.css";
 
 export function SiteHeader() {
   return (
@@ -75,44 +76,39 @@ const footerGroups = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[#e5e7eb] bg-white px-5 py-12 text-[#475569]">
-      <div className="mx-auto grid max-w-[1200px] gap-8 md:grid-cols-4">
-        <div>
+    <footer className={footerStyles.footer}>
+      <div className={footerStyles.inner}>
+        <div className={footerStyles.about}>
           <BrandMark subtitle="jeux par QR code" />
-          <p className="mt-5 text-sm leading-7">
+          <p className={footerStyles.description}>
             Créez un jeu mobile, affichez son QR code et suivez les
             participations, les gains et les retraits.
           </p>
           <a
-            className="mt-4 inline-block text-sm underline underline-offset-4"
+            className={footerStyles.contact}
             href="mailto:contact@okado.app"
           >
             contact@okado.app
           </a>
         </div>
         {footerGroups.map((group) => (
-          <nav key={group.label} aria-label={group.label}>
-            <p className="font-semibold text-[#0f172b]">{group.label}</p>
-            <ul className="mt-4 space-y-3 text-sm">
+          <nav key={group.label} className={footerStyles.group} aria-label={group.label}>
+            <p className={footerStyles.groupTitle}>{group.label}</p>
+            <ul className={footerStyles.links}>
               {group.links.map(([label, href]) => (
                 <li key={href}>
-                  <Link
-                    href={href}
-                    className="hover:text-[#6c00f6] hover:underline"
-                  >
-                    {label}
-                  </Link>
+                  <Link href={href}>{label}</Link>
                 </li>
               ))}
             </ul>
           </nav>
         ))}
+        <p className={footerStyles.legal}>
+          © {new Date().getFullYear()} Okado. Édité par BRUNELLE PEROLS
+          INVESTISSEMENT, SAS au capital de 40 000 €, SIRET 99177964600017, RCS
+          Versailles 991 779 646. Dammartin-en-Serve, France.
+        </p>
       </div>
-      <p className="mx-auto mt-10 max-w-[1200px] border-t border-[#e5e7eb] pt-6 text-xs leading-6">
-        © {new Date().getFullYear()} Okado. Édité par BRUNELLE PEROLS
-        INVESTISSEMENT, SAS au capital de 40 000 €, SIRET 99177964600017, RCS
-        Versailles 991 779 646. Dammartin-en-Serve, France.
-      </p>
     </footer>
   );
 }

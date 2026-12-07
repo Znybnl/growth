@@ -1,0 +1,115 @@
+.footer {
+  border-top: 1px solid #e5e1e7;
+  background: #fff;
+  padding: 3.25rem 1.25rem 1.25rem;
+  color: #475569;
+}
+
+.inner {
+  display: grid;
+  width: min(100%, 1200px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem clamp(1.5rem, 3.8vw, 3rem);
+  margin-inline: auto;
+}
+
+.about,
+.group {
+  min-width: 0;
+}
+
+.description {
+  max-width: 18.75rem;
+  margin: 1.125rem 0 0;
+  color: #645d69;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.contact {
+  display: inline-block;
+  min-height: 44px;
+  margin-top: 0.5rem;
+  color: #645d69;
+  font-size: 0.875rem;
+  line-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.groupTitle {
+  margin: 0;
+  color: #302039;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.links {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  list-style: none;
+}
+
+.links li {
+  min-width: 0;
+}
+
+.links a {
+  color: #645d69;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.links a:hover {
+  color: #6c00f6;
+  text-decoration: underline;
+}
+
+.contact:focus-visible,
+.links a:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid #6c00f6;
+  outline-offset: 4px;
+}
+
+.legal {
+  grid-column: 1 / -1;
+  margin: 1rem 0 0;
+  border-top: 1px solid #e5e1e7;
+  padding-top: 1.25rem;
+  color: #716678;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 63.999rem) {
+  .inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+}
+
+@media (max-width: 39.999rem) {
+  .inner {
+    column-gap: 1.25rem;
+    row-gap: 1.75rem;
+  }
+
+  .about,
+  .group:last-of-type {
+    grid-column: 1 / -1;
+  }
+
+  .about :global(a[aria-label="Retour à l'accueil Okado"] > span:last-child > span:last-child) {
+    display: block;
+  }
+
+  .legal {
+    margin-top: 0.25rem;
+  }
+}
