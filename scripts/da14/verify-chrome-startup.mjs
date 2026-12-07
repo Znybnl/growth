@@ -8,6 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 const chromePath = requiredEnv("CHROME_PATH");
 const expectedVersion = requiredEnv("CHROME_VERSION");
 const outputRoot = requiredEnv("BENCHMARK_OUTPUT");
+const debuggingPort = 9222;
 await mkdir(outputRoot, { recursive: true });
 
 const profile = await mkdtemp(path.join(os.tmpdir(), "okado-da14-chrome-probe-"));
@@ -17,7 +18,7 @@ const args = [
   "--headless",
   "--disable-gpu",
   "--no-sandbox",
-  "--remote-debugging-port=0",
+  `--remote-debugging-port=${debuggingPort}`,
   `--user-data-dir=${profile}`,
   "about:blank",
 ];
@@ -41,23 +42,27 @@ chrome.once("close", (code, signal) => {
 try {
   const deadline = Date.now() + 15_000;
   let debuggingUrl;
+  let version;
+  let lastError = "no response";
   while (Date.now() < deadline) {
     if (spawnError) throw spawnError;
     if (closed) throw new Error(`Chrome exited before opening its debugging port (code=${closeCode}, signal=${closeSignal}).`);
     const text = await import("node:fs/promises").then(({ readFile }) => readFile(logPath, "utf8").catch(() => ""));
     const match = text.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-    if (match) {
-      debuggingUrl = match[1];
-      break;
+    if (match) debuggingUrl = match[1];
+    try {
+      const response = await fetch(`http://127.0.0.1:${debuggingPort}/json/version`, { signal: AbortSignal.timeout(1_000) });
+      if (response.ok) {
+        version = await response.json();
+        break;
+      }
+      lastError = `HTTP ${response.status}`;
+    } catch (error) {
+      lastError = String(error);
     }
     await delay(250);
   }
-  if (!debuggingUrl) throw new Error("Chrome did not announce a DevTools debugging port within 15 seconds.");
-
-  const port = new URL(debuggingUrl).port;
-  const response = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(3_000) });
-  if (!response.ok) throw new Error(`Chrome DevTools returned HTTP ${response.status}.`);
-  const version = await response.json();
+  if (!version) throw new Error(`Chrome did not open debugging port ${debuggingPort} within 15 seconds (${lastError}).`);
   if (!String(version.Browser || "").includes(expectedVersion)) {
     throw new Error(`Chrome DevTools reported ${version.Browser}; expected ${expectedVersion}.`);
   }
@@ -68,7 +73,9 @@ try {
     checkedAt: new Date().toISOString(),
     expectedVersion,
     browser: version.Browser,
+    debuggingPort,
     debuggingPortOpened: true,
+    devToolsAnnouncement: debuggingUrl ? "captured" : "not captured; fixed-port endpoint verified",
     command: [chromePath, ...args],
   }, null, 2)}\n`);
   console.log(`Chrome ${version.Browser} opened its remote debugging port successfully.`);

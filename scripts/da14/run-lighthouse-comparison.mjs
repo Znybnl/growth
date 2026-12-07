@@ -14,6 +14,7 @@ const productionSha = requiredEnv("PRODUCTION_SHA");
 const candidateSha = requiredEnv("CANDIDATE_SHA");
 const lighthouseVersion = "13.4.1";
 const chromeVersion = "152.0.7977.82";
+const chromeDebugPort = 9222;
 const lighthouseBin = process.env.LIGHTHOUSE_BIN || "lighthouse";
 const blockedUrlPatterns = [
   "https://*.posthog.com/*",
@@ -49,6 +50,7 @@ const protocol = {
     totalMemoryBytes: os.totalmem(),
     node: process.version,
     chrome: chromeVersionResult.stdout.trim(),
+    chromeDebugPort,
     lighthouse: lighthouseVersionResult.stdout.trim(),
     loadAverageBefore: os.loadavg(),
     freeMemoryBytesBefore: os.freemem(),
@@ -60,7 +62,7 @@ const protocol = {
   cache: {
     dependencies: "npm ci in isolated checkouts with separate fresh npm cache directories",
     nextBuild: "fresh .next directories; no build cache restored",
-    browser: "new Lighthouse Chrome profile for each audit; storage reset is enabled; main series has no consent decision",
+    browser: `Lighthouse launches a fresh Chrome profile for each audit on fixed debugging port ${chromeDebugPort}; storage reset is enabled; main series has no consent decision`,
   },
   analytics: {
     blockedHosts: blockedUrlPatterns,
@@ -237,7 +239,7 @@ async function measure({ order, series, round, profile, target, server, headersF
     "--quiet",
     "--output=json",
     `--output-path=${reportPath}`,
-    `--chrome-path=${chromePath}`,
+    `--port=${chromeDebugPort}`,
     `--blocked-url-patterns=${blockedUrlPatterns}`,
   ];
   if (profile === "desktop") args.push("--preset=desktop");
