@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const widths = [320, 390, 768, 1280];
 
-test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, request }) => {
+test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, request }, testInfo) => {
   const mutations: string[] = [];
   page.on("request", (requestEvent) => {
     if (["POST", "PUT", "PATCH", "DELETE"].includes(requestEvent.method())) mutations.push(requestEvent.url());
@@ -57,6 +57,10 @@ test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, 
     await expect(card).toContainText("Disponible en roue et en ticket à gratter");
     await expect(card.locator("img")).toHaveJSProperty("complete", true);
     expect(await card.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    await expect(card.getByTestId("travel-wheel-preview")).toHaveAttribute("aria-label", `Roue du modèle ${name}, avec des lots de voyage`);
+    await expect(card.locator("[data-wheel-segment]")).toHaveCount(8);
+    if (name === "Voyage élégant" && testInfo.project.name === "desktop")
+      await card.getByTestId("travel-model-artwork").screenshot({ path: testInfo.outputPath("travel-template-wheel-card.png") });
   }
 
   const demo = page.locator("#demo");

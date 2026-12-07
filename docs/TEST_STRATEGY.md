@@ -495,8 +495,9 @@ La [matrice des parcours critiques](TEST_MATRIX.md) relie chaque parcours bloqua
 ## Landing agences de voyage — #956
 
 `apps/landing-page/e2e/agencies-travel.spec.ts` vérifie la page indexable et
-son canonical, les trois modèles réels disponibles en roue et ticket, le
-parcours local des deux formats, l’absence d’action Google ou de requête métier,
+son canonical, la roue superposée à chacun des trois fonds et la disponibilité
+des modèles en roue et ticket, le parcours local des deux formats, l’absence
+d’action Google ou de requête métier,
 la démo juste après le hero, le tarif en fin de page, les cinq cas d’usage, le
 CTA pilote réseau, le HTML structuré WebPage/FAQ, les liens/sitemap et
 l’absence de débordement à 320/390/768/1280 px. Le parcours au clavier contrôle

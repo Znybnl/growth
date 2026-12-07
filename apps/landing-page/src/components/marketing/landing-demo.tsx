@@ -13,7 +13,7 @@ import {
 import { captureMarketingEvent } from "@/lib/marketing-analytics";
 import { beautyDemoRewards, type BeautyDemoSpecialty, type DemoSector } from "@/lib/demo-examples";
 import { DemoScratchCard } from "./demo-scratch-card";
-import type { TravelFormat } from "@/lib/travel-models";
+import { travelWheelPalettes, travelWheelSegments, type TravelFormat } from "@/lib/travel-models";
 import rosePowderBackground from "../../../public/images/beauty-rose-satin.webp";
 import {
   DemoMailPreview,
@@ -42,21 +42,6 @@ const beautyWheelSegments = [
   { label: "Trousse", dark: false },
   { label: "Perdu", dark: true },
 ];
-const travelWheelSegments = [
-  { label: "Carnet", dark: false },
-  { label: "Surprise", dark: true },
-  { label: "Étiquette", dark: false },
-  { label: "Surprise", dark: true },
-  { label: "Goodies", dark: false },
-  { label: "Surprise", dark: true },
-  { label: "Avantage", dark: false },
-  { label: "Surprise", dark: true },
-];
-const travelWheelPalettes = {
-  elegant: { light: "#f5f0df", lightEnd: "#dce5d8", dark: "#718876", darkEnd: "#284837", text: "#284837" },
-  tropical: { light: "#e8f5ed", lightEnd: "#b9e8d9", dark: "#198f82", darkEnd: "#075e59", text: "#075e59" },
-  roadtrip: { light: "#f4ead8", lightEnd: "#e9c6a4", dark: "#bf7951", darkEnd: "#566657", text: "#4a554c" },
-} as const;
 const demoChartData = [
   { day: "Lun.", scans: 22, leads: 7 },
   { day: "Mar.", scans: 34, leads: 11 },
