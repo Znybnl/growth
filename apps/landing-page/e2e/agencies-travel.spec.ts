@@ -17,6 +17,12 @@ test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, 
   await expect(page.getByRole("link", { name: "Créer mon jeu gratuitement" }).first()).toHaveAttribute("href", /^https:\/\/app\.okado\.app\/inscription$/);
   await expect(page.locator("main#contenu")).toHaveCount(1);
   await expect(page.locator("main > section").nth(1)).toHaveAttribute("id", "demo");
+  const heroGame = page.locator('[data-testid="travel-hero"] figure img');
+  await expect(heroGame).toHaveAttribute("src", /elegant-wheel\.webp/);
+  await expect(heroGame).toHaveAttribute("alt", /Aperçu complet du jeu .* roue de cadeaux, bouton Jouer et règlement/);
+  await expect.poll(() => heroGame.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  if (["desktop", "mobile"].includes(testInfo.project.name))
+    await page.getByTestId("travel-hero").screenshot({ path: testInfo.outputPath(`travel-hero-complete-game-${testInfo.project.name}.png`) });
 
   const sectionCount = await page.locator("main > section").count();
   const pricingIndex = await page.locator('[data-testid="travel-pricing"]').evaluate((section) =>
@@ -82,29 +88,53 @@ test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, 
   await expect(demo.getByTestId("demo-disclaimer")).toContainText("rien n’est transmis ni enregistré");
   if (testInfo.project.name === "desktop" || testInfo.project.name === "mobile")
     await demo.getByTestId("demo-travel-preview").screenshot({ path: testInfo.outputPath(`travel-demo-wheel-${testInfo.project.name}.png`) });
-  await demo.getByRole("button", { name: "Jouer", exact: true }).focus();
-  await page.keyboard.press("Enter");
+  await demo.getByTestId("demo-travel-play").click();
   await expect(demo.getByRole("heading", { name: "Avant de jouer" })).toBeFocused();
-  await demo.getByRole("button", { name: "Jouer maintenant" }).focus();
-  await page.keyboard.press("Enter");
+  await demo.getByRole("button", { name: "Jouer maintenant" }).click();
   await expect(demo.getByTestId("demo-wheel-rotor")).toHaveAttribute("style", /rotate\(1710deg\)/);
   await expect(demo.getByRole("heading", { name: /Félicitations ! Vous avez remporté/ })).toBeVisible();
   await expect(demo.getByText(/ces champs restent dans cette page et ne sont ni enregistrés ni envoyés/)).toBeVisible();
+  if (testInfo.project.name === "desktop")
+    await demo.getByTestId("demo-phone").screenshot({ path: testInfo.outputPath("travel-demo-wheel-result.png") });
   await demo.getByRole("button", { name: "Vacances tropicales" }).click();
   await expect(demo.locator("[data-travel-theme='tropical']")).toBeVisible();
   await demo.getByRole("button", { name: "Ticket à gratter" }).click();
   await expect(demo.locator("[data-travel-format='scratch']")).toBeVisible();
-  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+  await demo.getByTestId("demo-travel-play").click();
   await demo.getByRole("button", { name: "Jouer maintenant" }).click();
   await expect(demo.getByTestId("demo-scratch")).toBeVisible();
   await expect(demo.getByTestId("demo-scratch")).toHaveAttribute("width", "330");
   await expect(demo.getByTestId("demo-scratch")).toHaveAttribute("height", "212");
   if (testInfo.project.name === "desktop" || testInfo.project.name === "mobile")
     await demo.getByTestId("demo-travel-preview").screenshot({ path: testInfo.outputPath(`travel-demo-scratch-${testInfo.project.name}.png`) });
+  const scratchCard = demo.getByTestId("demo-scratch");
+  const scratchBounds = await scratchCard.boundingBox();
+  expect(scratchBounds).not.toBeNull();
+  const scratchY = scratchBounds!.y + scratchBounds!.height * 0.5;
+  await page.mouse.move(scratchBounds!.x + 4, scratchY);
+  await page.mouse.down();
+  await page.mouse.move(scratchBounds!.x + scratchBounds!.width - 4, scratchY, { steps: 24 });
+  await page.mouse.up();
+  await expect(demo.getByRole("heading", { name: /un tote bag/ })).toBeVisible();
+  await expect(demo.getByText(/ces champs restent dans cette page et ne sont ni enregistrés ni envoyés/)).toBeVisible();
+  const resultPanel = demo.locator('[data-step="form"]');
+  await expect(resultPanel).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  const resultPanelBounds = await resultPanel.boundingBox();
+  expect(resultPanelBounds).not.toBeNull();
+  const resultPanelIsInFront = await page.evaluate(({ x, y }) =>
+    Boolean(document.elementFromPoint(x, y)?.closest('[data-step="form"]')),
+  { x: resultPanelBounds!.x + resultPanelBounds!.width / 2, y: resultPanelBounds!.y + resultPanelBounds!.height / 2 });
+  expect(resultPanelIsInFront).toBe(true);
+  if (testInfo.project.name === "desktop")
+    await demo.getByTestId("demo-phone").screenshot({ path: testInfo.outputPath("travel-demo-scratch-result.png") });
+  await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
+  await demo.getByTestId("demo-travel-play").focus();
+  await page.keyboard.press("Enter");
+  await demo.getByRole("button", { name: "Jouer maintenant" }).focus();
+  await page.keyboard.press("Enter");
   await demo.getByRole("button", { name: "Révéler le ticket" }).focus();
   await page.keyboard.press("Enter");
   await expect(demo.getByRole("heading", { name: /un tote bag/ })).toBeVisible();
-  await expect(demo.getByText(/ces champs restent dans cette page et ne sont ni enregistrés ni envoyés/)).toBeVisible();
   await page.getByLabel("Prénom de démonstration").fill("Camille");
   await page.getByLabel("E-mail de démonstration").fill("camille@example.test");
   await demo.getByRole("button", { name: "Afficher mon gain fictif" }).click();

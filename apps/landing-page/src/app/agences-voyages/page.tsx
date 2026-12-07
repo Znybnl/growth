@@ -8,6 +8,7 @@ import { TravelDemo } from "@/components/marketing/travel-demo";
 import { TravelModelGallery } from "@/components/marketing/travel-model-gallery";
 import { accountConnectionFaq } from "@/lib/marketing-faqs";
 import { APP_URL, pageMetadata } from "@/lib/site";
+import { travelModels } from "@/lib/travel-models";
 
 const path = "/agences-voyages";
 const faqs = [
@@ -31,6 +32,7 @@ const steps = [
   { title: "Diffusez le QR code", text: "Placez-le en agence, lors d’une journée destination ou sur un support en ligne.", icon: QrCode },
   { title: "Suivez chaque étape", text: "Retrouvez séparément les participations, contacts, gains et retraits.", icon: Check },
 ];
+const featuredTravelModel = travelModels[0];
 const useCases = [
   { title: "Distribuer vos goodies en agence", text: "Proposez une participation autour d’un carnet, d’une étiquette de bagage ou d’un autre cadeau adapté à votre stock.", icon: Gift },
   { title: "Animer vos portes ouvertes", text: "Placez un QR code à l’accueil pour présenter votre opération aux visiteurs, avec des règles faciles à consulter.", icon: Compass },
@@ -52,7 +54,7 @@ export default function TravelAgenciesPage() {
           <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center"><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="travel_hero">Créer mon jeu gratuitement</PrimaryButton><Link href="#demo" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#cbd6cc] bg-white px-5 py-3 text-sm font-semibold text-[#254a36] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#315443]">Essayer une démonstration <ArrowRight size={16} aria-hidden="true" /></Link></div>
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-[#586b5c]"><li className="flex items-center gap-2"><CircleDashed size={16} aria-hidden="true" /> Roue ou ticket</li><li className="flex items-center gap-2"><QrCode size={16} aria-hidden="true" /> QR code ou lien</li><li className="flex items-center gap-2"><Check size={16} aria-hidden="true" /> 30 jours sans carte</li></ul>
         </div>
-        <figure className="relative mx-auto w-full max-w-[480px] rotate-[1deg] rounded-[30px] border border-[#e0d9c7] bg-white p-3 shadow-[0_30px_70px_-38px_rgba(27,57,38,.45)]"><Image src="/images/travel-models/elegant.webp" alt="Modèle de jeu de voyage élégant, avec une roue et un univers de passeport vert et doré" width={900} height={1200} priority sizes="(min-width: 768px) 42vw, 90vw" className="aspect-[3/4] w-full rounded-[22px] object-cover" /><figcaption className="absolute -bottom-4 left-6 rounded-full border border-[#e8e1d1] bg-[#fffdf7] px-4 py-2 text-xs font-semibold text-[#315443] shadow-sm">Un jeu à votre image, par QR code</figcaption></figure>
+        <figure className="relative mx-auto w-full max-w-[350px] rotate-[1deg] rounded-[30px] border border-[#e0d9c7] bg-white p-3 shadow-[0_30px_70px_-38px_rgba(27,57,38,.45)]"><Image src={featuredTravelModel.wheelPreview} alt="Aperçu complet du jeu de voyage Bleu Voyages : écran joueur, roue de cadeaux, bouton Jouer et règlement" width={1125} height={2379} priority sizes="(min-width: 768px) 350px, 90vw" className="block h-auto w-full rounded-[22px]" /><figcaption className="absolute -bottom-4 left-6 rounded-full border border-[#e8e1d1] bg-[#fffdf7] px-4 py-2 text-xs font-semibold text-[#315443] shadow-sm">Aperçu du jeu côté client</figcaption></figure>
       </section>
 
       <section id="demo" data-testid="travel-demo-section" className="scroll-mt-28 px-5 py-16 md:py-20" aria-labelledby="travel-demo-title"><div className="mx-auto max-w-[1120px]"><p className="text-center text-xs font-bold uppercase tracking-[0.16em] text-[#39765a]">Démonstration locale</p><h2 id="travel-demo-title" className="mt-3 text-center text-3xl font-semibold tracking-[-0.04em] md:text-4xl">Essayez le parcours avant de le proposer à vos clients.</h2><p className="mx-auto mt-4 max-w-2xl text-center leading-7 text-[#566258]">Choisissez un format et un modèle, puis jouez. Cette simulation reste dans votre navigateur : aucune participation, coordonnée, dotation ou demande de contact n’est créée.</p><TravelDemo /></div></section>

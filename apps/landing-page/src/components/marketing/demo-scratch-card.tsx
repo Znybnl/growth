@@ -34,6 +34,7 @@ export function DemoScratchCard({
   const isTravel = Boolean(travelTheme);
   const width = isTravel ? travelSize.width : standardSize;
   const height = isTravel ? travelSize.height : standardSize;
+  const revealThreshold = isTravel && embedded ? 0.2 : 0.35;
 
   useEffect(() => {
     if (!embedded) revealButton.current?.focus({ preventScroll: true });
@@ -136,7 +137,7 @@ export function DemoScratchCard({
       sampled++;
       if (pixels[i] < 128) cleared++;
     }
-    if (cleared / sampled > .35) reveal();
+    if (cleared / sampled > revealThreshold) reveal();
   }
 
   return <div className={`${styles.scratchGame} ${embedded ? styles.travelScratchOverlay : ""}`}>

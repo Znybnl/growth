@@ -514,9 +514,12 @@ d’action Google ou de requête métier,
 la démo juste après le hero, le tarif en fin de page, les cinq cas d’usage, le
 CTA pilote réseau, le HTML structuré WebPage/FAQ, les liens/sitemap et
 l’absence de débordement à 320/390/768/1280 px. Le parcours au clavier contrôle
-le focus ; les deux mécaniques sont jouées. La démo n’enregistre ni coordonnées
-ni participations et ne crée aucun lot ou e-mail. Les consentements marketing
-et les avis Google restent distincts et les indicateurs sont vérifiés séparément.
+le focus ; la roue est lancée par clic et le ticket est réellement gratté au
+pointeur, avec une seconde vérification de révélation clavier. L’image du hero
+montre l’écran joueur complet (logo, textes, roue et CTA) ; les captures
+desktop et mobile sont inspectées. La démo n’enregistre ni coordonnées ni
+participations et ne crée aucun lot ou e-mail. Les consentements marketing et
+les avis Google restent distincts et les indicateurs sont vérifiés séparément.
 
 ## Démo marketing responsive — #514
 
