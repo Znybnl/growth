@@ -1,5 +1,8 @@
 import { notFound } from "next/navigation";
 
+import { Suspense } from "react";
+import DashboardLoading from "@/app/(merchant)/(home)/loading";
+import { DelayedProof } from "../delayed-proof";
 import { MerchantDashboardContent } from "@/components/merchant/merchant-dashboard-content";
 import { MerchantShell } from "@/components/merchant/merchant-shell";
 import { parseCampaignSetupInput } from "@/lib/merchant-input";
@@ -85,10 +88,11 @@ function buildCampaign(
 }
 
 export default async function DashboardActivationProofPage({ searchParams }: {
-  searchParams: Promise<{ scenario?: string }>;
+  searchParams: Promise<{ scenario?: string; slow?: string }>;
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
-  const requestedScenario = (await searchParams).scenario ?? "current";
+  const params = await searchParams;
+  const requestedScenario = params.scenario ?? "current";
   if (!scenarios.includes(requestedScenario as Scenario)) notFound();
   const scenario = requestedScenario as Scenario;
   const baseMerchant: Merchant = {
@@ -158,11 +162,15 @@ export default async function DashboardActivationProofPage({ searchParams }: {
     ? [{ merchant, role: "owner" as const }, { merchant: otherMerchant, role: "owner" as const }]
     : [{ merchant, role: "owner" as const }];
 
+  const content = <MerchantDashboardContent dashboard={dashboard} contacts={Promise.resolve(contacts)} query="" isWorkspaceView={scenario === "workspace"} />;
+
   return (
     <MerchantShell merchant={merchant} user={user} locations={locations}
       activeLocationId={merchant.id} isSaasAdmin={false}>
       <p className="mb-3 text-xs font-medium text-ash">Capture de revue · données de fixture locale</p>
-      <MerchantDashboardContent dashboard={dashboard} contacts={Promise.resolve(contacts)} query="" isWorkspaceView={scenario === "workspace"} />
+      {params.slow === "1" ? (
+        <Suspense fallback={<DashboardLoading />}><DelayedProof>{content}</DelayedProof></Suspense>
+      ) : content}
     </MerchantShell>
   );
 }

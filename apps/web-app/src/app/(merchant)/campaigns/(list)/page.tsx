@@ -1,10 +1,8 @@
 import { measureServerStage } from "@/lib/server-performance";
-import Link from "next/link";
 
 import { CampaignListTable } from "@/components/merchant/campaign-list-table";
 import { CampaignListFilters } from "@/components/merchant/campaign-list-filters";
-import { PageHeader } from "@/components/ui/workspace";
-import { Button } from "@/components/ui/button";
+import { CampaignListHeader } from "@/components/merchant/campaign-list-header";
 import { requireAuthenticatedSession } from "@/lib/auth";
 import { isSaasAdminEmail } from "@/lib/admin";
 import { getMerchantCampaignList } from "@/lib/store";
@@ -41,21 +39,7 @@ async function CampaignsPageContent({
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Gestion des animations"
-        title="Vos jeux"
-        description="Comparez les performances de vos jeux et modifiez leurs réglages."
-        actions={
-          <>
-          <div className="flex min-h-[var(--okado-action-primary-height)] items-center px-2 text-sm font-semibold text-ash">
-            {counts.active} {counts.active === 1 ? "actif" : "actifs"} · {counts.all} {query ? (counts.all > 1 ? "résultats" : "résultat") : `${counts.all <= 1 ? "jeu" : "jeux"} au total`}
-          </div>
-          <Button asChild variant="primary" size="lg">
-            <Link href="/campaigns/new/guided" prefetch={false}>Créer un jeu</Link>
-          </Button>
-          </>
-        }
-      />
+      <CampaignListHeader counts={<>{counts.active} {counts.active === 1 ? "actif" : "actifs"} · {counts.all} {query ? (counts.all > 1 ? "résultats" : "résultat") : `${counts.all <= 1 ? "jeu" : "jeux"} au total`}</>} />
 
       <CampaignListFilters query={params.q?.trim() ?? ""} status={status} counts={counts} />
       <CampaignListTable campaigns={campaigns} hasGames={list.length > 0} allowAdminDuplicate={allowAdminDuplicate} />

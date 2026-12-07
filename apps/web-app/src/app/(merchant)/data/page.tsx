@@ -5,8 +5,8 @@ import Link from "next/link";
 import {
   DataResultsPageView,
   ResultsCampaignView,
-  ResultsLoading,
 } from "@/components/merchant/data-results-view";
+import { ResultsDetailsSkeleton } from "@/components/merchant/results-skeleton";
 import { EmptyState, StatusNotice } from "@/components/ui/workspace";
 import { requireAuthenticatedSession } from "@/lib/auth";
 import {
@@ -74,7 +74,7 @@ async function DataPageContent({ searchParams }: DataPageProps) {
     >
       <Suspense
         key={JSON.stringify([selectedCampaign.id, query, emailStatus, currentPage])}
-        fallback={<ResultsLoading>Chargement des contacts et des résultats…</ResultsLoading>}
+        fallback={<ResultsDetailsSkeleton />}
       >
         <CampaignResultsContent
           campaignId={selectedCampaign.id}

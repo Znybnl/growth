@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 
 import { DataCampaignSelector, type DataCampaignOption } from "@/components/merchant/data-campaign-selector";
+import { ResultsContactsSkeleton, ResultsTimelineSkeleton } from "@/components/merchant/results-skeleton";
 import { DataSearchForm } from "@/components/merchant/data-search-form";
 import { ConsumptionRateInfo } from "@/components/merchant/consumption-rate-info";
 import { FileDownloadButton } from "@/components/merchant/download-feedback";
@@ -93,10 +94,6 @@ export function DataResultsPageView({
       {children}
     </div>
   );
-}
-
-export function ResultsLoading({ children }: { children: string }) {
-  return <p className="okado-card p-5 text-sm text-ash" role="status">{children}</p>;
 }
 
 export function ResultsCampaignView({
@@ -191,7 +188,7 @@ export function ResultsCampaignView({
         ) : null}
 
         <div className="mt-4">
-          <Suspense fallback={<ResultsLoading>Chargement des contacts et des e-mails…</ResultsLoading>}>
+          <Suspense fallback={<ResultsContactsSkeleton />}>
             <ResultsContacts
               campaignId={campaignId}
               contacts={dataView.contacts}
@@ -202,7 +199,7 @@ export function ResultsCampaignView({
         </div>
       </section>
 
-      <Suspense fallback={<ResultsLoading>Chargement de la chronologie…</ResultsLoading>}>
+      <Suspense fallback={<ResultsTimelineSkeleton />}>
         <ResultsTimeline
           events={dataView.events}
           contacts={dataView.contacts}

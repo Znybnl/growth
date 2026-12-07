@@ -279,8 +279,9 @@ function renderBackground(
 
   if (template.backdropAsset) {
     if (premiumBackdropSource) {
+      const christmasBrightness = template.christmas ? ' filter="url(#christmasBrightness)"' : "";
       const backdrop = `
-        <image href="${escapeXml(premiumBackdropSource)}" x="0" y="0" width="${A4_WIDTH}" height="${A4_HEIGHT}" preserveAspectRatio="xMidYMid slice"/>
+        <image href="${escapeXml(premiumBackdropSource)}" x="0" y="0" width="${A4_WIDTH}" height="${A4_HEIGHT}" preserveAspectRatio="xMidYMid slice"${christmasBrightness}/>
       `;
       if (template.id === "botanical-editorial-poster") {
         return `${backdrop}
@@ -322,8 +323,16 @@ export function getPosterLogoLayout(
   const logoMode = poster.logoMode ?? "none";
 
   if (logoMode === "text" && (logoText ?? "").trim()) {
-    const fontSize = getPosterLogoTextFontSizePx(logoSize);
-    const lines = wrapPosterLogoText((logoText ?? "").trim(), template.logoTextMaxCharactersPerLine);
+    let fontSize = getPosterLogoTextFontSizePx(logoSize);
+    const name = (logoText ?? "").trim();
+    let lines = wrapPosterLogoText(name, template.logoTextMaxCharactersPerLine);
+    if (template.christmas) {
+      lines = wrapIvorySubtitle(name, 510, fontSize, 0);
+      while (lines.length > 2 && fontSize > 12) {
+        fontSize -= 1;
+        lines = wrapIvorySubtitle(name, 510, fontSize, 0);
+      }
+    }
     // Anchor the visible top edge to the fixed logo position. Font-size changes
     // then grow the text downwards instead of moving its center and its margins.
     const firstLineY = logoY + fontSize * 0.82;
@@ -448,6 +457,7 @@ export type PosterSubtitleLayout = {
   top: number;
   headlineGap: number;
   headlineLayoutBottom?: number;
+  headlineLimit?: number;
   fontWeight: number;
   letterSpacing: number;
   uppercase: boolean;
@@ -570,6 +580,49 @@ export function getPosterSubtitleLayout(
   const text = limitCampaignSubtitleLines(campaign.presentation.layout.wheelSubtitle ?? "").trim();
   if (!text) {
     return null;
+  }
+
+  if (template.christmas) {
+    const width = template.subtitleMaxWidth ?? 538;
+    const bottom = 438;
+    const headlineGap = clampCampaignSpacingPx(
+      campaign.presentation.layout.subtitleSpacingPx,
+      defaultWheelSubtitleSpacingForTemplate(campaign.presentation.layout.templateId),
+    );
+    const logo = getPosterLogoLayout(poster, template, poster.logoText ?? campaign.logoText);
+    const headlineTop = poster.logoMode === "none"
+      ? template.headlineY
+      : logo.bottomY + (template.headlineLogoGapPx ?? 0);
+    const earliestTop = headlineTop + 72 + headlineGap;
+    let fontSize = 29;
+    let lineHeight = fontSize * 1.15;
+    let lines = wrapIvorySubtitle(text, width, fontSize, 0);
+    let top = bottom - fontSize - Math.max(0, lines.length - 1) * lineHeight;
+    while (top < earliestTop && fontSize > 12) {
+      fontSize -= 1;
+      lineHeight = fontSize * 1.15;
+      lines = wrapIvorySubtitle(text, width, fontSize, 0);
+      top = bottom - fontSize - Math.max(0, lines.length - 1) * lineHeight;
+    }
+    const headlineLimit = top - headlineGap;
+    const headline = getPremiumHeadlineLayout(
+      getPosterHeadline(campaign, poster, template),
+      poster,
+      template,
+      measure,
+      headlineLimit,
+      poster.logoText ?? campaign.logoText,
+    );
+    const headlineHeight = headline.size * (1 + Math.max(0, headline.lines.length - 1) * (template.headlineLineHeightMultiplier ?? 1));
+    top = headline.top + headlineHeight + headlineGap;
+    return {
+      color: template.headlineTextColor,
+      family: fontFamily(getPosterSubtitleFont(campaign.presentation.heading.fontFamily)),
+      fontSize, lineHeight, lines, maxWidth: width,
+      maxRenderedLineWidth: Math.max(...lines.map((line) => estimateIvorySubtitleLineWidth(line, fontSize, 0))),
+      textAnchor: "middle", x: A4_WIDTH / 2, top,
+      headlineGap, headlineLimit, fontWeight: 500, letterSpacing: 0, uppercase: false,
+    };
   }
 
   const isBotanicalEditorial = template.id === "botanical-editorial-poster";
@@ -728,13 +781,16 @@ export function getPremiumHeadlineLayout(headline: string, poster: CampaignPoste
       reservedBottom ?? Number.POSITIVE_INFINITY,
       template.headlineBlockBottom ?? (template.supportingTextY ? template.supportingTextY - 18 : 350),
     );
-    const availableHeight = Math.max(70, layoutBottom - top);
+    const availableHeight = Math.max(template.christmas ? 1 : 70, layoutBottom - top);
     const measureText = measure ?? ((text: string, size: number) => text.length * size * 0.46);
     const wrap = (size: number) => {
       const lines: string[] = [];
       for (const paragraph of headline.split(/\r?\n/).filter(Boolean)) {
         let line = "";
-        for (const word of paragraph.trim().split(/\s+/)) {
+        const words = template.christmas
+          ? paragraph.trim().replace(/\s+/g, " ").split(/ (?=[^!?;:»])/u)
+          : paragraph.trim().split(/\s+/);
+        for (const word of words) {
           const next = line ? `${line} ${word}` : word;
           if (line && measureText(next, size) > width) {
             lines.push(line);
@@ -761,20 +817,38 @@ export function getPremiumHeadlineLayout(headline: string, poster: CampaignPoste
     const lineHeightMultiplier = template.headlineLineHeightMultiplier ?? 1.08;
     let size = requestedSize;
     let lines = wrap(size);
-    while (size > 12 && (lines.length > 4 || lines.length * size * lineHeightMultiplier > availableHeight)) {
+    const textHeight = () => template.christmas
+      ? size * (1 + Math.max(0, lines.length - 1) * lineHeightMultiplier)
+      : lines.length * size * lineHeightMultiplier;
+    while (size > 12 && (lines.length > 4 || textHeight() > availableHeight)) {
       size -= 1;
       lines = wrap(size);
     }
     return { x, top, size, lines, requestedSize, adjusted: size < requestedSize };
 }
 
+export function getPosterHeadline(campaign: Campaign, poster: CampaignPosterSettings, template: PosterTemplateConfig) {
+  return poster.headline || campaign.subtitle || (template.christmas ? "Jouez et fêtez Noël !" : "Faites tourner la roue");
+}
+
 function renderHeadline(campaign: Campaign, poster: CampaignPosterSettings, template: PosterTemplateConfig,
   measure?: (text: string, size: number) => number, subtitleLayout?: PosterSubtitleLayout | null) {
-  const headline = poster.headline || campaign.subtitle || "Faites tourner la roue";
+  const headline = getPosterHeadline(campaign, poster, template);
   const family = fontFamily(poster.headlineFontFamily);
   const color = template.colorsCustomizable === false
     ? template.headlineTextColor
     : poster.headlineTextColor || template.headline;
+  if (template.christmas) {
+    const logoText = poster.logoText ?? campaign.logoText;
+    const layout = getPremiumHeadlineLayout(headline, poster, template, measure, subtitleLayout?.headlineLimit, logoText);
+    const lineHeight = layout.size * (template.headlineLineHeightMultiplier ?? 1);
+    return `
+      <text data-poster-headline="christmas" x="${layout.x}" y="${layout.top + layout.size * 0.82}"
+        text-anchor="middle" fill="${color}" font-family="${family}" font-size="${layout.size}" font-weight="${template.headlineFontWeight ?? 700}">
+        ${layout.lines.map((line, index) => `<tspan x="${layout.x}" dy="${index === 0 ? 0 : lineHeight}">${escapeXml(line)}</tspan>`).join("")}
+      </text>
+    `;
+  }
   if (template.backdropAsset || template.id === "pastel-editorial-wheel" || template.id === "ivory-editorial-wheel") {
     const reservedBottom = template.id === "pastel-editorial-wheel" && subtitleLayout?.headlineLayoutBottom !== undefined
       ? subtitleLayout.headlineLayoutBottom
@@ -887,6 +961,24 @@ function renderSupportingText(template: PosterTemplateConfig) {
   `;
 }
 
+const CHRISTMAS_ICONS = {
+  gift: '<rect x="-18" y="-8" width="36" height="25" rx="3"/><path d="M-21-8h42v8h-42zM0-8v25M0-8C-22-9-13-26 0-8C13-26 22-9 0-8Z"/>',
+  scan: '<path d="M-18-8v-10h10m16 0h10v10m0 16v10H8m-16 0h-10V8M-5-5h10v10H-5z"/>',
+  wheel: '<circle r="19"/><path d="M0-19v38M-19 0h38M-13-13l26 26m0-26-26 26"/>',
+} as const;
+
+function christmasIcon(kind: keyof typeof CHRISTMAS_ICONS, x: number, y: number, stroke: string, scale = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${scale})" fill="none" stroke="${stroke}" stroke-width="2.5"
+    stroke-linejoin="round" stroke-linecap="round">${CHRISTMAS_ICONS[kind]}</g>`;
+}
+
+function renderChristmasWheel(template: PosterTemplateConfig, wheelSource?: string) {
+  if (!wheelSource) return "";
+  const size = template.wheelRadius * 2;
+  return `<image data-poster-game="wheel" href="${escapeXml(wheelSource)}" x="${template.wheelX - size / 2}"
+    y="${template.wheelY - size / 2}" width="${size}" height="${size}" filter="url(#christmasBrightness)" aria-hidden="true"/>`;
+}
+
 function renderWheel(template: PosterTemplateConfig, poster: CampaignPosterSettings, prizes: Prize[] | Array<Pick<Prize, "label">>) {
   const segments = buildPosterWheelSegments(prizes, poster.wheel);
   const cx = template.wheelX;
@@ -972,6 +1064,23 @@ function renderQrAndCta(qrDataUrl: string, template: PosterTemplateConfig) {
   const accent = template.accent;
   const qrFrameBottom = template.qrY + template.qrSize + 18;
   const ctaY = Math.max(template.ctaY, qrFrameBottom + 16);
+
+  if (template.christmas) {
+    const { qrX, qrY, qrSize, qrFrame, ctaX, ctaWidth, ctaHeight } = template;
+    // Keep the QR's built-in quiet zone and a restrained white frame around it.
+    const inset = 26;
+    const frameSize = qrSize + inset * 2;
+    const buttonY = qrY + qrSize + inset + 12;
+    return `
+      <g data-poster-christmas-qr="" filter="url(#posterSoftShadow)">
+        <rect x="${qrX - inset}" y="${qrY - inset}" width="${frameSize}" height="${frameSize}" rx="28" fill="#ffffff" stroke="${qrFrame}" stroke-width="3"/>
+        <image href="${escapeXml(qrDataUrl)}" x="${qrX}" y="${qrY}" width="${qrSize}" height="${qrSize}"/>
+        <rect x="${ctaX}" y="${buttonY}" width="${ctaWidth}" height="${ctaHeight}" rx="36" fill="url(#christmasCta)" stroke="#ffffff" stroke-width="6"/>
+        <text x="${ctaX + ctaWidth / 2}" y="${buttonY + 48}" text-anchor="middle" fill="#ffffff"
+          font-family="${SAFE_FONT}" font-size="27" font-weight="800">SCANNEZ POUR JOUER</text>
+      </g>
+    `;
+  }
 
   if (template.id === "ivory-editorial-wheel") {
     const cardSize = template.qrSize + 34;
@@ -1091,6 +1200,24 @@ function renderScratchTicketIcon(x: number, y: number, color: string, scale = 2.
 function renderSteps(template: PosterTemplateConfig, gameType: Campaign["gameType"]) {
   const action = gameType === "wheel" ? "Jouez" : "Grattez";
   const gift = "Gagnez";
+
+  if (template.christmas) {
+    const iconColor = template.accentDark;
+    return `
+      <g data-poster-footer="christmas">
+        <rect x="30" y="965" width="734" height="133" rx="54" fill="${template.christmas.paper}" stroke="#ffffff" stroke-width="3"/>
+        <path d="M274 985v90m246-90v90" stroke="${template.qrFrame}" stroke-width="1.5"/>
+        ${christmasIcon("scan", 154, 1012, iconColor, 1.5)}
+        ${christmasIcon("wheel", 397, 1012, iconColor, 1.5)}
+        ${christmasIcon("gift", 640, 1012, iconColor, 1.5)}
+        <g fill="${iconColor}" font-family="${SAFE_FONT}" font-size="27" font-weight="750" text-anchor="middle">
+          <text x="154" y="1073">Scannez</text>
+          <text x="397" y="1073">Jouez</text>
+          <text x="640" y="1073">${gift}</text>
+        </g>
+      </g>
+    `;
+  }
 
   if (template.id === "ivory-editorial-wheel") return "";
 
@@ -1273,6 +1400,7 @@ export function buildPosterSvg(args: {
   posterFontSource?: string;
   posterSubtitleFontSource?: string;
   premiumBackdropSource?: string;
+  christmasWheelSource?: string;
   logoDataSource?: string;
   measureHeadline?: (text: string, size: number) => number;
 }) {
@@ -1284,6 +1412,7 @@ export function buildPosterSvg(args: {
     posterFontSource,
     posterSubtitleFontSource,
     premiumBackdropSource,
+    christmasWheelSource,
     logoDataSource,
     measureHeadline,
   } = args;
@@ -1331,7 +1460,8 @@ export function buildPosterSvg(args: {
         : poster.wheel.winColor || baseTemplate.qrFrame,
   };
   const gameMarkup =
-    campaign.gameType === "wheel" && !template.backgroundOnly
+    template.christmas ? ""
+      : campaign.gameType === "wheel" && !template.backgroundOnly
       ? renderWheel(template, effectivePoster, prizes)
       : campaign.gameType === "scratch" && !template.backgroundOnly
         ? renderScratch(template, effectivePoster)
@@ -1374,6 +1504,18 @@ export function buildPosterSvg(args: {
           <stop offset="0%" stop-color="#e3c7ed"/>
           <stop offset="100%" stop-color="#f4cbdc"/>
         </linearGradient>
+        ${template.christmas ? `<filter id="christmasBrightness" color-interpolation-filters="sRGB">
+          <feComponentTransfer>
+            <feFuncR type="linear" slope="1" intercept="0.18"/>
+            <feFuncG type="linear" slope="1" intercept="0.18"/>
+            <feFuncB type="linear" slope="1" intercept="0.18"/>
+          </feComponentTransfer>
+        </filter>
+        <linearGradient id="christmasCta" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${template.christmas.buttonLight}"/>
+          <stop offset="52%" stop-color="${template.christmas.buttonMiddle}"/>
+          <stop offset="100%" stop-color="${template.christmas.buttonDark}"/>
+        </linearGradient>` : ""}
         <linearGradient id="scratchMetal" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#dbe2ee"/>
           <stop offset="48%" stop-color="#ffffff"/>
@@ -1381,7 +1523,9 @@ export function buildPosterSvg(args: {
         </linearGradient>
       </defs>
 
-      ${renderBackground(effectivePoster, template, premiumBackdropSource)}
+      ${template.christmas ? `<rect width="${A4_WIDTH}" height="${A4_HEIGHT}" fill="${template.background}"/>
+        ${renderChristmasWheel(template, christmasWheelSource)}` : ""}
+      ${!template.christmas || premiumBackdropSource ? renderBackground(effectivePoster, template, premiumBackdropSource) : ""}
       ${renderLogo(campaign, effectivePoster, template, logoDataSource)}
       ${renderHeadline(campaign, effectivePoster, template, measureHeadline, subtitleLayout)}
       ${renderPosterSubtitle(subtitleLayout)}
@@ -1395,9 +1539,17 @@ export function buildPosterSvg(args: {
 
 /** Build a privacy-safe selector preview with the same renderer as the printable poster. */
 export function buildClassicPosterThumbnailSvg(gameType: Campaign["gameType"], backgroundMotif: CampaignPosterSettings["backgroundMotif"]) {
-  const template = getPosterTemplate("classic-wheel", backgroundMotif);
+  return buildPosterThumbnailSvg(gameType, "classic-wheel", backgroundMotif);
+}
+
+export function buildPosterThumbnailSvg(
+  gameType: Campaign["gameType"],
+  templateId: NonNullable<CampaignPosterSettings["templateId"]>,
+  backgroundMotif?: CampaignPosterSettings["backgroundMotif"],
+) {
+  const template = getPosterTemplate(templateId, backgroundMotif);
   const poster: CampaignPosterSettings = {
-    templateId: "classic-wheel",
+    templateId,
     backgroundMotif,
     logoMode: "text",
     logoText: "Votre établissement",
@@ -1407,7 +1559,7 @@ export function buildClassicPosterThumbnailSvg(gameType: Campaign["gameType"], b
     backgroundMode: "color",
     backgroundColor: template.background,
     backgroundImageUrl: "",
-    headline: "Scannez, jouez, récupérez votre cadeau !",
+    headline: template.christmas ? "Scannez, jouez et fêtez Noël !" : "Scannez, jouez, récupérez votre cadeau !",
     headlineTextColor: template.headlineTextColor,
     headlineFontSizePx: template.headlineFontSizePx,
     headlineFontFamily: template.headlineFontFamily ?? "geogrotesque",
@@ -1448,6 +1600,10 @@ export function buildClassicPosterThumbnailSvg(gameType: Campaign["gameType"], b
     { label: "Cadeau surprise" },
   ];
 
-  return buildPosterSvg({ campaign, poster, prizes, qrDataUrl: createPosterPreviewQrDataUrl() });
+  return buildPosterSvg({
+    campaign, poster, prizes, qrDataUrl: createPosterPreviewQrDataUrl(),
+    premiumBackdropSource: template.backdropAsset ? `/backgrounds/${template.backdropAsset}` : undefined,
+    christmasWheelSource: template.christmas ? `/backgrounds/${template.christmas.wheelAsset}` : undefined,
+  });
 }
 
