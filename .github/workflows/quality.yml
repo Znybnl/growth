@@ -236,13 +236,3 @@ jobs:
         with:
           name: landing-browser-evidence
           path: apps/landing-page/test-results
-
-  da14-lighthouse-diagnostic:
-    name: DA-14 independent Lighthouse comparison (diagnostic)
-    if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.number == 909 }}
-    needs: [visual-1280, analytics-identity, web, landing]
-    uses: ./.github/workflows/da14-lighthouse-diagnostic.yml
-    with:
-      production_sha: bca3066ea282fdba186fff7c07a8be5c756df62b
-      candidate_sha: 49832e6b54ab63ed908491b1c5964da2341c8530
-      tools_sha: ${{ github.event.pull_request.head.sha }}

@@ -1,20 +1,6 @@
 name: DA-14 Lighthouse diagnostic
 
 on:
-  workflow_call:
-    inputs:
-      production_sha:
-        description: Exact production application revision to benchmark
-        required: true
-        type: string
-      candidate_sha:
-        description: Exact candidate application revision to benchmark
-        required: true
-        type: string
-      tools_sha:
-        description: Revision containing the benchmark scripts
-        required: true
-        type: string
   workflow_dispatch:
     inputs:
       production_sha:
