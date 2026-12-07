@@ -11,6 +11,10 @@ test("DA-13 : les ancres restent lisibles sous l’en-tête fixe sur mobile et p
     { width: 1280, height: 600 },
   ]) {
     await page.setViewportSize(viewport);
+    // Reset the previous fragment and scroll before testing this width. Otherwise
+    // changing the viewport can retain the previous anchor's scroll position.
+    await page.goto("/", { waitUntil: "load" });
+    await page.evaluate(() => window.scrollTo(0, 0));
     for (const id of anchors) {
       await page.goto(`/#${id}`, { waitUntil: "load" });
       const target = page.locator(`#${id}`);
