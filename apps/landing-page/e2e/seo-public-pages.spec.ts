@@ -7,6 +7,7 @@ const routes = [
   "/",
   "/restaurants",
   "/instituts-beaute",
+  "/agences-voyages",
   "/cgv",
   "/campaign/reglement",
   "/tarifs",

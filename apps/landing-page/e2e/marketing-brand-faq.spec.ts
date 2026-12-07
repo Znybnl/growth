@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { accountConnectionFaq } from "../src/lib/marketing-faqs";
+import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
-for (const route of ["/", "/restaurants", "/instituts-beaute"]) {
-  test(`${route}: identité, CTA, FAQ et navigation sans débordement`, async ({ page }, testInfo) => {
+for (const route of ["/", "/restaurants", "/instituts-beaute", "/agences-voyages"]) {
+  test(`${route}: identité, CTA, FAQ et navigation sans débordement`, async ({ page, context, baseURL }, testInfo) => {
+    await context.addCookies([{
+      name: ANALYTICS_CONSENT_COOKIE,
+      value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })),
+      url: baseURL!,
+    }]);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const response = await page.goto(route);

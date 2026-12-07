@@ -30,6 +30,7 @@ const footerHrefs = [
   "/tarifs",
   "/instituts-beaute",
   "/restaurants",
+  "/agences-voyages",
   "/guides",
   "/blog",
   "/a-propos",
@@ -57,6 +58,7 @@ async function setRejectedConsent(
 
 test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ page, context, baseURL }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "La matrice couvre explicitement les sept largeurs dans un seul projet.");
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await setRejectedConsent(context, baseURL!);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));

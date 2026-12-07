@@ -355,7 +355,7 @@ export function WheelOfFortune({
     buttonStyle?.backgroundColor ?? colors.rimColor,
     centerButtonTextColor,
   );
-  const signatureCenterColor = buttonEnabled && !hasSpun ? colors.loseColor : "#7f8a9d";
+  const signatureCenterColor = buttonEnabled && !hasSpun ? visibleCenterBackground : "#7f8a9d";
   const signatureCenterTextColor = highContrastTextColor(signatureCenterColor);
   const isDefaultRoseColor = colors.loseColor.toLowerCase() === "#d58a9a";
   const roseIvory = colors.alternateLoseColor.toLowerCase() === "#fff7f8" ? "#fffdfc" : colors.alternateLoseColor;
@@ -746,7 +746,7 @@ export function WheelOfFortune({
                 ? isRestaurantPopTemplate
                   ? centerButtonBackground
                   : isSignatureGlossyTemplate
-                    ? `radial-gradient(ellipse at 32% 15%, rgba(255,255,255,.32) 0%, rgba(255,255,255,.11) 38%, transparent 72%), linear-gradient(155deg, ${deriveLighterHex(colors.loseColor, 0.2)} 0%, ${colors.loseColor} 56%, ${deriveDarkerHex(colors.loseColor, 0.16)} 100%)`
+                    ? `radial-gradient(ellipse at 32% 15%, rgba(255,255,255,.32) 0%, rgba(255,255,255,.11) 38%, transparent 72%), linear-gradient(155deg, ${deriveLighterHex(signatureCenterColor, 0.2)} 0%, ${signatureCenterColor} 56%, ${deriveDarkerHex(signatureCenterColor, 0.16)} 100%)`
                   : isRoseInstitutTemplate || isBeautyTemplate || isClassicTemplate
                   ? visibleCenterBackground
                   : `linear-gradient(180deg, ${visibleCenterBackground}, ${visibleCenterGradientEnd})`

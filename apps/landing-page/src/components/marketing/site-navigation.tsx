@@ -57,6 +57,7 @@ const footerGroups = [
     links: [
       ["Instituts de beauté", "/instituts-beaute"],
       ["Restaurants", "/restaurants"],
+      ["Agences de voyage", "/agences-voyages"],
       ["Guides pratiques", "/guides"],
       ["Blog marketing", "/blog"],
       ["À propos et contact", "/a-propos"],

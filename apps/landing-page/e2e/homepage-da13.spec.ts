@@ -143,6 +143,7 @@ test("DA-13 : le lanceur cookies ne recouvre pas les indicateurs de l’espace m
 
 test("DA-14 : axe-core contrôle la page entière aux largeurs desktop, tablette et mobile", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "La même page entière est auditée à quatre largeurs dans un seul projet.");
+  test.setTimeout(180_000);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
 

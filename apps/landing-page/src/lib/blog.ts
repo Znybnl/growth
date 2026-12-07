@@ -1139,7 +1139,7 @@ export const blogPosts: BlogPost[] = [
           "Un jeu peut animer un rendez-vous de retour ou une soirée destination déjà organisée. Sans contact approprié avec les clients, mieux vaut améliorer le suivi avant de financer une animation. Avec [Okado](https://www.okado.app/comment-ca-marche), l’agence configure une roue ou un ticket à gratter par QR code, ses lots, probabilités, stocks et conditions. Le gagnant reçoit son gain par e-mail.",
           "Prenons une opération fictive de douze semaines, pendant des rencontres déjà organisées : dix kits à 10 € de coût complet et dix crédits de 30 € sur une sélection de circuits. L’agence réserve ainsi 400 € pour vingt lots au maximum. Elle fixe les probabilités et les conditions avant le lancement. Le stock empêche de dépasser ce nombre de lots, sans garantir qu’ils seront tous gagnés.",
           "Les gains sont utilisables pendant 365 jours, plafond actuel du réglage Okado. Les crédits non cumulables ciblent donc les projets de réservation dans l’année, pas les voyages prévus dans trois ans. Le kit est retiré en agence ; pour un crédit, le conseiller vérifie le gain, applique l’avantage dans le logiciel de réservation, puis valide le retrait. Ce suivi continue après la fermeture des participations.",
-          "La [fiche DGCCRF sur les loteries publicitaires](https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/loterie-des-pratiques-commerciales-reglementees) aide à préparer les modalités. Ne conditionnez jamais le jeu ou le gain à un avis Google ou à sa note. Dans Okado, vous retrouvez les participations, les gains et les retraits ; pour savoir quels joueurs ont ensuite réservé ou recommandé l’agence, il faut faire le lien avec vos dossiers. La [démonstration Okado](https://www.okado.app/#demo) permet d’essayer le parcours côté client.",
+          "La [fiche DGCCRF sur les loteries publicitaires](https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/loterie-des-pratiques-commerciales-reglementees) aide à préparer les modalités. Ne conditionnez jamais le jeu ou le gain à un avis Google ou à sa note. Dans Okado, vous retrouvez les participations, les gains et les retraits ; pour savoir quels joueurs ont ensuite réservé ou recommandé l’agence, il faut faire le lien avec vos dossiers. La [démonstration Okado pour les agences de voyage](https://www.okado.app/agences-voyages) permet d’essayer la roue et le ticket côté client.",
         ],
       },
       {
@@ -1175,14 +1175,21 @@ export const blogPosts: BlogPost[] = [
         ] },
       },
     ],
-    related: ["/blog/fideliser-clients-sans-programme-points", "/blog/cout-animation-commerciale-commerce", "/blog/mesurer-animation-commerciale", "/comment-ca-marche"],
+    related: [
+      "/blog/fideliser-clients-sans-programme-points",
+      "/blog/cout-animation-commerciale-commerce",
+      "/blog/mesurer-animation-commerciale",
+      "/comment-ca-marche",
+      "/agences-voyages",
+      "/ticket-a-gratter",
+    ],
     source: [
       { label: "EDV / Orchestra — Observatoire février 2026, réservations de janvier, p. 7", href: "https://edv.travel/wp-content/uploads/2026/02/260203_Observatoire-des-EDV_Fevrier-2026.pdf" },
       { label: "CNIL — Communications électroniques, 10 juin 2026", href: "https://www.cnil.fr/fr/communication-electronique-quelles-regles" },
       { label: "CNIL — Règles en matière de parrainage", href: "https://www.cnil.fr/fr/cnil-direct/question/quelles-sont-les-regles-suivre-en-matiere-de-parrainage" },
       { label: "DGCCRF — Loteries publicitaires, 11 mars 2026", href: "https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/loterie-des-pratiques-commerciales-reglementees" },
     ],
-    ctaLabel: "Découvrir le parcours de jeu Okado", ctaHref: "/#demo",
+    ctaLabel: "Découvrir le parcours de jeu Okado", ctaHref: "/agences-voyages#demo",
   },
   {
     path: "/blog/creer-fiche-google-restaurant",
@@ -1939,6 +1946,9 @@ export const blogPosts: BlogPost[] = [
       "/affiches-qr-code",
       "/guides/mesurer-jeu-qr-code",
       "/tarifs",
+      "/roue-de-la-fortune",
+      "/ticket-a-gratter",
+      "/guides/cout-jeu-marketing",
     ],
   },
   {
@@ -2886,6 +2896,7 @@ export const blogPosts: BlogPost[] = [
       "/comment-ca-marche",
       "/guides/cout-jeu-marketing",
       "/guides/mesurer-jeu-qr-code",
+      "/roue-de-la-fortune",
     ],
   },
   {
@@ -5196,6 +5207,8 @@ export const blogPosts: BlogPost[] = [
       "/affiches-qr-code",
       "/guides/mesurer-jeu-qr-code",
       "/comment-ca-marche",
+      "/roue-de-la-fortune",
+      "/guides/collecte-email-jeu",
     ],
   },
   {
@@ -5362,6 +5375,7 @@ export const blogPosts: BlogPost[] = [
       "/blog/fideliser-clients-sans-programme-points",
       "/blog/animer-point-de-vente-qr-code",
       "/comment-ca-marche",
+      "/guides/collecte-email-jeu",
     ],
   },
   {
