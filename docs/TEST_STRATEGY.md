@@ -1,5 +1,17 @@
 # Stratégie de test — Okado
 
+## Maillage interne éditorial et commercial — #958
+
+`e2e/internal-linking.spec.ts` contrôle les destinations prioritaires de la
+matrice éditoriale, les liens retour depuis les pages métiers et les liens des
+pages roue/ticket vers les secteurs utiles. Il vérifie les ancres descriptives,
+l’absence de `nofollow` et d’UTM, le HTML rendu, les réponses directes sans
+redirection et les canonicals des destinations. À exécuter sur desktop et
+mobile ; `seo-public-pages.spec.ts` complète par l’inventaire public, le sitemap
+et les liens internes. Les performances SEO se suivent ensuite dans Search
+Console sur une fenêtre de 4 à 8 semaines ; ce contrôle ne garantit pas de gain
+de classement ni de conversion.
+
 ## Affiches de Noël pour roue et ticket — #950
 
 `test:poster-composition` vérifie les titres et sous-titres courts et longs,

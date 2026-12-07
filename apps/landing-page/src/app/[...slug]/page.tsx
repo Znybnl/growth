@@ -141,6 +141,7 @@ export default async function ContentPage({ params }: Props) {
                     {
                       "/instituts-beaute": "Okado pour les instituts de beauté",
                       "/restaurants": "Okado pour les restaurants",
+                      "/agences-voyages": "Okado pour les agences de voyage",
                       "/tarifs": "Tarifs et essai gratuit",
                       "/cgv": "CGV et DPA",
                     }[path] ??

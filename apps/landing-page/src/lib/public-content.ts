@@ -112,6 +112,7 @@ export const publicContent: PublicContent[] = [
       "/ticket-a-gratter",
       "/instituts-beaute",
       "/restaurants",
+      "/agences-voyages",
       "/guides/cout-jeu-marketing",
       "/tarifs",
     ],
@@ -156,6 +157,8 @@ export const publicContent: PublicContent[] = [
     related: [
       "/roue-de-la-fortune",
       "/instituts-beaute",
+      "/restaurants",
+      "/agences-voyages",
       "/comment-ca-marche",
       "/affiches-qr-code",
       "/tarifs",

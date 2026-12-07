@@ -1175,14 +1175,21 @@ export const blogPosts: BlogPost[] = [
         ] },
       },
     ],
-    related: ["/blog/fideliser-clients-sans-programme-points", "/blog/cout-animation-commerciale-commerce", "/blog/mesurer-animation-commerciale", "/comment-ca-marche"],
+    related: [
+      "/blog/fideliser-clients-sans-programme-points",
+      "/blog/cout-animation-commerciale-commerce",
+      "/blog/mesurer-animation-commerciale",
+      "/comment-ca-marche",
+      "/agences-voyages",
+      "/ticket-a-gratter",
+    ],
     source: [
       { label: "EDV / Orchestra — Observatoire février 2026, réservations de janvier, p. 7", href: "https://edv.travel/wp-content/uploads/2026/02/260203_Observatoire-des-EDV_Fevrier-2026.pdf" },
       { label: "CNIL — Communications électroniques, 10 juin 2026", href: "https://www.cnil.fr/fr/communication-electronique-quelles-regles" },
       { label: "CNIL — Règles en matière de parrainage", href: "https://www.cnil.fr/fr/cnil-direct/question/quelles-sont-les-regles-suivre-en-matiere-de-parrainage" },
       { label: "DGCCRF — Loteries publicitaires, 11 mars 2026", href: "https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/loterie-des-pratiques-commerciales-reglementees" },
     ],
-    ctaLabel: "Découvrir le parcours de jeu Okado", ctaHref: "/#demo",
+    ctaLabel: "Découvrir le parcours de jeu Okado", ctaHref: "/agences-voyages#demo",
   },
   {
     path: "/blog/creer-fiche-google-restaurant",
@@ -1939,6 +1946,9 @@ export const blogPosts: BlogPost[] = [
       "/affiches-qr-code",
       "/guides/mesurer-jeu-qr-code",
       "/tarifs",
+      "/roue-de-la-fortune",
+      "/ticket-a-gratter",
+      "/guides/cout-jeu-marketing",
     ],
   },
   {
@@ -2886,6 +2896,7 @@ export const blogPosts: BlogPost[] = [
       "/comment-ca-marche",
       "/guides/cout-jeu-marketing",
       "/guides/mesurer-jeu-qr-code",
+      "/roue-de-la-fortune",
     ],
   },
   {
@@ -5196,6 +5207,8 @@ export const blogPosts: BlogPost[] = [
       "/affiches-qr-code",
       "/guides/mesurer-jeu-qr-code",
       "/comment-ca-marche",
+      "/roue-de-la-fortune",
+      "/guides/collecte-email-jeu",
     ],
   },
   {
@@ -5362,6 +5375,7 @@ export const blogPosts: BlogPost[] = [
       "/blog/fideliser-clients-sans-programme-points",
       "/blog/animer-point-de-vente-qr-code",
       "/comment-ca-marche",
+      "/guides/collecte-email-jeu",
     ],
   },
   {
