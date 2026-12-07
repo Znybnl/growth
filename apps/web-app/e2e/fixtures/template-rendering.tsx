@@ -244,7 +244,7 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
   if (mode === "editor") return <CampaignEditor merchant={merchant} initialCampaign={performance} deferInlineAssets />;
   const livePreview = buildCampaignLivePreviewModel(form, merchant);
   if (mode === "catalog-mobile") {
-    return <main className="mx-auto min-h-screen w-full max-w-[390px] overflow-x-hidden">
+    return <main className="mx-auto min-h-screen w-full max-w-[390px] overflow-x-hidden" style={{ backgroundColor: background }}>
       <CampaignLivePreview merchant={merchant} preview={livePreview} mobileViewport flushTop />
     </main>;
   }

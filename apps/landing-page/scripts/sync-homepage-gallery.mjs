@@ -63,6 +63,7 @@ for (const template of orderedTemplates) {
     business: template.business,
     sectors: template.sectors,
     description: template.description,
+    previewBackground: template.background,
     preview: `/images/homepage/catalog/catalog-${template.id}.webp`,
     width: rendered.width,
     height: rendered.height,

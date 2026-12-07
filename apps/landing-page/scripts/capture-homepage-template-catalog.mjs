@@ -51,7 +51,6 @@ try {
     const response = await page.goto(url.toString(), { waitUntil: "networkidle", timeout: 90000 });
     if (!response?.ok()) throw new Error(`${template.id}: rendu source ${response?.status() ?? "sans réponse"}.`);
     await page.evaluate(() => document.fonts.ready);
-    const transparentViewportStyle = await page.addStyleTag({ content: "html, body { background: transparent !important; }" });
     await page.evaluate(() => document.querySelectorAll("nextjs-portal").forEach((portal) => portal.remove()));
     const dimensions = await page.evaluate(() => ({
       viewportWidth: innerWidth,
@@ -59,6 +58,7 @@ try {
       documentWidth: document.documentElement.scrollWidth,
       documentHeight: document.documentElement.scrollHeight,
       main: document.querySelector("main")?.getBoundingClientRect().toJSON(),
+      mainBackgroundColor: document.querySelector("main") ? getComputedStyle(document.querySelector("main")).backgroundColor : null,
       fontStatus: document.fonts.status,
       brokenImages: Array.from(document.images).filter((image) => !image.complete || image.naturalWidth === 0).map((image) => image.currentSrc),
     }));
@@ -69,14 +69,16 @@ try {
 
     const imageName = `catalog-${template.id}.webp`;
     const destination = resolve(outputDir, imageName);
-    const screenshot = await page.locator("main").screenshot({ type: "png", scale: "device", animations: "disabled", omitBackground: true, timeout: 60000 });
+    const screenshot = await page.locator("main").screenshot({ type: "png", scale: "device", animations: "disabled", timeout: 60000 });
     await sharp(screenshot).webp({ quality: 87, effort: 6, smartSubsample: true }).toFile(destination);
-    await transparentViewportStyle.evaluate((element) => element.remove());
     const metadata = await sharp(destination).metadata();
     if (metadata.width !== 780 || metadata.height !== 1688) throw new Error(`${template.id}: fichier de capture ${metadata.width}×${metadata.height} inattendu.`);
     if (template.id === "scratch-christmas-evergreen") {
-      const bottomPixel = await sharp(destination).ensureAlpha().extract({ left: Math.floor(metadata.width / 2), top: metadata.height - 1, width: 1, height: 1 }).raw().toBuffer();
-      if (bottomPixel[3] !== 0) throw new Error("scratch-christmas-evergreen: l’espace vide du viewport doit rester transparent, sans bande de remplissage.");
+      if (dimensions.mainBackgroundColor !== "rgb(245, 237, 221)") throw new Error(`scratch-christmas-evergreen: le remplissage du canevas doit suivre le fond configuré (#f5eddd), reçu ${dimensions.mainBackgroundColor}.`);
+      const bottomPixel = await sharp(destination).extract({ left: Math.floor(metadata.width / 2), top: metadata.height - 1, width: 1, height: 1 }).raw().toBuffer();
+      if (Math.abs(bottomPixel[0] - 245) > 4 || Math.abs(bottomPixel[1] - 237) > 4 || Math.abs(bottomPixel[2] - 221) > 4) {
+        throw new Error("scratch-christmas-evergreen: le bas du canevas ne reprend pas la couleur de fond du modèle.");
+      }
     }
     const bytes = (await stat(destination)).size;
     captured.push({ id: template.id, name: template.name, gameType: template.gameType, business: source.business, file: `renders/${imageName}`, width: metadata.width, height: metadata.height, format: metadata.format, bytes, source: "CampaignLivePreview · mode mobile du fixture de rendu produit", viewport: "390×844 CSS, DPR 2" });
@@ -86,7 +88,7 @@ try {
   const manifest = {
     capturedAt: new Date().toISOString(),
     source: "apps/web-app/src/components/merchant/campaign-live-preview.tsx via apps/web-app/e2e/fixtures/template-rendering.tsx?mode=catalog-mobile",
-    fixture: "Rendus locaux isolés, sans requête vers une API ni collecte de données. Le composant produit réel est rendu en viewport mobile 390×844 CSS ; les pixels laissés vides hors de son canevas restent transparents. Chaque image exportée est en DPR 2.",
+    fixture: "Rendus locaux isolés, sans requête vers une API ni collecte de données. Le composant produit réel est rendu en viewport mobile 390×844 CSS ; le canevas restant sous la hauteur du jeu reprend la couleur de fond configurée dans le catalogue produit. Chaque image exportée est en DPR 2.",
     count: captured.length,
     countsByMechanic: Object.fromEntries(["wheel", "scratch"].map((gameType) => [gameType, captured.filter((entry) => entry.gameType === gameType).length])),
     totalBytes: captured.reduce((total, entry) => total + entry.bytes, 0),

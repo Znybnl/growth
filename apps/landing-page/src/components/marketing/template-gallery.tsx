@@ -15,6 +15,7 @@ type HomepageTemplate = {
   name: string;
   gameType: "wheel" | "scratch";
   sectors: string[];
+  previewBackground: string;
   preview: string;
   width: number;
   height: number;
@@ -49,7 +50,7 @@ function mechanicLabel(type: string) {
 
 function HomepagePreview({ model, eager = false, sizes }: { model: HomepageTemplate; eager?: boolean; sizes: string }) {
   return (
-    <div className={styles.homeModelPhone}>
+    <div className={styles.homeModelPhone} style={{ backgroundColor: model.previewBackground }}>
       <Image
         src={model.preview}
         alt=""

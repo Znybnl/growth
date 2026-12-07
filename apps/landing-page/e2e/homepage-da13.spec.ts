@@ -65,6 +65,15 @@ test("DA-13 : la FAQ garde la ponctuation française et son JSON-LD conforme", a
   expect(schema[0].mainEntity.map((item: { name: string }) => item.name)).toEqual(questions.map(question => question.trim()));
 });
 
+test("DA-07 : la carte Vert bouteille reprend le véritable fond du modèle", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "Une vérification suffit pour la ressource commune.");
+  await page.goto("/#modeles", { waitUntil: "load" });
+  const gallery = page.getByRole("region", { name: "Galerie des modèles Okado, faites défiler avec les flèches" });
+  const card = gallery.getByRole("article").filter({ hasText: "Vert bouteille & rubans" });
+  await expect(card).toBeVisible();
+  await expect(card.locator("[style]").first()).toHaveCSS("background-color", "rgb(245, 237, 221)");
+});
+
 test("DA-13 : le panneau de consentement et son bouton ne recouvrent pas les commandes tarifaires", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Les deux dispositions de consentement sont exercées dans un seul projet.");
 
