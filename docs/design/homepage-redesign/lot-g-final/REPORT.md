@@ -118,7 +118,7 @@ Le SEO de préversion à 69 est cohérent avec son noindex volontaire. Le mobile
 2. **DA-08 / VIS-25 :** recomposer la carte marketing avec un vrai jeu reconnaissable et des réglages Okado authentiques lisibles sur un vrai smartphone, selon D+ ; ne pas inventer d’écran ni de donnée.
 3. **DA-08 / VIS-26 :** rendre le nom du lot réellement lisible à 390 px et conserver `4,00 €` insécable, sans réduire les autres textes.
 4. **DA-08 / tablette :** recontrôler le groupe des cartes de récompenses à 768 px et réorganiser les colonnes pour éviter la compression constatée, en préservant les captures authentiques des fonctions.
-5. **DA-09 :** équilibrer les trois sélecteurs sur mobile, réduire le vide du panneau prune desktop et harmoniser les espacements. Préserver la vraie photo VIS-31, VIS-30 corrigé, `GiftSuggestions` et ses données.
+5. **DA-09 :** équilibrer les trois sélecteurs sur mobile, réduire le vide du panneau prune desktop et harmoniser les espacements. Préserver le visuel produit D+ VIS-31 (image générée et illustrative, sans marque), VIS-30 corrigé, `GiftSuggestions` et ses données.
 6. **DA-11 :** ajuster la hiérarchie du titre, l’alignement des champs et curseurs, la hauteur des cartes, la largeur des CTA et les espaces de la carte tarifaire. Ne modifier ni formules, ni paramètres, ni sources `LocalizedPrice`, ni tarifs localisés France/Canada, ni les quatre champs et quatre curseurs.
 7. **Recette DA-13 :** comparer D+, version antérieure et nouvelle version à 1920, 1440, 1280 × 720, 1280 × 600, 1024, 768, 390 et 320 px ; inspecter polices, visuels, focus, filtres, démonstration et simulateur, avec axe-core et absence de débordement.
 

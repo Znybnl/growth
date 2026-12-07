@@ -1,19 +1,22 @@
 # DA-13 / DA-14 — Rapport de recette finale
 
+Ce rapport reflète la réception propriétaire de DA-13 et l’état de vérification de DA-14.
+
 ## État de la livraison
 
 - PR [#909](https://github.com/Znybnl/growth/pull/909) : ouverte et non fusionnée. Aucun déploiement de production n’a été déclenché.
-- Commit applicatif capturé et testé : `5227dd1b0c06082b7503975d13c213001527d0e0`.
+- Head documentaire vérifié : `6d11271500ed2695b21d57734c818dd1e839ab99`. Le commit applicatif capturé et testé est `5227dd1b0c06082b7503975d13c213001527d0e0` ; les commits qui suivent ne changent que la documentation.
 - Les captures de cette recette ont été prises en local depuis ce build de production, avec les requêtes analytics interceptées. Elles ne sont pas présentées comme des captures Vercel.
-- Préversion Vercel du commit applicatif : https://okado-index-o3gnlyuaa-pierrehbrunelle-8100s-projects.vercel.app/ (protégée par Vercel Authentication).
-- Les issues de réception et le chantier séparé de sécurité demeurent ouverts. Aucune issue n’a été clôturée.
+- Préversion Vercel du head vérifié, état READY : https://okado-index-kpqc3r5sf-pierrehbrunelle-8100s-projects.vercel.app/ (protégée par Vercel Authentication, `X-Robots-Tag: noindex`).
+- La production actuelle est sur `024e7f4c38d9d82a6b0e62fd29dbd1b54d5b2cb5`. La PR #909 reste ouverte sans fusion ni auto-merge.
+- Les issues de réception prévues restent ouvertes. #914 a été clôturée par le propriétaire le 4 décembre après réception de DA-00 ; aucune issue n’a été clôturée automatiquement.
 
 ## Lot DA-13 — Finitions et cohérence responsive
 
 - **DA-06, démonstration :** les six combinaisons restaurant, beauté et boutique × roue et ticket restent pilotables. La roue, le ticket à gratter, le résultat, la confirmation, l’e-mail simulé, le CTA et le redémarrage sont couverts. Aucun jeu réel, e-mail ou contact n’est créé.
 - **DA-07, galerie :** les 39 modèles réels sont conservés (19 roues et 20 tickets), avec filtres, défilement et aperçus agrandis. Le canevas sous la hauteur du jeu « Vert bouteille & rubans » utilise le vrai fond produit `#f5eddd` déclaré par le catalogue. Le remplissage blanc provenait du wrapper de capture ; il n’a pas été remplacé par une couleur inventée. Les modèles et compositions ne sont pas recadrés différemment.
 - **DA-08, espace marchand :** les captures existantes et compositions mixtes sont conservées. VIS-25 montre le jeu et les commandes authentiques ; VIS-26 garde le nom du lot lisible ; VIS-27 conserve les vraies affiches ; Playfair Display, « Indicateurs illustratifs » et les améliorations VIS-28/29 sont présents.
-- **DA-09, récompenses :** la vraie photographie VIS-31 du coffret de soins et le cadrage mobile VIS-30 sont conservés. Les sélecteurs et compositions sont harmonisés ; `GiftSuggestions` et ses données ne changent pas.
+- **DA-09, récompenses :** le visuel produit VIS-31 du coffret de soins, issu de la maquette D+ approuvée, et le cadrage mobile VIS-30 sont conservés. VIS-31 est une photographie éditoriale générée pour la maquette, sans marque ni attribution à un marchand réel. Les sélecteurs et compositions sont harmonisés ; `GiftSuggestions` et ses données ne changent pas.
 - **DA-10 / issue #942, secteurs :** les visuels VIS-33/34/35 et destinations déjà disponibles sont intégrés. Le texte présente la visibilité locale et la découverte facultative de la fiche Google comme bénéfices. Un avis Google n’est une condition ni de participation ni de gain.
 - **DA-11 / issue #943, rentabilité et tarifs :** `BreakEven`, ses formules, paramètres métier et quatre champs numériques sont conservés ; les quatre curseurs sont synchronisés avec les champs. Les prix proviennent de `LocalizedPrice` et conservent les montants localisés France et Canada.
 
@@ -48,19 +51,27 @@ Les contrôles E2E couvrent la navigation, le consentement, les événements ana
 - Production contrôlée en lecture seule : HTTP 200, sans `X-Robots-Tag`, même canonical et un nœud `FAQPage` avec neuf questions correspondant à la version actuellement publiée. Aucun déploiement en production n’a eu lieu.
 - La préversion reste volontairement non indexable ; la directive ne doit pas être retirée côté preview. L’indexabilité du prochain déploiement production devra être contrôlée après fusion et avant toute conclusion de publication.
 
-## DA-14 — Performance : mesure encore manquante
+## DA-14 — Lighthouse : série diagnostique, recette non validée
 
-La série Lighthouse comparable **n’a pas pu être réalisée sur cette version exacte**. La préversion Vercel est protégée ; la session CLI locale est déconnectée. Le connecteur Vercel a permis de lire le HTML et les en-têtes, mais ne fournit pas de session navigateur que Lighthouse puisse mesurer. Je n’ai ni désactivé la protection, ni créé de lien temporairement public, ni mesuré la page de connexion comme si c’était la landing.
+Le 7 décembre, 20 rapports Lighthouse 13.4.1 ont été produits : cinq passages par cible et profil, pour la préversion et la production, avec émulation mobile et desktop. Ces fichiers restent dans `C:\Users\PBRUNELLE\Downloads\okado-da14-*.json` ; ils ne sont pas ajoutés à la PR, car cette série ne satisfait pas le protocole de comparaison approuvé.
 
-Il n’y a donc **aucun score Performance, Accessibilité, Bonnes pratiques ou SEO mobile/desktop à attribuer au commit `5227dd1`**, ni de conclusion nouvelle sur une régression Lighthouse. Les chiffres historiques de la série `93095f4` cités dans [le rapport du lot F](../lot-f-final/REPORT.md) ne constituent pas une mesure de DA-13/14 et ne servent pas à valider cette livraison. Le noindex volontaire de la preview reste à prendre en compte dans le futur score SEO.
+| Cible et profil | Performance médiane (étendue) | Accessibilité | Bonnes pratiques | SEO | LCP médian | TBT médian | CLS médian |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Production · mobile | 79 (71–94) | 100 | 100 | 100 | 2,28 s | 700 ms | 0 |
+| Préversion · mobile | 78 (62–89) | 100 | 77 | 69 | 3,10 s | 634 ms | 0 |
+| Production · desktop | 99 (88–99) | 100 | 100 | 100 | 524 ms | 119 ms | 0 |
+| Préversion · desktop | 90 (77–100) | 100 | 77 | 69 | 713 ms | 246 ms | 0 |
 
-Cette réserve empêche de déclarer le critère performance de l’issue [#954](https://github.com/Znybnl/growth/issues/954) vérifié et la recette DA-14 entièrement terminée. Une mesure reproductible sur les deux cibles, cinq passages alternés par profil, reste à fournir avant la fusion ou la mise en production.
+Ces chiffres sont **diagnostiques uniquement** et ne démontrent ni conformité ni régression imputable à la PR : les requêtes n’étaient pas bloquées de manière identique (`eu.i.posthog.com` apparaît dans les 10 rapports de production ; `vercel.live` apparaît dans quatre rapports de préversion), les exécutions desktop ne sont pas strictement alternées et les scores Performance varient fortement selon les passages. Les écarts observés de LCP (environ +826 ms mobile et +189 ms desktop sur la préversion) justifient une mesure propre ; ils ne permettent pas d’attribuer une régression au code. Le score Bonnes pratiques 77 en preview reflète notamment les cookies tiers et les problèmes signalés par les outils Vercel. Le score SEO 69 est attendu avec le `noindex` volontaire de la préversion et ne doit pas être comparé au SEO de production.
+
+La mesure finale reproductible **n’a pas encore été exécutée**. La préversion reste protégée par Vercel Authentication. Le worktree n’est pas lié à Vercel (`.vercel/project.json` absent), le CLI Vercel n’est pas disponible localement et aucun jeton OIDC de développement n’est présent dans l’environnement. Aucun bypass public temporaire n’a été créé ; la protection Vercel et le `noindex` sont préservés. La série acceptée reste à effectuer via une session CLI authentifiée et indépendante de l’interface de l’ordinateur : cinq passages strictement alternés par profil, consentement et analytics contrôlés identiquement, puis vérification des requêtes dans chaque rapport.
+
+En conséquence, le critère performance de l’issue [#954](https://github.com/Znybnl/growth/issues/954) demeure non vérifié et la recette DA-14 n’est pas entièrement terminée. Ne pas traiter les scores ci-dessus comme les scores finaux avant fusion.
 
 ## CI, issues et retour arrière
 
-- Le Quality Gate GitHub [#1431](https://github.com/Znybnl/growth/actions/runs/47760206207) est réussi **4/4 jobs** sur le head `2bae3a8` : landing/axe, PostHog/consentement, source/build web et vérifications visuelles 1280 px avec les parcours mobiles. Les checks Vercel `growth` et `okado-index` sont également verts sur ce head.
-- Le commit applicatif testé et capturé reste `5227dd1`. Le commit documentaire qui suit n’apporte aucune modification applicative ; les checks de son head seront contrôlés séparément avant la validation finale de la PR.
-- Les issues [#916](https://github.com/Znybnl/growth/issues/916), [#917](https://github.com/Znybnl/growth/issues/917), [#918](https://github.com/Znybnl/growth/issues/918), [#924](https://github.com/Znybnl/growth/issues/924), [#925](https://github.com/Znybnl/growth/issues/925), [#942](https://github.com/Znybnl/growth/issues/942), [#943](https://github.com/Znybnl/growth/issues/943), [#952](https://github.com/Znybnl/growth/issues/952), [#953](https://github.com/Znybnl/growth/issues/953) et [#954](https://github.com/Znybnl/growth/issues/954) sont ouvertes. #916 reste séparée dans la PR [#944](https://github.com/Znybnl/growth/pull/944) ; l’audit n’a pas été désactivé et PostHog n’a pas été mis à jour.
+- Le Quality Gate GitHub [#1432](https://github.com/Znybnl/growth/actions/runs/47763177956) est réussi **4/4 jobs** sur le head `6d11271` ; les checks Vercel `growth` et `okado-index` sont verts sur ce même head.
+- Les issues [#916](https://github.com/Znybnl/growth/issues/916), [#917](https://github.com/Znybnl/growth/issues/917), [#918](https://github.com/Znybnl/growth/issues/918), [#924](https://github.com/Znybnl/growth/issues/924), [#925](https://github.com/Znybnl/growth/issues/925), [#942](https://github.com/Znybnl/growth/issues/942), [#943](https://github.com/Znybnl/growth/issues/943), [#952](https://github.com/Znybnl/growth/issues/952), [#953](https://github.com/Znybnl/growth/issues/953) et [#954](https://github.com/Znybnl/growth/issues/954) sont ouvertes. #916 reste séparée dans la PR [#944](https://github.com/Znybnl/growth/pull/944), dont la fusion est différée comme demandé ; l’audit npm n’a pas été désactivé et PostHog n’a pas été mis à jour.
 - Retour arrière : après validation propriétaire et fusion, annuler l’intégralité de la PR #909 par revert du squash/merge commit complet, ou de tous ses commits en ordre inverse ; vérifier le rollback avec lint, build, recette ciblée et préversion avant tout déploiement. Aucun merge ni déploiement de production n’a été fait ici.
 
 ## Réserves avant fusion

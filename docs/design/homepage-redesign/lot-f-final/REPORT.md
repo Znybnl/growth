@@ -13,7 +13,7 @@
 - **DA-06 — Démonstration :** intégration du comportement de `DemoExplorer`, six combinaisons restaurant, beauté et boutique × roue et ticket, changement de secteur et de mécanique, roue, grattage accessible, résultat, e-mail simulé, CTA contextuel et redémarrage. Aucun jeu réel, e-mail envoyé ou contact collecté.
 - **DA-07 — Galerie :** les 39 modèles disponibles sont parcourables avec filtres et aperçu agrandi. Le chargement différé de la galerie évite de rendre immédiatement tous ses éléments hors écran.
 - **DA-08 — Espace marchand :** compositions mixtes qui conservent les preuves produit ; Playfair Display, mention « Indicateurs illustratifs », VIS-25 recomposé, VIS-26 lisible sur mobile, vraies affiches en VIS-27 et améliorations VIS-28/29 préservées.
-- **DA-09 — Récompenses :** photographie produit VIS-31 restaurée, VIS-30 recadré pour mobile, typographie et sélecteurs harmonisés. `GiftSuggestions`, ses données et les règles produit restent inchangés.
+- **DA-09 — Récompenses :** visuel produit VIS-31 du coffret D+ restauré ; image générée et illustrative, sans marque ni attribution à un marchand réel. VIS-30 recadré pour mobile, typographie et sélecteurs harmonisés. `GiftSuggestions`, ses données et les règles produit restent inchangés.
 - **DA-10 — Secteurs :** compositions D+ avec ressources VIS-33/34/35 et destinations existantes. La visibilité locale et la fiche Google sont présentées comme des bénéfices disponibles ; un avis n’est pas requis pour participer ou gagner.
 - **DA-11 — Rentabilité et tarification :** simulateur `BreakEven`, quatre curseurs et champs synchronisés, tarifs France/Canada depuis `LocalizedPrice`. Les formules et paramètres métier n’ont pas changé.
 

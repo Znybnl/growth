@@ -21,7 +21,7 @@ Les personnes, établissements et produits visibles sont illustratifs et génér
 | VIS-10 | « Scène illustrative : une personne travaillant dans un café remet un dessert à une cliente. » | Carte de fidélisation ; personnes et café fictifs. |
 | VIS-11 | « Scène illustrative : une cliente tient son téléphone dans une boutique, où s’affiche une vraie capture de la roue Okado. » | Interface produit authentique ; photo/personnes générées. Voir le détail ci-dessous. |
 | VIS-30 | « Scène illustrative : un cappuccino et une tartelette servis sur une table de café. » | Lot exemple fictif ; aucun marchand réel. |
-| VIS-31 | « Scène illustrative : une professionnelle remet une serviette pliée à une cliente. » | Le texte de la maquette annonce un produit de soin ; la serviette représentée n’est pas le lot. |
+| VIS-31 | « Coffret de soin photographié pour la maquette D+, avec un sérum et une crème. » | Image générée et illustrative, sans marque ni attribution à un marchand réel. Source de la composition produit : `mockup-complete/assets/photos/vis-31-final.webp`. Elle remplace l’ancienne scène de serviette remise. |
 | VIS-32 | « Scène illustrative : une personne en boutique remet un paquet cadeau à une cliente. » | Boutique et cadeau fictifs. |
 | VIS-33 | « Intérieur illustratif d’un café lumineux avec tables, chaises et comptoir. » | Décor généré, sans attribution réelle. |
 | VIS-34 | « Intérieur illustratif d’un institut de beauté avec table de soin et serviettes. » | Décor généré, sans attribution réelle. |
