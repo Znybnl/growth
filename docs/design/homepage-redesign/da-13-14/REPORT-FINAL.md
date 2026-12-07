@@ -5,9 +5,9 @@ Ce rapport reflète la réception propriétaire de DA-13 et l’état de vérifi
 ## État de la livraison
 
 - PR [#909](https://github.com/Znybnl/growth/pull/909) : ouverte et non fusionnée. Aucun déploiement de production n’a été déclenché.
-- Head documentaire vérifié : `6d11271500ed2695b21d57734c818dd1e839ab99`. Le commit applicatif capturé et testé est `5227dd1b0c06082b7503975d13c213001527d0e0` ; les commits qui suivent ne changent que la documentation.
+- Commit applicatif capturé et testé : `5227dd1b0c06082b7503975d13c213001527d0e0`. Les commits documentaires ultérieurs ne changent pas le code de l’application.
 - Les captures de cette recette ont été prises en local depuis ce build de production, avec les requêtes analytics interceptées. Elles ne sont pas présentées comme des captures Vercel.
-- Préversion Vercel du head vérifié, état READY : https://okado-index-kpqc3r5sf-pierrehbrunelle-8100s-projects.vercel.app/ (protégée par Vercel Authentication, `X-Robots-Tag: noindex`).
+- Préversion Vercel associée au head documentaire `f384e53a6ddb9d10e02dbfb756ce170d47c54396`, état READY : https://okado-index-7tn8adn6j-pierrehbrunelle-8100s-projects.vercel.app/ (protégée par Vercel Authentication). Le `X-Robots-Tag: noindex` a été contrôlé sur le build applicatif identique `5227dd1`; les commits depuis ce build sont documentaires.
 - La production actuelle est sur `024e7f4c38d9d82a6b0e62fd29dbd1b54d5b2cb5`. La PR #909 reste ouverte sans fusion ni auto-merge.
 - Les issues de réception prévues restent ouvertes. #914 a été clôturée par le propriétaire le 4 décembre après réception de DA-00 ; aucune issue n’a été clôturée automatiquement.
 
@@ -47,7 +47,7 @@ Les contrôles E2E couvrent la navigation, le consentement, les événements ana
 ## Analytics, consentement et SEO
 
 - Les E2E conservent les scénarios avec consentement accepté/refusé ; aucun nouveau champ personnel n’est collecté. La démonstration n’envoie pas ses valeurs de test.
-- Préversion du commit `5227dd1` contrôlée en lecture seule : HTTP 200, `X-Robots-Tag: noindex`, canonical `https://www.okado.app`, un nœud `FAQPage` avec dix questions.
+- Préversion du build applicatif `5227dd1` contrôlée en lecture seule : HTTP 200, `X-Robots-Tag: noindex`, canonical `https://www.okado.app`, un nœud `FAQPage` avec dix questions. Le code de l’application est identique sur la préversion liée au head documentaire actuel.
 - Production contrôlée en lecture seule : HTTP 200, sans `X-Robots-Tag`, même canonical et un nœud `FAQPage` avec neuf questions correspondant à la version actuellement publiée. Aucun déploiement en production n’a eu lieu.
 - La préversion reste volontairement non indexable ; la directive ne doit pas être retirée côté preview. L’indexabilité du prochain déploiement production devra être contrôlée après fusion et avant toute conclusion de publication.
 
@@ -70,11 +70,11 @@ En conséquence, le critère performance de l’issue [#954](https://github.com/
 
 ## CI, issues et retour arrière
 
-- Le Quality Gate GitHub [#1432](https://github.com/Znybnl/growth/actions/runs/47763177956) est réussi **4/4 jobs** sur le head `6d11271` ; les checks Vercel `growth` et `okado-index` sont verts sur ce même head.
+- Le Quality Gate GitHub [#1432](https://github.com/Znybnl/growth/actions/runs/47763177956) est réussi **4/4 jobs** sur le commit documentaire précédent `6d11271`. Le Quality Gate [#1437](https://github.com/Znybnl/growth/actions/runs/47831359800) et les deux checks Vercel ont été déclenchés sur `f384e53`; le statut du gate sera confirmé sur le head final avant soumission à validation.
 - Les issues [#916](https://github.com/Znybnl/growth/issues/916), [#917](https://github.com/Znybnl/growth/issues/917), [#918](https://github.com/Znybnl/growth/issues/918), [#924](https://github.com/Znybnl/growth/issues/924), [#925](https://github.com/Znybnl/growth/issues/925), [#942](https://github.com/Znybnl/growth/issues/942), [#943](https://github.com/Znybnl/growth/issues/943), [#952](https://github.com/Znybnl/growth/issues/952), [#953](https://github.com/Znybnl/growth/issues/953) et [#954](https://github.com/Znybnl/growth/issues/954) sont ouvertes. #916 reste séparée dans la PR [#944](https://github.com/Znybnl/growth/pull/944), dont la fusion est différée comme demandé ; l’audit npm n’a pas été désactivé et PostHog n’a pas été mis à jour.
 - Retour arrière : après validation propriétaire et fusion, annuler l’intégralité de la PR #909 par revert du squash/merge commit complet, ou de tous ses commits en ordre inverse ; vérifier le rollback avec lint, build, recette ciblée et préversion avant tout déploiement. Aucun merge ni déploiement de production n’a été fait ici.
 
 ## Réserves avant fusion
 
 1. Obtenir une mesure Lighthouse comparable du commit final sans modifier la protection de la préversion.
-2. Vérifier le Quality Gate GitHub et les deux checks Vercel du dernier head documentaire, puis revalider que les issues restent ouvertes et que la PR n’est pas fusionnée.
+2. Vérifier le Quality Gate GitHub sur le head final après cette mise à jour documentaire, puis revalider que les issues restent ouvertes et que la PR n’est pas fusionnée.
