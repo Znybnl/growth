@@ -128,7 +128,7 @@ test("DA-14 : axe-core contrôle la page entière aux largeurs desktop, tablette
 
     const pageViolations = await page.evaluate(async () => {
       const result = await (window as unknown as {
-        axe: { run: (context: Element, options: { runOnly: { type: "tag"; values: string[] } }) => Promise<{ violations: Array<{ id: string; impact: string | null; nodes: Array<{ target: string[] }> }> }> };
+        axe: { run: (context: Element, options: { runOnly: { type: "tag"; values: string[] }; rules?: Record<string, { enabled: boolean }> }) => Promise<{ violations: Array<{ id: string; impact: string | null; nodes: Array<{ target: string[] }> }> }> };
       }).axe.run(document.body, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] }, rules: { "color-contrast": { enabled: false } } });
       return result.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(node => node.target) }));
     });
