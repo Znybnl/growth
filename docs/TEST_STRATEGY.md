@@ -741,10 +741,11 @@ les couleurs principales ; les deux finitions restent cohérentes entre jeu
 public, prévisualisation et Wizard. Les captures visuelles couvrent les roues
 publique flat et Glossy à 1280×720, le Glossy à 600 px et l’aperçu Wizard.
 Des contrôles mobiles et des palettes claire, sombre et saturée vérifient le
-débordement, le clavier et la réduction des animations. Pour #962, une couleur
-de bouton différente de la palette de la roue est contrôlée dans l’aperçu, le
-payload de sauvegarde et le jeu public rechargé ; le contraste du libellé est
-également vérifié. Données synthétiques, aucune campagne écrite.
+débordement, le clavier et la réduction des animations. Pour #962, la couleur
+par défaut et une couleur de bouton différente de la palette de la roue sont
+contrôlées dans l’aperçu, le payload de sauvegarde et le jeu public rechargé ;
+le contraste du libellé est également vérifié. Données synthétiques, aucune
+campagne écrite.
 
 ## Ruban de l’illustration cadeau — #926
 

@@ -123,6 +123,13 @@ test("Signature Glossy : centre et halo suivent les palettes claires et très sa
     expect(contrastRatio(button, textHex)).toBeGreaterThanOrEqual(4.5);
     await assertNoPageOverflow(page);
   }
+
+  const defaultQuery = new URLSearchParams({ mode: "public", template: "signature-glossy", wheelPrimary: "#35106f" });
+  await page.goto(`/dev/template-rendering-proof?${defaultQuery}`);
+  const defaultCenter = page.getByTestId("signature-wheel-center");
+  const defaultBackground = await defaultCenter.evaluate(element => getComputedStyle(element).backgroundImage);
+  expect(defaultBackground).toContain("47, 109, 246");
+  expect(defaultBackground).not.toContain("53, 16, 111");
 });
 
 test("Signature Glossy : la couleur du bouton enregistrée est conservée au rechargement et sur le jeu public", async ({ page }) => {
