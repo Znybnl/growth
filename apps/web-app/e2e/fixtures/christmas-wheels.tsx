@@ -20,7 +20,7 @@ export function ChristmasWheelsFixture({ templateId, mode, initialBackground = "
   const [selected, setSelected] = useState(templateId);
   const [background, setBackground] = useState(initialBackground);
   const [logo, setLogo] = useState<LogoMode>("text");
-  const [heading, setHeading] = useState(copy === "short" ? "Jouez !" : copy === "descenders" ? "Scannez, tentez\njouez, gagnez, quelques prix !" : "JOUEZ &\nGAGNEZ");
+  const [heading, setHeading] = useState(copy === "short" ? "Jouez !" : copy === "descenders" ? "gippy\ngippy" : copy === "all-descenders" ? "gippy\njgpqy" : "JOUEZ &\nGAGNEZ");
   const [brand, setBrand] = useState("Maison Douceur");
   const [titleColor, setTitleColor] = useState<string>();
   const [clicks, setClicks] = useState(0);
@@ -37,7 +37,7 @@ export function ChristmasWheelsFixture({ templateId, mode, initialBackground = "
       logo: { ...halloweenFixture.presentation.logo, sizePercent: 80, textColor: theme.logo, align: "center" as const },
       button: { ...halloweenFixture.presentation.button, backgroundColor: theme.button, textColor: "#fff8e8" },
       wheel: christmasWheelPalette(selected, halloweenFixture.presentation.wheel),
-      layout: { ...halloweenFixture.presentation.layout, templateId: selected, wheelSubtitle: copy === "long" || copy === "descenders" ? "Tentez de gagner une séance de drainage offerte et bien d’autres surprises beauté pour votre prochaine visite." : copy === "short" ? "Un cadeau" : selected === "christmas-natural" ? "Des cadeaux de Noël naturels et bien-être !" : selected === "christmas-traditional" ? "Un Noël plein de surprises !" : "Des attentions de Noël rien que pour vous !" },
+      layout: { ...halloweenFixture.presentation.layout, templateId: selected, wheelSubtitle: copy === "long" || copy === "descenders" || copy === "all-descenders" ? "Tentez de gagner une séance de drainage offerte et bien d’autres surprises beauté pour votre prochaine visite." : copy === "short" ? "Un cadeau" : selected === "christmas-natural" ? "Des cadeaux de Noël naturels et bien-être !" : selected === "christmas-traditional" ? "Un Noël plein de surprises !" : "Des attentions de Noël rien que pour vous !" },
     },
   };
   const merchant = { id: "fixture-merchant", companyName: brand, logoText: brand } as Merchant;

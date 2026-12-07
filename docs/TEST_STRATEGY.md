@@ -646,13 +646,16 @@ Rejouer `beauty-wheel-backgrounds.spec.ts`, `beauty-rose-noir.spec.ts`, `beauty-
 
 ## Texte principal du template Noël rouge — #960
 
-`christmas-wheels.spec.ts` teste les descendantes `j`, `p`, `g`, `q` et `y`
-dans un titre long, avec un sous-titre long, sur Noël traditionnel en page
-publique et aperçu Wizard à 320 et 390 px. Le titre et le sous-titre courts
-sont également vérifiés ensemble. Les modèles Noël rose poudré et Noël naturel
-sont audités avec le texte long ; les captures sont inspectées pour confirmer
-qu’aucun glyphe n’est rogné, que l’espace entre les deux textes reste équilibré
-et que le pointeur/roue ne chevauche pas le sous-titre.
+`christmas-wheels.spec.ts` reproduit le titre `gippy\ngippy` et contrôle aussi
+`gippy\njgpqy` sur Noël traditionnel, avec un sous-titre long, en page publique
+et dans l’aperçu Wizard à 320 et 390 px. Après chargement de Bodoni Moda, le test
+compare la hauteur de ligne à la boîte verticale de la fonte mesurée par Canvas,
+afin de détecter un interligne qui ne peut pas contenir ses glyphes. Le titre et
+le sous-titre courts sont également vérifiés ensemble. Les modèles Noël rose
+poudré et Noël naturel sont audités avec le texte long ; les captures sont
+inspectées pour confirmer qu’aucun glyphe n’est rogné, que l’espace entre les
+deux textes reste équilibré et que le pointeur/roue ne chevauche pas le
+sous-titre.
 
 ## Roue Halloween dorée — #456
 
