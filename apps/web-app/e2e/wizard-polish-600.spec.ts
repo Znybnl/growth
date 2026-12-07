@@ -202,6 +202,13 @@ test("@visual-1280 : miniatures fidèles Éclat et Moderne, accroches courtes et
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto(fixture("wizard-responsive-edit-retail"));
     await step(page, 2);
+    const signature = page.getByTestId("wheel-template-thumbnail-restaurant-pop");
+    const signatureWheel = signature.getByTestId("signature-thumbnail-wheel");
+    await expect(signatureWheel).toBeVisible();
+    await expect(signatureWheel.getByTestId("signature-thumbnail-outer-rim")).toHaveAttribute("r", "314");
+    await expect(signatureWheel.getByTestId("signature-thumbnail-segment")).toHaveCount(8);
+    await expect(signatureWheel.getByTestId("signature-thumbnail-label")).toHaveCount(8);
+    if (width === 1280) await signature.screenshot({ path: info.outputPath("miniature-signature-flat.png") });
     const eclat = page.getByTestId("wheel-template-thumbnail-rose-institut");
     await expect(eclat).toHaveCSS("background-color", "rgb(255, 244, 247)");
     const wheel = eclat.locator(".rounded-full.border-\\[5px\\]");
