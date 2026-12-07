@@ -8,6 +8,7 @@ const navigation = [
   { href: "/comment-ca-marche", label: "Fonctionnement" },
   { href: "/#modeles", label: "Modèles" },
   { href: "/#cas-usage", label: "Secteurs" },
+  { href: "/agences-voyages", label: "Voyages" },
   { href: "/tarifs", label: "Tarifs" },
   { href: "/blog", label: "Blog" },
 ];
@@ -76,6 +77,7 @@ const footerGroups = [
     links: [
       ["Instituts de beauté", "/instituts-beaute"],
       ["Restaurants", "/restaurants"],
+      ["Agences de voyage", "/agences-voyages"],
       ["Guides pratiques", "/guides"],
       ["Blog marketing", "/blog"],
       ["À propos et contact", "/a-propos"],

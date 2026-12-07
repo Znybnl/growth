@@ -17,6 +17,28 @@
   --demo-highlight: #d58a9a;
   --demo-stage: #f4eaf0;
 }
+.demo[data-variant="travel"] {
+  --demo-accent: #39765a;
+  --demo-soft: #fbfaf6;
+  --demo-deep: #284837;
+  --demo-highlight: #c9ad6b;
+  --demo-stage: #eef2eb;
+}
+.demo[data-variant="travel"][data-travel-theme="tropical"] {
+  --demo-accent: #16877d;
+  --demo-deep: #075e59;
+  --demo-highlight: #f0c77c;
+}
+.demo[data-variant="travel"][data-travel-theme="roadtrip"] {
+  --demo-accent: #bd7950;
+  --demo-deep: #566657;
+  --demo-highlight: #e6b882;
+}
+.demo[data-variant="travel"] .workspace { grid-template-columns: minmax(0, 1fr); }
+.demo[data-variant="travel"] .merchant { display: none; }
+.demo[data-variant="travel"] .player { background: radial-gradient(ellipse at 50% 42%, #fffdf6 12%, transparent 70%), var(--demo-stage); }
+.demo[data-variant="travel"] .phone { background: var(--demo-soft); }
+.demo[data-variant="travel"] .scratchStart { background: repeating-linear-gradient(45deg, transparent 0 10px, #ffffff12 10px 11px), var(--demo-deep); border-color: var(--demo-highlight); color: #fff9eb; }
 .demo[data-variant="retail"] {
   --demo-accent: #866143;
   --demo-soft: #fffaf2;

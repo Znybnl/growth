@@ -13,6 +13,7 @@ import {
 import { captureMarketingEvent } from "@/lib/marketing-analytics";
 import { beautyDemoRewards, type BeautyDemoSpecialty, type DemoSector } from "@/lib/demo-examples";
 import { DemoScratchCard } from "./demo-scratch-card";
+import type { TravelFormat } from "@/lib/travel-models";
 import rosePowderBackground from "../../../public/images/beauty-rose-satin.webp";
 import {
   DemoMailPreview,
@@ -41,6 +42,21 @@ const beautyWheelSegments = [
   { label: "Trousse", dark: false },
   { label: "Perdu", dark: true },
 ];
+const travelWheelSegments = [
+  { label: "Carnet", dark: false },
+  { label: "Surprise", dark: true },
+  { label: "Étiquette", dark: false },
+  { label: "Surprise", dark: true },
+  { label: "Goodies", dark: false },
+  { label: "Surprise", dark: true },
+  { label: "Avantage", dark: false },
+  { label: "Surprise", dark: true },
+];
+const travelWheelPalettes = {
+  elegant: { light: "#f5f0df", lightEnd: "#dce5d8", dark: "#718876", darkEnd: "#284837", text: "#284837" },
+  tropical: { light: "#e8f5ed", lightEnd: "#b9e8d9", dark: "#198f82", darkEnd: "#075e59", text: "#075e59" },
+  roadtrip: { light: "#f4ead8", lightEnd: "#e9c6a4", dark: "#bf7951", darkEnd: "#566657", text: "#4a554c" },
+} as const;
 const demoChartData = [
   { day: "Lun.", scans: 22, leads: 7 },
   { day: "Mar.", scans: 34, leads: 11 },
@@ -82,10 +98,14 @@ export function LandingDemo({
   variant = "restaurant",
   specialty,
   hideHeading = false,
+  travelFormat = "wheel",
+  travelTheme = "elegant",
 }: {
-  variant?: DemoSector;
+  variant?: DemoSector | "travel";
   specialty?: BeautyDemoSpecialty;
   hideHeading?: boolean;
+  travelFormat?: TravelFormat;
+  travelTheme?: keyof typeof travelWheelPalettes;
 }) {
   const id = useId();
   const [step, setStep] = useState<DemoStep>("intro");
@@ -99,17 +119,20 @@ export function LandingDemo({
   const previousStep = useRef<DemoStep>("intro");
   const isBeauty = variant === "beauty";
   const isRetail = variant === "retail";
+  const isTravel = variant === "travel";
+  const isScratchGame = isRetail || (isTravel && travelFormat === "scratch");
+  const travelPalette = travelWheelPalettes[travelTheme];
   const beautyReward = isBeauty && specialty ? beautyDemoRewards[specialty] : undefined;
   const segments = isBeauty
     ? beautyWheelSegments.map((segment, index) => beautyReward && !segment.dark
       ? { ...segment, label: index === 0 ? beautyReward.wheelLabel : beautyReward.otherLabels[index / 2 - 1] }
       : segment)
-    : wheelSegments;
+    : isTravel ? travelWheelSegments : wheelSegments;
   const segmentDegrees = 360 / segments.length;
   const winningSegmentCenterDegrees = segmentDegrees / 2;
   const winningRotationDegrees = 360 - winningSegmentCenterDegrees;
-  const businessName = isRetail ? "La petite boutique" : isBeauty ? "L’atelier beauté" : "Le bistro";
-  const rewardLabel = isRetail ? "un produit découverte" : isBeauty ? beautyReward?.reward ?? "un soin découverte" : "1 dessert";
+  const businessName = isTravel ? "L’agence Évasion" : isRetail ? "La petite boutique" : isBeauty ? "L’atelier beauté" : "Le bistro";
+  const rewardLabel = isTravel ? "un carnet de voyage (exemple fictif)" : isRetail ? "un produit découverte" : isBeauty ? beautyReward?.reward ?? "un soin découverte" : "1 dessert";
   const hasPanel = step !== "intro" && step !== "spinning" && step !== "scratching";
   const stage =
     step === "done" || step === "mail" ? 2 : step === "form" ? 1 : 0;
@@ -137,12 +160,12 @@ export function LandingDemo({
   }
 
   function beginDemo() {
-    captureMarketingEvent("marketing_demo_started", { variant, specialty });
+    if (!isTravel) captureMarketingEvent("marketing_demo_started", { variant, specialty });
     setStep("action");
   }
 
   function startSpin() {
-    if (isRetail) { setStep("scratching"); return; }
+    if (isScratchGame) { setStep("scratching"); return; }
     setStep("spinning");
     setRotation((value) => {
       const normalized = ((value % 360) + 360) % 360;
@@ -162,11 +185,11 @@ export function LandingDemo({
 
   function complete() {
     setStep("done");
-    captureMarketingEvent("marketing_demo_completed", { variant, specialty });
+    if (!isTravel) captureMarketingEvent("marketing_demo_completed", { variant, specialty });
   }
 
   return (
-    <div className={styles.demo} data-variant={variant}>
+    <div className={styles.demo} data-variant={variant} data-travel-theme={travelTheme} data-travel-format={travelFormat}>
       {!hideHeading && <header className={styles.heading}>
         <p className={styles.eyebrow}>
           <span className={styles.liveDot} /> Démo interactive
@@ -215,12 +238,12 @@ export function LandingDemo({
                   data-testid="demo-business-mark"
                   aria-hidden="true"
                 >
-                  {isRetail ? "pb" : isBeauty ? "ab" : "lb"}
+                  {isTravel ? "ae" : isRetail ? "pb" : isBeauty ? "ab" : "lb"}
                 </span>
                 <span>
                   {businessName}
                   <small>
-                    {isRetail ? "Boutique & cadeaux" : isBeauty ? "Institut de beauté" : "Café · restaurant"}
+                    {isTravel ? "Agence de voyages" : isRetail ? "Boutique & cadeaux" : isBeauty ? "Institut de beauté" : "Café · restaurant"}
                   </small>
                 </span>
               </p>
@@ -262,17 +285,16 @@ export function LandingDemo({
                     {step === "action" ? (
                       <>
                         <p>
-                          Découvrez notre établissement sur Google, puis revenez
-                          ici pour jouer.
+                          {isTravel ? "Cette simulation ne crée aucune participation réelle." : "Découvrez notre établissement sur Google, puis revenez ici pour jouer."}
                         </p>
-                        <button
+                        {!isTravel && <button
                           type="button"
                           onClick={() => setStep("google")}
                           className={styles.primary}
                         >
                           Écrire un avis{" "}
                           <ArrowRight size={16} aria-hidden="true" />
-                        </button>
+                        </button>}
                         <button
                           type="button"
                           onClick={startSpin}
@@ -292,13 +314,13 @@ export function LandingDemo({
                         businessName={businessName}
                         rewardLabel={rewardLabel}
                         beauty={isBeauty}
+                        travel={isTravel}
                         onBack={() => setStep("done")}
                       />
                     ) : step === "form" ? (
                       <>
                         <p>
-                          Vos informations sont nécessaires pour valider et
-                          envoyer votre gain.
+                          {isTravel ? "Saisissez des exemples : ces champs restent dans cette page et ne sont ni enregistrés ni envoyés." : "Vos informations sont nécessaires pour valider et envoyer votre gain."}
                         </p>
                         <div className={styles.fields}>
                           <label>
@@ -330,7 +352,7 @@ export function LandingDemo({
                           onClick={complete}
                           className={`${styles.primary} ${styles.receive}`}
                         >
-                          Recevoir mon gain
+                          {isTravel ? "Afficher mon gain fictif" : "Recevoir mon gain"}
                         </button>
                       </>
                     ) : (
@@ -340,10 +362,9 @@ export function LandingDemo({
                           <span>{rewardLabel}</span>
                         </div>
                         <p>
-                          Vous allez recevoir votre gain par e-mail (vérifiez
-                          vos spams).
+                          {isTravel ? "Exemple de parcours : aucun lot n’est attribué et aucun e-mail n’est envoyé." : "Vous allez recevoir votre gain par e-mail (vérifiez vos spams)."}
                         </p>
-                        <DemoRedemption beauty={isBeauty} />
+                        <DemoRedemption beauty={isBeauty} travel={isTravel} />
                         <button
                           type="button"
                           onClick={() => setStep("mail")}
@@ -363,12 +384,12 @@ export function LandingDemo({
                   aria-hidden={hasPanel || undefined}
                 >
                   <p className={styles.gameTitle}>
-                    {isRetail ? <>Une surprise<br />vous attend.</> : isBeauty ? <>Prenez soin<br />de vous.</> : <>Jouez<br />et gagnez.</>}
+                    {isTravel ? <>En route<br />pour jouer.</> : isRetail ? <>Une surprise<br />vous attend.</> : isBeauty ? <>Prenez soin<br />de vous.</> : <>Jouez<br />et gagnez.</>}
                   </p>
                   <p className={styles.gameHint}>
-                    {isRetail ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
+                    {isTravel ? (isScratchGame ? "Grattez le ticket pour voir un exemple." : "Un tour de roue, un résultat fictif.") : isRetail ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
                   </p>
-                  {isRetail ? step === "scratching" ? <DemoScratchCard onReveal={() => setStep("form")} /> : <div className={styles.scratchGame}>
+                  {isScratchGame ? step === "scratching" ? <DemoScratchCard onReveal={() => setStep("form")} /> : <div className={styles.scratchGame}>
                     <button ref={playButton} type="button" onClick={beginDemo} className={styles.scratchStart} aria-label="Jouer"><Gift size={54} strokeWidth={1.2} aria-hidden="true" /><span>Jouer</span></button>
                   </div> : <div className={styles.wheel}>
                     <div className={styles.wheelFrame} aria-hidden="true" />
@@ -384,12 +405,12 @@ export function LandingDemo({
                       <svg viewBox="0 0 300 300" aria-hidden="true">
                         <defs>
                           <linearGradient id={`${id}-light`} x1="0" y1="0" x2="1" y2="1">
-                            <stop stopColor={isBeauty ? "#fff9f5" : "#fffdf5"} />
-                            <stop offset="1" stopColor={isBeauty ? "#f2d6dc" : "#e7d0a9"} />
+                            <stop stopColor={isBeauty ? "#fff9f5" : isTravel ? travelPalette.light : "#fffdf5"} />
+                            <stop offset="1" stopColor={isBeauty ? "#f2d6dc" : isTravel ? travelPalette.lightEnd : "#e7d0a9"} />
                           </linearGradient>
                           <linearGradient id={`${id}-dark`} x1="0" y1="0" x2="1" y2="1">
-                            <stop stopColor={isBeauty ? "#ad6078" : "#916337"} />
-                            <stop offset="1" stopColor={isBeauty ? "#62304a" : "#49351e"} />
+                            <stop stopColor={isBeauty ? "#ad6078" : isTravel ? travelPalette.dark : "#916337"} />
+                            <stop offset="1" stopColor={isBeauty ? "#62304a" : isTravel ? travelPalette.darkEnd : "#49351e"} />
                           </linearGradient>
                         </defs>
                         {segments.map((segment, index) => (
@@ -406,7 +427,7 @@ export function LandingDemo({
                               textAnchor="middle"
                               dominantBaseline="middle"
                               transform={`rotate(${index * segmentDegrees + winningSegmentCenterDegrees} 150 150)`}
-                              fill={segment.dark ? "#ffffff" : isBeauty ? "#512d3b" : "#49351e"}
+                              fill={segment.dark ? "#ffffff" : isBeauty ? "#512d3b" : isTravel ? travelPalette.text : "#49351e"}
                               fontSize="14"
                               fontWeight="700"
                             >
@@ -461,7 +482,7 @@ export function LandingDemo({
           <p className={styles.disclaimer} data-testid="demo-disclaimer">
             <ShieldCheck size={16} aria-hidden="true" />
             <span>
-              Démo : aucun lot réel, avis publié ou e-mail envoyé.
+              {isTravel ? "Simulation fictive : rien n’est transmis ni enregistré. Aucun lot, e-mail ou contact réel." : "Démo : aucun lot réel, avis publié ou e-mail envoyé."}
             </span>
           </p>
           <p className={styles.srOnly} role="status">

@@ -480,6 +480,14 @@ La CI GitHub exécute la vérification de source, le lint et le build de l'appli
 
 La [matrice des parcours critiques](TEST_MATRIX.md) relie chaque parcours bloquant à sa preuve actuelle et indique les tests restant à ajouter.
 
+## Landing agences de voyage — #956
+
+`apps/landing-page/e2e/agencies-travel.spec.ts` vérifie la page indexable et
+son canonical, les trois modèles réels disponibles en roue et ticket, le
+parcours local des deux formats, l’absence d’action Google ou de requête métier,
+les liens/sitemap et l’absence de débordement à 320/390/768/1280 px. La démo
+n’enregistre ni coordonnées ni participations et ne crée aucun lot ou e-mail.
+
 ## Démo marketing responsive — #514
 
 `apps/landing-page/e2e/landing-demo.spec.ts` vérifie l'accueil, Restaurants et
