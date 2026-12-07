@@ -3,10 +3,7 @@ import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
 import merchantDashboard from "../../../public/images/homepage/da-08-09/merchant/dashboard-overview.webp";
 import merchantDashboardMobile from "../../../public/images/homepage/da-08-09/merchant/dashboard-mobile.webp";
-import merchantEditor from "../../../public/images/homepage/da-08-09/merchant/editor-appearance.webp";
-import merchantEditorMobile from "../../../public/images/homepage/da-08-09/merchant/editor-appearance-mobile.webp";
-import merchantAppearanceControls from "../../../public/images/homepage/da-08-09/merchant/appearance-settings-excerpt.webp";
-import merchantPrizeRow from "../../../public/images/homepage/da-08-09/merchant/prize-row.webp";
+import merchantGamePreview from "../../../public/images/homepage/catalog/catalog-beauty-pop.webp";
 import merchantGainStatus from "../../../public/images/homepage/da-08-09/merchant/gain-status.webp";
 import merchantGainAction from "../../../public/images/homepage/da-08-09/merchant/gain-action.webp";
 import vis10Desktop from "../../../public/images/homepage/da-04-05/vis-10-desktop.webp";
@@ -513,7 +510,7 @@ export function CompactTracking() {
             prochaines parties.
           </p>
         </header>
-        <div className={styles.merchantBento}>
+        <div className={styles.merchantBento} data-testid="merchant-bento">
           <article className={`${styles.merchantCard} ${styles.merchantDashboardCard}`}>
             <header className={styles.merchantCardHeader}>
               <div><p>01 · Vue d’ensemble</p><h3>Vos jeux en un regard</h3></div>
@@ -535,15 +532,26 @@ export function CompactTracking() {
               <div><p>02 · Personnalisation</p><h3>Choisissez votre univers</h3></div>
             </header>
             <figure className={styles.merchantEditorComposition}>
-              <picture>
-                <source media="(max-width: 600px)" srcSet={merchantEditorMobile.src} />
-                <Image src={merchantEditor} alt="Éditeur Okado à l’étape Apparence : modèles de jeu et aperçu sur téléphone." sizes="(min-width: 1200px) 460px, (min-width: 768px) 38vw, 100vw" />
-              </picture>
-              <div className={styles.merchantAppearanceCallout}>
-                <Image src={merchantAppearanceControls} alt="" aria-hidden="true" />
-                <span>Modèles · couleurs · textes · logo et fond</span>
+              <div className={styles.merchantEditorPreview}>
+                <div className={styles.merchantPhoneFrame} data-testid="merchant-phone-preview">
+                  <Image
+                    src={merchantGamePreview}
+                    alt="Jeu Okado Maison Botanique, modèle Beauty Pop, présenté sur smartphone."
+                    sizes="(max-width: 359px) 94px, (max-width: 1023px) 128px, 160px"
+                  />
+                </div>
+                <div className={styles.merchantAppearancePanel} aria-label="Options d’apparence disponibles dans l’éditeur Okado">
+                  <p>Étape 03</p>
+                  <strong>L’apparence</strong>
+                  <ul>
+                    <li>Modèles</li>
+                    <li>Couleurs et texte</li>
+                    <li>Logo</li>
+                    <li>Fond et autres réglages</li>
+                  </ul>
+                </div>
               </div>
-              <figcaption>Un aperçu fidèle accompagne les réglages de votre jeu.</figcaption>
+              <figcaption>Un jeu reconnaissable et les réglages visuels de l’éditeur.</figcaption>
             </figure>
           </article>
 
@@ -552,8 +560,10 @@ export function CompactTracking() {
               <div><p>03 · Récompenses</p><h3>Vos lots, vos règles</h3></div>
             </header>
             <div className={styles.merchantPrizeComposition}>
-              <div className={styles.merchantPrizeName}>
-                <Image src={merchantPrizeRow} alt="Lot configuré : Produit de soin découverte, sélectionné par l’institut dans la limite du stock." />
+              <div className={styles.merchantPrizeName} data-testid="merchant-prize-name">
+                <span>Lot configuré</span>
+                <strong>Produit de soin découverte</strong>
+                <p>Sélectionné par l’institut, dans la limite du stock.</p>
               </div>
               <dl className={styles.merchantPrizeValues} data-testid="merchant-prize-values" aria-label="Exemple de réglages du lot dans l’éditeur">
                 <div><dt>Probabilité</dt><dd>10 %</dd></div>

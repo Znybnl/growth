@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import axe from "axe-core";
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
-test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours aux quatre largeurs", async ({ page, context, baseURL }, info) => {
+test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours aux points de rupture", async ({ page, context, baseURL }, info) => {
+  test.skip(info.project.name !== "desktop", "les points de rupture sont contrôlés dans le projet desktop");
   await context.addCookies([{
     name: ANALYTICS_CONSENT_COOKIE,
     value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })),
@@ -36,6 +37,12 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   ]);
   await expect(merchant.getByTestId("merchant-prize-values").locator("dt")).toHaveText(["Probabilité", "Stock", "Coût estimé"]);
   await expect(merchant.getByTestId("merchant-prize-values").locator("dd")).toHaveText(["10 %", "20", "4,00 €"]);
+  await expect(merchant.getByTestId("merchant-prize-name")).toContainText("Produit de soin découverte");
+  await expect(merchant.getByTestId("merchant-prize-name")).toContainText("dans la limite du stock");
+  await expect(merchant.getByTestId("merchant-prize-values").locator("dd").last()).toHaveCSS("white-space", "nowrap");
+  await expect(merchant.getByTestId("merchant-phone-preview").getByRole("img", { name: /Jeu Okado Maison Botanique/ })).toBeVisible();
+  await expect(merchant.getByText("Couleurs et texte", { exact: true })).toBeVisible();
+  await expect(merchant.getByText("Fond et autres réglages", { exact: true })).toBeVisible();
   const gainLabel = merchant.getByTestId("merchant-gain-label");
   await expect(gainLabel).toHaveText("Massage éclat visage — 30 minutes");
   await expect(merchant).not.toContainText(/Adresse de démon|nextjs-portal|Exemple fictif|données de démonstration/i);
@@ -73,14 +80,50 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   });
   expect(accessibility, JSON.stringify(accessibility)).toEqual([]);
 
-  for (const width of [1440, 768, 390, 320]) {
+  for (const width of [1920, 1440, 1280, 1024, 820, 768, 767, 600, 480, 390, 360, 320]) {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 960 });
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `débordement global à ${width}px`).toBeLessThanOrEqual(width);
     for (const section of [merchant, gifts]) {
       expect(await section.evaluate(element => element.scrollWidth), `débordement de ${await section.getAttribute("id")} à ${width}px`).toBeLessThanOrEqual(await section.evaluate(element => element.clientWidth) + 1);
     }
+    const bento = merchant.getByTestId("merchant-bento");
+    const merchantCards = bento.locator("article");
+    const cardRects = await merchantCards.evaluateAll(nodes => nodes.map(node => {
+      const { x, y, width: cardWidth, height } = node.getBoundingClientRect();
+      return { x, y, width: cardWidth, height, right: x + cardWidth };
+    }));
+    const gridWidth = await bento.evaluate(node => node.getBoundingClientRect().width);
+    if (width >= 768 && width <= 1023) {
+      expect(cardRects[0].width, `tableau de bord pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.9);
+      for (const index of [1, 2, 3, 4]) {
+        expect(cardRects[index].width, `carte marchande en deux colonnes à ${width}px`).toBeGreaterThan(gridWidth * 0.4);
+      }
+      expect(Math.abs(cardRects[1].y - cardRects[2].y), `personnalisation et récompenses alignées à ${width}px`).toBeLessThan(2);
+      expect(Math.abs(cardRects[3].y - cardRects[4].y), `supports et gains alignés à ${width}px`).toBeLessThan(2);
+      expect(cardRects[1].right, `espace entre personnalisation et récompenses à ${width}px`).toBeLessThanOrEqual(cardRects[2].x + 1);
+      expect(cardRects[3].right, `espace entre supports et gains à ${width}px`).toBeLessThanOrEqual(cardRects[4].x + 1);
+    } else if (width < 768) {
+      for (const rect of cardRects) {
+        expect(rect.width, `carte marchande pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.96);
+      }
+    }
     expect(await gainLabel.evaluate(element => element.scrollWidth), `libellé de lot tronqué à ${width}px`).toBeLessThanOrEqual(await gainLabel.evaluate(element => element.clientWidth));
+    const prizeName = merchant.getByTestId("merchant-prize-name");
+    expect(await prizeName.evaluate(element => element.scrollWidth), `nom du lot sans débordement à ${width}px`).toBeLessThanOrEqual(await prizeName.evaluate(element => element.clientWidth));
+    expect(await merchant.getByTestId("merchant-prize-values").locator("dd").last().evaluate(element => element.getBoundingClientRect().width), `montant visible à ${width}px`).toBeGreaterThan(0);
+    const giftButtons = gifts.getByRole("group", { name: "Activité des exemples de lots" }).getByRole("button");
+    const giftButtonRects = await giftButtons.evaluateAll(nodes => nodes.map(node => {
+      const { x, y, width: buttonWidth } = node.getBoundingClientRect();
+      return { x, y, width: buttonWidth };
+    }));
+    if (width >= 360 && width <= 767) {
+      expect(Math.max(...giftButtonRects.map(rect => rect.y)) - Math.min(...giftButtonRects.map(rect => rect.y)), `trois sélecteurs alignés à ${width}px`).toBeLessThan(2);
+    } else if (width < 360) {
+      expect(giftButtonRects[1].y).toBeGreaterThan(giftButtonRects[0].y);
+      expect(giftButtonRects[2].y).toBeGreaterThan(giftButtonRects[1].y);
+      expect(Math.max(...giftButtonRects.map(rect => rect.width)) - Math.min(...giftButtonRects.map(rect => rect.width))).toBeLessThan(2);
+    }
     const images = await page.locator("#suivi img, #fonctionnalites img").evaluateAll((nodes) => nodes.map((node) => {
       const image = node as HTMLImageElement;
       return { complete: image.complete, width: image.naturalWidth, src: image.currentSrc };
@@ -91,8 +134,10 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
       expect(await page.locator("#benefices picture source").getAttribute("srcset")).toContain("vis-11-mobile-optimized");
       await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" })).toHaveCSS("overflow-x", "visible");
     }
-    await merchant.screenshot({ path: info.outputPath(`da-08-merchant-${width}.png`), animations: "disabled", style: "header.sticky { visibility: hidden !important; }" });
-    await gifts.screenshot({ path: info.outputPath(`da-09-rewards-${width}.png`), animations: "disabled", style: "header.sticky { visibility: hidden !important; }" });
+    if ([1440, 768, 390, 320].includes(width)) {
+      await merchant.screenshot({ path: info.outputPath(`da-08-merchant-${width}.png`), animations: "disabled", style: "header.sticky { visibility: hidden !important; }" });
+      await gifts.screenshot({ path: info.outputPath(`da-09-rewards-${width}.png`), animations: "disabled", style: "header.sticky { visibility: hidden !important; }" });
+    }
   }
 
   expect(unexpectedRequests).toEqual([]);

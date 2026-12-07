@@ -1,0 +1,139 @@
+import { expect, test } from "@playwright/test";
+import axe from "axe-core";
+
+const anchors = ["demo", "modeles", "suivi", "fonctionnalites", "cas-usage", "tarifs", "faq"];
+
+test("DA-13 : les ancres restent lisibles sous l’en-tête fixe sur mobile et petit desktop", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "Les deux profils de fenêtre sont exercés dans un seul projet.");
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1280, height: 600 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const id of anchors) {
+      await page.goto(`/#${id}`, { waitUntil: "load" });
+      const target = page.locator(`#${id}`);
+      await expect(target).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`#${id}$`));
+      await expect.poll(() => page.evaluate((targetId) => {
+        const element = document.getElementById(targetId);
+        const header = document.querySelector<HTMLElement>("[data-site-header]");
+        if (!element || !header) return -1;
+        return element.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+      }, id), `${id} ne doit pas passer sous le header à ${viewport.width}px`).toBeGreaterThanOrEqual(4);
+    }
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#demo-retail", { waitUntil: "load" });
+  await expect(page.locator("#demo").getByRole("navigation", { name: "Activité de la démo" }).getByRole("link", { name: "Boutique" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("group", { name: "Type de jeu" }).getByRole("button", { name: "Ticket à gratter" })).toHaveAttribute("aria-pressed", "true");
+
+  const menuButton = page.getByRole("button", { name: "Ouvrir le menu" });
+  await menuButton.focus();
+  await page.keyboard.press("Enter");
+  const modelsLink = page.getByRole("navigation", { name: "Navigation mobile" }).getByRole("link", { name: "Modèles" });
+  await expect(modelsLink).toBeVisible();
+  await modelsLink.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#modeles$/);
+  await expect(page.getByRole("button", { name: "Ouvrir le menu" })).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(() => page.evaluate(() => {
+    const target = document.getElementById("modeles");
+    const header = document.querySelector<HTMLElement>("[data-site-header]");
+    return target && header ? target.getBoundingClientRect().top - header.getBoundingClientRect().bottom : -1;
+  })).toBeGreaterThanOrEqual(4);
+});
+
+test("DA-13 : la FAQ garde la ponctuation française et son JSON-LD conforme", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "Une vérification suffit pour le contenu commun.");
+  await page.goto("/#faq", { waitUntil: "load" });
+
+  const firstQuestion = "Comment mettre en place mon premier jeu\u202F?";
+  await expect(page.locator("#faq summary").first()).toHaveText(firstQuestion);
+  const questions = await page.locator("#faq summary").allTextContents();
+  const schema = await page.locator('script[type="application/ld+json"]').evaluateAll(scripts =>
+    scripts.flatMap(script => JSON.parse(script.textContent ?? "{}")["@graph"] ?? [])
+      .filter(item => item["@type"] === "FAQPage"),
+  );
+  expect(schema).toHaveLength(1);
+  expect(schema[0].mainEntity.map((item: { name: string }) => item.name)).toEqual(questions.map(question => question.trim()));
+});
+
+test("DA-13 : le panneau de consentement et son bouton ne recouvrent pas les commandes tarifaires", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "Les deux dispositions de consentement sont exercées dans un seul projet.");
+
+  for (const viewport of [
+    { width: 1280, height: 600 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/#tarifs", { waitUntil: "load" });
+    const preferences = page.locator("#okado-cookie-preferences");
+    if (await preferences.isVisible()) {
+      await preferences.getByRole("button", { name: "Refuser" }).click();
+      await expect(preferences).toBeHidden();
+    }
+
+    const launcher = page.getByRole("button", { name: "Gérer les cookies" });
+    await expect(launcher).toBeVisible();
+    await launcher.click();
+    await expect(preferences).toBeVisible();
+    await expect(preferences.getByRole("heading", { name: "Votre choix de mesure d’audience" })).toBeVisible();
+    await preferences.getByRole("button", { name: "Continuer sans modifier mon choix" }).click();
+    await expect(preferences).toBeHidden();
+
+    const controls = page.locator("#tarifs input, #tarifs button, #tarifs a");
+    for (const control of await controls.all()) {
+      await control.scrollIntoViewIfNeeded();
+      const overlap = await control.evaluate(node => {
+        const trigger = document.querySelector<HTMLElement>(".okado-cookie-floating-trigger");
+        if (!trigger) return false;
+        const a = trigger.getBoundingClientRect();
+        const b = node.getBoundingClientRect();
+        return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      });
+      expect(overlap, `Le bouton Gérer les cookies ne doit pas recouvrir une commande à ${viewport.width}px`).toBe(false);
+    }
+  }
+});
+
+test("DA-14 : axe-core contrôle la page entière aux largeurs desktop, tablette et mobile", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "La même page entière est auditée à quatre largeurs dans un seul projet.");
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+    await page.goto("/", { waitUntil: "load" });
+    const preferences = page.locator("#okado-cookie-preferences");
+    if (await preferences.isVisible()) await preferences.getByRole("button", { name: "Refuser" }).click();
+    await page.addScriptTag({ content: axe.source });
+
+    const sectionRoots = page.locator("main > section, main > [role='region'], main > [role='complementary'], footer");
+    const roots = await sectionRoots.all();
+    expect(roots.length, "tous les chapitres et le footer sont audités").toBeGreaterThanOrEqual(11);
+    for (const root of roots) {
+      await root.scrollIntoViewIfNeeded();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const sectionViolations = await root.evaluate(async element => {
+        const result = await (window as unknown as {
+          axe: { run: (context: Element, options: { runOnly: { type: "tag"; values: string[] } }) => Promise<{ violations: Array<{ id: string; impact: string | null; nodes: Array<{ target: string[] }> }> }> };
+        }).axe.run(element, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] } });
+        return result.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(node => node.target) }));
+      });
+      expect(sectionViolations, `axe-core sur une région visible à ${width}px : ${JSON.stringify(sectionViolations)}`).toEqual([]);
+    }
+
+    const pageViolations = await page.evaluate(async () => {
+      const result = await (window as unknown as {
+        axe: { run: (context: Element, options: { runOnly: { type: "tag"; values: string[] } }) => Promise<{ violations: Array<{ id: string; impact: string | null; nodes: Array<{ target: string[] }> }> }> };
+      }).axe.run(document.body, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] }, rules: { "color-contrast": { enabled: false } } });
+      return result.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(node => node.target) }));
+    });
+    expect(pageViolations, `axe-core structure de page à ${width}px : ${JSON.stringify(pageViolations)}`).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `débordement global à ${width}px`).toBeLessThanOrEqual(width);
+    expect(errors).toEqual([]);
+  }
+});

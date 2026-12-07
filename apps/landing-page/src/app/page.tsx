@@ -30,7 +30,7 @@ export const metadata = pageMetadata("/", "Jeux par QR code pour commerces : rou
   "Donnez à vos clients une raison de revenir avec une roue ou un ticket à gratter par QR code. Jeux personnalisables, lots et retraits suivis. Essai de 30 jours.");
 
 const faqs = [
-  { question: "Comment mettre en place mon premier jeu ?", answer: "Choisissez une roue ou un ticket à gratter, personnalisez le modèle et ajoutez vos lots. Testez le parcours en prévisualisation, puis publiez et affichez votre QR code. Vous n’avez pas besoin de développer une application." },
+  { question: "Comment mettre en place mon premier jeu\u202F?", answer: "Choisissez une roue ou un ticket à gratter, personnalisez le modèle et ajoutez vos lots. Testez le parcours en prévisualisation, puis publiez et affichez votre QR code. Vous n’avez pas besoin de développer une application." },
   { question: "Combien coûte Okado ?", answer: `En France, Okado Pro coûte ${franceMonthlyPrice} € HT par mois, sans engagement. Les lots et l’impression restent à votre charge. Consultez la page Tarifs pour les conditions et le prix au Canada.` },
   { question: "Puis-je arrêter après mon essai ?", answer: "L’essai dure 30 jours, sans carte bancaire. Un abonnement est nécessaire pour poursuivre l’exploitation après l’essai. L’offre est sans engagement ; les lots restent à votre charge." },
   accountConnectionFaq,

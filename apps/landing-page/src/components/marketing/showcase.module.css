@@ -589,17 +589,23 @@
 .merchantDashboardFigure picture { display: block; }
 .merchantDashboardFigure img { display: block; width: 100%; height: auto; max-height: 330px; object-fit: contain; object-position: center top; }
 .merchantDashboardFigure figcaption, .merchantEditorComposition figcaption { margin-top: 9px; color: #62566a; font-size: 12px; line-height: 1.5; }
-.merchantEditorComposition > picture { display: block; height: 207px; overflow: hidden; border: 1px solid #e6deea; border-radius: 12px; background: #fff; }
-.merchantEditorComposition > picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 16%; }
-.merchantAppearanceCallout { display: grid; grid-template-columns: minmax(90px, .6fr) minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 11px; padding: 9px 11px; border: 1px solid #e6deea; border-radius: 11px; background: #fff; color: #513049; font-size: 12px; font-weight: 650; line-height: 1.5; }
-.merchantAppearanceCallout img { display: block; width: 100%; max-height: 34px; object-fit: contain; object-position: left center; }
+.merchantEditorPreview { display: grid; grid-template-columns: minmax(90px, .7fr) minmax(0, 1fr); align-items: center; justify-items: center; gap: 12px; min-height: 218px; padding: 14px; border: 1px solid #e6deea; border-radius: 12px; background: #ecdafa; }
+.merchantPhoneFrame { width: min(100%, 132px); aspect-ratio: 9 / 19.5; overflow: hidden; border: 5px solid #302039; border-radius: 21px; background: #fff; box-shadow: 0 10px 24px #3020392b; }
+.merchantPhoneFrame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.merchantAppearancePanel { width: 100%; padding: 12px; border: 1px solid #e6deea; border-radius: 12px; background: #fff; color: #302039; box-shadow: 0 8px 20px #30203912; }
+.merchantAppearancePanel > p { margin: 0 0 5px; color: #76588a; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.merchantAppearancePanel > strong { display: block; margin-bottom: 10px; font-size: 14px; line-height: 1.25; }
+.merchantAppearancePanel ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.merchantAppearancePanel li { display: grid; min-height: 34px; place-items: center; padding: 5px 6px; border: 1px solid #e8dfea; border-radius: 8px; background: #fcfbfd; color: #513049; font-size: 11px; font-weight: 600; line-height: 1.3; text-align: center; }
 .merchantPrizeComposition { display: grid; gap: 12px; }
-.merchantPrizeName { overflow: hidden; border: 1px solid #e8dfea; border-radius: 12px; background: #fff; }
-.merchantPrizeName img { display: block; width: 100%; height: auto; }
+.merchantPrizeName { display: grid; align-content: center; gap: 4px; min-height: 74px; padding: 13px 15px; border: 1px solid #e8dfea; border-radius: 12px; background: #fff; }
+.merchantPrizeName > span { color: #76588a; font-size: 10px; font-weight: 750; letter-spacing: .1em; line-height: 1.4; text-transform: uppercase; }
+.merchantPrizeName > strong { color: #24142a; font-size: 16px; line-height: 1.35; }
+.merchantPrizeName > p { margin: 0; color: #62566a; font-size: 12px; line-height: 1.45; }
 .merchantPrizeValues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .merchantPrizeValues div { min-width: 0; padding: 10px 11px; border: 1px solid #e8dfea; border-radius: 10px; background: #fff; }
 .merchantPrizeValues dt { color: #65566b; font-size: 12px; line-height: 1.4; }
-.merchantPrizeValues dd { margin: 4px 0 0; color: #24142a; font-size: 18px; font-weight: 750; line-height: 1.2; }
+.merchantPrizeValues dd { margin: 4px 0 0; color: #24142a; font-size: 18px; font-weight: 750; line-height: 1.2; white-space: nowrap; }
 .merchantCardCaption { margin: 11px 0 0; color: #62566a; font-size: 13px; line-height: 1.5; }
 .merchantPosterComposition { display: grid; min-height: 218px; justify-items: center; align-content: center; overflow: hidden; border: 1px solid #e6deea; border-radius: 12px; background: radial-gradient(ellipse at 50% 35%, #fff 0%, #f2eafb 75%); }
 .merchantPosterPrints { display: flex; height: 190px; align-items: end; justify-content: center; gap: 16px; padding: 6px 12px 0; }
@@ -669,7 +675,7 @@
 .giftActions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin-top: 14px; }
 .giftActions > a { min-height: 44px; }
 .giftGuide { display: inline-flex; align-items: center; gap: 6px; color: #645d69; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
-.giftControlPanel { align-self: stretch; padding: 23px; border-radius: 15px; background: #302039; color: #fffaf8; }
+.giftControlPanel { display: flex; flex-direction: column; justify-content: center; align-self: stretch; padding: 23px; border-radius: 15px; background: #302039; color: #fffaf8; }
 .giftControlIcon { display: grid; width: 38px; height: 38px; place-items: center; margin-bottom: 18px; border: 1px solid #ffffff35; border-radius: 11px; color: #eddbff; }
 .giftControlIcon svg { width: 19px; height: 19px; }
 .giftControlPanel .giftBandEyebrow { color: #dab8ff; }
@@ -718,8 +724,8 @@
 .priceCard .priceDetails, .priceCard a:focus-visible { color: #eddbff; }
 
 @media (max-width: 1023px) {
-  .merchantDashboardCard, .merchantEditorCard { grid-column: span 6; }
-  .merchantRewardsCard, .merchantPostersCard, .merchantGainsCard { grid-column: span 2; }
+  .merchantDashboardCard { grid-column: 1 / -1; }
+  .merchantEditorCard, .merchantRewardsCard, .merchantPostersCard, .merchantGainsCard { grid-column: span 6; }
   .merchantContactsCard { grid-column: 1 / -1; }
   .merchantCard { padding: 18px; }
   .merchantCardHeader h3 { font-size: 18px; }
@@ -749,12 +755,12 @@
   .merchantCardHeader { margin-bottom: 11px; }
   .merchantCardHeader h3 { font-size: 19px; }
   .merchantDashboardFigure img { max-height: none; }
-  .merchantEditorComposition > picture { height: 205px; }
-  .merchantEditorComposition > picture img { object-position: center 12%; }
-  .merchantPrizeComposition { grid-template-columns: 1.05fr .95fr; align-items: center; gap: 10px; }
-  .merchantPrizeValues { grid-template-columns: 1fr; gap: 6px; }
-  .merchantPrizeValues div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 10px; }
-  .merchantPrizeValues dd { margin: 0; font-size: 17px; }
+  .merchantEditorPreview { min-height: 205px; padding: 11px; }
+  .merchantAppearancePanel { padding: 10px; }
+  .merchantAppearancePanel > strong { font-size: 13px; }
+  .merchantPrizeValues { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .merchantPrizeValues div { padding: 9px 8px; }
+  .merchantPrizeValues dd { font-size: 17px; }
   .merchantPosterComposition { min-height: 218px; }
   .merchantPosterPrints { height: 188px; }
   .merchantGainComposition { grid-template-columns: minmax(0, 1fr) auto; }
@@ -771,6 +777,8 @@
   .giftHeader { margin-bottom: 22px; }
   .giftHeader .intro { font-size: 15px; }
   .giftExamples { grid-template-columns: 1fr; gap: 11px; }
+  .giftChoices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .giftChoices button { min-width: 0; flex: initial; padding: 8px 6px; font-size: 12px; line-height: 1.3; white-space: normal; }
   .giftRewardCard { border-radius: 15px; }
   .giftRewardCard figure { display: grid; grid-template-columns: minmax(104px, .76fr) minmax(0, 1.24fr); align-items: stretch; }
   .giftRewardCard picture img { height: 100%; min-height: 126px; object-fit: cover; object-position: center; }
@@ -804,16 +812,23 @@
 @media (max-width: 359px) {
   .merchantCard { padding: 14px; }
   .merchantCardHeader > span { font-size: 9px; }
-  .merchantPrizeComposition { grid-template-columns: minmax(0, 1fr); }
-  .merchantPrizeValues { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .merchantPrizeValues div { display: grid; justify-items: start; gap: 3px; padding: 7px; }
-  .merchantPrizeValues dt { font-size: 11px; }
+  .merchantEditorPreview { grid-template-columns: minmax(84px, .8fr) minmax(0, 1.2fr); gap: 9px; padding: 9px; }
+  .merchantAppearancePanel { padding: 9px; }
+  .merchantAppearancePanel ul { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .merchantAppearancePanel li { min-height: 28px; }
+  .merchantPrizeName { padding: 11px 12px; }
+  .merchantPrizeName > strong { font-size: 15px; }
+  .merchantPrizeValues { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .merchantPrizeValues div { display: grid; align-content: start; justify-items: start; gap: 3px; padding: 8px 6px; }
+  .merchantPrizeValues dt { font-size: 12px; }
   .merchantPrizeValues dd { font-size: 16px; }
   .merchantGainComposition { grid-template-columns: minmax(0, 1fr); }
   .merchantGainLot { grid-column: auto; }
   .merchantConsentStates { grid-template-columns: 1fr; }
   .giftLibrary, .giftControlPanel { padding: 15px; }
   .giftLibraryHeading { flex-direction: column; }
+  .giftChoices { grid-template-columns: minmax(0, 1fr); }
+  .giftChoices button { width: 100%; padding-inline: 10px; font-size: 13px; }
   .giftControlPanel ul { grid-template-columns: 1fr; }
 }
 
