@@ -49,6 +49,19 @@ de débordement horizontal. Le parcours desktop capture l’écran Apparence dan
 vrai shell à 1280×720 et 1280×600 ; la navigation et le titre bureau restent
 inchangés. Données synthétiques et API interceptées, aucune sauvegarde réelle.
 
+## Import d’image dans le Wizard — #961
+
+`e2e/wizard-background-upload-scroll.spec.ts` exerce le Wizard dans le vrai
+shell, avec toutes les API interceptées, à 1280×720, 1280×600 et 390×844. Il
+ouvre le sélecteur de fond au clavier, simule une annulation sans fichier,
+sélectionne puis remplace le fond, et vérifie que le focus reste sur le bouton
+visible et que `main.scrollTop` reste stable. Le parcours du logo est contrôlé
+avec le même déclencheur accessible ; aucune écriture ni image utilisateur
+réelle n’est effectuée. Playwright pilote le choix de fichier sans afficher la
+boîte de dialogue native : la validation manuelle dans un navigateur consiste à
+ouvrir puis annuler le sélecteur aux positions haute et basse du Wizard, puis à
+sélectionner/remplacer une image et vérifier le retour du focus.
+
 ## Mesures opérationnelles serveur — #710
 
 `test:operational-telemetry` vérifie le vrai SDK de traces et le schéma fermé :
