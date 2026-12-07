@@ -55,26 +55,39 @@ test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, 
     await expect(card).toHaveAttribute("data-scratch-template-id", scratchId);
     await expect(card.getByRole("heading", { name, exact: true })).toBeVisible();
     await expect(card).toContainText("Disponible en roue et en ticket à gratter");
+    await expect(card).toHaveAttribute("data-preview-format", "wheel");
     await expect(card.locator("img")).toHaveJSProperty("complete", true);
     expect(await card.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-    await expect(card.getByTestId("travel-wheel-preview")).toHaveAttribute("aria-label", `Roue du modèle ${name}, avec des lots de voyage`);
-    await expect(card.locator("[data-wheel-segment]")).toHaveCount(8);
+    await expect(card.locator("img")).toHaveAttribute("alt", `Aperçu du modèle ${name} en format roue`);
     if (name === "Voyage élégant" && testInfo.project.name === "desktop")
       await card.getByTestId("travel-model-artwork").screenshot({ path: testInfo.outputPath("travel-template-wheel-card.png") });
   }
+
+  const galleryFormats = page.getByRole("group", { name: "Voir les modèles en" });
+  await galleryFormats.getByRole("button", { name: "Ticket à gratter" }).click();
+  for (const [id, name] of [["travel-elegant", "Voyage élégant"], ["travel-tropical", "Vacances tropicales"], ["travel-roadtrip", "Road trip"]]) {
+    const card = page.locator(`article[data-template-id="${id}"]`);
+    await expect(card).toHaveAttribute("data-preview-format", "scratch");
+    await expect(card.locator("img")).toHaveAttribute("alt", `Aperçu du modèle ${name} en format ticket à gratter`);
+    await expect.poll(() => card.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  }
+  await galleryFormats.getByRole("button", { name: "Roue" }).click();
 
   const demo = page.locator("#demo");
   await expect(demo.getByTestId("demo-wheel")).toBeVisible();
   await expect(demo.getByRole("group", { name: "Format du jeu" })).toBeVisible();
   await expect(demo.getByRole("group", { name: "Modèle de voyage" })).toBeVisible();
-  await expect(demo.getByRole("button", { name: "Roue" })).toHaveAttribute("aria-pressed", "true");
+  await expect(demo.getByRole("button", { name: "Roue", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(demo.getByRole("button", { name: "Écrire un avis" })).toHaveCount(0);
   await expect(demo.getByTestId("demo-disclaimer")).toContainText("rien n’est transmis ni enregistré");
+  if (testInfo.project.name === "desktop" || testInfo.project.name === "mobile")
+    await demo.getByTestId("demo-travel-preview").screenshot({ path: testInfo.outputPath(`travel-demo-wheel-${testInfo.project.name}.png`) });
   await demo.getByRole("button", { name: "Jouer", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(demo.getByRole("heading", { name: "Avant de jouer" })).toBeFocused();
   await demo.getByRole("button", { name: "Jouer maintenant" }).focus();
   await page.keyboard.press("Enter");
+  await expect(demo.getByTestId("demo-wheel-rotor")).toHaveAttribute("style", /rotate\(1710deg\)/);
   await expect(demo.getByRole("heading", { name: /Félicitations ! Vous avez remporté/ })).toBeVisible();
   await expect(demo.getByText(/ces champs restent dans cette page et ne sont ni enregistrés ni envoyés/)).toBeVisible();
   await demo.getByRole("button", { name: "Vacances tropicales" }).click();
@@ -84,8 +97,13 @@ test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, 
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
   await demo.getByRole("button", { name: "Jouer maintenant" }).click();
   await expect(demo.getByTestId("demo-scratch")).toBeVisible();
-  await demo.getByRole("button", { name: "Révéler le ticket" }).click();
-  await expect(demo.getByRole("heading", { name: /un carnet de voyage/ })).toBeVisible();
+  await expect(demo.getByTestId("demo-scratch")).toHaveAttribute("width", "330");
+  await expect(demo.getByTestId("demo-scratch")).toHaveAttribute("height", "212");
+  if (testInfo.project.name === "desktop" || testInfo.project.name === "mobile")
+    await demo.getByTestId("demo-travel-preview").screenshot({ path: testInfo.outputPath(`travel-demo-scratch-${testInfo.project.name}.png`) });
+  await demo.getByRole("button", { name: "Révéler le ticket" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(demo.getByRole("heading", { name: /un tote bag/ })).toBeVisible();
   await expect(demo.getByText(/ces champs restent dans cette page et ne sont ni enregistrés ni envoyés/)).toBeVisible();
   await page.getByLabel("Prénom de démonstration").fill("Camille");
   await page.getByLabel("E-mail de démonstration").fill("camille@example.test");

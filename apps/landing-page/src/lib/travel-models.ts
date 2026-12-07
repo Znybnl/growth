@@ -5,6 +5,14 @@ export const travelModels = [
     name: "Voyage élégant",
     description: "Passeport vert et dorures",
     image: "/images/travel-models/elegant.webp",
+    wheelPreview: "/images/travel-models/previews/elegant-wheel.webp",
+    wheelScene: {
+      base: "/images/travel-models/previews/elegant-wheel-base.webp",
+      rotor: "/images/travel-models/previews/elegant-wheel-rotor.svg",
+      rim: "/images/travel-models/previews/elegant-wheel-rim.svg",
+      pointer: "/images/travel-models/previews/elegant-wheel-pointer.svg",
+    },
+    scratchPreview: "/images/travel-models/previews/elegant-scratch.webp",
     palette: "elegant",
   },
   {
@@ -13,6 +21,14 @@ export const travelModels = [
     name: "Vacances tropicales",
     description: "Lagon turquoise et plage ensoleillée",
     image: "/images/travel-models/tropical.webp",
+    wheelPreview: "/images/travel-models/previews/tropical-wheel.webp",
+    wheelScene: {
+      base: "/images/travel-models/previews/tropical-wheel-base.webp",
+      rotor: "/images/travel-models/previews/tropical-wheel-rotor.svg",
+      rim: "/images/travel-models/previews/tropical-wheel-rim.svg",
+      pointer: "/images/travel-models/previews/tropical-wheel-pointer.svg",
+    },
+    scratchPreview: "/images/travel-models/previews/tropical-scratch.webp",
     palette: "tropical",
   },
   {
@@ -21,25 +37,31 @@ export const travelModels = [
     name: "Road trip",
     description: "Montagnes, route et coucher de soleil",
     image: "/images/travel-models/roadtrip.webp",
+    wheelPreview: "/images/travel-models/previews/roadtrip-wheel.webp",
+    wheelScene: {
+      base: "/images/travel-models/previews/roadtrip-wheel-base.webp",
+      rotor: "/images/travel-models/previews/roadtrip-wheel-rotor.svg",
+      rim: "/images/travel-models/previews/roadtrip-wheel-rim.svg",
+      pointer: "/images/travel-models/previews/roadtrip-wheel-pointer.svg",
+    },
+    scratchPreview: "/images/travel-models/previews/roadtrip-scratch.webp",
     palette: "roadtrip",
   },
 ] as const;
 
 export const travelWheelPalettes = {
-  elegant: { light: "#f5f0df", lightEnd: "#dce5d8", dark: "#718876", darkEnd: "#284837", text: "#284837", gold: "#c9ad6b" },
-  tropical: { light: "#e8f5ed", lightEnd: "#b9e8d9", dark: "#198f82", darkEnd: "#075e59", text: "#075e59", gold: "#f0c77c" },
-  roadtrip: { light: "#f4ead8", lightEnd: "#e9c6a4", dark: "#bf7951", darkEnd: "#566657", text: "#4a554c", gold: "#e6b882" },
+  elegant: { light: "#f9ead1", lightEnd: "#f9ead1", dark: "#124b35", darkEnd: "#124b35", text: "#123c2e", gold: "#c89535" },
+  tropical: { light: "#fff1d8", lightEnd: "#fff1d8", dark: "#00a99e", darkEnd: "#00a99e", text: "#065360", gold: "#e9a72d" },
+  roadtrip: { light: "#ffebca", lightEnd: "#ffebca", dark: "#c84922", darkEnd: "#31808a", text: "#06243b", gold: "#e5a337" },
 } as const;
 
 export const travelWheelSegments = [
-  { label: "Carnet", dark: false },
-  { label: "Surprise", dark: true },
-  { label: "Étiquette", dark: false },
-  { label: "Surprise", dark: true },
-  { label: "Goodies", dark: false },
-  { label: "Surprise", dark: true },
-  { label: "Avantage", dark: false },
-  { label: "Surprise", dark: true },
+  { label: "1 GOODIE", dark: false },
+  { label: "1 TOTE BAG", dark: true },
+  { label: "1 SURPRISE", dark: false },
+  { label: "PERDU", dark: true },
+  { label: "1 GOODIE", dark: false },
+  { label: "1 TOTE BAG", dark: true },
 ] as const;
 
 export type TravelModelId = (typeof travelModels)[number]["id"];
