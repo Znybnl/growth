@@ -93,6 +93,7 @@ const GAME_PAGE_TEMPLATE_IDS = new Set<GamePageTemplateId>([
   "halloween-gold",
   "classic",
   "restaurant-pop",
+  "signature-glossy",
   "cocorico-wheel",
   "cocorico-duo-wheel",
   "rose-institut",

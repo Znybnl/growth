@@ -162,7 +162,7 @@ for (const width of [320, 390, 1280]) {
     test(`${mode} ${width}px : les sauts de ligne de Dynamique et Signature sont conservés`, async ({ page }, info) => {
       await isolate(page);
       await page.setViewportSize({ width, height: 900 });
-      for (const template of ["classic", "restaurant-pop"]) {
+      for (const template of ["classic", "restaurant-pop", "signature-glossy"]) {
         await page.goto(url(mode, template));
         const heading = page.locator(".okado-cocorico-promo-line");
         await expect(heading).toHaveCSS("white-space", "pre-line");

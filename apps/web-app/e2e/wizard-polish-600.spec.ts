@@ -9,7 +9,7 @@ test.beforeEach(async ({ page, context, baseURL }) => {
 });
 
 function fixture(mode: string, template = "beauty-nude", secondary = "Une surprise pour votre prochaine visite") {
-  const ink = template === "beauty-scratch-nude" ? "#49372c" : template === "scratch-lilac" ? "#210b32" : template === "beauty-nude" ? "#47382c" : template === "beauty-botanical" ? "#254238" : template === "classic" ? "#ffe85b" : template === "restaurant-pop" ? "#3c05a0" : "#ffffff";
+  const ink = template === "beauty-scratch-nude" ? "#49372c" : template === "scratch-lilac" ? "#210b32" : template === "beauty-nude" ? "#47382c" : template === "beauty-botanical" ? "#254238" : template === "classic" ? "#ffe85b" : template === "restaurant-pop" || template === "signature-glossy" ? "#3c05a0" : "#ffffff";
   return `/dev/template-rendering-proof?${new URLSearchParams({ mode, template, secondary, ink })}`;
 }
 
@@ -116,7 +116,7 @@ test("@visual-1280 : aperçu et typographie identiques à la prévisualisation m
   const actual = await context.newPage();
   await actual.setViewportSize({ width: 390, height: 740 });
   await actual.route("**/api/**", route => route.fulfill({ json: { campaign: { actions: [] } } }));
-  for (const template of ["beauty-nude", "beauty-botanical", "classic", "restaurant-pop", "cocorico-wheel"]) {
+  for (const template of ["beauty-nude", "beauty-botanical", "classic", "restaurant-pop", "signature-glossy", "cocorico-wheel"]) {
     await page.goto(fixture("wizard-responsive-edit", template));
     await expect(page.getByRole("button", { name: "Agrandir", exact: true })).toHaveCount(0);
     await expect(page.getByText("Aperçu en direct", { exact: true })).toHaveCount(0);

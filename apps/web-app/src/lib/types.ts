@@ -64,6 +64,7 @@ export type GamePageTemplateId =
   | "halloween-gold"
   | "classic"
   | "restaurant-pop"
+  | "signature-glossy"
   | "cocorico-wheel"
   | "cocorico-duo-wheel"
   | "rose-institut"

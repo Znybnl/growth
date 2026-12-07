@@ -1232,12 +1232,12 @@ export function CampaignExperience({
                   key={`${campaign.id}-${drawSession?.id ?? "idle"}`}
                   accent={campaign.accent}
                   wheelStyle={campaign.presentation.wheel}
-                  pageTemplate={pageTemplate === "restaurant-pop" ? "restaurant-pop" : isRoseInstitutTemplate ? "rose-institut" : isBeautyTemplate ? pageTemplate : "classic"}
+                  pageTemplate={pageTemplate === "restaurant-pop" ? "restaurant-pop" : pageTemplate === "signature-glossy" ? "signature-glossy" : isRoseInstitutTemplate ? "rose-institut" : isBeautyTemplate ? pageTemplate : "classic"}
                   buttonStyle={{
                     backgroundColor: campaign.presentation.button.backgroundColor,
                     textColor: campaign.presentation.button.textColor,
                     borderColor:
-                      pageTemplate === "restaurant-pop"
+                      pageTemplate === "restaurant-pop" || pageTemplate === "signature-glossy"
                         ? secondaryColor
                         : campaign.presentation.wheel.rimColor,
                   }}

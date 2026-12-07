@@ -12,7 +12,7 @@ test.beforeEach(async ({ page, context, baseURL }) => {
 
 test("@visual-1280 Signature Glossy V2 adapte ses effets aux couleurs et reste cohérente en aperçu et en public", async ({ page }, info) => {
   const wheel = new URLSearchParams({
-    template: "restaurant-pop",
+    template: "signature-glossy",
     background: "#f7f4ef",
     wheelPrimary: "#35106f",
     wheelSecondary: "#f72db6",
@@ -74,12 +74,28 @@ test("@visual-1280 Signature Glossy V2 adapte ses effets aux couleurs et reste c
   await expect(previewSvg.getByTestId("signature-wheel-gloss")).toBeVisible();
   await expect(previewSvg.getByTestId("signature-wheel-rim")).toHaveCount(1);
   await captureVisualAt1280(page, info, "signature-glossy-wizard-preview");
+
+  const flatWheel = new URLSearchParams({ ...Object.fromEntries(wheel), template: "restaurant-pop" });
+  await page.goto(`/dev/template-rendering-proof?mode=public&${flatWheel}`);
+  const flatFrame = page.getByTestId("game-wheel-frame");
+  const flatSvg = flatFrame.locator('svg[viewBox="0 0 640 640"]');
+  await expect(flatSvg.getByTestId("signature-wheel-rim")).toHaveAttribute("r", "314");
+  await expect(flatSvg.getByTestId("signature-wheel-rim")).toHaveAttribute("fill", "#fffdfa");
+  await expect(flatSvg.getByTestId("signature-wheel-rim")).toHaveAttribute("stroke-width", "12");
+  await expect(flatSvg.getByTestId("signature-wheel-rim-accent")).toHaveAttribute("stroke-width", "2");
+  await expect(flatSvg.locator('g > path[stroke="rgba(255,255,255,0.9)"][stroke-width="5"]')).toHaveCount(8);
+  await expect(flatSvg.getByTestId("signature-wheel-gloss")).toHaveCount(0);
+  await expect(flatFrame.getByTestId("signature-wheel-halo")).toHaveCount(0);
+  const flatCenter = flatFrame.getByTestId("signature-wheel-center");
+  await expect(flatCenter).toHaveCSS("border-top-width", "5px");
+  await expect(flatCenter).toHaveCSS("background-image", "none");
+  await captureVisualAt1280(page, info, "signature-flat-public");
 });
 
-test("Signature centre et halo suivent aussi les palettes claires et très saturées", async ({ page }) => {
+test("Signature Glossy : centre et halo suivent les palettes claires et très saturées", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [primary, secondary] of [["#f1d8b8", "#4d315f"], ["#ef159f", "#162950"]]) {
-    const query = new URLSearchParams({ mode: "public", template: "restaurant-pop", background: "#171126", wheelPrimary: primary, wheelSecondary: secondary });
+    const query = new URLSearchParams({ mode: "public", template: "signature-glossy", background: "#171126", wheelPrimary: primary, wheelSecondary: secondary });
     await page.goto(`/dev/template-rendering-proof?${query}`);
     const frame = page.getByTestId("game-wheel-frame");
     const center = frame.getByTestId("signature-wheel-center");

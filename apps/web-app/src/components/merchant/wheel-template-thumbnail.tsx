@@ -32,6 +32,9 @@ const THUMBNAIL_STYLES: Partial<Record<GamePageTemplateId, {
     background: "repeating-conic-gradient(from -8deg at 50% 83%,rgba(255,255,255,.14) 0deg 14deg,transparent 14deg 28deg),linear-gradient(145deg,#096fea,#003cb9)", rim: "#fff", segments: ["#003cb9", "#d7e9ff", "#003cb9", "#d7e9ff"], center: "#003cb9", centerText: "#fff", marker: "#fff", glow: "rgba(3,31,95,.28)",
   },
   "restaurant-pop": {
+    background: "#fffdfa", rim: "#ffffff", segments: ["#3c05a0", "#fffdfa", "#3c05a0", "#fffdfa"], center: "#3c05a0", centerText: "#fff", marker: "transparent", glow: "transparent",
+  },
+  "signature-glossy": {
     background: "radial-gradient(circle at 50% 70%,#ede1ff,#fffdfa 72%)", rim: "#fff", segments: ["#3c05a0", "#fffdfa", "#3c05a0", "#fffdfa"], center: "#3c05a0", centerText: "#fff", marker: "#3c05a0", glow: "rgba(60,5,160,.17)",
   },
   "cosmic-orbit": {
@@ -79,7 +82,7 @@ export function WheelTemplateThumbnail({ templateId, card = false }: { templateI
   const wheelStyle: CSSProperties = {
     background: `conic-gradient(from -22deg, ${style.segments[0]} 0deg 45deg, ${style.segments[1]} 45deg 90deg, ${style.segments[2]} 90deg 135deg, ${style.segments[3]} 135deg 180deg, ${style.segments[0]} 180deg 225deg, ${style.segments[1]} 225deg 270deg, ${style.segments[2]} 270deg 315deg, ${style.segments[3]} 315deg 360deg)`,
     borderColor: style.rim,
-    boxShadow: `0 8px 18px ${style.glow}`,
+    boxShadow: templateId === "restaurant-pop" ? "none" : `0 8px 18px ${style.glow}`,
   };
 
   return (
@@ -89,13 +92,19 @@ export function WheelTemplateThumbnail({ templateId, card = false }: { templateI
       className={`relative overflow-hidden ${card ? "h-full px-4 pt-3" : "mb-3 flex h-28 items-center justify-center rounded-xl"}`}
       style={{ background: style.background }}
     >
-      <span className="absolute -right-4 -top-8 h-28 w-28 rounded-full opacity-30 blur-2xl" style={{ backgroundColor: style.marker }} />
+      {templateId !== "restaurant-pop" ? <span className="absolute -right-4 -top-8 h-28 w-28 rounded-full opacity-30 blur-2xl" style={{ backgroundColor: style.marker }} /> : null}
       {card ? <div className="relative z-10 max-w-[44%]" style={{ color: templateId === "classic" || templateId === "cocorico-wheel" || templateId === "cosmic-orbit" ? "#ffffff" : style.center }}>
         <div className="min-h-[20px] text-[8px] font-semibold uppercase leading-[1.15] tracking-[0.06em]">Votre établissement</div>
-        <div data-testid="template-sample-heading" className="mt-3 text-[18px] font-bold leading-[1.08]" style={{ fontFamily: textFontFamily(templateId === "classic" ? "poppins" : templateId === "restaurant-pop" ? "lato" : templateId === "rose-institut" ? "playfair" : "fredoka") }}>Jouez &amp;<br />gagnez</div>
+        <div data-testid="template-sample-heading" className="mt-3 text-[18px] font-bold leading-[1.08]" style={{ fontFamily: textFontFamily(templateId === "classic" ? "poppins" : (templateId === "restaurant-pop" || templateId === "signature-glossy") ? "lato" : templateId === "rose-institut" ? "playfair" : "fredoka") }}>Jouez &amp;<br />gagnez</div>
         <div data-testid="template-sample-subtitle" className="mt-2 text-[8px] leading-[1.35] opacity-90">De belles surprises vous attendent lors de votre prochaine visite</div>
       </div> : null}
       {card && templateId === "cocorico-wheel" ? <ModernThumbnailWheel /> : <div className={`shrink-0 rounded-full border-[5px] ${card ? "absolute -bottom-5 -right-3 h-32 w-32" : overflowingWheel ? "absolute top-9 h-[126px] w-[126px]" : "relative h-[88px] w-[88px]"}`} style={wheelStyle}>
+        {templateId === "restaurant-pop" ? <svg aria-hidden="true" viewBox="0 0 100 100" className="pointer-events-none absolute inset-[1%] z-[1] h-[98%] w-[98%]">
+          {Array.from({ length: 8 }, (_, index) => {
+            const angle = (index * 45 - 90) * Math.PI / 180;
+            return <line key={index} x1="50" y1="50" x2={50 + 47 * Math.cos(angle)} y2={50 + 47 * Math.sin(angle)} stroke="#ffffff" strokeWidth="4" strokeLinecap="round" />;
+          })}
+        </svg> : null}
         <span
           className="absolute -top-[9px] left-1/2 z-10 h-[19px] w-[18px] -translate-x-1/2"
           style={{ backgroundColor: style.marker, clipPath: "polygon(8% 0,92% 0,50% 100%)", filter: "drop-shadow(0 2px 2px rgba(15,23,42,.28))" }}

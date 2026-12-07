@@ -401,7 +401,12 @@ const wheelPageTemplateOptions: Array<{
   {
     value: "restaurant-pop",
     title: "Signature",
-    description: "Une composition épurée avec une roue entièrement visible et un halo discret.",
+    description: "Une roue flat épurée avec une bordure et des séparateurs épais.",
+  },
+  {
+    value: "signature-glossy",
+    title: "Signature Glossy",
+    description: "La finition lumineuse et en relief du modèle Glossy V2.",
   },
   {
     value: "cosmic-orbit",
@@ -1202,7 +1207,9 @@ export const CampaignLivePreview = memo(function CampaignLivePreview({
                 pageTemplate={
                   preview.gamePageTemplateId === "restaurant-pop"
                     ? "restaurant-pop"
-                    : isRoseInstitutTemplate
+                    : preview.gamePageTemplateId === "signature-glossy"
+                      ? "signature-glossy"
+                      : isRoseInstitutTemplate
                       ? "rose-institut"
                       : isBeautyWheelTemplate(preview.gamePageTemplateId)
                         ? preview.gamePageTemplateId
@@ -1691,7 +1698,7 @@ export function buildCampaignLivePreviewModel(
       ? `url("${beautyScratchTemplate(templateId)!.background}")`
       : form.presentation.background.mode === "image" && form.presentation.background.imageUrl
       ? userBackgroundImageStyle(form.presentation.background.imageUrl)
-      : templateId === "restaurant-pop"
+      : templateId === "restaurant-pop" || templateId === "signature-glossy"
         ? restaurantPopBackground(form.presentation.background.color, form.presentation.wheel.loseColor)
         : templateId === "classic"
           ? classicWheelBackground(form.presentation.wheel.loseColor)
@@ -2144,6 +2151,7 @@ export function CampaignEditor({
   const showBackgroundColor =
     currentTemplateId === "classic" ||
     currentTemplateId === "restaurant-pop" ||
+    currentTemplateId === "signature-glossy" ||
     isCocoricoWheelTemplate(currentTemplateId);
   const previewModel = useMemo<CampaignEditorPreviewModel>(() => {
     const previewAccent =
@@ -2169,7 +2177,7 @@ export function CampaignEditor({
             ? `url("${beautyScratchTemplate(form.presentation.layout.templateId)!.background}")`
             : form.presentation.background.mode === "image" && form.presentation.background.imageUrl
             ? userBackgroundImageStyle(form.presentation.background.imageUrl)
-            : (form.presentation.layout.templateId ?? "classic") === "restaurant-pop"
+            : ["restaurant-pop", "signature-glossy"].includes(form.presentation.layout.templateId ?? "classic")
               ? restaurantPopBackground(form.presentation.background.color, form.presentation.wheel.loseColor)
             : (form.presentation.layout.templateId ?? "classic") === "classic"
               ? classicWheelBackground(form.presentation.wheel.loseColor)
@@ -3239,7 +3247,7 @@ export function CampaignEditor({
                                       : template.value === "classic"
                                       ? firstSelectionHeadingFont
                                       : isCocoricoWheelTemplate(template.value) || isClassicPopWheelTemplate(template.value)
-                                      ? template.value === "restaurant-pop" ? "lato" : "fredoka"
+                                      ? (template.value === "restaurant-pop" || template.value === "signature-glossy") ? "lato" : "fredoka"
                                       : firstSelectionHeadingFont),
                                 },
                               logo: {

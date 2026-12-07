@@ -173,7 +173,7 @@ export function resolveWheelPrimaryColorAfterGameTypeSwitch(configuredColor: str
 }
 
 export function isClassicPopWheelTemplate(templateId?: GamePageTemplateId) {
-  return templateId === "classic" || templateId === "restaurant-pop";
+  return templateId === "classic" || templateId === "restaurant-pop" || templateId === "signature-glossy";
 }
 
 export function isCocoricoWheelTemplate(templateId?: GamePageTemplateId) {
@@ -215,7 +215,7 @@ export function wheelPaletteForTemplate(
     };
   }
 
-  if (templateId === "restaurant-pop") {
+  if (templateId === "restaurant-pop" || templateId === "signature-glossy") {
     return {
       ...current,
       loseColor: DEFAULT_CLASSIC_POP_PRIMARY_COLOR,
@@ -308,7 +308,7 @@ export function wheelBackgroundForTemplateSelection(
   if (templateId.startsWith("scratch-")) return "#ffffff";
   if (templateId === "cocorico-duo-wheel") return primaryColor;
   if (templateId === "classic") return "#ffffff";
-  if (templateId === "restaurant-pop") return "#fffdfa";
+  if (templateId === "restaurant-pop" || templateId === "signature-glossy") return "#fffdfa";
   if (templateId === "rose-institut") return DEFAULT_ROSE_INSTITUT_BACKGROUND_COLOR;
   return wheelBackgroundForTemplate(templateId, "#ffffff", primaryColor);
 }
@@ -331,7 +331,7 @@ export function wheelHeadingColorForTemplateSelection(templateId: GamePageTempla
   const christmas = christmasWheelTheme(templateId);
   if (christmas) return christmas.text;
   if (templateId === "classic") return "#ffffff";
-  if (templateId === "restaurant-pop") return "#1b2842";
+  if (templateId === "restaurant-pop" || templateId === "signature-glossy") return "#1b2842";
   return templateId === "cosmic-orbit" ? "#ffffff" : "#1b2842";
 }
 
