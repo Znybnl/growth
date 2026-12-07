@@ -390,7 +390,7 @@ L’inscription par e-mail demande uniquement l’e-mail et le mot de passe. Le 
 - Le secteur Beauté propose six sous-secteurs : Beauté généraliste / multi-activité, Coiffure, Ongles, Regard — cils & sourcils, Massage & Spa et Soins visage & corps. Les anciennes valeurs ne sont conservées que si référencées. Les suggestions sont ciblées par sous-secteur ; sans bibliothèque dédiée, la bibliothèque généraliste reste disponible en repli.
 - Les établissements du secteur Beauté disposent de six styles de roue supplémentaires, quel que soit leur sous-secteur. Cette collection apparaît avant les modèles génériques dans les éditeurs ; les joueurs voient le modèle enregistré sans restriction de secteur. Le logo, le titre, le sous-titre, les couleurs et la police restent personnalisables. Les centres JOUER des six thèmes `beauty-*` sont sans icône, avec une police agrandie et un reflet discret en haut à gauche (issue #460). Éclat conserve son bouton, son pointeur et son anneau blanc antérieurs à la PR #461. L'interaction du bouton reste identique.
 - Sur Éclat (`rose-institut`), modifier la couleur principale recolore uniquement les segments roses ; les segments secondaires restent blanc rosé (`#fff9fb`) indépendamment de la couleur principale.
-- Sur Signature (`restaurant-pop`), moins de huit résultats possibles donnent huit segments ; à partir de huit résultats, la roue affiche au moins dix segments. Le résultat perdu compte lorsque sa probabilité est positive et chaque résultat reste visible. Cette règle concerne l’affichage et ne modifie pas les probabilités de tirage (issue #811).
+- Sur Signature (`restaurant-pop`) et Signature Glossy (`signature-glossy`), moins de huit résultats possibles donnent huit segments ; à partir de huit résultats, la roue affiche au moins dix segments. Le résultat perdu compte lorsque sa probabilité est positive et chaque résultat reste visible. Cette règle concerne l’affichage et ne modifie pas les probabilités de tirage (issue #811).
 
 ## Choix des polices Beauté — #551
 
@@ -443,6 +443,12 @@ Les anciennes catégories ambiguës ne sont pas proposées à un nouveau profil 
 Le site public décrit Okado comme un logiciel de jeux par QR code pour commerces : roue, ticket à gratter, affiches et suivi des gains/retraits. Les pages métiers, fonctionnement, tarifs et guides partagent la marque étoile violette, la navigation et les mêmes définitions produit. Les exemples chiffrés et la démo simplifiée sont explicitement fictifs ; un clic Google ne prouve pas un avis publié, et ni le dépôt ni la note d'un avis ne conditionnent le jeu ou le gain. Collecte avant jeu et coordonnées du gagnant sont deux parcours, distincts du consentement marketing facultatif.
 
 L'inscription par formulaire demande uniquement l'acceptation des CGV dans une case non précochée ; cette case ne recueille aucun accord commercial. La présente évolution ne crée pas une preuve serveur d'acceptation ni une préférence marketing, et ne change pas la connexion Google ou la synchronisation Brevo existante. Les décisions restantes sur les traceurs, contrats, preuves et conservation sont suivies dans #507–#509. [Périmètre, recette et retour arrière](releases/2026-10-14-site-seo-506.md).
+
+## Finitions Signature — issue #937
+
+- **Signature** reste la variante flat : elle conserve le double contour extérieur et les séparateurs blancs épais de son rendu d’origine, sans reflets ni halo Glossy.
+- **Signature Glossy** est un choix de template distinct qui porte la finition lumineuse Glossy V2. Les deux variantes partagent les couleurs personnalisables, les segments et libellés dynamiques, les textes explicites et le rendu entre aperçu et jeu public.
+- Les campagnes déjà configurées avec l’identifiant restaurant-pop restent sur Signature flat. Aucun réglage enregistré n’est réécrit et aucune migration n’est nécessaire.
 
 ## Cohérence des templates de jeu — issue #511
 

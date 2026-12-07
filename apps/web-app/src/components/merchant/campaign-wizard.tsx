@@ -2504,7 +2504,12 @@ export function CampaignWizard({
                      {
                        id: "restaurant-pop",
                        label: "Signature",
-                       text: "Épuré et raffiné",
+                       text: "Roue flat épurée à bordure et séparateurs épais",
+                     },
+                     {
+                       id: "signature-glossy",
+                       label: "Signature Glossy",
+                       text: "Finition lumineuse et en relief Glossy V2",
                      },
                     {
                       id: "cosmic-orbit",
@@ -2601,7 +2606,7 @@ export function CampaignWizard({
                                     : template.id === "classic"
                                     ? firstSelectionHeadingFont
                                     : isCocoricoWheelTemplate(template.id) || isClassicPopWheelTemplate(template.id)
-                                    ? template.id === "restaurant-pop" ? "lato" : "fredoka"
+                                    ? (template.id === "restaurant-pop" || template.id === "signature-glossy") ? "lato" : "fredoka"
                                     : firstSelectionHeadingFont),
                               },
                             logo: {
@@ -2694,7 +2699,7 @@ export function CampaignWizard({
                    />
                  </label>
 
-                 {draft.gameType === "wheel" && (draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "restaurant-pop" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId)) ? (
+                 {draft.gameType === "wheel" && (draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "restaurant-pop" || draft.presentation.layout.templateId === "signature-glossy" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId)) ? (
                    <label className="block">
                      <span className="text-sm font-semibold text-[#182033]">Couleur secondaire</span>
                      <input
@@ -2837,7 +2842,7 @@ export function CampaignWizard({
                     className="mt-3 h-12 w-full rounded-[12px] border border-[#dbe3ed] bg-white p-1 disabled:cursor-not-allowed disabled:opacity-55"
                   />
                  </label>
-                 {draft.presentation.layout.templateId === "restaurant-pop" ? (
+                 {draft.presentation.layout.templateId === "restaurant-pop" || draft.presentation.layout.templateId === "signature-glossy" ? (
                    <label className="block">
                      <span className="text-sm font-semibold text-[#182033]">Couleur secondaire</span>
                      <span className="hidden">

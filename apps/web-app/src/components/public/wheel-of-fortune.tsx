@@ -51,7 +51,7 @@ type WheelOfFortuneProps = {
     borderColor?: string;
   };
   framing?: "default" | "public" | "editor" | "mobile-preview";
-  pageTemplate?: "classic" | "restaurant-pop" | "rose-institut" | "halloween-gold" | BeautyWheelTemplateId | ChristmasWheelTemplateId;
+  pageTemplate?: "classic" | "restaurant-pop" | "signature-glossy" | "rose-institut" | "halloween-gold" | BeautyWheelTemplateId | ChristmasWheelTemplateId;
 };
 
 const SVG_SIZE = 640;
@@ -261,6 +261,8 @@ export function WheelOfFortune({
   const [hasSpun, setHasSpun] = useState(false);
 
   const isRestaurantPopTemplate = pageTemplate === "restaurant-pop";
+  const isSignatureGlossyTemplate = pageTemplate === "signature-glossy";
+  const isSignatureTemplate = isRestaurantPopTemplate || isSignatureGlossyTemplate;
   const isRoseInstitutTemplate = pageTemplate === "rose-institut";
   const isBeautyTemplate = isBeautyWheelTemplate(pageTemplate);
   const isBeautyEditorial = pageTemplate === "beauty-editorial";
@@ -284,7 +286,7 @@ export function WheelOfFortune({
       ? limitBeautyWheelSegments(segments, winningSegmentId)
       : isRoseInstitutTemplate
         ? selectWheelVisualSegments(segments, winningSegmentId, 8)
-        : isRestaurantPopTemplate
+        : isSignatureTemplate
           ? signatureVisualSegments(segments, winningSegmentId)
           : segments;
   const visualSegments = baseVisualSegments;
@@ -360,7 +362,7 @@ export function WheelOfFortune({
   const roseLight = isDefaultRoseColor ? "#f3cdd5" : deriveLighterHex(colors.loseColor, 0.67);
   const roseMedium = isDefaultRoseColor ? "#e7aebb" : deriveLighterHex(colors.loseColor, 0.4);
   const signatureSegments = visualSegments.map((segment, index) => {
-    const halfGap = isRestaurantPopTemplate || isBeautyTemplate ? 0 : 1.2;
+    const halfGap = isSignatureTemplate || isBeautyTemplate ? 0 : 1.2;
     const startAngle = index * segmentAngle + halfGap;
     const endAngle = (index + 1) * segmentAngle - halfGap;
     const midAngle = startAngle + (endAngle - startAngle) / 2;
@@ -389,7 +391,7 @@ export function WheelOfFortune({
       ? index % 3 === 0 ? roseIvory : index % 3 === 1 ? roseLight : roseMedium
       : isBeautyTemplate
         ? beautySegmentColors[index]
-        : isRestaurantPopTemplate
+        : isSignatureTemplate
           ? index % 2 === 0 ? colors.loseColor : colors.winColor
           : isRoseInstitutTemplate
             ? index % 2 === 0 ? colors.loseColor : colors.alternateLoseColor
@@ -403,12 +405,12 @@ export function WheelOfFortune({
     return { segment, startAngle, endAngle, textPoint, radialTextAngle, uprightRadialTextAngle, labelLines, textStyles, fillColor, textColor };
   });
   const wheelTop =
-    isBeautyPop && framing !== "public" ? "0px" : framing === "mobile-preview" ? "112px" : framing === "public" ? undefined : isRosePowderTemplate ? "calc(40% + 14px)" : isBeautyTemplate ? "40%" : isRoseInstitutTemplate ? "8px" : isClassicTemplate ? "54%" : isRestaurantPopTemplate ? "42%" : framing === "editor" ? "83%" : "62%";
+    isBeautyPop && framing !== "public" ? "0px" : framing === "mobile-preview" ? "112px" : framing === "public" ? undefined : isRosePowderTemplate ? "calc(40% + 14px)" : isBeautyTemplate ? "40%" : isRoseInstitutTemplate ? "8px" : isClassicTemplate ? "54%" : isSignatureTemplate ? "42%" : framing === "editor" ? "83%" : "62%";
   const wheelFrameSizeClass =
     framing === "public"
       ? isBeautyTemplate
         ? BEAUTY_PUBLIC_WHEEL_FRAME_CLASSES[beautyTemplateId!]
-          : isRestaurantPopTemplate
+          : isSignatureTemplate
             ? "top-1 w-[min(calc(100vw-32px),calc(100dvh-320px),430px)] sm:w-[min(calc(100vw-36px),calc(100dvh-320px),520px)] md:w-[min(52vw,calc(100dvh-260px),640px)] lg:w-[min(48vw,calc(100dvh-260px),680px)]"
           : isRoseInstitutTemplate
         ? "top-1 w-[min(calc(100vw-32px),calc(100dvh-320px),430px)] sm:w-[min(calc(100vw-36px),calc(100dvh-320px),520px)] md:w-[min(52vw,640px)] lg:w-[min(48vw,680px)]"
@@ -513,7 +515,7 @@ export function WheelOfFortune({
             ? ""
           : isClassicTemplate
             ? "drop-shadow-[0_22px_34px_rgba(5,31,100,0.28)]"
-            : isRoseInstitutTemplate || isRestaurantPopTemplate
+            : isRoseInstitutTemplate || isSignatureGlossyTemplate
               ? ""
           : "drop-shadow-[0_12px_26px_rgba(45,24,85,0.15)]"
         }`}
@@ -521,30 +523,30 @@ export function WheelOfFortune({
           top: wheelTop,
         }}
       >
-        {(isRoseInstitutTemplate || isBeautyTemplate || isRestaurantPopTemplate) && !isRosePowderTemplate ? (
+        {(isRoseInstitutTemplate || isBeautyTemplate || isSignatureGlossyTemplate) && !isRosePowderTemplate ? (
           <div
             aria-hidden="true"
-            data-testid={isRestaurantPopTemplate ? "signature-wheel-halo" : undefined}
+            data-testid={isSignatureGlossyTemplate ? "signature-wheel-halo" : undefined}
             className="pointer-events-none absolute -inset-[10%] z-0 rounded-full"
             style={{
-              background: isRestaurantPopTemplate
+              background: isSignatureGlossyTemplate
                 ? `radial-gradient(circle, ${withAlpha(colors.loseColor, 0.2)} 0%, ${withAlpha(colors.loseColor, 0.12)} 42%, ${withAlpha(colors.loseColor, 0.045)} 64%, transparent 78%)`
                 : `radial-gradient(circle, ${roseGlow.near} 0%, ${roseGlow.near} 54%, ${roseGlow.far} 68%, transparent 84%)`,
-              filter: isBeautyTemplate ? "blur(18px)" : isRestaurantPopTemplate ? "blur(16px)" : "blur(14px)",
+              filter: isBeautyTemplate ? "blur(18px)" : isSignatureGlossyTemplate ? "blur(16px)" : "blur(14px)",
               transform: "scale(1.04)",
             }}
           />
         ) : null}
         <div
-          data-testid={isBeautyPop ? "beauty-pop-rotor" : isRestaurantPopTemplate ? "signature-wheel-rotor" : isBeautyEditorial ? "noir-gold-wheel-rotor" : undefined}
-          className={`absolute inset-0 rounded-full transition-transform duration-[4200ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${isRestaurantPopTemplate ? "okado-signature-wheel-rotor" : ""} ${
+          data-testid={isBeautyPop ? "beauty-pop-rotor" : isSignatureTemplate ? "signature-wheel-rotor" : isBeautyEditorial ? "noir-gold-wheel-rotor" : undefined}
+          className={`absolute inset-0 rounded-full transition-transform duration-[4200ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${isSignatureTemplate ? "okado-signature-wheel-rotor" : ""} ${
             isRoseInstitutTemplate ? "drop-shadow-[0_14px_24px_rgba(11,78,162,0.11)]" : ""
           }`}
           style={{
             transform: `rotate(${rotation}deg)`,
             filter: isBeautyTemplate && pageTemplate !== "beauty-rose"
               ? beautyWheelShadow
-              : isRestaurantPopTemplate
+              : isSignatureGlossyTemplate
                 ? `drop-shadow(0 3px 4px rgba(17,24,39,.12)) drop-shadow(0 8px 13px ${withAlpha(colors.loseColor, 0.24)})`
                 : undefined,
           }}
@@ -558,7 +560,7 @@ export function WheelOfFortune({
               {isBeautyPop ? beautySegmentColors.map((color, index) => <linearGradient key={index} id={`${popGradientId}-${index}`} x1="0" y1="0" x2="1" y2="1">
                 <stop stopColor={deriveLighterHex(color, .3)} /><stop offset="1" stopColor={color} />
               </linearGradient>) : null}
-              {isRestaurantPopTemplate ? <>
+              {isSignatureGlossyTemplate ? <>
                 <clipPath id={`${signatureFinishId}-face`}><circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS} /></clipPath>
                 <linearGradient id={`${signatureFinishId}-shade`} x1="0" y1="0" x2="1" y2="1">
                   <stop stopColor="#fff" stopOpacity=".10" /><stop offset=".52" stopColor="#fff" stopOpacity=".015" /><stop offset="1" stopColor="#000" stopOpacity=".035" />
@@ -576,8 +578,13 @@ export function WheelOfFortune({
                 <stop offset="100%" stopColor="#020617" stopOpacity="0.14" />
               </radialGradient>
             </defs>
-            {isRestaurantPopTemplate ? (
+            {isSignatureGlossyTemplate ? (
               <circle data-testid="signature-wheel-rim" cx={CENTER} cy={CENTER} r={OUTER_RADIUS + 5} fill={SIGNATURE_FINISH_WHITE} />
+            ) : isRestaurantPopTemplate ? (
+              <>
+                <circle data-testid="signature-wheel-rim" cx={CENTER} cy={CENTER} r={OUTER_RADIUS + 10} fill="#fffdfa" stroke="#ffffff" strokeWidth="12" />
+                <circle data-testid="signature-wheel-rim-accent" cx={CENTER} cy={CENTER} r={OUTER_RADIUS + 4} fill="none" stroke={withAlpha(colors.rimColor, 0.36)} strokeWidth="2" />
+              </>
             ) : isBeautyPop ? <circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS} fill={beautyTheme!.secondary} /> : hasBeautyFinish && !isBeautyEditorial ? (
               <BeautyWheelRim color={isRosePowderTemplate ? roseAccent : beautyOuterRingColor} width={beautyRimWidth} fill={beautyTheme?.secondary ?? "#ffffff"} />
             ) : isBeautyEditorial ? null : isRoseInstitutTemplate ? (
@@ -598,34 +605,34 @@ export function WheelOfFortune({
                 <path
                   d={describeSlice(startAngle, endAngle, isRosePowderTemplate ? 62 : INNER_RADIUS)}
                   fill={isBeautyPop ? `url(#${popGradientId}-${index})` : fillColor}
-                  stroke={isRestaurantPopTemplate || isBeautyTemplate ? "none" : "rgba(255,255,255,0.9)"}
+                  stroke={isSignatureGlossyTemplate || isBeautyTemplate ? "none" : "rgba(255,255,255,0.9)"}
                   strokeWidth={isRoseInstitutTemplate ? "7" : "5"}
                   strokeLinejoin="round"
                 />
                 {isBeautyTemplate ? <path d={describeBeautySeparator(startAngle, isRosePowderTemplate ? 62 : INNER_RADIUS)} fill="none" stroke={beautySeparatorColor} strokeWidth={beautySeparatorWidth} strokeLinecap="round" vectorEffect="non-scaling-stroke" /> : null}
-                {!isRestaurantPopTemplate ? <FittedWheelLabel
+                {!isSignatureTemplate ? <FittedWheelLabel
                   lines={labelLines} baseFontSize={textStyles.fontSize} lineHeight={textStyles.lineHeight} initialOffset={textStyles.initialOffset}
                   radius={isRosePowderTemplate ? 208 : isBeautyTemplate ? 194 : 208}
-                  buttonRadius={SVG_SIZE * (isBeautyPop ? 0.35 : isRosePowderTemplate ? 0.30 : pageTemplate === "beauty-botanical" ? 0.33 : pageTemplate === "beauty-nude" ? 0.315 : isBeautyTemplate ? 0.30 : isRestaurantPopTemplate ? 0.27 : isClassicTemplate || isRoseInstitutTemplate ? 0.28 : 0.192) / 2}
+                  buttonRadius={SVG_SIZE * (isBeautyPop ? 0.35 : isRosePowderTemplate ? 0.30 : pageTemplate === "beauty-botanical" ? 0.33 : pageTemplate === "beauty-nude" ? 0.315 : isBeautyTemplate ? 0.30 : isSignatureTemplate ? 0.27 : isClassicTemplate || isRoseInstitutTemplate ? 0.28 : 0.192) / 2}
                   outerRadius={OUTER_RADIUS} sectorAngle={endAngle - startAngle} x={textPoint.x} y={textPoint.y} fill={textColor}
                   fontFamily={isBeautyTemplate || isRoseInstitutTemplate ? textFontFamily("dm-sans") : "Roboto, sans-serif"} fontWeight={isBeautyTemplate || isRoseInstitutTemplate ? "600" : "850"}
                   textAnchor="middle" dominantBaseline="middle" transform={`rotate(${isBeautyTemplate || isRoseInstitutTemplate ? uprightRadialTextAngle : radialTextAngle} ${textPoint.x} ${textPoint.y})`} /> : null}
               </g>
             ))}
-            {isRestaurantPopTemplate ? <g data-testid="signature-wheel-gloss" clipPath={`url(#${signatureFinishId}-face)`} pointerEvents="none" aria-hidden="true">
+            {isSignatureGlossyTemplate ? <g data-testid="signature-wheel-gloss" clipPath={`url(#${signatureFinishId}-face)`} pointerEvents="none" aria-hidden="true">
               <circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS} fill={`url(#${signatureFinishId}-shade)`} />
               <circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS} fill={`url(#${signatureFinishId}-gloss)`} />
             </g> : null}
-            {isRestaurantPopTemplate ? signatureSegments.map((_, index) => (
+            {isSignatureGlossyTemplate ? signatureSegments.map((_, index) => (
               <path key={`signature-divider-${index}`} d={describeBeautySeparator(index * segmentAngle, INNER_RADIUS)} fill="none" stroke={SIGNATURE_FINISH_WHITE} strokeWidth="6" strokeLinecap="round" />
             )) : null}
-            {isRestaurantPopTemplate ? signatureSegments.map(({ segment, startAngle, endAngle, textPoint, radialTextAngle, labelLines, textStyles, textColor }) => (
+            {isSignatureTemplate ? signatureSegments.map(({ segment, startAngle, endAngle, textPoint, radialTextAngle, labelLines, textStyles, textColor }) => (
               <FittedWheelLabel key={`label-${segment.id}`} lines={labelLines} baseFontSize={textStyles.fontSize} lineHeight={textStyles.lineHeight} initialOffset={textStyles.initialOffset}
                 radius={208} buttonRadius={SVG_SIZE * 0.27 / 2} outerRadius={OUTER_RADIUS} sectorAngle={endAngle - startAngle - 2.4}
                 x={textPoint.x} y={textPoint.y} fill={textColor} fontFamily="Roboto, sans-serif" fontWeight="850"
                 textAnchor="middle" dominantBaseline="middle" transform={`rotate(${radialTextAngle} ${textPoint.x} ${textPoint.y})`} />
             )) : null}
-            {!isRoseInstitutTemplate && !isBeautyTemplate && !isRestaurantPopTemplate ? <circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS + 4} fill="url(#okado-wheel-depth)" /> : null}
+            {!isRoseInstitutTemplate && !isBeautyTemplate && !isSignatureGlossyTemplate ? <circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS + 4} fill="url(#okado-wheel-depth)" /> : null}
             {isClassicTemplate
               ? Array.from({ length: visualSegments.length }, (_, beadIndex) => {
                   const bead = polarToCartesian(
@@ -658,15 +665,15 @@ export function WheelOfFortune({
               className={isRosePowderTemplate
                 ? "absolute left-1/2 top-[-2.6%] h-[17.6%] w-[11%] -translate-x-1/2 overflow-visible"
                 : "absolute left-1/2 top-[-2.8%] h-[17.6%] w-[12.54%] -translate-x-1/2 overflow-visible"} />
-          ) : isClassicTemplate || isRestaurantPopTemplate ? (
+          ) : isClassicTemplate || isSignatureTemplate ? (
             <svg
               aria-hidden="true"
-              data-testid={isRestaurantPopTemplate ? "signature-wheel-pointer" : undefined}
+              data-testid={isSignatureTemplate ? "signature-wheel-pointer" : undefined}
               className={`absolute left-1/2 -translate-x-1/2 overflow-visible ${isClassicTemplate ? "top-[-4%] h-[17%] w-[13%]" : "top-[-3%] h-[16%] w-[12%]"}`}
               viewBox="0 0 52 58"
-              style={{ filter: isRestaurantPopTemplate ? `drop-shadow(0 3px 4px rgba(17,24,39,.12)) drop-shadow(0 7px 10px ${withAlpha(colors.loseColor, 0.28)})` : "drop-shadow(0 4px 5px rgba(17,24,39,.25))" }}
+              style={{ filter: isSignatureGlossyTemplate ? `drop-shadow(0 3px 4px rgba(17,24,39,.12)) drop-shadow(0 7px 10px ${withAlpha(colors.loseColor, 0.28)})` : "drop-shadow(0 4px 5px rgba(17,24,39,.25))" }}
             >
-              {isRestaurantPopTemplate ? (
+              {isSignatureGlossyTemplate ? (
                 <>
                   <path d="M12 4 C6 4 4 8 6 14 L21 47 C23 55 29 55 31 47 L46 14 C48 8 46 4 40 4 Z" fill={`url(#${signatureFinishId}-pointer)`} stroke={SIGNATURE_FINISH_WHITE} strokeWidth="4" strokeLinejoin="round" />
                 </>
@@ -683,13 +690,13 @@ export function WheelOfFortune({
             className="absolute"
             data-testid={isRoseInstitutTemplate ? "eclat-wheel-pointer" : undefined}
             style={{
-              top: isRoseInstitutTemplate || isBeautyTemplate || isRestaurantPopTemplate ? "-1.2%" : "31.2%",
+              top: isRoseInstitutTemplate || isBeautyTemplate || isSignatureTemplate ? "-1.2%" : "31.2%",
               left: "50%",
-              width: isRestaurantPopTemplate ? "12.4%" : isRoseInstitutTemplate ? "13.2%" : "10.3%",
-              height: isRestaurantPopTemplate ? "20.4%" : isRoseInstitutTemplate ? "18.5%" : "18.9%",
+              width: isSignatureTemplate ? "12.4%" : isRoseInstitutTemplate ? "13.2%" : "10.3%",
+              height: isSignatureTemplate ? "20.4%" : isRoseInstitutTemplate ? "18.5%" : "18.9%",
               transform: "translateX(-50%)",
               clipPath: "polygon(50% 0, 84% 14%, 72% 76%, 50% 100%, 28% 76%, 16% 14%)",
-              background: isRestaurantPopTemplate
+              background: isSignatureTemplate
                 ? "#fffdf7"
                 : isRoseInstitutTemplate
                   ? "#ffffff"
@@ -699,7 +706,7 @@ export function WheelOfFortune({
                 : "drop-shadow(0 12px 18px rgba(15,23,42,0.2))",
             }}
           >
-            {isRestaurantPopTemplate || isRoseInstitutTemplate ? (
+            {isSignatureTemplate || isRoseInstitutTemplate ? (
               <div
                 className="absolute inset-[9%]"
                 style={{
@@ -711,7 +718,7 @@ export function WheelOfFortune({
               />
             ) : null}
           </div>}
-          {!isRestaurantPopTemplate && !isRoseInstitutTemplate && !isBeautyTemplate && !isClassicTemplate ? (
+          {!isSignatureTemplate && !isRoseInstitutTemplate && !isBeautyTemplate && !isClassicTemplate ? (
             <div
               className="absolute rounded-b-[22px] bg-white"
               style={{
@@ -727,17 +734,19 @@ export function WheelOfFortune({
 
         <button
           type="button"
-          data-testid={isRestaurantPopTemplate ? "signature-wheel-center" : undefined}
+          data-testid={isSignatureTemplate ? "signature-wheel-center" : undefined}
           aria-label={isBeautyTemplate || isRoseInstitutTemplate ? (isSpinning ? "La roue tourne" : "Jouer à la roue") : undefined}
           onClick={handleCentralButton}
           disabled={!buttonEnabled || isSpinning || hasSpun}
-          className={`okado-wheel-center-button absolute left-1/2 top-1/2 z-40 flex aspect-square ${isRestaurantPopTemplate ? "w-[27%]" : isClassicTemplate ? "w-[28%]" : isRoseInstitutTemplate ? "w-[28%]" : isRosePowderTemplate ? "w-[25%]" : pageTemplate === "beauty-botanical" ? "w-[33%]" : pageTemplate === "beauty-nude" ? "w-[31.5%]" : isBeautyTemplate ? "w-[30%]" : "w-[19.2%]"} -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full ${isRestaurantPopTemplate ? "border-[3px]" : isClassicTemplate ? "border-[5px]" : isRosePowderTemplate || isBeautyTemplate ? "border-2" : isRoseInstitutTemplate ? "border-[3px]" : "border-[4px]"} ${hasBeautyFinish ? `okado-beauty-wheel-center okado-beauty-wheel-center--${pageTemplate} isolate overflow-hidden` : ""} text-[19px] font-black uppercase transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-100 shadow-[0_10px_20px_rgba(15,23,42,0.16)]`}
+          className={`okado-wheel-center-button absolute left-1/2 top-1/2 z-40 flex aspect-square ${isSignatureTemplate ? "w-[27%]" : isClassicTemplate ? "w-[28%]" : isRoseInstitutTemplate ? "w-[28%]" : isRosePowderTemplate ? "w-[25%]" : pageTemplate === "beauty-botanical" ? "w-[33%]" : pageTemplate === "beauty-nude" ? "w-[31.5%]" : isBeautyTemplate ? "w-[30%]" : "w-[19.2%]"} -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full ${isClassicTemplate || isRestaurantPopTemplate ? "border-[5px]" : isSignatureGlossyTemplate ? "border-[3px]" : isRosePowderTemplate || isBeautyTemplate ? "border-2" : isRoseInstitutTemplate ? "border-[3px]" : "border-[4px]"} ${hasBeautyFinish ? `okado-beauty-wheel-center okado-beauty-wheel-center--${pageTemplate} isolate overflow-hidden` : ""} text-[19px] font-black uppercase transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-100 shadow-[0_10px_20px_rgba(15,23,42,0.16)]`}
           style={{
             width: isBeautyPop ? "35%" : isRosePowderTemplate ? "30%" : undefined,
             background: isBeautyPop ? beautyPopCenterFinish(hasSpun ? "#7f8a9d" : visibleCenterBackground) : hasBeautyFinish ? beautyCenterFinish(isRosePowderTemplate ? "#fffdfc" : buttonEnabled && !hasSpun ? visibleCenterBackground : "#7f8a9d") :
               buttonEnabled && !hasSpun
                 ? isRestaurantPopTemplate
-                  ? `radial-gradient(ellipse at 32% 15%, rgba(255,255,255,.32) 0%, rgba(255,255,255,.11) 38%, transparent 72%), linear-gradient(155deg, ${deriveLighterHex(colors.loseColor, 0.2)} 0%, ${colors.loseColor} 56%, ${deriveDarkerHex(colors.loseColor, 0.16)} 100%)`
+                  ? centerButtonBackground
+                  : isSignatureGlossyTemplate
+                    ? `radial-gradient(ellipse at 32% 15%, rgba(255,255,255,.32) 0%, rgba(255,255,255,.11) 38%, transparent 72%), linear-gradient(155deg, ${deriveLighterHex(colors.loseColor, 0.2)} 0%, ${colors.loseColor} 56%, ${deriveDarkerHex(colors.loseColor, 0.16)} 100%)`
                   : isRoseInstitutTemplate || isBeautyTemplate || isClassicTemplate
                   ? visibleCenterBackground
                   : `linear-gradient(180deg, ${visibleCenterBackground}, ${visibleCenterGradientEnd})`
@@ -746,21 +755,23 @@ export function WheelOfFortune({
               ? (buttonStyle?.backgroundColor?.toLowerCase() === colors.loseColor.toLowerCase() ? roseAccent : buttonStyle?.backgroundColor ?? roseAccent)
               : isBeautyTemplate
                 ? beautyWheelButtonTextColor(beautyTemplateId!, centerButtonBackground, buttonStyle?.textColor)
-                : isRestaurantPopTemplate
+                : isSignatureGlossyTemplate
                   ? signatureCenterTextColor
+                : isRestaurantPopTemplate
+                  ? highContrastTextColor(centerButtonBackground)
                 : isClassicTemplate
                   ? highContrastTextColor(centerButtonBackground)
                   : centerButtonTextColor,
-            borderColor: isRestaurantPopTemplate ? SIGNATURE_FINISH_WHITE : isBeautyPop ? beautyOuterRingColor : hasBeautyFinish ? beautyCenterRelief(isRosePowderTemplate ? roseAccent : pageTemplate === "beauty-editorial" ? beautyOuterRingColor : centerButtonBackground).borderColor : isRoseInstitutTemplate || isClassicTemplate ? "#ffffff" : buttonStyle?.borderColor ?? "#ffffff",
+            borderColor: isSignatureGlossyTemplate ? SIGNATURE_FINISH_WHITE : isRestaurantPopTemplate ? "#ffffff" : isBeautyPop ? beautyOuterRingColor : hasBeautyFinish ? beautyCenterRelief(isRosePowderTemplate ? roseAccent : pageTemplate === "beauty-editorial" ? beautyOuterRingColor : centerButtonBackground).borderColor : isRoseInstitutTemplate || isClassicTemplate ? "#ffffff" : buttonStyle?.borderColor ?? "#ffffff",
             fontSize: isClassicTemplate
               ? "clamp(0.88rem, 5.1cqw, 1.75rem)"
-              : isRestaurantPopTemplate
+              : isSignatureTemplate
                 ? "clamp(0.92rem, 5cqw, 1.68rem)"
               : isRoseInstitutTemplate
                 ? "clamp(0.92rem, 5.6cqw, 1.8rem)"
               : "clamp(0.84rem, 4.7cqw, 1.55rem)",
-            boxShadow: isBeautyPop ? beautyPopCenterRelief(beautyOuterRingColor).boxShadow : hasBeautyFinish ? beautyCenterRelief(isRosePowderTemplate ? roseAccent : centerButtonBackground).boxShadow : isRestaurantPopTemplate ? `inset 0 1px 1px rgba(255,255,255,.7), 0 5px 14px ${withAlpha(colors.loseColor, 0.26)}` : isClassicTemplate ? `0 6px 20px ${withAlpha(colors.loseColor, 0.26)}, 0 0 0 2px ${withAlpha(colors.rimColor, 0.24)}` : isRoseInstitutTemplate ? "0 8px 18px rgba(11,78,162,0.22)" : undefined,
-            WebkitTextStroke: isRestaurantPopTemplate ? "0.55px currentColor" : undefined,
+            boxShadow: isBeautyPop ? beautyPopCenterRelief(beautyOuterRingColor).boxShadow : hasBeautyFinish ? beautyCenterRelief(isRosePowderTemplate ? roseAccent : centerButtonBackground).boxShadow : isSignatureGlossyTemplate ? `inset 0 1px 1px rgba(255,255,255,.7), 0 5px 14px ${withAlpha(colors.loseColor, 0.26)}` : isClassicTemplate || isRestaurantPopTemplate ? `0 6px 20px ${withAlpha(colors.loseColor, 0.26)}, 0 0 0 2px ${withAlpha(colors.rimColor, 0.24)}` : isRoseInstitutTemplate ? "0 8px 18px rgba(11,78,162,0.22)" : undefined,
+            WebkitTextStroke: isSignatureGlossyTemplate ? "0.55px currentColor" : isRestaurantPopTemplate ? "0.35px currentColor" : undefined,
           }}
         >
           {hasBeautyFinish ? <span className="okado-beauty-wheel-center-label relative z-10">{isSpinning ? "..." : buttonLabel}</span> : isRoseInstitutTemplate ? <span className="okado-eclat-play-label">{isSpinning ? "..." : buttonLabel}</span> : isSpinning ? "..." : buttonLabel}
