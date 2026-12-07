@@ -58,11 +58,12 @@ Cette réserve empêche de déclarer le critère performance de l’issue [#954]
 
 ## CI, issues et retour arrière
 
-- Au commit applicatif `5227dd1`, les checks Vercel `growth` et `okado-index` sont verts. Les checks du commit documentaire final seront consignés après son push.
+- Le Quality Gate GitHub [#1431](https://github.com/Znybnl/growth/actions/runs/47760206207) est réussi **4/4 jobs** sur le head `2bae3a8` : landing/axe, PostHog/consentement, source/build web et vérifications visuelles 1280 px avec les parcours mobiles. Les checks Vercel `growth` et `okado-index` sont également verts sur ce head.
+- Le commit applicatif testé et capturé reste `5227dd1`. Le commit documentaire qui suit n’apporte aucune modification applicative ; les checks de son head seront contrôlés séparément avant la validation finale de la PR.
 - Les issues [#916](https://github.com/Znybnl/growth/issues/916), [#917](https://github.com/Znybnl/growth/issues/917), [#918](https://github.com/Znybnl/growth/issues/918), [#924](https://github.com/Znybnl/growth/issues/924), [#925](https://github.com/Znybnl/growth/issues/925), [#942](https://github.com/Znybnl/growth/issues/942), [#943](https://github.com/Znybnl/growth/issues/943), [#952](https://github.com/Znybnl/growth/issues/952), [#953](https://github.com/Znybnl/growth/issues/953) et [#954](https://github.com/Znybnl/growth/issues/954) sont ouvertes. #916 reste séparée dans la PR [#944](https://github.com/Znybnl/growth/pull/944) ; l’audit n’a pas été désactivé et PostHog n’a pas été mis à jour.
 - Retour arrière : après validation propriétaire et fusion, annuler l’intégralité de la PR #909 par revert du squash/merge commit complet, ou de tous ses commits en ordre inverse ; vérifier le rollback avec lint, build, recette ciblée et préversion avant tout déploiement. Aucun merge ni déploiement de production n’a été fait ici.
 
 ## Réserves avant fusion
 
 1. Obtenir une mesure Lighthouse comparable du commit final sans modifier la protection de la préversion.
-2. Après le commit documentaire, vérifier le Quality Gate GitHub et les deux checks Vercel du head final, puis revalider que les issues restent ouvertes et que la PR n’est pas fusionnée.
+2. Vérifier le Quality Gate GitHub et les deux checks Vercel du dernier head documentaire, puis revalider que les issues restent ouvertes et que la PR n’est pas fusionnée.
