@@ -182,6 +182,14 @@ export function SectorPage({ beauty }: { beauty: boolean }) {
         >
           Choisir des lots et leurs conditions
         </Link>
+        {!beauty && (
+          <Link
+            href="/blog/idees-jeux-concours-restaurant"
+            className="ml-5 mt-6 inline-block font-semibold text-[#6c00f6] underline underline-offset-4"
+          >
+            Lire les idées de jeux-concours pour un restaurant
+          </Link>
+        )}
       </section>}
       {beauty ? (
         <MerchantProof beauty />

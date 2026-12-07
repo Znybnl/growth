@@ -111,6 +111,64 @@ test("personnalisation texte/logo et remplacement du fond natif sans fuite entre
   await expect(scene).toHaveCSS("background-color", "rgb(224, 242, 254)");
 });
 
+test("#960 les descendantes du titre restent visibles dans les aperçus et sur la page publique", async ({ page }, info) => {
+  test.setTimeout(90_000);
+  type Issue960Case = {
+    theme: (typeof CHRISTMAS_WHEEL_THEMES)[number];
+    width: number;
+    copy: "descenders" | "short";
+    mode: "public" | "wizard";
+  };
+  const cases: Issue960Case[] = [];
+  for (const theme of CHRISTMAS_WHEEL_THEMES) {
+    const targetTemplate = theme.id === "christmas-traditional";
+    const widths = targetTemplate ? [320, 390] : [390];
+    const copies: Issue960Case["copy"][] = targetTemplate ? ["descenders", "short"] : ["descenders"];
+    const modes: Issue960Case["mode"][] = targetTemplate ? ["public", "wizard"] : ["public"];
+    for (const width of widths) for (const copy of copies) for (const mode of modes) cases.push({ theme, width, copy, mode });
+  }
+
+  for (const { theme, width, copy, mode } of cases) {
+    await page.setViewportSize({ width, height: 844 });
+    const publicMode = mode === "public" ? "&mode=public" : "";
+    await page.goto(`/dev/christmas-wheels?template=${theme.id}${publicMode}&copy=${copy}`);
+    await expect(page.locator('[data-fixture-ready="true"]')).toHaveCount(1);
+    const scene = page.getByTestId("christmas-wheel-scene");
+    const title = scene.getByRole("heading", { level: 1 });
+    const subtitle = scene.getByTestId("christmas-wheel-subtitle");
+    await expect(title).toHaveText(copy === "short" ? "Jouez !" : "Scannez, tentez jouez, gagnez, quelques prix !");
+    await expect(subtitle).toHaveText(copy === "short" ? "Un cadeau" : "Tentez de gagner une séance de drainage offerte et bien d’autres surprises beauté pour votre prochaine visite.");
+    const titleLineCount = await title.evaluate(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getClientRects().length;
+    });
+    if (copy === "short") expect(titleLineCount).toBe(1);
+    else expect(titleLineCount).toBeGreaterThanOrEqual(2);
+
+    const spacing = await page.evaluate(() => {
+      const scene = document.querySelector('[data-testid="christmas-wheel-scene"]')!;
+      const title = scene.querySelector("h1")!;
+      const subtitle = scene.querySelector('[data-testid="christmas-wheel-subtitle"]')!;
+      return {
+        gap: subtitle.getBoundingClientRect().top - title.getBoundingClientRect().bottom,
+        sceneWidth: scene.getBoundingClientRect().width,
+        expectedRatio: parseFloat(getComputedStyle(subtitle).marginTop) / scene.clientWidth,
+      };
+    });
+    expect(spacing.gap / spacing.sceneWidth).toBeCloseTo(spacing.expectedRatio, 2);
+
+    const sceneBox = (await scene.boundingBox())!;
+    const titleBox = (await title.boundingBox())!;
+    const subtitleBox = (await subtitle.boundingBox())!;
+    const pointerBox = (await scene.getByTestId("christmas-wheel-pointer").boundingBox())!;
+    expect(titleBox.y).toBeGreaterThanOrEqual(sceneBox.y);
+    expect(subtitleBox.y).toBeGreaterThanOrEqual(titleBox.y + titleBox.height);
+    expect(pointerBox.y).toBeGreaterThan(subtitleBox.y + subtitleBox.height);
+    await scene.screenshot({ path: info.outputPath(`issue-960-${theme.id}-${copy}-${mode}-${width}.png`), caret: "initial" });
+  }
+});
+
 test("@visual-1280 les trois modèles dans le vrai wizard, 1280×720 et 1280×600", async ({ page }, info) => {
   const warnings: string[] = [];
   page.on("console", message => {

@@ -1,5 +1,17 @@
 # Stratégie de test — Okado
 
+## Maillage interne éditorial et commercial — #958
+
+`e2e/internal-linking.spec.ts` contrôle les destinations prioritaires de la
+matrice éditoriale, les liens retour depuis les pages métiers et les liens des
+pages roue/ticket vers les secteurs utiles. Il vérifie les ancres descriptives,
+l’absence de `nofollow` et d’UTM, le HTML rendu, les réponses directes sans
+redirection et les canonicals des destinations. À exécuter sur desktop et
+mobile ; `seo-public-pages.spec.ts` complète par l’inventaire public, le sitemap
+et les liens internes. Les performances SEO se suivent ensuite dans Search
+Console sur une fenêtre de 4 à 8 semaines ; ce contrôle ne garantit pas de gain
+de classement ni de conversion.
+
 ## Affiches de Noël pour roue et ticket — #950
 
 `test:poster-composition` vérifie les titres et sous-titres courts et longs,
@@ -36,6 +48,19 @@ de l’étape Apparence, le repère accessible du template sélectionné et l’
 de débordement horizontal. Le parcours desktop capture l’écran Apparence dans le
 vrai shell à 1280×720 et 1280×600 ; la navigation et le titre bureau restent
 inchangés. Données synthétiques et API interceptées, aucune sauvegarde réelle.
+
+## Import d’image dans le Wizard — #961
+
+`e2e/wizard-background-upload-scroll.spec.ts` exerce le Wizard dans le vrai
+shell, avec toutes les API interceptées, à 1280×720, 1280×600 et 390×844. Il
+ouvre le sélecteur de fond au clavier, simule une annulation sans fichier,
+sélectionne puis remplace le fond, et vérifie que le focus reste sur le bouton
+visible et que `main.scrollTop` reste stable. Le parcours du logo est contrôlé
+avec le même déclencheur accessible ; aucune écriture ni image utilisateur
+réelle n’est effectuée. Playwright pilote le choix de fichier sans afficher la
+boîte de dialogue native : la validation manuelle dans un navigateur consiste à
+ouvrir puis annuler le sélecteur aux positions haute et basse du Wizard, puis à
+sélectionner/remplacer une image et vérifier le retour du focus.
 
 ## Mesures opérationnelles serveur — #710
 
@@ -480,6 +505,22 @@ La CI GitHub exécute la vérification de source, le lint et le build de l'appli
 
 La [matrice des parcours critiques](TEST_MATRIX.md) relie chaque parcours bloquant à sa preuve actuelle et indique les tests restant à ajouter.
 
+## Landing agences de voyage — #956
+
+`apps/landing-page/e2e/agencies-travel.spec.ts` vérifie la page indexable et
+son canonical, la roue superposée à chacun des trois fonds et la disponibilité
+des modèles en roue et ticket, le parcours local des deux formats, l’absence
+d’action Google ou de requête métier,
+la démo juste après le hero, le tarif en fin de page, les cinq cas d’usage, le
+CTA pilote réseau, le HTML structuré WebPage/FAQ, les liens/sitemap et
+l’absence de débordement à 320/390/768/1280 px. Le parcours au clavier contrôle
+le focus ; la roue est lancée par clic et le ticket est réellement gratté au
+pointeur, avec une seconde vérification de révélation clavier. L’image du hero
+montre l’écran joueur complet (logo, textes, roue et CTA) ; les captures
+desktop et mobile sont inspectées. La démo n’enregistre ni coordonnées ni
+participations et ne crée aucun lot ou e-mail. Les consentements marketing et
+les avis Google restent distincts et les indicateurs sont vérifiés séparément.
+
 ## Démo marketing responsive — #514
 
 `apps/landing-page/e2e/landing-demo.spec.ts` vérifie l'accueil, Restaurants et
@@ -603,6 +644,16 @@ Un changement qui touche l'un de ces parcours doit avoir une preuve de test auto
 
 Rejouer `beauty-wheel-backgrounds.spec.ts`, `beauty-rose-noir.spec.ts`, `beauty-wheel-polish.spec.ts`, `beauty-wheel-themes.spec.ts`, `wheel-template-background.spec.ts` et `halloween-wheel.spec.ts` en Chromium sur le serveur de développement. Contrôles : fonds natifs/manuels/couleurs sans mutation, anciennes couleurs enregistrées, images décodées, galerie, mobile 320/390 px, couverture à 1280 px, roue centrée Noir & Or, vrais lots/contrastes/voisins, clic/résultat unique et finitions #461. Pour #951, comparer Noël traditionnel et Noir & Or en aperçu et en public : seules les formes du contour et du pointeur sont communes, avec l’or Noir & Or préservé ; le centre, les lots, la rotation et les autres modèles restent inchangés. Les appels de jeu sont interceptés, sans écriture métier. Après build, contrôler les URL statiques et optimisées des deux fonds sur le SHA candidat Vercel ; la fixture doit rester HTTP 404 en production.
 
+## Texte principal du template Noël rouge — #960
+
+`christmas-wheels.spec.ts` teste les descendantes `j`, `p`, `g`, `q` et `y`
+dans un titre long, avec un sous-titre long, sur Noël traditionnel en page
+publique et aperçu Wizard à 320 et 390 px. Le titre et le sous-titre courts
+sont également vérifiés ensemble. Les modèles Noël rose poudré et Noël naturel
+sont audités avec le texte long ; les captures sont inspectées pour confirmer
+qu’aucun glyphe n’est rogné, que l’espace entre les deux textes reste équilibré
+et que le pointeur/roue ne chevauche pas le sous-titre.
+
 ## Roue Halloween dorée — #456
 
 - Unitaire : `node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/halloween-wheel-theme.test.mjs` depuis `apps/web-app` : tous les lots et le résultat conservés, 1 à 50 lots, aucune mutation des sources.
@@ -693,8 +744,11 @@ les couleurs principales ; les deux finitions restent cohérentes entre jeu
 public, prévisualisation et Wizard. Les captures visuelles couvrent les roues
 publique flat et Glossy à 1280×720, le Glossy à 600 px et l’aperçu Wizard.
 Des contrôles mobiles et des palettes claire, sombre et saturée vérifient le
-débordement, le clavier et la réduction des animations. Données synthétiques,
-aucune campagne écrite.
+débordement, le clavier et la réduction des animations. Pour #962, la couleur
+par défaut et une couleur de bouton différente de la palette de la roue sont
+contrôlées dans l’aperçu, le payload de sauvegarde et le jeu public rechargé ;
+le contraste du libellé est également vérifié. Données synthétiques, aucune
+campagne écrite.
 
 ## Ruban de l’illustration cadeau — #926
 
