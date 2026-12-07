@@ -987,7 +987,7 @@ export const CampaignLivePreview = memo(function CampaignLivePreview({
   compact?: boolean;
   flushTop?: boolean;
 }) {
-  const isRestaurantPopTemplate = preview.gamePageTemplateId === "restaurant-pop";
+  const isSignatureTemplate = preview.gamePageTemplateId === "restaurant-pop" || preview.gamePageTemplateId === "signature-glossy";
   const isRoseInstitutTemplate = isRoseInstitutWheelTemplate(preview.gamePageTemplateId);
   const isBeautyTemplate = isBeautyWheelTemplate(preview.gamePageTemplateId);
   const isRosePowderTemplate = preview.gamePageTemplateId === "beauty-rose";
@@ -1109,7 +1109,7 @@ export const CampaignLivePreview = memo(function CampaignLivePreview({
         ) : null}
 
         <div className={`${preview.headingAlignmentClass} ${preview.headingFontClass}`}>
-          {isCocoricoTemplate || isRestaurantPopTemplate || preview.gamePageTemplateId === "classic" ? (
+          {isCocoricoTemplate || isSignatureTemplate || preview.gamePageTemplateId === "classic" ? (
             <CocoricoPromoText
               text={preview.subtitle.trim() || (preview.gameType === "scratch" ? DEFAULT_SCRATCH_SUBTITLE : "Découvrez votre animation")}
               as="h3"

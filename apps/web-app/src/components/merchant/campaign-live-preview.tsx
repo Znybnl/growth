@@ -307,7 +307,7 @@ export const CampaignLivePreview = memo(function CampaignLivePreview({
   mobileViewport = false,
   containerViewport = false,
 }: { merchant: Merchant; preview: CampaignEditorPreviewModel; compact?: boolean; flushTop?: boolean; mobileViewport?: boolean; containerViewport?: boolean }) {
-  const isRestaurantPopTemplate = preview.gamePageTemplateId === "restaurant-pop";
+  const isSignatureTemplate = preview.gamePageTemplateId === "restaurant-pop" || preview.gamePageTemplateId === "signature-glossy";
   const isRoseInstitutTemplate = preview.gamePageTemplateId === "rose-institut";
   const isRosePowderTemplate = preview.gamePageTemplateId === "beauty-rose";
   const isBeautyTemplate = isBeautyWheelTemplate(preview.gamePageTemplateId);
@@ -390,7 +390,7 @@ export const CampaignLivePreview = memo(function CampaignLivePreview({
             {preview.gameType === "scratch" && preview.logoMode === "none" ? <div className={`flex ${preview.logoAlignmentClass}`}><div style={{ marginBottom: `${scalePreviewValue(preview.logoBottomSpacingPx)}px` }}><BrandMark logoText={preview.logoText || merchant.companyName} size="lg" variant="transparent" imageWidthPx={scalePreviewValue(preview.logoWidthPx)} textSizePx={scalePreviewValue(preview.logoTextSizePx) * (isBeautyTemplate ? 0.9 : 1)} textColor={preview.logoTextColor} textClassName="text-2xl" textFontWeight={isBeautyTemplate ? 600 : undefined} /></div></div> : null}
             {preview.logoMode === "none" || (preview.logoMode === "image" && !preview.logoUrl) ? <div aria-hidden="true" className="h-5" /> : null}
             <div className={preview.headingAlignmentClass}>
-              {isCocoricoTemplate || isRestaurantPopTemplate || preview.gamePageTemplateId === "classic" ? (
+              {isCocoricoTemplate || isSignatureTemplate || preview.gamePageTemplateId === "classic" ? (
                 <CocoricoPromoText
                   text={preview.subtitle.trim() || (preview.gameType === "scratch" ? DEFAULT_SCRATCH_SUBTITLE : "Découvrez votre animation")}
                   as="h3"

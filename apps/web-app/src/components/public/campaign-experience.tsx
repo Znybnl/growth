@@ -551,7 +551,7 @@ export function CampaignExperience({
   const expiryDate = formatDate(drawResult?.lead.rewardExpiresAt);
   const pageTemplate = campaign.presentation.layout.templateId ?? "classic";
   const isClassicTemplate = campaign.presentation.layout.templateId === "classic" || !campaign.presentation.layout.templateId;
-  const isRestaurantPopTemplate = pageTemplate === "restaurant-pop";
+  const isSignatureTemplate = pageTemplate === "restaurant-pop" || pageTemplate === "signature-glossy";
   const isRoseInstitutTemplate = isRoseInstitutWheelTemplate(pageTemplate);
   const isBeautyTemplate = isBeautyWheelTemplate(pageTemplate);
   const isCocoricoTemplate = isCocoricoWheelTemplate(pageTemplate);
@@ -977,7 +977,7 @@ export function CampaignExperience({
         ? `radial-gradient(circle at 50% 112%, ${withHexAlpha(primaryColor, "52")} 0 24%, transparent 43%), radial-gradient(circle at 9% 12%, ${withHexAlpha(secondaryColor, "2b")} 0 14%, transparent 25%), linear-gradient(155deg, #07142e 0%, #0b1d42 55%, #071126 100%)`
         : isSunburstTemplate
           ? `radial-gradient(circle at 12% 10%, ${withHexAlpha(primaryColor, "33")} 0 12%, transparent 13%), radial-gradient(circle at 94% 18%, ${withHexAlpha(secondaryColor, "38")} 0 14%, transparent 15%), linear-gradient(180deg, #fffdf5 0%, #fff8e8 56%, #fff2ce 100%)`
-        : isRestaurantPopTemplate
+        : isSignatureTemplate
         ? restaurantPopBackground(campaign.presentation.background.color, primaryColor)
         : isClassicTemplate
         ? classicWheelBackground(primaryColor)
@@ -1009,7 +1009,7 @@ export function CampaignExperience({
   // game mechanic. Scratch templates render the logo inside their ticket
   // component, but that component now uses the same top spacing as the wheel.
   const pageTopPaddingClass = isImmersiveScratchTemplate ? "pt-0" : isBeautyTemplate ? "pt-8 sm:pt-10" : "pt-12 sm:pt-14";
-  const hasFlexibleWheelLayout = campaign.gameType === "wheel" && (isBeautyTemplate || isClassicTemplate || isRestaurantPopTemplate);
+  const hasFlexibleWheelLayout = campaign.gameType === "wheel" && (isBeautyTemplate || isClassicTemplate || isSignatureTemplate);
 
   return (
     <div
@@ -1126,7 +1126,7 @@ export function CampaignExperience({
 
         {!isImmersiveScratchTemplate ? (
         <div className={headingAlignmentClass}>
-          {isCocoricoTemplate || isRestaurantPopTemplate || isClassicTemplate ? <CocoricoPromoText
+          {isCocoricoTemplate || isSignatureTemplate || isClassicTemplate ? <CocoricoPromoText
             text={safeSubtitle.trim() || DEFAULT_SCRATCH_SUBTITLE}
             fontSize={headingFontSize}
             fontFamily={textFontFamily(campaign.presentation.heading.fontFamily)}
@@ -1145,7 +1145,7 @@ export function CampaignExperience({
               fontWeight: isRoseInstitutTemplate ? 600 : campaign.presentation.heading.fontWeight ?? 600,
             }}
           >
-            {isRestaurantPopTemplate
+            {isSignatureTemplate
               ? restaurantPopHeadingLines.map((line, lineIndex) => (
                   <span key={`heading-line-${lineIndex}`} className="block">
                     {line.map((part, partIndex) => (
@@ -1351,7 +1351,7 @@ export function CampaignExperience({
       <button
         type="button"
         onClick={() => setRulesOpen(true)}
-        className={`okado-rules-button z-20 rounded-full border border-white/70 bg-white/82 font-semibold text-[#111827] backdrop-blur ${isRestaurantPopTemplate ? "absolute bottom-4 right-4 px-3 py-1.5 text-xs shadow-[0_10px_24px_rgba(17,24,39,0.10)]" : isClassicTemplate ? "absolute bottom-1 right-3 px-3 py-1.5 text-xs shadow-[0_10px_24px_rgba(17,24,39,0.10)]" : "fixed bottom-4 right-4 px-4 py-2 text-sm shadow-[0_14px_34px_rgba(17,24,39,0.12)]"}`}
+        className={`okado-rules-button z-20 rounded-full border border-white/70 bg-white/82 font-semibold text-[#111827] backdrop-blur ${isSignatureTemplate ? "absolute bottom-4 right-4 px-3 py-1.5 text-xs shadow-[0_10px_24px_rgba(17,24,39,0.10)]" : isClassicTemplate ? "absolute bottom-1 right-3 px-3 py-1.5 text-xs shadow-[0_10px_24px_rgba(17,24,39,0.10)]" : "fixed bottom-4 right-4 px-4 py-2 text-sm shadow-[0_14px_34px_rgba(17,24,39,0.12)]"}`}
       >
         Règlement
       </button>
