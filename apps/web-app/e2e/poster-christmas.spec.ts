@@ -17,6 +17,17 @@ for (const label of ["Noël rose champagne", "Noël sauge et or"]) {
       const thumbnail = option.getByTestId("christmas-poster-thumbnail");
       await expect(thumbnail.locator('[data-poster-game="wheel"]')).toHaveCount(1);
       await expect(thumbnail.getByText("SCANNEZ POUR JOUER", { exact: true })).toBeVisible();
+      const artworkSources = await thumbnail.locator('svg image[href^="/backgrounds/christmas-"]').evaluateAll(images =>
+        images.map(image => image.getAttribute("href"))
+      );
+      const palette = label === "Noël rose champagne" ? "rose" : "sage";
+      expect(artworkSources).toContain(`/backgrounds/christmas-${palette}-poster.png`);
+      expect(artworkSources).toContain(`/backgrounds/christmas-${palette}-wheel.png`);
+      for (const source of artworkSources) {
+        const artworkResponse = await page.request.get(new URL(source!, baseURL).toString());
+        expect(artworkResponse.ok(), `${source} must be served with the poster editor`).toBe(true);
+        expect(artworkResponse.headers()["content-type"]).toMatch(/^image\/png/);
+      }
       await option.scrollIntoViewIfNeeded();
       await option.screenshot({ path: info.outputPath("miniature.png"), animations: "disabled" });
       await option.click();
@@ -26,6 +37,7 @@ for (const label of ["Noël rose champagne", "Noël sauge et or"]) {
       const preview = page.getByAltText("Prévisualisation affiche");
       await expect(downloadButton).toBeEnabled();
       await expect(preview).toBeVisible();
+      await expect(page.getByText(/Impossible de charger le décor Noël/)).toHaveCount(0);
       const frame = page.getByTestId("poster-preview-frame");
       const spacing = await frame.evaluate(element => ({
         headlineSize: Number(element.getAttribute("data-headline-size")),
