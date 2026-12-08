@@ -5,7 +5,7 @@ Ce rapport reflète la réception propriétaire de DA-13 et la dernière recette
 ## État de la livraison
 
 - PR [#909](https://github.com/Znybnl/growth/pull/909) : ouverte et non fusionnée. Aucun déploiement de production n’a été déclenché par cette tâche.
-- Le dernier arbre applicatif testé est `6da24f1da17a8edc8b56c911b36a79ebd0a6336f` ; il comprend les synchronisations main #957 et #965. Le dernier commit de livraison ajoutera uniquement le rapport, les comparatifs et les captures de recette. Les contrôles CI requis doivent être relus sur ce commit final après push.
+- Le dernier arbre applicatif testé est `6da24f1da17a8edc8b56c911b36a79ebd0a6336f` ; il comprend les synchronisations main #957 et #965. Le commit `c3052a109870d03b2f5525b5f72d0f9e9c759cd6` corrige uniquement le runner DA-14. Le commit du présent compte rendu ne modifie que la documentation ; les checks requis seront relus sur son SHA exact après push.
 - Les captures approuvées dans le dossier restent celles du build visuel `5227dd1`. DA-14 ne change pas la direction artistique ni la géométrie des chapitres. La galerie reflète maintenant aussi le modèle produit `Signature Glossy`, ajouté sur `main` après l’inventaire initial ; les nouvelles captures pleine page de Playwright ne sont pas utilisées comme preuves visuelles, car `content-visibility:auto` y laisse des sections hors écran en réserve.
 - Production actuelle des projets `okado-index` et `growth` vérifiée via Vercel : commit `4459ef22f2db4ef9dc86526d01e7da7b51af6a3c`, déploiements READY. Il s’agit du déploiement automatique de main (#965), pas d’un déploiement déclenché par la PR #909.
 - La PR #909 reste ouverte, sans fusion ni auto-merge. Aucun déploiement production n’a été déclenché par cette tâche.
@@ -51,7 +51,7 @@ Le contrôle des miniatures teste le `currentSrc` au DPR mobile et la définitio
 - Un ancien déploiement preview du build `5227dd1` avait été contrôlé en lecture seule avec `X-Robots-Tag: noindex` et une FAQPage à dix questions. Le preview du dernier commit est protégé par Vercel Authentication ; son en-tête ne peut pas être recontrôlé sans accès autorisé. Aucun lien de contournement n’a été créé.
 - Le noindex des previews doit rester en place. L’indexabilité du prochain déploiement production devra être vérifiée après fusion et avant toute conclusion de publication ; aucun déploiement production n’a eu lieu dans cette tâche.
 
-## DA-14 — Lighthouse : mesures historiques, campagne indépendante non concluante
+## DA-14 — Lighthouse : mesures historiques et campagne finale contrôlée
 
 ### Protocole reproductible
 
@@ -65,11 +65,15 @@ Les mesures locales consignées dans [le CSV des 60 passages](LIGHTHOUSE-LOCAL-R
 - Les mesures locales ne simulent ni le CDN Vercel ni sa couche distante d’optimisation d’images. La production de ces séries était le build `bca3066`, désormais remplacé sur main par `4459ef2`.
 - Les 20 rapports initiaux et les 60 rapports contrôlés restent locaux dans Downloads ; ils ne sont pas ajoutés au dépôt. Le CSV conservé ici consigne chaque score et métrique run par run. Les résultats restent utiles pour diagnostiquer la dispersion, pas pour déclarer la conformité du dernier arbre.
 
-### Campagne indépendante GitHub Actions
+### Campagnes indépendantes GitHub Actions
 
-Le run [#1456](https://github.com/Znybnl/growth/actions/runs/47928943257) a compilé les builds de production et validé le démarrage de Chrome sur le runner Ubuntu 24.04 (Node 22.23.5, Chrome 152.0.7977.82, Lighthouse 13.4.1). Le premier appel Lighthouse a ensuite échoué avec `Unable to connect to Chrome`, malgré la sonde Chrome/DevTools réussie. Le run n’a produit aucun score ni rapport Lighthouse exploitable ; il ne constitue pas un benchmark réussi. L’artefact [#16107954830](https://github.com/Znybnl/growth/actions/runs/47928943257/artifacts/16107954830) a passé le contrôle de secrets.
+Le run [#1456](https://github.com/Znybnl/growth/actions/runs/47928943257) avait compilé les builds et validé Chrome, puis Lighthouse avait échoué avec `Unable to connect to Chrome`. Il n’a produit aucun score exploitable. Une première reprise sur `80e9a98` avait ensuite terminé les 26 mesures, mais l’inspection de son artefact [#16164144108](https://github.com/Znybnl/growth/actions/runs/48052792098/artifacts/16164144108) a révélé que les trois motifs d’exclusion étaient envoyés à Lighthouse comme une seule chaîne CSV. Le snapshot officiel des options confirme que l’option tableau ne découpe pas une valeur contenant des virgules ([Lighthouse CLI flag snapshot](https://github.com/GoogleChrome/lighthouse/blob/main/cli/test/cli/__snapshots__/cli-flags-test.js.snap)). Cette première série est donc **remplacée et exclue des conclusions**, même si ses rapports ne montraient aucun transfert vers PostHog ou Vercel Live.
 
-Cette campagne portait sur l’ancien commit de production `bca3066` et le candidat `49832e6`, avant les merges main #957/#965. Elle n’évalue donc pas non plus le candidat final. Le protocole n’a pas été relancé : la défaillance de connexion n’a pas été corrigée ni expliquée, et les consignes excluent une nouvelle série identique sans amélioration démontrée de l’environnement. Aucun workflow existant ni seuil de CI n’a été affaibli.
+Le runner a été corrigé dans le commit `c3052a109870d03b2f5525b5f72d0f9e9c759cd6` : chaque motif passe désormais par un argument `--blocked-url-patterns` séparé. Le smoke local [#48059044847](https://github.com/Znybnl/growth/actions/runs/48059044847) a réussi avec Lighthouse 13.4.1 et un contrôle sentinelle : les quatre motifs sont conservés individuellement dans le rapport, la requête bloquée n’atteint pas le serveur (`0`), Chrome ne laisse aucun processus et son profil est supprimé. Scores smoke : Performance 100, Accessibilité 100, Bonnes pratiques 96, SEO 100 ; FCP 608 ms, LCP 755 ms, TBT 0 ms, CLS 0. Le scan de secrets a réussi avant l’upload de l’artefact [#16165124865](https://github.com/Znybnl/growth/actions/runs/48059044847/artifacts/16165124865).
+
+La campagne finale [#48059699784](https://github.com/Znybnl/growth/actions/runs/48059699784) a réussi sur Ubuntu 24.04, Node 22.23.5, Chrome 152.0.7977.82 et Lighthouse 13.4.1. Elle compare les builds locaux exacts de la production `4459ef22f2db4ef9dc86526d01e7da7b51af6a3c` et du candidat `6da24f1da17a8edc8b56c911b36a79ebd0a6336f` : `npm ci` avec caches séparés vierges, builds Next frais sans cache, cinq passages alternés par cible et profil, et trois diagnostics de refus de consentement par cible. Les 26 rapports conservent exactement les trois motifs indépendants ; aucun rapport ne contient de requête PostHog ou Vercel Live. Le premier passage est une visite sans décision de consentement ; les diagnostics séparés confirment le cookie synthétique de refus, l’interface masquée et les requêtes analytiques bloquées. Aucun build, test ou capture ne s’est chevauché.
+
+L’artefact final [#16167596813](https://github.com/Znybnl/growth/actions/runs/48059699784/artifacts/16167596813) contient les 26 JSON Lighthouse, leurs traces et journaux DevTools, le CSV, le résumé, le protocole et les journaux des serveurs. Le scan de secrets a réussi sur 106 fichiers (124 879 528 octets) avant l’upload. Les 26 contrôles de cycle de vie confirment Chrome arrêté, profil supprimé, zéro processus résiduel. Cette campagne est la référence DA-14 pour le candidat final.
 
 ### Analyse des vingt rapports initiaux du 7 décembre
 
@@ -115,7 +119,7 @@ Les octets transférés sont réduits de 6 % en mobile et 2 % en desktop par rap
 
 Ces résultats sont ceux du candidat optimisé `ed7b5cf`, avant l’ajout au catalogue de `Signature Glossy` sur la branche synchronisée avec `main`. Ils restent utiles pour isoler les gains des optimisations DA-14 ; ils ne décrivent pas le candidat actuel.
 
-### Comparaison finale production / candidat
+### Comparaison locale historique production / candidat — arbres antérieurs
 
 Les chiffres sont des médianes de cinq exécutions, avec leur étendue. Temps en millisecondes, transfert en octets.
 
@@ -132,7 +136,24 @@ Par rapport à la production dans cette série, le candidat mesure −1 point de
 
 Le LCP mobile est le paragraphe de consentement PostHog dans les cinq rapports de chaque cible ; il l’est aussi en desktop sur la production. Sur le candidat desktop, l’affiche du Hero est l’élément LCP. Le délai de rendu de cet élément atteint une médiane d’environ 1,42 s dans les deux cas desktop. Les plus longues tâches non attribuées atteignent 3,21 s en production mobile, 2,70 s en candidat mobile et 655 ms en candidat desktop. Le code et l’apparence de consentement ne sont pas masqués pour atteindre les seuils.
 
-La série finale locale est nettement plus dispersée que la précédente : le même build production `bca3066` passe de 87 points et 180 ms de TBT mobile médians dans la série optimisée précédente à 53 points et 2 668 ms ici. Des tâches non attribuées et des coûts Style/Layout élevés apparaissent sur production et candidat. Cette variation empêche d’attribuer avec confiance les écarts au seul candidat. Les chiffres sont conservés sans sélection des meilleurs runs.
+La série finale locale de ces anciens arbres était nettement plus dispersée que la précédente : le même build production `bca3066` passe de 87 points et 180 ms de TBT mobile médians dans la série optimisée précédente à 53 points et 2 668 ms ici. Ces mesures locales anciennes sont conservées sans sélection des meilleurs runs ; elles ne sont pas utilisées pour juger le candidat actuel.
+
+### Comparaison contrôlée finale — production `4459ef2` / candidat `6da24f1`
+
+Médianes de cinq passages et étendue observée. Temps en millisecondes ; transfert en octets. Les quatre métriques de catégorie sont les scores Lighthouse locaux. Le score SEO local ne remplace pas le contrôle d’indexabilité HTTP : le `noindex` des previews reste volontaire.
+
+| Cible | Profil | Performance | Accessibilité | Bonnes pratiques | SEO local | LCP | TBT | CLS | Transfert total |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Production `4459ef2` | Mobile | 87 (86–89) | 100 | 100 | 100 | 3 626,62 (3 485,90–3 676,83) | 192,5 (164–211) | 0 | 381 911 |
+| Candidat `6da24f1` | Mobile | 81 (81–83) | 100 | 100 | 100 | 4 475,00 (4 425,66–4 503,55) | 194,5 (146,5–218,5) | 0 | 554 930 (554 930–554 933) |
+| Production `4459ef2` | Desktop | 100 (99–100) | 100 | 100 | 100 | 821,64 (788,84–925,38) | 11 (0–31) | 0 | 485 581 (485 581–485 587) |
+| Candidat `6da24f1` | Desktop | 100 (99–100) | 100 | 100 | 100 | 770,85 (752,01–936,66) | 0 (0–10) | 0 | 605 639 (605 639–605 642) |
+
+**Écart mobile significatif :** le candidat perd 6 points de Performance (plages sans recouvrement), son LCP médian augmente de 848 ms (+23,4 %) et le transfert augmente de 173 019 octets (+45,3 %). Le TBT médian diffère de 2 ms et les deux CLS restent à zéro. La série séparée avec refus de consentement confirme une performance mobile médiane de 85 sur production et 83 sur candidat ; elle n’est pas mélangée à la série principale et ne remplace pas le premier affichage sans choix.
+
+**Desktop :** le score médian reste à 100 des deux côtés (plages 99–100). Le LCP médian du candidat s’améliore de 51 ms et le TBT baisse de 11 ms, tandis que le transfert augmente de 120 058 octets (+24,7 %). Accessibilité, bonnes pratiques, SEO local et CLS restent identiques. Les résultats mobiles ne doivent donc pas être masqués par le score desktop.
+
+La campagne est reproductible et valide techniquement, mais révèle une régression mobile notable, sans établir à elle seule une cause attribuable à un composant précis. Elle ne justifie pas une nouvelle refonte éditoriale ; une optimisation ciblée et un nouveau benchmark contrôlé sont nécessaires avant de recommander la fusion. L’accès protégé à la preview ne change pas la validité des mesures locales ; aucun score SEO de la preview noindex n’est présenté comme un score de production.
 
 ### Vercel, SEO et limites restantes
 
@@ -140,18 +161,18 @@ Les déploiements de production `okado-index` et `growth` sont READY sur `4459ef
 
 Les captures automatiques Playwright `fullPage` ne sont pas présentées comme des preuves visuelles : `content-visibility:auto` reporte le rendu des chapitres hors écran et le screenshot pleine page ne simule pas un défilement. Les tests fonctionnels traversent ces chapitres ; les captures visuelles précédemment approuvées restent la référence, sans duplication inutile.
 
-**Recommandation DA-14 : 2 — Prêt pour mise en production sous réserve d’un arbitrage explicite sur les performances.** La recette complète de l’arbre applicatif final est verte et aucune régression fonctionnelle ou visuelle bloquante n’a été identifiée. En revanche, les seuls résultats chiffrés disponibles sont locaux et antérieurs aux derniers merges main ; la campagne indépendante a échoué avant de produire un rapport. Les objectifs #954 ne sont donc ni déclarés atteints ni validés pour le candidat final. Les écarts historiques ne suffisent pas à établir une régression significative imputable au dernier candidat. L’optimisation s’arrête ici : aucun nouveau cycle n’est justifié par des traces concluantes. La décision sur les objectifs de performance reste au propriétaire.
+**Recommandation DA-14 : ne pas proposer la PR #909 à la fusion à ce stade.** La recette fonctionnelle et CI est réussie, mais la comparaison contrôlée du candidat final établit une régression mobile mesurable : −6 points de Performance, LCP +23,4 %, transfert +45,3 %. Ces écarts sont significatifs dans les cinq passages observés ; le desktop conserve son score médian et améliore le LCP, tout en transférant davantage. Les objectifs #954 ne sont pas atteints sur la mesure mobile. Garder la PR ouverte et sans auto-merge ; traiter le poids et le rendu mobile dans un changement ciblé, puis refaire une comparaison identique. Aucune refonte graphique ou éditoriale n’est proposée ici. La décision de publication reste à valider par le propriétaire.
 
 ## CI, issues et retour arrière
 
-- La description de la PR #909 sera actualisée après push avec le commit de livraison, le statut des checks de ce head, le compte rendu Lighthouse sans score CI et les liens vers les captures DA-14. Les limites d’accès Vercel sont explicites ; aucun check n’est annoncé vert avant vérification.
+- Le Quality Gate #1465 a réussi ses quatre jobs sur `c3052a109870d03b2f5525b5f72d0f9e9c759cd6` ; les deux previews Vercel ont aussi réussi. Le push du présent rapport déclenchera une nouvelle exécution des checks, qui devront être relus sur son commit exact. Le corps de PR sera ensuite actualisé avec ces états, les mesures Lighthouse et le lien de preview correspondant au dernier commit.
 - Les issues #916, #917, #918, #924, #925, #942, #943, #952, #953 et #954 restent ouvertes. #916 demeure séparée dans la PR #944 ; l’audit npm reste actif, DOMPurify reste sur le correctif déjà présent dans main et PostHog n’a pas été mis à jour.
 
 ### Réception séparée de la PR #944 / issue #916
 
-- La PR [#944](https://github.com/Znybnl/growth/pull/944) reste ouverte et non fusionnée. Son head `600db2d` ne touche pas au périmètre produit de #909 ; l’arbre de fusion avec main `4459ef2` est sans conflit et `package-lock.json` est identique à main.
+- La PR [#944](https://github.com/Znybnl/growth/pull/944) reste ouverte et non fusionnée. Son head `872953fa966d557208d9f3fc20ead345f0fba924` est basé sur main `4459ef2`, sans conflit ; `package-lock.json` reste identique à main.
 - Tests du garde-fou d’audit npm : 12/12 réussis. Les audits à cache vierge et cache restauré concordent pour production et dépendances complètes ; `check:dependencies` et `check:dependencies:all` ne relèvent aucune vulnérabilité. PostHog demeure en 1.438.11, DOMPurify en 3.5.1 ; aucun override n’a été ajouté et les audits restent actifs.
-- Le Quality Gate #1420 est vert (4/4) sur le head #944 existant, antérieur à la dernière évolution de main. Il faudra confirmer les checks sur la base actualisée avant fusion. Les avis Picomatch GHSA-fc5q-39xc-vjpf et deepmerge GHSA-gcqx-w48m-w2h4 ont été retirés par leurs éditeurs ([Picomatch](https://github.com/advisories/GHSA-fc5q-39xc-vjpf), [deepmerge](https://github.com/advisories/GHSA-gcqx-w48m-w2h4)).
-- **Recommandation séparée :** le changement d’audit est compatible avec main et ses vérifications locales passent ; le soumettre à la validation propriétaire comme PR de sécurité distincte après confirmation du Quality Gate sur la base courante. Aucun merge ni changement de dépendance n’a été fait.
+- Le Quality Gate #1463 a réussi 4/4 sur le head #944 (`48046735583`) ; les deux previews Vercel sont vertes. Les avis Picomatch GHSA-fc5q-39xc-vjpf et deepmerge GHSA-gcqx-w48m-w2h4 ont été retirés par leurs éditeurs ([Picomatch](https://github.com/advisories/GHSA-fc5q-39xc-vjpf), [deepmerge](https://github.com/advisories/GHSA-gcqx-w48m-w2h4)).
+- **Recommandation séparée :** la réception technique de #944 est satisfaisante. Son merge reste différé selon l’arbitrage du propriétaire ; le merge déclencherait les déploiements Vercel des projets growth et okado-index. Aucun merge ni changement de dépendance n’a été fait.
 
 - Retour arrière : après validation propriétaire et fusion, annuler l’intégralité de la PR #909 par revert du squash/merge commit complet, ou de tous ses commits en ordre inverse. Vérifier le rollback avec lint, build, recette ciblée et préversion avant tout déploiement. La PR #909 n’a pas été fusionnée et cette tâche n’a déclenché aucun déploiement de production.
