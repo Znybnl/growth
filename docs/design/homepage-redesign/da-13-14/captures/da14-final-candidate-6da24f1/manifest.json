@@ -1,0 +1,72 @@
+{
+  "appCommit": "6da24f1da17a8edc8b56c911b36a79ebd0a6336f",
+  "captureMode": "production build; natural incremental scroll for section captures; no fullPage screenshots",
+  "analytics": "PostHog and Vercel Analytics requests intercepted; rejected-consent fixture for content captures",
+  "pageErrors": [],
+  "captured": [
+    {
+      "file": "hero-desktop-1440x900.png",
+      "width": 1440,
+      "height": 900,
+      "type": "viewport"
+    },
+    {
+      "file": "merchant-tablet-768.png",
+      "width": 768,
+      "height": 1874,
+      "type": "section-after-natural-scroll",
+      "top": 112,
+      "scrollHeight": 13725
+    },
+    {
+      "file": "gallery-desktop-1440.png",
+      "width": 1440,
+      "height": 1058,
+      "type": "section-after-natural-scroll",
+      "top": 112,
+      "scrollHeight": 11588
+    },
+    {
+      "file": "simulator-mobile-390.png",
+      "width": 390,
+      "height": 844,
+      "type": "viewport-after-natural-scroll-to-simulator-title",
+      "top": 100,
+      "scrollHeight": 16940,
+      "headingVisible": true,
+      "title": "Combien d’achats supplémentaires pour rentabiliser Okado ?",
+      "bottom": 179,
+      "headerBottom": 73,
+      "viewportWidth": 390,
+      "documentWidth": 390
+    },
+    {
+      "file": "final-cta-desktop-1440.png",
+      "width": 1440,
+      "height": 373,
+      "type": "section-after-natural-scroll",
+      "top": 141,
+      "scrollHeight": 14283
+    },
+    {
+      "file": "hero-mobile-390x844.png",
+      "width": 390,
+      "height": 844,
+      "type": "viewport"
+    },
+    {
+      "file": "gallery-mobile-390.png",
+      "width": 390,
+      "height": 1172,
+      "type": "section-after-natural-scroll",
+      "top": 112,
+      "scrollHeight": 16029
+    },
+    {
+      "file": "consent-first-visit-mobile-390.png",
+      "width": 390,
+      "height": 844,
+      "type": "first-visit-consent"
+    }
+  ]
+}
