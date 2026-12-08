@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { accountConnectionFaq } from "../src/lib/marketing-faqs";
 
-for (const route of ["/", "/restaurants", "/instituts-beaute"]) {
+for (const route of ["/", "/restaurants", "/instituts-beaute", "/agences-voyages"]) {
   test(`${route}: identité, CTA, FAQ et navigation sans débordement`, async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));

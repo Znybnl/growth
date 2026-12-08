@@ -14,16 +14,12 @@ import {
   resolvePosterLogoSettings,
 } from "@/lib/poster-utils";
 import { getPosterTemplate, POSTER_TEMPLATES } from "@/lib/poster-templates";
-import { CampaignPerformance, CampaignPosterSettings } from "@/lib/types";
+import type { CampaignPerformance, CampaignPosterSettings } from "@/lib/types";
 
 const posterFontSources = new Map<string, string>();
 const posterBackdropSources = new Map<string, string>();
 
-function getPosterBackdropSource(
-  templateId: CampaignPosterSettings["templateId"],
-  backgroundMotif: CampaignPosterSettings["backgroundMotif"],
-) {
-  const asset = getPosterTemplate(templateId, backgroundMotif).backdropAsset;
+function getPosterArtworkSource(asset: string | undefined) {
   if (!asset) {
     return undefined;
   }
@@ -195,6 +191,7 @@ export async function createCampaignPosterSvg(
       light: "#ffffff",
     },
   });
+  const template = getPosterTemplate(poster.templateId, poster.backgroundMotif);
   return buildPosterSvg({
     campaign,
     poster,
@@ -205,6 +202,7 @@ export async function createCampaignPosterSvg(
       getPosterSubtitleFont(campaign.presentation.heading.fontFamily),
     ),
     logoDataSource,
-    premiumBackdropSource: getPosterBackdropSource(poster.templateId, poster.backgroundMotif),
+    premiumBackdropSource: getPosterArtworkSource(template.backdropAsset),
+    christmasWheelSource: getPosterArtworkSource(template.christmas?.wheelAsset),
   });
 }

@@ -93,6 +93,7 @@ const GAME_PAGE_TEMPLATE_IDS = new Set<GamePageTemplateId>([
   "halloween-gold",
   "classic",
   "restaurant-pop",
+  "signature-glossy",
   "cocorico-wheel",
   "cocorico-duo-wheel",
   "rose-institut",
@@ -125,6 +126,8 @@ const POSTER_TEMPLATE_IDS = new Set<PosterTemplateId>([
   "botanical-editorial-poster",
   "pastel-editorial-wheel",
   "ivory-editorial-wheel",
+  "christmas-rose-poster",
+  "christmas-sage-poster",
 ]);
 const POSTER_BACKGROUND_MOTIFS = new Set<PosterBackgroundMotif>([
   "plain",

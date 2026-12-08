@@ -9,7 +9,7 @@ test.beforeEach(async ({ page, context, baseURL }) => {
 });
 
 function fixture(mode: string, template = "beauty-nude", secondary = "Une surprise pour votre prochaine visite") {
-  const ink = template === "beauty-scratch-nude" ? "#49372c" : template === "scratch-lilac" ? "#210b32" : template === "beauty-nude" ? "#47382c" : template === "beauty-botanical" ? "#254238" : template === "classic" ? "#ffe85b" : template === "restaurant-pop" ? "#3c05a0" : "#ffffff";
+  const ink = template === "beauty-scratch-nude" ? "#49372c" : template === "scratch-lilac" ? "#210b32" : template === "beauty-nude" ? "#47382c" : template === "beauty-botanical" ? "#254238" : template === "classic" ? "#ffe85b" : template === "restaurant-pop" || template === "signature-glossy" ? "#3c05a0" : "#ffffff";
   return `/dev/template-rendering-proof?${new URLSearchParams({ mode, template, secondary, ink })}`;
 }
 
@@ -92,7 +92,9 @@ test("@visual-1280 : cartes Beauté et autres homogènes, sélection conservée"
     const otherTitle = page.getByRole("heading", { name: "Autres modèles", exact: true });
     expect(await beautyTitle.evaluate(e => getComputedStyle(e).fontSize)).toBe(await otherTitle.evaluate(e => getComputedStyle(e).fontSize));
     const cards = page.getByTestId("game-template-card");
-    expect(await cards.count()).toBe(16);
+    expect(await cards.count()).toBe(17);
+    await expect(cards.filter({ has: page.getByTestId("wheel-template-thumbnail-restaurant-pop") })).toHaveCount(1);
+    await expect(cards.filter({ has: page.getByTestId("wheel-template-thumbnail-signature-glossy") })).toHaveCount(1);
     await expect(cards.filter({ hasText: "Sunset Drive" })).toHaveCount(1);
     for (const art of await page.getByTestId("game-template-art").all()) expect((await art.boundingBox())!.height).toBe(160);
     const modern = cards.filter({ has: page.getByText("Moderne", { exact: true }) });
@@ -116,7 +118,7 @@ test("@visual-1280 : aperçu et typographie identiques à la prévisualisation m
   const actual = await context.newPage();
   await actual.setViewportSize({ width: 390, height: 740 });
   await actual.route("**/api/**", route => route.fulfill({ json: { campaign: { actions: [] } } }));
-  for (const template of ["beauty-nude", "beauty-botanical", "classic", "restaurant-pop", "cocorico-wheel"]) {
+  for (const template of ["beauty-nude", "beauty-botanical", "classic", "restaurant-pop", "signature-glossy", "cocorico-wheel"]) {
     await page.goto(fixture("wizard-responsive-edit", template));
     await expect(page.getByRole("button", { name: "Agrandir", exact: true })).toHaveCount(0);
     await expect(page.getByText("Aperçu en direct", { exact: true })).toHaveCount(0);
@@ -202,6 +204,13 @@ test("@visual-1280 : miniatures fidèles Éclat et Moderne, accroches courtes et
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto(fixture("wizard-responsive-edit-retail"));
     await step(page, 2);
+    const signature = page.getByTestId("wheel-template-thumbnail-restaurant-pop");
+    const signatureWheel = signature.getByTestId("signature-thumbnail-wheel");
+    await expect(signatureWheel).toBeVisible();
+    await expect(signatureWheel.getByTestId("signature-thumbnail-outer-rim")).toHaveAttribute("r", "314");
+    await expect(signatureWheel.getByTestId("signature-thumbnail-segment")).toHaveCount(8);
+    await expect(signatureWheel.getByTestId("signature-thumbnail-label")).toHaveCount(8);
+    if (width === 1280) await signature.screenshot({ path: info.outputPath("miniature-signature-flat.png") });
     const eclat = page.getByTestId("wheel-template-thumbnail-rose-institut");
     await expect(eclat).toHaveCSS("background-color", "rgb(255, 244, 247)");
     const wheel = eclat.locator(".rounded-full.border-\\[5px\\]");

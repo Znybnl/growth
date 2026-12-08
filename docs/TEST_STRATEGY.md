@@ -1,5 +1,45 @@
 # Stratégie de test — Okado
 
+## Maillage interne éditorial et commercial — #958
+
+`e2e/internal-linking.spec.ts` contrôle les destinations prioritaires de la
+matrice éditoriale, les liens retour depuis les pages métiers et les liens des
+pages roue/ticket vers les secteurs utiles. Il vérifie les ancres descriptives,
+l’absence de `nofollow` et d’UTM, le HTML rendu, les réponses directes sans
+redirection et les canonicals des destinations. À exécuter sur desktop et
+mobile ; `seo-public-pages.spec.ts` complète par l’inventaire public, le sitemap
+et les liens internes. Les performances SEO se suivent ensuite dans Search
+Console sur une fenêtre de 4 à 8 semaines ; ce contrôle ne garantit pas de gain
+de classement ni de conversion.
+
+## Affiches de Noël pour roue et ticket — #950
+
+`test:poster-composition` vérifie les titres et sous-titres courts et longs,
+les logos texte et image ainsi que l’absence de logo, et l’indépendance du
+dessin de la roue vis-à-vis des lots. Il convertit aussi le SVG produit par
+le chemin serveur en PNG, vérifie l’ordre des calques (roue puis décor),
+confirme le rendu commun aux deux types de jeu et compare les
+modules du QR au lien du jeu. L’export QR seul utilise le générateur existant.
+
+`e2e/poster-christmas.spec.ts` couvre les quatre combinaisons de palette et de
+jeu dans l’éditeur local. Il contrôle la miniature, l’aperçu à 1280 × 720 et
+390 × 844, l’identité du PNG téléchargé avec l’aperçu et le QR à la taille
+d’origine et après un redimensionnement à la largeur A5. `test:poster-composition`
+vérifie aussi l’échelle de la roue et les dimensions du cadre QR ; le rendu du
+titre contrôle son interligne sur les titres multilignes. Les données sont
+synthétiques et les sauvegardes interceptées.
+
+## Chargement des vues marchandes — #946, #947, #948
+
+`e2e/merchant-loading.spec.ts` retarde des données synthétiques dans les
+fixtures locales pour observer les composants de chargement utilisés par
+l’Accueil, Mes jeux et Résultats à 1280 × 720, 390 × 844 et 320 × 568. Il vérifie
+les en-têtes, le remplacement des squelettes par les données, l’absence de
+débordement, le vide de Mes jeux et le chargement indépendant des détails de
+Résultats. Les suites `page-performance`, `results-visual-fixture` et
+`campaign-list-mobile-pagination` complètent la couverture des contacts,
+des filtres et de la pagination.
+
 ## Navigation du Wizard mobile — #762
 
 `e2e/wizard-mobile-navigation.spec.ts` contrôle le contexte de campagne et la
@@ -8,6 +48,19 @@ de l’étape Apparence, le repère accessible du template sélectionné et l’
 de débordement horizontal. Le parcours desktop capture l’écran Apparence dans le
 vrai shell à 1280×720 et 1280×600 ; la navigation et le titre bureau restent
 inchangés. Données synthétiques et API interceptées, aucune sauvegarde réelle.
+
+## Import d’image dans le Wizard — #961
+
+`e2e/wizard-background-upload-scroll.spec.ts` exerce le Wizard dans le vrai
+shell, avec toutes les API interceptées, à 1280×720, 1280×600 et 390×844. Il
+ouvre le sélecteur de fond au clavier, simule une annulation sans fichier,
+sélectionne puis remplace le fond, et vérifie que le focus reste sur le bouton
+visible et que `main.scrollTop` reste stable. Le parcours du logo est contrôlé
+avec le même déclencheur accessible ; aucune écriture ni image utilisateur
+réelle n’est effectuée. Playwright pilote le choix de fichier sans afficher la
+boîte de dialogue native : la validation manuelle dans un navigateur consiste à
+ouvrir puis annuler le sélecteur aux positions haute et basse du Wizard, puis à
+sélectionner/remplacer une image et vérifier le retour du focus.
 
 ## Mesures opérationnelles serveur — #710
 
@@ -316,7 +369,19 @@ l’absence de bande latérale en exportant la largeur cliente visible, ainsi qu
 le libellé et l’interligne du bouton « Télécharger l’aperçu ». Le test couvre
 roue et ticket à gratter. `e2e/preview-dialog.spec.ts` vérifie aussi l’export
 depuis l’iframe de la popin desktop avec le parcours marchand existant. Les
-fixtures synthétiques n’accèdent ni à Supabase ni à un jeu réel.
+fixtures synthétiques n’accèdent ni à Supabase ni à un jeu réel. Le scénario
+« l’export PNG conserve la transparence d’un logo » compare un pixel sous un
+logo WebP transparent au rendu navigateur et vérifie aussi un pixel opaque du
+logo. Il utilise des images partageant le même chemin avec des paramètres
+différents, comme les ressources servies par l’optimiseur Next, pour détecter
+une substitution dans le cache d’images.
+
+### Texte principal Sunset Drive — #934
+
+`e2e/sunset-drive.spec.ts` vérifie le retour automatique à la ligne du texte
+principal long dans la page de jeu et sa prévisualisation aux largeurs 320,
+390 et 768 px, puis dans l’aperçu du Wizard à 1280×720 et 1280×600. Le test existant
+`e2e/sunset-scratch.spec.ts` protège les retours à la ligne explicites.
 
 ### QR de prévisualisation — #578
 
@@ -440,6 +505,22 @@ La CI GitHub exécute la vérification de source, le lint et le build de l'appli
 
 La [matrice des parcours critiques](TEST_MATRIX.md) relie chaque parcours bloquant à sa preuve actuelle et indique les tests restant à ajouter.
 
+## Landing agences de voyage — #956
+
+`apps/landing-page/e2e/agencies-travel.spec.ts` vérifie la page indexable et
+son canonical, la roue superposée à chacun des trois fonds et la disponibilité
+des modèles en roue et ticket, le parcours local des deux formats, l’absence
+d’action Google ou de requête métier,
+la démo juste après le hero, le tarif en fin de page, les cinq cas d’usage, le
+CTA pilote réseau, le HTML structuré WebPage/FAQ, les liens/sitemap et
+l’absence de débordement à 320/390/768/1280 px. Le parcours au clavier contrôle
+le focus ; la roue est lancée par clic et le ticket est réellement gratté au
+pointeur, avec une seconde vérification de révélation clavier. L’image du hero
+montre l’écran joueur complet (logo, textes, roue et CTA) ; les captures
+desktop et mobile sont inspectées. La démo n’enregistre ni coordonnées ni
+participations et ne crée aucun lot ou e-mail. Les consentements marketing et
+les avis Google restent distincts et les indicateurs sont vérifiés séparément.
+
 ## Démo marketing responsive — #514
 
 `apps/landing-page/e2e/landing-demo.spec.ts` vérifie l'accueil, Restaurants et
@@ -561,7 +642,17 @@ Un changement qui touche l'un de ces parcours doit avoir une preuve de test auto
 
 ## Rose poudré / Noir & Or — #462 / #463
 
-Rejouer `beauty-wheel-backgrounds.spec.ts`, `beauty-rose-noir.spec.ts`, `beauty-wheel-polish.spec.ts`, `beauty-wheel-themes.spec.ts`, `wheel-template-background.spec.ts` et `halloween-wheel.spec.ts` en Chromium sur le serveur de développement. Contrôles : fonds natifs/manuels/couleurs sans mutation, anciennes couleurs enregistrées, images décodées, galerie, mobile 320/390 px, couverture à 1280 px, roue centrée Noir & Or, vrais lots/contrastes/voisins, clic/résultat unique et finitions #461. Les appels de jeu sont interceptés, sans écriture métier. Après build, contrôler les URL statiques et optimisées des deux fonds sur le SHA candidat Vercel ; la fixture doit rester HTTP 404 en production.
+Rejouer `beauty-wheel-backgrounds.spec.ts`, `beauty-rose-noir.spec.ts`, `beauty-wheel-polish.spec.ts`, `beauty-wheel-themes.spec.ts`, `wheel-template-background.spec.ts` et `halloween-wheel.spec.ts` en Chromium sur le serveur de développement. Contrôles : fonds natifs/manuels/couleurs sans mutation, anciennes couleurs enregistrées, images décodées, galerie, mobile 320/390 px, couverture à 1280 px, roue centrée Noir & Or, vrais lots/contrastes/voisins, clic/résultat unique et finitions #461. Pour #951, comparer Noël traditionnel et Noir & Or en aperçu et en public : seules les formes du contour et du pointeur sont communes, avec l’or Noir & Or préservé ; le centre, les lots, la rotation et les autres modèles restent inchangés. Les appels de jeu sont interceptés, sans écriture métier. Après build, contrôler les URL statiques et optimisées des deux fonds sur le SHA candidat Vercel ; la fixture doit rester HTTP 404 en production.
+
+## Texte principal du template Noël rouge — #960
+
+`christmas-wheels.spec.ts` teste les descendantes `j`, `p`, `g`, `q` et `y`
+dans un titre long, avec un sous-titre long, sur Noël traditionnel en page
+publique et aperçu Wizard à 320 et 390 px. Le titre et le sous-titre courts
+sont également vérifiés ensemble. Les modèles Noël rose poudré et Noël naturel
+sont audités avec le texte long ; les captures sont inspectées pour confirmer
+qu’aucun glyphe n’est rogné, que l’espace entre les deux textes reste équilibré
+et que le pointeur/roue ne chevauche pas le sous-titre.
 
 ## Roue Halloween dorée — #456
 
@@ -642,6 +733,22 @@ Recette : Pilotage → Voir les jeux → QR de diffusion, puis Modifier le jeu e
 ## Surface opaque du ticket à gratter — #633
 
 `e2e/template-rendering-511.spec.ts` vérifie sur les onze templates que le canvas de jeu contient bien un revêtement opaque avec le motif effectivement peint, et pas seulement une image source chargée. `e2e/game-screen-layout.spec.ts` vérifie aussi visuellement à 963×555 que la texture WebP originale Noir & Or est visible dans l’aperçu avant hydratation, quand le canvas est encore vierge. La recette couvre la prévisualisation, le jeu public et la prévisualisation de jeu ; elle ne modifie ni le grattage ni les probabilités.
+
+## Templates Signature flat et Glossy — #937
+
+Le scénario signature-wheel-glossy.spec.ts vérifie le double contour et les traits
+épais de Signature flat, l’absence d’effets Glossy sur ce modèle, puis le disque
+clipsé, le liseré simple, les séparateurs et le halo de Signature Glossy. Les
+huit segments, l’ordre des séparateurs/libellés, le centre et le halo suivent
+les couleurs principales ; les deux finitions restent cohérentes entre jeu
+public, prévisualisation et Wizard. Les captures visuelles couvrent les roues
+publique flat et Glossy à 1280×720, le Glossy à 600 px et l’aperçu Wizard.
+Des contrôles mobiles et des palettes claire, sombre et saturée vérifient le
+débordement, le clavier et la réduction des animations. Pour #962, le blanc
+choisi dans le sélecteur et une couleur différente de la palette de la roue
+sont contrôlés dans l’aperçu, le payload de sauvegarde et le jeu public
+rechargé ; la couleur automatique du libellé et son contraste sont également
+vérifiés. Données synthétiques, aucune campagne écrite.
 
 ## Ruban de l’illustration cadeau — #926
 

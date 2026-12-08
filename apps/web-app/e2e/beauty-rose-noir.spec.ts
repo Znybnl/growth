@@ -48,7 +48,11 @@ for (const mode of ["preview", "public"]) {
       const surface = page.locator('[data-template-id="beauty-editorial"]');
       await expect(surface.getByRole("heading", { name: "Tournez la roue et tentez de gagner !" })).toHaveCSS("color", "rgb(228, 193, 124)");
       await expect(surface.getByText("VOTRE ÉTABLISSEMENT", { exact: true })).toHaveCSS("color", "rgb(246, 231, 198)");
-      await expect(surface.getByTestId("beauty-wheel-colored-rim")).toHaveAttribute("stroke", "#b99a68");
+      await expect(surface.getByTestId("beauty-wheel-rim")).toHaveCount(0);
+      const noirRim = surface.getByTestId("noir-gold-wheel-rim");
+      await expect(noirRim.locator("circle")).toHaveCount(5);
+      await expect(noirRim.locator('[id$="-gold"] stop').nth(1)).toHaveAttribute("stop-color", "#b99a68");
+      await expect(surface.getByTestId("noir-gold-wheel-pointer").locator("path").first()).toHaveAttribute("stroke-width", "2.4");
       const button = surface.getByRole("button", { name: "Jouer à la roue" });
       await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
       await expect(button.locator("svg")).toHaveCount(0);
@@ -71,6 +75,66 @@ for (const mode of ["preview", "public"]) {
     await expect(surface.getByRole("heading", { name: "Tournez la roue et tentez de gagner !" })).toHaveCSS("color", "rgb(23, 22, 20)");
     await expect(surface.getByText("VOTRE ÉTABLISSEMENT", { exact: true })).toHaveCSS("color", "rgb(23, 22, 20)");
   });
+}
+
+for (const mode of ["preview", "public"]) {
+  test(`Noir & Or reprend le contour et le pointeur de Noël traditionnel (${mode})`, async ({ page }) => {
+    await page.route("**/api/public/campaign/fixture-wheel-backgrounds?*", (route) => route.fulfill({ json: { campaign: { actions: [] } } }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/dev/beauty-wheel-backgrounds?template=beauty-editorial&mode=${mode}`);
+    const noirRim = page.getByTestId("noir-gold-wheel-rim");
+    const noirPointer = page.getByTestId("noir-gold-wheel-pointer");
+    await expect(noirRim).toBeVisible();
+    await expect(noirPointer).toBeVisible();
+    await expect(noirRim.locator("circle")).toHaveCount(5);
+    await expect(noirRim.locator('[id$="-gold"] stop').nth(1)).toHaveAttribute("stop-color", "#b99a68");
+    const noirSignature = await readGoldHardware(noirRim, noirPointer, '[data-testid="game-wheel-frame"]');
+    expect(await noirRim.evaluate((node) => node.closest('[data-testid="noir-gold-wheel-rotor"]'))).toBeNull();
+    expect(await noirPointer.evaluate((node) => node.closest('[data-testid="noir-gold-wheel-rotor"]'))).toBeNull();
+
+    await page.goto(`/dev/christmas-wheels?template=christmas-traditional&mode=${mode}`);
+    const christmasRim = page.getByTestId("christmas-wheel-rim");
+    const christmasPointer = page.getByTestId("christmas-wheel-pointer");
+    await expect(christmasRim.locator("circle")).toHaveCount(7);
+    const christmasSignature = await readGoldHardware(christmasRim, christmasPointer, '[data-testid="christmas-wheel"]');
+
+    expect(noirSignature.outerCircles).toEqual(christmasSignature.outerCircles);
+    expect(noirSignature.rimHighlights).toEqual(christmasSignature.rimHighlights);
+    expect(noirSignature.pointerPaths).toEqual(christmasSignature.pointerPaths);
+    expect(noirSignature.pointerBounds).toEqual(christmasSignature.pointerBounds);
+    expect(noirSignature.rimGradientStops).toEqual(christmasSignature.rimGradientStops);
+    expect(noirSignature.pointerGradientStops).toEqual(christmasSignature.pointerGradientStops);
+  });
+}
+
+async function readGoldHardware(rim: import("@playwright/test").Locator, pointer: import("@playwright/test").Locator, wheelSelector: string) {
+  const outerCircles = await rim.locator("circle").evaluateAll((nodes) => nodes.slice(0, 5).map((node) => {
+    const circle = node as SVGCircleElement;
+    return [circle.getAttribute("cx"), circle.getAttribute("cy"), circle.getAttribute("r"), circle.getAttribute("stroke-width"), circle.getAttribute("stroke-opacity")];
+  }));
+  const rimHighlights = await rim.locator("path").evaluateAll((nodes) => nodes.map((node) => {
+    const path = node as SVGPathElement;
+    return [path.getAttribute("d"), path.getAttribute("stroke"), path.getAttribute("stroke-width"), path.getAttribute("opacity")];
+  }));
+  const rimGradientStops = await rim.locator('[id$="-gold"] stop').evaluateAll((nodes) => nodes.map((node) => (node as SVGStopElement).getAttribute("offset")));
+  const pointerGradientStops = await rim.locator('[id$="-pointer"] stop').evaluateAll((nodes) => nodes.map((node) => (node as SVGStopElement).getAttribute("offset")));
+  const pointerPaths = await pointer.locator("path").evaluateAll((nodes) => nodes.map((node) => {
+    const path = node as SVGPathElement;
+    return [path.getAttribute("d"), path.getAttribute("stroke"), path.getAttribute("stroke-width"), path.getAttribute("opacity")];
+  }));
+  const pointerBounds = await pointer.evaluate((node, selector) => {
+    const wheel = node.closest(selector);
+    if (!wheel) throw new Error(`Roue introuvable pour ${selector}`);
+    const wheelBox = wheel.getBoundingClientRect();
+    const pointerBox = node.getBoundingClientRect();
+    return [
+      Number(((pointerBox.x - wheelBox.x) / wheelBox.width).toFixed(3)),
+      Number(((pointerBox.y - wheelBox.y) / wheelBox.height).toFixed(3)),
+      Number((pointerBox.width / wheelBox.width).toFixed(3)),
+      Number((pointerBox.height / wheelBox.height).toFixed(3)),
+    ];
+  }, wheelSelector);
+  return { outerCircles, rimHighlights, rimGradientStops, pointerGradientStops, pointerPaths, pointerBounds };
 }
 
 test("miniatures Rose et Noir & Or : noms et fonds fidèles sans doublon", async ({ page }) => {

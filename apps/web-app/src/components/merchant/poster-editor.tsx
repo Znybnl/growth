@@ -7,7 +7,7 @@ import { Loader2 } from "lucide-react";
 import QRCode from "qrcode";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 
-import { buildClassicPosterThumbnailSvg, buildPosterSvg, getPosterSubtitleLayout, getPremiumHeadlineLayout } from "@/lib/poster-render";
+import { buildClassicPosterThumbnailSvg, buildPosterSvg, getPosterHeadline, getPosterSubtitleLayout, getPremiumHeadlineLayout } from "@/lib/poster-render";
 import { selectPosterTemplate } from "@/lib/poster-template-settings";
 import { getPosterFontAsset, getPosterFontSourceUrl, getPosterSubtitleFont, POSTER_FONT_OPTIONS } from "@/lib/poster-fonts";
 import { limitCampaignSubtitleLines, MAX_CAMPAIGN_SUBTITLE_LENGTH } from "@/lib/campaign-defaults";
@@ -140,8 +140,7 @@ async function loadPosterFontAsDataUrl(font: CampaignPosterSettings["headlineFon
   }
 }
 
-async function loadPremiumBackdropAsDataUrl(templateId: PosterTemplateId) {
-  const asset = getPosterTemplate(templateId).backdropAsset;
+async function loadPosterArtworkAsDataUrl(asset: string | undefined, label: string) {
   if (!asset) {
     return null;
   }
@@ -168,7 +167,7 @@ async function loadPremiumBackdropAsDataUrl(templateId: PosterTemplateId) {
     const mimeType = extension === "svg" ? "image/svg+xml" : extension === "webp" ? "image/webp" : "image/png";
     return `data:${mimeType};base64,${window.btoa(binary)}`;
   } catch {
-    throw new Error(`Impossible de charger le décor ${getPosterTemplate(templateId).label}. Réessayez en rechargeant la page.`);
+    throw new Error(`Impossible de charger le décor ${label}. Réessayez en rechargeant la page.`);
   }
 }
 
@@ -332,6 +331,7 @@ export function PosterEditor({ campaign, prizes, settingsEndpoint, returnHref, a
   const [loadedBackdrop, setLoadedBackdrop] = useState<{
     templateId: PosterTemplateId;
     source: string;
+    wheelSource: string | null;
   } | null>(null);
   const [loadedPosterLogo, setLoadedPosterLogo] = useState<{
     imageUrl: string;
@@ -449,16 +449,20 @@ export function PosterEditor({ campaign, prizes, settingsEndpoint, returnHref, a
 
   useEffect(() => {
     const templateId = poster.templateId ?? "classic-wheel";
-    if (!getPosterTemplate(templateId).backdropAsset) {
+    const template = getPosterTemplate(templateId);
+    if (!template.backdropAsset) {
       return;
     }
 
     let active = true;
 
-    void loadPremiumBackdropAsDataUrl(templateId).then((source) => {
+    void Promise.all([
+      loadPosterArtworkAsDataUrl(template.backdropAsset, template.label),
+      loadPosterArtworkAsDataUrl(template.christmas?.wheelAsset, template.label),
+    ]).then(([source, wheelSource]) => {
       if (active) {
         if (source) {
-          setLoadedBackdrop({ templateId, source });
+          setLoadedBackdrop({ templateId, source, wheelSource });
         }
         setBackdropLoadError(null);
       }
@@ -471,9 +475,9 @@ export function PosterEditor({ campaign, prizes, settingsEndpoint, returnHref, a
     };
   }, [poster.templateId]);
 
-  const premiumBackdropSource = loadedBackdrop?.templateId === (poster.templateId ?? "classic-wheel")
-    ? loadedBackdrop.source
-    : null;
+  const activeArtwork = loadedBackdrop?.templateId === (poster.templateId ?? "classic-wheel") ? loadedBackdrop : null;
+  const premiumBackdropSource = activeArtwork?.source ?? null;
+  const christmasWheelSource = activeArtwork?.wheelSource ?? undefined;
   const posterLogoDataSource = posterLogoUrl
     ? loadedPosterLogo?.imageUrl === posterLogoUrl ? loadedPosterLogo.source : null
     : undefined;
@@ -506,17 +510,20 @@ export function PosterEditor({ campaign, prizes, settingsEndpoint, returnHref, a
   const posterSubtitleLayout = getPosterSubtitleLayout(posterCampaign, poster, posterTemplate, headlineMeasure);
   const premiumHeadlineLayout = useMemo(() => posterTemplate.backdropAsset && headlineMeasure
     ? getPremiumHeadlineLayout(
-      poster.headline || campaign.subtitle || "Faites tourner la roue",
+      getPosterHeadline(posterCampaign, poster, posterTemplate),
       poster,
       posterTemplate,
       headlineMeasure,
-      (posterTemplate.id === "premium-wheel" || posterTemplate.id === "botanical-editorial-poster") && posterSubtitleLayout
-        ? posterSubtitleLayout.top - posterSubtitleLayout.headlineGap
-        : undefined,
+      posterSubtitleLayout?.headlineLimit ?? (
+        (posterTemplate.id === "premium-wheel" || posterTemplate.id === "botanical-editorial-poster") && posterSubtitleLayout
+          ? posterSubtitleLayout.top - posterSubtitleLayout.headlineGap
+          : undefined
+      ),
+      posterTemplate.christmas ? poster.logoText ?? campaign.logoText : undefined,
     )
-    : null, [poster, campaign.subtitle, headlineMeasure, posterSubtitleLayout, posterTemplate]);
+    : null, [poster, posterCampaign, campaign.logoText, headlineMeasure, posterSubtitleLayout, posterTemplate]);
   const headlineLastBaseline = premiumHeadlineLayout
-    ? premiumHeadlineLayout.top + premiumHeadlineLayout.size * 0.82 + Math.max(0, premiumHeadlineLayout.lines.length - 1) * premiumHeadlineLayout.size * 1.08
+    ? premiumHeadlineLayout.top + premiumHeadlineLayout.size * 0.82 + Math.max(0, premiumHeadlineLayout.lines.length - 1) * premiumHeadlineLayout.size * (posterTemplate.christmas ? posterTemplate.headlineLineHeightMultiplier ?? 1.08 : 1.08)
     : undefined;
   const subtitleFirstBaseline = posterSubtitleLayout
     ? posterSubtitleLayout.top + posterSubtitleLayout.fontSize * 0.82
@@ -540,11 +547,12 @@ export function PosterEditor({ campaign, prizes, settingsEndpoint, returnHref, a
             posterFontSource: posterFontSource || undefined,
             posterSubtitleFontSource: posterSubtitleFontSource || undefined,
             premiumBackdropSource: premiumBackdropSource || undefined,
+            christmasWheelSource,
             logoDataSource: posterLogoDataSource || undefined,
             measureHeadline: headlineMeasure,
           })
         : null,
-    [posterCampaign, poster, posterFontSource, posterSubtitleFontSource, posterQrDataUrl, premiumBackdropSource, posterLogoUrl, posterLogoDataSource, prizes, headlineMeasure, posterSubtitleLayout, posterTemplate],
+    [posterCampaign, poster, posterFontSource, posterSubtitleFontSource, posterQrDataUrl, premiumBackdropSource, christmasWheelSource, posterLogoUrl, posterLogoDataSource, prizes, headlineMeasure, posterSubtitleLayout, posterTemplate],
   );
 
   useEffect(() => {

@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     "/restaurants",
     "/instituts-beaute",
+    "/agences-voyages",
     "/tarifs",
     "/guides",
     "/blog",

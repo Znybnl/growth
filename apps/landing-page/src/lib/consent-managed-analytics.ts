@@ -54,7 +54,7 @@ const privateProperty = /email|phone|password|token|secret|pin|comment|message|n
 // Only named product/public routes are useful here. Never retain arbitrary
 // path segments (campaign IDs, redemption codes, OAuth callbacks, etc.).
 const measuredPages = new Set([
-  "/", "/restaurants", "/instituts-beaute", "/tarifs", "/comment-ca-marche",
+  "/", "/restaurants", "/instituts-beaute", "/agences-voyages", "/tarifs", "/comment-ca-marche",
   "/roue-de-la-fortune", "/ticket-a-gratter", "/affiches-qr-code", "/guides",
   "/guides/lots-institut-beaute", "/guides/lots-restaurant",
   "/guides/avis-google-jeu-concours", "/guides/collecte-email-jeu",

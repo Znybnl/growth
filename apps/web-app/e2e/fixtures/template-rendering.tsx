@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CampaignEditor } from "@/components/merchant/campaign-editor";
 import { CampaignLivePreview, buildCampaignLivePreviewModel } from "@/components/merchant/campaign-live-preview";
 import { CampaignWizard } from "@/components/merchant/campaign-wizard";
@@ -13,6 +13,7 @@ import { DashboardRecentCampaigns } from "@/components/merchant/dashboard-recent
 import { DashboardActivityChart } from "@/components/merchant/dashboard-activity-chart";
 import { MetricCard, PageHeader } from "@/components/ui/workspace";
 import { captureClientProductEvent, resetProductAnalytics } from "@/lib/client-product-analytics";
+import { downloadGamePreviewImage } from "@/lib/game-preview-image";
 import { createDefaultPosterSettings, defaultScratchLogoColor, defaultScratchTextColor, wheelHeadingColorForTemplateSelection, wheelLogoColorForTemplateSelection, wheelPaletteForTemplate } from "@/lib/campaign-defaults";
 import type { CampaignPerformance, GamePageTemplateId, Merchant, PublicCampaign, TextFont } from "@/lib/types";
 import { halloweenFixture } from "./halloween-wheel";
@@ -20,6 +21,27 @@ import { halloweenFixture } from "./halloween-wheel";
 function AnalyticsIdentityMountEvent() {
   useEffect(() => { captureClientProductEvent("campaign_creation_started"); }, []);
   return null;
+}
+
+function TransparentLogoExportProof() {
+  const captureRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (captureRef.current) {
+      captureRef.current.style.backgroundImage = `url("${window.location.origin}/preview-resource?variant=collision")`;
+    }
+  }, []);
+  return <main className="p-6">
+    <div ref={captureRef} data-testid="transparent-logo-capture" style={{
+      position: "relative", width: 64, height: 64, overflow: "hidden",
+      backgroundColor: "#a527d4",
+    }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- fixture needed to model image URLs sharing a path but differing in query parameters. */}
+      <img src="/preview-resource?variant=logo" alt="Logo test transparent" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+    </div>
+    <button type="button" onClick={() => {
+      if (captureRef.current) void downloadGamePreviewImage(captureRef.current, document);
+    }}>Télécharger le test</button>
+  </main>;
 }
 
 function AnalyticsIdentityProof() {
@@ -46,9 +68,10 @@ function AnalyticsIdentityProof() {
 }
 
 /** Synthetic rendering only: tests intercept every API request, no session bypass. */
-export function TemplateRenderingProof({ mode = "preview", templateId = "classic", background = "#ffffff", ink, font, secondary, business, button, buttonText, prizeCase, headline, headingSize, savedStyles, logo }: {
-  mode?: string; templateId?: GamePageTemplateId; background?: string; ink?: string; font?: TextFont; secondary?: string; business?: string; button?: string; buttonText?: string; prizeCase?: string; headline?: string; headingSize?: string; savedStyles?: string; logo?: string;
+export function TemplateRenderingProof({ mode = "preview", templateId = "classic", background = "#ffffff", ink, font, secondary, wheelPrimary, wheelSecondary, business, button, buttonText, prizeCase, headline, headingSize, savedStyles, logo }: {
+  mode?: string; templateId?: GamePageTemplateId; background?: string; ink?: string; font?: TextFont; secondary?: string; wheelPrimary?: string; wheelSecondary?: string; business?: string; button?: string; buttonText?: string; prizeCase?: string; headline?: string; headingSize?: string; savedStyles?: string; logo?: string;
 }) {
+  if (mode === "image-export-alpha-proof") return <TransparentLogoExportProof />;
   if (mode === "analytics-identity") return <AnalyticsIdentityProof />;
   if (mode.startsWith("cookie-menu")) {
     const merchant: Merchant = { id: "cookie-menu-proof", companyName: "Maison de démonstration au nom très long",
@@ -92,7 +115,11 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
         imageUrl: backgroundImage },
       logo: { ...halloweenFixture.presentation.logo, textColor: logoColor, marginBottomPx: business ? 64 : 20 },
       heading: { ...halloweenFixture.presentation.heading, textColor: color, fontSizePx: headingSize ? Number(headingSize) : business === "retail" ? 34 : 40, fontFamily: font ?? "poppins" as const },
-      wheel: wheelPaletteForTemplate(templateId, halloweenFixture.presentation.wheel),
+      wheel: {
+        ...wheelPaletteForTemplate(templateId, halloweenFixture.presentation.wheel),
+        ...(wheelPrimary ? { loseColor: wheelPrimary } : {}),
+        ...(wheelSecondary ? { winColor: wheelSecondary } : {}),
+      },
       layout: { ...halloweenFixture.presentation.layout, templateId, blockSpacingPx: business && !scratch ? 64 : 25,
         wheelTemplateStyles: savedStyles ? JSON.parse(savedStyles) : undefined,
         scratchSubtitle: secondary ?? "Découvrez votre cadeau", wheelSubtitle: secondary ?? "" },

@@ -10,7 +10,8 @@ import { DashboardRecentCampaigns } from "@/components/merchant/dashboard-recent
 import { ConsumptionRateInfo } from "@/components/merchant/consumption-rate-info";
 import { DashboardOperationalAlerts } from "@/components/merchant/dashboard-operational-alerts";
 import { OnboardingWelcomeDialog } from "@/components/merchant/onboarding-welcome-dialog";
-import { EmptyState, MetricCard, PageHeader } from "@/components/ui/workspace";
+import { DashboardHeader } from "@/components/merchant/dashboard-header";
+import { EmptyState, MetricCard } from "@/components/ui/workspace";
 import { formatPercent } from "@/lib/format";
 import { getMerchantBillingSummary } from "@/lib/billing";
 import { calculateCampaignConsumptionMetrics } from "@/lib/dashboard-metrics";
@@ -79,10 +80,7 @@ export function MerchantDashboardContent({
   return (
     <div className="min-w-0 space-y-5 overflow-x-hidden">
       <OnboardingWelcomeDialog open={welcomeOpen} />
-      <PageHeader
-        eyebrow="Votre activité"
-        title="Pilotez votre activité"
-        description="Suivez vos jeux, les participations enregistrées et les gains à remettre."
+      <DashboardHeader
         actions={!showFirstGameGuidance && !showFirstParticipationGuidance ? (
           <Link
             href="/campaigns/new/guided"
@@ -147,12 +145,9 @@ export function MerchantDashboardContent({
         <MetricCard label="Participations" value={String(participationCount)} />
         <MetricCard label="Lots retirés" value={String(consumption.lotsUsed)} />
         <MetricCard
-          label={
-            <span className="inline-flex items-center gap-1">
-              Taux de consommation
-              <ConsumptionRateInfo id="dashboard-consumption-help" />
-            </span>
-          }
+          label="Taux de consommation"
+          labelAction={<ConsumptionRateInfo id="dashboard-consumption-help" />}
+          className="[&_.okado-label]:inline-flex [&_.okado-label]:items-center [&_.okado-label]:gap-1"
           value={formatPercent(consumption.consumptionRate)}
         />
       </section>

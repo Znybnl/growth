@@ -41,5 +41,10 @@ export function BeautyUseCases() {
     </div>)}</div>
     <p className={`${styles.note} mt-5`}>Exemples fictifs, à adapter à votre activité. La démo reprend un lot de la spécialité choisie dans un parcours beauté commun ; la galerie montre les modèles réels.</p>
     <Link href="/guides/lots-institut-beaute" className={`${styles.link} mt-3`}>Choisir des lots et leurs conditions <ArrowRight size={16} aria-hidden="true" /></Link>
+    <nav aria-label="Articles sur les animations en institut" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      <Link href="/blog/animation-commerciale-institut-beaute" className={styles.link}>Idées d’animation pour un institut</Link>
+      <Link href="/blog/roue-fortune-institut-beaute" className={styles.link}>Exemple de roue et budget en institut</Link>
+      <Link href="/blog/faire-revenir-cliente-apres-premiere-visite-institut-beaute" className={styles.link}>Accompagner le retour après une première visite</Link>
+    </nav>
   </section>;
 }

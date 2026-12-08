@@ -38,7 +38,9 @@ export type PosterTemplateId =
   | "botanical-wheel"
   | "botanical-editorial-poster"
   | "pastel-editorial-wheel"
-  | "ivory-editorial-wheel";
+  | "ivory-editorial-wheel"
+  | "christmas-rose-poster"
+  | "christmas-sage-poster";
 export type GamePageTemplateId =
   | "travel-sunset-drive"
   | "travel-elegant"
@@ -62,6 +64,7 @@ export type GamePageTemplateId =
   | "halloween-gold"
   | "classic"
   | "restaurant-pop"
+  | "signature-glossy"
   | "cocorico-wheel"
   | "cocorico-duo-wheel"
   | "rose-institut"

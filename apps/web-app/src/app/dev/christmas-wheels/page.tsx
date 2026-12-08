@@ -9,5 +9,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   if (process.env.NODE_ENV !== "development") notFound();
   const query = await searchParams;
   const requested = query.template as GamePageTemplateId;
-  return <ChristmasWheelsFixture templateId={isChristmasWheelTemplate(requested) ? requested : "christmas-rose"} mode={query.mode} initialBackground={query.background} longCopy={query.copy === "long"} />;
+  return <ChristmasWheelsFixture templateId={isChristmasWheelTemplate(requested) ? requested : "christmas-rose"} mode={query.mode} initialBackground={query.background} copy={query.copy} />;
 }
