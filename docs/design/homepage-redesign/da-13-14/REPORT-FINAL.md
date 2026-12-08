@@ -165,7 +165,7 @@ Les captures automatiques Playwright `fullPage` ne sont pas présentées comme d
 
 ## CI, issues et retour arrière
 
-- Le Quality Gate #1465 a réussi ses quatre jobs sur `c3052a109870d03b2f5525b5f72d0f9e9c759cd6` ; les deux previews Vercel ont aussi réussi. Le push du présent rapport déclenchera une nouvelle exécution des checks, qui devront être relus sur son commit exact. Le corps de PR sera ensuite actualisé avec ces états, les mesures Lighthouse et le lien de preview correspondant au dernier commit.
+- Le Quality Gate #1465 a réussi ses quatre jobs sur le commit du runner `c3052a109870d03b2f5525b5f72d0f9e9c759cd6`. Le commit rapport `11041b1de8d888beb7344fe90ddbd76d76dd639a` a lui aussi réussi le Quality Gate #1466 (4/4) ; ses previews [growth](https://growth-48y8ux45r-pierrehbrunelle-8100s-projects.vercel.app/) et [okado-index](https://okado-index-9wsir2qqn-pierrehbrunelle-8100s-projects.vercel.app/) sont READY sur ce SHA. Le statut des checks et la preview du head courant sont actualisés dans la description de la PR #909. Vérifier les checks du SHA exact après chaque push avant toute validation.
 - Les issues #916, #917, #918, #924, #925, #942, #943, #952, #953 et #954 restent ouvertes. #916 demeure séparée dans la PR #944 ; l’audit npm reste actif, DOMPurify reste sur le correctif déjà présent dans main et PostHog n’a pas été mis à jour.
 
 ### Réception séparée de la PR #944 / issue #916
