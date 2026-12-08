@@ -227,6 +227,9 @@ for (const [width, height] of [[1280, 720], [390, 844]]) {
       if (width === 1280 && index === 4) {
         await captureVisualAt1280(page, info, "wizard-erreur-serveur-sauvegarde", height);
       }
+      if (width === 390 && index === 4) {
+        await page.screenshot({ path: info.outputPath("wizard-erreur-serveur-mobile.png") });
+      }
       await errorDialog.getByRole("button", { name: "Fermer", exact: true }).click();
     }
 
@@ -237,6 +240,5 @@ for (const [width, height] of [[1280, 720], [390, 844]]) {
     expect(writes.every((write) => write.title === "Animation conservée après échec")).toBe(true);
     expect(writes.every((write) => write.isActive)).toBe(true);
     await assertNoPageOverflow(page);
-    if (width === 390) await page.screenshot({ path: info.outputPath("wizard-erreur-serveur-mobile.png") });
   });
 }
