@@ -76,6 +76,11 @@ import { useProductStepTracking } from "@/components/analytics/product-step-trac
 import { MERCHANT_IMAGE_ACCEPT } from "@/lib/merchant-image-upload";
 import { uploadMerchantImageFile } from "@/lib/client-merchant-image-upload";
 import { postCampaignSetup } from "@/lib/campaign-setup-request";
+import {
+  getCampaignSetupFailureMessage,
+  isCampaignSetupNetworkFailure,
+  isDuplicateCampaignSetupError,
+} from "@/lib/campaign-setup-errors";
 import { beautyWheelFontOptions, beautyWheelLogoColor, beautyWheelTheme, isBeautyIndustry, isBeautyWheelTemplate } from "@/lib/beauty-wheel-themes";
 import { CHRISTMAS_WHEEL_THEMES, christmasWheelPalette, christmasWheelTheme } from "@/lib/christmas-wheel-themes";
 import { isTravelWheelTemplate, TRAVEL_WHEEL_THEMES } from "@/lib/travel-wheel-themes";
@@ -1527,7 +1532,8 @@ export function CampaignWizard({
     try {
       const { response, payload } = await postCampaignSetup<{
         campaign?: { campaign?: { id?: string }; id?: string };
-        error?: string;
+        errorCode?: string;
+        error?: unknown;
       }>({
         ...draft,
         creationMode: "wizard",
@@ -1547,10 +1553,24 @@ export function CampaignWizard({
           probability: Number(prize.probability || 0),
         })),
       }, adminSaveEndpoint);
-      if (!response.ok)
-        throw new Error(
-          payload?.error || "Le jeu n’a pas pu être enregistré.",
+      if (!response.ok) {
+        const errorCode = payload?.errorCode ?? (
+          isDuplicateCampaignSetupError({ message: payload?.error }) ? "duplicate_action" : undefined
         );
+        const readableMessage = getCampaignSetupFailureMessage({
+          status: response.status,
+          errorCode,
+          detail: payload?.error,
+        });
+        captureClientProductEvent("campaign_save_failed", { creationMode: "wizard", operation: mode, errorType: "request_failed" });
+        captureClientError("campaign_setup_failed", new Error("http_request_failed"), {
+          creation_mode: "wizard",
+          editor_mode: isEditing ? "edit" : "create",
+        });
+        options?.onError?.(readableMessage);
+        if (!options?.suppressErrorDialog) setSaveError(readableMessage);
+        return null;
+      }
       const campaignId = payload?.campaign?.campaign?.id ?? payload?.campaign?.id;
       if (campaignId) {
         const savedDraft = { ...draft, id: campaignId, isActive: targetIsActive };
@@ -1562,16 +1582,12 @@ export function CampaignWizard({
       return campaignId ?? null;
     } catch (saveFailure) {
       captureClientProductEvent("campaign_save_failed", { creationMode: "wizard", operation: mode, errorType: "request_failed" });
-      captureClientError("campaign_setup_failed", saveFailure, {
-        campaign_id: draft.id,
+      const failureKind = isCampaignSetupNetworkFailure(saveFailure) ? "network" : "unexpected";
+      captureClientError("campaign_setup_failed", new Error(`${failureKind}_request_failure`), {
         creation_mode: "wizard",
         editor_mode: isEditing ? "edit" : "create",
       });
-      const message = saveFailure instanceof Error ? saveFailure.message : "";
-      const readableMessage =
-        message.toLowerCase().includes("duplicate key")
-          ? "Impossible d’enregistrer ce jeu pour le moment. Vérifiez les actions marketing puis réessayez."
-          : "Le jeu n’a pas pu être enregistré. Vérifiez les informations puis réessayez.";
+      const readableMessage = getCampaignSetupFailureMessage({ kind: failureKind });
       options?.onError?.(readableMessage);
       if (!options?.suppressErrorDialog) setSaveError(readableMessage);
       return null;

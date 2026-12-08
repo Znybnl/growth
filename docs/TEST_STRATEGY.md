@@ -1,5 +1,15 @@
 # Stratégie de test — Okado
 
+## Erreurs d’enregistrement du Wizard — #969
+
+`campaign-setup-errors.test.mjs` vérifie les messages contrôlés des catégories
+validation, session, sécurité, doublon, réseau et serveur, et confirme qu’un
+détail serveur contenant SQL, e-mail ou jeton n’est jamais repris dans le texte
+présenté. `e2e/wizard-published-save.spec.ts` exerce le vrai Wizard à 1280×720 et
+390×844 avec API interceptée : détail de validation, session expirée, origine,
+doublon, erreur serveur inconnue, panne réseau, conservation des champs et
+reprise réussie. Aucune sauvegarde réelle n’est effectuée.
+
 ## Maillage interne éditorial et commercial — #958
 
 `e2e/internal-linking.spec.ts` contrôle les destinations prioritaires de la

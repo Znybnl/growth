@@ -163,3 +163,80 @@ test("jeu publié : enregistrer avant de quitter conserve la publication et refu
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0].isActive).toBe(true);
 });
+
+for (const [width, height] of [[1280, 720], [390, 844]]) {
+  test(`@visual-1280 Wizard : détails d’échec sûrs et reprise après erreur à ${width}×${height}`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height });
+    const writes: SavePayload[] = [];
+    const responses = [
+      (route: import("@playwright/test").Route) => route.fulfill({
+        status: 422,
+        json: { errorCode: "validation", error: "Le total des probabilités ne peut pas dépasser 100 %." },
+      }),
+      (route: import("@playwright/test").Route) => route.fulfill({
+        status: 401,
+        json: { errorCode: "session_expired", error: "Message technique privé" },
+      }),
+      (route: import("@playwright/test").Route) => route.fulfill({
+        status: 403,
+        json: { errorCode: "security", error: "Origine interne confidentielle" },
+      }),
+      (route: import("@playwright/test").Route) => route.fulfill({
+        status: 409,
+        json: { errorCode: "duplicate_action", error: "duplicate key value violates constraint" },
+      }),
+      (route: import("@playwright/test").Route) => route.fulfill({
+        status: 500,
+        json: {
+          errorCode: "server_error",
+          error: "select * from users; email private@example.test Bearer token-secret",
+        },
+      }),
+      (route: import("@playwright/test").Route) => route.abort("failed"),
+    ];
+    let requestIndex = 0;
+    await page.route("**/api/campaigns/setup", async (route) => {
+      writes.push(route.request().postDataJSON());
+      const response = responses[requestIndex++];
+      if (response) return response(route);
+      return route.fulfill({ status: 201, json: { campaign: { id: "template-proof-campaign" } } });
+    });
+
+    await page.goto(fixture());
+    await selectWizardStep(page, 1);
+    const name = page.getByPlaceholder("Ex. La roue gourmande de juin");
+    await name.fill("Animation conservée après échec");
+
+    const failures = [
+      "Le total des probabilités ne peut pas dépasser 100 %.",
+      "Votre session a expiré. Reconnectez-vous puis réessayez.",
+      "Rechargez la page depuis votre espace Okado puis réessayez.",
+      "Vérifiez les actions marketing puis réessayez.",
+      "Une erreur serveur a empêché l’enregistrement du jeu.",
+      "La connexion au serveur a échoué.",
+    ];
+    for (const [index, expectedMessage] of failures.entries()) {
+      await toolbar(page).getByRole("button", { name: width < 768 ? "Enregistrer" : saveLabel, exact: true }).click();
+      const errorDialog = page.getByRole("dialog", { name: "Enregistrement impossible" });
+      await expect(errorDialog).toContainText(expectedMessage);
+      await expect(name).toHaveValue("Animation conservée après échec");
+      await expect(savedDialog(page)).toHaveCount(0);
+      await expect(errorDialog).not.toContainText("private@example.test");
+      await expect(errorDialog).not.toContainText("token-secret");
+      await expect(errorDialog).not.toContainText("select * from users");
+      if (width === 1280 && index === 4) {
+        await captureVisualAt1280(page, info, "wizard-erreur-serveur-sauvegarde", height);
+      }
+      await errorDialog.getByRole("button", { name: "Fermer", exact: true }).click();
+    }
+
+    await expect.poll(() => writes.length).toBe(6);
+    await toolbar(page).getByRole("button", { name: width < 768 ? "Enregistrer" : saveLabel, exact: true }).click();
+    await closeSaved(page);
+    expect(writes).toHaveLength(7);
+    expect(writes.every((write) => write.title === "Animation conservée après échec")).toBe(true);
+    expect(writes.every((write) => write.isActive)).toBe(true);
+    await assertNoPageOverflow(page);
+    if (width === 390) await page.screenshot({ path: info.outputPath("wizard-erreur-serveur-mobile.png") });
+  });
+}

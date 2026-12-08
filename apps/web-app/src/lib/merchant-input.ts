@@ -148,9 +148,18 @@ const ALLOWED_BACKGROUND_MIME_TYPES = new Set([
 ]);
 const MAX_INLINE_IMAGE_BYTES = 2 * 1024 * 1024;
 
+export class MerchantInputValidationError extends Error {
+  readonly code = "invalid_merchant_input";
+
+  constructor(message: string) {
+    super(message);
+    this.name = "MerchantInputValidationError";
+  }
+}
+
 function ensureObject(value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new Error("Payload invalide.");
+    throw new MerchantInputValidationError("Payload invalide.");
   }
 
   return value as Record<string, unknown>;
@@ -168,7 +177,7 @@ function normalizeRedemptionPin(value: unknown, fallback?: string) {
   const pin = typeof value === "string" ? value.trim() : "";
   if (!pin && fallback !== undefined) return fallback;
   if (!/^\d{4}$/.test(pin)) {
-    throw new Error("Le code PIN commerçant doit contenir exactement 4 chiffres.");
+    throw new MerchantInputValidationError("Le code PIN commerçant doit contenir exactement 4 chiffres.");
   }
   return pin;
 }
@@ -186,14 +195,14 @@ function normalizeEmail(value: unknown, required = false) {
 
   if (!email) {
     if (required) {
-      throw new Error("Adresse e-mail invalide.");
+      throw new MerchantInputValidationError("Adresse e-mail invalide.");
     }
 
     return "";
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new Error("Adresse e-mail invalide.");
+    throw new MerchantInputValidationError("Adresse e-mail invalide.");
   }
 
   return email.slice(0, 160);
@@ -213,12 +222,12 @@ function normalizeUrl(value: unknown) {
     const url = new URL(candidate);
 
     if (!["http:", "https:"].includes(url.protocol)) {
-      throw new Error("URL invalide.");
+      throw new MerchantInputValidationError("URL invalide.");
     }
 
     return url.toString().slice(0, 500);
   } catch {
-    throw new Error("URL invalide.");
+    throw new MerchantInputValidationError("URL invalide.");
   }
 }
 
@@ -226,17 +235,17 @@ function normalizeOptionalHttpUrl(value: unknown) {
   const input = typeof value === "string" ? value.trim() : "";
 
   if (!input) return "";
-  if (input.length > 500) throw new Error("Le lien de prise de rendez-vous ne peut pas dépasser 500 caractères.");
+  if (input.length > 500) throw new MerchantInputValidationError("Le lien de prise de rendez-vous ne peut pas dépasser 500 caractères.");
 
   try {
     const url = new URL(input);
     if (!["http:", "https:"].includes(url.protocol) || !url.hostname) {
-      throw new Error("URL invalide.");
+      throw new MerchantInputValidationError("URL invalide.");
     }
 
     return input;
   } catch {
-    throw new Error("Saisissez une URL complète commençant par http:// ou https://.");
+    throw new MerchantInputValidationError("Saisissez une URL complète commençant par http:// ou https://.");
   }
 }
 
@@ -254,14 +263,14 @@ function normalizeImageSource(value: unknown) {
     const estimatedBytes = Math.floor((encoded.length * 3) / 4) - paddingLength;
 
     if (estimatedBytes > MAX_INLINE_IMAGE_BYTES) {
-      throw new Error("Image trop volumineuse. Importez une image de 2 Mo maximum.");
+      throw new MerchantInputValidationError("Image trop volumineuse. Importez une image de 2 Mo maximum.");
     }
 
     return `data:image/${inlineImage[1].toLowerCase()};base64,${encoded}`;
   }
 
   if (input.toLowerCase().startsWith("data:")) {
-    throw new Error("Image invalide. Utilisez une image PNG, JPEG, WebP ou GIF.");
+    throw new MerchantInputValidationError("Image invalide. Utilisez une image PNG, JPEG, WebP ou GIF.");
   }
 
   // Built-in library assets are same-origin paths such as /backgrounds/foo.svg.
@@ -375,7 +384,7 @@ function normalizeIndustrySubsector(value: unknown, industry: string) {
   const subsector = normalizeBeautySubsector(normalizeString(value, 80));
   if (!subsector) return "";
   if (industry !== BEAUTY_INDUSTRY || !isBeautySubsector(subsector)) {
-    throw new Error("Le sous-secteur sélectionné n'est pas valide pour ce secteur.");
+    throw new MerchantInputValidationError("Le sous-secteur sélectionné n'est pas valide pour ce secteur.");
   }
   return subsector;
 }
@@ -472,7 +481,7 @@ export function parseCampaignSetupInput(input: unknown, merchantId: string): Cam
     ["availabilityDurationDays", "participationIntervalDays", "availableAfterHours"].flatMap((key) =>
       rewardRules[key] === undefined ? [] : [[key, rewardRules[key] === "" || rewardRules[key] === null ? NaN : Number(rewardRules[key])]]),
   )))[0];
-  if (invalidRule) throw new Error(invalidRule);
+  if (invalidRule) throw new MerchantInputValidationError(invalidRule);
 
   const actions = Array.isArray(payload.actions) ? payload.actions : [];
   const prizes = Array.isArray(payload.prizes) ? payload.prizes : [];
@@ -482,11 +491,11 @@ export function parseCampaignSetupInput(input: unknown, merchantId: string): Cam
   const isActive = Boolean(payload.isActive);
 
   if (isActive && !title) {
-    throw new Error("Le nom de l'animation est requis.");
+    throw new MerchantInputValidationError("Le nom de l'animation est requis.");
   }
 
   if (isActive && !prizes.length) {
-    throw new Error("Au moins une dotation est requise.");
+    throw new MerchantInputValidationError("Au moins une dotation est requise.");
   }
 
   const sanitizedPrizes = prizes.slice(0, 50).map((item, index) => {
@@ -495,7 +504,7 @@ export function parseCampaignSetupInput(input: unknown, merchantId: string): Cam
     const hasRemainingQuantity = Object.prototype.hasOwnProperty.call(prize, "remainingQuantity");
 
     if (isActive && !label) {
-      throw new Error(`Le libellé du lot ${index + 1} est requis.`);
+      throw new MerchantInputValidationError(`Le libellé du lot ${index + 1} est requis.`);
     }
 
     return {
@@ -524,16 +533,16 @@ export function parseCampaignSetupInput(input: unknown, merchantId: string): Cam
 
   const totalProbability = sanitizedPrizes.reduce((total, prize) => total + prize.probability, 0);
   if (isActive && totalProbability <= 0) {
-    throw new Error("Ajoutez au moins un lot avec une chance de gain supérieure à 0 % avant de publier le jeu.");
+    throw new MerchantInputValidationError("Ajoutez au moins un lot avec une chance de gain supérieure à 0 % avant de publier le jeu.");
   }
   if (isActive && sanitizedPrizes.some((prize) => prize.totalQuantity !== null && prize.totalQuantity <= 0)) {
-    throw new Error("La quantité d’un lot doit être supérieure à 0 (ou illimitée).");
+    throw new MerchantInputValidationError("La quantité d’un lot doit être supérieure à 0 (ou illimitée).");
   }
   if (totalProbability > 100.0001) {
-    throw new Error("Le total des probabilités ne peut pas dépasser 100 %.");
+    throw new MerchantInputValidationError("Le total des probabilités ne peut pas dépasser 100 %.");
   }
   if (isActive && rewardRules.isWinningEveryTime && totalProbability < 99.9999) {
-    throw new Error("Un jeu 100 % gagnant doit totaliser exactement 100 % de probabilités.");
+    throw new MerchantInputValidationError("Un jeu 100 % gagnant doit totaliser exactement 100 % de probabilités.");
   }
 
   const sanitizedActions = actions.slice(0, 12).map((item) => {
@@ -542,7 +551,7 @@ export function parseCampaignSetupInput(input: unknown, merchantId: string): Cam
     const url = kind === "crm" ? "" : normalizeUrl(action.url);
 
     if (isActive && kind !== "crm" && !url) {
-      throw new Error("Chaque action marketing doit contenir un lien valide.");
+      throw new MerchantInputValidationError("Chaque action marketing doit contenir un lien valide.");
     }
 
     return {
