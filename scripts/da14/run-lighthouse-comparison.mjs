@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
+import { CHROME_VERSION, LIGHTHOUSE_VERSION, runLighthouseCli, validateLighthouseReport } from "./lighthouse-cli.mjs";
 
 const productionRoot = requiredEnv("PRODUCTION_ROOT");
 const candidateRoot = requiredEnv("CANDIDATE_ROOT");
@@ -12,9 +13,7 @@ const chromePath = requiredEnv("CHROME_PATH");
 const outputRoot = requiredEnv("BENCHMARK_OUTPUT");
 const productionSha = requiredEnv("PRODUCTION_SHA");
 const candidateSha = requiredEnv("CANDIDATE_SHA");
-const lighthouseVersion = "13.4.1";
-const chromeVersion = "152.0.7977.82";
-const chromeDebugPort = 9222;
+const chromeVersion = CHROME_VERSION;
 const lighthouseBin = process.env.LIGHTHOUSE_BIN || "lighthouse";
 const blockedUrlPatterns = [
   "https://*.posthog.com/*",
@@ -22,7 +21,7 @@ const blockedUrlPatterns = [
   "https://*.vercel.live/*",
 ].join(",");
 
-const preexistingOutputFiles = await stat(outputRoot).then(async () => (await readdir(outputRoot)).filter((name) => !["chrome-startup.json", "chrome-startup.log"].includes(name)), () => []);
+const preexistingOutputFiles = await stat(outputRoot).then(async () => (await readdir(outputRoot)).filter((name) => !["chrome-startup.json", "chrome-startup.log", "smoke"].includes(name)), () => []);
 if (preexistingOutputFiles.length > 0) {
   throw new Error(`Benchmark output directory must be empty: ${outputRoot}`);
 }
@@ -31,8 +30,8 @@ await mkdir(path.join(outputRoot, "reports"), { recursive: true });
 await mkdir(path.join(outputRoot, "server-logs"), { recursive: true });
 
 const lighthouseVersionResult = spawnSync(lighthouseBin, ["--version"], { encoding: "utf8" });
-if (lighthouseVersionResult.status !== 0 || !lighthouseVersionResult.stdout.includes(lighthouseVersion)) {
-  throw new Error(`Expected Lighthouse ${lighthouseVersion}; got ${lighthouseVersionResult.stdout || lighthouseVersionResult.stderr}`);
+if (lighthouseVersionResult.status !== 0 || !lighthouseVersionResult.stdout.includes(LIGHTHOUSE_VERSION)) {
+  throw new Error(`Expected Lighthouse ${LIGHTHOUSE_VERSION}; got ${lighthouseVersionResult.stdout || lighthouseVersionResult.stderr}`);
 }
 const chromeVersionResult = spawnSync(chromePath, ["--version"], { encoding: "utf8" });
 if (chromeVersionResult.status !== 0 || !chromeVersionResult.stdout.includes(chromeVersion)) {
@@ -50,7 +49,6 @@ const protocol = {
     totalMemoryBytes: os.totalmem(),
     node: process.version,
     chrome: chromeVersionResult.stdout.trim(),
-    chromeDebugPort,
     lighthouse: lighthouseVersionResult.stdout.trim(),
     loadAverageBefore: os.loadavg(),
     freeMemoryBytesBefore: os.freemem(),
@@ -62,7 +60,7 @@ const protocol = {
   cache: {
     dependencies: "npm ci in isolated checkouts with separate fresh npm cache directories",
     nextBuild: "fresh .next directories; no build cache restored",
-    browser: `Lighthouse launches a fresh Chrome profile for each audit on fixed debugging port ${chromeDebugPort}; storage reset is enabled; main series has no consent decision`,
+    browser: "Lighthouse launches headless Chrome with a dynamically assigned debugging port and a fresh isolated profile for each audit; storage reset is enabled; main series has no consent decision",
   },
   analytics: {
     blockedHosts: blockedUrlPatterns,
@@ -234,33 +232,38 @@ async function measure({ order, series, round, profile, target, server, headersF
   await mkdir(directory, { recursive: true });
   const stem = `${String(order).padStart(2, "0")}-${target}-round-${round}`;
   const reportPath = path.join(directory, `${stem}.report.json`);
-  const args = [
-    server.url,
-    "--quiet",
-    "--output=json",
-    `--output-path=${reportPath}`,
-    `--port=${chromeDebugPort}`,
-    "--hostname=127.0.0.1",
-    `--blocked-url-patterns=${blockedUrlPatterns}`,
-  ];
-  if (profile === "desktop") args.push("--preset=desktop");
-  if (headersFile) args.push(`--extra-headers=${headersFile}`);
-  if (saveTrace) args.push("--save-assets");
-
   const before = { loadAverage: os.loadavg(), freeMemoryBytes: os.freemem() };
-  const run = spawnSync(lighthouseBin, args, {
+  const run = await runLighthouseCli({
+    bin: lighthouseBin,
+    url: server.url,
+    outputPath: reportPath,
+    blockedUrlPatterns,
     cwd: outputRoot,
-    encoding: "utf8",
-    maxBuffer: 16 * 1024 * 1024,
-    timeout: 180_000,
+    preset: profile === "desktop" ? "desktop" : undefined,
+    headersFile,
+    saveTrace,
+    timeoutMs: 180_000,
   });
   if (run.stdout) await writeFile(path.join(directory, `${stem}.stdout.txt`), run.stdout);
   if (run.stderr) await writeFile(path.join(directory, `${stem}.stderr.txt`), run.stderr);
-  if (run.error) throw run.error;
-  if (run.status !== 0) throw new Error(`Lighthouse failed (${run.status}) for ${target}/${profile}: ${run.stderr}`);
+  await writeFile(path.join(directory, `${stem}.chrome-lifecycle.json`), `${JSON.stringify({
+    args: run.args,
+    status: run.status,
+    signal: run.signal,
+    error: run.error,
+    timedOut: run.timedOut,
+    cleanup: run.cleanup,
+  }, null, 2)}\n`);
+  if (run.error || run.timedOut || run.status !== 0) {
+    throw new Error(`Lighthouse failed (${run.status ?? run.signal ?? run.error}) for ${target}/${profile}: ${run.stderr}`);
+  }
+  if (!run.cleanup.processInspectionSupported || !run.cleanup.chromeStopped || !run.cleanup.profileRemoved) {
+    throw new Error(`Chrome cleanup was not verified for ${target}/${profile}: ${JSON.stringify(run.cleanup)}`);
+  }
 
   const report = JSON.parse(await readFile(reportPath, "utf8"));
   if (report.runtimeError) throw new Error(`Lighthouse runtime error for ${target}/${profile}: ${JSON.stringify(report.runtimeError)}`);
+  validateLighthouseReport(report, { expectedUrl: server.url, lighthouseVersion: LIGHTHOUSE_VERSION });
   const row = summarizeReport({
     report, order, series, round, profile, target, reportPath,
     before,
@@ -325,6 +328,7 @@ function summarizeReport({ report, order, series, round, profile, target, report
     freeMemoryBytesBefore: before.freeMemoryBytes,
     freeMemoryBytesAfter: after.freeMemoryBytes,
     settings: report.configSettings,
+    chromeCleanupVerified: true,
   };
 }
 
