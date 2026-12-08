@@ -19,7 +19,7 @@ const blockedUrlPatterns = [
   "https://*.posthog.com/*",
   "https://*.i.posthog.com/*",
   "https://*.vercel.live/*",
-].join(",");
+];
 
 const preexistingOutputFiles = await stat(outputRoot).then(async () => (await readdir(outputRoot)).filter((name) => !["chrome-startup.json", "chrome-startup.log", "smoke"].includes(name)), () => []);
 if (preexistingOutputFiles.length > 0) {
@@ -264,6 +264,7 @@ async function measure({ order, series, round, profile, target, server, headersF
   const report = JSON.parse(await readFile(reportPath, "utf8"));
   if (report.runtimeError) throw new Error(`Lighthouse runtime error for ${target}/${profile}: ${JSON.stringify(report.runtimeError)}`);
   validateLighthouseReport(report, { expectedUrl: server.url, lighthouseVersion: LIGHTHOUSE_VERSION });
+  validateBlockedRequestEvidence(report, blockedUrlPatterns, { target, profile });
   const row = summarizeReport({
     report, order, series, round, profile, target, reportPath,
     before,
@@ -334,6 +335,26 @@ function summarizeReport({ report, order, series, round, profile, target, report
 
 function numeric(value) {
   return value == null || !Number.isFinite(Number(value)) ? null : Math.round(Number(value) * 100) / 100;
+}
+
+function validateBlockedRequestEvidence(report, expectedPatterns, { target, profile }) {
+  const configured = report.configSettings?.blockedUrlPatterns;
+  if (!sameStringSet(configured, expectedPatterns)) {
+    throw new Error(`Lighthouse blocked URL patterns differ for ${target}/${profile}: ${JSON.stringify(configured)}`);
+  }
+  const unblockedHosts = (report.audits?.["network-requests"]?.details?.items ?? [])
+    .map((item) => { try { return new URL(item.url).hostname.toLowerCase(); } catch { return ""; } })
+    .filter((host) => host === "posthog.com" || host.endsWith(".posthog.com") || host === "vercel.live" || host.endsWith(".vercel.live"));
+  if (unblockedHosts.length) {
+    throw new Error(`Unexpected requests reached analytics/deployment hosts for ${target}/${profile}: ${unblockedHosts.join(", ")}`);
+  }
+}
+
+function sameStringSet(actual, expected) {
+  if (!Array.isArray(actual) || actual.length !== expected.length) return false;
+  const sortedActual = [...actual].sort();
+  const sortedExpected = [...expected].sort();
+  return sortedActual.every((value, index) => value === sortedExpected[index]);
 }
 
 function toCsv(rows) {

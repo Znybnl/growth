@@ -33,7 +33,8 @@ export function buildLighthouseArgs({
     "--output=json",
     `--output-path=${outputPath}`,
   ];
-  if (blockedUrlPatterns) args.push(`--blocked-url-patterns=${blockedUrlPatterns}`);
+  const patterns = Array.isArray(blockedUrlPatterns) ? blockedUrlPatterns : blockedUrlPatterns ? [blockedUrlPatterns] : [];
+  for (const pattern of patterns) args.push(`--blocked-url-patterns=${pattern}`);
   if (preset) args.push(`--preset=${preset}`);
   if (headersFile) args.push(`--extra-headers=${headersFile}`);
   if (saveTrace) args.push("--save-assets");
