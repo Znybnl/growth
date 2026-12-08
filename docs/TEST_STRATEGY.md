@@ -28,6 +28,8 @@ d’origine et après un redimensionnement à la largeur A5. `test:poster-compos
 vérifie aussi l’échelle de la roue et les dimensions du cadre QR ; le rendu du
 titre contrôle son interligne sur les titres multilignes. Les données sont
 synthétiques et les sauvegardes interceptées.
+Les mêmes contrôles vérifient que les deux images de chaque palette sont
+référencées et servies, et que `.vercelignore` les inclut dans le déploiement.
 
 ## Chargement des vues marchandes — #946, #947, #948
 
@@ -650,13 +652,16 @@ Rejouer `beauty-wheel-backgrounds.spec.ts`, `beauty-rose-noir.spec.ts`, `beauty-
 
 ## Texte principal du template Noël rouge — #960
 
-`christmas-wheels.spec.ts` teste les descendantes `j`, `p`, `g`, `q` et `y`
-dans un titre long, avec un sous-titre long, sur Noël traditionnel en page
-publique et aperçu Wizard à 320 et 390 px. Le titre et le sous-titre courts
-sont également vérifiés ensemble. Les modèles Noël rose poudré et Noël naturel
-sont audités avec le texte long ; les captures sont inspectées pour confirmer
-qu’aucun glyphe n’est rogné, que l’espace entre les deux textes reste équilibré
-et que le pointeur/roue ne chevauche pas le sous-titre.
+`christmas-wheels.spec.ts` reproduit le titre `gippy\ngippy` et la capture de
+récidive `gfhg\ngjpqy` sur Noël traditionnel, avec un sous-titre long, en page
+publique et dans l’aperçu intégré à 320 et 390 px. Le titre et le sous-titre
+courts sont aussi vérifiés ensemble. La hauteur de ligne reste à 1,04 ; le
+correctif réserve uniquement une petite zone de peinture sous la dernière ligne
+et la compense dans le flux pour préserver l’espacement du sous-titre. Les
+modèles Noël rose poudré et Noël naturel sont audités avec le texte long ; les
+captures sont inspectées pour confirmer qu’aucun glyphe n’est rogné, que l’espace
+entre les deux textes reste équilibré et que le pointeur/roue ne chevauche pas le
+sous-titre.
 
 ## Roue Halloween dorée — #456
 
