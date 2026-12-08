@@ -192,6 +192,13 @@ for (const [width, height] of [[1280, 720], [390, 844]]) {
           error: "select * from users; email private@example.test Bearer token-secret",
         },
       }),
+      (route: import("@playwright/test").Route) => route.fulfill({
+        status: 409,
+        json: {
+          errorCode: "assigned_prize",
+          error: "Ce lot est lié à des gains déjà attribués et ne peut pas être supprimé.",
+        },
+      }),
       (route: import("@playwright/test").Route) => route.abort("failed"),
     ];
     let requestIndex = 0;
@@ -213,6 +220,7 @@ for (const [width, height] of [[1280, 720], [390, 844]]) {
       "Rechargez la page depuis votre espace Okado puis réessayez.",
       "Vérifiez les actions marketing puis réessayez.",
       "Une erreur serveur a empêché l’enregistrement du jeu.",
+      "Ce lot est lié à des gains déjà attribués et ne peut pas être supprimé.",
       "La connexion au serveur a échoué.",
     ];
     for (const [index, expectedMessage] of failures.entries()) {
@@ -233,10 +241,10 @@ for (const [width, height] of [[1280, 720], [390, 844]]) {
       await errorDialog.getByRole("button", { name: "Fermer", exact: true }).click();
     }
 
-    await expect.poll(() => writes.length).toBe(6);
+    await expect.poll(() => writes.length).toBe(7);
     await toolbar(page).getByRole("button", { name: width < 768 ? "Enregistrer" : saveLabel, exact: true }).click();
     await closeSaved(page);
-    expect(writes).toHaveLength(7);
+    expect(writes).toHaveLength(8);
     expect(writes.every((write) => write.title === "Animation conservée après échec")).toBe(true);
     expect(writes.every((write) => write.isActive)).toBe(true);
     await assertNoPageOverflow(page);
