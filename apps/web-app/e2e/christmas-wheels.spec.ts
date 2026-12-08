@@ -116,14 +116,14 @@ test("#960 les descendantes du titre restent visibles dans les aperçus et sur l
   type Issue960Case = {
     theme: (typeof CHRISTMAS_WHEEL_THEMES)[number];
     width: number;
-    copy: "descenders" | "short";
+    copy: "descenders" | "all-descenders" | "short";
     mode: "public" | "wizard";
   };
   const cases: Issue960Case[] = [];
   for (const theme of CHRISTMAS_WHEEL_THEMES) {
     const targetTemplate = theme.id === "christmas-traditional";
     const widths = targetTemplate ? [320, 390] : [390];
-    const copies: Issue960Case["copy"][] = targetTemplate ? ["descenders", "short"] : ["descenders"];
+    const copies: Issue960Case["copy"][] = targetTemplate ? ["descenders", "all-descenders", "short"] : ["descenders"];
     const modes: Issue960Case["mode"][] = targetTemplate ? ["public", "wizard"] : ["public"];
     for (const width of widths) for (const copy of copies) for (const mode of modes) cases.push({ theme, width, copy, mode });
   }
@@ -136,15 +136,23 @@ test("#960 les descendantes du titre restent visibles dans les aperçus et sur l
     const scene = page.getByTestId("christmas-wheel-scene");
     const title = scene.getByRole("heading", { level: 1 });
     const subtitle = scene.getByTestId("christmas-wheel-subtitle");
-    await expect(title).toHaveText(copy === "short" ? "Jouez !" : "Scannez, tentez jouez, gagnez, quelques prix !");
+    const expectedTitle = copy === "short" ? "Jouez !" : copy === "descenders" ? "gippy gippy" : "gfhg gjpqy";
+    await expect(title).toHaveText(expectedTitle);
     await expect(subtitle).toHaveText(copy === "short" ? "Un cadeau" : "Tentez de gagner une séance de drainage offerte et bien d’autres surprises beauté pour votre prochaine visite.");
     const titleLineCount = await title.evaluate(element => {
       const range = document.createRange();
       range.selectNodeContents(element);
-      return range.getClientRects().length;
+      return new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top * 100) / 100)).size;
     });
-    if (copy === "short") expect(titleLineCount).toBe(1);
-    else expect(titleLineCount).toBeGreaterThanOrEqual(2);
+    expect(titleLineCount, `${theme.id} ${copy} ${mode} ${width}px`).toBe(copy === "short" ? 1 : 2);
+
+    if (theme.id === "christmas-traditional") {
+      const leadingRatio = await title.evaluate(element => {
+        const style = getComputedStyle(element);
+        return parseFloat(style.lineHeight) / parseFloat(style.fontSize);
+      });
+      expect(leadingRatio).toBeCloseTo(1.04, 2); // The fix must not increase leading.
+    }
 
     const spacing = await page.evaluate(() => {
       const scene = document.querySelector('[data-testid="christmas-wheel-scene"]')!;
@@ -152,11 +160,15 @@ test("#960 les descendantes du titre restent visibles dans les aperçus et sur l
       const subtitle = scene.querySelector('[data-testid="christmas-wheel-subtitle"]')!;
       return {
         gap: subtitle.getBoundingClientRect().top - title.getBoundingClientRect().bottom,
+        titlePaddingBottom: parseFloat(getComputedStyle(title).paddingBottom),
         sceneWidth: scene.getBoundingClientRect().width,
         expectedRatio: parseFloat(getComputedStyle(subtitle).marginTop) / scene.clientWidth,
       };
     });
-    expect(spacing.gap / spacing.sceneWidth).toBeCloseTo(spacing.expectedRatio, 2);
+    const gapRatio = spacing.gap / spacing.sceneWidth;
+    const gapTolerance = spacing.titlePaddingBottom / spacing.sceneWidth + 0.003;
+    expect(gapRatio).toBeGreaterThanOrEqual(spacing.expectedRatio - gapTolerance);
+    expect(gapRatio).toBeLessThanOrEqual(spacing.expectedRatio + gapTolerance);
 
     const sceneBox = (await scene.boundingBox())!;
     const titleBox = (await title.boundingBox())!;
