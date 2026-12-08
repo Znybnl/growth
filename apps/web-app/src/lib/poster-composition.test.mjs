@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import sharp from "sharp";
 import QRCode from "qrcode";
@@ -139,6 +140,20 @@ test("Noël : titres et logos éditables, visuel indépendant des lots et QR dé
         }
       }
     }
+  }
+});
+
+test("Noël : les décors de roue et d’affiche sont inclus dans le déploiement Vercel", async () => {
+  const vercelIgnore = await readFile(new URL("../../../../.vercelignore", import.meta.url), "utf8");
+  const includedAssets = new Set(vercelIgnore.split(/\r?\n/));
+
+  for (const asset of [
+    "apps/web-app/public/backgrounds/christmas-rose-poster.png",
+    "apps/web-app/public/backgrounds/christmas-rose-wheel.png",
+    "apps/web-app/public/backgrounds/christmas-sage-poster.png",
+    "apps/web-app/public/backgrounds/christmas-sage-wheel.png",
+  ]) {
+    assert.ok(includedAssets.has(`!${asset}`), `${asset} must be exempted from the global raster exclusion`);
   }
 });
 

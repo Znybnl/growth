@@ -44,5 +44,11 @@ node_modules
 !apps/web-app/public/backgrounds/botanical-poster-backdrop.png
 # Keep the production asset required by the Botanique éditorial poster preview and PNG.
 !apps/web-app/public/backgrounds/botanical-editorial-poster-backdrop.webp
+# Keep both Christmas poster and decorative wheel artwork used by the selector,
+# editor preview, and downloadable poster.
+!apps/web-app/public/backgrounds/christmas-rose-poster.png
+!apps/web-app/public/backgrounds/christmas-rose-wheel.png
+!apps/web-app/public/backgrounds/christmas-sage-poster.png
+!apps/web-app/public/backgrounds/christmas-sage-wheel.png
 docs
 supabase

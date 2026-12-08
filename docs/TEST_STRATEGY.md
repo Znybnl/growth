@@ -28,6 +28,8 @@ d’origine et après un redimensionnement à la largeur A5. `test:poster-compos
 vérifie aussi l’échelle de la roue et les dimensions du cadre QR ; le rendu du
 titre contrôle son interligne sur les titres multilignes. Les données sont
 synthétiques et les sauvegardes interceptées.
+Les mêmes contrôles vérifient que les deux images de chaque palette sont
+référencées et servies, et que `.vercelignore` les inclut dans le déploiement.
 
 ## Chargement des vues marchandes — #946, #947, #948
 
