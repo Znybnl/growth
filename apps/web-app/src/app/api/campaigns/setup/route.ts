@@ -7,6 +7,7 @@ import { MerchantInputValidationError, parseCampaignSetupInput } from "@/lib/mer
 import {
   CAMPAIGN_SETUP_ERROR_CODES,
   getCampaignSetupFailureMessage,
+  isAssignedPrizeRemovalError,
   isDuplicateCampaignSetupError,
 } from "@/lib/campaign-setup-errors";
 import { captureProductEvent, merchantDistinctId } from "@/lib/product-analytics";
@@ -231,21 +232,24 @@ export async function POST(request: Request) {
     const isValidationFailure = error instanceof CampaignComplianceError ||
       error instanceof MerchantImageValidationError ||
       error instanceof MerchantInputValidationError;
+    const isAssignedPrizeFailure = isAssignedPrizeRemovalError(error);
     const isDuplicateFailure = isDuplicateCampaignSetupError(error);
     const errorCode = isSecurityFailure
       ? CAMPAIGN_SETUP_ERROR_CODES.security
       : isValidationFailure
         ? CAMPAIGN_SETUP_ERROR_CODES.validation
-        : isDuplicateFailure
-          ? CAMPAIGN_SETUP_ERROR_CODES.duplicateAction
-          : CAMPAIGN_SETUP_ERROR_CODES.server;
+        : isAssignedPrizeFailure
+          ? CAMPAIGN_SETUP_ERROR_CODES.assignedPrize
+          : isDuplicateFailure
+            ? CAMPAIGN_SETUP_ERROR_CODES.duplicateAction
+            : CAMPAIGN_SETUP_ERROR_CODES.server;
     const status = isSecurityFailure
       ? 403
       : error instanceof CampaignComplianceError
         ? error.status
         : error instanceof MerchantImageValidationError || error instanceof MerchantInputValidationError
           ? 400
-          : isDuplicateFailure
+          : isAssignedPrizeFailure || isDuplicateFailure
             ? 409
             : 500;
     const message = getCampaignSetupFailureMessage({

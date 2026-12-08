@@ -4,6 +4,7 @@ import test from "node:test";
 const {
   CAMPAIGN_SETUP_ERROR_CODES,
   getCampaignSetupFailureMessage,
+  isAssignedPrizeRemovalError,
   isDuplicateCampaignSetupError,
 } = await import("./campaign-setup-errors.ts");
 const { MerchantInputValidationError, parseCampaignSetupInput } = await import("./merchant-input.ts");
@@ -57,6 +58,32 @@ test("les doublons de base sont reconnus sans exposer leur message", () => {
   assert.equal(isDuplicateCampaignSetupError({ code: "23505" }), true);
   assert.equal(isDuplicateCampaignSetupError(new Error("duplicate key value violates constraint")), true);
   assert.equal(isDuplicateCampaignSetupError(new Error("database unavailable")), false);
+});
+
+test("le refus de suppression d’un lot attribué devient un conflit actionnable", () => {
+  const databaseError = {
+    code: "P0001",
+    message: "Un lot déjà attribué ne peut pas être supprimé. Détails internes ignorés.",
+  };
+  assert.equal(isAssignedPrizeRemovalError(databaseError), true);
+  assert.equal(
+    isAssignedPrizeRemovalError({
+      code: "P0001",
+      message: "Un lot dÃ©jÃ  attribuÃ© ne peut pas Ãªtre supprimÃ©.",
+    }),
+    true,
+  );
+  assert.equal(isAssignedPrizeRemovalError({ code: "P0001", message: "database unavailable" }), false);
+  assert.equal(isAssignedPrizeRemovalError({ code: "XX000", message: databaseError.message }), false);
+
+  const message = getCampaignSetupFailureMessage({
+    status: 409,
+    errorCode: CAMPAIGN_SETUP_ERROR_CODES.assignedPrize,
+    detail: databaseError.message,
+  });
+  assert.match(message, /gains déjà attribués/);
+  assert.match(message, /suivi des retraits/);
+  assert.doesNotMatch(message, /Détails internes/);
 });
 
 test("les refus du parseur de jeu ont un type de validation explicite", () => {

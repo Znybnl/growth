@@ -3,6 +3,7 @@ export const CAMPAIGN_SETUP_ERROR_CODES = {
   security: "security",
   sessionExpired: "session_expired",
   duplicateAction: "duplicate_action",
+  assignedPrize: "assigned_prize",
   server: "server_error",
 } as const;
 
@@ -14,6 +15,8 @@ const SECURITY_ERROR_MESSAGE =
 const SESSION_ERROR_MESSAGE = "Votre session a expiré. Reconnectez-vous puis réessayez.";
 const DUPLICATE_ACTION_ERROR_MESSAGE =
   "Impossible d’enregistrer ce jeu pour le moment. Vérifiez les actions marketing puis réessayez.";
+const ASSIGNED_PRIZE_ERROR_MESSAGE =
+  "Ce lot est lié à des gains déjà attribués et ne peut pas être supprimé. Conservez-le dans la configuration pour permettre le suivi des retraits.";
 const SERVER_ERROR_MESSAGE =
   "Une erreur serveur a empêché l’enregistrement du jeu. Vos modifications restent dans l’éditeur. Réessayez ; si l’erreur persiste, contactez l’assistance.";
 const NETWORK_ERROR_MESSAGE =
@@ -25,6 +28,15 @@ export function isDuplicateCampaignSetupError(error: unknown) {
   const candidate = error as { code?: unknown; message?: unknown };
   if (candidate.code === "23505") return true;
   return typeof candidate.message === "string" && /duplicate key/i.test(candidate.message);
+}
+
+export function isAssignedPrizeRemovalError(error: unknown) {
+  if (!error || typeof error !== "object") return false;
+
+  const candidate = error as { code?: unknown; message?: unknown };
+  return candidate.code === "P0001" &&
+    typeof candidate.message === "string" &&
+    /\bun lot\b[\s\S]{0,80}\battribu.{0,8}\s+ne peut pas[\s\S]{0,24}\bsupprim/i.test(candidate.message);
 }
 
 export function getCampaignSetupFailureMessage(input: {
@@ -46,6 +58,8 @@ export function getCampaignSetupFailureMessage(input: {
       return SESSION_ERROR_MESSAGE;
     case CAMPAIGN_SETUP_ERROR_CODES.duplicateAction:
       return DUPLICATE_ACTION_ERROR_MESSAGE;
+    case CAMPAIGN_SETUP_ERROR_CODES.assignedPrize:
+      return ASSIGNED_PRIZE_ERROR_MESSAGE;
     case CAMPAIGN_SETUP_ERROR_CODES.server:
       return SERVER_ERROR_MESSAGE;
   }
