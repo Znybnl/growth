@@ -20,7 +20,7 @@ export function ChristmasWheelsFixture({ templateId, mode, initialBackground = "
   const [selected, setSelected] = useState(templateId);
   const [background, setBackground] = useState(initialBackground);
   const [logo, setLogo] = useState<LogoMode>("text");
-  const [heading, setHeading] = useState(copy === "short" ? "Jouez !" : copy === "descenders" ? "gippy\ngippy" : copy === "all-descenders" ? "gippy\njgpqy" : "JOUEZ &\nGAGNEZ");
+  const [heading, setHeading] = useState(copy === "short" ? "Jouez !" : copy === "descenders" ? "gippy\ngippy" : copy === "all-descenders" ? "gfhg\ngjpqy" : "JOUEZ &\nGAGNEZ");
   const [brand, setBrand] = useState("Maison Douceur");
   const [titleColor, setTitleColor] = useState<string>();
   const [clicks, setClicks] = useState(0);
