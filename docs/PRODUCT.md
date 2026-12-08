@@ -461,13 +461,15 @@ L'inscription par formulaire demande uniquement l'acceptation des CGV dans une c
 
 ## Mesure d'usage — #508 et #862
 
-Le site public et l'application présentent Accepter / Refuser et Gérer les
-cookies. Le flux PostHog cookieless limité continue indépendamment de ce choix ;
-celui-ci porte sur le flux PostHog identifié avec cookie/profil marchand et
-Vercel Analytics. La mesure reste distincte de la prospection du marchand et de
-l'acceptation des CGV. Le refus laisse les parcours métier disponibles. Le
-périmètre et les limites sont décrits dans [le plan de tracking](ANALYTICS_TRACKING.md)
-et [le dossier données](DATA_PROCESSING_REGISTER.md).
+Le site public et l'application présentent « Continuer sans accepter » et
+« Accepter les cookies » comme deux choix de premier niveau, ainsi que le
+contrôle permanent « Gérer les cookies ». Le flux PostHog cookieless limité
+continue indépendamment de ce choix ; celui-ci porte sur le flux PostHog
+identifié avec cookie/profil marchand et Vercel Analytics. La mesure reste
+distincte de la prospection du marchand et de l'acceptation des CGV. Le refus
+laisse les parcours métier disponibles. Le périmètre et les limites sont
+décrits dans [le plan de tracking](ANALYTICS_TRACKING.md) et
+[le dossier données](DATA_PROCESSING_REGISTER.md).
 
 ## Démonstration du site marketing — #514
 

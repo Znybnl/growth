@@ -186,6 +186,7 @@ export function syncAnalyticsConsent() {
           }
         }
         if (
+          isPublicGamePage(currentPath) ||
           window.location.pathname === "/reinitialiser-mot-de-passe" ||
           currentPath === "/reinitialiser-mot-de-passe"
         ) return null;
