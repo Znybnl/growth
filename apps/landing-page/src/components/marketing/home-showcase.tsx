@@ -84,7 +84,7 @@ export function HomeHero() {
         <div className={styles.heroPhoneDplus}>
           <Image
             src={heroGame}
-          alt="Jeu Signature Glossy de Maison Sépia : roue prune et lilas, avec une réduction de 10 % à la prochaine visite."
+            alt="Jeu Signature Glossy de Maison Sépia : roue prune et porcelaine taupe, avec une réduction de 10 % à la prochaine visite."
             sizes="(min-width: 1024px) 248px, 40vw"
             className={styles.heroGameDplus}
             loading="eager"

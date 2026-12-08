@@ -332,6 +332,11 @@
 
 /* DA-02 / DA-03: approved D+ header, reassurance and H1 Hero. */
 .heroDplus {
+  --hero-glossy-plum: #503653;
+  --hero-glossy-porcelain-rgb: 216 200 184;
+  --hero-glossy-ivory: #f7f2ec;
+  --hero-glossy-champagne: #a17d57;
+  --hero-glossy-ink: #2b2630;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -342,24 +347,24 @@
   margin: 0 auto;
   padding: clamp(3rem, 5vw, 4.5rem) clamp(0px, 2.78vw, 2.5rem);
 }
-.heroDplus::before { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; background: radial-gradient(ellipse at 78% 42%, rgb(234 216 249 / 0.56), transparent 38%), linear-gradient(112deg, #fbf8ff 0%, #fffcf9 57%, #fff9ee 100%); content: ""; transform: translateX(-50%); }
+.heroDplus::before { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; background: radial-gradient(ellipse at 78% 42%, rgb(var(--hero-glossy-porcelain-rgb) / 0.3), transparent 38%), linear-gradient(112deg, var(--hero-glossy-ivory) 0%, #fffcf9 57%, #f2ece6 100%); content: ""; transform: translateX(-50%); }
 .heroCopyDplus { width: 100%; max-width: 34rem; }
-.heroEyebrowDplus { margin: 0 0 1.25rem; color: var(--dplus-violet); font-size: 0.75rem; font-weight: 750; letter-spacing: 0.12em; line-height: 1.55; text-transform: uppercase; }
-.heroTitleDplus { max-width: none; color: var(--dplus-plum); font-family: var(--dplus-display-font); font-size: clamp(3rem, 4.8vw, 4.5rem); font-weight: 400; letter-spacing: -0.035em; line-height: 1.03; text-wrap: balance; }
+.heroEyebrowDplus { margin: 0 0 1.25rem; color: var(--hero-glossy-plum); font-size: 0.75rem; font-weight: 750; letter-spacing: 0.12em; line-height: 1.55; text-transform: uppercase; }
+.heroTitleDplus { max-width: none; color: var(--hero-glossy-ink); font-family: var(--dplus-display-font); font-size: clamp(3rem, 4.8vw, 4.5rem); font-weight: 400; letter-spacing: -0.035em; line-height: 1.03; text-wrap: balance; }
 .heroTitleDplus > span, .heroTitleDplus > em { display: block; }
-.heroTitleDplus > em { color: var(--dplus-violet); font-style: normal; }
+.heroTitleDplus > em { color: var(--hero-glossy-plum); font-style: normal; }
 .heroDescriptionDplus { max-width: 38rem; margin: 1.5rem 0 0; color: var(--dplus-muted); font-size: clamp(1rem, 1.35vw, 1.125rem); line-height: 1.65; text-wrap: pretty; }
 .heroActionsDplus { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.75rem; }
 .heroActionsDplus > a { min-height: 3.5rem; font-size: 1rem; }
 .heroActionsDplus > .heroSecondaryDplus { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border: 1px solid var(--dplus-border); border-radius: var(--dplus-radius-button); color: var(--dplus-ink); background: var(--dplus-sheet); font-weight: 650; text-decoration: none; transition: color var(--dplus-motion-standard), border-color var(--dplus-motion-standard), background-color var(--dplus-motion-standard); }
 .heroActionsDplus > .heroSecondaryDplus:hover { border-color: var(--dplus-violet); color: var(--dplus-violet); background: var(--dplus-lavender); }
 .heroAssuranceDplus { flex-basis: 100%; margin: 0; color: var(--dplus-muted); font-size: 0.875rem; line-height: 1.5; }
-.heroVisualDplus { position: relative; isolation: isolate; width: 100%; aspect-ratio: 1.18; overflow: hidden; margin: 0; border: 1px solid rgb(182 166 191 / 0.38); border-radius: var(--dplus-radius-composition); background: radial-gradient(ellipse at 86% 14%, rgb(216 184 117 / 0.18), transparent 31%), radial-gradient(ellipse at 18% 18%, rgb(234 216 249 / 0.9), transparent 46%), linear-gradient(135deg, #f4ecff 0%, #fffcf9 60%, #f5eef9 100%); box-shadow: var(--dplus-shadow-hero); }
+.heroVisualDplus { position: relative; isolation: isolate; width: 100%; aspect-ratio: 1.18; overflow: hidden; margin: 0; border: 1px solid rgb(80 54 83 / 0.16); border-radius: var(--dplus-radius-composition); background: radial-gradient(ellipse at 86% 14%, rgb(161 125 87 / 0.12), transparent 31%), radial-gradient(ellipse at 18% 18%, rgb(var(--hero-glossy-porcelain-rgb) / 0.42), transparent 46%), linear-gradient(135deg, var(--hero-glossy-ivory) 0%, #fffcf9 60%, #f3eee8 100%); box-shadow: var(--dplus-shadow-hero); }
 .heroVisualDplus::before { position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: radial-gradient(circle at 83% 19%, rgb(255 255 255 / 0.78) 0 7%, transparent 7.5%); content: ""; }
-.heroOrbitDplus { z-index: 0; top: 50%; left: 50%; color: var(--dplus-violet); opacity: 0.13; transform: translate(-50%, -50%) rotate(-12deg); }
-.heroSparkleDplus { z-index: 1; top: 14%; right: 12%; width: 1rem; color: #b38a45; }
+.heroOrbitDplus { z-index: 0; top: 50%; left: 50%; color: var(--hero-glossy-plum); opacity: 0.12; transform: translate(-50%, -50%) rotate(-12deg); }
+.heroSparkleDplus { z-index: 1; top: 14%; right: 12%; width: 1rem; color: var(--hero-glossy-champagne); }
 .heroPosterDplus { position: absolute; z-index: 2; top: 10%; left: 5%; width: 43%; height: auto; filter: drop-shadow(0 16px 18px rgb(48 32 57 / 0.15)); transform: rotate(-6deg); }
-.heroPhoneDplus { position: absolute; z-index: 3; top: 2%; right: 6%; width: clamp(11.25rem, 16vw, 14.875rem); overflow: hidden; padding: 5px; border: 1px solid var(--dplus-plum); border-radius: 1.8rem; background: var(--dplus-plum); box-shadow: 0 18px 34px rgb(48 32 57 / 0.24); }
+.heroPhoneDplus { position: absolute; z-index: 3; top: 2%; right: 6%; width: clamp(11.25rem, 16vw, 14.875rem); overflow: hidden; padding: 5px; border: 1px solid var(--hero-glossy-plum); border-radius: 1.8rem; background: var(--hero-glossy-plum); box-shadow: 0 18px 34px rgb(43 38 48 / 0.2); }
 .heroGameDplus { display: block; width: 100%; height: auto; aspect-ratio: 9 / 19.5; border-radius: 1.35rem; object-fit: contain; }
 .heroRewardDplus { position: absolute; z-index: 4; right: 4%; bottom: 5%; display: flex; width: min(58%, 16rem); min-height: 3.75rem; align-items: center; gap: 0.625rem; padding: 0.625rem 0.875rem; border-radius: 1rem; background: #ffffff; box-shadow: 0 12px 28px rgb(48 32 57 / 0.16); }
 .heroRewardDplus > span:first-child { display: grid; width: 1.75rem; height: 1.75rem; flex: 0 0 auto; place-items: center; border-radius: 50%; color: var(--dplus-success); background: #e8f4ec; }

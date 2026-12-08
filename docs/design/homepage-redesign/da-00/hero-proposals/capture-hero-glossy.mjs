@@ -5,17 +5,17 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
-const outputDir = resolve(scriptDir, "captures/glossy-palette-v2");
+const outputDir = resolve(scriptDir, "captures/glossy-harmonise");
 const publicDir = resolve(scriptDir, "../../../../../apps/landing-page/public/images/homepage/hero");
 const previewUrl = process.argv[2] ?? "http://localhost:3308/dev/template-rendering-proof";
 const palette = {
   brand: "Maison Sépia",
   business: "retail",
-  background: "#fffcf9",
-  ink: "#24142a",
-  wheelPrimary: "#5d2a6e",
-  wheelSecondary: "#e9d8f9",
-  button: "#5d2a6e",
+  background: "#f7f2ec",
+  ink: "#2b2630",
+  wheelPrimary: "#503653",
+  wheelSecondary: "#d8c8b8",
+  button: "#503653",
   buttonText: "#ffffff",
   font: "playfair",
   headline: "Une surprise à découvrir",
@@ -121,11 +121,11 @@ function deviceSvg(screenshot, width, height) {
 function boardSvg(gamePng, posterPng) {
   const phone = Buffer.from(deviceSvg(gamePng, 366, 800)).toString("base64");
   const paletteItems = [
-    ["Violet signature", "#6C00F6"],
-    ["Prune Glossy", "#5D2A6E"],
-    ["Lilas porcelaine", "#E9D8F9"],
-    ["Ivoire doux", "#FFFCF9"],
-    ["Champagne", "#D8B875"],
+    ["Prune profond", "#503653"],
+    ["Porcelaine taupe", "#D8C8B8"],
+    ["Ivoire chaud", "#F7F2EC"],
+    ["Champagne patiné", "#A17D57"],
+    ["Encre", "#2B2630"],
   ];
   const swatches = paletteItems.map(([label, color], index) => {
     const y = 674 + index * 52;
@@ -133,23 +133,23 @@ function boardSvg(gamePng, posterPng) {
   }).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1220" viewBox="0 0 1600 1220">
     <defs><filter id="shadow" x="-25%" y="-20%" width="150%" height="150%"><feDropShadow dx="0" dy="15" stdDeviation="18" flood-color="#392a3d" flood-opacity=".14"/></filter></defs>
-    <rect width="1600" height="1220" fill="#fffcf9"/><circle cx="1220" cy="520" r="410" fill="#e9d8f9" opacity=".58"/><circle cx="520" cy="110" r="300" fill="#fff8e9" opacity=".86"/>
-    <text x="94" y="86" fill="#6c00f6" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="3">OKADO · HERO GLOSSY</text>
-    <text x="94" y="165" fill="#302039" font-family="Georgia,serif" font-size="58">Maison Sépia</text>
-    <text x="98" y="211" fill="#625368" font-family="Arial,sans-serif" font-size="22">Une surprise à découvrir · −10 % à la prochaine visite</text>
+    <rect width="1600" height="1220" fill="#f7f2ec"/><circle cx="1220" cy="520" r="410" fill="#d8c8b8" opacity=".42"/><circle cx="520" cy="110" r="300" fill="#fffcf9" opacity=".92"/>
+    <text x="94" y="86" fill="#503653" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="3">OKADO · HERO GLOSSY</text>
+    <text x="94" y="165" fill="#2b2630" font-family="Georgia,serif" font-size="58">Maison Sépia</text>
+    <text x="98" y="211" fill="#675e66" font-family="Arial,sans-serif" font-size="22">Une surprise à découvrir · −10 % à la prochaine visite</text>
     <rect x="70" y="260" width="402" height="862" rx="34" fill="#ffffff" filter="url(#shadow)"/><image x="88" y="278" width="366" height="800" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,${phone}"/>
-    <text x="271" y="1160" text-anchor="middle" fill="#625368" font-family="Arial,sans-serif" font-size="17" font-weight="700">JEU SIGNATURE GLOSSY</text>
+    <text x="271" y="1160" text-anchor="middle" fill="#675e66" font-family="Arial,sans-serif" font-size="17" font-weight="700">JEU SIGNATURE GLOSSY</text>
     <rect x="562" y="290" width="374" height="529" rx="18" fill="#ffffff" filter="url(#shadow)"/><image x="574" y="302" width="350" height="505" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,${posterPng.toString("base64")}"/>
-    <text x="749" y="853" text-anchor="middle" fill="#625368" font-family="Arial,sans-serif" font-size="17" font-weight="700">AFFICHE A4 · ÉLÉGANCE</text>
-    <rect x="1004" y="290" width="510" height="270" rx="24" fill="#fffdf9" filter="url(#shadow)"/>
-    <text x="1044" y="348" fill="#6c00f6" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2">PALETTE ACCORDÉE</text>
-    <text x="1044" y="398" fill="#302039" font-family="Georgia,serif" font-size="29">Violet, lilas et ivoire</text>
-    <text x="1044" y="440" fill="#625368" font-family="Arial,sans-serif" font-size="18">Le violet Okado signe les actions ; la roue</text>
-    <text x="1044" y="470" fill="#625368" font-family="Arial,sans-serif" font-size="18">Glossy associe prune et lilas. L’affiche</text>
-    <text x="1044" y="500" fill="#625368" font-family="Arial,sans-serif" font-size="18">Élégance apporte l’ivoire et le champagne.</text>
-    <rect x="1004" y="590" width="510" height="385" rx="24" fill="#ffffff" filter="url(#shadow)"/>
-    <text x="1044" y="650" fill="#6c00f6" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2">COULEURS</text>${swatches}
-    <text x="94" y="1190" fill="#625368" font-family="Arial,sans-serif" font-size="13">Rendu du vrai éditeur et de la prévisualisation Okado · le QR de la fixture pointe vers localhost et n’est pas opérationnel en production.</text>
+    <text x="749" y="853" text-anchor="middle" fill="#675e66" font-family="Arial,sans-serif" font-size="17" font-weight="700">AFFICHE A4 · ÉLÉGANCE</text>
+    <rect x="1004" y="290" width="510" height="270" rx="24" fill="#fffcf9" filter="url(#shadow)"/>
+    <text x="1044" y="348" fill="#503653" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2">PALETTE ACCORDÉE</text>
+    <text x="1044" y="398" fill="#2b2630" font-family="Georgia,serif" font-size="29">Prune, porcelaine, champagne</text>
+    <text x="1044" y="440" fill="#675e66" font-family="Arial,sans-serif" font-size="18">Le prune signe le jeu ; la porcelaine taupe</text>
+    <text x="1044" y="470" fill="#675e66" font-family="Arial,sans-serif" font-size="18">et l’ivoire en adoucissent le fond. Le champagne</text>
+    <text x="1044" y="500" fill="#675e66" font-family="Arial,sans-serif" font-size="18">de l’affiche Élégance reste un accent discret.</text>
+    <rect x="1004" y="590" width="510" height="385" rx="24" fill="#fffcf9" filter="url(#shadow)"/>
+    <text x="1044" y="650" fill="#503653" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2">COULEURS DU JEU</text>${swatches}
+    <text x="94" y="1190" fill="#675e66" font-family="Arial,sans-serif" font-size="13">Le violet Okado reste réservé aux appels à l’action du site. Rendu du vrai éditeur ; le QR de la fixture pointe vers localhost et n’est pas opérationnel en production.</text>
   </svg>`;
 }
 
@@ -163,22 +163,16 @@ try {
   const posterPng = await capturePoster(browser);
   const boardPng = await sharp(Buffer.from(boardSvg(gamePng, posterPng))).png().toBuffer();
   await Promise.all([
-    writeFile(resolve(outputDir, "game-signature-glossy-palette-v2.png"), gamePng),
+    writeFile(resolve(outputDir, "game-signature-glossy-harmonise.png"), gamePng),
     writeFile(resolve(outputDir, "poster-maison-sepia-elegance.png"), posterPng),
-    writeFile(resolve(outputDir, "hero-glossy-palette-v2.png"), boardPng),
+    writeFile(resolve(outputDir, "hero-glossy-harmonise.png"), boardPng),
     sharp(gamePng).webp({ quality: 90, effort: 6 }).toFile(resolve(publicDir, "maison-sepia-signature-glossy.webp")),
-    sharp(posterPng).webp({ quality: 92, effort: 6 }).toFile(resolve(publicDir, "maison-sepia-poster-elegance.webp")),
     writeFile(resolve(outputDir, "manifest.json"), `${JSON.stringify({
       capturedAt: new Date().toISOString(),
       source: "CampaignLivePreview et PosterEditor réels dans le web-app local, route de fixture sans session ni appel métier",
       campaign: { brand: palette.brand, title: palette.headline, reward: "−10 % à la prochaine visite", poster: "Élégance A4", qr: "http://localhost:3308/campaign/template-proof-campaign (fixture locale, non opérationnelle en production)" },
-      palette: { brandViolet: "#6c00f6", glossyPlum: palette.wheelPrimary, wheelCenter: palette.button, porcelainLilac: palette.wheelSecondary, softIvory: palette.background, champagne: "#d8b875", ink: palette.ink },
-      files: ["game-signature-glossy-palette-v2.png", "poster-maison-sepia-elegance.png", "hero-glossy-palette-v2.png"],
-      landingCaptures: [1440, 768, 390, 320].map((width) => ({
-        width,
-        hero: `landing-hero-${width}.webp`,
-        fullPage: width <= 390 ? `landing-full-${width}.png` : `landing-full-${width}.webp`,
-      })),
+      palette: { glossyPlum: palette.wheelPrimary, wheelCenter: palette.button, porcelainTaupe: palette.wheelSecondary, warmIvory: palette.background, patinatedChampagne: "#a17d57", ink: palette.ink, brandCta: "#6c00f6" },
+      files: ["game-signature-glossy-harmonise.png", "poster-maison-sepia-elegance.png", "hero-glossy-harmonise.png"],
       webAssets: ["apps/landing-page/public/images/homepage/hero/maison-sepia-signature-glossy.webp", "apps/landing-page/public/images/homepage/hero/maison-sepia-poster-elegance.webp"],
     }, null, 2)}\n`, "utf8"),
   ]);

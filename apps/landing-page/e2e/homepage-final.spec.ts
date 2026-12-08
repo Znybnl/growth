@@ -29,7 +29,12 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   ]);
   expect(heroPalette).toBe("#6c00f6");
   expect(heroButtonColor).toBe(navigationButtonColor);
-  await expect(page.getByAltText(/roue prune et lilas/)).toBeVisible();
+  const heroVisualBackground = await hero.locator("figure").evaluate(element => getComputedStyle(element).backgroundImage);
+  expect(heroVisualBackground).toContain("161, 125, 87");
+  expect(heroVisualBackground).toContain("216, 200, 184");
+  expect(heroVisualBackground).toContain("247, 242, 236");
+  expect(heroVisualBackground).not.toContain("234, 216, 249");
+  await expect(page.getByAltText(/roue prune et porcelaine taupe/)).toBeVisible();
   const gallery = page.locator("#modeles");
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
   const activityFilter = gallery.getByRole("group", { name: "Filtrer par activité" });
