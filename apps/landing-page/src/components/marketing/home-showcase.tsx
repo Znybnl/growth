@@ -250,13 +250,13 @@ export function HowItWorks() {
             <figure className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`}>
               <Image
                 src={step01CreateGame}
-                alt="Une commerçante prépare une roue et règle les couleurs de son jeu dans l’éditeur Okado."
+                alt="Une commerçante prépare l’apparence de sa roue de jeu sur ordinateur."
                 sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, 40vw"
                 className={styles.da05IllustrationImage}
                 data-how-it-works-illustration="create-game"
               />
               <figcaption className={styles.da05Caption}>
-                Préparez votre jeu dans l’éditeur Okado
+                Préparez votre jeu sur ordinateur
               </figcaption>
             </figure>
             <div className={styles.da05Copy}>
@@ -273,7 +273,7 @@ export function HowItWorks() {
             <figure className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`}>
               <Image
                 src={step02DisplayQr}
-                alt="Une commerçante installe une affiche de jeu avec QR code dans son établissement."
+                alt="Une commerçante installe une affiche de jeu avec QR code et prépare des supports imprimés dans son établissement."
                 sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, 40vw"
                 className={styles.da05IllustrationImage}
                 data-how-it-works-illustration="display-qr"
@@ -296,7 +296,7 @@ export function HowItWorks() {
             <figure className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`}>
               <Image
                 src={step03CustomerPlays}
-                alt="Un client joue à la roue de la fortune Okado sur son téléphone dans une boutique."
+                alt="Une cliente s’apprête à lancer une roue de jeu sur son smartphone, dans une boutique."
                 sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, 40vw"
                 className={styles.da05IllustrationImage}
                 data-how-it-works-illustration="customer-plays"
@@ -320,7 +320,7 @@ export function HowItWorks() {
               <div className={styles.da05RewardProof}>
                 <Image
                   src={step04PrizeEmail}
-                alt="Une personne consulte sur son ordinateur l’e-mail qui confirme un gain et présente le cadeau."
+                  alt="Une personne consulte sur son ordinateur un e-mail annonçant un cadeau gagné."
                   sizes="(min-width: 1024px) 16vw, (min-width: 768px) 36vw, 40vw"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="prize-email"

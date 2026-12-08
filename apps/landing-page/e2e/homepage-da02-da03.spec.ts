@@ -26,7 +26,7 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
 
   const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
   const heading = hero.getByRole("heading", { level: 1 });
-  const game = hero.getByAltText(/Jeu Beauty Pop de Maison Botanique/);
+  const game = hero.getByAltText(/Jeu Signature Glossy de Maison Sépia/);
   const trial = page.locator("[data-site-header]").getByRole("link", { name: "Essai gratuit", exact: true });
 
   await expect(heading).toBeVisible();
@@ -83,7 +83,7 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
     if (width === 320) {
       const overlap = await page.evaluate(() => {
         const reward = document.querySelector('#hero aside[aria-label^="Exemple de gain confirmé"]')!.getBoundingClientRect();
-        const phone = document.querySelector('#hero img[alt^="Jeu Beauty Pop"]')!.parentElement!.getBoundingClientRect();
+        const phone = document.querySelector('#hero img[alt^="Jeu Signature Glossy"]')!.parentElement!.getBoundingClientRect();
         return !(reward.right <= phone.left || reward.left >= phone.right || reward.bottom <= phone.top || reward.top >= phone.bottom);
       });
       expect(overlap, "the reward confirmation must not cover the phone or wheel at 320px").toBe(false);
