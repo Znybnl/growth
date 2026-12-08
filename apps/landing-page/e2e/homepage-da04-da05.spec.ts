@@ -42,12 +42,21 @@ test("DA-04/DA-05 : compositions, ressources, lisibilité et accessibilité resp
   await expect(benefits.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfair/i);
   await expect(steps.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfair/i);
   await expect(benefits.getByRole("heading", { name: "Fidélisez vos clients" })).toBeVisible();
-  await expect(benefits.getByRole("heading", { name: "Animez votre commerce et gagnez en visibilité" })).toBeVisible();
-  await expect(benefits.getByText(/découvrir votre fiche Google et à partager leur expérience/)).toBeVisible();
+  await expect(benefits.getByRole("heading", { name: "Animez votre commerce" })).toBeVisible();
   await expect(benefits.getByText(/Les avis restent facultatifs et indépendants du jeu et des gains\./)).toBeVisible();
   await expect(benefits.getByText(/Le consentement marketing est facultatif et ne conditionne ni le jeu ni le gain\./)).toBeVisible();
+  const localVisibility = page.locator("#cas-usage");
+  await expect(localVisibility.getByRole("heading", { name: "Faites parler de votre établissement." })).toBeVisible();
+  await expect(localVisibility.getByText(/découvrir votre fiche Google et à partager leur expérience/)).toBeVisible();
+  await expect(localVisibility.getByText(/Les avis restent facultatifs\. Ils ne conditionnent ni la participation au jeu ni l’obtention d’un cadeau\./)).toBeVisible();
   await expect(steps.getByRole("heading", { level: 2 })).toHaveText("Votre premier jeu en quatre étapes.");
   await expect(steps.locator(":scope > div > ol > li")).toHaveCount(4);
+  const suppliedIllustrations = steps.locator("img[data-how-it-works-illustration]");
+  await expect(suppliedIllustrations).toHaveCount(4);
+  await expect(suppliedIllustrations.nth(0)).toHaveAttribute("data-how-it-works-illustration", "create-game");
+  await expect(suppliedIllustrations.nth(1)).toHaveAttribute("data-how-it-works-illustration", "display-qr");
+  await expect(suppliedIllustrations.nth(2)).toHaveAttribute("data-how-it-works-illustration", "customer-plays");
+  await expect(suppliedIllustrations.nth(3)).toHaveAttribute("data-how-it-works-illustration", "prize-email");
   await expect(steps.getByRole("link", { name: /Découvrir les affiches et QR/ })).toHaveAttribute("href", "/affiches-qr-code");
   await expect(steps.getByRole("link", { name: /Créer mon premier jeu/ })).toHaveAttribute("href", "https://app.okado.app/inscription");
 
@@ -71,6 +80,7 @@ test("DA-04/DA-05 : compositions, ressources, lisibilité et accessibilité resp
       for (const image of await section.locator("img:visible").all()) {
         await image.evaluate(element => (element as HTMLImageElement).decode());
         const alt = await image.getAttribute("alt");
+        const illustrationName = await image.getAttribute("data-how-it-works-illustration");
         const dimensions = await image.evaluate(element => {
           const imageElement = element as HTMLImageElement;
           const box = imageElement.getBoundingClientRect();
@@ -81,13 +91,18 @@ test("DA-04/DA-05 : compositions, ressources, lisibilité et accessibilité resp
           };
         });
         expect(dimensions.loaded, `${label} image loads at ${width}px`).toBe(true);
+        if (illustrationName) {
+          expect(alt, `${illustrationName} has a useful alternative text`).not.toBe("");
+          const ratioDifference = Math.abs(dimensions.renderedRatio - dimensions.sourceRatio) / dimensions.sourceRatio;
+          expect(ratioDifference, `${illustrationName} keeps its native illustration proportions at ${width}px`).toBeLessThan(0.015);
+        }
         if (alt?.startsWith("Ticket à gratter de La petite boutique")) {
           expect(dimensions.renderedRatio, "the authentic scratch game keeps its native phone proportions").toBeCloseTo(dimensions.sourceRatio, 2);
         }
       }
 
-      if (width === 1280) {
-        await section.screenshot({ path: testInfo.outputPath(`homepage-${label}-1280x720.png`), animations: "disabled" });
+      if (width === 1280 || (label === "etapes" && [1440, 768, 390, 320].includes(width))) {
+        await section.screenshot({ path: testInfo.outputPath(`homepage-${label}-${width}x${height}.png`), animations: "disabled" });
       }
     }
 

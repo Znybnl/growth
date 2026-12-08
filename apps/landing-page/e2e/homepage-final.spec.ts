@@ -19,6 +19,17 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
+  const hero = page.locator("#hero");
+  const heroPrimary = page.getByRole("link", { name: "Créer mon premier jeu" }).first();
+  const navigationPrimary = page.getByRole("link", { name: "Essai gratuit" });
+  const heroPalette = await hero.evaluate(element => getComputedStyle(element).getPropertyValue("--dplus-violet").trim());
+  const [heroButtonColor, navigationButtonColor] = await Promise.all([
+    heroPrimary.evaluate(element => getComputedStyle(element).backgroundColor),
+    navigationPrimary.evaluate(element => getComputedStyle(element).backgroundColor),
+  ]);
+  expect(heroPalette).toBe("#6c00f6");
+  expect(heroButtonColor).toBe(navigationButtonColor);
+  await expect(page.getByAltText(/roue prune et lilas/)).toBeVisible();
   const gallery = page.locator("#modeles");
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
   const activityFilter = gallery.getByRole("group", { name: "Filtrer par activité" });
@@ -28,7 +39,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await expect(rail.locator("article").nth(1)).toContainText("Road trip");
   await expect(rail.locator("article").nth(2)).toContainText("Signature");
   await expect(rail.locator("article").nth(3)).toContainText("Vert bouteille & rubans");
-  await expect(rail.locator("article").nth(4)).toContainText("Signature Glossy");
+  await expect(rail.getByRole("button", { name: /Agrandir Signature Glossy/ })).toHaveCount(1);
   await expect(gallery).not.toContainText(/Confetti|Exemple fictif|données de démonstration/i);
   expect(catalog).toHaveLength(40);
   expect(await rail.evaluate(element => element.scrollWidth)).toBeGreaterThan(await rail.evaluate(element => element.clientWidth));
@@ -93,12 +104,12 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await demo.getByRole("button", { name: "Roue de la fortune", exact: true }).click();
   await expect(scratch).toHaveAttribute("aria-pressed", "false");
 
-  const simulator = page.getByRole("region", { name: /rentabiliser Okado/ });
+  const simulator = page.getByRole("region", { name: /rentable pour vous/ });
   const result = simulator.locator("output");
   const basket = simulator.getByRole("spinbutton", { name: "Panier moyen HT (€)" });
   const rate = simulator.getByRole("spinbutton", { name: "Taux de marge (%)" });
   const gift = simulator.getByRole("spinbutton", { name: "Coût du cadeau par achat supplémentaire (€)" });
-  await expect(result).toHaveText("2 achats supplémentaires par mois");
+  await expect(result).toHaveText("2 achats supplémentaires par mois pour couvrir vos coûts.");
   for (const [input, value, expected, reset] of [
     [gift, "21", /doit être positive/, "4"],
     [gift, "22", /doit être positive/, "4"],
@@ -113,13 +124,38 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     await expect(result).toHaveText(expected);
     await input.fill(reset);
   }
+  await page.evaluate(async step => {
+    document.documentElement.style.scrollBehavior = "auto";
+    const waitForPaint = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    let position = 0;
+    while (position < document.documentElement.scrollHeight) {
+      window.scrollTo(0, position);
+      await waitForPaint();
+      position += step;
+    }
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await waitForPaint();
+  }, Math.max(240, Math.round(page.viewportSize()!.height * 0.8)));
   await page.locator("main img").evaluateAll(images => Promise.all(images.filter(image => !image.closest("#modeles")).map(image => {
     const img = image as HTMLImageElement;
     img.loading = "eager";
     return img.decode();
   })));
+  await page.addStyleTag({ content: "main.okado-dplus > section { content-visibility: visible !important; contain-intrinsic-size: none !important; }" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(errors).toEqual([]);
   await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator("#hero").screenshot({ path: info.outputPath("hero.png"), animations: "disabled" });
   await page.screenshot({ path: info.outputPath("accueil.png"), fullPage: true, animations: "disabled" });
+
+  const canadaPage = await context.newPage();
+  await canadaPage.goto("/?country=CA");
+  const canadaSimulator = canadaPage.getByRole("region", { name: /rentable pour vous/ });
+  await expect(canadaPage.getByText("CAD / mois")).toBeVisible();
+  await expect(canadaPage.getByText("Prix affiché pour le Canada. Taxes calculées au moment de la facturation.")).toBeVisible();
+  await expect(canadaSimulator.getByText("Abonnement France · 20 € HT par mois.")).toBeVisible();
+  const canadaBasket = canadaSimulator.getByRole("spinbutton", { name: "Panier moyen HT (€)" });
+  await canadaBasket.fill("40");
+  await expect(canadaSimulator.locator("output")).toHaveText("1 achat supplémentaire par mois pour couvrir vos coûts.");
+  await canadaPage.close();
 });

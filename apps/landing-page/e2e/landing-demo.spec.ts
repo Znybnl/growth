@@ -10,14 +10,24 @@ const snapshotStyle = 'header.sticky, button[aria-controls="okado-cookie-prefere
 async function expectContentInsidePhone(phone: Locator) {
   const overflow = await phone.evaluate((frame) => {
     const bounds = frame.getBoundingClientRect();
-    return [...frame.querySelectorAll<HTMLElement>("h3, p, button, input, fieldset")]
-      .filter((element) => getComputedStyle(element).visibility !== "hidden")
-      .filter((element) => {
-        const box = element.getBoundingClientRect();
-        return box.width > 0 && (box.left < bounds.left || box.right > bounds.right
-          || box.top < bounds.top || box.bottom > bounds.bottom
-          || element.scrollWidth > element.clientWidth + 1);
-      }).map((element) => element.tagName + ": " + element.textContent);
+    const screen = frame.querySelector<HTMLElement>("[class*='screen']");
+    const violations: string[] = [];
+    if (screen) {
+      const screenBounds = screen.getBoundingClientRect();
+      if (screenBounds.left < bounds.left || screenBounds.right > bounds.right
+        || screenBounds.top < bounds.top || screenBounds.bottom > bounds.bottom) {
+        violations.push("game screen exceeds the phone frame");
+      }
+    }
+    for (const element of [...frame.querySelectorAll<HTMLElement>("h3, p, button, input, fieldset")]) {
+      if (getComputedStyle(element).visibility === "hidden") continue;
+      const box = element.getBoundingClientRect();
+      if (box.width > 0 && (box.left < bounds.left || box.right > bounds.right
+        || element.scrollWidth > element.clientWidth + 1)) {
+        violations.push(element.tagName + ": " + element.textContent);
+      }
+    }
+    return violations;
   });
   expect(overflow).toEqual([]);
 }

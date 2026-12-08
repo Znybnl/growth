@@ -38,7 +38,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await expect(sectors.getByRole("link", { name: /Explorer la restauration/ })).toHaveAttribute("href", "/restaurants");
     await expect(sectors.getByRole("link", { name: /Essayer le ticket boutique/ })).toHaveAttribute("href", "#demo-retail");
     await expect(sectors).toContainText("visibilité locale");
-    await expect(sectors).toContainText("la publication d’un avis ne conditionne ni la participation au jeu ni l’obtention d’un gain");
+    await expect(sectors).toContainText("Les avis restent facultatifs. Ils ne conditionnent ni la participation au jeu ni l’obtention d’un cadeau.");
 
     await page.goto("/#demo-beauty");
     const demo = page.locator("#demo");
@@ -84,7 +84,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await expect(economics.getByRole("heading", { level: 2 })).toHaveText("Une offre simple. Des coûts explicites.");
     await expect(economics.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfairDisplay/i);
     const result = economics.locator("output");
-    await expect(result).toHaveText("2 achats supplémentaires par mois");
+    await expect(result).toHaveText("2 achats supplémentaires par mois pour couvrir vos coûts.");
     await expect(economics.getByRole("link", { name: /Essayer Okado gratuitement/ })).toHaveAttribute("href", "https://app.okado.app/inscription");
     await expect(economics.getByRole("link", { name: /Essayer gratuitement/ })).toHaveAttribute("href", "https://app.okado.app/inscription");
 
@@ -95,7 +95,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     const basketRange = economics.getByRole("slider", { name: "Ajuster visuellement panier moyen ht (€)" });
     await basket.fill("40");
     await expect(basketRange).toHaveValue("40");
-    await expect(result).toHaveText("1 achat supplémentaire par mois");
+    await expect(result).toHaveText("1 achat supplémentaire par mois pour couvrir vos coûts.");
     await basketRange.focus();
     await page.keyboard.press("Home");
     await expect(basket).toHaveValue("0");
@@ -122,6 +122,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await page.goto("/?country=CA#tarifs");
     await expect(economics).toContainText("29 $");
     await expect(economics).toContainText("Taxes calculées au moment de la facturation.");
+    await expect(economics).toContainText("Abonnement France · 20 € HT par mois.");
     await page.goto("/?country=FR#tarifs");
     await expect(economics).toContainText("20 €");
     await expect(economics).toContainText("24,00 € TTC en France avec TVA à 20 %.");

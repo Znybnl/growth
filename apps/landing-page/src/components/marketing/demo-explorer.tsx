@@ -50,7 +50,7 @@ export function DemoExplorer({ sector, compact = false }: { sector?: DemoSector;
             </button>
           ))}
         </div>
-        <aside className={styles.homeStory} data-testid="demo-context-card" aria-live="polite" aria-atomic="true">
+        <aside className={`${styles.homeStory}${stage === 2 ? "" : ` ${styles.homeStoryIntro}`}`} data-testid="demo-context-card" aria-live="polite" aria-atomic="true">
           {stage === 2 ? <>
             <p className={styles.homeStoryEyebrow}>Le parcours de vos clients</p>
             <h3>Imaginez cette expérience avec votre propre marque.</h3>

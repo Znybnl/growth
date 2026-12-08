@@ -1,24 +1,21 @@
 import Link from "next/link";
 import Image, { getImageProps } from "next/image";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, LockKeyhole, MapPin, QrCode, ScanLine } from "lucide-react";
 import merchantDashboard from "../../../public/images/homepage/da-08-09/merchant/dashboard-overview.webp";
 import merchantDashboardMobile from "../../../public/images/homepage/da-08-09/merchant/dashboard-mobile.webp";
 import merchantGamePreview from "../../../public/images/homepage/catalog/catalog-beauty-pop.webp";
-import merchantGainStatus from "../../../public/images/homepage/da-08-09/merchant/gain-status.webp";
-import merchantGainAction from "../../../public/images/homepage/da-08-09/merchant/gain-action.webp";
 import vis10Desktop from "../../../public/images/homepage/da-04-05/vis-10-desktop.webp";
 import vis11Desktop from "../../../public/images/homepage/da-04-05/vis-11-desktop.webp";
 import vis11Mobile from "../../../public/images/homepage/da-04-05/vis-11-mobile-optimized.webp";
-import editorAppearance from "../../../public/images/homepage/da-04-05/editor-appearance.webp";
-import editorAppearanceMobile from "../../../public/images/homepage/da-04-05/editor-appearance-mobile.webp";
+import step01CreateGame from "../../../public/images/homepage/how-it-works/step-01-create-game.webp";
+import step02DisplayQr from "../../../public/images/homepage/how-it-works/step-02-display-qr.webp";
+import step03CustomerPlays from "../../../public/images/homepage/how-it-works/step-03-customer-plays.webp";
+import step04PrizeEmail from "../../../public/images/homepage/how-it-works/step-04-prize-email.webp";
 import posterMaisonBotanique from "../../../public/images/homepage/da-04-05/poster-maison-botanique.svg";
 import posterAgenceVoyage from "../../../public/images/homepage/da-04-05/poster-agence-voyage.svg";
-import posterQrAlone from "../../../public/images/homepage/da-04-05/poster-qr-alone.svg";
-import retailScratchPlay from "../../../public/images/homepage/da-04-05/retail-scratch-play.png";
-import retailGainConfirmation from "../../../public/images/homepage/da-04-05/retail-gain-confirmation.png";
 import retailGainEmail from "../../../public/images/homepage/da-04-05/retail-gain-email.png";
-import heroPoster from "../../../public/images/homepage/maison-botanique.svg";
-import heroGame from "../../../public/images/game-beauty-pop.webp";
+import heroPoster from "../../../public/images/homepage/hero/maison-sepia-poster-elegance.webp";
+import heroGame from "../../../public/images/homepage/hero/maison-sepia-signature-glossy.webp";
 import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-desktop.webp";
 import beautySectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-mobile.webp";
 import restaurantSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-33-restaurant-desktop.webp";
@@ -72,13 +69,13 @@ export function HomeHero() {
       </div>
       <figure
         className={styles.heroVisualDplus}
-        aria-label="Affiche et jeu de démonstration Maison Botanique"
+        aria-label="Affiche et jeu de démonstration Maison Sépia"
       >
         <span className={`${styles.heroOrbitDplus} dplus-motif-wheel`} aria-hidden="true" />
         <span className={`${styles.heroSparkleDplus} dplus-motif-surprise`} aria-hidden="true" />
         <Image
           src={heroPoster}
-          alt="Affiche de démonstration Maison Botanique avec QR code de prévisualisation non opérationnel."
+          alt="Affiche Maison Sépia avec QR code local de démonstration non opérationnel."
           sizes="(min-width: 1024px) 290px, 44vw"
           className={styles.heroPosterDplus}
           fetchPriority="high"
@@ -87,7 +84,7 @@ export function HomeHero() {
         <div className={styles.heroPhoneDplus}>
           <Image
             src={heroGame}
-            alt="Jeu Beauty Pop de Maison Botanique : roue de fortune rose et or avec un lot de réduction pour une prochaine visite."
+          alt="Jeu Signature Glossy de Maison Sépia : roue prune et lilas, avec une réduction de 10 % à la prochaine visite."
             sizes="(min-width: 1024px) 248px, 40vw"
             className={styles.heroGameDplus}
             loading="eager"
@@ -101,8 +98,8 @@ export function HomeHero() {
           <span><strong>Gain confirmé</strong><small>−10 % à la prochaine visite</small></span>
         </aside>
         <figcaption className="sr-only">
-          Affiche Maison Botanique et aperçu du jeu Beauty Pop. Le gain présenté
-          correspond à une réduction visible sur la roue.
+          Affiche Maison Sépia et aperçu du jeu Signature Glossy pour la même campagne.
+          La réduction de 10 % annoncée figure parmi les gains visibles sur la roue.
         </figcaption>
       </figure>
     </section>
@@ -188,11 +185,10 @@ export function ValueBenefits() {
             </picture>
             <div className={styles.da04SideCopy}>
               <p className={styles.da04CardEyebrow}>02 · Visibilité locale</p>
-              <h3>Animez votre commerce et gagnez en visibilité</h3>
+              <h3>Animez votre commerce</h3>
               <p>
-                Animez votre établissement avec un jeu à vos couleurs.
-                Encouragez vos clients à découvrir votre fiche Google et à
-                partager leur expérience.
+                Intégrez une expérience ludique à votre accueil pour rythmer la
+                relation avec vos clients.
               </p>
             </div>
             <p className={styles.da04Independence}>
@@ -250,37 +246,17 @@ export function HowItWorks() {
           </p>
         </header>
         <ol className={styles.da05Grid}>
-          <li className={`${styles.da05Card} ${styles.da05CardEditor}`}>
-            <figure className={`${styles.da05Visual} ${styles.da05EditorVisual}`}>
-              <div
-                className={styles.da05EditorCrops}
-                role="img"
-                aria-label="Éditeur Okado : choix du modèle et aperçu du jeu sur smartphone."
-              >
-                <div className={styles.da05EditorSettingsCrop}>
-                  <Image
-                    src={editorAppearance}
-                    alt=""
-                    sizes="(min-width: 1024px) 20vw, 40vw"
-                  />
-                </div>
-                <div className={styles.da05EditorPreviewCrop}>
-                  <Image
-                    src={editorAppearance}
-                    alt=""
-                    sizes="(min-width: 1024px) 12vw, 28vw"
-                  />
-                </div>
-              </div>
-              <picture className={styles.da05EditorMobile}>
-                <Image
-                  src={editorAppearanceMobile}
-                  alt=""
-                  sizes="(max-width: 767px) 30vw, 1px"
-                />
-              </picture>
+          <li className={styles.da05Card}>
+            <figure className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`}>
+              <Image
+                src={step01CreateGame}
+                alt="Une commerçante prépare une roue et règle les couleurs de son jeu dans l’éditeur Okado."
+                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, 40vw"
+                className={styles.da05IllustrationImage}
+                data-how-it-works-illustration="create-game"
+              />
               <figcaption className={styles.da05Caption}>
-                Modèle sélectionné · aperçu sur téléphone
+                Préparez votre jeu dans l’éditeur Okado
               </figcaption>
             </figure>
             <div className={styles.da05Copy}>
@@ -293,36 +269,17 @@ export function HowItWorks() {
             </div>
           </li>
 
-          <li className={`${styles.da05Card} ${styles.da05CardPosters}`}>
-            <figure className={`${styles.da05Visual} ${styles.da05PosterVisual}`}>
-              <div className={styles.da05PosterComposition}>
-                <div className={`${styles.da05PosterSheet} ${styles.da05PosterA4}`}>
-                  <Image
-                    src={posterMaisonBotanique}
-                    alt="Affiche Maison Botanique."
-                    sizes="(min-width: 1024px) 10vw, 23vw"
-                  />
-                  <span>A4</span>
-                </div>
-                <div className={`${styles.da05PosterSheet} ${styles.da05PosterA5}`}>
-                  <Image
-                    src={posterAgenceVoyage}
-                    alt="Affiche Agence Voyage."
-                    sizes="(min-width: 1024px) 9vw, 21vw"
-                  />
-                  <span>A5</span>
-                </div>
-                <div className={styles.da05QrSolo}>
-                  <Image
-                    src={posterQrAlone}
-                    alt=""
-                    sizes="64px"
-                  />
-                  <span>QR seul</span>
-                </div>
-              </div>
+          <li className={styles.da05Card}>
+            <figure className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`}>
+              <Image
+                src={step02DisplayQr}
+                alt="Une commerçante installe une affiche de jeu avec QR code dans son établissement."
+                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, 40vw"
+                className={styles.da05IllustrationImage}
+                data-how-it-works-illustration="display-qr"
+              />
               <figcaption className={styles.da05Caption}>
-                Affiches et QR code à télécharger
+                Affichez le QR code dans votre établissement
               </figcaption>
             </figure>
             <div className={styles.da05Copy}>
@@ -335,16 +292,17 @@ export function HowItWorks() {
             </div>
           </li>
 
-          <li className={`${styles.da05Card} ${styles.da05CardPhone}`}>
-            <figure className={`${styles.da05Visual} ${styles.da05PhoneVisual}`}>
+          <li className={styles.da05Card}>
+            <figure className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`}>
               <Image
-                src={retailScratchPlay}
-                alt="Ticket à gratter de La petite boutique, prêt à être révélé sur smartphone."
-                sizes="(min-width: 1024px) 12vw, (min-width: 768px) 24vw, 36vw"
-                className={styles.da05PhoneImage}
+                src={step03CustomerPlays}
+                alt="Un client joue à la roue de la fortune Okado sur son téléphone dans une boutique."
+                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, 40vw"
+                className={styles.da05IllustrationImage}
+                data-how-it-works-illustration="customer-plays"
               />
               <figcaption className={styles.da05Caption}>
-                Le ticket s’ouvre sur téléphone
+                Le jeu s’ouvre sur le téléphone du client
               </figcaption>
             </figure>
             <div className={styles.da05Copy}>
@@ -357,22 +315,25 @@ export function HowItWorks() {
             </div>
           </li>
 
-          <li className={`${styles.da05Card} ${styles.da05CardGain}`}>
-            <figure className={`${styles.da05Visual} ${styles.da05GainVisual}`}>
-              <Image
-                src={retailGainConfirmation}
-                alt="Confirmation du gain Produit découverte pour La petite boutique, avec le QR de retrait."
-                sizes="(min-width: 1024px) 11vw, (min-width: 768px) 22vw, 35vw"
-                className={styles.da05GainImage}
-              />
-              <Image
-                src={retailGainEmail}
-                alt="E-mail de gain Produit découverte adressé à Camille."
-                sizes="(min-width: 1024px) 11vw, (min-width: 768px) 22vw, 35vw"
-                className={styles.da05GainImage}
-              />
+          <li className={styles.da05Card}>
+            <figure className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`}>
+              <div className={styles.da05RewardProof}>
+                <Image
+                  src={step04PrizeEmail}
+                alt="Une personne consulte sur son ordinateur l’e-mail qui confirme un gain et présente le cadeau."
+                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 36vw, 40vw"
+                  className={styles.da05IllustrationImage}
+                  data-how-it-works-illustration="prize-email"
+                />
+                <Image
+                  src={retailGainEmail}
+                  alt="Aperçu de l’e-mail de gain avec le QR individuel présenté pour le retrait."
+                  sizes="(max-width: 767px) 1px, (min-width: 1024px) 5vw, 10vw"
+                  className={styles.da05EmailProof}
+                />
+              </div>
               <figcaption className={styles.da05Caption}>
-                Confirmation · e-mail de gain
+                E-mail de gain et QR individuel de retrait
               </figcaption>
             </figure>
             <div className={styles.da05Copy}>
@@ -383,9 +344,8 @@ export function HowItWorks() {
                 votre campagne.
               </p>
               <p className={styles.da05PinNote}>
-                Le gagnant reçoit la confirmation par e-mail, puis présente son
-                QR individuel. Votre équipe vérifie les conditions et valide la
-                remise avec son PIN.
+                Le gagnant reçoit l’e-mail avec son QR individuel. Votre équipe
+                vérifie les conditions et valide la remise avec son PIN.
               </p>
             </div>
           </li>
@@ -484,12 +444,22 @@ export function SectorExamples() {
           </article>
         ))}
       </div>
-      <p className={styles.note + " mt-5"}>
-        Illustrations de commerces. Les établissements représentés ne sont pas présentés comme des clients Okado.
-      </p>
-      <p className={styles.sectorVisibility}>
-        Renforcez votre visibilité locale en facilitant l’accès à votre fiche Google. Un lien vers Google peut être proposé en option ; la publication d’un avis ne conditionne ni la participation au jeu ni l’obtention d’un gain.
-      </p>
+      <aside className={styles.sectorVisibilityCard} aria-labelledby="local-visibility-title">
+        <span className={styles.sectorVisibilityIcon} aria-hidden="true"><MapPin /><span><Check /></span></span>
+        <div>
+          <p className={styles.sectorVisibilityEyebrow}>Visibilité locale</p>
+          <h3 id="local-visibility-title">Faites parler de votre établissement.</h3>
+          <p className={styles.sectorVisibilityCopy}>
+            Encouragez vos clients à découvrir votre fiche Google et à partager
+            leur expérience : une occasion supplémentaire de renforcer votre
+            visibilité locale et de recueillir de nouveaux avis.
+          </p>
+          <p className={styles.sectorVisibilityNote}>
+            Les avis restent facultatifs. Ils ne conditionnent ni la participation
+            au jeu ni l’obtention d’un cadeau.
+          </p>
+        </div>
+      </aside>
     </section>
   );
 }
@@ -550,9 +520,11 @@ export function CompactTracking() {
                   <strong>L’apparence</strong>
                   <ul>
                     <li>Modèles</li>
-                    <li>Couleurs et texte</li>
                     <li>Logo</li>
-                    <li>Fond et autres réglages</li>
+                    <li>Couleurs</li>
+                    <li>Texte</li>
+                    <li>Fond</li>
+                    <li>Autres réglages</li>
                   </ul>
                 </div>
               </div>
@@ -601,19 +573,15 @@ export function CompactTracking() {
 
           <article className={`${styles.merchantCard} ${styles.merchantGainsCard}`}>
             <header className={styles.merchantCardHeader}>
-              <div><p>05 · Gains</p><h3>Suivez les retraits</h3></div>
+              <div><p>05 · Gains</p><h3>Scannez le QR du gagnant</h3></div>
             </header>
-            <div className={styles.merchantGainComposition} aria-label="Exemple de suivi d’un gain à retirer">
-              <div className={styles.merchantGainLot}>
-                <span>LOT</span>
-                <p className={styles.merchantGainLabel} data-testid="merchant-gain-label">
-                  Massage éclat visage — 30 minutes
-                </p>
-              </div>
-              <div className={styles.merchantGainStep}><span>STATUT</span><Image src={merchantGainStatus} alt="Gain à retirer" /></div>
-              <div className={styles.merchantGainStep}><span>RETRAIT</span><Image src={merchantGainAction} alt="Action : Marquer récupéré" /></div>
-            </div>
-            <p className={styles.merchantCardCaption}>Repérez le gain à remettre et validez son retrait.</p>
+            <ol className={styles.merchantRedemptionFlow} aria-label="Étapes réelles du retrait d’un gain">
+              <li><span className={styles.merchantRedemptionIcon}><QrCode aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>01 · Côté gagnant</span><strong>Le client présente son QR individuel</strong></li>
+              <li><span className={styles.merchantRedemptionIcon}><ScanLine aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>02 · En boutique</span><strong>Scannez ou saisissez son code</strong></li>
+              <li><span className={styles.merchantRedemptionIcon}><LockKeyhole aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>03 · Vérification</span><strong>Contrôlez les conditions avec le PIN</strong></li>
+              <li><span className={styles.merchantRedemptionIcon}><Check aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>04 · Confirmation</span><strong>Le retrait est enregistré et le suivi actualisé</strong></li>
+            </ol>
+            <p className={styles.merchantCardCaption}>Validez la remise avec le PIN de l’établissement. Le statut du gain s’actualise dans le suivi.</p>
           </article>
 
           <article className={`${styles.merchantCard} ${styles.merchantContactsCard}`}>

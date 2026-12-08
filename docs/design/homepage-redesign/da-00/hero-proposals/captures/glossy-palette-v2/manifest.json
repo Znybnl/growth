@@ -1,0 +1,35 @@
+{
+  "capturedAt": "2026-12-08T19:29:34.216Z",
+  "source": "CampaignLivePreview et PosterEditor réels dans le web-app local, route de fixture sans session ni appel métier",
+  "campaign": {
+    "brand": "Maison Sépia",
+    "title": "Une surprise à découvrir",
+    "reward": "−10 % à la prochaine visite",
+    "poster": "Élégance A4",
+    "qr": "http://localhost:3308/campaign/template-proof-campaign (fixture locale, non opérationnelle en production)"
+  },
+  "palette": {
+    "brandViolet": "#6c00f6",
+    "glossyPlum": "#5d2a6e",
+    "wheelCenter": "#5d2a6e",
+    "porcelainLilac": "#e9d8f9",
+    "softIvory": "#fffcf9",
+    "champagne": "#d8b875",
+    "ink": "#24142a"
+  },
+  "files": [
+    "game-signature-glossy-palette-v2.png",
+    "poster-maison-sepia-elegance.png",
+    "hero-glossy-palette-v2.png"
+  ],
+  "landingCaptures": [
+    { "width": 1440, "hero": "landing-hero-1440.webp", "fullPage": "landing-full-1440.webp" },
+    { "width": 768, "hero": "landing-hero-768.webp", "fullPage": "landing-full-768.webp" },
+    { "width": 390, "hero": "landing-hero-390.webp", "fullPage": "landing-full-390.png" },
+    { "width": 320, "hero": "landing-hero-320.webp", "fullPage": "landing-full-320.png" }
+  ],
+  "webAssets": [
+    "apps/landing-page/public/images/homepage/hero/maison-sepia-signature-glossy.webp",
+    "apps/landing-page/public/images/homepage/hero/maison-sepia-poster-elegance.webp"
+  ]
+}

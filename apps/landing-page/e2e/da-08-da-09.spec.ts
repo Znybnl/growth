@@ -32,7 +32,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
     "Choisissez votre univers",
     "Vos lots, vos règles",
     "Affichez votre jeu",
-    "Suivez les retraits",
+    "Scannez le QR du gagnant",
     "Retrouvez les contacts de vos jeux",
   ]);
   await expect(merchant.getByTestId("merchant-prize-values").locator("dt")).toHaveText(["Probabilité", "Stock", "Coût estimé"]);
@@ -41,10 +41,20 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await expect(merchant.getByTestId("merchant-prize-name")).toContainText("dans la limite du stock");
   await expect(merchant.getByTestId("merchant-prize-values").locator("dd").last()).toHaveCSS("white-space", "nowrap");
   await expect(merchant.getByTestId("merchant-phone-preview").getByRole("img", { name: /Jeu Okado Maison Botanique/ })).toBeVisible();
-  await expect(merchant.getByText("Couleurs et texte", { exact: true })).toBeVisible();
-  await expect(merchant.getByText("Fond et autres réglages", { exact: true })).toBeVisible();
-  const gainLabel = merchant.getByTestId("merchant-gain-label");
-  await expect(gainLabel).toHaveText("Massage éclat visage — 30 minutes");
+  await expect(merchant.locator('[aria-label="Options d’apparence disponibles dans l’éditeur Okado"] li')).toHaveText([
+    "Modèles",
+    "Logo",
+    "Couleurs",
+    "Texte",
+    "Fond",
+    "Autres réglages",
+  ]);
+  const redemptionFlow = merchant.getByRole("list", { name: "Étapes réelles du retrait d’un gain" });
+  await expect(redemptionFlow.locator("li")).toHaveCount(4);
+  await expect(redemptionFlow).toContainText("Le client présente son QR individuel");
+  await expect(redemptionFlow).toContainText("Scannez ou saisissez son code");
+  await expect(redemptionFlow).toContainText("Contrôlez les conditions avec le PIN");
+  await expect(redemptionFlow).toContainText("Le retrait est enregistré et le suivi actualisé");
   await expect(merchant).not.toContainText(/Adresse de démon|nextjs-portal|Exemple fictif|données de démonstration/i);
   await expect(merchant.getByRole("link", { name: "Découvrir le suivi des gains" })).toHaveAttribute("href", "/comment-ca-marche");
   await expect(merchant).toContainText("Le consentement à recevoir des offres reste facultatif et indépendant du jeu et des gains.");
@@ -108,7 +118,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
         expect(rect.width, `carte marchande pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.96);
       }
     }
-    expect(await gainLabel.evaluate(element => element.scrollWidth), `libellé de lot tronqué à ${width}px`).toBeLessThanOrEqual(await gainLabel.evaluate(element => element.clientWidth));
+    expect(await redemptionFlow.evaluate(element => element.scrollWidth), `parcours de retrait sans débordement à ${width}px`).toBeLessThanOrEqual(await redemptionFlow.evaluate(element => element.clientWidth));
     const prizeName = merchant.getByTestId("merchant-prize-name");
     expect(await prizeName.evaluate(element => element.scrollWidth), `nom du lot sans débordement à ${width}px`).toBeLessThanOrEqual(await prizeName.evaluate(element => element.clientWidth));
     expect(await merchant.getByTestId("merchant-prize-values").locator("dd").last().evaluate(element => element.getBoundingClientRect().width), `montant visible à ${width}px`).toBeGreaterThan(0);
@@ -124,13 +134,20 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
       expect(giftButtonRects[2].y).toBeGreaterThan(giftButtonRects[1].y);
       expect(Math.max(...giftButtonRects.map(rect => rect.width)) - Math.min(...giftButtonRects.map(rect => rect.width))).toBeLessThan(2);
     }
-    const images = await page.locator("#suivi img, #fonctionnalites img").evaluateAll((nodes) => nodes.map((node) => {
-      const image = node as HTMLImageElement;
-      return { complete: image.complete, width: image.naturalWidth, src: image.currentSrc };
-    }));
+    const images = await page.locator("#suivi img:visible, #fonctionnalites img:visible").evaluateAll(async (nodes) => {
+      const visibleImages = nodes as HTMLImageElement[];
+      for (const image of visibleImages) {
+        image.loading = "eager";
+        image.scrollIntoView({ block: "center", inline: "nearest" });
+        await image.decode();
+      }
+      return visibleImages.map(image => ({ complete: image.complete, width: image.naturalWidth, src: image.currentSrc }));
+    });
     expect(images.every(image => image.complete && image.width > 0), `image indisponible à ${width}px`).toBe(true);
     if (width <= 600) {
       expect(images.some(image => image.src.includes("-mobile")), "sources adaptées au mobile").toBe(true);
+      const dashboardSource = await merchant.getByRole("img", { name: /Tableau de bord Okado/ }).evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
+      expect(dashboardSource, "le tableau de bord mobile réellement choisi").toContain("dashboard-mobile.");
       expect(await page.locator("#benefices picture source").getAttribute("srcset")).toContain("vis-11-mobile-optimized");
       await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" })).toHaveCSS("overflow-x", "visible");
     }

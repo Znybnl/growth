@@ -48,8 +48,8 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
 
         <div className={styles.economicsGrid}>
           <section className={styles.calculatorCard} aria-labelledby="break-even-title">
-            <p className={styles.eyebrow}>Simulation · Offre France</p>
-            <h3 id="break-even-title">Combien d’achats supplémentaires pour rentabiliser Okado ?</h3>
+            <p className={styles.eyebrow}>Simulation · Tarifs localisés</p>
+            <h3 id="break-even-title">À partir de combien de ventes Okado devient-il rentable pour vous ?</h3>
             <div className={styles.calculatorFields}>
               {fields.map((field, index) => {
                 const parsed = Number(values[index]);
@@ -87,11 +87,13 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
               })}
             </div>
             <div className={styles.calcResult}>
-              <p>Abonnement France · {monthlyPrice} € HT par mois</p>
+              <p>Abonnement France · {monthlyPrice} € HT par mois.</p>
               {valid && <dl className={styles.calcFigures}><div><dt>Marge par achat supplémentaire</dt><dd>{euros.format(margin)}</dd></div><div><dt>Total des coûts mensuels</dt><dd>{euros.format(monthlyCosts)}</dd></div></dl>}
+              <p className={styles.calcResultLabel}>Votre seuil de rentabilité estimé</p>
               <output className={styles.calcOutput} aria-live="off">
-                {!valid ? "Vérifiez les valeurs saisies." : margin <= 0 ? "La marge par achat doit être positive." : !Number.isSafeInteger(purchases) ? "Le nombre d’achats dépasse la plage de calcul." : `${purchases.toLocaleString("fr-FR")} achat${purchases > 1 ? "s" : ""} supplémentaire${purchases > 1 ? "s" : ""} par mois`}
+                {!valid ? "Vérifiez les valeurs saisies." : margin <= 0 ? "La marge par achat doit être positive." : !Number.isSafeInteger(purchases) ? "Le nombre d’achats dépasse la plage de calcul." : `${purchases.toLocaleString("fr-FR")} achat${purchases > 1 ? "s" : ""} supplémentaire${purchases > 1 ? "s" : ""} par mois pour couvrir vos coûts.`}
               </output>
+              {valid && margin > 0 && Number.isSafeInteger(purchases) ? <p className={styles.calcContribution}>Chaque achat supplémentaire au-delà du seuil contribue à votre marge estimée de {euros.format(margin)}, cadeau déduit.</p> : null}
               <p className={styles.calcCaveat}>Cette simulation est indicative et ne constitue pas une garantie de résultat. Seuls les achats réellement supplémentaires doivent être comptabilisés. Intégrez également les coûts d’impression et les récompenses distribuées sans achat additionnel.</p>
               <PrimaryButton href={APP_URL + "/inscription"} trackingName="start_trial" trackingLocation="break_even">Essayer Okado gratuitement</PrimaryButton>
             </div>

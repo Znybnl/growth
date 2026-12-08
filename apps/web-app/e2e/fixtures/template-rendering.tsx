@@ -15,6 +15,7 @@ import { MetricCard, PageHeader } from "@/components/ui/workspace";
 import { captureClientProductEvent, resetProductAnalytics } from "@/lib/client-product-analytics";
 import { downloadGamePreviewImage } from "@/lib/game-preview-image";
 import { createDefaultPosterSettings, defaultScratchLogoColor, defaultScratchTextColor, wheelHeadingColorForTemplateSelection, wheelLogoColorForTemplateSelection, wheelPaletteForTemplate } from "@/lib/campaign-defaults";
+import { beautyWheelTheme } from "@/lib/beauty-wheel-themes";
 import type { CampaignPerformance, GamePageTemplateId, Merchant, PublicCampaign, TextFont } from "@/lib/types";
 import { halloweenFixture } from "./halloween-wheel";
 
@@ -68,8 +69,8 @@ function AnalyticsIdentityProof() {
 }
 
 /** Synthetic rendering only: tests intercept every API request, no session bypass. */
-export function TemplateRenderingProof({ mode = "preview", templateId = "classic", background = "#ffffff", ink, font, secondary, wheelPrimary, wheelSecondary, business, button, buttonText, prizeCase, headline, headingSize, savedStyles, logo }: {
-  mode?: string; templateId?: GamePageTemplateId; background?: string; ink?: string; font?: TextFont; secondary?: string; wheelPrimary?: string; wheelSecondary?: string; business?: string; button?: string; buttonText?: string; prizeCase?: string; headline?: string; headingSize?: string; savedStyles?: string; logo?: string;
+export function TemplateRenderingProof({ mode = "preview", templateId = "classic", background = "#ffffff", ink, font, secondary, wheelPrimary, wheelSecondary, business, brand, button, buttonText, prizeCase, headline, headingSize, savedStyles, logo }: {
+  mode?: string; templateId?: GamePageTemplateId; background?: string; ink?: string; font?: TextFont; secondary?: string; wheelPrimary?: string; wheelSecondary?: string; business?: string; brand?: string; button?: string; buttonText?: string; prizeCase?: string; headline?: string; headingSize?: string; savedStyles?: string; logo?: string;
 }) {
   if (mode === "image-export-alpha-proof") return <TransparentLogoExportProof />;
   if (mode === "analytics-identity") return <AnalyticsIdentityProof />;
@@ -83,14 +84,15 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
     </MerchantShell>;
   }
   const scratch = templateId.includes("scratch");
+  const beautyTheme = beautyWheelTheme(templateId);
   const businessNames = { beauty: "Maison Botanique", restaurant: "Le bistro", retail: "La petite boutique", travel: "Agence Voyage" };
-  const companyName = businessNames[business as keyof typeof businessNames] ?? "Établissement de test";
+  const companyName = brand ?? businessNames[business as keyof typeof businessNames] ?? "Établissement de test";
   const backgroundImage = background === "image" ? "/backgrounds/aurora-retail.svg" : background === "studio" ? "/backgrounds/soft-studio.svg" : "";
   const industry = business === "travel" ? "Agences de voyage" : business === "retail" || mode.includes("-retail") ? "Commerce" : business === "restaurant" ? "Restauration" : "Beauté";
   const merchant: Merchant = { id: "template-proof-merchant", companyName,
     logoText: companyName, industry, onboardingCompleted: true, createdAt: "2026-10-15T00:00:00Z" };
-  const color = ink ?? (scratch ? defaultScratchTextColor(templateId) : wheelHeadingColorForTemplateSelection(templateId, "#ffffff"));
-  const logoColor = ink ?? (scratch ? defaultScratchLogoColor(templateId) : wheelLogoColorForTemplateSelection(templateId, "#ffffff"));
+  const color = ink ?? (scratch ? defaultScratchTextColor(templateId) : beautyTheme?.text ?? wheelHeadingColorForTemplateSelection(templateId, "#ffffff"));
+  const logoColor = ink ?? (scratch ? defaultScratchLogoColor(templateId) : beautyTheme?.text ?? wheelLogoColorForTemplateSelection(templateId, "#ffffff"));
   const form = {
     ...halloweenFixture, id: "template-proof-campaign", merchantId: merchant.id,
     prizes: prizeCase === "headspa" ? [
@@ -114,7 +116,7 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
         color: backgroundImage ? "#ffffff" : background,
         imageUrl: backgroundImage },
       logo: { ...halloweenFixture.presentation.logo, textColor: logoColor, marginBottomPx: business ? 64 : 20 },
-      heading: { ...halloweenFixture.presentation.heading, textColor: color, fontSizePx: headingSize ? Number(headingSize) : business === "retail" ? 34 : 40, fontFamily: font ?? "poppins" as const },
+      heading: { ...halloweenFixture.presentation.heading, textColor: color, fontSizePx: headingSize ? Number(headingSize) : business === "retail" ? 34 : 40, fontFamily: font ?? beautyTheme?.font ?? "poppins" as const },
       wheel: {
         ...wheelPaletteForTemplate(templateId, halloweenFixture.presentation.wheel),
         ...(wheelPrimary ? { loseColor: wheelPrimary } : {}),

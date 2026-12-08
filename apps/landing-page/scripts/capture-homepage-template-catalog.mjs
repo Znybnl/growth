@@ -48,6 +48,19 @@ try {
     if (!source || source.gameType !== template.gameType) throw new Error(`${template.id}: l’inventaire source ne correspond pas au catalogue applicatif.`);
     const url = new URL(previewUrl);
     url.search = new URLSearchParams({ mode: "catalog-mobile", template: template.id, business: source.business, background: source.background }).toString();
+    if (template.id === "restaurant-pop") {
+      for (const [key, value] of Object.entries({
+        brand: "Maison Sépia",
+        background: "#f5f0e7",
+        ink: "#36283e",
+        wheelPrimary: "#573566",
+        wheelSecondary: "#d7b87a",
+        button: "#573566",
+        buttonText: "#fffaf2",
+        font: "playfair",
+        headline: "Une surprise à savourer",
+      })) url.searchParams.set(key, value);
+    }
     const response = await page.goto(url.toString(), { waitUntil: "networkidle", timeout: 90000 });
     if (!response?.ok()) throw new Error(`${template.id}: rendu source ${response?.status() ?? "sans réponse"}.`);
     await page.evaluate(() => document.fonts.ready);
@@ -81,14 +94,14 @@ try {
       }
     }
     const bytes = (await stat(destination)).size;
-    captured.push({ id: template.id, name: template.name, gameType: template.gameType, business: source.business, file: `renders/${imageName}`, width: metadata.width, height: metadata.height, format: metadata.format, bytes, source: "CampaignLivePreview · mode mobile du fixture de rendu produit", viewport: "390×844 CSS, DPR 2" });
+    captured.push({ id: template.id, name: template.name, gameType: template.gameType, business: source.business, ...(template.id === "restaurant-pop" ? { displayBrand: "Maison Sépia", customizedPresentation: true } : {}), file: `renders/${imageName}`, width: metadata.width, height: metadata.height, format: metadata.format, bytes, source: "CampaignLivePreview · mode mobile du fixture de rendu produit", viewport: "390×844 CSS, DPR 2" });
   }
   if (errors.length) throw new Error(errors.join("\n"));
 
   const manifest = {
     capturedAt: new Date().toISOString(),
     source: "apps/web-app/src/components/merchant/campaign-live-preview.tsx via apps/web-app/e2e/fixtures/template-rendering.tsx?mode=catalog-mobile",
-    fixture: "Rendus locaux isolés, sans requête vers une API ni collecte de données. Le composant produit réel est rendu en viewport mobile 390×844 CSS ; le canevas restant sous la hauteur du jeu reprend la couleur de fond configurée dans le catalogue produit. Chaque image exportée est en DPR 2.",
+    fixture: "Rendus locaux isolés, sans requête vers une API ni collecte de données. Le composant produit réel est rendu en viewport mobile 390×844 CSS ; le canevas restant sous la hauteur du jeu reprend la couleur de fond configurée dans le catalogue produit. Les couleurs de texte Beauty suivent le thème produit natif ; Signature est capturée avec une composition fictive personnalisée, réalisable dans l’éditeur (nom, fond, couleurs et typographie). Chaque image exportée est en DPR 2.",
     count: captured.length,
     countsByMechanic: Object.fromEntries(["wheel", "scratch"].map((gameType) => [gameType, captured.filter((entry) => entry.gameType === gameType).length])),
     totalBytes: captured.reduce((total, entry) => total + entry.bytes, 0),
