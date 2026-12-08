@@ -1,5 +1,15 @@
 # Sécurité de l'outillage de développement — #571
 
+## Actualisation du 7 décembre 2026 — avis retirés et audit propre
+
+La consultation du [GHSA-fc5q-39xc-vjpf sur picomatch](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) confirme son retrait par GitHub le 18 novembre 2026 comme ne décrivant pas un problème de sécurité. Le [GHSA-gcqx-w48m-w2h4 sur deepmerge](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) a été retiré le 16 novembre 2026 pour la même raison. Ces deux avis ne constituent donc plus des vulnérabilités actuelles.
+
+Sur `main` au commit `1827c39`, les commandes `npm audit --json` et `npm audit --omit=dev --json` ont toutes deux retourné un code de sortie nul et **zéro vulnérabilité**. L'inventaire local confirme `posthog-js@1.438.11`, `dompurify@3.5.1` sous la landing page, et les versions transitives de `picomatch` `4.0.4`, `4.0.7` et `2.3.2`. Aucun changement de dépendance ni override n'a été nécessaire.
+
+La base de la PR #944 était `26e909b`. Depuis, `main` a avancé à `1827c39` avec le commit #936, qui touche le rendu de modèles de jeu et `docs/TEST_STRATEGY.md`, sans recouvrement avec les six chemins modifiés par #944. L'audit est ici rejoué sur le lockfile actuel, identique sur ce périmètre; aucun merge de base ni force-push n'a été nécessaire.
+
+La PR #944 retire en conséquence les exceptions historiques deepmerge et picomatch du garde-fou. Les seuils de production et de développement sont zéro vulnérabilité ; un rapport incomplet, une erreur du registre ou un code de sortie non nul reste bloquant. Les tests simulent désormais explicitement les deux anciens avis et vérifient qu'ils ne bénéficient plus d'une tolérance. Ce constat est daté et devra être actualisé si l'audit du registre change.
+
 ## Actualisation du 18 novembre 2026 — exception temporaire picomatch
 
 La vérification de `origin/main` identifie un seul avis racine dans l'audit complet :

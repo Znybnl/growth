@@ -57,6 +57,7 @@
     "test:wizard-marketing-actions": "node --test src/lib/wizard-marketing-actions.test.mjs",
     "test:marketing-action-library": "node --experimental-strip-types --test src/lib/marketing-action-library.test.mjs",
     "test:dependency-audit": "node --test scripts/check-dependency-exceptions.test.mjs",
+    "test:dependency-audit-cache": "node scripts/compare-dependency-audit-cache.mjs",
     "test:wheel-segments": "node --experimental-strip-types --test src/lib/wheel-segments.test.mjs",
     "test:christmas-wheels": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/christmas-wheel-themes.test.mjs",
     "test:christmas-scratch": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/christmas-scratch-templates.test.mjs",
