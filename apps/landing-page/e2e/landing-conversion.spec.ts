@@ -348,7 +348,7 @@ test("accueil : CTA et mécanique après consentement", async ({ page }) => {
     route.fulfill({ contentType: "text/html", body: "<h1>Inscription simulée</h1>" }));
   const home = "/?utm_source=fixture&email=private%40example.test";
   await page.goto(home);
-  await page.getByRole("button", { name: "Accepter", exact: true }).click();
+  await page.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
   const demo = page.locator("#demo");
   await demo.getByRole("button", { name: "Ticket à gratter", exact: true }).click();
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();

@@ -85,7 +85,7 @@ test("DA-13 : le panneau de consentement et son bouton ne recouvrent pas les com
     await page.goto("/#tarifs", { waitUntil: "load" });
     const preferences = page.locator("#okado-cookie-preferences");
     if (await preferences.isVisible()) {
-      await preferences.getByRole("button", { name: "Refuser" }).click();
+      await preferences.getByRole("button", { name: "Continuer sans accepter" }).click();
       await expect(preferences).toBeHidden();
     }
 
@@ -126,7 +126,7 @@ test("DA-13 : le lanceur cookies ne recouvre pas les indicateurs de l’espace m
     await page.setViewportSize(viewport);
     await page.goto("/#suivi", { waitUntil: "load" });
     const preferences = page.locator("#okado-cookie-preferences");
-    if (await preferences.isVisible()) await preferences.getByRole("button", { name: "Refuser" }).click();
+    if (await preferences.isVisible()) await preferences.getByRole("button", { name: "Continuer sans accepter" }).click();
 
     const metric = page.locator("#suivi dt").filter({ hasText: "Coût estimé" });
     await expect(metric).toBeVisible();
@@ -151,7 +151,7 @@ test("DA-14 : axe-core contrôle la page entière aux largeurs desktop, tablette
     await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
     await page.goto("/", { waitUntil: "load" });
     const preferences = page.locator("#okado-cookie-preferences");
-    if (await preferences.isVisible()) await preferences.getByRole("button", { name: "Refuser" }).click();
+    if (await preferences.isVisible()) await preferences.getByRole("button", { name: "Continuer sans accepter" }).click();
     await page.addScriptTag({ content: axe.source });
 
     const sectionRoots = page.locator("main > section, main > [role='region'], main > [role='complementary'], footer");
