@@ -144,6 +144,7 @@ test("Google landing screen: anonymous history joined before onboarding steps an
 test("progress, optional links, collapse state and mobile widths stay clear", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dev/onboarding-tracking");
+  await page.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
 
   const progress = page.getByRole("group", { name: "Progression de l’onboarding" });
   await expect(progress).toContainText("Étape 1 sur 3");
@@ -198,6 +199,7 @@ test("progress, optional links, collapse state and mobile widths stay clear", as
 
 test("a secondary-link URL validation error shows the expanded link section", async ({ page }) => {
   await page.goto("/dev/onboarding-tracking");
+  await page.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
   await fillProfile(page);
   await continueOnboarding(page);
   await page.getByRole("button", { name: "Ajouter d’autres liens" }).click();
@@ -219,12 +221,12 @@ test("a secondary-link URL validation error shows the expanded link section", as
 
 test("refusal, late consent, withdrawal and focus keep tracking optional and deduplicated", async ({ page }) => {
   await page.goto("/dev/onboarding-tracking");
-  await page.getByRole("button", { name: "Refuser", exact: true }).click();
+  await page.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
   await continueOnboarding(page);
   await expect(page.getByText("Renseignez le nom de l’enseigne pour continuer.")).toBeVisible();
   expect(captured.get(page)).toEqual([]);
   await page.getByRole("button", { name: "Gérer les cookies" }).click();
-  await page.getByRole("button", { name: "Accepter", exact: true }).click();
+  await page.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
   await expect.poll(() => onboarding(page).filter(packet => packet.event === "onboarding_started").length).toBe(1);
   await page.evaluate(() => {
     window.dispatchEvent(new Event("focus"));
@@ -233,14 +235,14 @@ test("refusal, late consent, withdrawal and focus keep tracking optional and ded
   expect(onboarding(page).filter(packet => packet.event === "onboarding_started")).toHaveLength(1);
   expect(onboarding(page).filter(packet => packet.event === "onboarding_step_viewed")).toHaveLength(1);
   await page.getByRole("button", { name: "Gérer les cookies" }).click();
-  await page.getByRole("button", { name: "Refuser", exact: true }).click();
+  await page.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
   const count = captured.get(page)!.length;
   await fillProfile(page);
   await continueOnboarding(page);
   await expect(page.getByRole("heading", { name: "Développez votre visibilité" })).toBeVisible();
   expect(captured.get(page)).toHaveLength(count);
   await page.getByRole("button", { name: "Gérer les cookies" }).click();
-  await page.getByRole("button", { name: "Accepter", exact: true }).click();
+  await page.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
   await expect.poll(() => onboarding(page).filter(packet => packet.event === "onboarding_step_viewed").map(packet => packet.properties.step)).toEqual(["profil", "reseaux"]);
   expect(onboarding(page).filter(packet => packet.event === "onboarding_started")).toHaveLength(1);
   expectPrivateInputsAbsent(page);

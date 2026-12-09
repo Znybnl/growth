@@ -57,7 +57,7 @@ for (const admin of [false, true]) {
       await expect(preferences).toBeVisible();
       await expect(preferences.getByRole("heading")).toBeFocused();
       await captureVisualAt1280(page, info, "cookie-menu-preferences", height);
-      await preferences.getByRole("button", { name: "Refuser", exact: true }).click();
+      await preferences.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
       await expect(preferences).toBeHidden();
       await expect(launcher).toBeFocused();
       await assertClickableWithoutOverlay(page, signOut);
@@ -93,7 +93,7 @@ test("sans choix préalable : le bandeau reste utilisable dans le vrai cadre", a
   await page.goto("/dev/template-rendering-proof?mode=cookie-menu-admin");
   const preferences = page.getByRole("region", { name: preferencesName });
   await expect(preferences).toBeVisible();
-  await preferences.getByRole("button", { name: "Refuser", exact: true }).click();
+  await preferences.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
   await expect(preferences).toBeHidden();
   expect(analyticsCalls).toEqual([]);
   const cookie = (await context.cookies()).find(({ name }) => name === "okado_analytics_consent")!;

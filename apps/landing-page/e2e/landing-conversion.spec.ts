@@ -58,7 +58,7 @@ async function accept(page: Page) {
     .click();
   await page
     .getByRole("region", { name: "Votre choix de mesure d’audience" })
-    .getByRole("button", { name: "Accepter", exact: true })
+    .getByRole("button", { name: "Accepter les cookies", exact: true })
     .click();
 }
 
@@ -66,7 +66,7 @@ test("blog : refus et retrait bloquent la mesure ; les articles publics restent 
   const events = await capturePackets(page);
   await page.goto("/blog?email=private%40example.test&token=secret#private");
   const preferences = page.getByRole("region", { name: "Votre choix de mesure d’audience" });
-  await preferences.getByRole("button", { name: "Refuser", exact: true }).click();
+  await preferences.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
   await page.goto("/blog/animation-commerciale-institut-beaute");
   await expect(page.locator("h1")).toBeVisible();
   expect(events).toHaveLength(0);
@@ -83,7 +83,7 @@ test("blog : refus et retrait bloquent la mesure ; les articles publics restent 
   expect(JSON.stringify(events)).not.toMatch(/private-fixture|private@|email=|token=|#private|referrer|current_url/);
 
   await page.getByRole("button", { name: "Gérer les cookies", exact: true }).click();
-  await preferences.getByRole("button", { name: "Refuser", exact: true }).click();
+  await preferences.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
   const afterWithdrawal = events.length;
   await page.goto("/blog/idees-animations-commerciales-boutique");
   await expect(page.locator("h1")).toBeVisible();
@@ -265,7 +265,7 @@ test("absence, refus et retrait de consentement bloquent la démo sans replay de
     .click();
   await page
     .getByRole("region", { name: "Votre choix de mesure d’audience" })
-    .getByRole("button", { name: "Refuser", exact: true })
+    .getByRole("button", { name: "Continuer sans accepter", exact: true })
     .click();
   await demo.getByRole("button", { name: "Jouer maintenant" }).click();
   await demo.getByRole("button", { name: "Recevoir mon gain" }).click();

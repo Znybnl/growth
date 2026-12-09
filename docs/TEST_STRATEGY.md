@@ -460,6 +460,14 @@ administration (alertes incluses), 1280×720/600 et
 retour du focus et refus durable. Le site public conserve son contrôle flottant.
 Les captures doivent être inspectées ; API et analytics sont interceptées.
 
+Suite #877 : `tests/analytics-consent-scenarios.ts` exerce les libellés
+« Continuer sans accepter » et « Accepter les cookies », les styles de boutons,
+leur alignement horizontal sur ordinateur et vertical sur mobile (320/390 px),
+ainsi que la conservation des choix. Les parcours existants de consentement,
+d’identité et de navigation réutilisent ces mêmes libellés. Les captures sont
+produites avec des réponses PostHog et Vercel interceptées ; aucun événement
+réel n’est envoyé.
+
 Suite SEO du 21 octobre 2026 (#507) : la suite unitaire parcourt tous les
 articles du registre dans les deux helpers et vérifie les libellés réellement
 filtrés, ainsi que les slugs inconnus, segments privés et paramètres refusés.

@@ -6,7 +6,8 @@ test("découverte : consentement compact, menu et présentation produit @visual-
   for (const [width, height] of [[1280, 720], [1280, 600], [390, 844], [320, 740]]) {
     const context = await browser.newContext({ baseURL, viewport: { width, height }, reducedMotion: "reduce" });
     const calls: string[] = [];
-    await context.route(/posthog|_vercel\/insights/, route => { calls.push(route.request().url()); return route.abort(); });
+    await context.route(/posthog\.com/, route => route.fulfill({ json: { status: 1 } }));
+    await context.route(/\/_vercel\/insights\//, route => { calls.push(route.request().url()); return route.abort(); });
     const page = await context.newPage();
     try {
       await page.goto("/");
@@ -17,10 +18,10 @@ test("découverte : consentement compact, menu et présentation produit @visual-
       expect(bounds.x).toBeGreaterThanOrEqual(0);
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
       await page.screenshot({ path: info.outputPath(`consent-${width}x${height}.png`) });
-      await cookies.getByText("Détails de la mesure et confidentialité", { exact: true }).click();
-      await expect(cookies.getByText(/votre e-mail de connexion identifie/)).toBeVisible();
+      await cookies.getByText("Détails sur la mesure et votre choix", { exact: true }).click();
+      await expect(cookies.getByText(/Avec votre accord, le flux PostHog avec cookies peut relier les parcours autorisés/)).toBeVisible();
       await page.screenshot({ path: info.outputPath(`consent-details-${width}x${height}.png`) });
-      await cookies.getByRole("button", { name: "Refuser", exact: true }).click();
+      await cookies.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
       await expect(cookies).toBeHidden();
       expect(calls).toEqual([]);
       if (width < 640) await expect(page.getByRole("button", { name: "Gérer les cookies" })).toHaveCSS("position", "relative");
@@ -35,7 +36,7 @@ test("découverte : consentement compact, menu et présentation produit @visual-
         await menu.click();
         await nav.getByRole("link", { name: "Modèles", exact: true }).click();
         await expect(nav).toBeHidden();
-        expect(await page.evaluate(() => location.hash)).toBe("#modeles");
+        await expect(page).toHaveURL(/#modeles$/);
       }
       await page.goto("/");
       await page.evaluate(() => document.fonts.ready);
