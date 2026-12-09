@@ -90,6 +90,26 @@ test("le téléphone de la démo garde des proportions smartphone et l’étape 
   await expect(stepFour.locator("img")).toHaveCount(1);
 });
 
+test("l’espace marchand ne chevauche pas les fonctionnalités aux largeurs responsive", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [320, 390, 412, 600, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const bounds = await page.evaluate(() => {
+      const tracking = document.querySelector("#suivi");
+      const features = document.querySelector("#fonctionnalites");
+      if (!tracking || !features) return null;
+      const trackingRect = tracking.getBoundingClientRect();
+      const featuresRect = features.getBoundingClientRect();
+      return {
+        trackingBottom: trackingRect.bottom + window.scrollY,
+        featuresTop: featuresRect.top + window.scrollY,
+      };
+    });
+    expect(bounds, `sections présentes à ${width}px`).not.toBeNull();
+    expect(bounds!.featuresTop, `pas de chevauchement à ${width}px`).toBeGreaterThanOrEqual(bounds!.trackingBottom);
+  }
+});
+
 test("les trois secteurs, lots et destinations restent cohérents sans collecte", async ({ page }, info) => {
   const outgoing: string[] = [];
   const errors: string[] = [];

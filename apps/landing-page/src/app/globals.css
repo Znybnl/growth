@@ -277,7 +277,6 @@ select {
     #contenu > #fonctionnement,
     #contenu > #demo,
     #contenu > #modeles,
-    #contenu > #suivi,
     #contenu > #fonctionnalites,
     #contenu > #cas-usage,
     #contenu > section[aria-labelledby="break-even-title"],
@@ -289,7 +288,6 @@ select {
     #contenu > #fonctionnement { contain-intrinsic-block-size: auto 1475px; }
     #contenu > #demo { contain-intrinsic-block-size: auto 1212px; }
     #contenu > #modeles { contain-intrinsic-block-size: auto 1064px; }
-    #contenu > #suivi { contain-intrinsic-block-size: auto 2307px; }
     #contenu > #fonctionnalites { contain-intrinsic-block-size: auto 1839px; }
     #contenu > #cas-usage { contain-intrinsic-block-size: auto 914px; }
     #contenu > section[aria-labelledby="break-even-title"] { contain-intrinsic-block-size: auto 1744px; }
@@ -305,7 +303,6 @@ select {
     #contenu > #fonctionnement { contain-intrinsic-block-size: auto 1566px; }
     #contenu > #demo { contain-intrinsic-block-size: auto 1190px; }
     #contenu > #modeles { contain-intrinsic-block-size: auto 1076px; }
-    #contenu > #suivi { contain-intrinsic-block-size: auto 2537px; }
     #contenu > #fonctionnalites { contain-intrinsic-block-size: auto 2150px; }
     #contenu > #cas-usage { contain-intrinsic-block-size: auto 947px; }
     #contenu > section[aria-labelledby="break-even-title"] { contain-intrinsic-block-size: auto 1904px; }
@@ -322,7 +319,6 @@ select {
     #contenu > #fonctionnement,
     #contenu > #demo,
     #contenu > #modeles,
-    #contenu > #suivi,
     #contenu > #fonctionnalites,
     #contenu > #cas-usage,
     #contenu > #tarifs,
@@ -335,7 +331,6 @@ select {
     #contenu > #fonctionnement { contain-intrinsic-block-size: auto 1475px; }
     #contenu > #demo { contain-intrinsic-block-size: auto 1215px; }
     #contenu > #modeles { contain-intrinsic-block-size: auto 1066px; }
-    #contenu > #suivi { contain-intrinsic-block-size: auto 2234px; }
     #contenu > #fonctionnalites { contain-intrinsic-block-size: auto 1716px; }
     #contenu > #cas-usage { contain-intrinsic-block-size: auto 919px; }
     #contenu > #tarifs { contain-intrinsic-block-size: auto 1697px; }
@@ -348,7 +343,6 @@ select {
     #contenu > #fonctionnement { contain-intrinsic-block-size: auto 1317px; }
     #contenu > #demo { contain-intrinsic-block-size: auto 1195px; }
     #contenu > #modeles { contain-intrinsic-block-size: auto 1054px; }
-    #contenu > #suivi { contain-intrinsic-block-size: auto 2201px; }
     #contenu > #fonctionnalites { contain-intrinsic-block-size: auto 1555px; }
     #contenu > #cas-usage { contain-intrinsic-block-size: auto 1063px; }
     #contenu > #tarifs { contain-intrinsic-block-size: auto 1484px; }
@@ -361,7 +355,6 @@ select {
     #contenu > #fonctionnement { contain-intrinsic-block-size: auto 1254px; }
     #contenu > #demo { contain-intrinsic-block-size: auto 1174px; }
     #contenu > #modeles { contain-intrinsic-block-size: auto 1025px; }
-    #contenu > #suivi { contain-intrinsic-block-size: auto 2222px; }
     #contenu > #fonctionnalites { contain-intrinsic-block-size: auto 1524px; }
     #contenu > #cas-usage { contain-intrinsic-block-size: auto 1221px; }
     #contenu > #tarifs { contain-intrinsic-block-size: auto 1292px; }
@@ -374,7 +367,6 @@ select {
     #contenu > #fonctionnement { contain-intrinsic-block-size: auto 1194px; }
     #contenu > #demo { contain-intrinsic-block-size: auto 842px; }
     #contenu > #modeles { contain-intrinsic-block-size: auto 1033px; }
-    #contenu > #suivi { contain-intrinsic-block-size: auto 1706px; }
     #contenu > #fonctionnalites { contain-intrinsic-block-size: auto 1372px; }
     #contenu > #cas-usage { contain-intrinsic-block-size: auto 615px; }
     #contenu > #tarifs { contain-intrinsic-block-size: auto 1272px; }
@@ -387,7 +379,6 @@ select {
     #contenu > #fonctionnement { contain-intrinsic-block-size: auto 863px; }
     #contenu > #demo { contain-intrinsic-block-size: auto 842px; }
     #contenu > #modeles { contain-intrinsic-block-size: auto 988px; }
-    #contenu > #suivi { contain-intrinsic-block-size: auto 1193px; }
     #contenu > #fonctionnalites { contain-intrinsic-block-size: auto 1208px; }
     #contenu > #cas-usage { contain-intrinsic-block-size: auto 585px; }
     #contenu > #tarifs { contain-intrinsic-block-size: auto 877px; }
@@ -400,7 +391,6 @@ select {
     #contenu > #fonctionnement { contain-intrinsic-block-size: auto 827px; }
     #contenu > #demo { contain-intrinsic-block-size: auto 842px; }
     #contenu > #modeles { contain-intrinsic-block-size: auto 978px; }
-    #contenu > #suivi { contain-intrinsic-block-size: auto 1219px; }
     #contenu > #fonctionnalites { contain-intrinsic-block-size: auto 1214px; }
     #contenu > #cas-usage { contain-intrinsic-block-size: auto 627px; }
     #contenu > #tarifs { contain-intrinsic-block-size: auto 854px; }
