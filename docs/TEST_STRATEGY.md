@@ -1,5 +1,15 @@
 # Stratégie de test — Okado
 
+## Erreurs d’enregistrement du Wizard — #969
+
+`campaign-setup-errors.test.mjs` vérifie les messages contrôlés des catégories
+validation, session, sécurité, doublon, réseau et serveur, et confirme qu’un
+détail serveur contenant SQL, e-mail ou jeton n’est jamais repris dans le texte
+présenté. `e2e/wizard-published-save.spec.ts` exerce le vrai Wizard à 1280×720 et
+390×844 avec API interceptée : détail de validation, session expirée, origine,
+doublon, erreur serveur inconnue, panne réseau, conservation des champs et
+reprise réussie. Aucune sauvegarde réelle n’est effectuée.
+
 ## Maillage interne éditorial et commercial — #958
 
 `e2e/internal-linking.spec.ts` contrôle les destinations prioritaires de la
@@ -453,6 +463,14 @@ dans le flux normal en dessous pour ne pas recouvrir le contenu essentiel. Les
 tests responsive vérifient les indicateurs marchands aux largeurs 320, 390, 768,
 1024, 1280 et 1440 px. Les captures doivent être inspectées ; API et analytics
 sont interceptées.
+
+Suite #877 : `tests/analytics-consent-scenarios.ts` exerce les libellés
+« Continuer sans accepter » et « Accepter les cookies », les styles de boutons,
+leur alignement horizontal sur ordinateur et vertical sur mobile (320/390 px),
+ainsi que la conservation des choix. Les parcours existants de consentement,
+d’identité et de navigation réutilisent ces mêmes libellés. Les captures sont
+produites avec des réponses PostHog et Vercel interceptées ; aucun événement
+réel n’est envoyé.
 
 Suite SEO du 21 octobre 2026 (#507) : la suite unitaire parcourt tous les
 articles du registre dans les deux helpers et vérifie les libellés réellement

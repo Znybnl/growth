@@ -22,18 +22,36 @@ export function analyticsConsentScenarios(entryPath: string, navigationPath: str
     await page.goto(entryPath);
     const preferences = page.getByRole("region", { name: "Votre choix de mesure d’audience" });
     await expect(preferences).toBeVisible();
-    await expect(preferences.getByRole("button", { name: "Accepter", exact: true })).toBeVisible();
-    await expect(preferences.getByRole("button", { name: "Refuser", exact: true })).toBeVisible();
+    const reject = preferences.getByRole("button", { name: "Continuer sans accepter", exact: true });
+    const accept = preferences.getByRole("button", { name: "Accepter les cookies", exact: true });
+    await expect(accept).toBeVisible();
+    await expect(reject).toBeVisible();
+    await expect(preferences.getByText("Détails sur la mesure et votre choix")).toBeVisible();
+    await expect(preferences.getByRole("link", { name: "Confidentialité", exact: true })).toBeVisible();
+    const actions = preferences.locator(".okado-cookie-actions");
+    await expect(actions).toHaveCSS("flex-direction", "row");
+    await expect(accept).toHaveCSS("background-color", "rgb(97, 31, 105)");
+    await expect(accept).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(reject).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(reject).toHaveCSS("border-top-color", "rgb(97, 31, 105)");
+    await expect(reject).toHaveCSS("border-top-width", "1px");
+    await expect(accept).toHaveCSS("min-height", "48px");
+    const acceptBox = (await accept.boundingBox())!;
+    const rejectBox = (await reject.boundingBox())!;
+    expect(Math.abs(acceptBox.width - rejectBox.width)).toBeLessThanOrEqual(1);
     await preferences.screenshot({ path: testInfo.outputPath("cookie-choices.png") });
     await page.screenshot({ path: testInfo.outputPath("analytics-choices-1280x720.png") });
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 720 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await expect(actions).toHaveCSS("flex-direction", "column");
+      await expect(reject).toBeInViewport();
+      await expect(accept).toBeInViewport();
       await preferences.screenshot({ path: testInfo.outputPath(`analytics-choices-${width}.png`) });
     }
     await page.setViewportSize({ width: 1280, height: 720 });
     expect((await context.cookies()).some((cookie) => cookie.name.startsWith("ph_"))).toBe(false);
-    await preferences.getByRole("button", { name: "Refuser", exact: true }).click();
+    await reject.click();
     await expect(preferences).toBeHidden();
     const choice = (await context.cookies()).find((cookie) => cookie.name === "okado_analytics_consent")!;
     expect(JSON.parse(decodeURIComponent(choice.value)).choice).toBe("rejected");
@@ -51,11 +69,11 @@ export function analyticsConsentScenarios(entryPath: string, navigationPath: str
   test("accord puis retrait : flux identifié stoppé, flux cookieless maintenu", async ({ page, context }) => {
     await page.goto(entryPath + "?email=private%40example.test&token=secret#private");
     const preferences = page.getByRole("region", { name: "Votre choix de mesure d’audience" });
-    await preferences.getByRole("button", { name: "Accepter", exact: true }).click();
+    await preferences.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
     await expect(preferences).toBeHidden();
     expect((await context.cookies()).some((cookie) => cookie.name.startsWith("ph_"))).toBe(true);
     await page.getByRole("button", { name: "Gérer les cookies" }).click();
-    await preferences.getByRole("button", { name: "Refuser", exact: true }).click();
+    await preferences.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
     await expect(preferences).toBeHidden();
     expect((await context.cookies()).some((cookie) => cookie.name.startsWith("ph_"))).toBe(false);
     await page.goto(navigationPath);

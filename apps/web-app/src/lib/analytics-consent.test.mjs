@@ -74,6 +74,8 @@ test("les deux applications partagent le protocole et conservent les mêmes gard
     assert.match(source, /currentChoice === "accepted"/);
     assert.match(source, /setAnalyticsChoice\(choice\)/);
     assert.match(source, /isPublicGamePage\(pathname\)/);
+    assert.match(source, /!isGamePage && currentChoice === "accepted"/);
+    assert.match(source, /!isGamePage && visible/);
   }
 });
 
@@ -216,8 +218,19 @@ for (const app of ["web-app", "landing-page"]) {
     assert.equal(client.setAnalyticsChoice("rejected"), true);
     assert.equal(state.init.length, 0);
     assert.equal(client.setAnalyticsChoice("accepted"), true);
-    // The landing page loads its SDK asynchronously only after consent.
-    await new Promise((resolve) => setImmediate(resolve));
+    // The landing page loads its SDK asynchronously only after consent. If a
+    // navigation enters a public game while that chunk is loading, it must not
+    // initialize there.
+    if (app === "landing-page") {
+      window.location.pathname = "/campaign/public-fixture";
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.equal(state.init.length, 0, "le changement de route pendant le chargement empêche l'initialisation sur un jeu");
+      window.location.pathname = "/inscription";
+      client.syncAnalyticsConsent();
+      await new Promise((resolve) => setImmediate(resolve));
+    } else {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
     assert.equal(state.init.length, 1);
     const config = state.init[0].config;
     assert.equal(config.autocapture, false);
@@ -245,6 +258,22 @@ for (const app of ["web-app", "landing-page"]) {
     assert.deepEqual(profile.properties.$set, { email: "account@example.test" });
     assert.equal(profile.$set_once, undefined);
     assert.equal(profile.properties.email, undefined);
+    const phCookie = "ph_phc_consent_fixture_posthog";
+    jar.set(phCookie, "fixture");
+    window.localStorage[phCookie] = "fixture";
+    window.location.pathname = "/campaign/public-fixture";
+    client.syncAnalyticsConsent();
+    assert.equal(state.init.length, 1, "aucune seconde initialisation sur une page de jeu");
+    assert.equal(jar.has(phCookie), false, "les cookies PostHog sont supprimés sur une page de jeu");
+    assert.equal(window.localStorage[phCookie], undefined, "le stockage PostHog est supprimé sur une page de jeu");
+    assert.ok(state.calls.some((call) => call?.disable_persistence === true && call?.persistence === "memory"),
+      "la persistance PostHog est désactivée sur une page de jeu");
+    assert.equal(config.before_send({ event: "$pageview", properties: {} }), null,
+      "aucun événement PostHog côté navigateur n'est transmis depuis une page de jeu");
+    window.location.pathname = "/inscription";
+    assert.equal(config.before_send({ event: "$pageview", properties: {
+      $current_url: "https://app.okado.app/campaign/public-fixture",
+    } }), null, "un événement différé venant d'une page de jeu reste bloqué après navigation");
     for (const event of [
       { event: "campaign_created", $set: { email: "private@example.test" }, properties: { distinct_id: "account:user", accountMerchantId: "account", merchantUserId: "user" } },
       { event: "$identify", $set: { email: "private@example.test" }, properties: { distinct_id: "other:user", accountMerchantId: "account", merchantUserId: "user" } },
@@ -275,7 +304,7 @@ for (const app of ["web-app", "landing-page"]) {
       assert.equal(client.safeAnalyticsPage(path), expected);
       window.location.pathname = path;
       const pageEvent = config.before_send({ event: "$pageview", properties: {} });
-      if (app === "web-app" && path.startsWith("/campaign/")) assert.equal(pageEvent, null);
+      if (path.startsWith("/campaign/")) assert.equal(pageEvent, null);
       else assert.equal(pageEvent.properties.page, expected);
     }
     window.location.pathname = "/inscription";

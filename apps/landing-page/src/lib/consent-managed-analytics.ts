@@ -6,6 +6,7 @@ import {
   type AnalyticsChoice,
 } from "@/lib/analytics-consent";
 import { safeAnalyticsReferringDomain, safeAnalyticsUtm } from "@/lib/analytics-attribution";
+import { isPublicGamePage } from "@/lib/cookie-preferences-visibility";
 
 const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 export const isAnalyticsConfigured = Boolean(key) && process.env.NEXT_PUBLIC_POSTHOG_ENABLED !== "false";
@@ -136,6 +137,12 @@ export function safeAnalyticsProperties(properties: Record<string, unknown>) {
 
 export function syncAnalyticsConsent() {
   if (!isAnalyticsConfigured) return;
+  if (isPublicGamePage(window.location.pathname)) {
+    if (initialized && active && posthogClient) posthogClient.set_config({ disable_persistence: true, persistence: "memory" });
+    active = false;
+    clearAnalyticsStorage();
+    return;
+  }
   if (!hasAnalyticsConsent()) {
     if (initialized && active && posthogClient) {
       posthogClient.opt_out_capturing();
@@ -150,7 +157,7 @@ export function syncAnalyticsConsent() {
 
   void loadPostHog().then((posthog) => {
     // Consent can be withdrawn while the SDK chunk is downloading.
-    if (!hasAnalyticsConsent()) return;
+    if (!hasAnalyticsConsent() || isPublicGamePage(window.location.pathname)) return;
 
     if (!initialized) {
       posthog.init(key!, {
@@ -178,7 +185,15 @@ export function syncAnalyticsConsent() {
         environment: process.env.NEXT_PUBLIC_VERCEL_ENV || "local",
       },
       before_send: (event) => {
-        if (!event || !hasAnalyticsConsent()) return null;
+        if (!event || isPublicGamePage(window.location.pathname) || !hasAnalyticsConsent()) return null;
+        const eventUrl = event.properties?.$current_url;
+        if (typeof eventUrl === "string") {
+          try {
+            if (isPublicGamePage(new URL(eventUrl, window.location.origin).pathname)) return null;
+          } catch {
+            // Ignore malformed SDK URLs; the current route guard remains active.
+          }
+        }
         const consent = readAnalyticsConsent()!;
         // The SDK also attaches person properties at the payload root on
         // identification, not only inside properties. They can contain the

@@ -3,7 +3,13 @@ import { after, NextResponse } from "next/server";
 import { getAuthenticatedSession } from "@/lib/auth";
 import { emitBrevoOnboardingMilestone, refreshBrevoSequenceState } from "@/lib/brevo";
 import { CampaignComplianceError } from "@/lib/campaign-compliance";
-import { parseCampaignSetupInput } from "@/lib/merchant-input";
+import { MerchantInputValidationError, parseCampaignSetupInput } from "@/lib/merchant-input";
+import {
+  CAMPAIGN_SETUP_ERROR_CODES,
+  getCampaignSetupFailureMessage,
+  isAssignedPrizeRemovalError,
+  isDuplicateCampaignSetupError,
+} from "@/lib/campaign-setup-errors";
 import { captureProductEvent, merchantDistinctId } from "@/lib/product-analytics";
 import { assertTrustedMutationRequest, getRequestSecurityErrorStatus } from "@/lib/request-security";
 import { saveCampaignSetup } from "@/lib/store";
@@ -57,7 +63,16 @@ export async function POST(request: Request) {
     authMs = Math.round((performance.now() - authStartedAt) * 10) / 10;
 
     if (!session) {
-      return NextResponse.json({ error: "Authentification requise" }, { status: 401 });
+      return NextResponse.json(
+        {
+          errorCode: CAMPAIGN_SETUP_ERROR_CODES.sessionExpired,
+          error: getCampaignSetupFailureMessage({
+            status: 401,
+            errorCode: CAMPAIGN_SETUP_ERROR_CODES.sessionExpired,
+          }),
+        },
+        { status: 401 },
+      );
     }
 
     const parseStartedAt = performance.now();
@@ -213,19 +228,35 @@ export async function POST(request: Request) {
       },
     );
   } catch (error) {
-    const status = getRequestSecurityErrorStatus(error) === 403
+    const isSecurityFailure = getRequestSecurityErrorStatus(error) === 403;
+    const isValidationFailure = error instanceof CampaignComplianceError ||
+      error instanceof MerchantImageValidationError ||
+      error instanceof MerchantInputValidationError;
+    const isAssignedPrizeFailure = isAssignedPrizeRemovalError(error);
+    const isDuplicateFailure = isDuplicateCampaignSetupError(error);
+    const errorCode = isSecurityFailure
+      ? CAMPAIGN_SETUP_ERROR_CODES.security
+      : isValidationFailure
+        ? CAMPAIGN_SETUP_ERROR_CODES.validation
+        : isAssignedPrizeFailure
+          ? CAMPAIGN_SETUP_ERROR_CODES.assignedPrize
+          : isDuplicateFailure
+            ? CAMPAIGN_SETUP_ERROR_CODES.duplicateAction
+            : CAMPAIGN_SETUP_ERROR_CODES.server;
+    const status = isSecurityFailure
       ? 403
       : error instanceof CampaignComplianceError
         ? error.status
-        : error instanceof MerchantImageValidationError
+        : error instanceof MerchantImageValidationError || error instanceof MerchantInputValidationError
           ? 400
-        : 500;
-    const message =
-      status === 403
-        ? "Votre session de sécurité n'est plus valide ou la page a été ouverte depuis une adresse non autorisée. Rechargez la page depuis votre espace Okado puis réessayez."
-        : error instanceof Error
-          ? error.message
-          : "Sauvegarde impossible.";
+          : isAssignedPrizeFailure || isDuplicateFailure
+            ? 409
+            : 500;
+    const message = getCampaignSetupFailureMessage({
+      status,
+      errorCode,
+      detail: isValidationFailure && error instanceof Error ? error.message : undefined,
+    });
 
     emitServerError("campaign_setup_failed", error, {
       ...telemetryContext,
@@ -254,7 +285,7 @@ export async function POST(request: Request) {
     }));
 
     return NextResponse.json(
-      { error: message },
+      { errorCode, error: message },
       { status },
     );
   }

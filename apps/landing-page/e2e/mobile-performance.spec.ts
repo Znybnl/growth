@@ -23,7 +23,7 @@ test("@visual-1280 Analytics est téléchargé après accord et le rendu initial
   expect(scripts.some(body => body.includes("/_vercel/insights/script.js"))).toBe(false);
   await page.screenshot({ path: info.outputPath("home-before-interaction-1280x720.png") });
   await page.getByRole("button", { name: "Gérer les cookies" }).click();
-  await page.getByRole("button", { name: "Accepter", exact: true }).click();
+  await page.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
   await expect.poll(() => scripts.some(body => body.includes("/_vercel/insights/script.js"))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
 });

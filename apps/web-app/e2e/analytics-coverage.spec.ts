@@ -75,7 +75,7 @@ test("step tracking waits for consent, ignores render/focus and measures only th
   await page.goto("/dev/tracking-coverage");
   await page.getByRole("button", { name: "Changer d’étape fictive" }).click();
   expect(captured.get(page)).toEqual([]);
-  await page.getByRole("button", { name: "Accepter", exact: true }).click();
+  await page.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
   await expect.poll(() => events(page, "campaign_wizard_step_viewed").map(packet => packet.properties.stepKey)).toEqual(["prizes"]);
   await page.getByRole("button", { name: "Actualiser le rendu fictif" }).click();
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
@@ -83,12 +83,12 @@ test("step tracking waits for consent, ignores render/focus and measures only th
   await page.getByRole("button", { name: "Changer d’étape fictive" }).click();
   await expect.poll(() => events(page, "campaign_wizard_step_viewed").map(packet => packet.properties.stepKey)).toEqual(["prizes", "game"]);
   await page.getByRole("button", { name: "Gérer les cookies", exact: true }).click();
-  await page.getByRole("button", { name: "Refuser", exact: true }).click();
+  await page.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
   const count = captured.get(page)!.length;
   await page.getByRole("button", { name: "Changer d’étape fictive" }).click();
   expect(captured.get(page)).toHaveLength(count);
   await page.getByRole("button", { name: "Gérer les cookies", exact: true }).click();
-  await page.getByRole("button", { name: "Accepter", exact: true }).click();
+  await page.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
   await expect.poll(() => events(page, "campaign_wizard_step_viewed").at(-1)!.properties.stepKey).toBe("prizes");
 });
 
@@ -127,7 +127,7 @@ test("late consent in a started wizard measures the current step without inventi
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-create&template=beauty-nude");
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
   expect(captured.get(page)).toEqual([]);
-  await page.getByRole("button", { name: "Accepter", exact: true }).click();
+  await page.getByRole("button", { name: "Accepter les cookies", exact: true }).click();
   await expect.poll(() => events(page, "campaign_wizard_step_viewed").map(packet => packet.properties.stepKey)).toEqual(["identity"]);
   expect(events(page, "campaign_creation_started")).toHaveLength(0);
 });
