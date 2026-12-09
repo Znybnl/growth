@@ -89,6 +89,16 @@ export const builtInBackgroundAssets: BackgroundLibraryAsset[] = [
     source: "built-in",
   },
   {
+    id: "builtin-violet-magenta-neon",
+    label: "Néon violet et magenta",
+    category: "Gaming",
+    imageUrl: "/backgrounds/violet-magenta-neon.webp",
+    thumbnailUrl: "/backgrounds/violet-magenta-neon.webp",
+    source: "built-in",
+    width: 941,
+    height: 1672,
+  },
+  {
     id: "builtin-soft-studio",
     label: "Soft Studio",
     category: "Beauty",
