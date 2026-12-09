@@ -19,7 +19,7 @@ test("découverte : consentement compact, menu et présentation produit @visual-
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
       await page.screenshot({ path: info.outputPath(`consent-${width}x${height}.png`) });
       await cookies.getByText("Détails sur la mesure et votre choix", { exact: true }).click();
-      await expect(cookies.getByText(/seul l’e-mail de connexion du compte peut figurer dans ce profil/)).toBeVisible();
+      await expect(cookies.getByText(/seul l’e-mail de connexion peut figurer dans ce profil/)).toBeVisible();
       await expect(cookies.getByText(/Avec votre accord, le flux PostHog avec cookies peut relier les parcours autorisés/)).toBeVisible();
       await page.screenshot({ path: info.outputPath(`consent-details-${width}x${height}.png`) });
       await cookies.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();

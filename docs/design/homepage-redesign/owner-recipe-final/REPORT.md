@@ -25,16 +25,16 @@ Compte rendu des corrections demandées dans la recette propriétaire finale et 
 | Contrôle | Résultat |
 |---|---|
 | Lint | Réussi, 0 erreur. Quatre avertissements préexistants `window.location.assign`, hors fichiers modifiés. |
-| Build landing | Réussi : Next.js 16.4.6, TypeScript, 75 routes. |
-| Build web-app | Réussi : TypeScript, 104 routes. Les événements de génération `page.account` et `page.results` signalent `success:false` mais ne font pas échouer le build; ils sont produits par la génération statique existante. |
-| E2E landing complets | **356 cas**, quatre projets : 288 réussites, 68 skips conditionnels attendus selon le profil, 0 échec. La matrice des six démonstrations, les interactions galerie, simulateur, navigation, consentement, SEO et axe-core sont couverts. |
-| E2E app ciblés | **55/55 réussis** pour les captures produit et jeux Noël (roues, grattage, couverture de fond), sur Chromium. |
+| Build landing | Réussi en local avec `npm run build --workspace @okado/landing-page -- --webpack` : Next.js 16.4.6, TypeScript, 75 routes. Le build landing standard est également passé dans le Quality Gate #1484. |
+| Build web-app | `npm run build:web` réussi avec Next.js 16.4.6 et TypeScript, 104 routes. Les événements de génération `page.account` et `page.results` signalent `success:false` mais ne font pas échouer le build; ils proviennent de la génération statique existante. |
+| E2E landing complets | **356 cas**, quatre projets : 288 réussites, 68 skips conditionnels attendus selon le profil, 0 échec, en 11 min 24 s. La matrice des six démonstrations, galerie et modales, simulateur, navigation, consentement, SEO et axe-core aux quatre largeurs sont couverts. |
+| E2E app ciblés | **71/71 réussis** sur Chromium après intégration du `main` : roues de Noël, tickets à gratter, fonds natifs et personnalisés, aperçus mobile et wizard. |
 | Catalogue de modèles | Réussi : 40 modèles, 20 roues, 20 tickets; 4 734 266 octets d’aperçus statiques. |
 | Audit sécurité #916 intégré au `main` | Tests du garde-fou : 12/12 réussis. Comparaison audit avec cache restauré et cache vierge : même résultat, 0 vulnérabilité; audit production et développement actifs. Aucun seuil ni audit n’a été désactivé. |
-| Responsive et captures | 1440, 768, 390 et 320 px; `scrollWidth` égal à la largeur du viewport, polices et illustrations vérifiées. Captures pleine page, huit sections, six états × deux écrans et trois captures du tableau de bord dans `captures/`. La surcharge `content-visibility` du manifeste est propre à la capture, pour peindre les sections hors écran; elle ne modifie pas le CSS livré. |
+| Responsive et captures | 1440, 768, 390 et 320 px; aucun débordement horizontal, polices et illustrations vérifiées. Les quatre captures pleine page et les quatre captures du Hero ont été régénérées depuis la suite finale; des captures récentes de la galerie, des secteurs, de l’espace marchand et du consentement sont aussi archivées dans `captures/`. Les autres sections, les six états × deux écrans et les trois captures du tableau de bord y restent disponibles. La surcharge `content-visibility` du manifeste est propre à la capture et ne modifie pas le CSS livré. |
 | Axe-core | Audits des régions landing réellement exécutés dans les E2E; aucun échec d’accessibilité signalé par la suite ciblée. |
 
-Les tests ont été exécutés après le merge local propre du `main` à `9ef68ad264a3c028ae91f362e307b8558486a0f7` (commit merge local `7d8a88eb1b6284d26c50e6cef28f5ed2aeb55c4c`). Les changements applicatifs et captures de ce rapport étaient présents pendant ces contrôles. Les checks GitHub du commit final restent à relire après push.
+Les tests ont été exécutés après intégration locale du `main` courant à `3760f582096b3b98003389bd95988eb1770e30cf` (merge local `60c64d6b26d93d5117fc33cfd49a89d820bedaaa`). Le Quality Gate #1484 sur le head distant `5a91ed96de876f31f08dfe6dd6c14476dac541cb` a réussi ses quatre jobs. Les deux changements locaux de recette qui suivent ce head ne touchent qu’aux assertions E2E de consentement; la CI sera revérifiée après leur push avec les captures renouvelées.
 
 ## Benchmark Lighthouse contrôlé
 

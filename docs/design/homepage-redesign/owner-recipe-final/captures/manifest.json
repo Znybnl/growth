@@ -500,5 +500,34 @@
       "path": "product-dashboard/merchant-dashboard-390.png"
     }
   ],
-  "productDashboardSource": "Capture du véritable composant MerchantDashboardContent dans le parcours Playwright marketing, sur trois campagnes synthétiques; aucun texte « exemple fictif » intégré à la capture. La section marketing affiche séparément « INDICATEURS ILLUSTRATIFS ». "
+  "productDashboardSource": "Capture du véritable composant MerchantDashboardContent dans le parcours Playwright marketing, sur trois campagnes synthétiques; aucun texte « exemple fictif » intégré à la capture. La section marketing affiche séparément « INDICATEURS ILLUSTRATIFS ». ",
+  "finalOwnerRecipeRun": {
+    "applicationBaseCommit": "5a91ed96de876f31f08dfe6dd6c14476dac541cb",
+    "playwrightCommand": "npm run test:e2e --workspace @okado/landing-page -- --workers=2 --project=desktop --project=tablet --project=mobile --project=small-mobile",
+    "playwrightResults": {
+      "total": 356,
+      "passed": 288,
+      "conditionallySkipped": 68,
+      "failed": 0
+    },
+    "projects": ["desktop-1440", "tablet-768", "mobile-390", "small-mobile-320"],
+    "screenshots": [
+      "full-page/landing-1440.png",
+      "full-page/landing-768.png",
+      "full-page/landing-390.png",
+      "full-page/landing-320.png",
+      "sections/hero-1440.png",
+      "sections/hero-768.png",
+      "sections/hero-390.png",
+      "sections/hero-320.png",
+      "sections/modeles-390.png",
+      "sections/cas-usage-390.png",
+      "sections/suivi-390.png",
+      "sections/consent-1280x720.png",
+      "sections/consent-390x844.png",
+      "sections/consent-details-1280x720.png",
+      "sections/consent-details-390x844.png"
+    ],
+    "note": "Les captures pleine page, Hero, galerie, visibilité locale, espace marchand et consentement ont été régénérées après la recette. Le tree applicatif est celui du commit de base indiqué; seuls les sélecteurs E2E du consentement ont été corrigés dans la passe de recette."
+  }
 }

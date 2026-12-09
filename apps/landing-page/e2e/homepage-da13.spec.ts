@@ -84,6 +84,7 @@ test("DA-13 : le panneau de consentement et son bouton ne recouvrent pas les com
     await page.setViewportSize(viewport);
     await page.goto("/#tarifs", { waitUntil: "load" });
     const preferences = page.locator("#okado-cookie-preferences");
+    if (viewport.width === 1280) await expect(preferences).toBeVisible();
     if (await preferences.isVisible()) {
       await preferences.getByRole("button", { name: "Continuer sans accepter" }).click();
       await expect(preferences).toBeHidden();
