@@ -11,6 +11,11 @@ const productCatalogPath = resolve(root, "docs/design/homepage-redesign/d-plus/m
 const reportDir = resolve(root, "docs/design/homepage-redesign/da-08-09/galerie");
 const outputDir = resolve(reportDir, "renders");
 const previewUrl = process.argv[2] ?? "http://127.0.0.1:3108/dev/template-rendering-proof";
+const ownerProvidedDesigns = new Map([
+  ["beauty-editorial", { file: "owner-beauty-noir-or.webp", source: "Visuel de jeu fourni par le propriétaire — L’Institut, roue Beauté Noir & Or." }],
+  ["restaurant-pop", { file: "owner-signature-lavender.webp", source: "Visuel de jeu fourni par le propriétaire — roue Signature florale Le Comptoir." }],
+  ["signature-glossy", { file: "owner-signature-deep-teal.webp", source: "Visuel de jeu fourni par le propriétaire — roue Signature Glossy Le Comptoir." }],
+]);
 const appCatalog = JSON.parse(await readFile(appCatalogPath, "utf8"));
 const productCatalog = JSON.parse(await readFile(productCatalogPath, "utf8"));
 const productTemplates = new Map(productCatalog.templates.map((template) => [template.id, template]));
@@ -82,26 +87,44 @@ try {
 
     const imageName = `catalog-${template.id}.webp`;
     const destination = resolve(outputDir, imageName);
-    const screenshot = await page.locator("main").screenshot({ type: "png", scale: "device", animations: "disabled", timeout: 60000 });
+    let screenshot = await page.locator("main").screenshot({ type: "png", scale: "device", animations: "disabled", timeout: 60000 });
+    const ownerDesign = ownerProvidedDesigns.get(template.id);
+    let trimmedBottomPx = 0;
+    let assetSource = "CampaignLivePreview · mode mobile du fixture de rendu produit";
+    if (ownerDesign) {
+      screenshot = await readFile(resolve(outputDir, ownerDesign.file));
+      assetSource = ownerDesign.source;
+    } else if (template.id === "scratch-christmas-evergreen") {
+      const { data, info } = await sharp(screenshot).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      const canvas = [245, 237, 221];
+      const rowIsCanvas = (row) => {
+        let matches = 0;
+        for (let x = 0; x < info.width; x += 1) {
+          const index = (row * info.width + x) * info.channels;
+          if (Math.abs(data[index] - canvas[0]) <= 3 && Math.abs(data[index + 1] - canvas[1]) <= 3 && Math.abs(data[index + 2] - canvas[2]) <= 3) matches += 1;
+        }
+        return matches / info.width >= 0.985;
+      };
+      let lastArtworkRow = info.height - 1;
+      while (lastArtworkRow >= 0 && rowIsCanvas(lastArtworkRow)) lastArtworkRow -= 1;
+      trimmedBottomPx = info.height - 1 - lastArtworkRow;
+      if (trimmedBottomPx < 80 || lastArtworkRow < 1200) throw new Error("scratch-christmas-evergreen: la bande vide de fond n’a pas été reconnue de façon sûre.");
+      screenshot = await sharp(screenshot).extract({ left: 0, top: 0, width: info.width, height: lastArtworkRow + 1 }).png().toBuffer();
+      assetSource += " · bande inférieure du canevas sans illustration rognée";
+    }
     await sharp(screenshot).webp({ quality: 87, effort: 6, smartSubsample: true }).toFile(destination);
     const metadata = await sharp(destination).metadata();
-    if (metadata.width !== 780 || metadata.height !== 1688) throw new Error(`${template.id}: fichier de capture ${metadata.width}×${metadata.height} inattendu.`);
-    if (template.id === "scratch-christmas-evergreen") {
-      if (dimensions.mainBackgroundColor !== "rgb(245, 237, 221)") throw new Error(`scratch-christmas-evergreen: le remplissage du canevas doit suivre le fond configuré (#f5eddd), reçu ${dimensions.mainBackgroundColor}.`);
-      const bottomPixel = await sharp(destination).extract({ left: Math.floor(metadata.width / 2), top: metadata.height - 1, width: 1, height: 1 }).raw().toBuffer();
-      if (Math.abs(bottomPixel[0] - 245) > 4 || Math.abs(bottomPixel[1] - 237) > 4 || Math.abs(bottomPixel[2] - 221) > 4) {
-        throw new Error("scratch-christmas-evergreen: le bas du canevas ne reprend pas la couleur de fond du modèle.");
-      }
-    }
+    const previewRatio = metadata.width / metadata.height;
+    if (previewRatio < 0.43 || previewRatio > 0.56) throw new Error(`${template.id}: proportions de téléphone inattendues (${metadata.width}×${metadata.height}).`);
     const bytes = (await stat(destination)).size;
-    captured.push({ id: template.id, name: template.name, gameType: template.gameType, business: source.business, ...(template.id === "restaurant-pop" ? { displayBrand: "Maison Sépia", customizedPresentation: true } : {}), file: `renders/${imageName}`, width: metadata.width, height: metadata.height, format: metadata.format, bytes, source: "CampaignLivePreview · mode mobile du fixture de rendu produit", viewport: "390×844 CSS, DPR 2" });
+    captured.push({ id: template.id, name: template.name, gameType: template.gameType, business: source.business, ...(ownerDesign ? { curatedByOwner: true } : {}), ...(trimmedBottomPx ? { trimmedBottomPx } : {}), file: `renders/${imageName}`, width: metadata.width, height: metadata.height, format: metadata.format, bytes, source: assetSource, viewport: ownerDesign ? "Visuel transmis par le propriétaire" : "390×844 CSS, DPR 2" });
   }
   if (errors.length) throw new Error(errors.join("\n"));
 
   const manifest = {
     capturedAt: new Date().toISOString(),
     source: "apps/web-app/src/components/merchant/campaign-live-preview.tsx via apps/web-app/e2e/fixtures/template-rendering.tsx?mode=catalog-mobile",
-    fixture: "Rendus locaux isolés, sans requête vers une API ni collecte de données. Le composant produit réel est rendu en viewport mobile 390×844 CSS ; le canevas restant sous la hauteur du jeu reprend la couleur de fond configurée dans le catalogue produit. Les couleurs de texte Beauty suivent le thème produit natif ; Signature est capturée avec une composition fictive personnalisée, réalisable dans l’éditeur (nom, fond, couleurs et typographie). Chaque image exportée est en DPR 2.",
+    fixture: "Rendus locaux isolés, sans requête vers une API ni collecte de données. Le composant produit réel est rendu en viewport mobile 390×844 CSS ; les boutons des roues Beauté reprennent la couleur principale de leur thème, et la bande de canevas vide est rognée sur Vert bouteille & rubans. Trois compositions Signature/Beauté transmises par le propriétaire sont conservées comme aperçus statiques authentiques.",
     count: captured.length,
     countsByMechanic: Object.fromEntries(["wheel", "scratch"].map((gameType) => [gameType, captured.filter((entry) => entry.gameType === gameType).length])),
     totalBytes: captured.reduce((total, entry) => total + entry.bytes, 0),

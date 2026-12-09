@@ -33,13 +33,13 @@
     "gameType": "wheel",
     "business": "restaurant",
     "sectors": [
-      "all"
+      "restaurant"
     ],
     "description": "Épuré et raffiné.",
     "previewBackground": "#ffffff",
     "preview": "/images/homepage/catalog/catalog-restaurant-pop.webp",
-    "width": 780,
-    "height": 1688
+    "width": 1125,
+    "height": 2454
   },
   {
     "id": "scratch-christmas-evergreen",
@@ -47,13 +47,13 @@
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Papier vert profond, rubans rouges et paquets cadeaux.",
     "previewBackground": "#f5eddd",
     "preview": "/images/homepage/catalog/catalog-scratch-christmas-evergreen.webp",
     "width": 780,
-    "height": 1688
+    "height": 1480
   },
   {
     "id": "scratch-halloween-gold",
@@ -61,7 +61,7 @@
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Roses noires, bougies et dorures pour une surprise d’Halloween.",
     "previewBackground": "#050403",
@@ -89,7 +89,7 @@
     "gameType": "wheel",
     "business": "travel",
     "sectors": [
-      "all"
+      "travel"
     ],
     "description": "Promenade au soleil couchant et roue corail.",
     "previewBackground": "#35166c",
@@ -117,7 +117,7 @@
     "gameType": "wheel",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Sapin givré, boules roses et douceur nacrée.",
     "previewBackground": "#fff1ef",
@@ -145,13 +145,13 @@
     "gameType": "wheel",
     "business": "restaurant",
     "sectors": [
-      "all"
+      "restaurant"
     ],
     "description": "Finition lumineuse et en relief Glossy V2.",
     "previewBackground": "#fffdfa",
     "preview": "/images/homepage/catalog/catalog-signature-glossy.webp",
-    "width": 780,
-    "height": 1688
+    "width": 1125,
+    "height": 2439
   },
   {
     "id": "travel-scratch-elegant",
@@ -173,7 +173,7 @@
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Sapin givré, boules roses et douceur nacrée.",
     "previewBackground": "#fff1ef",
@@ -187,7 +187,7 @@
     "gameType": "wheel",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Bleu clair, jaune et pictogrammes cadeaux.",
     "previewBackground": "#ffffff",
@@ -215,7 +215,7 @@
     "gameType": "wheel",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Sapin, eucalyptus, papier kraft et dorures.",
     "previewBackground": "#f7ebd6",
@@ -257,7 +257,7 @@
     "gameType": "wheel",
     "business": "restaurant",
     "sectors": [
-      "all"
+      "restaurant"
     ],
     "description": "Rayonnant et spectaculaire.",
     "previewBackground": "#ffffff",
@@ -271,7 +271,7 @@
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Sapin, eucalyptus, papier kraft et dorures.",
     "previewBackground": "#f7ebd6",
@@ -285,7 +285,7 @@
     "gameType": "wheel",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Bleu, blanc et pictogrammes cadeaux.",
     "previewBackground": "#ffffff",
@@ -299,7 +299,7 @@
     "gameType": "scratch",
     "business": "travel",
     "sectors": [
-      "all"
+      "travel"
     ],
     "description": "Promenade au soleil couchant et ticket corail.",
     "previewBackground": "#35166c",
@@ -327,7 +327,7 @@
     "gameType": "wheel",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Rouge profond, vert sapin et lumières dorées.",
     "previewBackground": "#680510",
@@ -341,7 +341,7 @@
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Un fond doux et neutre, personnalisable avec votre image.",
     "previewBackground": "#f8f3ea",
@@ -355,7 +355,7 @@
     "gameType": "wheel",
     "business": "beauty",
     "sectors": [
-      "all"
+      "beauty"
     ],
     "description": "Roue lumineuse et personnalisable.",
     "previewBackground": "#fff1f4",
@@ -369,7 +369,7 @@
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Rouge profond, vert sapin et lumières dorées.",
     "previewBackground": "#680510",
@@ -411,7 +411,7 @@
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Coffre illustré avant grattage.",
     "previewBackground": "#171126",
@@ -425,7 +425,7 @@
     "gameType": "wheel",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Roses noires et dorures, décor et palette fixes.",
     "previewBackground": "#050403",
@@ -439,7 +439,7 @@
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Clair et chaleureux.",
     "previewBackground": "#fff2f5",
@@ -481,7 +481,7 @@
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Fond ivoire lumineux, feuillages vert profond et rubans dorés.",
     "previewBackground": "#fbf4e8",
@@ -500,8 +500,8 @@
     "description": "Sobre et précieux.",
     "previewBackground": "#0b0c0b",
     "preview": "/images/homepage/catalog/catalog-beauty-editorial.webp",
-    "width": 780,
-    "height": 1688
+    "width": 1125,
+    "height": 2424
   },
   {
     "id": "scratch-lilac",
@@ -509,7 +509,7 @@
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Cadeau clair et contrasté.",
     "previewBackground": "#f3edf6",
@@ -551,7 +551,7 @@
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
-      "all"
+      "retail"
     ],
     "description": "Rubans métallisés et éclats dorés sur fond noir profond.",
     "previewBackground": "#100f0d",

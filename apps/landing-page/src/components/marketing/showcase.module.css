@@ -470,8 +470,6 @@
 .da05IllustrationVisual { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0; padding: 0; background: #fff; aspect-ratio: auto; }
 .da05IllustrationImage { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
 .da05Caption { position: static; padding: .4375rem .5rem; border-top: 1px solid #eee8f0; color: #554b5a; background: #fff; text-align: center; font-size: .6875rem; line-height: 1.35; }
-.da05RewardProof { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) clamp(2.875rem, 19%, 4.5rem); align-items: center; gap: .5rem; padding: .5rem; background: #f7f2fa; }
-.da05EmailProof { display: block; width: 100%; height: auto; max-height: 14rem; border: 1px solid #ece6ef; border-radius: .625rem; background: #fff; object-fit: contain; box-shadow: 0 .375rem 1rem rgb(48 32 57 / .12); }
 .da05Copy { min-width: 0; padding: 1.1875rem 1.25rem 1.4375rem; }
 .da05Number { display: inline-block; margin-bottom: .5rem; color: var(--dplus-violet, #6c00f6); font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
 .da05Copy h3 { margin: 0 0 .5rem; color: var(--dplus-plum, #24142a); font-size: 1.25rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
@@ -527,8 +525,6 @@
   .da05Card { min-height: 0; }
   .da05Card { display: grid; grid-template-columns: minmax(7.5rem, .78fr) minmax(0, 1.22fr); align-items: center; }
   .da05IllustrationVisual { min-height: 0; padding: 0; aspect-ratio: auto; }
-  .da05RewardProof { display: block; padding: 0; background: transparent; }
-  .da05EmailProof { display: none; }
   .da05Caption { padding: .3125rem .25rem .4375rem; }
   .da05Copy { padding: 1rem .875rem; }
   .da05Actions { align-items: stretch; flex-direction: column; gap: .875rem; margin-top: 1.375rem; }
@@ -563,7 +559,7 @@
 .merchantDashboardFigure a { display: block; overflow: hidden; border: 1px solid #e6deea; border-radius: 12px; background: #fbf9fc; }
 .merchantDashboardFigure a:focus-visible { outline: 3px solid #6c00f6; outline-offset: 3px; }
 .merchantDashboardFigure picture { display: block; }
-.merchantDashboardFigure img { display: block; width: 100%; height: auto; max-height: 330px; object-fit: contain; object-position: center top; }
+.merchantDashboardFigure img { display: block; width: 100%; height: auto; object-fit: contain; object-position: center top; }
 .merchantDashboardFigure figcaption, .merchantEditorComposition figcaption { margin-top: 9px; color: #62566a; font-size: 12px; line-height: 1.5; }
 .merchantEditorPreview { display: grid; grid-template-columns: minmax(90px, .7fr) minmax(0, 1fr); align-items: center; justify-items: center; gap: 12px; min-height: 218px; padding: 14px; border: 1px solid #e6deea; border-radius: 12px; background: #ecdafa; }
 .merchantPhoneFrame { width: min(100%, 132px); aspect-ratio: 9 / 19.5; overflow: hidden; border: 5px solid #302039; border-radius: 21px; background: #fff; box-shadow: 0 10px 24px #3020392b; }

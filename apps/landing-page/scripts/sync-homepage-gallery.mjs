@@ -98,7 +98,7 @@ for (const template of orderedTemplates) {
     name: template.name,
     gameType: template.gameType,
     business: template.business,
-    sectors: template.sectors,
+    sectors: [template.business],
     description: template.description,
     previewBackground: template.background,
     preview: `/images/homepage/catalog/catalog-${template.id}.webp`,

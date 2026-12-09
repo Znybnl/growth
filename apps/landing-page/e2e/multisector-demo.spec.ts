@@ -73,6 +73,23 @@ test("les six parcours d’accueil gardent lot, e-mail, inscription et redémarr
   expect(errors).toEqual([]);
 });
 
+test("le téléphone de la démo garde des proportions smartphone et l’étape 4 reste sans mockup de téléphone", async ({ page }) => {
+  await page.goto("/");
+  const phone = page.locator("#demo").getByTestId("demo-phone");
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const box = await phone.boundingBox();
+    expect(box, `mockup visible à ${width}px`).not.toBeNull();
+    expect(box!.width / box!.height, `proportions smartphone à ${width}px`).toBeGreaterThanOrEqual(0.43);
+    expect(box!.width / box!.height, `proportions smartphone à ${width}px`).toBeLessThanOrEqual(0.49);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+
+  const stepFour = page.locator("#fonctionnement li").nth(3);
+  await expect(stepFour.locator('[data-how-it-works-illustration="prize-email"]')).toHaveCount(1);
+  await expect(stepFour.locator("img")).toHaveCount(1);
+});
+
 test("les trois secteurs, lots et destinations restent cohérents sans collecte", async ({ page }, info) => {
   const outgoing: string[] = [];
   const errors: string[] = [];
@@ -86,6 +103,13 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   await expect(homepageGallery.locator("article").nth(2)).toContainText("Signature");
   await expect(homepageGallery.locator("article").nth(3)).toContainText("Vert bouteille & rubans");
   await expect(homepageGallery).not.toContainText(/Confetti|Exemple fictif|données de démonstration/i);
+  const beautyFilter = page.locator("#modeles").getByRole("group", { name: "Filtrer par activité" });
+  await beautyFilter.getByRole("button", { name: "Beauté & bien-être" }).click();
+  const beautyModels = catalog.filter((model) => model.sectors.includes("beauty"));
+  await expect(homepageGallery.locator("article")).toHaveCount(beautyModels.length);
+  expect(await homepageGallery.locator("article strong").allTextContents()).toEqual(beautyModels.map((model) => model.name));
+  await beautyFilter.getByRole("button", { name: "Toutes" }).click();
+  await expect(homepageGallery.locator("article")).toHaveCount(catalog.length);
   const storage = await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage)]);
   const demo = page.locator("#demo");
   const choices = demo.getByRole("navigation", { name: "Activité de la démo" });

@@ -57,7 +57,7 @@
       "name": "Signature",
       "gameType": "wheel",
       "sectors": [
-        "all"
+        "restaurant"
       ],
       "business": "restaurant",
       "background": "#ffffff",
@@ -69,7 +69,7 @@
       "name": "Signature Glossy",
       "gameType": "wheel",
       "sectors": [
-        "all"
+        "restaurant"
       ],
       "business": "restaurant",
       "background": "#fffdfa",
@@ -81,7 +81,7 @@
       "name": "Vert bouteille & rubans",
       "gameType": "scratch",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#f5eddd",
@@ -93,7 +93,7 @@
       "name": "Sunset Drive",
       "gameType": "wheel",
       "sectors": [
-        "all"
+        "travel"
       ],
       "business": "travel",
       "background": "#35166c",
@@ -117,7 +117,7 @@
       "name": "Bicolore",
       "gameType": "wheel",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#ffffff",
@@ -141,7 +141,7 @@
       "name": "Dynamique",
       "gameType": "wheel",
       "sectors": [
-        "all"
+        "restaurant"
       ],
       "business": "restaurant",
       "background": "#ffffff",
@@ -165,7 +165,7 @@
       "name": "Halloween doré",
       "gameType": "scratch",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#050403",
@@ -189,7 +189,7 @@
       "name": "Noël rose poudré",
       "gameType": "wheel",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#fff1ef",
@@ -201,7 +201,7 @@
       "name": "Noël naturel",
       "gameType": "wheel",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#f7ebd6",
@@ -213,7 +213,7 @@
       "name": "Noël traditionnel",
       "gameType": "wheel",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#680510",
@@ -225,7 +225,7 @@
       "name": "Halloween doré",
       "gameType": "wheel",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#050403",
@@ -237,7 +237,7 @@
       "name": "Moderne",
       "gameType": "wheel",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#ffffff",
@@ -249,7 +249,7 @@
       "name": "Éclat",
       "gameType": "wheel",
       "sectors": [
-        "all"
+        "beauty"
       ],
       "business": "beauty",
       "background": "#fff1f4",
@@ -369,7 +369,7 @@
       "name": "Sunset Drive",
       "gameType": "scratch",
       "sectors": [
-        "all"
+        "travel"
       ],
       "business": "travel",
       "background": "#35166c",
@@ -381,7 +381,7 @@
       "name": "Noël rose poudré",
       "gameType": "scratch",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#fff1ef",
@@ -393,7 +393,7 @@
       "name": "Noël naturel",
       "gameType": "scratch",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#f7ebd6",
@@ -405,7 +405,7 @@
       "name": "Noël traditionnel",
       "gameType": "scratch",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#680510",
@@ -417,7 +417,7 @@
       "name": "Ivoire & champagne",
       "gameType": "scratch",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#fbf4e8",
@@ -429,7 +429,7 @@
       "name": "Satin noir & or",
       "gameType": "scratch",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#100f0d",
@@ -441,7 +441,7 @@
       "name": "Nude",
       "gameType": "scratch",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#f8f3ea",
@@ -453,7 +453,7 @@
       "name": "Coffre néon",
       "gameType": "scratch",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#171126",
@@ -465,7 +465,7 @@
       "name": "Corail joyeux",
       "gameType": "scratch",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#fff2f5",
@@ -477,7 +477,7 @@
       "name": "Cadeau lilas",
       "gameType": "scratch",
       "sectors": [
-        "all"
+        "retail"
       ],
       "business": "retail",
       "background": "#f3edf6",

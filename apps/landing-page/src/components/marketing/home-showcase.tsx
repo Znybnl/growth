@@ -13,7 +13,6 @@ import step03CustomerPlays from "../../../public/images/homepage/how-it-works/st
 import step04PrizeEmail from "../../../public/images/homepage/how-it-works/step-04-prize-email.webp";
 import posterMaisonBotanique from "../../../public/images/homepage/da-04-05/poster-maison-botanique.svg";
 import posterAgenceVoyage from "../../../public/images/homepage/da-04-05/poster-agence-voyage.svg";
-import retailGainEmail from "../../../public/images/homepage/da-04-05/retail-gain-email.png";
 import heroPoster from "../../../public/images/homepage/hero/maison-sepia-poster-elegance.webp";
 import heroGame from "../../../public/images/homepage/hero/maison-sepia-signature-glossy.webp";
 import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-desktop.webp";
@@ -317,21 +316,13 @@ export function HowItWorks() {
 
           <li className={styles.da05Card}>
             <figure className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`}>
-              <div className={styles.da05RewardProof}>
-                <Image
-                  src={step04PrizeEmail}
-                  alt="Une personne consulte sur son ordinateur un e-mail annonçant un cadeau gagné."
-                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 36vw, calc(100vw - 48px)"
-                  className={styles.da05IllustrationImage}
-                  data-how-it-works-illustration="prize-email"
-                />
-                <Image
-                  src={retailGainEmail}
-                  alt="Aperçu de l’e-mail de gain avec le QR individuel présenté pour le retrait."
-                  sizes="(max-width: 767px) 1px, (min-width: 1024px) 5vw, 10vw"
-                  className={styles.da05EmailProof}
-                />
-              </div>
+              <Image
+                src={step04PrizeEmail}
+                alt="Une personne consulte sur son ordinateur un e-mail annonçant un cadeau gagné."
+                sizes="(min-width: 1024px) 16vw, (min-width: 768px) 36vw, calc(100vw - 48px)"
+                className={styles.da05IllustrationImage}
+                data-how-it-works-illustration="prize-email"
+              />
               <figcaption className={styles.da05Caption}>
                 E-mail de gain et QR individuel de retrait
               </figcaption>
@@ -495,10 +486,10 @@ export function CompactTracking() {
               <a href={merchantDashboard.src} target="_blank" rel="noreferrer" aria-label="Agrandir le tableau de bord marchand">
                 <picture>
                   <source media="(max-width: 600px)" srcSet={merchantDashboardMobile.src} />
-                  <Image src={merchantDashboard} alt="Tableau de bord Okado : indicateurs d’activité et liste des jeux avec leurs participations et retraits." sizes="(min-width: 1200px) 740px, (min-width: 768px) 58vw, 100vw" />
+                  <Image src={merchantDashboard} alt="Tableau de bord Okado avec les indicateurs clés et l’activité récente des jeux." sizes="(min-width: 1200px) 740px, (min-width: 768px) 58vw, 100vw" />
                 </picture>
               </a>
-              <figcaption>Indicateurs d’activité et liste des jeux actifs.</figcaption>
+              <figcaption>Indicateurs clés, évolution de l’activité et jeux récents.</figcaption>
             </figure>
           </article>
 

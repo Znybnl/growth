@@ -74,7 +74,7 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
   const rail = useRef<HTMLDivElement>(null);
   const id = useId();
   const filteredTemplates = homepageTemplates.filter((model) => {
-    const matchesActivity = activity === "all" || model.sectors.includes("all") || model.sectors.includes(activity);
+    const matchesActivity = activity === "all" || model.sectors.includes(activity);
     const matchesMechanic = mechanic === "all" || model.gameType === mechanic;
     return matchesActivity && matchesMechanic;
   });

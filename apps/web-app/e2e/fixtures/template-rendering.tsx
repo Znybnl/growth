@@ -15,7 +15,7 @@ import { MetricCard, PageHeader } from "@/components/ui/workspace";
 import { captureClientProductEvent, resetProductAnalytics } from "@/lib/client-product-analytics";
 import { downloadGamePreviewImage } from "@/lib/game-preview-image";
 import { createDefaultPosterSettings, defaultScratchLogoColor, defaultScratchTextColor, wheelHeadingColorForTemplateSelection, wheelLogoColorForTemplateSelection, wheelPaletteForTemplate } from "@/lib/campaign-defaults";
-import { beautyWheelTheme } from "@/lib/beauty-wheel-themes";
+import { beautyWheelButtonTextColor, beautyWheelTheme, isBeautyWheelTemplate } from "@/lib/beauty-wheel-themes";
 import type { CampaignPerformance, GamePageTemplateId, Merchant, PublicCampaign, TextFont } from "@/lib/types";
 import { halloweenFixture } from "./halloween-wheel";
 
@@ -85,6 +85,10 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
   }
   const scratch = templateId.includes("scratch");
   const beautyTheme = beautyWheelTheme(templateId);
+  const beautyButtonText = isBeautyWheelTemplate(templateId) && beautyTheme
+    ? beautyWheelButtonTextColor(templateId, beautyTheme.primary)
+    : undefined;
+  const roseInstitutButton = templateId === "rose-institut";
   const businessNames = { beauty: "Maison Botanique", restaurant: "Le bistro", retail: "La petite boutique", travel: "Agence Voyage" };
   const companyName = brand ?? businessNames[business as keyof typeof businessNames] ?? "Établissement de test";
   const backgroundImage = background === "image" ? "/backgrounds/aurora-retail.svg" : background === "studio" ? "/backgrounds/soft-studio.svg" : "";
@@ -109,8 +113,8 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
       ...halloweenFixture.presentation,
       button: {
         ...halloweenFixture.presentation.button,
-        ...(button ? { backgroundColor: button } : {}),
-        ...(buttonText ? { textColor: buttonText } : {}),
+        ...(button ? { backgroundColor: button } : beautyTheme ? { backgroundColor: beautyTheme.primary } : roseInstitutButton ? { backgroundColor: "#a13e68" } : {}),
+        ...(buttonText ? { textColor: buttonText } : beautyButtonText ? { textColor: beautyButtonText } : roseInstitutButton ? { textColor: "#ffffff" } : {}),
       },
       background: { mode: backgroundImage ? "image" as const : "color" as const,
         color: backgroundImage ? "#ffffff" : background,
@@ -137,13 +141,21 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
   };
   if (mode.startsWith("dashboard-responsive")) {
     const marketing = mode === "dashboard-responsive-marketing";
-    const titles = marketing ? ["Les surprises du bistro", "Le ticket du samedi", "La roue de bienvenue"] : ["Jeu de bienvenue", "Les surprises de l’automne — un nom de campagne volontairement très long pour vérifier le tableau", "Ticket du samedi", "Pause de saison", "Sans lot disponible", "Jeu sans dotation"];
+    const titles = marketing
+      ? ["Pyrène", "NOEL ROSE MULTI ACTIVITES", "SUNSET MULTI ACTIVITES", "Jeu de bienvenue", "Roue fidélité", "Ticket découverte", "Jeu du week-end", "Le jeu des fêtes", "Surprise en caisse", "Première visite", "Votre achat gagnant", "Le jeu des clients", "Offre du mois", "Jeu du samedi", "Offre spéciale", "Ticket gagnant"]
+      : ["Jeu de bienvenue", "Les surprises de l’automne — un nom de campagne volontairement très long pour vérifier le tableau", "Ticket du samedi", "Pause de saison", "Sans lot disponible", "Jeu sans dotation"];
+    const campaignParticipations = [0, 0, 0, 5, 4, 3, 7, 2, 6, 8, 1, 1, 3, 6, 1, 2];
+    const campaignScans = [1, 0, 0, 9, 8, 6, 10, 4, 12, 14, 3, 3, 6, 11, 2, 4];
     const campaigns = mode.endsWith("empty") ? [] : titles.map((title, index): CampaignPerformance => ({
       ...performance,
-      campaign: { ...performance.campaign, id: `dashboard-fixture-${index}`, title, gameType: index % 2 ? "scratch" : "wheel", isActive: index !== 3 },
-      prizes: index === 5 ? [] : performance.prizes.map((prize) => ({ ...prize, remainingQuantity: index >= 3 ? 0 : null })),
-      kpis: { ...performance.kpis, scans: marketing ? 320 + index * 100 : index === 1 ? 12345678 : index === 5 ? 0 : 1200 + index,
-        games: marketing ? 224 + index * 70 : index === 1 ? 9876543 : index === 5 ? 2 : 480 + index, conversionRate: marketing ? 70 : index === 5 ? 200 : 40 },
+      campaign: { ...performance.campaign, id: `dashboard-fixture-${index}`, title,
+        gameType: marketing && index < 3 ? "wheel" : index % 2 ? "scratch" : "wheel",
+        isActive: marketing ? index < 14 : index !== 3 },
+      prizes: marketing
+        ? performance.prizes.map((prize) => ({ ...prize, remainingQuantity: index >= 14 ? 0 : null }))
+        : index === 5 ? [] : performance.prizes.map((prize) => ({ ...prize, remainingQuantity: index >= 3 ? 0 : null })),
+      kpis: { ...performance.kpis, scans: marketing ? campaignScans[index] : index === 1 ? 12345678 : index === 5 ? 0 : 1200 + index,
+        games: marketing ? campaignParticipations[index] : index === 1 ? 9876543 : index === 5 ? 2 : 480 + index, conversionRate: marketing ? 25 : index === 5 ? 200 : 40 },
     }));
     return <MerchantShell merchant={merchant} user={{ id: "responsive-user", merchantId: merchant.id,
       role: "owner", firstName: "Camille", lastName: "Test", email: "responsive@example.test", password: "", createdAt: merchant.createdAt }}
@@ -152,9 +164,15 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
         <PageHeader eyebrow="Vue d'ensemble" title="Pilotez vos jeux"
           description={marketing ? "Vos jeux et leurs participations, en un regard." : "Données fictives pour le contrôle responsive de l’accueil."} />
         <section className="grid grid-cols-2 gap-4 xl:grid-cols-4" data-testid="dashboard-kpis">
-          <MetricCard label="Jeux actifs" value={marketing ? "3" : "5"} /><MetricCard label="Participations" value={marketing ? "882" : "9 878 467"} />
-          <MetricCard label="Lots retirés" value={marketing ? "60" : "182"} /><MetricCard label="Taux de consommation" value={marketing ? "40%" : "25%"} />
+          <MetricCard label="Jeux actifs" value={marketing ? "14" : "5"} /><MetricCard label="Participations" value={marketing ? "49" : "9 878 467"} />
+          <MetricCard label="Lots retirés" value={marketing ? "1" : "182"} /><MetricCard label="Taux de consommation" value={marketing ? "25%" : "25%"} />
         </section>
+        {marketing ? <DashboardActivityChart title="Scans et participations par jour" eyebrow="Activité récente" points={[
+          { label: "2026-12-02", scans: 1, participations: 0 }, { label: "2026-12-03", scans: 2, participations: 1 },
+          { label: "2026-12-04", scans: 7, participations: 2 }, { label: "2026-12-05", scans: 2, participations: 0 },
+          { label: "2026-12-06", scans: 5, participations: 1 }, { label: "2026-12-07", scans: 3, participations: 0 },
+          { label: "2026-12-08", scans: 0, participations: 0 },
+        ]} /> : null}
         {mode === "dashboard-responsive-mobile" ? <DashboardActivityChart title="Scans et participations par jour" eyebrow="Activité récente" points={Array.from({ length: 30 }, (_, index) => ({ label: `2026-10-${String(index + 1).padStart(2, "0")}`, scans: index * 3, participations: index * 2 }))} /> : null}
         <DashboardRecentCampaigns campaigns={campaigns} />
       </div>

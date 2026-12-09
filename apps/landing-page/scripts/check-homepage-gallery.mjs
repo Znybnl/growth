@@ -36,6 +36,7 @@ if (JSON.stringify([...sourceCatalog.retiredIds].sort()) !== JSON.stringify(expe
 const rendered = sourceRenders.previews.map((item) => item.id).filter((id) => expected.includes(id)).sort();
 const mockup = sourceCatalog.templates.map((item) => item.id).sort();
 const actual = catalog.map((item) => item.id).sort();
+const sourceById = new Map(sourceCatalog.templates.map((item) => [item.id, item]));
 for (const [label, ids] of [["galerie applicative", actual], ["manifeste D+", mockup], ["aperçus produits", rendered]]) {
   if (JSON.stringify(ids) !== JSON.stringify(expected)) throw new Error(`${label}: ${ids.length} modèles; attendu ${expected.length} d’après le sélecteur guidé.`);
 }
@@ -53,6 +54,12 @@ for (const model of catalog) {
   if (source.size !== copy.size) throw new Error(`Aperçu optimisé divergent pour ${model.id}.`);
   if (copy.size !== rendered.bytes || metadata.width !== rendered.width || metadata.height !== rendered.height || model.width !== rendered.width || model.height !== rendered.height) {
     throw new Error(`Dimensions ou poids incohérents pour ${model.id}.`);
+  }
+  if (model.id === "scratch-christmas-evergreen" && (!rendered.trimmedBottomPx || metadata.height >= 1688)) {
+    throw new Error("Vert bouteille & rubans doit conserver le recadrage de sa bande de canevas vide.");
+  }
+  if (!sourceById.has(model.id) || JSON.stringify(model.sectors) !== JSON.stringify([sourceById.get(model.id).business])) {
+    throw new Error(`Le filtre sectoriel de ${model.id} ne correspond pas au secteur du modèle produit.`);
   }
   if (!model.name || !model.description || !["wheel", "scratch"].includes(model.gameType)) throw new Error(`Métadonnées incomplètes pour ${model.id}.`);
 }
