@@ -150,7 +150,7 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
       locations={[{ merchant, role: "owner" }]} activeLocationId={merchant.id} isSaasAdmin={false}>
       <div className="min-w-0 space-y-5">
         <PageHeader eyebrow="Vue d'ensemble" title="Pilotez vos jeux"
-          description={marketing ? "Exemple fictif · Vos jeux et leurs participations, en un regard." : "Données fictives pour le contrôle responsive de l’accueil."} />
+          description={marketing ? "Vos jeux et leurs participations, en un regard." : "Données fictives pour le contrôle responsive de l’accueil."} />
         <section className="grid grid-cols-2 gap-4 xl:grid-cols-4" data-testid="dashboard-kpis">
           <MetricCard label="Jeux actifs" value={marketing ? "3" : "5"} /><MetricCard label="Participations" value={marketing ? "882" : "9 878 467"} />
           <MetricCard label="Lots retirés" value={marketing ? "60" : "182"} /><MetricCard label="Taux de consommation" value={marketing ? "40%" : "25%"} />

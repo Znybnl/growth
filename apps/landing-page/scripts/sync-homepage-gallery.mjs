@@ -48,28 +48,41 @@ const seasonPattern = /christmas|halloween|no[eë]l/i;
 const sectorOf = (template) => template.business === "travel" ? "travel" : template.business === "beauty" ? "beauty" : "general";
 const isSeasonal = (template) => seasonPattern.test(`${template.id} ${template.name}`);
 const remaining = sourceTemplates.filter((template) => !featuredIds.includes(template.id));
-const orderedTemplates = [...featuredTemplates];
-while (remaining.length) {
-  const recent = orderedTemplates.slice(-3);
-  const previous = orderedTemplates.at(-1);
-  let bestIndex = 0;
-  let bestScore = Number.NEGATIVE_INFINITY;
-  for (let index = 0; index < remaining.length; index += 1) {
-    const candidate = remaining[index];
-    const sector = sectorOf(candidate);
-    const seasonal = isSeasonal(candidate);
-    const score =
-      (candidate.gameType !== previous?.gameType ? 6 : -2) +
-      (recent.some((item) => sectorOf(item) !== sector) ? 5 : -1) +
-      (recent.slice(-2).some(isSeasonal) ? (seasonal ? -7 : 3) : (seasonal ? 2 : 0)) +
-      (candidate.name !== previous?.name ? 1 : -2);
-    if (score > bestScore) {
-      bestScore = score;
-      bestIndex = index;
+const variedOrder = (templates) => {
+  const pending = [...templates];
+  const ordered = [];
+  while (pending.length) {
+    const recent = ordered.slice(-3);
+    const previous = ordered.at(-1);
+    let bestIndex = 0;
+    let bestScore = Number.NEGATIVE_INFINITY;
+    for (let index = 0; index < pending.length; index += 1) {
+      const candidate = pending[index];
+      const score =
+        (candidate.gameType !== previous?.gameType ? 6 : -2) +
+        (recent.some((item) => sectorOf(item) !== sectorOf(candidate)) ? 5 : -1) +
+        (recent.slice(-2).some(isSeasonal) ? (isSeasonal(candidate) ? -7 : 3) : (isSeasonal(candidate) ? 2 : 0)) +
+        (candidate.name !== previous?.name ? 1 : -2);
+      if (score > bestScore) {
+        bestScore = score;
+        bestIndex = index;
+      }
     }
+    ordered.push(pending.splice(bestIndex, 1)[0]);
   }
-  orderedTemplates.push(remaining.splice(bestIndex, 1)[0]);
+  return ordered;
+};
+const travelTemplates = variedOrder(remaining.filter((template) => sectorOf(template) === "travel"));
+const otherTemplates = variedOrder(remaining.filter((template) => sectorOf(template) !== "travel"));
+const travelCount = travelTemplates.length;
+const remainder = [];
+for (let index = 0; index < remaining.length; index += 1) {
+  const placeTravel =
+    Math.round(((index + 1) * travelCount) / remaining.length) >
+    Math.round((index * travelCount) / remaining.length);
+  remainder.push(placeTravel && travelTemplates.length ? travelTemplates.shift() : otherTemplates.shift());
 }
+const orderedTemplates = [...featuredTemplates, ...remainder];
 if (orderedTemplates.length !== expectedIds.length) throw new Error("La sélection initiale contient un modèle absent du catalogue.");
 
 await mkdir(publicGallery, { recursive: true });

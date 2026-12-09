@@ -79,7 +79,12 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
     await gifts.getByRole("group", { name: "Activité des exemples de lots" }).getByRole("button", { name: label, exact: true }).click();
     await expect(gifts).toContainText(reward);
     await expect(gifts.getByRole("link", { name: "Essayer cet univers" })).toHaveAttribute("href", `#demo-${hash}`);
-    if (hash !== "beauty") await expect(gifts).not.toContainText("15 %");
+    await expect(gifts.getByTestId("gift-suggestion")).toHaveCount(3);
+    for (const suggestion of await gifts.getByTestId("gift-suggestion").all()) {
+      await expect(suggestion).toContainText(/\d+ %/);
+      await expect(suggestion).toContainText(/Coût estimé pour l’établissement : \d+(?:,\d{2})? €/);
+      await expect(suggestion.locator("p")).not.toBeEmpty();
+    }
   }
 
   await page.addScriptTag({ content: axe.source });

@@ -20,6 +20,12 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
   const hero = page.locator("#hero");
+  const heroTitle = hero.locator("h1");
+  const heroTitleBox = await heroTitle.boundingBox();
+  expect(heroTitleBox).not.toBeNull();
+  if (page.viewportSize()!.width <= 359) {
+    expect(heroTitleBox!.x, "le titre conserve une marge lisible à 320 px").toBeGreaterThanOrEqual(16);
+  }
   const heroPrimary = page.getByRole("link", { name: "Créer mon premier jeu" }).first();
   const navigationPrimary = page.getByRole("link", { name: "Essai gratuit" });
   const heroPalette = await hero.evaluate(element => getComputedStyle(element).getPropertyValue("--dplus-violet").trim());
@@ -47,6 +53,9 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await expect(rail.getByRole("button", { name: /Agrandir Signature Glossy/ })).toHaveCount(1);
   await expect(gallery).not.toContainText(/Confetti|Exemple fictif|données de démonstration/i);
   expect(catalog).toHaveLength(40);
+  const travelPositions = catalog.flatMap((model, index) => model.business === "travel" ? [index] : []);
+  expect(travelPositions).toHaveLength(8);
+  expect(travelPositions.slice(1).every((position, index) => position - travelPositions[index] <= 6), "les modèles de voyage sont répartis dans toute la galerie").toBe(true);
   expect(await rail.evaluate(element => element.scrollWidth)).toBeGreaterThan(await rail.evaluate(element => element.clientWidth));
 
   await mechanicFilter.getByRole("button", { name: "Roue de la fortune", exact: true }).click();
@@ -146,6 +155,18 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     img.loading = "eager";
     return img.decode();
   })));
+  const howImages = await page.locator("[data-how-it-works-illustration]").evaluateAll(images => images.map(image => {
+    const img = image as HTMLImageElement;
+    const url = new URL(img.currentSrc);
+    const optimizedWidth = Number(url.searchParams.get("w"));
+    const timing = performance.getEntriesByName(img.currentSrc).at(-1) as PerformanceResourceTiming | undefined;
+    return { name: img.dataset.howItWorksIllustration, naturalWidth: img.naturalWidth, renderedWidth: img.getBoundingClientRect().width, optimizedWidth, transferSize: timing?.transferSize ?? 0 };
+  }));
+  expect(howImages, "les quatre illustrations sont chargées").toHaveLength(4);
+  expect(howImages.every(image => image.naturalWidth > 0 && image.transferSize > 0), "les illustrations ont été réellement téléchargées").toBe(true);
+  if (page.viewportSize()!.width <= 600) {
+    expect(howImages.every(image => image.optimizedWidth >= image.renderedWidth * 0.85), "la source mobile est adaptée à la largeur réellement affichée").toBe(true);
+  }
   await page.addStyleTag({ content: "main.okado-dplus > section { content-visibility: visible !important; contain-intrinsic-size: none !important; }" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(errors).toEqual([]);

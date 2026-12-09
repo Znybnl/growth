@@ -1,0 +1,504 @@
+{
+  "capturedAt": "2026-12-09",
+  "baseURL": "http://localhost:3200",
+  "profile": "Next.js production build, Playwright Chromium, reduced motion, analytics consent rejected; capture-only content-visibility override to ensure full-page paint",
+  "viewportRuns": [
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 11209,
+      "fonts": [
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "loaded"
+        },
+        {
+          "family": "Inter Fallback",
+          "status": "loaded"
+        },
+        {
+          "family": "playfairDisplay",
+          "status": "loaded"
+        },
+        {
+          "family": "playfairDisplay Fallback",
+          "status": "unloaded"
+        }
+      ],
+      "playfair": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+      "illustrations": [
+        {
+          "id": "create-game",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-01-create-game.1pgv9xpun2z8a.webp&w=320&q=75",
+          "complete": true,
+          "naturalWidth": 288
+        },
+        {
+          "id": "display-qr",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-02-display-qr.2ylq0l9zl0j2r.webp&w=320&q=75",
+          "complete": true,
+          "naturalWidth": 288
+        },
+        {
+          "id": "customer-plays",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-03-customer-plays.2v-f1suk9z3fr.webp&w=320&q=75",
+          "complete": true,
+          "naturalWidth": 288
+        },
+        {
+          "id": "prize-email",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-04-prize-email.3_ek40xrayid-.webp&w=256&q=75",
+          "complete": true,
+          "naturalWidth": 230
+        }
+      ],
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "httpStatus": 200,
+      "pageErrors": [],
+      "howItWorksTransfers": [
+        {
+          "file": "step-01-create-game",
+          "requestedWidth": "320",
+          "bytes": 5380,
+          "status": 200
+        },
+        {
+          "file": "step-02-display-qr",
+          "requestedWidth": "320",
+          "bytes": 7276,
+          "status": 200
+        },
+        {
+          "file": "step-04-prize-email",
+          "requestedWidth": "256",
+          "bytes": 4720,
+          "status": 200
+        },
+        {
+          "file": "step-03-customer-plays",
+          "requestedWidth": "320",
+          "bytes": 7172,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "height": 13875,
+      "fonts": [
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "loaded"
+        },
+        {
+          "family": "Inter Fallback",
+          "status": "loaded"
+        },
+        {
+          "family": "playfairDisplay",
+          "status": "loaded"
+        },
+        {
+          "family": "playfairDisplay Fallback",
+          "status": "loaded"
+        }
+      ],
+      "playfair": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+      "illustrations": [
+        {
+          "id": "create-game",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-01-create-game.1pgv9xpun2z8a.webp&w=384&q=75",
+          "complete": true,
+          "naturalWidth": 345
+        },
+        {
+          "id": "display-qr",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-02-display-qr.2ylq0l9zl0j2r.webp&w=384&q=75",
+          "complete": true,
+          "naturalWidth": 345
+        },
+        {
+          "id": "customer-plays",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-03-customer-plays.2v-f1suk9z3fr.webp&w=384&q=75",
+          "complete": true,
+          "naturalWidth": 345
+        },
+        {
+          "id": "prize-email",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-04-prize-email.3_ek40xrayid-.webp&w=320&q=75",
+          "complete": true,
+          "naturalWidth": 276
+        }
+      ],
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "httpStatus": 200,
+      "pageErrors": [],
+      "howItWorksTransfers": [
+        {
+          "file": "step-02-display-qr",
+          "requestedWidth": "384",
+          "bytes": 9370,
+          "status": 200
+        },
+        {
+          "file": "step-03-customer-plays",
+          "requestedWidth": "384",
+          "bytes": 8998,
+          "status": 200
+        },
+        {
+          "file": "step-01-create-game",
+          "requestedWidth": "384",
+          "bytes": 6878,
+          "status": 200
+        },
+        {
+          "file": "step-04-prize-email",
+          "requestedWidth": "320",
+          "bytes": 6378,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 17106,
+      "fonts": [
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "loaded"
+        },
+        {
+          "family": "Inter Fallback",
+          "status": "loaded"
+        },
+        {
+          "family": "playfairDisplay",
+          "status": "loaded"
+        },
+        {
+          "family": "playfairDisplay Fallback",
+          "status": "unloaded"
+        }
+      ],
+      "playfair": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+      "illustrations": [
+        {
+          "id": "create-game",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-01-create-game.1pgv9xpun2z8a.webp&w=384&q=75",
+          "complete": true,
+          "naturalWidth": 342
+        },
+        {
+          "id": "display-qr",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-02-display-qr.2ylq0l9zl0j2r.webp&w=384&q=75",
+          "complete": true,
+          "naturalWidth": 342
+        },
+        {
+          "id": "customer-plays",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-03-customer-plays.2v-f1suk9z3fr.webp&w=384&q=75",
+          "complete": true,
+          "naturalWidth": 342
+        },
+        {
+          "id": "prize-email",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-04-prize-email.3_ek40xrayid-.webp&w=384&q=75",
+          "complete": true,
+          "naturalWidth": 342
+        }
+      ],
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "httpStatus": 200,
+      "pageErrors": [],
+      "howItWorksTransfers": [
+        {
+          "file": "step-01-create-game",
+          "requestedWidth": "384",
+          "bytes": 6878,
+          "status": 200
+        },
+        {
+          "file": "step-03-customer-plays",
+          "requestedWidth": "384",
+          "bytes": 8998,
+          "status": 200
+        },
+        {
+          "file": "step-02-display-qr",
+          "requestedWidth": "384",
+          "bytes": 9370,
+          "status": 200
+        },
+        {
+          "file": "step-04-prize-email",
+          "requestedWidth": "384",
+          "bytes": 7742,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "height": 18141,
+      "fonts": [
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "unloaded"
+        },
+        {
+          "family": "Inter",
+          "status": "loaded"
+        },
+        {
+          "family": "Inter Fallback",
+          "status": "loaded"
+        },
+        {
+          "family": "playfairDisplay",
+          "status": "loaded"
+        },
+        {
+          "family": "playfairDisplay Fallback",
+          "status": "unloaded"
+        }
+      ],
+      "playfair": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+      "illustrations": [
+        {
+          "id": "create-game",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-01-create-game.1pgv9xpun2z8a.webp&w=320&q=75",
+          "complete": true,
+          "naturalWidth": 272
+        },
+        {
+          "id": "display-qr",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-02-display-qr.2ylq0l9zl0j2r.webp&w=320&q=75",
+          "complete": true,
+          "naturalWidth": 272
+        },
+        {
+          "id": "customer-plays",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-03-customer-plays.2v-f1suk9z3fr.webp&w=320&q=75",
+          "complete": true,
+          "naturalWidth": 272
+        },
+        {
+          "id": "prize-email",
+          "src": "http://localhost:3200/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstep-04-prize-email.3_ek40xrayid-.webp&w=320&q=75",
+          "complete": true,
+          "naturalWidth": 272
+        }
+      ],
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "httpStatus": 200,
+      "pageErrors": [],
+      "howItWorksTransfers": [
+        {
+          "file": "step-02-display-qr",
+          "requestedWidth": "320",
+          "bytes": 7276,
+          "status": 200
+        },
+        {
+          "file": "step-03-customer-plays",
+          "requestedWidth": "320",
+          "bytes": 7172,
+          "status": 200
+        },
+        {
+          "file": "step-01-create-game",
+          "requestedWidth": "320",
+          "bytes": 5380,
+          "status": 200
+        },
+        {
+          "file": "step-04-prize-email",
+          "requestedWidth": "320",
+          "bytes": 6378,
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "demoStates": [
+    {
+      "sector": "restaurant",
+      "mechanic": "Roue de la fortune",
+      "signupCTA": true,
+      "simulatedEmail": true,
+      "noPageErrors": true,
+      "pageErrors": []
+    },
+    {
+      "sector": "restaurant",
+      "mechanic": "Ticket à gratter",
+      "signupCTA": true,
+      "simulatedEmail": true,
+      "noPageErrors": true,
+      "pageErrors": []
+    },
+    {
+      "sector": "beauty",
+      "mechanic": "Roue de la fortune",
+      "signupCTA": true,
+      "simulatedEmail": true,
+      "noPageErrors": true,
+      "pageErrors": []
+    },
+    {
+      "sector": "beauty",
+      "mechanic": "Ticket à gratter",
+      "signupCTA": true,
+      "simulatedEmail": true,
+      "noPageErrors": true,
+      "pageErrors": []
+    },
+    {
+      "sector": "retail",
+      "mechanic": "Roue de la fortune",
+      "signupCTA": true,
+      "simulatedEmail": true,
+      "noPageErrors": true,
+      "pageErrors": []
+    },
+    {
+      "sector": "retail",
+      "mechanic": "Ticket à gratter",
+      "signupCTA": true,
+      "simulatedEmail": true,
+      "noPageErrors": true,
+      "pageErrors": []
+    }
+  ],
+  "mobileIllustrationTransfers": {
+    "320": 26206,
+    "390": 32988,
+    "units": "bytes, optimized Next Image response bodies at the matching viewport widths"
+  },
+  "notes": [
+    "La surcharge CSS de capture neutralise uniquement content-visibility hors écran pour éviter des sections vides dans les captures pleine page. Le CSS de production reste inchangé."
+  ],
+  "productDashboard": [
+    {
+      "viewport": 1280,
+      "path": "product-dashboard/merchant-dashboard-1280.png"
+    },
+    {
+      "viewport": 768,
+      "path": "product-dashboard/merchant-dashboard-768.png"
+    },
+    {
+      "viewport": 390,
+      "path": "product-dashboard/merchant-dashboard-390.png"
+    }
+  ],
+  "productDashboardSource": "Capture du véritable composant MerchantDashboardContent dans le parcours Playwright marketing, sur trois campagnes synthétiques; aucun texte « exemple fictif » intégré à la capture. La section marketing affiche séparément « INDICATEURS ILLUSTRATIFS ». "
+}

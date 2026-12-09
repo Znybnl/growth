@@ -30,21 +30,21 @@ const examples: Record<DemoSector, { title: string; note: string; guide?: string
   },
   restaurant: {
     title: "Restaurants & cafés",
-    note: "Idées illustratives à saisir dans votre jeu. Vous définissez les coûts, probabilités, stocks et conditions selon votre carte.",
+    note: "Valeurs indicatives à adapter selon votre carte, vos coûts et vos stocks. Elles ne constituent pas une composition de jeu.",
     guide: "/guides/lots-restaurant",
     suggestions: [
-      { name: "Dessert offert", condition: "Exemple : avec un repas lors d’une prochaine visite." },
-      { name: "Café offert", condition: "Exemple : un café de votre sélection, à présenter au comptoir." },
-      { name: "Avantage sur un prochain repas", condition: "Exemple : remise à définir, hors menus et offres en cours." },
+      { name: "Dessert offert", probability: "10 %", cost: "2,50 €", condition: "Avec un repas, lors d’une prochaine visite." },
+      { name: "Café offert", probability: "12 %", cost: "1,20 €", condition: "Un café de votre sélection, à la prochaine visite." },
+      { name: "10 % sur un prochain repas", probability: "5 %", cost: "5 €", condition: "Hors menus et offres en cours." },
     ],
   },
   retail: {
     title: "Boutiques & commerces",
-    note: "Idées illustratives à saisir dans votre jeu. Vous choisissez les produits, leurs coûts, leurs stocks et leurs conditions ; ce n’est pas un catalogue automatique.",
+    note: "Valeurs indicatives à adapter à vos produits, coûts et stocks. Elles ne constituent pas une composition de jeu.",
     suggestions: [
-      { name: "Produit découverte", condition: "Exemple : un produit de votre sélection, dans la limite du stock prévu." },
-      { name: "Petit cadeau avec un achat", condition: "Exemple : un accessoire offert lors d’un prochain achat." },
-      { name: "Remise sur une prochaine visite", condition: "Exemple : montant et minimum d’achat à définir par votre boutique." },
+      { name: "Produit découverte", probability: "10 %", cost: "3 €", condition: "Un produit de votre sélection, dans la limite du stock prévu." },
+      { name: "Petit cadeau avec un achat", probability: "10 %", cost: "2 €", condition: "Un accessoire offert lors d’un prochain achat." },
+      { name: "5 € sur une prochaine visite", probability: "5 %", cost: "5 €", condition: "À partir du minimum d’achat défini par votre boutique." },
     ],
   },
 };
@@ -126,7 +126,7 @@ export function GiftSuggestions() {
             </div>
             <div aria-live="polite" aria-atomic="true">
               {example.suggestions.map(item => (
-                <div key={item.name} className={styles.suggestion}>
+                <div key={item.name} className={styles.suggestion} data-testid="gift-suggestion">
                   <div className={styles.suggestionHead}><strong>{item.name}</strong>{item.probability ? <span>{item.probability}</span> : null}</div>
                   <p>{item.condition}{item.cost ? <><br />Coût estimé pour l’établissement : {item.cost}.</> : null}</p>
                 </div>

@@ -385,7 +385,7 @@
 @media (max-width: 63.999rem) {
   .heroDplus { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; padding-top: 3.25rem; padding-bottom: 3rem; }
   .heroCopyDplus { max-width: 46rem; margin-inline: auto; text-align: center; }
-  .heroTitleDplus { max-width: 13ch; margin-inline: auto; font-size: clamp(3rem, 7vw, 4.5rem); }
+  .heroTitleDplus { max-width: 20ch; margin-inline: auto; font-size: clamp(3rem, 7vw, 4.5rem); }
   .heroDescriptionDplus { margin-inline: auto; }
   .heroActionsDplus { justify-content: center; }
   .heroVisualDplus { width: 100%; max-width: 50rem; aspect-ratio: 1.35; margin-inline: auto; }

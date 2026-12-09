@@ -148,27 +148,13 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
     ).toBeFocused();
     await expectContentInsidePhone(phoneScreen);
     if (path !== "/restaurants") await phoneScreen.screenshot({ path: testInfo.outputPath(`${path === "/" ? "restaurant" : "beauty"}-action.png`), style: snapshotStyle });
-    for (const name of ["Écrire un avis", "Jouer maintenant"]) {
-      const button = demo.getByRole("button", { name });
-      await expect(button).toBeVisible();
-      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    }
-    await demo
-      .getByRole("button", {
-        name: path === "/" ? "Jouer maintenant" : "Écrire un avis",
-      })
-      .click();
-    if (path !== "/") {
-      await expect(
-        demo.getByRole("heading", { name: "Votre avis sur Google" }),
-      ).toBeFocused();
-      await expectContentInsidePhone(phoneScreen);
-      if (path === "/instituts-beaute") await phoneScreen.screenshot({ path: testInfo.outputPath("beauty-google.png"), style: snapshotStyle });
-      await demo.getByRole("radio", { name: "5 étoiles", exact: true }).check();
-      await demo
-        .getByRole("button", { name: "Revenir au jeu", exact: true })
-        .click();
-    }
+    await expect(demo.getByRole("button", { name: "Écrire un avis" })).toHaveCount(0);
+    await expect(demo.getByRole("radio")).toHaveCount(0);
+    await expect(demo).toContainText("Publier un avis ou choisir une note reste facultatif et indépendant du jeu comme du gain.");
+    const continueToGame = demo.getByRole("button", { name: "Jouer maintenant", exact: true });
+    await expect(continueToGame).toBeVisible();
+    expect((await continueToGame.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await continueToGame.click();
     const rotor = demo.getByTestId("demo-wheel");
     await expect(
       demo.getByRole("button", { name: "Roue en cours de rotation" }),
@@ -271,10 +257,6 @@ test("parcours clavier et mouvement réduit : pas de rotation animée ni de form
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
-    demo.getByRole("button", { name: "Écrire un avis" }),
-  ).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(
     demo.getByRole("button", { name: "Jouer maintenant" }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
@@ -320,9 +302,7 @@ test("redémarrer pendant la rotation annule le résultat différé", async ({
   ).toHaveCount(0);
 });
 
-test("Google simulé : aucune note, 1 ou 5 étoiles donnent le même gain sans échange réseau ni stockage", async ({
-  page,
-}) => {
+test("les avis Google sont facultatifs et indépendants du jeu et des gains", async ({ page }) => {
   test.setTimeout(60000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const outgoing: string[] = [];
@@ -339,89 +319,60 @@ test("Google simulé : aucune note, 1 ou 5 étoiles donnent le même gain sans �
     ["/restaurants", "1 dessert"],
     ["/instituts-beaute", "un soin découverte"],
   ]) {
-    for (const rating of [0, 1, 5]) {
-      await page.goto(path);
-      const storage = await page.evaluate(() => [
+    await page.goto(path);
+    const storage = await page.evaluate(() => [
+      Object.entries(localStorage),
+      Object.entries(sessionStorage),
+    ]);
+    const demo = page.locator("#demo");
+    await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+    await expect(
+      demo.getByRole("heading", { name: "Avant de jouer" }),
+    ).toBeFocused();
+    await expect(demo).toContainText(
+      "Publier un avis ou choisir une note reste facultatif et indépendant du jeu comme du gain.",
+    );
+    await expect(demo.getByRole("button", { name: "Écrire un avis" })).toHaveCount(0);
+    await expect(demo.getByRole("radio")).toHaveCount(0);
+    await demo.getByRole("button", { name: "Jouer maintenant" }).click();
+    await expect(
+      demo.getByRole("heading", {
+        name: `Félicitations ! Vous avez remporté « ${reward} »`,
+      }),
+    ).toBeFocused();
+    await demo
+      .getByRole("button", { name: "Recevoir mon gain", exact: true })
+      .click();
+    await expect(
+      demo.getByRole("heading", { name: "Votre gain est confirmé !" }),
+    ).toBeFocused();
+    if (path === "/") {
+      await expect(demo.getByRole("link", { name: "Créer un jeu comme celui-ci" })).toBeVisible();
+    } else {
+      await expect(demo.getByText("320", { exact: true })).toBeVisible();
+      await expect(demo.getByText("117", { exact: true })).toBeVisible();
+    }
+    expect(
+      await page.evaluate(() => [
         Object.entries(localStorage),
         Object.entries(sessionStorage),
-      ]);
-      const demo = page.locator("#demo");
-      await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-      await demo.getByRole("button", { name: "Écrire un avis" }).click();
-      await expect(
-        demo.getByRole("heading", { name: "Votre avis sur Google" }),
-      ).toBeFocused();
-      await expect(demo.getByRole("radio")).toHaveCount(5);
-      await expect(demo.locator('input[type="radio"]:checked')).toHaveCount(0);
-      if (rating)
-        await demo
-          .getByRole("radio", {
-            name: rating === 1 ? "1 étoile" : "5 étoiles",
-            exact: true,
-          })
-          .check();
-      await expect(
-        demo.getByText("Comprendre cette étape", { exact: true }),
-      ).toHaveCount(0);
-      await demo
-        .getByRole("button", { name: "Revenir au jeu", exact: true })
-        .click();
-      await expect(
-        demo.getByRole("heading", {
-          name: `Félicitations ! Vous avez remporté « ${reward} »`,
-        }),
-      ).toBeFocused();
-      await demo
-        .getByRole("button", { name: "Recevoir mon gain", exact: true })
-        .click();
-      await expect(
-        demo.getByRole("heading", { name: "Votre gain est confirmé !" }),
-      ).toBeFocused();
-      if (path === "/") {
-        await expect(demo.getByRole("link", { name: "Créer un jeu comme celui-ci" })).toBeVisible();
-      } else {
-        await expect(demo.getByText("320", { exact: true })).toBeVisible();
-        await expect(demo.getByText("117", { exact: true })).toBeVisible();
-      }
-      expect(
-        await page.evaluate(() => [
-          Object.entries(localStorage),
-          Object.entries(sessionStorage),
-        ]),
-      ).toEqual(storage);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBeLessThanOrEqual(page.viewportSize()!.width);
-    }
+      ]),
+    ).toEqual(storage);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
   expect(outgoing).toEqual([]);
 });
 
-test("étoiles au clavier, retour de l’aperçu e-mail et remise à zéro de tous les écrans", async ({
-  page,
-}) => {
+test("parcours clavier, e-mail et remise à zéro de tous les écrans", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const demo = page.locator("#demo");
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "Écrire un avis" }).click();
-  await page.keyboard.press("Tab");
-  const first = demo.getByRole("radio", { name: "1 étoile", exact: true });
-  await expect(first).toBeFocused();
-  await expect(first).not.toBeChecked();
-  await page.keyboard.press("ArrowRight");
-  await expect(
-    demo.getByRole("radio", { name: "2 étoiles", exact: true }),
-  ).toBeChecked();
-  await page.keyboard.press("ArrowLeft");
-  await expect(first).toBeChecked();
-  await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
-  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "Écrire un avis" }).click();
-  await expect(demo.locator('input[type="radio"]:checked')).toHaveCount(0);
-  await demo
-    .getByRole("button", { name: "Revenir au jeu", exact: true })
-    .click();
+  await expect(demo.getByRole("radio")).toHaveCount(0);
+  await expect(demo.getByRole("button", { name: "Écrire un avis" })).toHaveCount(0);
+  await demo.getByRole("button", { name: "Jouer maintenant" }).click();
   await page.getByLabel("Prénom de démonstration").fill("Camille");
   await page
     .getByLabel("E-mail de démonstration")

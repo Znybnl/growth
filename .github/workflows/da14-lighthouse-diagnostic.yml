@@ -38,8 +38,8 @@ jobs:
     timeout-minutes: 90
     env:
       DA14_MODE: ${{ inputs.mode || (startsWith(github.ref_name, 'da14-lighthouse-compare-') && 'compare' || 'smoke') }}
-      PRODUCTION_SHA: ${{ inputs.production_sha || (startsWith(github.ref_name, 'da14-lighthouse-compare-') && '4459ef22f2db4ef9dc86526d01e7da7b51af6a3c' || '') }}
-      CANDIDATE_SHA: ${{ inputs.candidate_sha || (startsWith(github.ref_name, 'da14-lighthouse-compare-') && '6da24f1da17a8edc8b56c911b36a79ebd0a6336f' || '') }}
+      PRODUCTION_SHA: ${{ inputs.production_sha || (startsWith(github.ref_name, 'da14-lighthouse-compare-') && '9ef68ad264a3c028ae91f362e307b8558486a0f7') || '' }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha || (startsWith(github.ref_name, 'da14-lighthouse-compare-') && github.sha) || '' }}
     steps:
       - name: Check out benchmark scripts
         uses: actions/checkout@v4

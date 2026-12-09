@@ -19,7 +19,6 @@ import rosePowderBackground from "../../../public/images/beauty-rose-satin.webp"
 import {
   DemoMailPreview,
   DemoRedemption,
-  DemoReview,
 } from "./demo-story-panels";
 import styles from "./landing-demo.module.css";
 
@@ -72,7 +71,6 @@ const stages = ["Jouer", "Recevoir", "E-mail"];
 type DemoStep =
   | "intro"
   | "action"
-  | "google"
   | "spinning"
   | "scratching"
   | "form"
@@ -80,7 +78,6 @@ type DemoStep =
   | "mail";
 const panelTitles: Partial<Record<DemoStep, string>> = {
   action: "Avant de jouer",
-  google: "Votre avis sur Google",
   done: "Votre gain est confirmé !",
   mail: "Votre e-mail de gain",
 };
@@ -114,7 +111,6 @@ export function LandingDemo({
   const [rotation, setRotation] = useState(0);
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
-  const [rating, setRating] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
@@ -164,7 +160,6 @@ export function LandingDemo({
     setStep("intro");
     setFirstName("");
     setEmail("");
-    setRating(0);
     setRotation(0);
   }
 
@@ -265,7 +260,7 @@ export function LandingDemo({
                     aria-labelledby={`${id}-panel-title`}
                   >
                     <div className={styles.panelIcon} aria-hidden="true">
-                      {step === "action" || step === "google" ? (
+                      {step === "action" ? (
                         <MessageSquare />
                       ) : step === "form" ? (
                         <Gift />
@@ -294,16 +289,10 @@ export function LandingDemo({
                     {step === "action" ? (
                       <>
                         <p>
-                          {isTravel ? "Cette simulation ne crée aucune participation réelle." : "Découvrez notre établissement sur Google, puis revenez ici pour jouer."}
+                          {isTravel
+                            ? "Cette simulation ne crée aucune participation réelle."
+                            : "Le marchand peut proposer sa fiche Google. Publier un avis ou choisir une note reste facultatif et indépendant du jeu comme du gain."}
                         </p>
-                        {!isTravel && <button
-                          type="button"
-                          onClick={() => setStep("google")}
-                          className={styles.primary}
-                        >
-                          Écrire un avis{" "}
-                          <ArrowRight size={16} aria-hidden="true" />
-                        </button>}
                         <button
                           type="button"
                           onClick={startSpin}
@@ -312,12 +301,6 @@ export function LandingDemo({
                           Jouer maintenant
                         </button>
                       </>
-                    ) : step === "google" ? (
-                      <DemoReview
-                        rating={rating}
-                        onRatingChange={setRating}
-                        onContinue={startSpin}
-                      />
                     ) : step === "mail" ? (
                       <DemoMailPreview
                         businessName={businessName}

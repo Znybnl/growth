@@ -63,6 +63,7 @@ try {
     for (const mechanic of mechanics) {
       await mechanicsGroup.getByRole("button", { name: mechanic.label, exact: true }).click();
       await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+      await expect(demo.getByText(/Publier un avis ou choisir une note reste facultatif et indépendant du jeu comme du gain\./)).toBeVisible();
       await demo.getByRole("button", { name: "Jouer maintenant", exact: true }).click();
       if (mechanic.slug === "scratch") await demo.getByRole("button", { name: "Révéler le ticket", exact: true }).click();
       await expect(demo.getByRole("heading", { name: new RegExp(`Félicitations.*${sector.reward}`) })).toBeVisible();

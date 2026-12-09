@@ -56,16 +56,44 @@
     "height": 1688
   },
   {
-    "id": "signature-glossy",
-    "name": "Signature Glossy",
-    "gameType": "wheel",
-    "business": "restaurant",
+    "id": "scratch-halloween-gold",
+    "name": "Halloween doré",
+    "gameType": "scratch",
+    "business": "retail",
     "sectors": [
       "all"
     ],
-    "description": "Finition lumineuse et en relief Glossy V2.",
-    "previewBackground": "#fffdfa",
-    "preview": "/images/homepage/catalog/catalog-signature-glossy.webp",
+    "description": "Roses noires, bougies et dorures pour une surprise d’Halloween.",
+    "previewBackground": "#050403",
+    "preview": "/images/homepage/catalog/catalog-scratch-halloween-gold.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "id": "beauty-rose",
+    "name": "Rose poudré",
+    "gameType": "wheel",
+    "business": "beauty",
+    "sectors": [
+      "beauty"
+    ],
+    "description": "Doux et élégant.",
+    "previewBackground": "#fff7f8",
+    "preview": "/images/homepage/catalog/catalog-beauty-rose.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "id": "travel-sunset-drive",
+    "name": "Sunset Drive",
+    "gameType": "wheel",
+    "business": "travel",
+    "sectors": [
+      "all"
+    ],
+    "description": "Promenade au soleil couchant et roue corail.",
+    "previewBackground": "#35166c",
+    "preview": "/images/homepage/catalog/catalog-travel-sunset-drive.webp",
     "width": 780,
     "height": 1688
   },
@@ -112,30 +140,44 @@
     "height": 1688
   },
   {
-    "id": "travel-sunset-drive",
-    "name": "Sunset Drive",
+    "id": "signature-glossy",
+    "name": "Signature Glossy",
     "gameType": "wheel",
-    "business": "travel",
+    "business": "restaurant",
     "sectors": [
       "all"
     ],
-    "description": "Promenade au soleil couchant et roue corail.",
-    "previewBackground": "#35166c",
-    "preview": "/images/homepage/catalog/catalog-travel-sunset-drive.webp",
+    "description": "Finition lumineuse et en relief Glossy V2.",
+    "previewBackground": "#fffdfa",
+    "preview": "/images/homepage/catalog/catalog-signature-glossy.webp",
     "width": 780,
     "height": 1688
   },
   {
-    "id": "scratch-halloween-gold",
-    "name": "Halloween doré",
+    "id": "travel-scratch-elegant",
+    "name": "Voyage élégant",
+    "gameType": "scratch",
+    "business": "travel",
+    "sectors": [
+      "travel"
+    ],
+    "description": "Ivoire, vert profond et accents dorés.",
+    "previewBackground": "#f9ead1",
+    "preview": "/images/homepage/catalog/catalog-travel-scratch-elegant.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "id": "scratch-christmas-rose",
+    "name": "Noël rose poudré",
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
       "all"
     ],
-    "description": "Roses noires, bougies et dorures pour une surprise d’Halloween.",
-    "previewBackground": "#050403",
-    "preview": "/images/homepage/catalog/catalog-scratch-halloween-gold.webp",
+    "description": "Sapin givré, boules roses et douceur nacrée.",
+    "previewBackground": "#fff1ef",
+    "preview": "/images/homepage/catalog/catalog-scratch-christmas-rose.webp",
     "width": 780,
     "height": 1688
   },
@@ -182,6 +224,20 @@
     "height": 1688
   },
   {
+    "id": "travel-tropical",
+    "name": "Vacances tropicales",
+    "gameType": "wheel",
+    "business": "travel",
+    "sectors": [
+      "travel"
+    ],
+    "description": "Lagon turquoise et plage ensoleillée.",
+    "previewBackground": "#a5e5e5",
+    "preview": "/images/homepage/catalog/catalog-travel-tropical.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
     "id": "beauty-scratch-lilas",
     "name": "Lilas Soin Doux",
     "gameType": "scratch",
@@ -210,30 +266,44 @@
     "height": 1688
   },
   {
-    "id": "scratch-christmas-rose",
-    "name": "Noël rose poudré",
+    "id": "scratch-christmas-natural",
+    "name": "Noël naturel",
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
       "all"
     ],
-    "description": "Sapin givré, boules roses et douceur nacrée.",
-    "previewBackground": "#fff1ef",
-    "preview": "/images/homepage/catalog/catalog-scratch-christmas-rose.webp",
+    "description": "Sapin, eucalyptus, papier kraft et dorures.",
+    "previewBackground": "#f7ebd6",
+    "preview": "/images/homepage/catalog/catalog-scratch-christmas-natural.webp",
     "width": 780,
     "height": 1688
   },
   {
-    "id": "beauty-rose",
-    "name": "Rose poudré",
+    "id": "cocorico-wheel",
+    "name": "Moderne",
     "gameType": "wheel",
-    "business": "beauty",
+    "business": "retail",
     "sectors": [
-      "beauty"
+      "all"
     ],
-    "description": "Doux et élégant.",
-    "previewBackground": "#fff7f8",
-    "preview": "/images/homepage/catalog/catalog-beauty-rose.webp",
+    "description": "Bleu, blanc et pictogrammes cadeaux.",
+    "previewBackground": "#ffffff",
+    "preview": "/images/homepage/catalog/catalog-cocorico-wheel.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "id": "travel-scratch-sunset-drive",
+    "name": "Sunset Drive",
+    "gameType": "scratch",
+    "business": "travel",
+    "sectors": [
+      "all"
+    ],
+    "description": "Promenade au soleil couchant et ticket corail.",
+    "previewBackground": "#35166c",
+    "preview": "/images/homepage/catalog/catalog-travel-scratch-sunset-drive.webp",
     "width": 780,
     "height": 1688
   },
@@ -266,44 +336,16 @@
     "height": 1688
   },
   {
-    "id": "travel-scratch-sunset-drive",
-    "name": "Sunset Drive",
-    "gameType": "scratch",
-    "business": "travel",
-    "sectors": [
-      "all"
-    ],
-    "description": "Promenade au soleil couchant et ticket corail.",
-    "previewBackground": "#35166c",
-    "preview": "/images/homepage/catalog/catalog-travel-scratch-sunset-drive.webp",
-    "width": 780,
-    "height": 1688
-  },
-  {
-    "id": "cocorico-wheel",
-    "name": "Moderne",
-    "gameType": "wheel",
-    "business": "retail",
-    "sectors": [
-      "all"
-    ],
-    "description": "Bleu, blanc et pictogrammes cadeaux.",
-    "previewBackground": "#ffffff",
-    "preview": "/images/homepage/catalog/catalog-cocorico-wheel.webp",
-    "width": 780,
-    "height": 1688
-  },
-  {
-    "id": "scratch-christmas-natural",
-    "name": "Noël naturel",
+    "id": "scratch-nude-classic",
+    "name": "Nude",
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
       "all"
     ],
-    "description": "Sapin, eucalyptus, papier kraft et dorures.",
-    "previewBackground": "#f7ebd6",
-    "preview": "/images/homepage/catalog/catalog-scratch-christmas-natural.webp",
+    "description": "Un fond doux et neutre, personnalisable avec votre image.",
+    "previewBackground": "#f8f3ea",
+    "preview": "/images/homepage/catalog/catalog-scratch-nude-classic.webp",
     "width": 780,
     "height": 1688
   },
@@ -322,62 +364,6 @@
     "height": 1688
   },
   {
-    "id": "scratch-nude-classic",
-    "name": "Nude",
-    "gameType": "scratch",
-    "business": "retail",
-    "sectors": [
-      "all"
-    ],
-    "description": "Un fond doux et neutre, personnalisable avec votre image.",
-    "previewBackground": "#f8f3ea",
-    "preview": "/images/homepage/catalog/catalog-scratch-nude-classic.webp",
-    "width": 780,
-    "height": 1688
-  },
-  {
-    "id": "halloween-gold",
-    "name": "Halloween doré",
-    "gameType": "wheel",
-    "business": "retail",
-    "sectors": [
-      "all"
-    ],
-    "description": "Roses noires et dorures, décor et palette fixes.",
-    "previewBackground": "#050403",
-    "preview": "/images/homepage/catalog/catalog-halloween-gold.webp",
-    "width": 780,
-    "height": 1688
-  },
-  {
-    "id": "scratch-vault",
-    "name": "Coffre néon",
-    "gameType": "scratch",
-    "business": "retail",
-    "sectors": [
-      "all"
-    ],
-    "description": "Coffre illustré avant grattage.",
-    "previewBackground": "#171126",
-    "preview": "/images/homepage/catalog/catalog-scratch-vault.webp",
-    "width": 780,
-    "height": 1688
-  },
-  {
-    "id": "beauty-nude",
-    "name": "Nude & Or",
-    "gameType": "wheel",
-    "business": "beauty",
-    "sectors": [
-      "beauty"
-    ],
-    "description": "Minimal et premium.",
-    "previewBackground": "#f8f3ea",
-    "preview": "/images/homepage/catalog/catalog-beauty-nude.webp",
-    "width": 780,
-    "height": 1688
-  },
-  {
     "id": "scratch-christmas-traditional",
     "name": "Noël traditionnel",
     "gameType": "scratch",
@@ -388,90 +374,6 @@
     "description": "Rouge profond, vert sapin et lumières dorées.",
     "previewBackground": "#680510",
     "preview": "/images/homepage/catalog/catalog-scratch-christmas-traditional.webp",
-    "width": 780,
-    "height": 1688
-  },
-  {
-    "id": "beauty-botanical",
-    "name": "Botanical",
-    "gameType": "wheel",
-    "business": "beauty",
-    "sectors": [
-      "beauty"
-    ],
-    "description": "Naturel et apaisant.",
-    "previewBackground": "#f6f7f1",
-    "preview": "/images/homepage/catalog/catalog-beauty-botanical.webp",
-    "width": 780,
-    "height": 1688
-  },
-  {
-    "id": "scratch-coral",
-    "name": "Corail joyeux",
-    "gameType": "scratch",
-    "business": "retail",
-    "sectors": [
-      "all"
-    ],
-    "description": "Clair et chaleureux.",
-    "previewBackground": "#fff2f5",
-    "preview": "/images/homepage/catalog/catalog-scratch-coral.webp",
-    "width": 780,
-    "height": 1688
-  },
-  {
-    "id": "beauty-editorial",
-    "name": "Noir & Or",
-    "gameType": "wheel",
-    "business": "beauty",
-    "sectors": [
-      "beauty"
-    ],
-    "description": "Sobre et précieux.",
-    "previewBackground": "#0b0c0b",
-    "preview": "/images/homepage/catalog/catalog-beauty-editorial.webp",
-    "width": 780,
-    "height": 1688
-  },
-  {
-    "id": "scratch-christmas-champagne",
-    "name": "Ivoire & champagne",
-    "gameType": "scratch",
-    "business": "retail",
-    "sectors": [
-      "all"
-    ],
-    "description": "Fond ivoire lumineux, feuillages vert profond et rubans dorés.",
-    "previewBackground": "#fbf4e8",
-    "preview": "/images/homepage/catalog/catalog-scratch-christmas-champagne.webp",
-    "width": 780,
-    "height": 1688
-  },
-  {
-    "id": "beauty-tech",
-    "name": "Beauty Tech",
-    "gameType": "wheel",
-    "business": "beauty",
-    "sectors": [
-      "beauty"
-    ],
-    "description": "Moderne et lumineux.",
-    "previewBackground": "#171126",
-    "preview": "/images/homepage/catalog/catalog-beauty-tech.webp",
-    "width": 780,
-    "height": 1688
-  },
-  {
-    "id": "scratch-lilac",
-    "name": "Cadeau lilas",
-    "gameType": "scratch",
-    "business": "retail",
-    "sectors": [
-      "all"
-    ],
-    "description": "Cadeau clair et contrasté.",
-    "previewBackground": "#f3edf6",
-    "preview": "/images/homepage/catalog/catalog-scratch-lilac.webp",
     "width": 780,
     "height": 1688
   },
@@ -490,44 +392,128 @@
     "height": 1688
   },
   {
-    "id": "scratch-christmas-noir-or",
-    "name": "Satin noir & or",
+    "id": "beauty-nude",
+    "name": "Nude & Or",
+    "gameType": "wheel",
+    "business": "beauty",
+    "sectors": [
+      "beauty"
+    ],
+    "description": "Minimal et premium.",
+    "previewBackground": "#f8f3ea",
+    "preview": "/images/homepage/catalog/catalog-beauty-nude.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "id": "scratch-vault",
+    "name": "Coffre néon",
     "gameType": "scratch",
     "business": "retail",
     "sectors": [
       "all"
     ],
-    "description": "Rubans métallisés et éclats dorés sur fond noir profond.",
-    "previewBackground": "#100f0d",
-    "preview": "/images/homepage/catalog/catalog-scratch-christmas-noir-or.webp",
+    "description": "Coffre illustré avant grattage.",
+    "previewBackground": "#171126",
+    "preview": "/images/homepage/catalog/catalog-scratch-vault.webp",
     "width": 780,
     "height": 1688
   },
   {
-    "id": "travel-tropical",
-    "name": "Vacances tropicales",
+    "id": "halloween-gold",
+    "name": "Halloween doré",
     "gameType": "wheel",
-    "business": "travel",
+    "business": "retail",
     "sectors": [
-      "travel"
+      "all"
     ],
-    "description": "Lagon turquoise et plage ensoleillée.",
-    "previewBackground": "#a5e5e5",
-    "preview": "/images/homepage/catalog/catalog-travel-tropical.webp",
+    "description": "Roses noires et dorures, décor et palette fixes.",
+    "previewBackground": "#050403",
+    "preview": "/images/homepage/catalog/catalog-halloween-gold.webp",
     "width": 780,
     "height": 1688
   },
   {
-    "id": "travel-scratch-elegant",
-    "name": "Voyage élégant",
+    "id": "scratch-coral",
+    "name": "Corail joyeux",
+    "gameType": "scratch",
+    "business": "retail",
+    "sectors": [
+      "all"
+    ],
+    "description": "Clair et chaleureux.",
+    "previewBackground": "#fff2f5",
+    "preview": "/images/homepage/catalog/catalog-scratch-coral.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "id": "travel-scratch-tropical",
+    "name": "Vacances tropicales",
     "gameType": "scratch",
     "business": "travel",
     "sectors": [
       "travel"
     ],
-    "description": "Ivoire, vert profond et accents dorés.",
-    "previewBackground": "#f9ead1",
-    "preview": "/images/homepage/catalog/catalog-travel-scratch-elegant.webp",
+    "description": "Turquoise lagon, sable clair et soleil.",
+    "previewBackground": "#a5e5e5",
+    "preview": "/images/homepage/catalog/catalog-travel-scratch-tropical.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "id": "beauty-botanical",
+    "name": "Botanical",
+    "gameType": "wheel",
+    "business": "beauty",
+    "sectors": [
+      "beauty"
+    ],
+    "description": "Naturel et apaisant.",
+    "previewBackground": "#f6f7f1",
+    "preview": "/images/homepage/catalog/catalog-beauty-botanical.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "id": "scratch-christmas-champagne",
+    "name": "Ivoire & champagne",
+    "gameType": "scratch",
+    "business": "retail",
+    "sectors": [
+      "all"
+    ],
+    "description": "Fond ivoire lumineux, feuillages vert profond et rubans dorés.",
+    "previewBackground": "#fbf4e8",
+    "preview": "/images/homepage/catalog/catalog-scratch-christmas-champagne.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "id": "beauty-editorial",
+    "name": "Noir & Or",
+    "gameType": "wheel",
+    "business": "beauty",
+    "sectors": [
+      "beauty"
+    ],
+    "description": "Sobre et précieux.",
+    "previewBackground": "#0b0c0b",
+    "preview": "/images/homepage/catalog/catalog-beauty-editorial.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "id": "scratch-lilac",
+    "name": "Cadeau lilas",
+    "gameType": "scratch",
+    "business": "retail",
+    "sectors": [
+      "all"
+    ],
+    "description": "Cadeau clair et contrasté.",
+    "previewBackground": "#f3edf6",
+    "preview": "/images/homepage/catalog/catalog-scratch-lilac.webp",
     "width": 780,
     "height": 1688
   },
@@ -546,16 +532,30 @@
     "height": 1688
   },
   {
-    "id": "travel-scratch-tropical",
-    "name": "Vacances tropicales",
-    "gameType": "scratch",
-    "business": "travel",
+    "id": "beauty-tech",
+    "name": "Beauty Tech",
+    "gameType": "wheel",
+    "business": "beauty",
     "sectors": [
-      "travel"
+      "beauty"
     ],
-    "description": "Turquoise lagon, sable clair et soleil.",
-    "previewBackground": "#a5e5e5",
-    "preview": "/images/homepage/catalog/catalog-travel-scratch-tropical.webp",
+    "description": "Moderne et lumineux.",
+    "previewBackground": "#171126",
+    "preview": "/images/homepage/catalog/catalog-beauty-tech.webp",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "id": "scratch-christmas-noir-or",
+    "name": "Satin noir & or",
+    "gameType": "scratch",
+    "business": "retail",
+    "sectors": [
+      "all"
+    ],
+    "description": "Rubans métallisés et éclats dorés sur fond noir profond.",
+    "previewBackground": "#100f0d",
+    "preview": "/images/homepage/catalog/catalog-scratch-christmas-noir-or.webp",
     "width": 780,
     "height": 1688
   }

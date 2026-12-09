@@ -251,7 +251,7 @@ export function HowItWorks() {
               <Image
                 src={step01CreateGame}
                 alt="Une commerçante prépare l’apparence de sa roue de jeu sur ordinateur."
-                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, 40vw"
+                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 48px)"
                 className={styles.da05IllustrationImage}
                 data-how-it-works-illustration="create-game"
               />
@@ -274,7 +274,7 @@ export function HowItWorks() {
               <Image
                 src={step02DisplayQr}
                 alt="Une commerçante installe une affiche de jeu avec QR code et prépare des supports imprimés dans son établissement."
-                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, 40vw"
+                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 48px)"
                 className={styles.da05IllustrationImage}
                 data-how-it-works-illustration="display-qr"
               />
@@ -297,7 +297,7 @@ export function HowItWorks() {
               <Image
                 src={step03CustomerPlays}
                 alt="Une cliente s’apprête à lancer une roue de jeu sur son smartphone, dans une boutique."
-                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, 40vw"
+                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 48px)"
                 className={styles.da05IllustrationImage}
                 data-how-it-works-illustration="customer-plays"
               />
@@ -321,7 +321,7 @@ export function HowItWorks() {
                 <Image
                   src={step04PrizeEmail}
                   alt="Une personne consulte sur son ordinateur un e-mail annonçant un cadeau gagné."
-                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 36vw, 40vw"
+                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 36vw, calc(100vw - 48px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="prize-email"
                 />
@@ -448,11 +448,11 @@ export function SectorExamples() {
         <span className={styles.sectorVisibilityIcon} aria-hidden="true"><MapPin /><span><Check /></span></span>
         <div>
           <p className={styles.sectorVisibilityEyebrow}>Visibilité locale</p>
-          <h3 id="local-visibility-title">Faites parler de votre établissement.</h3>
+          <h3 id="local-visibility-title">Renforcez votre visibilité locale sur Google.</h3>
           <p className={styles.sectorVisibilityCopy}>
-            Encouragez vos clients à découvrir votre fiche Google et à partager
-            leur expérience : une occasion supplémentaire de renforcer votre
-            visibilité locale et de recueillir de nouveaux avis.
+            Proposez un lien vers votre fiche Google pour aider vos clients à
+            retrouver votre établissement et à partager librement leur
+            expérience. Les avis peuvent soutenir votre visibilité locale.
           </p>
           <p className={styles.sectorVisibilityNote}>
             Les avis restent facultatifs. Ils ne conditionnent ni la participation

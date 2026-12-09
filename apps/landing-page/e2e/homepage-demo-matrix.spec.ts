@@ -38,11 +38,15 @@ for (const sector of sectors) {
       await picker.getByRole("button", { name: mechanic, exact: true }).click();
       await expect(picker.getByRole("button", { name: mechanic, exact: true })).toHaveAttribute("aria-pressed", "true");
       await expectPhoneFrameStable("mechanic selection");
+      const independenceNotice = demo.getByText(/Publier un avis ou choisir une note reste facultatif et indépendant du jeu comme du gain\./);
+      await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+      await expect(independenceNotice).toBeVisible();
+      await expect(demo.getByRole("radio")).toHaveCount(0);
+      await expect(demo).not.toContainText("Écrire un avis");
+      await expectPhoneFrameStable("optional Google invitation");
       if (mechanic === "Roue de la fortune") {
         await expect(demo.getByTestId("demo-wheel").locator("svg text").first()).toHaveText(sector.segment);
       }
-      await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-      await expectPhoneFrameStable("after starting the game");
       await demo.getByRole("button", { name: "Jouer maintenant" }).click();
       await expectPhoneFrameStable("wheel or scratch interaction");
       if (mechanic === "Ticket à gratter") {

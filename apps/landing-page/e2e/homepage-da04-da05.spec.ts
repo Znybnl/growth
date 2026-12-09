@@ -46,8 +46,9 @@ test("DA-04/DA-05 : compositions, ressources, lisibilité et accessibilité resp
   await expect(benefits.getByText(/Les avis restent facultatifs et indépendants du jeu et des gains\./)).toBeVisible();
   await expect(benefits.getByText(/Le consentement marketing est facultatif et ne conditionne ni le jeu ni le gain\./)).toBeVisible();
   const localVisibility = page.locator("#cas-usage");
-  await expect(localVisibility.getByRole("heading", { name: "Faites parler de votre établissement." })).toBeVisible();
-  await expect(localVisibility.getByText(/découvrir votre fiche Google et à partager leur expérience/)).toBeVisible();
+  await expect(localVisibility.getByRole("heading", { name: "Renforcez votre visibilité locale sur Google." })).toBeVisible();
+  await expect(localVisibility.getByText(/Proposez un lien vers votre fiche Google/)).toBeVisible();
+  await expect(localVisibility.getByText(/Les avis peuvent soutenir votre visibilité locale\./)).toBeVisible();
   await expect(localVisibility.getByText(/Les avis restent facultatifs\. Ils ne conditionnent ni la participation au jeu ni l’obtention d’un cadeau\./)).toBeVisible();
   await expect(steps.getByRole("heading", { level: 2 })).toHaveText("Votre premier jeu en quatre étapes.");
   await expect(steps.locator(":scope > div > ol > li")).toHaveCount(4);

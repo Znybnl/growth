@@ -198,9 +198,12 @@ test("une tentative de démo produit un début et une fin, pas les retours ou le
       );
     await demo.getByRole("button", { name: "Jouer", exact: true }).click();
     await expect.poll(counts).toEqual([1, 0]);
-    await demo.getByRole("button", { name: "Écrire un avis" }).click();
-    await demo.getByRole("radio", { name: "1 étoile", exact: true }).check();
-    await demo.getByRole("button", { name: "Revenir au jeu" }).click();
+    await expect(demo).toContainText(
+      "Publier un avis ou choisir une note reste facultatif et indépendant du jeu comme du gain.",
+    );
+    await expect(demo.getByRole("button", { name: "Écrire un avis" })).toHaveCount(0);
+    await expect(demo.getByRole("radio")).toHaveCount(0);
+    await demo.getByRole("button", { name: "Jouer maintenant" }).click();
     await page.getByLabel("Prénom de démonstration").fill("Private fixture");
     await page
       .getByLabel("E-mail de démonstration")
