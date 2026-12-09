@@ -50,7 +50,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await expect(rail.locator("article").nth(1)).toContainText("Road trip");
   await expect(rail.locator("article").nth(2)).toContainText("Signature");
   await expect(rail.locator("article").nth(3)).toContainText("Vert bouteille & rubans");
-  await expect(rail.getByRole("button", { name: /Agrandir Signature Glossy/ })).toHaveCount(1);
+  await expect(rail.getByRole("button", { name: /Signature Glossy/ })).toHaveCount(1);
   await expect(gallery).not.toContainText(/Confetti|Exemple fictif|données de démonstration/i);
   expect(catalog).toHaveLength(40);
   const travelPositions = catalog.flatMap((model, index) => model.business === "travel" ? [index] : []);
@@ -60,7 +60,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
 
   await mechanicFilter.getByRole("button", { name: "Roue de la fortune", exact: true }).click();
   await expect(rail.locator("article")).toHaveCount(20);
-  const beautyWheel = gallery.getByRole("button", { name: "Agrandir Beauty Pop, Roue de la fortune", exact: true });
+  const beautyWheel = gallery.getByRole("button", { name: "Beauty Pop Roue de la fortune", exact: true });
   await beautyWheel.click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("Roue de la fortune");

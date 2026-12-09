@@ -604,7 +604,7 @@
 .merchantConsentStates strong { color: #24142a; font-size: 14px; line-height: 1.4; }
 .merchantConsentStates small { color: #62566a; font-size: 13px; line-height: 1.45; }
 .trackingAction { margin-top: 22px; }
-.trackingAction .link { color: #eddbff; font-weight: 650; }
+.trackingAction .link { color: #eddbff; font-weight: 650; background-color: #302039; }
 .merchantDisclosure { margin-top: 22px; color: #ded0e3; font-size: 13px; line-height: 1.7; }
 .merchantDisclosure a { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .dplusHeading { font-family: var(--dplus-display-font, "Playfair Display", Georgia, serif); font-weight: 400; letter-spacing: -.035em; }
@@ -705,7 +705,7 @@
 .priceDetails { display: inline-flex; min-height: 44px; align-items: center; margin-top: 5px; color: #eddbff; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
 .priceDetails:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .includedList { display: grid; gap: 12px; width: 100%; margin: 22px 0 0; padding: 20px 0 0; border-top: 1px solid #ffffff35; color: #f3edf6; font-size: 13px; line-height: 1.55; list-style: none; }
-.includedList li { position: relative; padding-left: 24px; }
+.includedList li { position: relative; padding-left: 24px; background-color: #302039; }
 .includedList li::before { position: absolute; top: .05em; left: 0; color: #dab8ff; font-weight: 800; content: "✓"; }
 .priceCard .priceDetails, .priceCard a:focus-visible { color: #eddbff; }
 

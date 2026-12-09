@@ -161,7 +161,7 @@ export function ValueBenefits() {
             <Image
               src={vis10Desktop}
               alt="Un commerçant remet une récompense à une cliente dans un café."
-              sizes="(min-width: 1024px) 58vw, (min-width: 768px) 94vw, 100vw"
+              sizes="(min-width: 1200px) min(58vw, 680px), (min-width: 768px) calc(100vw - 40px), calc(100vw - 40px)"
               className={styles.da04FeatureImage}
             />
             <div className={styles.da04FeatureCopy}>

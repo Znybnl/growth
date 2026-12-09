@@ -176,7 +176,6 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
                   <button
                     type="button"
                     className={styles.homeModelOpen}
-                    aria-label={`Agrandir ${model.name}, ${mechanicLabel(model.gameType)}`}
                     onClick={(event) => openPreview(model, event.currentTarget)}
                   >
                     <div className={styles.homeModelArt}>

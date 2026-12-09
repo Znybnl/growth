@@ -12,7 +12,7 @@ test("les aperçus agrandis de tous les modèles utilisent le rendu mobile compl
 
   for (const model of catalog) {
     const gameType = model.gameType === "wheel" ? "Roue de la fortune" : "Ticket à gratter";
-    const opener = gallery.getByRole("button", { name: `Agrandir ${model.name}, ${gameType}`, exact: true });
+    const opener = gallery.getByRole("button", { name: `${model.name} ${gameType}`, exact: true });
     await opener.click();
 
     const dialog = page.getByRole("dialog", { name: model.name, exact: true });

@@ -26,7 +26,7 @@ test("galerie exhaustive et aperçu accessible sans appel métier @visual-1280",
       await expect(gallery.getByRole("button", { name: /Modèles (suivants|précédents)/ })).toHaveCount(2);
       expect(await rail.evaluate(el => el.scrollWidth)).toBeGreaterThan(await rail.evaluate(el => el.clientWidth));
       for (const [name, type] of [["Beauty Pop", "Roue de la fortune"], ["Signature", "Roue de la fortune"], ["Road trip", "Ticket à gratter"]]) {
-        const opener = gallery.getByRole("button", { name: `Agrandir ${name}, ${type}`, exact: true });
+        const opener = gallery.getByRole("button", { name: `${name} ${type}`, exact: true });
         await opener.click();
         const dialog = page.getByRole("dialog", { name, exact: true });
         await expect(dialog).toBeVisible();
@@ -102,7 +102,7 @@ test("galerie : accès aux aperçus des roues à 1280 × 600 @visual-1280", asyn
   await page.goto("/#modeles");
   const gallery = page.locator("#modeles");
   for (const name of ["Signature", "Beauty Pop"]) {
-    const opener = gallery.getByRole("button", { name: `Agrandir ${name}, Roue de la fortune` });
+    const opener = gallery.getByRole("button", { name: `${name} Roue de la fortune` });
     await opener.click();
     const dialog = page.getByRole("dialog", { name, exact: true });
     const close = dialog.getByRole("button", { name: "Fermer l’aperçu du modèle" });
