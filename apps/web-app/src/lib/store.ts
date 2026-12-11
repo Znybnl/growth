@@ -1,5 +1,5 @@
 import { PrizeStockConflict } from "@/lib/campaign-setup-errors";
-import { countedMarketingClicks, conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
+import { countedMarketingClicks, countedScans, conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
 import { normalizeMerchantSignupNames } from "@/lib/merchant-signup-contract";
 import { hasLocalGoogleClickAcceptance } from "@/lib/google-click-acceptance";
 import { buildDuplicatedGoogleClickSetting } from "@/lib/campaign-duplication";
@@ -864,7 +864,7 @@ function computeKpis(campaign: Campaign) {
   const prizes = getCampaignPrizes(campaign.id);
   const leads = store.leads.filter((lead) => lead.campaignId === campaign.id);
   const events = store.events.filter((event) => event.campaignId === campaign.id);
-  const scans = events.filter((event) => event.eventType === "scan").length;
+  const scans = countedScans(events).length;
   const actions = countedMarketingClicks(events).length;
   const games = participationDates(leads, events).length;
   const wins = leads.filter((lead) => Boolean(lead.prizeId)).length;
@@ -1575,11 +1575,9 @@ function getMerchantDashboardFromMemory(
   const scansByDay = new Map<string, number>();
   const participationsByDay = new Map<string, number>();
 
-  for (const event of relevantEvents) {
-    if (event.eventType === "scan") {
-      const day = event.createdAt.slice(0, 10);
-      scansByDay.set(day, (scansByDay.get(day) ?? 0) + 1);
-    }
+  for (const event of countedScans(relevantEvents)) {
+    const day = event.createdAt.slice(0, 10);
+    scansByDay.set(day, (scansByDay.get(day) ?? 0) + 1);
   }
 
   for (const playedAt of participationDates(relevantLeads, relevantEvents)) {
@@ -1953,9 +1951,7 @@ function getMerchantCampaignLibraryFromMemory(
           store.leads.filter((lead) => lead.campaignId === campaign.id),
           store.events.filter((event) => event.campaignId === campaign.id),
         ).length,
-        scans: store.events.filter(
-          (event) => event.campaignId === campaign.id && event.eventType === "scan",
-        ).length,
+        scans: countedScans(store.events.filter((event) => event.campaignId === campaign.id)).length,
       })),
   );
 }

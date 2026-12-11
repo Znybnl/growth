@@ -77,6 +77,8 @@ for (const [table, columns] of [
   ["draw_sessions", "id,campaign_id,status,marketing_click_context,visit_id"],
   ["google_click_warning_acceptances", "id,merchant_id,actor_user_id,accepted_at,warning_version,warning_text,campaign_id"],
   ["campaign_participation_marketing", "campaign_id,participation_id,marketing_action_clicked,marketing_action_kind"],
+  ["campaign_counted_marketing_clicks", "campaign_id,action_id,click_id"],
+  ["campaign_counted_scans", "campaign_id,scan_id,created_at"],
   ["campaign_participations", "campaign_id,participation_id,created_at"],
   ["campaign_effective_redemptions", "lead_id,campaign_id,redeemed_at"],
   ["campaign_actions", "id,campaign_id,position"],
