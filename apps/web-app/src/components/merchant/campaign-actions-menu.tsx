@@ -4,6 +4,7 @@ import {
   BarChart3,
   CopyPlus,
   Download,
+  ExternalLink,
   Eye,
   ImageIcon,
   Mail,
@@ -95,6 +96,18 @@ export function CampaignActionsMenu({
           sideOffset={8}
           className="w-[min(264px,calc(100vw-24px))] rounded-[8px] border-lavender-mist bg-white p-1.5 shadow-product-card"
         >
+          {isActive ? (
+            <DropdownMenuItem className={itemClass} asChild>
+              <a
+                href={`/campaign/${encodeURIComponent(campaignId)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                Ouvrir le jeu
+              </a>
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem
             className={itemClass}
             onSelect={() =>

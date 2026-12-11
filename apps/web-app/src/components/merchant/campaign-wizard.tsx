@@ -19,6 +19,7 @@ import {
   ChevronRight,
   Download,
   Eye,
+  ImageIcon,
   Info,
   Loader2,
   Copy,
@@ -28,6 +29,7 @@ import {
   Settings2,
   Sparkles,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import { type ChangeEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -1728,8 +1730,8 @@ export function CampaignWizard({
   const logoSettings = (
     <section className="rounded-[16px] border border-lavender-mist bg-white p-4">
       <p className="text-sm font-semibold text-carbon">Logo</p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        {([{ value: "text", label: "Texte" }, { value: "image", label: "Image" }, { value: "none", label: "Aucun" }] as const).map((mode) => (
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {([{ value: "text", label: "Texte" }, { value: "image", label: "Image" }] as const).map((mode) => (
           <button key={mode.value} type="button" onClick={() => patchDraft({ logoMode: mode.value, logoText: mode.value === "text" ? draft.logoText?.trim() || merchant.companyName : draft.logoText })} className={`cursor-pointer rounded-[4px] border px-3 py-2.5 text-sm font-semibold ${draft.logoMode === mode.value ? "border-aubergine bg-purple-haze text-deep-plum" : "border-fog bg-white text-charcoal"}`}>{mode.label}</button>
         ))}
       </div>
@@ -2032,10 +2034,15 @@ export function CampaignWizard({
                       }
                       className="mt-1 h-4 w-4 accent-aubergine"
                     />
-                    <span>
-                      <span className="block font-semibold">Collecter l’e-mail avant le jeu</span>
+                    <span className="min-w-0">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
+                        <span>Collecter l’e-mail avant le jeu</span>
+                        <span className="inline-flex items-center rounded-full border border-[#e4d6eb] bg-[#f8f2fa] px-2.5 py-0.5 text-[11px] font-semibold text-[#64206f]">
+                          Recommandé
+                        </span>
+                      </span>
                       <span className="mt-1 block text-xs leading-5 text-[#8993a6]">
-                        Le joueur saisira son prénom et son e-mail avant de jouer. Sinon, l’e-mail est demandé uniquement après un gain.
+                        Demander le prénom et l’e-mail avant la partie permet de mieux faire respecter le délai minimum entre deux participations défini dans la rubrique Lots. Si l’option est désactivée, l’e-mail n’est demandé qu’après un gain.
                       </span>
                     </span>
                 </label>
@@ -3035,12 +3042,16 @@ export function CampaignWizard({
                <div className="mt-3 grid gap-3 sm:grid-cols-2">{([{ value: "color", label: "Couleur" }, { value: "image", label: "Image" }] as const).map((mode) => <button key={mode.value} type="button" onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value } } })} className={`cursor-pointer rounded-[12px] border px-3 py-2.5 text-sm font-semibold ${draft.presentation.background.mode === mode.value ? "border-aubergine bg-purple-haze text-deep-plum" : "border-[#dbe3ed] bg-white text-[#526078]"}`}>{mode.label}</button>)}</div>
                     {draft.presentation.background.mode === "color" ? <label className="mt-3 block text-sm"><span className="mb-2 block font-semibold">Couleur de fond</span><input type="color" value={draft.presentation.background.color} onChange={(event) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color: event.target.value } } })} className="h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] p-1" /></label> : null}
                     {imageUploadErrors.background ? <p role="alert" className="mt-2 text-xs text-[#b42318]">{imageUploadErrors.background}</p> : null}
-                    {draft.presentation.background.mode === "image" ? <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label="Choisir une image de fond">
-                      <button type="button" aria-disabled={Boolean(imageUploads.background)} onClick={() => { if (!imageUploads.background) backgroundImageInputRef.current?.click(); }} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-aubergine px-3 py-2.5 text-center text-sm font-semibold text-deep-plum ${imageUploads.background ? "cursor-wait opacity-75" : "cursor-pointer hover:bg-purple-haze"}`}>
-                        <span className="inline-flex items-center gap-2">{imageUploads.background ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> Import et optimisation…</> : "Importer une image de fond"}</span>
+                    {draft.presentation.background.mode === "image" ? <div className="mt-3 grid gap-3 sm:grid-cols-2" role="group" aria-label="Choisir une image de fond">
+                      <button type="button" aria-disabled={Boolean(imageUploads.background)} onClick={() => { if (!imageUploads.background) backgroundImageInputRef.current?.click(); }} className={`inline-flex min-h-28 flex-col items-center justify-center gap-3 rounded-[10px] border border-aubergine px-4 py-6 text-center text-sm font-semibold text-deep-plum transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${imageUploads.background ? "cursor-wait opacity-75" : "cursor-pointer hover:bg-purple-haze"}`}>
+                        {imageUploads.background ? <Loader2 className="size-8 animate-spin" aria-hidden="true" /> : <Upload className="size-8" aria-hidden="true" />}
+                        <span>{imageUploads.background ? "Import et optimisation…" : "Importer une image"}</span>
                       </button>
                       <input ref={backgroundImageInputRef} type="file" accept={MERCHANT_IMAGE_ACCEPT} className="hidden" disabled={imageUploads.background} onChange={(event) => uploadWizardImage(event, (value) => { setImageUploadErrors((current) => ({ ...current, background: undefined })); patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: "image", imageUrl: value } } }); }, (message) => setImageUploadErrors((current) => ({ ...current, background: message })), "background", adminAccountMerchantId ? { accountMerchantId: adminAccountMerchantId, locationId: merchant.id } : undefined, (isUploading) => setImageUploads((current) => ({ ...current, background: isUploading })))} />
-                      <button type="button" onClick={() => setBackgroundLibraryOpen(true)} className="min-h-11 cursor-pointer rounded-[10px] border border-aubergine bg-aubergine px-3 py-2.5 text-sm font-semibold text-white hover:bg-deep-plum">Choisir dans la bibliothèque</button>
+                      <button type="button" onClick={() => setBackgroundLibraryOpen(true)} className="inline-flex min-h-28 cursor-pointer flex-col items-center justify-center gap-3 rounded-[10px] border border-aubergine bg-aubergine px-4 py-6 text-center text-sm font-semibold text-white transition-colors hover:bg-deep-plum focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine">
+                        <ImageIcon className="size-8" aria-hidden="true" />
+                        <span>Bibliothèque Okado</span>
+                      </button>
                     </div> : null}{draft.presentation.background.imageUrl ? <p className="mt-2 text-xs font-medium text-[#18864b]">Image de fond sélectionnée</p> : null}
                     </>}
                   </section>
