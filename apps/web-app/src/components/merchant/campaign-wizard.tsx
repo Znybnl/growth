@@ -17,12 +17,13 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Download,
   Eye,
   ImageIcon,
   Info,
   Loader2,
-  Copy,
+  Mail,
   Pencil,
   Plus,
   QrCode,
@@ -1709,8 +1710,16 @@ export function CampaignWizard({
               {draft.id ? <>
                 <DropdownMenuItem onSelect={() => setDiffusionQrOpen(true)}>QR code de diffusion</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setQrPreviewOpen(true)}>QR code de prévisualisation</DropdownMenuItem>
-                <DropdownMenuItem asChild><Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false}>Affiche</Link></DropdownMenuItem>
-                {!adminSaveEndpoint ? <DropdownMenuItem asChild><Link href={`/campaigns/${encodeURIComponent(draft.id)}/email`} prefetch={false}>Modifier l’e-mail de gain</Link></DropdownMenuItem> : null}
+                <DropdownMenuItem className="gap-2" asChild>
+                  <Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false}>
+                    <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
+                  </Link>
+                </DropdownMenuItem>
+                {!adminSaveEndpoint ? <DropdownMenuItem className="gap-2" asChild>
+                  <Link href={`/campaigns/${encodeURIComponent(draft.id)}/email`} prefetch={false}>
+                    <Mail className="h-4 w-4" aria-hidden="true" /> Modifier l’e-mail de gain
+                  </Link>
+                </DropdownMenuItem> : null}
               </> : null}
               {!draft.isActive && (isEditing || stepIndex === WIZARD_STEPS.length - 1) ? <DropdownMenuItem disabled={isSaving} onSelect={() => void saveCampaign("publish")}>Publier le jeu</DropdownMenuItem> : null}
               <DropdownMenuItem asChild><Link href={adminSaveEndpoint ? "/admin/campaigns" : "/campaigns"} prefetch={false}>Retour aux jeux</Link></DropdownMenuItem>
@@ -1733,7 +1742,9 @@ export function CampaignWizard({
                   <QrCode className="h-4 w-4" aria-hidden="true" /> QR code
                 </button>
                 <AdminCampaignQrDownload campaignId={draft.id} isActive={draft.isActive} />
-                <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false} className="okado-secondary-action px-4 text-sm">Affiche</Link>
+                <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
+                  <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
+                </Link>
               </> : <>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -1754,8 +1765,12 @@ export function CampaignWizard({
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <Link href={`/campaigns/${draft.id}/poster`} prefetch={false} className="okado-secondary-action px-4 text-sm">Affiche</Link>
-                <Link href={`/campaigns/${draft.id}/email`} prefetch={false} className="okado-secondary-action px-4 text-sm">Modifier l&apos;e-mail de gain</Link>
+                <Link href={`/campaigns/${draft.id}/poster`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
+                  <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
+                </Link>
+                <Link href={`/campaigns/${draft.id}/email`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
+                  <Mail className="h-4 w-4" aria-hidden="true" /> Modifier l&apos;e-mail de gain
+                </Link>
               </>}
               {adminSaveEndpoint && !draft.isActive ? <p className="basis-full text-xs text-ash">Le QR de diffusion n’ouvre le jeu qu’après sa publication.</p> : null}
             </> : null}

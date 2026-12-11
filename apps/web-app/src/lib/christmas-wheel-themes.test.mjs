@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CHRISTMAS_WHEEL_THEMES, christmasWheelDefaultBackground, christmasWheelPalette, christmasWheelSegmentColors } from "./christmas-wheel-themes.ts";
+import { CHRISTMAS_WHEEL_THEMES, christmasWheelDefaultBackground, christmasWheelPalette, christmasWheelSegmentColors, isChristmasWheelPaletteTemplate } from "./christmas-wheel-themes.ts";
 import { parseCampaignSetupInput } from "./merchant-input.ts";
-import { wheelBackgroundForTemplateSelection, wheelHeadingFontForTemplateSelection, wheelHeadingColorForTemplateSelection, wheelLogoColorForTemplateSelection, defaultScratchTextColor, defaultScratchLogoColor } from "./campaign-defaults.ts";
+import { createDefaultWheelSettings, wheelPaletteForTemplate, wheelBackgroundForTemplateSelection, wheelHeadingFontForTemplateSelection, wheelHeadingColorForTemplateSelection, wheelLogoColorForTemplateSelection, defaultScratchTextColor, defaultScratchLogoColor } from "./campaign-defaults.ts";
 import { contrastRatio, legibleSegmentTextColor } from "./color-contrast.ts";
 import { buildWheelVisualSegments, selectWheelVisualSegments } from "./wheel-segments.ts";
 import { TRAVEL_WHEEL_THEMES } from "./travel-wheel-themes.ts";
@@ -45,9 +45,24 @@ for (const theme of CHRISTMAS_WHEEL_THEMES) {
     assert.equal(wheelHeadingColorForTemplateSelection(theme.id, "#000000"), theme.text);
     assert.equal(wheelLogoColorForTemplateSelection(theme.id, "#000000"), theme.logo);
     assert.equal(wheelHeadingFontForTemplateSelection(theme.id, "fredoka"), "bodoni");
+    assert.equal(isChristmasWheelPaletteTemplate(theme.id), true);
+    const newCampaignPalette = wheelPaletteForTemplate(theme.id, createDefaultWheelSettings());
+    assert.equal(newCampaignPalette.loseColor, theme.primary);
+    assert.equal(newCampaignPalette.alternateLoseColor, theme.secondary);
+    assert.equal(newCampaignPalette.winColor, theme.third);
+    assert.equal(newCampaignPalette.rimColor, theme.rim);
     const palette = christmasWheelPalette(theme.id, form.presentation.wheel);
     assert.equal(palette.rimColor, theme.rim);
     assert.equal(JSON.stringify(form), initial);
+  });
+
+  test(`${theme.id}: une couleur déjà enregistrée reste intacte à l’édition`, () => {
+    const customPrimary = "#123456";
+    const form = parseCampaignSetupInput({ gameType: "wheel", rewardRules: {}, accent: {},
+      presentation: { logo: {}, background: {}, heading: {}, button: {}, wheel: { loseColor: customPrimary }, poster: { wheel: {} }, email: {}, layout: { templateId: theme.id } } }, "fixture-merchant");
+    assert.equal(form.presentation.layout.templateId, theme.id);
+    assert.equal(form.presentation.wheel.loseColor, customPrimary);
+    assert.equal(isChristmasWheelPaletteTemplate("classic"), false);
   });
 
   test(`${theme.id}: priorité du fond manuel et contraste des trois couleurs de segments`, () => {

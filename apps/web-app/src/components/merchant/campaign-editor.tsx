@@ -20,6 +20,7 @@ import {
   ChevronDown,
   ChevronUp,
   Eye,
+  ImageIcon,
   QrCode,
   SquareArrowOutUpRight,
   Trash2,
@@ -4855,9 +4856,9 @@ export function CampaignEditor({
                   <Link
                     href={`/campaigns/${form.id}/poster`}
                     prefetch={false}
-                    className="okado-secondary-action px-4"
+                    className="okado-secondary-action gap-2 px-4"
                   >
-                    Affiche
+                    <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
                   </Link>
                   <button
                     type="button"
