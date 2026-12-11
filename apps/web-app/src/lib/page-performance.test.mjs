@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import * as merchantLogoText from "./merchant-logo-text.ts";
+import * as metricRules from "./metric-rules.ts";
 import * as rewardBounce from "./reward-email-bounce.ts";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
@@ -235,7 +236,7 @@ test("#500 Résultats : projection JSON des conditions, pagination et opt-ins co
     "@/lib/supabase":{getSupabaseAdmin:()=>db,unwrapSupabaseResult:r=>{if(r.error)throw Error("Unavailable");return r.data},
       assertSupabaseResult:r=>{if(r.error)throw Error("Unavailable")}},
     "@/lib/participation-metrics":{participationDates:()=>[]},
-    "@/lib/metric-rules":{conversionRate:(games,scans)=>scans?Math.round(games/scans*100):0},
+    "@/lib/metric-rules":metricRules,
     "@/lib/campaign-defaults":{defaultWheelSubtitleSpacingForTemplate:()=>0},
     "@/lib/poster-utils":{resolvePosterLogoSettings:v=>v,normalizePosterSettings:(v,d)=>d,createPosterSettingsDefaults:()=>({})},
     "@/lib/email-settings":{normalizeCampaignEmailSettings:(v,d)=>d,createCampaignEmailDefaults:()=>({})},
