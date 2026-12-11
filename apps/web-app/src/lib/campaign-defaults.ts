@@ -745,11 +745,25 @@ export function createDefaultPosterSettings(
   };
 }
 
+export function restoreCampaignTemplateBackground(
+  current: CampaignPresentation["background"],
+  style: Pick<WheelTemplateStyle, "backgroundColor" | "backgroundMode" | "backgroundImageUrl"> | undefined,
+  defaultColor: string,
+): CampaignPresentation["background"] {
+  return {
+    ...current,
+    color: style?.backgroundColor ?? defaultColor,
+    mode: style?.backgroundMode ?? (style?.backgroundImageUrl ? "image" : "color"),
+    imageUrl: style?.backgroundImageUrl ?? "",
+  };
+}
+
 /** Capture the active template before changing game type, using the persisted style map. */
 export function snapshotCampaignTemplateStyle(campaign: { presentation: CampaignPresentation; accent: CampaignAccent }): WheelTemplateStyle {
   const { presentation: p, accent } = campaign;
   return {
     wheel: { ...p.wheel }, backgroundColor: p.background.color,
+    backgroundMode: p.background.mode, backgroundImageUrl: p.background.imageUrl ?? "",
     scratchSignal: accent.signal, scratchTextColor: accent.ink,
     headingTextColor: p.heading.textColor, logoTextColor: p.logo.textColor ?? p.heading.textColor,
     headingFontFamily: p.heading.fontFamily, headingAlign: p.heading.align, logoAlign: p.logo.align,

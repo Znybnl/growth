@@ -355,6 +355,8 @@ function normalizeWheelTemplateStyles(value: unknown): Partial<Record<GamePageTe
         alternateLoseColor: normalizeColor(wheel.alternateLoseColor, "#ffffff"),
       },
       backgroundColor: normalizeColor(style.backgroundColor, "#ffffff"),
+      ...(style.backgroundMode === undefined ? {} : { backgroundMode: normalizeEnum(style.backgroundMode, BACKGROUND_MODES, "color") }),
+      ...(typeof style.backgroundImageUrl === "string" ? { backgroundImageUrl: normalizeImageSource(style.backgroundImageUrl) } : {}),
       scratchSignal: normalizeColor(style.scratchSignal, "#2563eb"),
       scratchTextColor:
         typeof style.scratchTextColor === "string"

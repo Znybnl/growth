@@ -476,6 +476,8 @@ export interface WheelTemplateStyle {
   logoBottomSpacingPx?: number;
   wheel: CampaignWheelSettings;
   backgroundColor: string;
+  backgroundMode?: BackgroundMode;
+  backgroundImageUrl?: string;
   scratchSignal: string;
   scratchTextColor?: string;
   headingTextColor: string;

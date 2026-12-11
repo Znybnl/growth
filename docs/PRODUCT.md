@@ -89,6 +89,9 @@ Chaque template conserve ses couleurs par défaut ou choisies par le marchand.
 Les changements de template et les allers-retours roue/ticket restaurent ces
 réglages, y compris la couleur du logo et les fonds personnalisés. Le choix
 d’Halloween conserve également le texte principal initial ou personnalisé.
+Le mode et l’image de fond sont propres au modèle sélectionné et sont restaurés
+au retour vers celui-ci. Les roues de Noël gardent leur palette principale de
+template ; le verrouillage du sélecteur n’écrase pas une couleur déjà enregistrée.
 Les logos texte des tickets Vert bouteille, Ivoire & champagne et Satin sont
 plus lisibles grâce à une police agrandie dans leur médaillon.
 
@@ -447,7 +450,7 @@ L'inscription par formulaire demande uniquement l'acceptation des CGV dans une c
 ## Finitions Signature — issue #937
 
 - **Signature** reste la variante flat : elle conserve le double contour extérieur et les séparateurs blancs épais de son rendu d’origine, sans reflets ni halo Glossy.
-- **Signature Glossy** est un choix de template distinct qui porte la finition lumineuse Glossy V2. Les deux variantes partagent les couleurs personnalisables, les segments et libellés dynamiques, les textes explicites et le rendu entre aperçu et jeu public.
+- **Signature Glossy** est un choix de template distinct qui porte la finition lumineuse et en relief Glossy. Les deux variantes partagent les couleurs personnalisables, les segments et libellés dynamiques, les textes explicites et le rendu entre aperçu et jeu public.
 - Les campagnes déjà configurées avec l’identifiant restaurant-pop restent sur Signature flat. Aucun réglage enregistré n’est réécrit et aucune migration n’est nécessaire.
 
 ## Cohérence des templates de jeu — issue #511

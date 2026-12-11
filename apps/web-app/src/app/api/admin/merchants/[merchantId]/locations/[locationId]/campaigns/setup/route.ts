@@ -77,6 +77,15 @@ export async function POST(request: Request, { params }: RouteProps) {
       "background",
       locationId,
     ) ?? "";
+    for (const style of Object.values(campaignInput.presentation.layout.wheelTemplateStyles ?? {})) {
+      if (style) {
+        style.backgroundImageUrl = await migrateInlineImage(
+          style.backgroundImageUrl,
+          "background",
+          locationId,
+        );
+      }
+    }
     if (campaignInput.presentation.poster) {
       campaignInput.presentation.poster.logoUrl = await migrateInlineImage(
         campaignInput.presentation.poster.logoUrl,
