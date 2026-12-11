@@ -19,8 +19,8 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await page.route(/https:\/\/[^/]*posthog\.com\//, route => route.abort());
   await page.goto("/");
 
+  await expect(page.locator("#hero img")).toHaveCount(1);
   await expect(page.locator("#hero img").first()).toHaveAttribute("fetchpriority", "high");
-  await expect(page.locator("#hero img").nth(1)).not.toHaveAttribute("fetchpriority", "high");
 
   const merchant = page.locator("#suivi");
   const gifts = page.locator("#fonctionnalites");

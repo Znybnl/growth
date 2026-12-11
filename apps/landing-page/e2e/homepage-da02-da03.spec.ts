@@ -26,22 +26,30 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
 
   const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
   const heading = hero.getByRole("heading", { level: 1 });
-  const game = hero.getByAltText(/Jeu Signature Glossy de Maison Sépia/);
+  const heroImage = hero.getByRole("img", { name: /Commerçante souriante, en tablier prune/ });
+  await expect(hero.locator('picture source[media="(max-width: 767px)"]')).toHaveAttribute(
+    "srcset",
+    /hero-creative-editorial-mobile-768/i,
+  );
   const trial = page.locator("[data-site-header]").getByRole("link", { name: "Essai gratuit", exact: true });
 
   await expect(heading).toBeVisible();
   await expect(heading).toContainText("Donnez-leur envie de revenir.");
-  await expect(heading).toHaveCSS("font-family", /playfairDisplay/i);
-  await expect(hero.getByText("30 jours gratuits · Sans carte bancaire · Sans engagement", { exact: true })).toBeVisible();
+  await expect(heading).toHaveCSS("font-family", /manrope/i);
+  await expect(hero.getByRole("list", { name: "Conditions de l’essai Okado" }).locator("li")).toHaveText([
+    "30 jours gratuits",
+    "Sans carte bancaire",
+    "Sans engagement",
+  ]);
   await expect(page.locator("[data-homepage-trial-strip]")).toBeHidden();
   await expect(trial).toHaveAttribute("href", "https://app.okado.app/inscription");
-  await expect(game).toBeVisible();
+  await expect(heroImage).toBeVisible();
 
   for (const width of responsiveWidths) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/", { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
-    await game.evaluate(image => (image as HTMLImageElement).decode());
+    await heroImage.evaluate(image => (image as HTMLImageElement).decode());
 
     expect(await page.evaluate(() => window.scrollY), `page starts at the top at ${width}px`).toBe(0);
     const headerBounds = await page.locator("[data-site-header]").boundingBox();
@@ -67,26 +75,25 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
     if (width < 1024) await expect(mobileMenu).toBeVisible();
     else await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
 
-    const phone = await game.evaluate(image => {
-      const bounds = image.getBoundingClientRect();
+    const heroPhoto = await heroImage.evaluate(image => {
       const element = image as HTMLImageElement;
       return {
-        sourceRatio: element.naturalWidth / element.naturalHeight,
-        renderedRatio: bounds.width / bounds.height,
+        naturalWidth: element.naturalWidth,
+        naturalHeight: element.naturalHeight,
         objectFit: getComputedStyle(element).objectFit,
       };
     });
-    expect(phone.sourceRatio).toBeCloseTo(9 / 19.5, 2);
-    expect(phone.renderedRatio).toBeCloseTo(9 / 19.5, 2);
-    expect(phone.objectFit).toBe("contain");
+    expect(heroPhoto.naturalWidth).toBeGreaterThan(0);
+    expect(heroPhoto.naturalHeight).toBeGreaterThan(0);
+    expect(heroPhoto.objectFit).toBe("cover");
 
     if (width === 320) {
       const overlap = await page.evaluate(() => {
-        const reward = document.querySelector('#hero aside[aria-label^="Exemple de gain confirmé"]')!.getBoundingClientRect();
-        const phone = document.querySelector('#hero img[alt^="Jeu Signature Glossy"]')!.parentElement!.getBoundingClientRect();
-        return !(reward.right <= phone.left || reward.left >= phone.right || reward.bottom <= phone.top || reward.top >= phone.bottom);
+        const copy = document.querySelector("#hero h1")!.getBoundingClientRect();
+        const photo = document.querySelector("#hero figure")!.getBoundingClientRect();
+        return !(copy.right <= photo.left || copy.left >= photo.right || copy.bottom <= photo.top || copy.top >= photo.bottom);
       });
-      expect(overlap, "the reward confirmation must not cover the phone or wheel at 320px").toBe(false);
+      expect(overlap, "the editorial image must not cover the Hero heading at 320px").toBe(false);
     }
 
     if (captureWidths.has(width)) {
