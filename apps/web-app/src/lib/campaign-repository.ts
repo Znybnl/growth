@@ -120,7 +120,6 @@ type MerchantWorkspaceBillingRow = {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   stripe_subscription_status: Merchant["stripeSubscriptionStatus"] | null;
-  subscription_current_period_end: string | null;
   subscription_cancel_at_period_end: boolean | null;
 };
 
@@ -138,7 +137,7 @@ async function getEffectiveBillingMerchant(merchant: Merchant): Promise<Merchant
   const { data, error } = await getSupabaseAdmin()
     .from("merchant_workspaces")
     .select(
-      "stripe_customer_id,stripe_subscription_id,stripe_subscription_status,subscription_current_period_end,subscription_cancel_at_period_end",
+      "stripe_customer_id,stripe_subscription_id,stripe_subscription_status,subscription_cancel_at_period_end",
     )
     .eq("id", merchant.workspaceId)
     .maybeSingle<MerchantWorkspaceBillingRow>();
@@ -407,9 +406,6 @@ type MerchantRow = {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   stripe_subscription_status: Merchant["stripeSubscriptionStatus"] | null;
-  trial_start_date: string | null;
-  trial_end_date: string | null;
-  subscription_current_period_end: string | null;
   subscription_cancel_at_period_end: boolean | null;
   created_at: string;
 };

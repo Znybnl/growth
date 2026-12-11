@@ -63,9 +63,6 @@ type MerchantRow = {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   stripe_subscription_status: MerchantSubscriptionStatus | null;
-  trial_start_date: string | null;
-  trial_end_date: string | null;
-  subscription_current_period_end: string | null;
   subscription_cancel_at_period_end: boolean | null;
   created_at: string;
 };
