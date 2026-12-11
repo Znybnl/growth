@@ -13,6 +13,7 @@ declare
   v_merchant_id text := nullif(trim(p_campaign ->> 'merchant_id'), '');
   v_existing_merchant_id text;
   v_stock record;
+  v_assigned_prizes jsonb;
   v_total_probability numeric := 0;
   v_is_active boolean := coalesce((p_campaign ->> 'is_active')::boolean, true);
   v_is_winning_every_time boolean := coalesce((p_campaign ->> 'is_winning_every_time')::boolean, false);
@@ -55,18 +56,17 @@ begin
     raise exception 'Campagne introuvable';
   end if;
 
-  if exists (
-    select 1
-      from public.leads as leads
-      join public.prizes as prizes on prizes.id = leads.prize_id
-     where prizes.campaign_id = v_campaign_id
-       and leads.prize_id is not null
-       and not exists (
-         select 1 from jsonb_to_recordset(coalesce(p_prizes, '[]'::jsonb)) as prize_row(id text)
-          where prize_row.id = prizes.id
-       )
-  ) then
-    raise exception 'Un lot dÃ©jÃ  attribuÃ© ne peut pas Ãªtre supprimÃ©. DÃ©sactivez la campagne ou conservez ce lot jusquâ€™Ã  la fin des retraits.';
+  select jsonb_agg(p.id order by p.id) into v_assigned_prizes
+    from public.prizes p
+   where p.campaign_id = v_campaign_id
+     and exists (select 1 from public.leads l where l.prize_id = p.id)
+     and not exists (
+       select 1 from jsonb_to_recordset(coalesce(p_prizes, '[]'::jsonb)) as prize_row(id text)
+        where prize_row.id = p.id
+     );
+  if v_assigned_prizes is not null then
+    raise exception using errcode = 'P0978', message = 'assigned_prize',
+      detail = v_assigned_prizes::text;
   end if;
 
   insert into public.campaigns (

@@ -1,4 +1,4 @@
-import { PrizeStockConflict } from "@/lib/campaign-setup-errors";
+import { AssignedPrizeRemoval, PrizeStockConflict } from "@/lib/campaign-setup-errors";
 import { cache } from "react";
 import { measureServerStage } from "@/lib/server-performance";
 import { readAllRows } from "@/lib/paginated-read";
@@ -2097,6 +2097,9 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
     return campaignId;
   }
 
+  if (atomicSave.error.code === "P0978") {
+    throw new AssignedPrizeRemoval(JSON.parse(atomicSave.error.details));
+  }
   if (atomicSave.error.code === "P0975") {
     const conflict = JSON.parse(atomicSave.error.details);
     throw new PrizeStockConflict(conflict.id, conflict.current);

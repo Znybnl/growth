@@ -1,3 +1,12 @@
+export class AssignedPrizeRemoval extends Error {
+  readonly prizeIds: string[];
+
+  constructor(prizeIds: string[]) {
+    super("Un lot déjà gagné doit être conservé pour permettre son retrait.");
+    this.prizeIds = prizeIds;
+  }
+}
+
 export class PrizeStockConflict extends Error {
   readonly prizeId: string;
   readonly current: number | null;

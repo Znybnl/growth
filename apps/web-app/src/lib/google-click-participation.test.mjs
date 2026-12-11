@@ -215,5 +215,14 @@ test('wizard #975 : relecture, gain entre ouverture et sauvegarde, conflit puis 
     assert.deepEqual(await read(), { total_quantity: 20, remaining_quantity: null });
     await save({ expected_remaining_quantity: null, remaining_quantity: 4 });
     assert.equal((await read()).remaining_quantity, 4);
+    await db.exec("insert into leads(id,campaign_id,first_name,email,prize_id,status) values ('win','wheel','Test','test@example.test','lot','claimed')");
+    await assert.rejects(
+      db.query("select save_campaign_setup($1, '[]', '[]', '{}')", [JSON.stringify(campaign)]),
+      error => error.code === 'P0978' && JSON.parse(error.detail)[0] === 'lot',
+    );
+    await save({ probability: 0 });
+    assert.deepEqual(await read(), { total_quantity: 20, remaining_quantity: 4 });
+    assert.equal((await db.query("select prize_id from leads where id='win'")).rows[0].prize_id, 'lot');
+
   } finally { await db.close(); }
 });
