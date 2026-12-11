@@ -1,3 +1,4 @@
+import { AssignedPrizeRemoval, PrizeStockConflict } from "@/lib/campaign-setup-errors";
 import { cache } from "react";
 import { measureServerStage } from "@/lib/server-performance";
 import { readAllRows } from "@/lib/paginated-read";
@@ -2028,12 +2029,8 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
       campaign_id: campaignId,
       label: prize.label,
       total_quantity: prize.totalQuantity ?? null,
-      remaining_quantity:
-        prize.totalQuantity === null
-          ? null
-          : remaining !== undefined
-            ? remaining
-            : prize.totalQuantity ?? null,
+      remaining_quantity: remaining ?? null,
+      expected_remaining_quantity: prize.expectedRemainingQuantity,
       probability: prize.probability,
       estimated_unit_cost: prize.estimatedUnitCost,
       purchase_required: Boolean(prize.purchaseRequired),
@@ -2133,7 +2130,16 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
     return campaignId;
   }
 
-  if (!isMissingAtomicCampaignSaveRpc(atomicSave.error)) {
+  if (atomicSave.error.code === "P0978") {
+    throw new AssignedPrizeRemoval(JSON.parse(atomicSave.error.details));
+  }
+  if (atomicSave.error.code === "P0975") {
+    const conflict = JSON.parse(atomicSave.error.details);
+    throw new PrizeStockConflict(conflict.id, conflict.current);
+  }
+  if ((!isNewCampaign && input.creationMode === "wizard") ||
+      input.prizes.some((prize) => prize.expectedRemainingQuantity !== undefined) ||
+      !isMissingAtomicCampaignSaveRpc(atomicSave.error)) {
     throw new Error(`La campagne n'a pas pu être enregistrée: ${atomicSave.error.message}`);
   }
 

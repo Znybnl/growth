@@ -1,3 +1,4 @@
+import { AssignedPrizeRemoval, PrizeStockConflict } from "@/lib/campaign-setup-errors";
 import { after, NextResponse } from "next/server";
 
 import { getAuthenticatedSession } from "@/lib/auth";
@@ -228,6 +229,12 @@ export async function POST(request: Request) {
       },
     );
   } catch (error) {
+    if (error instanceof AssignedPrizeRemoval) {
+      return NextResponse.json({ errorCode: "assigned_prize", prizeIds: error.prizeIds, error: error.message }, { status: 409 });
+    }
+    if (error instanceof PrizeStockConflict) {
+      return NextResponse.json({ errorCode: "stock_conflict", prizeId: error.prizeId, current: error.current }, { status: 409 });
+    }
     const isSecurityFailure = getRequestSecurityErrorStatus(error) === 403;
     const isValidationFailure = error instanceof CampaignComplianceError ||
       error instanceof MerchantImageValidationError ||

@@ -901,6 +901,7 @@ export function CampaignWizard({
       actions: createAdminWizardActions(merchant),
     };
   });
+  const stockBaseline = useRef(new Map(initialCampaign?.prizes.map((prize) => [prize.id, prize.remainingQuantity])));
   const [stepIndex, setStepIndex] = useState(0);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousStepIndexRef = useRef(stepIndex);
@@ -926,6 +927,8 @@ export function CampaignWizard({
   const [pendingDeletePrize, setPendingDeletePrize] = useState<{ id?: string; index: number } | null>(null);
   const [shouldShowPrizeValidationMessages, setShouldShowPrizeValidationMessages] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const removedPrizes = useRef(new Map<string, WizardPrize>());
+  const [assignedPrizes, setAssignedPrizes] = useState<WizardPrize[]>([]);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const saveRequestInFlightRef = useRef(false);
@@ -1368,6 +1371,8 @@ export function CampaignWizard({
   }
 
   function removePrize(prizeId: string | undefined, prizeIndex: number) {
+    const prize = draft.prizes[prizeIndex];
+    if (prizeId && stockBaseline.current.has(prizeId) && prize) removedPrizes.current.set(prizeId, prize);
     setDraft((current) => ({
       ...current,
       prizes: current.prizes.filter((prize, index) =>
@@ -1375,6 +1380,22 @@ export function CampaignWizard({
       ),
     }));
     setError(null);
+  }
+
+  function retirePrizes(prizes: WizardPrize[]) {
+    const ids = new Set(prizes.map((prize) => prize.id));
+    const nextPrizes = [
+      ...draft.prizes.filter((prize) => !ids.has(prize.id)),
+      ...prizes.map((prize) => ({ ...prize, probability: 0 })),
+    ];
+    setDraft({ ...draft, prizes: nextPrizes });
+    setAssignedPrizes([]);
+    setPendingDeletePrize(null);
+    setStepIndex(WIZARD_STEPS.findIndex((step) => step.id === "prizes"));
+    const remaining = 100 - nextPrizes.reduce((sum, prize) => sum + prize.probability, 0);
+    setError(draft.rewardRules.isWinningEveryTime && remaining > 0.0001
+      ? `Jeu 100 % gagnant : répartissez encore ${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 4 }).format(remaining)} points de pourcentage sur les autres lots avant d’enregistrer.`
+      : null);
   }
 
   function openPrizeEditor(mode: PrizeEditorState["mode"], prize?: WizardPrize) {
@@ -1532,6 +1553,9 @@ export function CampaignWizard({
     try {
       const { response, payload } = await postCampaignSetup<{
         campaign?: { campaign?: { id?: string }; id?: string };
+        prizeId?: string;
+        prizeIds?: string[];
+        current?: number | null;
         errorCode?: string;
         error?: unknown;
       }>({
@@ -1548,12 +1572,38 @@ export function CampaignWizard({
               url: normalizeUrl(action.url),
             }))
           : [],
-        prizes: draft.prizes.map((prize) => ({
-          ...prize,
-          probability: Number(prize.probability || 0),
-        })),
+        prizes: draft.prizes.map((prize) => {
+          const previous = prize.id ? stockBaseline.current.get(prize.id) : undefined;
+          const changed = prize.remainingQuantity !== previous;
+          return {
+            ...prize,
+            remainingQuantity: changed ? prize.remainingQuantity : undefined,
+            expectedRemainingQuantity: changed ? previous : undefined,
+            probability: Number(prize.probability || 0),
+          };
+        }),
       }, adminSaveEndpoint);
       if (!response.ok) {
+        if (response.status === 409 && payload?.errorCode === "assigned_prize") {
+          const prizes = (payload.prizeIds ?? []).flatMap((id) => {
+            const prize = removedPrizes.current.get(id) ?? initialCampaign?.prizes.find((item) => item.id === id);
+            return prize ? [prize] : [];
+          });
+          if (prizes.length) {
+            setAssignedPrizes(prizes);
+            return null;
+          }
+        }
+        if (response.status === 409 && payload?.errorCode === "stock_conflict" && payload.prizeId && payload.current !== undefined) {
+          const prize = draft.prizes.find((item) => item.id === payload.prizeId);
+          if (prize) {
+            stockBaseline.current.set(payload.prizeId, payload.current);
+            const message = `Le stock de « ${prize.label} » est maintenant de ${payload.current ?? "illimité"}. Enregistrez à nouveau pour confirmer votre saisie (${prize.remainingQuantity ?? "illimité"}), ou modifiez-la.`;
+            options?.onError?.(message);
+            if (!options?.suppressErrorDialog) setSaveError(message);
+            return null;
+          }
+        }
         const errorCode = payload?.errorCode ?? (
           isDuplicateCampaignSetupError({ message: payload?.error }) ? "duplicate_action" : undefined
         );
@@ -1574,6 +1624,9 @@ export function CampaignWizard({
       const campaignId = payload?.campaign?.campaign?.id ?? payload?.campaign?.id;
       if (campaignId) {
         const savedDraft = { ...draft, id: campaignId, isActive: targetIsActive };
+        for (const prize of draft.prizes) {
+          if (prize.id && prize.remainingQuantity !== undefined) stockBaseline.current.set(prize.id, prize.remainingQuantity);
+        }
         setDraft(savedDraft);
         setLastSavedDraftSnapshot(JSON.stringify(savedDraft));
         window.dispatchEvent(new Event("campaigns-updated"));
@@ -3212,6 +3265,11 @@ export function CampaignWizard({
         title="Supprimer ce lot ?"
         description="Ce lot sera retiré de la composition en cours. Les probabilités des autres lots ne seront pas modifiées."
         ctaLabel="Supprimer le lot"
+        secondaryCtaLabel={pendingDeletePrize?.id && initialCampaign?.prizes.some((prize) => prize.id === pendingDeletePrize.id) ? "Retirer des prochains tirages" : undefined}
+        onSecondaryAction={() => {
+          const prize = pendingDeletePrize && draft.prizes[pendingDeletePrize.index];
+          if (prize) retirePrizes([prize]);
+        }}
         onClose={() => setPendingDeletePrize(null)}
         onAction={() => {
           if (pendingDeletePrize) removePrize(pendingDeletePrize.id, pendingDeletePrize.index);
@@ -3265,6 +3323,16 @@ export function CampaignWizard({
             setPreviewSaveError(null);
           }
         }}
+      />
+      <ValidationDialog
+        open={assignedPrizes.length > 0}
+        title={assignedPrizes.length > 1 ? "Ces lots ont déjà été gagnés" : "Ce lot a déjà été gagné"}
+        description={`${assignedPrizes.map((prize) => `« ${prize.label} »`).join(", ")} : conservez les lots déjà gagnés pour que les gagnants puissent les retirer. Vous pouvez les retirer des prochains tirages en passant leur chance à 0 %.`}
+        ctaLabel="Retirer des prochains tirages"
+        onAction={() => retirePrizes(assignedPrizes)}
+        cancelLabel="Fermer"
+        onClose={() => setAssignedPrizes([])}
+        tone="error"
       />
       <ValidationDialog
         open={Boolean(saveError)}

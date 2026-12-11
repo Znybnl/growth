@@ -1,3 +1,4 @@
+import { AssignedPrizeRemoval, PrizeStockConflict } from "@/lib/campaign-setup-errors";
 import { NextResponse } from "next/server";
 
 import { assertSaasAdminEmail } from "@/lib/admin";
@@ -107,6 +108,12 @@ export async function POST(request: Request, { params }: RouteProps) {
 
     return NextResponse.json({ campaign: { id: campaignId } }, { status: isNewCampaign ? 201 : 200 });
   } catch (error) {
+    if (error instanceof AssignedPrizeRemoval) {
+      return NextResponse.json({ errorCode: "assigned_prize", prizeIds: error.prizeIds, error: error.message }, { status: 409 });
+    }
+    if (error instanceof PrizeStockConflict) {
+      return NextResponse.json({ errorCode: "stock_conflict", prizeId: error.prizeId, current: error.current }, { status: 409 });
+    }
     const status = isAdminAccessError(error)
       ? 403
       : getRequestSecurityErrorStatus(error) === 403
