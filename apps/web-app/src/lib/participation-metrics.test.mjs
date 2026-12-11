@@ -158,6 +158,9 @@ test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain su
     await db.exec(source("20260717_campaign_compliance_guardrails.sql"));
     await db.exec(source("20261023170000_google_click_participations_638.sql"));
     const metrics = source("20261013150000_consistent_metrics_498.sql");
+    await db.exec("alter table leads add column redeemed_at timestamptz");
+    await db.exec(metrics.slice(metrics.indexOf("create or replace view public.campaign_effective_redemptions"),
+      metrics.indexOf("create or replace function public.get_campaign_metric_counts")));
     await db.exec(metrics.slice(metrics.indexOf("create or replace function public.record_marketing_click"),
       metrics.indexOf("create or replace function public.redeem_cashier_lead_prize")));
     await db.exec(`
@@ -225,5 +228,17 @@ test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain su
       assert.doesNotMatch(JSON.stringify(event.metadata), /player@example.test|Fictif/);
     }
     assert.equal((await db.query("select marketing_action_clicked from campaign_participation_marketing")).rows[0].marketing_action_clicked, true);
+    const secondClick = (await db.query(
+      "select record_marketing_click_with_visit('scratch','click-2','review_clicked','google','client',$1) event",
+      [visit],
+    )).rows[0].event;
+    assert.notEqual(secondClick.id, click.id);
+    assert.equal((await summary(db, "scratch")).actions_count, 1);
+    assert.equal((await summary(db, "scratch")).action_volumes[0].value, 1);
+    await db.query("select record_marketing_click_with_visit('scratch','later-click','review_clicked','google','later',$1)",
+      ["00000000-0000-4000-8000-000000000002"]);
+    await db.exec("insert into campaign_events(id,campaign_id,event_type,metadata) values('historical-click','scratch','review_clicked','{\"actionId\":\"google\"}')");
+    assert.equal((await summary(db, "scratch")).actions_count, 3);
+    assert.equal((await summary(db, "scratch")).action_volumes[0].value, 3);
   } finally { await db.close(); }
 });

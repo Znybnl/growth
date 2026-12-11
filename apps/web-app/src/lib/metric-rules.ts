@@ -42,10 +42,25 @@ export function effectiveRedemptionDate(
     .map((e) => e.createdAt).sort((a,b) => Date.parse(a)-Date.parse(b)).at(-1);
   return proven ? new Date(proven).toISOString() : undefined;
 }
+export function countedMarketingClicks<T extends { eventType: string; metadata?: Record<string, unknown> }>(
+  events: ReadonlyArray<T>,
+) {
+  const googleVisits = new Set<string>();
+  return events.filter((event) => {
+    if (!isMarketingClick(event.eventType)) return false;
+    const visitId = event.metadata?.visitId;
+    if (event.eventType !== "review_clicked" || typeof visitId !== "string" || !visitId) return true;
+    const key = JSON.stringify([visitId, event.metadata?.actionId || null]);
+    if (googleVisits.has(key)) return false;
+    googleVisits.add(key);
+    return true;
+  });
+}
+
 export function marketingVolumes(events: ReadonlyArray<{ eventType: string; metadata?: Record<string, unknown> }>,
   actions: ReadonlyArray<{ id: string }>) {
   const counts = new Map<string, number>();
-  for (const event of events.filter((e) => isMarketingClick(e.eventType))) {
+  for (const event of countedMarketingClicks(events)) {
     const id = typeof event.metadata?.actionId === "string" ? event.metadata.actionId : "";
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }

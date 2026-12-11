@@ -3,7 +3,7 @@ import { cache } from "react";
 import { measureServerStage } from "@/lib/server-performance";
 import { readAllRows } from "@/lib/paginated-read";
 import { preparePrizeReuseSettings } from "@/lib/reusable-prize-repository";
-import { conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
+import { countedMarketingClicks, conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
 import { participationDates } from "@/lib/participation-metrics";
 import { normalizeInstagramAccountInput } from "@/lib/marketing-action-library";
 import {
@@ -874,7 +874,7 @@ export function toPublicCampaignFromPerformance(
 
 function computeKpis(campaign: Campaign, prizes: Prize[], leads: Lead[], events: CampaignEvent[]): CampaignKpi {
   const scans = events.filter((event) => event.eventType === "scan").length;
-  const actions = events.filter((event) => isMarketingClick(event.eventType)).length;
+  const actions = countedMarketingClicks(events).length;
   const games = participationDates(leads, events).length;
   const wins = leads.filter((lead) => Boolean(lead.prizeId)).length;
   const redeemed = leads.filter((lead) => lead.status === "redeemed").length;

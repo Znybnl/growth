@@ -220,3 +220,12 @@ test("SQL réel : métriques, clicks idempotents, historiques, retraits, opt-ins
     assert.ok((await db.query("select * from get_campaign_data_summary('c')")).rows.length);
   } finally {await db.close();}
 });
+
+test("les volumes Google comptent une fois chaque bouton par visite", () => {
+  const google = { eventType: "review_clicked", metadata: { actionId: "google", visitId: "visit-1" } };
+  const events = [google, google,
+    { ...google, metadata: { ...google.metadata, visitId: "visit-2" } },
+    { ...google, metadata: { actionId: "google" } }];
+  assert.deepEqual(marketingVolumes(events, [{ id: "google" }]),
+    [{ actionId: "google", actionIndex: 0, value: 3 }]);
+});

@@ -1,5 +1,5 @@
 import { PrizeStockConflict } from "@/lib/campaign-setup-errors";
-import { conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
+import { countedMarketingClicks, conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
 import { normalizeMerchantSignupNames } from "@/lib/merchant-signup-contract";
 import { hasLocalGoogleClickAcceptance } from "@/lib/google-click-acceptance";
 import { buildDuplicatedGoogleClickSetting } from "@/lib/campaign-duplication";
@@ -865,7 +865,7 @@ function computeKpis(campaign: Campaign) {
   const leads = store.leads.filter((lead) => lead.campaignId === campaign.id);
   const events = store.events.filter((event) => event.campaignId === campaign.id);
   const scans = events.filter((event) => event.eventType === "scan").length;
-  const actions = events.filter((event) => isMarketingClick(event.eventType)).length;
+  const actions = countedMarketingClicks(events).length;
   const games = participationDates(leads, events).length;
   const wins = leads.filter((lead) => Boolean(lead.prizeId)).length;
   const redeemed = leads.filter((lead) => lead.status === "redeemed").length;
