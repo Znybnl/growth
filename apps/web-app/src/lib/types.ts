@@ -476,7 +476,7 @@ export interface CampaignLayoutSettings {
 export interface WheelTemplateStyle {
   logoBottomSpacingPx?: number;
   wheel: CampaignWheelSettings;
-  backgroundColor: string;
+  backgroundColor?: string;
   backgroundMode?: BackgroundMode;
   backgroundImageUrl?: string;
   scratchSignal: string;

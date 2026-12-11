@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { CHRISTMAS_WHEEL_THEMES, christmasWheelDefaultBackground, christmasWheelPalette, christmasWheelSegmentColors, isChristmasWheelPaletteTemplate } from "./christmas-wheel-themes.ts";
 import { parseCampaignSetupInput } from "./merchant-input.ts";
-import { createDefaultWheelSettings, wheelPaletteForTemplate, wheelBackgroundForTemplateSelection, wheelHeadingFontForTemplateSelection, wheelHeadingColorForTemplateSelection, wheelLogoColorForTemplateSelection, defaultScratchTextColor, defaultScratchLogoColor } from "./campaign-defaults.ts";
+import { createDefaultWheelSettings, wheelPaletteForTemplate, wheelBackgroundForTemplateSelection, wheelHeadingFontForTemplateSelection, wheelHeadingColorForTemplateSelection, wheelLogoColorForTemplateSelection, defaultScratchTextColor, defaultScratchLogoColor, restoreCampaignTemplateBackground } from "./campaign-defaults.ts";
 import { contrastRatio, legibleSegmentTextColor } from "./color-contrast.ts";
 import { buildWheelVisualSegments, selectWheelVisualSegments } from "./wheel-segments.ts";
 import { TRAVEL_WHEEL_THEMES } from "./travel-wheel-themes.ts";
@@ -16,6 +16,30 @@ for (const theme of TRAVEL_WHEEL_THEMES) {
     assert.equal(christmasWheelDefaultBackground(theme.id, { color: theme.background, imageUrl: "/manual.webp" }), null);
     assert.equal(christmasWheelDefaultBackground(theme.id, { color: "#abcdef" }), null);
     assert.equal(christmasWheelPalette(theme.id, form.presentation.wheel).rimColor, theme.rim);
+  });
+}
+
+for (const theme of [...CHRISTMAS_WHEEL_THEMES, TRAVEL_WHEEL_THEMES.find(item => item.id === "travel-sunset-drive")].filter(Boolean)) {
+  test(`${theme.id}: ne récupère pas le fond d’un autre template`, () => {
+    const form = parseCampaignSetupInput({ gameType: "wheel", rewardRules: {}, accent: {},
+      presentation: { logo: {}, background: {}, heading: {}, button: {}, wheel: {}, poster: { wheel: {} }, email: {}, layout: { templateId: theme.id, wheelTemplateStyles: { [theme.id]: { wheel: {} } } } } }, "fixture-merchant");
+    const remembered = form.presentation.layout.wheelTemplateStyles[theme.id];
+    assert.ok(remembered);
+    assert.equal(remembered.backgroundColor, undefined);
+
+    const restored = restoreCampaignTemplateBackground(
+      { color: "#123456", mode: "image", imageUrl: "/another-template.webp" },
+      remembered,
+      theme.background,
+    );
+    assert.deepEqual(restored, { color: theme.background, mode: "color", imageUrl: "" });
+
+    const ownBackground = restoreCampaignTemplateBackground(
+      { color: "#123456", mode: "image", imageUrl: "/another-template.webp" },
+      { ...remembered, backgroundColor: "#abcdef", backgroundMode: "image", backgroundImageUrl: "/own-template.webp" },
+      theme.background,
+    );
+    assert.deepEqual(ownBackground, { color: "#abcdef", mode: "image", imageUrl: "/own-template.webp" });
   });
 }
 
