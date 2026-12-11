@@ -12,6 +12,20 @@ Le Hero reprend la direction Creative Editorial et la palette fournie : violet O
 
 Le titre, les CTA, les éléments de réassurance et les transitions s’adaptent aux formats desktop, tablette et mobile. La destination et le tracking du CTA principal restent inchangés. Le CTA secondaire mène à `#fonctionnement` et émet `explore_product` à l’emplacement `hero`. Aucun changement n’a été apporté aux autres chapitres de la page.
 
+## Correction finale du masque et du halo — 12 décembre 2026
+
+Commit applicatif testé et capturé : `a43525c4c47a5fc44eee9830b3bfc75790c7ac55`.
+
+La recette du 12 décembre a remplacé le masque SVG opaque par un `clipPath` SVG fermé, en `objectBoundingBox`, appliqué au conteneur de la photographie. La forme Bézier conserve le bord gauche asymétrique et les courbes organiques en haut et en bas; le bord droit reste vertical, sans rayon, et rejoint le bord de l’écran. Le halo est une ellipse SVG indépendante, entièrement arrondie et empilée derrière la photographie. Le titre, les CTA, la navigation, la palette, le tracking et les autres sections n’ont pas été modifiés.
+
+- [Comparatif avant / maquette approuvée / après la correction](captures/comparison-hero-mask-desktop.png)
+- [Avant, 1440 × 900](captures/after-hero-1440x900.png) — rendu du commit `d2b2971`, avant la correction du masque.
+- [Maquette approuvée](reference/creative-editorial-target.png)
+- [Après, 1440 × 900](captures/mask-fix-hero-1440x900.png)
+- Captures après correction : [1920 × 1080](captures/mask-fix-hero-1920x1080.png), [1440 × 900](captures/mask-fix-hero-1440x900.png), [1280 × 720](captures/mask-fix-hero-1280x720.png), [1280 × 600](captures/mask-fix-hero-1280x600.png), [1152 × 900](captures/mask-fix-hero-1152x900.png), [1024 × 900](captures/mask-fix-hero-1024x900.png), [768 × 1024](captures/mask-fix-hero-768x1024.png), [390 × 844](captures/mask-fix-hero-390x844.png), [320 × 844](captures/mask-fix-hero-320x844.png).
+
+La recette finale a réussi : lint et build de `@okado/landing-page`; E2E ciblés Chromium **3/3**, dont axe-core, avec vérification des neuf formats ci-dessus; smoke Playwright du masque dans Chromium, Firefox et WebKit, **27/27** contrôles réussis. Chaque moteur a chargé la photographie, confirmé le `clipPath` `objectBoundingBox`, vérifié le rayon nul, le bord droit à la largeur du viewport, l’absence de débordement horizontal et la position du titre sous l’en-tête.
+
 ## Comparatifs et captures
 
 - [Comparatif desktop avant / référence / après](captures/comparison-hero-desktop.png)
