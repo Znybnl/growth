@@ -123,6 +123,32 @@ type MerchantWorkspaceBillingRow = {
   subscription_cancel_at_period_end: boolean | null;
 };
 
+type OwnerTrialRow = {
+  account: {
+    merchant: {
+      trial_start_date: string | null;
+      trial_end_date: string | null;
+    };
+  };
+};
+
+async function getAssignedOwnerTrial(workspaceId: string, merchantId: string) {
+  const { data, error } = await getSupabaseAdmin()
+    .from("merchant_workspace_memberships")
+    .select(
+      "account:merchant_users!inner(merchant:merchants!merchant_users_merchant_id_fkey!inner(trial_start_date,trial_end_date)),locations:merchant_membership_locations!inner(merchant_id)",
+    )
+    .eq("workspace_id", workspaceId)
+    .eq("role", "owner")
+    .eq("status", "active")
+    .eq("locations.merchant_id", merchantId)
+    .eq("account.merchant.workspace_id", workspaceId)
+    .limit(2)
+    .overrideTypes<OwnerTrialRow[], { merge: false }>();
+
+  return !error && data?.length === 1 ? data[0].account.merchant : undefined;
+}
+
 async function getEffectiveBillingMerchant(merchant: Merchant): Promise<Merchant> {
   if (!merchant.workspaceId) {
     return merchant;
@@ -142,8 +168,15 @@ async function getEffectiveBillingMerchant(merchant: Merchant): Promise<Merchant
     return merchant;
   }
 
+  // Secondary locations created without a local trial use their assigned owner's account.
+  const ownerTrial = merchant.trialEndDate
+    ? undefined
+    : await getAssignedOwnerTrial(merchant.workspaceId, merchant.id);
+
   return {
     ...merchant,
+    trialStartDate: ownerTrial?.trial_start_date ?? merchant.trialStartDate,
+    trialEndDate: ownerTrial?.trial_end_date ?? merchant.trialEndDate,
     stripeCustomerId: data.stripe_customer_id ?? merchant.stripeCustomerId,
     stripeSubscriptionId: data.stripe_subscription_id ?? merchant.stripeSubscriptionId,
     stripeSubscriptionStatus:
