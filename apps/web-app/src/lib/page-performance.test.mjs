@@ -71,6 +71,7 @@ function workspace({ count = 8, cap = 500, archived = false, fail = false, hold 
   const repo=load("./merchant-account-repository.ts",{
     "@/lib/merchant-logo-text":merchantLogoText,
     "@/lib/supabase":{getSupabaseAdmin:()=>db,isSupabaseConfigured:()=>true},
+    "@/lib/merchant-user-billing":{getBillingDatesForEstablishment:async()=>null},
     "@/lib/server-performance":{measureServerStage},
     "@/lib/paginated-read":{readAllRows},
   });
