@@ -14,7 +14,7 @@ import step04PrizeEmail from "../../../public/images/homepage/how-it-works/step-
 import posterMaisonBotanique from "../../../public/images/homepage/da-04-05/poster-maison-botanique.svg";
 import posterAgenceVoyage from "../../../public/images/homepage/da-04-05/poster-agence-voyage.svg";
 import heroEditorialPhoto from "../../../public/images/homepage/hero/hero-creative-editorial.webp";
-import heroEditorialPhotoMobile from "../../../public/images/homepage/hero/hero-creative-editorial-mobile.webp";
+import heroEditorialPhotoMobile from "../../../public/images/homepage/hero/hero-creative-editorial-mobile-768.webp";
 import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-desktop.webp";
 import beautySectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-mobile.webp";
 import restaurantSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-33-restaurant-desktop.webp";

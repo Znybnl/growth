@@ -125,7 +125,7 @@ test("l’accueil expose son parcours, les secteurs et un tableau de suivi expli
   await expect(hero.getByRole("img", { name: /Commerçante souriante/ })).toBeVisible();
   await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName("Faites jouer vos clients. Donnez-leur envie de revenir.");
   await expect(hero).toContainText("Vos clients jouent grâce à un simple QR code, sans application.");
-  await expect(hero.locator("ul[aria-label='Conditions de l’essai Okado']")).toHaveText(["30 jours gratuits", "Sans carte bancaire", "Sans engagement"]);
+  await expect(hero.locator("ul[aria-label='Conditions de l’essai Okado'] > li")).toHaveText(["30 jours gratuits", "Sans carte bancaire", "Sans engagement"]);
   await expect(hero).not.toContainText(/Voir la démo|Jeux interactifs|Jeux personnalisables|Lots maîtrisés|Retraits suivis/);
   await expect(page.locator("#benefices")).toBeVisible();
   await expect(page.locator("#fonctionnement")).toBeVisible();
