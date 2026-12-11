@@ -1670,6 +1670,44 @@ function getCampaignDataViewFromMemory(
   };
 }
 
+const capturedContactIds = new Map<string, string>();
+
+export async function capturePreGameContact(input: {
+  campaignId: string; visitId: string; firstName: string; email: string; marketingConsent: boolean;
+}) {
+  if (getDataBackend("la collecte de coordonnées avant jeu") === "supabase") {
+    const { error } = await getSupabaseAdmin().rpc("capture_pre_game_contact", {
+      p_campaign_id: input.campaignId,
+      p_visit_id: input.visitId,
+      p_lead_id: generateId("lead"),
+      p_first_name: input.firstName,
+      p_email: input.email,
+      p_marketing_consent: input.marketingConsent,
+    });
+    if (error) throw new Error("Impossible d’enregistrer le contact.");
+    return;
+  }
+
+  const key = input.campaignId + ":" + input.visitId;
+  const existing = store.leads.find((lead) => lead.id === capturedContactIds.get(key));
+  if (existing) {
+    if (!existing.contactPending || existing.email !== input.email ||
+        existing.firstName !== input.firstName || existing.marketingConsent !== input.marketingConsent) {
+      throw new Error("Un formulaire différent a déjà été enregistré pour cette visite.");
+    }
+    return;
+  }
+  const createdAt = new Date().toISOString();
+  const lead: Lead = {
+    id: generateId("lead"), campaignId: input.campaignId, firstName: input.firstName, email: input.email,
+    marketingConsent: input.marketingConsent, consentTimestamp: input.marketingConsent ? createdAt : undefined,
+    status: "lost", createdAt, actionConfirmed: false, contactPending: true,
+  };
+  store.leads.push(lead);
+  capturedContactIds.set(key, lead.id);
+  recordEventInMemory(input.campaignId, "form_validated", lead.id, { visitId: input.visitId });
+}
+
 const marketingContextBySession = new Map<string, NonNullable<CampaignEvent["metadata"]>>();
 
 function createDrawSessionFromMemory(input: CreateDrawSessionRequest): CreateDrawSessionResult {
@@ -1699,6 +1737,7 @@ function createDrawSessionFromMemory(input: CreateDrawSessionRequest): CreateDra
   };
 
   store.drawSessions.push(session);
+  if (input.visitId) context.visitId = input.visitId;
   marketingContextBySession.set(session.id, context);
   if (campaign.gameType === "wheel") {
     recordEventInMemory(campaign.id, "game_played", undefined, {
@@ -1984,9 +2023,19 @@ function finalizeDrawSessionFromMemory(input: FinalizeDrawSessionRequest): DrawR
     throw new Error("Le consentement est obligatoire pour participer à cette campagne.");
   }
 
-  const lead = buildLeadFromSession(campaign, session, input);
+  const context = marketingContextBySession.get(session.id);
+  const key = campaign.id + ":" + context?.visitId;
+  const captured = store.leads.find((item) => item.contactPending && item.id === capturedContactIds.get(key));
+  if (captured && captured.email !== input.email.trim().toLowerCase()) {
+    throw new Error("Coordonnées incompatibles avec cette session.");
+  }
+  const lead = buildLeadFromSession(campaign, session, captured ? { ...input, ...captured } : input);
+  if (captured) {
+    lead.id = captured.id;
+    lead.consentTimestamp = captured.consentTimestamp;
+  }
   const previousParticipations = store.leads.filter(
-    (item) => item.campaignId === campaign.id && item.email === lead.email,
+    (item) => !item.contactPending && item.campaignId === campaign.id && item.email === lead.email,
   ).length;
   const marketingActions = campaign.actions.filter((action) => action.kind !== "crm");
   const actionForVisit = marketingActions[previousParticipations];
@@ -1994,12 +2043,13 @@ function finalizeDrawSessionFromMemory(input: FinalizeDrawSessionRequest): DrawR
     ? getCampaignPrizes(campaign.id).find((item) => item.id === lead.prizeId) ?? null
     : null;
 
-  store.leads.push(lead);
+  if (captured) Object.assign(captured, lead, { contactPending: false });
+  else store.leads.push(lead);
   session.status = "completed";
   recordEventInMemory(campaign.id, "lead_created", lead.id, { sessionId: session.id, ...marketingContextBySession.get(session.id) });
 
   if (prize) {
-    recordEventInMemory(campaign.id, "prize_won", lead.id, { prizeId: prize.id });
+    recordEventInMemory(campaign.id, "prize_won", lead.id, { prizeId: prize.id, sessionId: session.id, ...context });
   }
 
   return {
@@ -2404,15 +2454,16 @@ export async function recordDrawSessionParticipation(campaignId: string, session
   }
   const session = store.drawSessions.find((item) => item.id === sessionId && item.campaignId === campaignId);
   if (!session || session.isPreview) return false;
-  if (session.status === "completed" && store.events.some((event) =>
+  const context = marketingContextBySession.get(sessionId);
+  if (!context?.visitId && session.status === "completed" && store.events.some((event) =>
       event.campaignId === campaignId && event.eventType === "lead_created" &&
       event.metadata?.sessionId === sessionId)) return true;
   if (store.events.some((event) => event.campaignId === campaignId &&
       event.eventType === "game_played" && event.metadata?.sessionId === sessionId)) return true;
   const campaign = getCampaign(campaignId);
   if (!campaign?.isActive || campaign.gameType !== "scratch" ||
-      session.status !== "pending" || Date.parse(session.expiresAt) <= Date.now()) return false;
-  recordEventInMemory(campaignId, "game_played", undefined, { sessionId, trigger: "first_touch", ...marketingContextBySession.get(sessionId) });
+      (session.status !== "pending" && session.status !== "completed") || Date.parse(session.expiresAt) <= Date.now()) return false;
+  recordEventInMemory(campaignId, "game_played", undefined, { sessionId, trigger: "first_touch", ...context });
   return true;
 }
 

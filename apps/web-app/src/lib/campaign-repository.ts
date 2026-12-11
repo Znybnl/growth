@@ -194,6 +194,7 @@ type PrizeRow = {
 };
 
 type LeadRow = {
+  contact_pending?: boolean;
   id: string;
   campaign_id: string;
   first_name: string;
@@ -707,6 +708,7 @@ function toPrize(row: PrizeRow): Prize {
 
 function toLead(row: LeadRow): Lead {
   return {
+    contactPending: row.contact_pending,
     id: row.id,
     campaignId: row.campaign_id,
     firstName: row.first_name,
@@ -1271,6 +1273,7 @@ export async function getSupabasePublicCampaign(
         .from("leads")
         .select("id", { count: "exact", head: true })
         .eq("campaign_id", campaignId)
+        .eq("contact_pending", false)
         .ilike("email", identity.email);
       const nextAction = marketingActions[count ?? 0];
       actions = nextAction ? [nextAction] : [];
@@ -1645,6 +1648,7 @@ async function readCampaignResultsContacts(
 
   const dataLeadColumns = [
     "id",
+    "contact_pending",
     "campaign_id",
     "first_name",
     "email",
@@ -2407,9 +2411,11 @@ export async function recordEventInSupabase(
     created_at: new Date().toISOString(),
   };
   if (isMarketingClick(eventType) && typeof metadata?.actionId === "string" && typeof metadata?.eventId === "string") {
-    const result = await supabase.rpc("record_marketing_click", {
+    const visitId = typeof metadata.visitId === "string" ? metadata.visitId : undefined;
+    const result = await supabase.rpc(visitId ? "record_marketing_click_with_visit" : "record_marketing_click", {
       p_campaign_id: campaignId, p_event_type: eventType, p_action_id: metadata.actionId,
       p_event_id: metadata.eventId, p_session_id: typeof metadata.sessionId === "string" ? metadata.sessionId : "",
+      ...(visitId ? { p_visit_id: visitId } : {}),
     });
     if (result.error || !result.data) {
       throw Object.assign(new Error("Enregistrement du clic indisponible."), {
@@ -2448,11 +2454,12 @@ export async function createDrawSessionInSupabase(
   const sessionId = generateId("session");
   const sessionRpcStartedAt = globalThis.performance.now();
   const { data, error } = await supabase
-    .rpc("create_draw_session_with_marketing", {
+    .rpc(input.visitId ? "create_draw_session_with_visit" : "create_draw_session_with_marketing", {
       p_campaign_id: campaign.id,
       p_session_id: sessionId,
       p_click_event_id: input.marketingClickEventId ?? null,
       p_proposed_action_id: input.proposedActionId ?? null,
+      ...(input.visitId ? { p_visit_id: input.visitId } : {}),
     })
     .single<CreateDrawSessionRpcRow>();
   const sessionRpcMs = Math.round(globalThis.performance.now() - sessionRpcStartedAt);

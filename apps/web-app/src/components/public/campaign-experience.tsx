@@ -488,6 +488,8 @@ export function CampaignExperience({
     "Une seule participation est possible par jour. Revenez demain pour tenter votre chance à nouveau.",
   );
   const [drawSession, setDrawSession] = useState<DrawSession | null>(null);
+  const openingRequest = useRef<{ url: string; promise: Promise<void> } | null>(null);
+  const submittingContact = useRef(false);
   const marketingVisitId = useRef<string | null>(null);
   const marketingClickToken = useRef<string | null>(null);
   const marketingClickRequest = useRef<Promise<void> | null>(null);
@@ -624,13 +626,14 @@ export function CampaignExperience({
   const isPreGameLeadCapture = requiresContactCapture && !drawSession;
 
   useEffect(() => {
+    const previewQuery = isPreview
+      ? "?preview=1" + (previewToken ? "&previewToken=" + encodeURIComponent(previewToken) : "")
+      : "";
+    const url = "/api/public/campaign/" + campaignId + previewQuery;
+    if (openingRequest.current?.url === url) return;
+
     async function loadCampaign() {
-      const previewQuery = isPreview
-        ? `?preview=1${previewToken ? `&previewToken=${encodeURIComponent(previewToken)}` : ""}`
-        : "";
-      const response = await fetch(
-        `/api/public/campaign/${campaignId}${previewQuery}`,
-      );
+      const response = await fetch(url);
 
       if (!response.ok) {
         return;
@@ -645,7 +648,7 @@ export function CampaignExperience({
       }));
     }
 
-    void loadCampaign();
+    openingRequest.current = { url, promise: loadCampaign().catch(() => undefined) };
   }, [campaignId, isPreview, previewToken]);
 
   useEffect(() => () => {
@@ -692,6 +695,7 @@ export function CampaignExperience({
     metadata?: Record<string, string | number | boolean | null>,
   ) {
     if (isPreview) return;
+    await openingRequest.current?.promise;
     await fetch("/api/public/event", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -716,6 +720,7 @@ export function CampaignExperience({
     marketingVisitId.current ??= crypto.randomUUID();
     marketingClickRequest.current = (async () => {
       try {
+        await openingRequest.current?.promise;
         const response = await fetch("/api/public/event", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ campaignId, eventType: currentAction.kind === "google" ? "review_clicked" : "social_clicked",
@@ -746,6 +751,7 @@ export function CampaignExperience({
 
 
     try {
+      await openingRequest.current?.promise;
       const activePreviewToken = await ensurePreviewToken();
       const response = await fetch("/api/public/draw/session", {
         method: "POST",
@@ -884,6 +890,29 @@ export function CampaignExperience({
 
     if (!drawSession && requiresContactCapture) {
       setError(null);
+      if (!isPreview) {
+        if (submittingContact.current) return;
+        submittingContact.current = true;
+        setIsLoading(true);
+        try {
+          await openingRequest.current?.promise;
+          const response = await fetch("/api/public/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ campaignId, firstName, email, marketingConsent }),
+          });
+          if (!response.ok) {
+            const failure = await response.json().catch(() => null);
+            throw new Error(failure?.error ?? "Impossible d’enregistrer vos coordonnées.");
+          }
+        } catch (failure) {
+          setError(failure instanceof Error ? failure.message : "Impossible d’enregistrer vos coordonnées.");
+          return;
+        } finally {
+          submittingContact.current = false;
+          setIsLoading(false);
+        }
+      }
       setContactCaptured(true);
 
       if (currentAction) {

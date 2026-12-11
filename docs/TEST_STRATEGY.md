@@ -501,6 +501,8 @@ aucune écriture métier réelle ni e-mail pendant les tests.
 
 #496 : `npm run test:participations -w @okado/web-app` exécute la migration réelle sous PGlite, les vrais handlers avec infrastructure isolée, les capacités signées et le client de grattage. Couvrir pertes anonymes, gain/perte avec formulaire avant/après jeu, doublons, 1 005 parties, UTC, sites, RLS, sessions expirées/brouillons, anciennes preuves et rollback sans suppression de données. `e2e/participation.spec.ts` utilise le vrai parcours sur fixture développement à 320/390/1280 px, toutes API interceptées : préparation non comptée, premier grattage sans coordonnées, absence de deuxième requête et preview sans compteur réel. Aucun accès base ni e-mail réel ; fixture HTTP 404 en production.
 
+#981 complète la même suite avec la validation du cookie signé, les erreurs de saisie et de stockage, les refus anon/authenticated et le SQL de collecte. Elle vérifie une seule fiche lors d’une reprise, aucun jeu ni gain au formulaire, la preuve du consentement conservée, le rattachement de la fiche au gain et le même identifiant sur l’ouverture, le formulaire, le clic et le grattage.
+
 ### Disposition de l’éditeur d’e-mail de gain — #921
 
 `e2e/reward-email-editor-layout.spec.ts` contrôle le formulaire à gauche et
