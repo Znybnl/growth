@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { publicVisitCookieName, publicVisitCookieValue, publicVisitId } from "@/lib/public-visit";
 import { NextRequest, NextResponse } from "next/server";
 
 import { getCampaignPreview, getPublicCampaign, recordEvent } from "@/lib/store";
@@ -47,17 +49,19 @@ export async function GET(request: NextRequest, { params }: RouteProps) {
     return NextResponse.json({ error: "Campaign not found" }, { status: 404 });
   }
 
-  const scanCookie = `okado_scan_${encodeURIComponent(id).slice(0, 80)}`;
-  const alreadyCounted = request.cookies.get(scanCookie)?.value === "1";
-  if (!isPreview && !alreadyCounted) {
-    await recordEvent(id, "scan");
+  const existingVisit = isPreview ? undefined : publicVisitId(request, id);
+  const newVisit = !isPreview && !existingVisit ? randomUUID() : undefined;
+  if (newVisit) {
+    await recordEvent(id, "scan", undefined, { visitId: newVisit });
   }
 
   // The page already received its full game configuration in the server-rendered
   // payload. This request only refreshes the participant-specific action list.
-  const response = NextResponse.json({ campaign: { actions: campaign.actions } });
-  if (!isPreview && !alreadyCounted) {
-    response.cookies.set(scanCookie, "1", {
+  const response = NextResponse.json({ campaign: { actions: campaign.actions } }, {
+    headers: { "Cache-Control": "no-store" },
+  });
+  if (newVisit) {
+    response.cookies.set(publicVisitCookieName(id), publicVisitCookieValue(id, newVisit), {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",

@@ -562,7 +562,7 @@ function LeadsExportSection({
                   <div className="break-all text-ash">{lead.email}</div>
                 </td>
                 <td data-label="Statut" className="border-b border-[#eef2f7] px-3 py-4 text-slate">
-                  <StatusBadge tone={leadStatusTone(lead.status)}>{leadStatusLabel(lead.status)}</StatusBadge>
+                  <StatusBadge tone={leadStatusTone(lead.status)}>{lead.contactPending ? "Coordonnées enregistrées" : leadStatusLabel(lead.status)}</StatusBadge>
                 </td>
                 <td data-label="Lot" className="border-b border-[#eef2f7] px-3 py-4 text-slate">
                   {lead.prizeLabel}
@@ -752,6 +752,8 @@ function eventLabel(eventType: CampaignEvent["eventType"]) {
   switch (eventType) {
     case "scan":
       return "Scan";
+    case "form_validated":
+      return "Formulaire validé";
     case "form_started":
       return "Formulaire démarré";
     case "lead_created":

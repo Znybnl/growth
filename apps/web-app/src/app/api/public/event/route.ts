@@ -1,3 +1,4 @@
+import { publicVisitId } from "@/lib/public-visit";
 import { NextResponse } from "next/server";
 
 import {
@@ -51,6 +52,10 @@ export async function POST(request: Request) {
       }
     }
 
+    const metadata = sanitizePublicMetadata(body.metadata);
+    // Only the server-issued campaign cookie supplies the visit association.
+    if (metadata) delete metadata.visitId;
+    const visitId = publicVisitId(request, campaignId);
     const event = await recordEvent(
       campaignId,
       body.eventType,
@@ -58,7 +63,7 @@ export async function POST(request: Request) {
       // analytics event or mutate that lead's action state. Lead association
       // is reserved for trusted server-side flows.
       undefined,
-      sanitizePublicMetadata(body.metadata),
+      visitId ? { ...metadata, visitId } : metadata,
     );
 
     const marketingClickToken = isClick && typeof body.metadata?.actionId === "string" && typeof body.metadata?.eventId === "string"

@@ -150,3 +150,110 @@ test("client : premier grattage transmis sans coordonnées, retries idempotents 
   assert.equal(await recordScratchParticipation({...s,isPreview:true},()=>{throw Error("must not send")}),true);
   let n=0;assert.equal(await recordScratchParticipation(s,async()=>{n++;return new Response(null,{status:403});}),false);assert.equal(n,1);
 });
+
+test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain sur la même fiche", async () => {
+  const db = await database();
+  try {
+    await db.exec(source("20260714_compliance_and_maintenance.sql"));
+    await db.exec(source("20260717_campaign_compliance_guardrails.sql"));
+    await db.exec(source("20261023170000_google_click_participations_638.sql"));
+    const metrics = source("20261013150000_consistent_metrics_498.sql");
+    await db.exec("alter table leads add column redeemed_at timestamptz");
+    await db.exec(metrics.slice(metrics.indexOf("create or replace view public.campaign_effective_redemptions"),
+      metrics.indexOf("create or replace function public.get_campaign_metric_counts")));
+    await db.exec(metrics.slice(metrics.indexOf("create or replace function public.record_marketing_click"),
+      metrics.indexOf("create or replace function public.redeem_cashier_lead_prize")));
+    await db.exec(`
+      create table gain_test(lead_id text);
+      create function public.queue_merchant_gain_notification() returns trigger language plpgsql as $$
+      begin
+        if new.status = 'claimed' then insert into gain_test values (new.id); end if;
+        return new;
+      end $$;
+      create trigger queue_merchant_gain_notification after insert on leads
+        for each row execute function public.queue_merchant_gain_notification();
+    `);
+    await db.exec(source("20261211120000_pre_game_contacts_and_visits_981.sql"));
+    await db.exec(source("20261211130000_retroactive_visit_metrics_981.sql"));
+    const visit = "00000000-0000-4000-8000-000000000001";
+    await db.exec(`
+      update campaigns set campaign_local_settings = '{"emailCaptureEnabled":true}' where id = 'scratch';
+      insert into campaign_actions(id,campaign_id,position,kind,label,url)
+        values('google','scratch',0,'google','Avis','https://example.test');
+      insert into prizes(id,campaign_id,label,probability,remaining_quantity)
+        values('p','scratch','Lot fictif',100,1);
+    `);
+    await db.query(`insert into campaign_events(id,campaign_id,event_type,metadata) values
+      ('opening','scratch','scan',jsonb_build_object('visitId',$1::uuid)),
+      ('opening-retry','scratch','scan',jsonb_build_object('visitId',$1::uuid))`, [visit]);
+    for (const role of ["anon", "authenticated"]) {
+      await db.exec("set role " + role);
+      await assert.rejects(() => db.query("select capture_pre_game_contact('scratch',$1,'fake','Fictif','fake@example.test',true)", [visit]), /permission denied/);
+      await assert.rejects(() => db.query("select * from leads"), /permission denied/);
+      await db.exec("reset role");
+    }
+    const prepare = () => db.query("select * from create_draw_session_with_visit('scratch','ticket',null,'google',$1)", [visit]);
+    await assert.rejects(prepare, /Validez vos coordonnées/);
+    const capture = id => db.query("select capture_pre_game_contact('scratch',$1,$2,'Fictif','player@example.test',true)", [visit, id]);
+    await Promise.all([capture("contact"), capture("duplicate")]);
+    const [captured] = (await db.query("select id, consent_timestamp, contact_pending from leads")).rows;
+    assert.equal(captured.contact_pending, true);
+    assert.ok(captured.consent_timestamp);
+    assert.equal((await summary(db, "scratch")).leads_count, 1);
+    assert.equal((await summary(db, "scratch")).scans_count, 1);
+    assert.equal((await db.query("select sum(scans)::int n from get_merchant_participation_activity('m')")).rows[0].n, 1);
+    assert.equal((await summary(db, "scratch")).games_count, 0);
+    assert.equal((await db.query("select remaining_quantity from prizes")).rows[0].remaining_quantity, 1);
+    assert.equal((await db.query("select * from gain_test")).rows.length, 0);
+    const click = (await db.query(
+      "select record_marketing_click_with_visit('scratch','click','review_clicked','google','client',$1) event",
+      [visit],
+    )).rows[0].event;
+    await db.query("select * from create_draw_session_with_visit('scratch','ticket',$1,'google',$2)", [click.id, visit]);
+    assert.equal((await summary(db, "scratch")).games_count, 0);
+    const result = await db.query("select * from finalize_draw_session_and_create_lead('ticket','new-id','Autre','player@example.test',true)");
+    assert.equal(result.rows[0].lead_id, captured.id);
+    assert.equal(result.rows[0].first_name, "Fictif");
+    // A delayed acknowledgement must still persist first-touch metadata.
+    assert.equal(await played(db, "scratch", "ticket"), true);
+    assert.equal(await played(db, "scratch", "ticket"), true);
+    assert.equal((await summary(db, "scratch")).games_count, 1);
+    assert.equal((await summary(db, "scratch")).leads_count, 1);
+    assert.equal((await summary(db, "scratch")).wins_count, 1);
+    const [lead] = (await db.query("select * from leads")).rows;
+    assert.equal(lead.contact_pending, false);
+    assert.deepEqual(lead.consent_timestamp, captured.consent_timestamp);
+    assert.equal(lead.prize_label_snapshot, "Lot fictif");
+    assert.deepEqual((await db.query("select * from gain_test")).rows, [{ lead_id: captured.id }]);
+    const events = (await db.query("select event_type, metadata from campaign_events order by event_type")).rows;
+    assert.deepEqual(events.map(event => event.event_type),
+      ["form_validated", "game_played", "lead_created", "prize_won", "review_clicked", "scan", "scan"]);
+    for (const event of events) {
+      assert.equal(event.metadata.visitId, visit);
+      assert.doesNotMatch(JSON.stringify(event.metadata), /player@example.test|Fictif/);
+    }
+    assert.equal((await db.query("select marketing_action_clicked from campaign_participation_marketing")).rows[0].marketing_action_clicked, true);
+    const secondClick = (await db.query(
+      "select record_marketing_click_with_visit('scratch','click-2','review_clicked','google','client',$1) event",
+      [visit],
+    )).rows[0].event;
+    assert.notEqual(secondClick.id, click.id);
+    assert.equal((await summary(db, "scratch")).actions_count, 1);
+    assert.equal((await summary(db, "scratch")).action_volumes[0].value, 1);
+    await db.query(`insert into campaign_events(id,campaign_id,event_type,metadata) values
+      ('legacy-click-1','scratch','review_clicked','{"actionId":"google","sessionId":"old-page"}'),
+      ('legacy-click-2','scratch','review_clicked','{"actionId":"google","sessionId":"old-page"}')`);
+    assert.equal((await summary(db, "scratch")).actions_count, 2);
+    assert.equal((await summary(db, "scratch")).action_volumes[0].value, 2);
+    await db.query("select record_marketing_click_with_visit('scratch','later-click','review_clicked','google','later',$1)",
+      ["00000000-0000-4000-8000-000000000002"]);
+    await db.exec("insert into campaign_events(id,campaign_id,event_type,metadata) values('historical-click','scratch','review_clicked','{\"actionId\":\"google\"}')");
+    assert.equal((await summary(db, "scratch")).actions_count, 4);
+    assert.equal((await summary(db, "scratch")).action_volumes[0].value, 4);
+    await db.query(`insert into campaign_events(id,campaign_id,event_type,metadata) values
+      ('next-open','scratch','scan',jsonb_build_object('visitId',$1::uuid))`,
+      ["00000000-0000-4000-8000-000000000002"]);
+    assert.equal((await summary(db, "scratch")).scans_count, 2);
+    assert.equal((await db.query("select sum(scans)::int n from get_merchant_participation_activity('m')")).rows[0].n, 2);
+  } finally { await db.close(); }
+});

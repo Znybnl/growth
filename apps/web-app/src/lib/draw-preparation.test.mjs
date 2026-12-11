@@ -14,6 +14,7 @@ function fixture() {
   };
   const result = { campaign, session: { id: "private-session", expiresAt: "2026-10-25T20:00:00Z" }, prize: null };
   const dependencies = {
+    "@/lib/public-visit": { publicVisitId: () => undefined },
     "next/server": { NextResponse: { json: (body, options) => Object.assign(Response.json(body, options), { cookies: { set: () => state.calls.push("cookie") } }) } },
     "@/lib/public-api": { isValidPublicIdentifier: id => id !== "invalid", assertDailyParticipationCookie() {},
       getDailyParticipationCookieName: () => "cookie", getDailyParticipationCookieOptions: () => ({}), getDailyParticipationCookieValue: () => "value",

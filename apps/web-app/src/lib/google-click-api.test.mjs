@@ -20,6 +20,7 @@ test('vrai handler session : Google requis contrôlé avant le tirage, receipt s
   let kind='google',preview=false; const starts=[];
   const campaign={id:'campaign',gameType:'wheel',googleClickRequired:true,actions:[{id:'action',kind}],rewardRules:{participationIntervalDays:1}};
   const route=load('../app/api/public/draw/session/route.ts',{
+    "@/lib/public-visit": { publicVisitId: () => undefined },
     'next/server':{NextResponse:{json:(body,options)=>Object.assign(Response.json(body,options),{cookies:{set(){}}})}},
     '@/lib/public-api':{isValidPublicIdentifier:()=>true,assertDailyParticipationCookie(){},getDailyParticipationCookieName:()=>'',
       getDailyParticipationCookieOptions:()=>({}),getDailyParticipationCookieValue:()=>'',getPublicErrorStatus:()=>400,getPublicRetryAfter(){},isDailyParticipationError:()=>false},
