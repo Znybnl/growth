@@ -69,6 +69,7 @@ export async function GET(request: NextRequest) {
         appointmentUrl: payload.merchant.appointmentUrl,
         emailSettings: payload.campaign.presentation.email,
         logoUrl: payload.campaign.logoUrl,
+        merchantId: payload.merchant.id,
       });
       retried += 1;
     } catch (retryError) {

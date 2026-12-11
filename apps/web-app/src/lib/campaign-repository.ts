@@ -2577,6 +2577,7 @@ export async function finalizeDrawSessionInSupabase(
     lead,
     prize,
     rewardEmailAppointmentUrl: campaignMerchant.appointmentUrl,
+    rewardEmailMerchantId: campaignMerchant.id,
     campaign: toPublicCampaign(
       campaign,
       campaignMerchant,
@@ -2637,6 +2638,7 @@ export async function drawForLeadInSupabase(
     lead,
     prize,
     rewardEmailAppointmentUrl: performance.merchant.appointmentUrl,
+    rewardEmailMerchantId: performance.merchant.id,
     campaign: toPublicCampaign(campaign, merchant, prizes, actionForVisit ? [actionForVisit] : []),
   };
 }

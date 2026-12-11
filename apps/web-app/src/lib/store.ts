@@ -1923,6 +1923,7 @@ export async function finalizePreviewParticipation(input: {
     lead: clone(lead),
     prize: prize ? clone(prize) : null,
     rewardEmailAppointmentUrl: performance.merchant.appointmentUrl,
+    rewardEmailMerchantId: performance.merchant.id,
     campaign,
   };
 }
@@ -2052,6 +2053,7 @@ function finalizeDrawSessionFromMemory(input: FinalizeDrawSessionRequest): DrawR
     lead: clone(lead),
     prize: prize ? clone(prize) : null,
     rewardEmailAppointmentUrl: getMerchant(campaign.merchantId)?.appointmentUrl,
+    rewardEmailMerchantId: campaign.merchantId,
     campaign: toPublicCampaign(campaign, actionForVisit ? [actionForVisit] : []),
   };
 }
@@ -2768,8 +2770,9 @@ export async function drawForLead(input: DrawRequest, fallbackMerchant?: Merchan
 }
 
 export function toPublicDrawResult(result: DrawResultWithEmailContext): PublicDrawResult {
-  const { rewardEmailAppointmentUrl, ...publicResult } = result;
+  const { rewardEmailAppointmentUrl, rewardEmailMerchantId, ...publicResult } = result;
   void rewardEmailAppointmentUrl;
+  void rewardEmailMerchantId;
   return {
     ...publicResult,
     campaign: { actions: result.campaign.actions },
