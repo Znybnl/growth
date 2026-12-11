@@ -7,6 +7,8 @@ import { contrastRatio, legibleSegmentTextColor } from "./color-contrast.ts";
 import { buildWheelVisualSegments, selectWheelVisualSegments } from "./wheel-segments.ts";
 import { TRAVEL_WHEEL_THEMES } from "./travel-wheel-themes.ts";
 import { TRAVEL_SCRATCH_THEMES } from "./travel-scratch-themes.ts";
+import { BEAUTY_WHEEL_THEMES } from "./beauty-wheel-themes.ts";
+import { BEAUTY_SCRATCH_TEMPLATES } from "./beauty-scratch-templates.ts";
 
 for (const theme of TRAVEL_WHEEL_THEMES) {
   test(`${theme.id}: modèle persistant, fond natif et fond personnalisé`, () => {
@@ -19,25 +21,34 @@ for (const theme of TRAVEL_WHEEL_THEMES) {
   });
 }
 
-for (const theme of [...CHRISTMAS_WHEEL_THEMES, TRAVEL_WHEEL_THEMES.find(item => item.id === "travel-sunset-drive")].filter(Boolean)) {
-  test(`${theme.id}: ne récupère pas le fond d’un autre template`, () => {
-    const form = parseCampaignSetupInput({ gameType: "wheel", rewardRules: {}, accent: {},
-      presentation: { logo: {}, background: {}, heading: {}, button: {}, wheel: {}, poster: { wheel: {} }, email: {}, layout: { templateId: theme.id, wheelTemplateStyles: { [theme.id]: { wheel: {} } } } } }, "fixture-merchant");
-    const remembered = form.presentation.layout.wheelTemplateStyles[theme.id];
+const backgroundIsolationCases = [
+  ...CHRISTMAS_WHEEL_THEMES.map(theme => ({ id: theme.id, gameType: "wheel", defaultBackground: theme.background })),
+  ...TRAVEL_WHEEL_THEMES.map(theme => ({ id: theme.id, gameType: "wheel", defaultBackground: theme.background })),
+  ...BEAUTY_WHEEL_THEMES.map(theme => ({ id: theme.id, gameType: "wheel", defaultBackground: wheelBackgroundForTemplateSelection(theme.id, "#123456") })),
+  ...TRAVEL_SCRATCH_THEMES.map(theme => ({ id: theme.id, gameType: "scratch", defaultBackground: wheelBackgroundForTemplateSelection(theme.id, "#123456") })),
+  ...BEAUTY_SCRATCH_TEMPLATES.filter(theme => theme.id.startsWith("beauty-scratch-")).map(theme => ({ id: theme.id, gameType: "scratch", defaultBackground: wheelBackgroundForTemplateSelection(theme.id, "#123456") })),
+];
+
+for (const template of backgroundIsolationCases) {
+  test(`${template.gameType} ${template.id}: fond isolé et restauration du fond propre`, () => {
+    const form = parseCampaignSetupInput({ gameType: template.gameType, rewardRules: {}, accent: {},
+      presentation: { logo: {}, background: {}, heading: {}, button: {}, wheel: {}, poster: { wheel: {} }, email: {}, layout: { templateId: template.id, wheelTemplateStyles: { [template.id]: { wheel: {} } } } } }, "fixture-merchant");
+    const remembered = form.presentation.layout.wheelTemplateStyles[template.id];
     assert.ok(remembered);
     assert.equal(remembered.backgroundColor, undefined);
 
-    const restored = restoreCampaignTemplateBackground(
+    for (const otherBackground of [
       { color: "#123456", mode: "image", imageUrl: "/another-template.webp" },
-      remembered,
-      theme.background,
-    );
-    assert.deepEqual(restored, { color: theme.background, mode: "color", imageUrl: "" });
+      { color: "#123456", mode: "color", imageUrl: "" },
+    ]) {
+      const restored = restoreCampaignTemplateBackground(otherBackground, remembered, template.defaultBackground);
+      assert.deepEqual(restored, { color: template.defaultBackground, mode: "color", imageUrl: "" });
+    }
 
     const ownBackground = restoreCampaignTemplateBackground(
       { color: "#123456", mode: "image", imageUrl: "/another-template.webp" },
       { ...remembered, backgroundColor: "#abcdef", backgroundMode: "image", backgroundImageUrl: "/own-template.webp" },
-      theme.background,
+      template.defaultBackground,
     );
     assert.deepEqual(ownBackground, { color: "#abcdef", mode: "image", imageUrl: "/own-template.webp" });
   });

@@ -304,6 +304,8 @@ export function wheelBackgroundForTemplateSelection(
   if (christmas) return christmas.background;
   const christmasScratch = christmasScratchTemplate(templateId);
   if (christmasScratch) return christmasScratch.backgroundColor;
+  const beauty = beautyWheelTheme(templateId);
+  if (beauty) return beauty.background;
   if (templateId === "cocorico-wheel") return DEFAULT_COCORICO_BACKGROUND_COLOR;
   if (templateId.startsWith("scratch-")) return "#ffffff";
   if (templateId === "cocorico-duo-wheel") return primaryColor;
