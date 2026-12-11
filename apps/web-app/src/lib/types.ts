@@ -847,6 +847,7 @@ export interface CampaignKpi {
 }
 
 export interface CampaignPerformance {
+  assignedPrizeIds?: string[];
   campaign: Campaign;
   merchant: Merchant;
   prizes: Prize[];
