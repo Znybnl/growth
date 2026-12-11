@@ -371,7 +371,7 @@
 .heroPhotoPictureDplus { position: absolute; z-index: 1; inset: 0; display: block; overflow: hidden; border-radius: clamp(1.75rem, 4vw, 3.5rem); }
 .heroPhotoDplus { object-fit: cover; object-position: 55% center; }
 .heroPhotoMaskDplus { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.heroPhotoHaloDplus { position: absolute; z-index: 0; top: -4%; left: -8%; width: clamp(16rem, 24vw, 22rem); pointer-events: none; }
+.heroPhotoHaloDplus { position: absolute; z-index: 0; top: -5%; left: 7%; width: 18rem; pointer-events: none; }
 .heroPhotoHaloDplus path { fill: var(--hero-editorial-lilac); }
 .heroScribbleDplus { position: absolute; z-index: 6; bottom: -1%; left: -3%; width: min(64%, 32.5rem); overflow: visible; pointer-events: none; }
 .heroCornerDplus { position: absolute; z-index: 0; top: 0; left: 0; display: none; width: clamp(8rem, 13vw, 12rem); height: auto; opacity: 0.7; pointer-events: none; }
@@ -396,7 +396,7 @@
   .heroActionsDplus > a { width: auto; }
   .heroVisualDplus { aspect-ratio: 1.58; }
   .heroExclamationDplus { top: 34%; right: 3%; }
-  .heroPhotoHaloDplus { top: -4%; left: -8%; width: 15rem; }
+  .heroPhotoHaloDplus { top: -5%; left: 6%; width: 15rem; }
   .heroWaveDplus { height: 7.25rem; }
 }
 
