@@ -351,7 +351,7 @@
   color: var(--hero-editorial-plum);
 }
 .heroCopyDplus { position: relative; z-index: 2; width: min(calc(100% - 2rem), 52rem); margin-inline: auto; }
-.heroTitleDplus { position: relative; max-width: none; margin: 0; color: var(--hero-editorial-plum); font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(2.5rem, 7.8vw, 3.75rem); font-weight: 800; letter-spacing: -0.075em; line-height: 1.015; text-wrap: pretty; }
+.heroTitleDplus { position: relative; max-width: none; margin: 0; color: var(--hero-editorial-plum); font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(2.5rem, 7.8vw, 3.75rem); font-weight: 800; -webkit-text-stroke: 0.35px var(--hero-editorial-plum); letter-spacing: -0.075em; line-height: 1.015; text-wrap: pretty; }
 .heroTitleDplus > span { display: block; width: fit-content; max-width: 100%; }
 .heroTitleHighlightDplus { position: relative; z-index: 0; white-space: normal; }
 .heroTitleHighlightDplus::before { position: absolute; z-index: -1; inset: 19% -0.12em 5%; border-radius: 46% 7% 41% 5% / 27% 32% 19% 23%; background: var(--hero-editorial-lime); content: ""; transform: rotate(-1.25deg); }
@@ -367,16 +367,16 @@
 .heroAssuranceDplus li { display: inline-flex; min-width: 0; align-items: center; gap: 0.4rem; }
 .heroAssuranceDplus li + li::before { width: 0.32rem; height: 0.32rem; flex: 0 0 auto; margin-right: 0.45rem; border-radius: 50%; background: var(--hero-editorial-violet); content: ""; }
 .heroAssuranceDplus svg { width: 1.1875rem; height: 1.1875rem; flex: 0 0 auto; color: var(--hero-editorial-plum); stroke-width: 1.9; }
-.heroVisualDplus { position: relative; z-index: 2; isolation: isolate; display: block; width: 100%; min-height: 0; aspect-ratio: 1.58; overflow: hidden; margin: 0; background: var(--hero-editorial-lilac); }
-.heroPhotoPictureDplus { position: absolute; inset: 0; display: block; }
+.heroVisualDplus { position: relative; z-index: 2; isolation: isolate; display: block; width: 100%; min-height: 0; aspect-ratio: 1.58; overflow: visible; margin: 0; background: var(--hero-editorial-paper); }
+.heroPhotoPictureDplus { position: absolute; z-index: 1; inset: 0; display: block; overflow: hidden; border-radius: clamp(1.75rem, 4vw, 3.5rem); }
 .heroPhotoDplus { object-fit: cover; object-position: 55% center; }
-.heroPhotoMaskDplus { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.heroPhotoHaloDplus { position: absolute; z-index: 2; top: -6%; left: -7%; width: clamp(10rem, 14vw, 14rem); pointer-events: none; }
+.heroPhotoMaskDplus { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.heroPhotoHaloDplus { position: absolute; z-index: 0; top: -4%; left: -8%; width: clamp(16rem, 24vw, 22rem); pointer-events: none; }
 .heroPhotoHaloDplus path { fill: var(--hero-editorial-lilac); }
-.heroScribbleDplus { position: absolute; z-index: 4; bottom: -6%; left: -3%; width: min(64%, 32.5rem); overflow: visible; pointer-events: none; }
+.heroScribbleDplus { position: absolute; z-index: 6; bottom: -1%; left: -3%; width: min(64%, 32.5rem); overflow: visible; pointer-events: none; }
 .heroCornerDplus { position: absolute; z-index: 0; top: 0; left: 0; display: none; width: clamp(8rem, 13vw, 12rem); height: auto; opacity: 0.7; pointer-events: none; }
 .heroExclamationDplus { position: absolute; z-index: 1; top: 36%; right: 1%; display: none; width: clamp(3.25rem, 6vw, 5rem); height: auto; overflow: visible; pointer-events: none; }
-.heroWaveDplus { position: absolute; z-index: 5; right: 0; bottom: -1px; left: 0; display: block; width: 100%; height: 4.75rem; pointer-events: none; }
+.heroWaveDplus { position: absolute; z-index: 5; right: 0; bottom: -1px; left: 0; display: block; width: 100%; height: 6rem; pointer-events: none; }
 
 .dplusTrustBar { border-block: 1px solid #e8dfea; background: #fffaf8; }
 .dplusTrustList { display: grid; width: min(calc(100% - var(--dplus-gutter) - var(--dplus-gutter)), var(--dplus-container-standard)); grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 auto; padding: 1rem clamp(0px, 2.78vw, 2.5rem); list-style: none; }
@@ -396,7 +396,8 @@
   .heroActionsDplus > a { width: auto; }
   .heroVisualDplus { aspect-ratio: 1.58; }
   .heroExclamationDplus { top: 34%; right: 3%; }
-  .heroPhotoHaloDplus { left: -10%; width: 13rem; }
+  .heroPhotoHaloDplus { top: -4%; left: -8%; width: 15rem; }
+  .heroWaveDplus { height: 7.25rem; }
 }
 
 @media (max-width: 47.999rem) {
@@ -415,7 +416,8 @@
   .heroVisualDplus { aspect-ratio: 1.18; }
   .heroPhotoDplus { object-position: 52% center; }
   .heroPhotoHaloDplus { display: none; }
-  .heroScribbleDplus { bottom: -16%; left: -7%; width: 75%; }
+  .heroScribbleDplus { bottom: -1%; left: -7%; width: 75%; }
+  .heroWaveDplus { height: 6rem; }
   .dplusTrustList { width: min(calc(100% - 2rem), 34rem); grid-template-columns: 1fr; padding: 0.375rem 0; }
   .dplusTrustList li { justify-content: flex-start; gap: 0.75rem; padding: 0.625rem 0.25rem; }
   .dplusTrustList li + li { border-top: 1px solid #e8dfea; border-left: 0; }
@@ -439,7 +441,7 @@
   .heroPhotoDplus { object-position: 57% center; }
   .heroCornerDplus { display: block; }
   .heroExclamationDplus { display: block; }
-  .heroWaveDplus { height: 5.25rem; }
+  .heroWaveDplus { height: 9rem; }
 }
 
 /* DA-04: editorial benefit compositions from the approved D+ mockup. */

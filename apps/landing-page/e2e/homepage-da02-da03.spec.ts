@@ -36,6 +36,7 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
   await expect(heading).toBeVisible();
   await expect(heading).toContainText("Donnez-leur envie de revenir.");
   await expect(heading).toHaveCSS("font-family", /manrope/i);
+  await expect(heading).toHaveCSS("-webkit-text-stroke-width", "0.35px");
   await expect(hero.getByRole("list", { name: "Conditions de l’essai Okado" }).locator("li")).toHaveText([
     "30 jours gratuits",
     "Sans carte bancaire",
@@ -86,6 +87,41 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
     expect(heroPhoto.naturalWidth).toBeGreaterThan(0);
     expect(heroPhoto.naturalHeight).toBeGreaterThan(0);
     expect(heroPhoto.objectFit).toBe("cover");
+
+    const composition = await page.evaluate(() => {
+      const section = document.querySelector("#hero")!;
+      const visual = section.querySelector("figure")!;
+      const picture = visual.querySelector("picture")!;
+      const halo = visual.querySelector('svg[class*="heroPhotoHaloDplus"]')!;
+      const scribble = visual.querySelector('svg[class*="heroScribbleDplus"]')!;
+      const waves = section.querySelector('svg[class*="heroWaveDplus"]')!;
+      const visualBounds = visual.getBoundingClientRect();
+      const haloBounds = halo.getBoundingClientRect();
+      const scribbleBounds = scribble.getBoundingClientRect();
+      const sectionBounds = section.getBoundingClientRect();
+      const pictureStyle = getComputedStyle(picture);
+      return {
+        borderRadii: [
+          pictureStyle.borderTopLeftRadius,
+          pictureStyle.borderTopRightRadius,
+          pictureStyle.borderBottomRightRadius,
+          pictureStyle.borderBottomLeftRadius,
+        ].map(value => Number.parseFloat(value)),
+        visualOverflow: getComputedStyle(visual).overflow,
+        haloStraddlesTop: haloBounds.top < visualBounds.top && haloBounds.bottom > visualBounds.top,
+        scribbleExtendsPastImage: scribbleBounds.bottom > visualBounds.bottom,
+        scribbleStaysInsideHero: scribbleBounds.bottom <= sectionBounds.bottom,
+        waveHeight: waves.getBoundingClientRect().height,
+      };
+    });
+    expect(composition.borderRadii.every(radius => radius > 0), `image corners should be rounded at ${width}px`).toBe(true);
+    expect(composition.visualOverflow, `the image should not clip the decorative scribble at ${width}px`).toBe("visible");
+    if (width >= 768) {
+      expect(composition.haloStraddlesTop, `the lilac halo should sit behind the image's upper edge at ${width}px`).toBe(true);
+    }
+    expect(composition.scribbleExtendsPastImage, `the scribble should clear the image block at ${width}px`).toBe(true);
+    expect(composition.scribbleStaysInsideHero, `the full scribble should remain inside the Hero at ${width}px`).toBe(true);
+    expect(composition.waveHeight, `the Hero waves should retain their increased height at ${width}px`).toBeGreaterThanOrEqual(width >= 1152 ? 136 : 88);
 
     if (width === 320) {
       const overlap = await page.evaluate(() => {
