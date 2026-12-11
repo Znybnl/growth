@@ -2,6 +2,7 @@ import { isSaasAdminEmail } from "@/lib/admin";
 import { captureProductEvent, merchantDistinctId } from "@/lib/product-analytics";
 import { getBrevoEventFailurePolicy } from "@/lib/brevo-event-retry-policy";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+import { getBillingDatesForEstablishment } from "@/lib/merchant-user-billing";
 import { logSupportEvent } from "@/lib/support-log";
 import { Merchant, MerchantUser } from "@/lib/types";
 
@@ -454,7 +455,7 @@ async function emitBrevoCampaignMilestoneUnsafe(input: {
 
   const { data: merchantRow, error: merchantError } = await supabase
     .from("merchants")
-    .select("id,company_name,logo_text,industry,city,time_zone,onboarding_completed,trial_start_date,trial_end_date,stripe_subscription_status,created_at")
+    .select("id,company_name,logo_text,industry,city,time_zone,onboarding_completed,stripe_subscription_status,created_at")
     .eq("id", campaign.merchant_id)
     .maybeSingle();
   const { data: userRow, error: userError } = await supabase
@@ -465,6 +466,7 @@ async function emitBrevoCampaignMilestoneUnsafe(input: {
     .limit(1)
     .maybeSingle();
   if (merchantError || userError || !merchantRow || !userRow) return "skipped" as const;
+  const billingDates = await getBillingDatesForEstablishment(merchantRow.id);
 
   const merchant: Merchant = {
     id: merchantRow.id,
@@ -474,8 +476,8 @@ async function emitBrevoCampaignMilestoneUnsafe(input: {
     city: merchantRow.city ?? undefined,
     timeZone: merchantRow.time_zone ?? undefined,
     onboardingCompleted: merchantRow.onboarding_completed ?? false,
-    trialStartDate: merchantRow.trial_start_date ?? undefined,
-    trialEndDate: merchantRow.trial_end_date ?? undefined,
+    trialStartDate: billingDates?.trial_start_date ?? undefined,
+    trialEndDate: billingDates?.trial_end_date ?? undefined,
     stripeSubscriptionStatus: merchantRow.stripe_subscription_status ?? undefined,
     createdAt: merchantRow.created_at,
   };
@@ -553,7 +555,7 @@ async function emitBrevoSubscriptionMilestoneUnsafe(input: {
   const supabase = getSupabaseAdmin();
   const { data: merchantRow, error: merchantError } = await supabase
     .from("merchants")
-    .select("id,company_name,logo_text,industry,city,time_zone,onboarding_completed,trial_start_date,trial_end_date,stripe_subscription_status,created_at")
+    .select("id,company_name,logo_text,industry,city,time_zone,onboarding_completed,stripe_subscription_status,created_at")
     .eq("id", input.merchantId)
     .maybeSingle();
   const { data: userRow, error: userError } = await supabase
@@ -564,6 +566,7 @@ async function emitBrevoSubscriptionMilestoneUnsafe(input: {
     .limit(1)
     .maybeSingle();
   if (merchantError || userError || !merchantRow || !userRow) return "skipped" as const;
+  const billingDates = await getBillingDatesForEstablishment(merchantRow.id);
 
   const merchant: Merchant = {
     id: merchantRow.id,
@@ -573,8 +576,8 @@ async function emitBrevoSubscriptionMilestoneUnsafe(input: {
     city: merchantRow.city ?? undefined,
     timeZone: merchantRow.time_zone ?? undefined,
     onboardingCompleted: merchantRow.onboarding_completed ?? false,
-    trialStartDate: merchantRow.trial_start_date ?? undefined,
-    trialEndDate: merchantRow.trial_end_date ?? undefined,
+    trialStartDate: billingDates?.trial_start_date ?? undefined,
+    trialEndDate: billingDates?.trial_end_date ?? undefined,
     stripeSubscriptionStatus: merchantRow.stripe_subscription_status ?? undefined,
     createdAt: merchantRow.created_at,
   };
@@ -695,9 +698,10 @@ async function getBrevoSequenceStateAttributes(merchantId: string, timeZone?: st
   if (!isSupabaseConfigured()) return null;
   const supabase = getSupabaseAdmin();
   const { data: merchant, error: merchantError } = await supabase.from("merchants")
-    .select("id,workspace_id,onboarding_completed,trial_start_date,trial_end_date,stripe_subscription_status")
+    .select("id,workspace_id,onboarding_completed,stripe_subscription_status")
     .eq("id", merchantId).maybeSingle();
   if (merchantError || !merchant) return null;
+  const billingDates = await getBillingDatesForEstablishment(merchantId);
 
   const [locationsResult, workspaceResult] = await Promise.all([
     supabase.from("merchants").select("id").eq("workspace_id", merchant.workspace_id),
@@ -729,8 +733,8 @@ async function getBrevoSequenceStateAttributes(merchantId: string, timeZone?: st
 
   const subscriptionStatus = workspaceResult.data?.stripe_subscription_status ?? merchant.stripe_subscription_status;
   return {
-    OKADO_TRIAL_START_AT: formatBrevoContactDate(merchant.trial_start_date, timeZone),
-    OKADO_TRIAL_END_AT: formatBrevoContactDate(merchant.trial_end_date, timeZone),
+    OKADO_TRIAL_START_AT: formatBrevoContactDate(billingDates?.trial_start_date ?? null, timeZone),
+    OKADO_TRIAL_END_AT: formatBrevoContactDate(billingDates?.trial_end_date ?? null, timeZone),
     OKADO_SUBSCRIPTION_ACTIVE: subscriptionStatus === "active",
     OKADO_ONBOARDING_COMPLETED: merchant.onboarding_completed ?? false,
     OKADO_PUBLISHED_GAMES_COUNT: activeCampaigns.length,
@@ -787,18 +791,19 @@ export async function refreshBrevoSequenceStateByMerchantId(merchantId: string) 
     const supabase = getSupabaseAdmin();
     const [{ data: row, error: merchantError }, { data: userRow, error: userError }] = await Promise.all([
       supabase.from("merchants")
-        .select("id,company_name,logo_text,industry,city,time_zone,onboarding_completed,trial_start_date,trial_end_date,stripe_subscription_status,created_at")
+        .select("id,company_name,logo_text,industry,city,time_zone,onboarding_completed,stripe_subscription_status,created_at")
         .eq("id", merchantId).maybeSingle(),
       supabase.from("merchant_users")
         .select("id,merchant_id,first_name,last_name,email,created_at")
         .eq("merchant_id", merchantId).order("created_at", { ascending: true }).limit(1).maybeSingle(),
     ]);
     if (merchantError || userError || !row || !userRow) return "failed" as const;
+    const billingDates = await getBillingDatesForEstablishment(row.id);
     const merchant: Merchant = {
       id: row.id, companyName: row.company_name, logoText: row.logo_text,
       industry: row.industry ?? undefined, city: row.city ?? undefined,
       timeZone: row.time_zone ?? undefined, onboardingCompleted: row.onboarding_completed ?? false,
-      trialStartDate: row.trial_start_date ?? undefined, trialEndDate: row.trial_end_date ?? undefined,
+      trialStartDate: billingDates?.trial_start_date ?? undefined, trialEndDate: billingDates?.trial_end_date ?? undefined,
       stripeSubscriptionStatus: row.stripe_subscription_status ?? undefined, createdAt: row.created_at,
     };
     const user: MerchantUser = {

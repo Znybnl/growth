@@ -8,10 +8,9 @@ do $$
 declare
   target_count integer;
 begin
-  select count(distinct m.id)
+  select count(distinct u.id)
     into target_count
-  from public.merchants m
-  join public.merchant_users u on u.merchant_id = m.id
+  from public.merchant_users u
   where lower(trim(u.email)) = lower('pierre-henri.brunelle@krys-group.com');
 
   if target_count <> 1 then
@@ -23,15 +22,17 @@ end;
 $$;
 
 with target as (
-  select distinct m.id
-  from public.merchants m
-  join public.merchant_users u on u.merchant_id = m.id
+  select distinct u.id as user_id
+  from public.merchant_users u
   where lower(trim(u.email)) = lower('pierre-henri.brunelle@krys-group.com')
 )
-update public.merchants m
-set trial_end_date = coalesce(m.trial_end_date, now()) + interval '30 days'
+insert into public.merchant_user_billing as billing (
+  user_id, trial_end_date
+)
+select target.user_id, now() + interval '30 days'
 from target
-where m.id = target.id
-returning m.id, m.trial_end_date;
+on conflict (user_id) do update
+set trial_end_date = coalesce(billing.trial_end_date, now()) + interval '30 days'
+returning billing.user_id, billing.trial_end_date;
 
 commit;

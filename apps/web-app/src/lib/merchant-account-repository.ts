@@ -4,6 +4,7 @@ import { getStripeClient } from "@/lib/stripe";
 import { measureServerStage } from "@/lib/server-performance";
 import { readAllRows } from "@/lib/paginated-read";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+import { assignEstablishmentBillingUser, getBillingDatesForEstablishment, getBillingUserIdForEstablishment, saveBillingDatesForUser } from "@/lib/merchant-user-billing";
 import { syncCampaignDefaultEmailSenderNames } from "@/lib/campaign-local-settings";
 import {
   Merchant,
@@ -62,9 +63,6 @@ type MerchantRow = {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   stripe_subscription_status: MerchantSubscriptionStatus | null;
-  trial_start_date: string | null;
-  trial_end_date: string | null;
-  subscription_current_period_end: string | null;
   subscription_cancel_at_period_end: boolean | null;
   created_at: string;
 };
@@ -368,9 +366,6 @@ function toMerchant(row: MerchantRow): Merchant {
     stripeCustomerId: row.stripe_customer_id ?? undefined,
     stripeSubscriptionId: row.stripe_subscription_id ?? undefined,
     stripeSubscriptionStatus: row.stripe_subscription_status ?? undefined,
-    trialStartDate: row.trial_start_date ?? undefined,
-    trialEndDate: row.trial_end_date ?? undefined,
-    subscriptionCurrentPeriodEnd: row.subscription_current_period_end ?? undefined,
     subscriptionCancelAtPeriodEnd: row.subscription_cancel_at_period_end ?? false,
     createdAt: row.created_at,
   };
@@ -423,7 +418,14 @@ export async function getSupabaseMerchantProfile(merchantId: string) {
     return null;
   }
 
-  return toMerchant(data);
+  const merchant = toMerchant(data);
+  const billingDates = await getBillingDatesForEstablishment(merchantId);
+  return {
+    ...merchant,
+    trialStartDate: billingDates?.trial_start_date ?? undefined,
+    trialEndDate: billingDates?.trial_end_date ?? undefined,
+    subscriptionCurrentPeriodEnd: billingDates?.subscription_current_period_end ?? undefined,
+  };
 }
 
 export async function getSupabaseMerchantRedemptionPinStates(merchantIds: string[]) {
@@ -561,18 +563,17 @@ export async function resolveMerchantSessionFromAuthUser(
     workspaceContext.locations.find(({ merchant: location }) => location.id === activeLocationId)?.merchant ??
     workspaceContext.locations.find(({ merchant: location }) => location.id === merchant.id)?.merchant ??
     merchant;
+  const billingDates = await getBillingDatesForEstablishment(activeLocation.id);
   const activeMerchant: Merchant = {
     ...activeLocation,
-    // Stripe/trial data remains backward-compatible on the original account
-    // while the workspace billing migration is rolled out.
     stripeCustomerId: activeLocation.stripeCustomerId ?? merchant.stripeCustomerId,
     stripeSubscriptionId: activeLocation.stripeSubscriptionId ?? merchant.stripeSubscriptionId,
     stripeSubscriptionStatus:
       activeLocation.stripeSubscriptionStatus ?? merchant.stripeSubscriptionStatus,
-    trialStartDate: activeLocation.trialStartDate ?? merchant.trialStartDate,
-    trialEndDate: activeLocation.trialEndDate ?? merchant.trialEndDate,
+    trialStartDate: billingDates?.trial_start_date ?? undefined,
+    trialEndDate: billingDates?.trial_end_date ?? undefined,
     subscriptionCurrentPeriodEnd:
-      activeLocation.subscriptionCurrentPeriodEnd ?? merchant.subscriptionCurrentPeriodEnd,
+      billingDates?.subscription_current_period_end ?? undefined,
     subscriptionCancelAtPeriodEnd:
       activeLocation.subscriptionCancelAtPeriodEnd ?? merchant.subscriptionCancelAtPeriodEnd,
   };
@@ -616,7 +617,7 @@ export async function ensureDemoMerchantInSupabase() {
 
   const supabase = getSupabaseAdmin();
   const createdAt = DEMO_MERCHANT_PROFILE.createdAt;
-  const trialEndDate = new Date(Date.parse(createdAt) + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const demoTrialEndDate = new Date(Date.parse(createdAt) + 30 * 24 * 60 * 60 * 1000).toISOString();
   const workspaceId = `workspace-${DEMO_MERCHANT_PROFILE.merchantId}`;
   const workspaceAvailable = await ensureMerchantWorkspaceRecord({
     workspaceId,
@@ -657,8 +658,6 @@ export async function ensureDemoMerchantInSupabase() {
     default_prize_cost: DEMO_MERCHANT_PROFILE.defaultPrizeCost,
     redemption_pin_hash: hashPassword("0000"),
     redemption_pin_encrypted: encryptRedemptionPin("0000"),
-    trial_start_date: createdAt,
-    trial_end_date: trialEndDate,
     created_at: createdAt,
   });
 
@@ -703,6 +702,13 @@ export async function ensureDemoMerchantInSupabase() {
       `Synchronisation de l'utilisateur démo impossible: ${merchantUserResult.error.message}`,
     );
   }
+
+  await saveBillingDatesForUser(resolvedMerchantUserId, {
+    trial_start_date: createdAt,
+    trial_end_date: demoTrialEndDate,
+    subscription_current_period_end: null,
+  });
+  await assignEstablishmentBillingUser(DEMO_MERCHANT_PROFILE.merchantId, resolvedMerchantUserId);
 
   await ensureSupabaseAuthUser({
     email: DEMO_MERCHANT_LOGIN.email,
@@ -809,8 +815,6 @@ export async function createMerchantAccountInSupabase(input: MerchantSignUpInput
       default_prize_cost: 3,
       redemption_pin_hash: hashPassword("0000"),
       redemption_pin_encrypted: encryptRedemptionPin("0000"),
-      trial_start_date: createdAt,
-      trial_end_date: trialEndDate,
       created_at: createdAt,
     });
 
@@ -832,6 +836,13 @@ export async function createMerchantAccountInSupabase(input: MerchantSignUpInput
       await supabase.from("merchants").delete().eq("id", merchantId);
       throw new Error("Création du compte impossible.");
     }
+
+    await saveBillingDatesForUser(userId, {
+      trial_start_date: createdAt,
+      trial_end_date: trialEndDate,
+      subscription_current_period_end: null,
+    });
+    await assignEstablishmentBillingUser(merchantId, userId);
 
     if (workspaceAvailable) {
       const membershipId = `membership-${userId}`;
@@ -1061,8 +1072,6 @@ export async function authenticateOrProvisionMerchantWithGoogle(
     default_prize_cost: 3,
     redemption_pin_hash: hashPassword("0000"),
     redemption_pin_encrypted: encryptRedemptionPin("0000"),
-    trial_start_date: createdAt,
-    trial_end_date: trialEndDate,
     created_at: createdAt,
   });
 
@@ -1115,6 +1124,13 @@ export async function authenticateOrProvisionMerchantWithGoogle(
     await supabase.from("merchant_workspaces").delete().eq("id", workspaceId);
     throw new Error(`Création de l’accès au site impossible: ${locationMembershipInsert.error.message}`);
   }
+
+  await saveBillingDatesForUser(userId, {
+    trial_start_date: createdAt,
+    trial_end_date: trialEndDate,
+    subscription_current_period_end: null,
+  });
+  await assignEstablishmentBillingUser(merchantId, userId);
 
   await ensureSupabaseAuthUser({
     email,
@@ -1365,6 +1381,18 @@ export async function createSupabaseMerchantLocation(input: {
 
   if (insert.error || !insert.data) throw new Error("Le site n'a pas pu être créé.");
 
+  const existingBillingLinks = await supabase.from("merchants")
+    .select("billing_user_id")
+    .eq("workspace_id", input.workspaceId)
+    .not("billing_user_id", "is", null);
+  const billingUserIds = [...new Set((existingBillingLinks.data ?? [])
+    .map((row) => row.billing_user_id as string))];
+  if (existingBillingLinks.error || billingUserIds.length !== 1) {
+    await supabase.from("merchants").delete().eq("id", merchantId);
+    throw new Error("Titulaire de facturation introuvable pour ce compte.");
+  }
+  await assignEstablishmentBillingUser(merchantId, billingUserIds[0]);
+
   const memberships = await supabase
     .from("merchant_workspace_memberships")
     .select("id, role")
@@ -1497,15 +1525,19 @@ export async function updateMerchantBillingFromStripeSubscriptionInSupabase(
       ? new Date(subscription.trial_start * 1000).toISOString()
       : null;
 
+  const billingUserId = await getBillingUserIdForEstablishment(merchantId);
+  await saveBillingDatesForUser(billingUserId, {
+    trial_start_date: trialStart,
+    trial_end_date: trialEnd,
+    subscription_current_period_end: currentPeriodEnd,
+  });
+
   const { error } = await supabase
     .from("merchants")
     .update({
       stripe_customer_id: customerId,
       stripe_subscription_id: subscription.id,
       stripe_subscription_status: subscription.status,
-      trial_start_date: trialStart,
-      trial_end_date: trialEnd,
-      subscription_current_period_end: currentPeriodEnd,
       subscription_cancel_at_period_end: subscription.cancel_at_period_end,
     })
     .eq("id", merchantId);

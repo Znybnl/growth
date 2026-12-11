@@ -68,7 +68,8 @@ async function checkPublicAccessIsBlocked(table, columns = "id", strict = false)
 for (const [table, columns] of [
   ["affiliate_accounts", "id,workspace_id,canonical_account_id,status,commission_rate_bps,commission_duration_months"],
   ["affiliate_referrals", "id,affiliate_workspace_id,referred_workspace_id,first_subscription_paid_at,commission_eligible_until"],
-  ["merchants", "id,restaurant_email,redemption_pin_hash,appointment_url,google_place_name,google_place_address,google_place_rating,google_place_review_count"],
+  ["merchants", "id,billing_user_id,restaurant_email,redemption_pin_hash,appointment_url,google_place_name,google_place_address,google_place_rating,google_place_review_count"],
+  ["merchant_user_billing", "user_id,trial_start_date,trial_end_date,subscription_current_period_end"],
   ["campaigns", "id,merchant_id"],
   ["leads", "id,campaign_id,redemption_code"],
   ["prizes", "id,campaign_id,remaining_quantity"],
@@ -108,6 +109,7 @@ for (const [table, columns] of [
   ["merchant_gain_notification_user_preferences", "user_id"],
   ["merchant_gain_notification_events", "lead_id"],
   ["merchant_gain_notification_jobs", "id"],
+  ["merchant_user_billing", "user_id"],
   ["reward_reminder_settings", "workspace_id"],
   ["reward_reminder_jobs", "id"],
   ["reward_reminder_runner", "singleton"],
