@@ -60,3 +60,92 @@ test("le endpoint d'événements publics ne permet toujours pas d'inventer une p
   assert.equal(publicApi.isAllowedPublicEventType("game_played"),false);
   assert.equal(publicApi.isAllowedPublicEventType("game_lost"),true);
 });
+
+test("validation du formulaire : cookie de visite signé, refus des entrées invalides et échec réessayable", async () => {
+  const visit = load("./public-visit.ts", { "./participation-token": tokens });
+  const visitId = "00000000-0000-4000-8000-000000000001";
+  const cookie = visit.publicVisitCookieName("campaign-test") + "=" + visit.publicVisitCookieValue("campaign-test", visitId);
+  let enabled = true, failed = false;
+  const inputs = [];
+  const { POST } = load("../app/api/public/contact/route.ts", {
+    "next/server": { NextResponse: Object.assign(function (body, options) { return new Response(body, options); }, {
+      json: Response.json.bind(Response),
+    }) },
+    "@/lib/public-api": publicApi,
+    "@/lib/public-visit": visit,
+    "@/lib/public-security-store": { assertPersistentPublicRateLimit: async () => {} },
+    "@/lib/store": {
+      getPublicCampaign: async () => ({ emailCaptureEnabled: enabled }),
+      capturePreGameContact: async input => {
+        if (failed) throw Error("Internal exception player@example.test");
+        inputs.push(input);
+      },
+    },
+  });
+  const data = { campaignId: "campaign-test", firstName: " Fictif ", email: "Player@Example.Test", marketingConsent: true };
+  const submit = (body, value = cookie) => POST(new Request("https://example.test", {
+    method: "POST", headers: { cookie: value, "Content-Type": "application/json" }, body: JSON.stringify(body),
+  }));
+  assert.equal((await submit(data, "")).status, 409);
+  assert.equal((await submit(data, cookie + "x")).status, 409);
+  assert.equal((await submit({ ...data, marketingConsent: false })).status, 400);
+  enabled = false;
+  assert.equal((await submit(data)).status, 403);
+  enabled = true;
+  failed = true;
+  const failure = await submit(data);
+  assert.equal(failure.status, 503);
+  assert.doesNotMatch(await failure.text(), /player@example.test/);
+  failed = false;
+  assert.equal((await submit(data)).status, 204);
+  assert.equal(inputs.length, 1);
+  assert.equal(inputs[0].visitId, visitId);
+  assert.equal(inputs[0].email, "player@example.test");
+  assert.equal(inputs[0].firstName, "Fictif");
+  assert.equal(publicApi.isAllowedPublicEventType("form_validated"), false);
+});
+
+test("ouverture et clic réel partagent la visite émise par le serveur", async () => {
+  const visit = load("./public-visit.ts", { "./participation-token": tokens });
+  const calls = [];
+  const dependencies = {
+    "next/server": { NextResponse: { json: (body, options) => {
+      const response = Response.json(body, options);
+      response.cookies = { set(name, value) { response.headers.set("set-cookie", name + "=" + value); } };
+      return response;
+    } } },
+    "@/lib/public-visit": visit,
+    "@/lib/public-api": publicApi,
+    "@/lib/preview-token": { verifyPreviewAccessToken: () => true },
+    "@/lib/participation-token": tokens,
+    "@/lib/public-security-store": { assertPersistentPublicRateLimit: async () => {} },
+    "@/lib/store": {
+      getPublicCampaign: async () => ({ actions: [{ id: "action-test", kind: "google" }] }),
+      recordEvent: async (...args) => { calls.push(args); return { id: "event-test" }; },
+    },
+  };
+  const { GET } = load("../app/api/public/campaign/[id]/route.ts", dependencies);
+  const event = load("../app/api/public/event/route.ts", dependencies);
+  const campaignId = "campaign-test";
+  const open = (query = "", cookie = "") => {
+    const url = new URL("https://example.test/api/public/campaign/" + campaignId + query);
+    const request = Object.assign(new Request(url, { headers: { cookie } }), {
+      nextUrl: url, cookies: { get: () => undefined },
+    });
+    return GET(request, { params: Promise.resolve({ id: campaignId }) });
+  };
+  const opening = await open();
+  const cookie = opening.headers.get("set-cookie");
+  const visitId = calls[0][3].visitId;
+  assert.ok(cookie);
+  assert.equal((await open("", cookie)).headers.get("set-cookie"), null);
+  assert.equal((await open("?preview=1")).headers.get("set-cookie"), null);
+  const click = await event.POST(new Request("https://example.test/api/public/event", {
+    method: "POST", headers: { cookie },
+    body: JSON.stringify({ campaignId, eventType: "review_clicked",
+      metadata: { actionId: "action-test", eventId: "click-test", visitId: "forged" } }),
+  }));
+  assert.equal(click.status, 201);
+  assert.deepEqual(calls.map(call => call[1]), ["scan", "review_clicked"]);
+  assert.equal(calls[1][3].visitId, visitId);
+});

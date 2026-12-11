@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import { stockState, isPendingGain, globalConversion, marketingVolumes, activeSubscriptionOrTrial, effectiveRedemptionDate } from "./metric-rules.ts";
+import { stockState, isPendingGain, globalConversion, countedScans, marketingVolumes, activeSubscriptionOrTrial, effectiveRedemptionDate } from "./metric-rules.ts";
 import { readAllRows } from "./paginated-read.ts";
 
 const sql = name => readFileSync(new URL("../../../../supabase/migrations/" + name, import.meta.url), "utf8");
@@ -219,4 +219,21 @@ test("SQL réel : métriques, clicks idempotents, historiques, retraits, opt-ins
     assert.equal((await db.query("select count(*) n from leads")).rows[0].n,1009);
     assert.ok((await db.query("select * from get_campaign_data_summary('c')")).rows.length);
   } finally {await db.close();}
+});
+
+test("les volumes Google comptent une fois chaque bouton par visite", () => {
+  const google = { eventType: "review_clicked", metadata: { actionId: "google", visitId: "visit-1" } };
+  const events = [google, google,
+    { ...google, metadata: { ...google.metadata, visitId: "visit-2" } },
+    { ...google, metadata: { actionId: "google" } }];
+  assert.deepEqual(marketingVolumes(events, [{ id: "google" }]),
+    [{ actionId: "google", actionIndex: 0, value: 3 }]);
+});
+
+
+test("ouvertures : un visitId ne compte qu’une fois et les ouvertures historiques restent comptées", () => {
+  const opening = { eventType: "scan", metadata: { visitId: "visit-1" } };
+  const events = [opening, opening, { ...opening, metadata: { visitId: "visit-2" } },
+    { eventType: "scan", metadata: {} }];
+  assert.equal(countedScans(events).length, 3);
 });

@@ -2,7 +2,7 @@ import type { CampaignEvent, Lead } from "@/lib/types";
 
 /** Same identities as campaign_participations: capturing a contact is not a second play. */
 export function participationDates(
-  leads: Array<Pick<Lead, "id" | "campaignId" | "createdAt">>,
+  leads: Array<Pick<Lead, "id" | "campaignId" | "createdAt" | "contactPending">>,
   events: Array<Pick<CampaignEvent, "id" | "campaignId" | "leadId" | "eventType" | "metadata" | "createdAt">>,
 ) {
   const sessions = new Map<string, string>();
@@ -29,6 +29,7 @@ export function participationDates(
       event.leadId ? `lead:${event.leadId}` : `event:${event.id}`, event.createdAt);
   }
   for (const lead of leads) {
+    if (lead.contactPending) continue;
     const session = sessions.get(`${lead.campaignId}:${lead.id}`);
     add(lead.campaignId, session ? `session:${session}` : `lead:${lead.id}`, lead.createdAt);
   }

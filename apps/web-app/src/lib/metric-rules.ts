@@ -42,10 +42,44 @@ export function effectiveRedemptionDate(
     .map((e) => e.createdAt).sort((a,b) => Date.parse(a)-Date.parse(b)).at(-1);
   return proven ? new Date(proven).toISOString() : undefined;
 }
+export function countedScans<T extends { eventType: string; metadata?: Record<string, unknown> }>(
+  events: ReadonlyArray<T>,
+) {
+  const visits = new Set<string>();
+  return events.filter((event) => {
+    if (event.eventType !== "scan") return false;
+    const visitId = event.metadata?.visitId;
+    if (typeof visitId !== "string" || !visitId) return true;
+    if (visits.has(visitId)) return false;
+    visits.add(visitId);
+    return true;
+  });
+}
+
+export function countedMarketingClicks<T extends { eventType: string; metadata?: Record<string, unknown> }>(
+  events: ReadonlyArray<T>,
+) {
+  const googleVisits = new Set<string>();
+  return events.filter((event) => {
+    if (!isMarketingClick(event.eventType)) return false;
+    const visitId = event.metadata?.visitId;
+    const legacySessionId = event.metadata?.sessionId;
+    const identity = typeof visitId === "string" && visitId
+      ? "visit:" + visitId
+      : event.eventType === "review_clicked" && typeof legacySessionId === "string" && legacySessionId
+        ? "legacy-session:" + legacySessionId : null;
+    if (!identity) return true;
+    const key = JSON.stringify([identity, event.metadata?.actionId || null]);
+    if (googleVisits.has(key)) return false;
+    googleVisits.add(key);
+    return true;
+  });
+}
+
 export function marketingVolumes(events: ReadonlyArray<{ eventType: string; metadata?: Record<string, unknown> }>,
   actions: ReadonlyArray<{ id: string }>) {
   const counts = new Map<string, number>();
-  for (const event of events.filter((e) => isMarketingClick(e.eventType))) {
+  for (const event of countedMarketingClicks(events)) {
     const id = typeof event.metadata?.actionId === "string" ? event.metadata.actionId : "";
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }

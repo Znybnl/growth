@@ -130,6 +130,7 @@ export interface MerchantWorkspace {
 export type EventType =
   | "scan"
   | "form_started"
+  | "form_validated"
   | "lead_created"
   | "review_clicked"
   | "review_confirmed"
@@ -607,6 +608,7 @@ export interface Prize {
 }
 
 export interface Lead {
+  contactPending?: boolean;
   id: string;
   campaignId: string;
   firstName: string;
@@ -794,6 +796,8 @@ export interface CreateDrawSessionRequest {
   /** Server-only event resolved from the signed click receipt. */
   marketingClickEventId?: string;
   proposedActionId?: string;
+  /** Server-side visit read from the campaign cookie. */
+  visitId?: string;
 }
 
 export interface CreateDrawSessionResult {
