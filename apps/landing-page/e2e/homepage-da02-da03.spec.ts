@@ -5,8 +5,17 @@ import {
   ANALYTICS_CONSENT_VERSION,
 } from "../src/lib/analytics-consent";
 
-const responsiveWidths = [1920, 1440, 1280, 1024, 768, 390, 320] as const;
-const captureWidths = new Set([1440, 768, 390, 320]);
+const responsiveViewports = [
+  { width: 1920, height: 1080 },
+  { width: 1440, height: 900 },
+  { width: 1280, height: 720 },
+  { width: 1280, height: 600 },
+  { width: 1152, height: 900 },
+  { width: 1024, height: 900 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
+  { width: 320, height: 844 },
+] as const;
 
 test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs cibles", async ({ page, context, baseURL }, testInfo) => {
   await context.addCookies([{
@@ -46,8 +55,9 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
   await expect(trial).toHaveAttribute("href", "https://app.okado.app/inscription");
   await expect(heroImage).toBeVisible();
 
-  for (const width of responsiveWidths) {
-    await page.setViewportSize({ width, height: 900 });
+  for (const viewport of responsiveViewports) {
+    const { width, height } = viewport;
+    await page.setViewportSize(viewport);
     await page.goto("/", { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     await heroImage.evaluate(image => (image as HTMLImageElement).decode());
@@ -60,7 +70,7 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
     expect(eyebrowBounds).not.toBeNull();
     await expect(eyebrow).toBeVisible();
     expect(eyebrowBounds!.y).toBeGreaterThanOrEqual(headerBounds!.y + headerBounds!.height - 1);
-    expect(eyebrowBounds!.y + eyebrowBounds!.height).toBeLessThanOrEqual(900);
+    expect(eyebrowBounds!.y + eyebrowBounds!.height).toBeLessThanOrEqual(height);
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     expect(await page.locator("[data-site-header-inner]").evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(0);
@@ -100,6 +110,8 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
       const scribbleBounds = scribble.getBoundingClientRect();
       const sectionBounds = section.getBoundingClientRect();
       const pictureStyle = getComputedStyle(picture);
+      const pictureBounds = picture.getBoundingClientRect();
+      const clipPath = document.querySelector("#okado-hero-photo-clip");
       return {
         borderRadii: [
           pictureStyle.borderTopLeftRadius,
@@ -107,6 +119,13 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
           pictureStyle.borderBottomRightRadius,
           pictureStyle.borderBottomLeftRadius,
         ].map(value => Number.parseFloat(value)),
+        clipPath: pictureStyle.clipPath,
+        pictureRight: pictureBounds.right,
+        pictureZIndex: pictureStyle.zIndex,
+        haloZIndex: getComputedStyle(halo).zIndex,
+        clipPathUnits: clipPath?.getAttribute("clipPathUnits"),
+        clipPathIsClosed: clipPath?.querySelector("path")?.getAttribute("d")?.trim().endsWith("Z"),
+        haloIsEllipse: halo.querySelector("ellipse") !== null,
         visualOverflow: getComputedStyle(visual).overflow,
         haloStraddlesTop: haloBounds.top < visualBounds.top && haloBounds.bottom > visualBounds.top,
         scribbleExtendsPastImage: scribbleBounds.bottom > visualBounds.bottom,
@@ -114,7 +133,13 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
         waveHeight: waves.getBoundingClientRect().height,
       };
     });
-    expect(composition.borderRadii.every(radius => radius > 0), `image corners should be rounded at ${width}px`).toBe(true);
+    expect(composition.borderRadii.every(radius => radius === 0), `the rectangular photo container should not add corner radii at ${width}px`).toBe(true);
+    expect(composition.clipPath, `the photo should use the organic SVG clip at ${width}px`).toContain("okado-hero-photo-clip");
+    expect(composition.clipPathUnits, `the SVG clip should scale with the photo container at ${width}px`).toBe("objectBoundingBox");
+    expect(composition.clipPathIsClosed, `the photo clip should have a closed organic edge at ${width}px`).toBe(true);
+    expect(composition.haloIsEllipse, `the independent lilac halo should use a fully rounded shape at ${width}px`).toBe(true);
+    expect(Math.abs(composition.pictureRight - width), `the image's straight edge should reach the viewport edge at ${width}px`).toBeLessThan(1);
+    expect(Number(composition.haloZIndex), `the lilac halo should sit behind the photo at ${width}px`).toBeLessThan(Number(composition.pictureZIndex));
     expect(composition.visualOverflow, `the image should not clip the decorative scribble at ${width}px`).toBe("visible");
     if (width >= 768) {
       expect(composition.haloStraddlesTop, `the lilac halo should sit behind the image's upper edge at ${width}px`).toBe(true);
@@ -132,10 +157,8 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
       expect(overlap, "the editorial image must not cover the Hero heading at 320px").toBe(false);
     }
 
-    if (captureWidths.has(width)) {
-      await page.screenshot({ path: testInfo.outputPath(`homepage-da02-da03-${width}.png`), fullPage: false, animations: "disabled" });
-      await hero.screenshot({ path: testInfo.outputPath(`homepage-da02-da03-hero-${width}.png`), animations: "disabled" });
-    }
+    await page.screenshot({ path: testInfo.outputPath(`homepage-hero-mask-${width}x${height}.png`), fullPage: false, animations: "disabled" });
+    await hero.screenshot({ path: testInfo.outputPath(`homepage-hero-mask-section-${width}x${height}.png`), animations: "disabled" });
   }
 
   expect(errors).toEqual([]);

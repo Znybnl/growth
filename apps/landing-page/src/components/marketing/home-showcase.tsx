@@ -83,6 +83,13 @@ export function HomeHero() {
         className={styles.heroVisualDplus}
         aria-label="Commerçante souriante consultant son téléphone dans sa boutique"
       >
+        <svg className={styles.heroClipDefinitionsDplus} aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="okado-hero-photo-clip" clipPathUnits="objectBoundingBox">
+              <path d="M1 0 C.80 .025 .58 .08 .43 .14 C.24 .22 .11 .31 .08 .43 C.04 .58 .12 .70 .19 .80 C.27 .92 .19 .97 .42 1 C.62 1 .82 1 1 1 L1 0 Z" />
+            </clipPath>
+          </defs>
+        </svg>
         <picture className={styles.heroPhotoPictureDplus}>
           <source media="(max-width: 767px)" srcSet={heroEditorialPhotoMobile.src} type="image/webp" />
           <Image
@@ -96,11 +103,8 @@ export function HomeHero() {
             quality={88}
           />
         </picture>
-        <svg className={styles.heroPhotoHaloDplus} viewBox="0 0 300 300" aria-hidden="true">
-          <path d="M147 5c72-7 144 37 148 111 4 75-44 174-121 181C95 304 15 246 5 168-6 87 65 13 147 5z" fill="#cbb5fa" />
-        </svg>
-        <svg className={styles.heroPhotoMaskDplus} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 0h242c-81 111-66 207 10 292 69 77 19 178-61 243-74 60-65 159 0 230 52 57 42 152-10 235H0z" fill="#faf7f2" />
+        <svg className={styles.heroPhotoHaloDplus} viewBox="0 0 320 320" aria-hidden="true">
+          <ellipse cx="160" cy="160" rx="150" ry="136" transform="rotate(-14 160 160)" fill="#cbb5fa" />
         </svg>
         <svg className={styles.heroScribbleDplus} viewBox="0 0 520 230" aria-hidden="true">
           <path d="M7 208C79 130 187 26 252 22c32-2 17 42-49 90-38 28-86 48-81 62 8 22 107-38 186-60 73-20 126-17 185-34" fill="none" stroke="#dfff65" strokeLinecap="round" strokeLinejoin="round" strokeWidth="13" />

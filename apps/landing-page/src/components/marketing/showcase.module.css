@@ -368,11 +368,11 @@
 .heroAssuranceDplus li + li::before { width: 0.32rem; height: 0.32rem; flex: 0 0 auto; margin-right: 0.45rem; border-radius: 50%; background: var(--hero-editorial-violet); content: ""; }
 .heroAssuranceDplus svg { width: 1.1875rem; height: 1.1875rem; flex: 0 0 auto; color: var(--hero-editorial-plum); stroke-width: 1.9; }
 .heroVisualDplus { position: relative; z-index: 2; isolation: isolate; display: block; width: 100%; min-height: 0; aspect-ratio: 1.58; overflow: visible; margin: 0; background: var(--hero-editorial-paper); }
-.heroPhotoPictureDplus { position: absolute; z-index: 1; inset: 0; display: block; overflow: hidden; border-radius: clamp(1.75rem, 4vw, 3.5rem); }
+.heroClipDefinitionsDplus { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.heroPhotoPictureDplus { position: absolute; z-index: 1; inset: 0; display: block; overflow: hidden; border-radius: 0; clip-path: url(#okado-hero-photo-clip); }
 .heroPhotoDplus { object-fit: cover; object-position: 55% center; }
-.heroPhotoMaskDplus { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.heroPhotoHaloDplus { position: absolute; z-index: 0; top: -5%; left: 7%; width: 18rem; pointer-events: none; }
-.heroPhotoHaloDplus path { fill: var(--hero-editorial-lilac); }
+.heroPhotoHaloDplus { position: absolute; z-index: 0; top: -3%; left: -1%; width: clamp(16rem, 24vw, 23rem); height: auto; overflow: visible; pointer-events: none; }
+.heroPhotoHaloDplus ellipse { fill: var(--hero-editorial-lilac); }
 .heroScribbleDplus { position: absolute; z-index: 6; bottom: -1%; left: -3%; width: min(64%, 32.5rem); overflow: visible; pointer-events: none; }
 .heroCornerDplus { position: absolute; z-index: 0; top: 0; left: 0; display: none; width: clamp(8rem, 13vw, 12rem); height: auto; opacity: 0.7; pointer-events: none; }
 .heroExclamationDplus { position: absolute; z-index: 1; top: 36%; right: 1%; display: none; width: clamp(3.25rem, 6vw, 5rem); height: auto; overflow: visible; pointer-events: none; }
@@ -396,7 +396,7 @@
   .heroActionsDplus > a { width: auto; }
   .heroVisualDplus { aspect-ratio: 1.58; }
   .heroExclamationDplus { top: 34%; right: 3%; }
-  .heroPhotoHaloDplus { top: -5%; left: 6%; width: 15rem; }
+  .heroPhotoHaloDplus { top: -2%; left: 4%; width: clamp(14rem, 28vw, 18rem); }
   .heroWaveDplus { height: 7.25rem; }
 }
 
