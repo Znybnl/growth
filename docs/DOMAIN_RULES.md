@@ -48,6 +48,10 @@ terminé reste affiché séparément ; aucun droit ni donnée de facturation n'e
 modifié par le tableau de Pilotage.
 Les totaux restent globaux lorsque l'annuaire des utilisateurs est filtré.
 
+### Titulaire de l’essai et de l’abonnement — #979
+
+Chaque établissement est lié à un utilisateur titulaire. Cet utilisateur porte les dates d’essai et d’abonnement. Les parcours marchands et publics utilisent les échéances du titulaire de l’établissement. Une campagne publique applique ce droit même sans session utilisateur. Les échéances sont enregistrées au niveau du titulaire. Le rattachement de plusieurs établissements au même titulaire ne crée qu’un seul droit commercial.
+
 ### Dernière connexion dans Pilotage — #411
 
 Chaque ligne affiche la dernière connexion réussie de son utilisateur, fournie
