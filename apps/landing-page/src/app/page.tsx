@@ -25,6 +25,12 @@ const playfairDisplay = localFont({
   display: "swap",
   variable: "--font-dplus-playfair",
 });
+const manrope = localFont({
+  src: "../assets/fonts/manrope-variable-latin.woff2",
+  weight: "200 800",
+  display: "swap",
+  variable: "--font-hero-manrope",
+});
 
 export const metadata = pageMetadata("/", "Jeux par QR code pour commerces : roue et ticket à gratter | Okado",
   "Donnez à vos clients une raison de revenir avec une roue ou un ticket à gratter par QR code. Jeux personnalisables, lots et retraits suivis. Essai de 30 jours.");
@@ -43,7 +49,7 @@ const faqs = [
 ];
 
 export default function IndexPage() {
-  return <main id="contenu" className={`${styles.home} okado-dplus ${playfairDisplay.variable}`}>
+  return <main id="contenu" className={`${styles.home} okado-dplus ${playfairDisplay.variable} ${manrope.variable}`}>
     <PageSchema path="/" name="Okado — jeux par QR code" faqs={faqs} />
     <HomeHero />
     <TrustBar />

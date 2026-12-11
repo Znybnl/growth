@@ -330,48 +330,53 @@
   .homeModelDialog { padding: 1.125rem; }
 }
 
-/* DA-02 / DA-03: approved D+ header, reassurance and H1 Hero. */
+/* Creative Editorial — approved palette and full-bleed campaign composition. */
 .heroDplus {
-  --hero-glossy-plum: #503653;
-  --hero-glossy-porcelain-rgb: 216 200 184;
-  --hero-glossy-ivory: #f7f2ec;
-  --hero-glossy-champagne: #a17d57;
-  --hero-glossy-ink: #2b2630;
+  --hero-editorial-violet: #6c00f6;
+  --hero-editorial-plum: #211326;
+  --hero-editorial-paper: #faf7f2;
+  --hero-editorial-lilac: #cbb5fa;
+  --hero-editorial-lime: #dfff65;
+  --hero-editorial-deep: #49128c;
   position: relative;
   isolation: isolate;
-  display: grid;
-  width: min(calc(100% - var(--dplus-gutter) - var(--dplus-gutter)), var(--dplus-container-standard));
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: clamp(2.5rem, 4vw, 4rem);
-  margin: 0 auto;
-  padding: clamp(3rem, 5vw, 4.5rem) clamp(0px, 2.78vw, 2.5rem);
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 2.5rem;
+  overflow: hidden;
+  margin: 0;
+  padding: 2.5rem 0 5.75rem;
+  background: var(--hero-editorial-paper);
+  color: var(--hero-editorial-plum);
 }
-.heroDplus::before { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; background: radial-gradient(ellipse at 78% 42%, rgb(var(--hero-glossy-porcelain-rgb) / 0.3), transparent 38%), linear-gradient(112deg, var(--hero-glossy-ivory) 0%, #fffcf9 57%, #f2ece6 100%); content: ""; transform: translateX(-50%); }
-.heroCopyDplus { width: 100%; max-width: 34rem; }
-.heroEyebrowDplus { margin: 0 0 1.25rem; color: var(--hero-glossy-plum); font-size: 0.75rem; font-weight: 750; letter-spacing: 0.12em; line-height: 1.55; text-transform: uppercase; }
-.heroTitleDplus { max-width: none; color: var(--hero-glossy-ink); font-family: var(--dplus-display-font); font-size: clamp(3rem, 4.8vw, 4.5rem); font-weight: 400; letter-spacing: -0.035em; line-height: 1.03; text-wrap: balance; }
-.heroTitleDplus > span, .heroTitleDplus > em { display: block; }
-.heroTitleDplus > em { color: var(--hero-glossy-plum); font-style: normal; }
-.heroDescriptionDplus { max-width: 38rem; margin: 1.5rem 0 0; color: var(--dplus-muted); font-size: clamp(1rem, 1.35vw, 1.125rem); line-height: 1.65; text-wrap: pretty; }
-.heroActionsDplus { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.75rem; }
-.heroActionsDplus > a { min-height: 3.5rem; font-size: 1rem; }
-.heroActionsDplus > .heroSecondaryDplus { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border: 1px solid var(--dplus-border); border-radius: var(--dplus-radius-button); color: var(--dplus-ink); background: var(--dplus-sheet); font-weight: 650; text-decoration: none; transition: color var(--dplus-motion-standard), border-color var(--dplus-motion-standard), background-color var(--dplus-motion-standard); }
-.heroActionsDplus > .heroSecondaryDplus:hover { border-color: var(--dplus-violet); color: var(--dplus-violet); background: var(--dplus-lavender); }
-.heroAssuranceDplus { flex-basis: 100%; margin: 0; color: var(--dplus-muted); font-size: 0.875rem; line-height: 1.5; }
-.heroVisualDplus { position: relative; isolation: isolate; width: 100%; aspect-ratio: 1.18; overflow: hidden; margin: 0; border: 1px solid rgb(80 54 83 / 0.16); border-radius: var(--dplus-radius-composition); background: radial-gradient(ellipse at 86% 14%, rgb(161 125 87 / 0.12), transparent 31%), radial-gradient(ellipse at 18% 18%, rgb(var(--hero-glossy-porcelain-rgb) / 0.42), transparent 46%), linear-gradient(135deg, var(--hero-glossy-ivory) 0%, #fffcf9 60%, #f3eee8 100%); box-shadow: var(--dplus-shadow-hero); }
-.heroVisualDplus::before { position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: radial-gradient(circle at 83% 19%, rgb(255 255 255 / 0.78) 0 7%, transparent 7.5%); content: ""; }
-.heroOrbitDplus { z-index: 0; top: 50%; left: 50%; color: var(--hero-glossy-plum); opacity: 0.12; transform: translate(-50%, -50%) rotate(-12deg); }
-.heroSparkleDplus { z-index: 1; top: 14%; right: 12%; width: 1rem; color: var(--hero-glossy-champagne); }
-.heroPosterDplus { position: absolute; z-index: 2; top: 10%; left: 5%; width: 43%; height: auto; filter: drop-shadow(0 16px 18px rgb(48 32 57 / 0.15)); transform: rotate(-6deg); }
-.heroPhoneDplus { position: absolute; z-index: 3; top: 2%; right: 6%; width: clamp(11.25rem, 16vw, 14.875rem); overflow: hidden; padding: 5px; border: 1px solid var(--hero-glossy-plum); border-radius: 1.8rem; background: var(--hero-glossy-plum); box-shadow: 0 18px 34px rgb(43 38 48 / 0.2); }
-.heroGameDplus { display: block; width: 100%; height: auto; aspect-ratio: 9 / 19.5; border-radius: 1.35rem; object-fit: contain; }
-.heroRewardDplus { position: absolute; z-index: 4; right: 4%; bottom: 5%; display: flex; width: min(58%, 16rem); min-height: 3.75rem; align-items: center; gap: 0.625rem; padding: 0.625rem 0.875rem; border-radius: 1rem; background: #ffffff; box-shadow: 0 12px 28px rgb(48 32 57 / 0.16); }
-.heroRewardDplus > span:first-child { display: grid; width: 1.75rem; height: 1.75rem; flex: 0 0 auto; place-items: center; border-radius: 50%; color: var(--dplus-success); background: #e8f4ec; }
-.heroRewardDplus svg { width: 1rem; height: 1rem; stroke-width: 2.4; }
-.heroRewardDplus > span:last-child { display: grid; gap: 0.05rem; min-width: 0; }
-.heroRewardDplus strong { color: var(--dplus-ink); font-size: 0.8125rem; line-height: 1.35; }
-.heroRewardDplus small { color: var(--dplus-muted); font-size: 0.75rem; line-height: 1.35; }
+.heroCopyDplus { position: relative; z-index: 2; width: min(calc(100% - 2rem), 52rem); margin-inline: auto; }
+.heroTitleDplus { position: relative; max-width: none; margin: 0; color: var(--hero-editorial-plum); font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(2.5rem, 7.8vw, 3.75rem); font-weight: 800; letter-spacing: -0.075em; line-height: 1.015; text-wrap: pretty; }
+.heroTitleDplus > span { display: block; width: fit-content; max-width: 100%; }
+.heroTitleHighlightDplus { position: relative; z-index: 0; white-space: normal; }
+.heroTitleHighlightDplus::before { position: absolute; z-index: -1; inset: 19% -0.12em 5%; border-radius: 46% 7% 41% 5% / 27% 32% 19% 23%; background: var(--hero-editorial-lime); content: ""; transform: rotate(-1.25deg); }
+.heroDescriptionDplus { max-width: 42rem; margin: 1.375rem 0 0; color: var(--hero-editorial-plum); font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.0625rem, 2vw, 1.375rem); font-weight: 500; line-height: 1.52; text-wrap: pretty; }
+.heroActionsDplus { display: flex; flex-direction: column; align-items: stretch; gap: 0.75rem; margin-top: 1.75rem; }
+.heroActionsDplus > a { min-height: 3.75rem; justify-content: center; padding: 0.875rem 1.25rem; border: 1.5px solid transparent; border-radius: 999px; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: 1rem; font-weight: 750; line-height: 1.25; text-decoration: none; }
+.heroActionsDplus > .heroPrimaryDplus { color: #fff; background: var(--hero-editorial-violet); box-shadow: 0 8px 18px rgb(108 0 246 / 0.17); }
+.heroActionsDplus > .heroPrimaryDplus:hover { background: #5900c8; }
+.heroActionsDplus > .heroSecondaryDplus { color: var(--hero-editorial-plum); background: transparent; border-color: var(--hero-editorial-plum); }
+.heroActionsDplus > .heroSecondaryDplus:hover { color: var(--hero-editorial-violet); background: rgb(203 181 250 / 0.28); border-color: var(--hero-editorial-violet); }
+.heroActionsDplus > a:focus-visible { outline: 3px solid var(--hero-editorial-violet); outline-offset: 4px; }
+.heroAssuranceDplus { display: flex; flex-wrap: wrap; gap: 0.75rem 1.125rem; margin: 1.5rem 0 0; padding: 0; color: var(--hero-editorial-plum); font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: 0.8125rem; font-weight: 650; line-height: 1.45; list-style: none; }
+.heroAssuranceDplus li { display: inline-flex; min-width: 0; align-items: center; gap: 0.4rem; }
+.heroAssuranceDplus li + li::before { width: 0.32rem; height: 0.32rem; flex: 0 0 auto; margin-right: 0.45rem; border-radius: 50%; background: var(--hero-editorial-violet); content: ""; }
+.heroAssuranceDplus svg { width: 1.1875rem; height: 1.1875rem; flex: 0 0 auto; color: var(--hero-editorial-plum); stroke-width: 1.9; }
+.heroVisualDplus { position: relative; z-index: 2; isolation: isolate; display: block; width: 100%; min-height: 0; aspect-ratio: 1.58; overflow: hidden; margin: 0; background: var(--hero-editorial-lilac); }
+.heroPhotoPictureDplus { position: absolute; inset: 0; display: block; }
+.heroPhotoDplus { object-fit: cover; object-position: 55% center; }
+.heroPhotoMaskDplus { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.heroPhotoHaloDplus { position: absolute; z-index: 2; top: -6%; left: -7%; width: clamp(10rem, 14vw, 14rem); pointer-events: none; }
+.heroPhotoHaloDplus path { fill: var(--hero-editorial-lilac); }
+.heroScribbleDplus { position: absolute; z-index: 4; bottom: -6%; left: -3%; width: min(64%, 32.5rem); overflow: visible; pointer-events: none; }
+.heroCornerDplus { position: absolute; z-index: 0; top: 0; left: 0; display: none; width: clamp(8rem, 13vw, 12rem); height: auto; opacity: 0.7; pointer-events: none; }
+.heroExclamationDplus { position: absolute; z-index: 1; top: 36%; right: 1%; display: none; width: clamp(3.25rem, 6vw, 5rem); height: auto; overflow: visible; pointer-events: none; }
+.heroWaveDplus { position: absolute; z-index: 5; right: 0; bottom: -1px; left: 0; display: block; width: 100%; height: 4.75rem; pointer-events: none; }
 
 .dplusTrustBar { border-block: 1px solid #e8dfea; background: #fffaf8; }
 .dplusTrustList { display: grid; width: min(calc(100% - var(--dplus-gutter) - var(--dplus-gutter)), var(--dplus-container-standard)); grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 auto; padding: 1rem clamp(0px, 2.78vw, 2.5rem); list-style: none; }
@@ -383,36 +388,34 @@
 .dplusTrustList small { color: var(--dplus-muted); font-size: 0.8125rem; line-height: 1.4; }
 
 @media (max-width: 63.999rem) {
-  .heroDplus { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; padding-top: 3.25rem; padding-bottom: 3rem; }
-  .heroCopyDplus { max-width: 46rem; margin-inline: auto; text-align: center; }
-  .heroTitleDplus { max-width: 20ch; margin-inline: auto; font-size: clamp(3rem, 7vw, 4.5rem); }
-  .heroDescriptionDplus { margin-inline: auto; }
-  .heroActionsDplus { justify-content: center; }
-  .heroVisualDplus { width: 100%; max-width: 50rem; aspect-ratio: 1.35; margin-inline: auto; }
-  .heroPosterDplus { top: 8%; left: 12%; width: 42%; }
-  .heroPhoneDplus { top: 5%; right: 13%; width: clamp(10.625rem, 28vw, 13.75rem); }
-  .heroRewardDplus { right: 7%; bottom: 5%; }
+  .heroDplus { gap: 2rem; padding-top: 2.125rem; padding-bottom: 5.5rem; }
+  .heroCopyDplus { text-align: left; }
+  .heroTitleDplus { font-size: clamp(2.75rem, 7.2vw, 4.25rem); }
+  .heroDescriptionDplus { font-size: clamp(1.0625rem, 2.5vw, 1.25rem); }
+  .heroActionsDplus { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .heroActionsDplus > a { width: auto; }
+  .heroVisualDplus { aspect-ratio: 1.58; }
+  .heroExclamationDplus { top: 34%; right: 3%; }
+  .heroPhotoHaloDplus { left: -10%; width: 13rem; }
 }
 
 @media (max-width: 47.999rem) {
-  .heroDplus { width: calc(100% - 2rem); gap: 1.75rem; padding: 2.5rem 0 2rem; }
-  .heroCopyDplus { text-align: left; }
-  .heroEyebrowDplus { max-width: 25rem; margin-bottom: 1rem; font-size: 0.6875rem; }
-  .heroTitleDplus { max-width: none; margin: 0; font-size: clamp(2.25rem, 10.4vw, 2.625rem); line-height: 1.04; }
-  .heroDescriptionDplus { margin-top: 1.125rem; font-size: 1rem; line-height: 1.6; }
+  .heroDplus { gap: 1.625rem; padding-top: 1.75rem; padding-bottom: 4.875rem; }
+  .heroCopyDplus { width: calc(100% - 2rem); }
+  .heroTitleDplus { font-size: clamp(2.375rem, 10.2vw, 3rem); line-height: 1.04; letter-spacing: -0.075em; }
+  .heroTitleDplus > span:not(.heroTitleHighlightDplus) { white-space: nowrap; }
+  .heroTitleHighlightDplus { width: fit-content; }
+  .heroDescriptionDplus { margin-top: 1.125rem; font-size: 1rem; line-height: 1.55; }
   .heroActionsDplus { flex-direction: column; align-items: stretch; gap: 0.625rem; margin-top: 1.375rem; }
-  .heroActionsDplus > a { width: 100%; min-height: 3.375rem; font-size: 1rem; }
-  .heroAssuranceDplus { margin-top: 0.25rem; font-size: 0.8125rem; }
-  .heroVisualDplus { aspect-ratio: 1.05; border-radius: 1.5rem; }
-  .heroPosterDplus { top: 13%; left: 4%; width: 44%; transform: rotate(-6deg); }
-  .heroPhoneDplus { top: 3%; right: 5%; width: clamp(7.5rem, 37vw, 9.0625rem); padding: 4px; border-radius: 1.45rem; }
-  .heroGameDplus { border-radius: 1.05rem; }
-  .heroRewardDplus { right: 3%; bottom: 5%; width: min(66%, 15rem); min-height: 3.25rem; gap: 0.5rem; padding: 0.5rem 0.625rem; border-radius: 0.875rem; }
-  .heroRewardDplus > span:first-child { width: 1.5rem; height: 1.5rem; }
-  .heroRewardDplus strong { font-size: 0.75rem; }
-  .heroRewardDplus small { font-size: 0.6875rem; }
-  .heroSparkleDplus { top: 7%; right: 12%; width: 0.75rem; }
-  .heroOrbitDplus { width: 96%; }
+  .heroActionsDplus > a { width: 100%; min-height: 3.5rem; font-size: 0.9375rem; }
+  .heroAssuranceDplus { gap: 0.625rem 0.75rem; margin-top: 1rem; font-size: 0.75rem; }
+  .heroAssuranceDplus li { gap: 0.3rem; }
+  .heroAssuranceDplus li + li::before { margin-right: 0.2rem; }
+  .heroAssuranceDplus svg { width: 1rem; height: 1rem; }
+  .heroVisualDplus { aspect-ratio: 1.18; }
+  .heroPhotoDplus { object-position: 52% center; }
+  .heroPhotoHaloDplus { display: none; }
+  .heroScribbleDplus { bottom: -16%; left: -7%; width: 75%; }
   .dplusTrustList { width: min(calc(100% - 2rem), 34rem); grid-template-columns: 1fr; padding: 0.375rem 0; }
   .dplusTrustList li { justify-content: flex-start; gap: 0.75rem; padding: 0.625rem 0.25rem; }
   .dplusTrustList li + li { border-top: 1px solid #e8dfea; border-left: 0; }
@@ -421,7 +424,22 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroActionsDplus > .heroSecondaryDplus { transition: none; }
+  .heroActionsDplus > a { transition: none; }
+}
+
+@media (min-width: 72rem) {
+  .heroDplus { display: grid; min-height: min(58rem, max(43rem, calc(100svh - 5.25rem))); grid-template-columns: minmax(0, 0.535fr) minmax(0, 0.465fr); gap: 0; padding: 2.5rem 0 5.5rem; }
+  .heroCopyDplus { grid-column: 1; grid-row: 1; width: auto; max-width: 53rem; align-self: center; margin-left: max(1.5rem, calc((100vw - 1320px) / 2)); padding: 1rem clamp(1.5rem, 3vw, 3rem) 1rem 0; }
+  .heroTitleDplus { font-size: clamp(4rem, 5.15vw, 6rem); line-height: 1.005; }
+  .heroTitleDplus > span { white-space: nowrap; }
+  .heroDescriptionDplus { font-size: clamp(1.125rem, 1.45vw, 1.375rem); }
+  .heroActionsDplus { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .heroActionsDplus > a { width: auto; padding-inline: clamp(1.125rem, 1.65vw, 1.625rem); }
+  .heroVisualDplus { grid-column: 2; grid-row: 1; min-height: 100%; aspect-ratio: auto; }
+  .heroPhotoDplus { object-position: 57% center; }
+  .heroCornerDplus { display: block; }
+  .heroExclamationDplus { display: block; }
+  .heroWaveDplus { height: 5.25rem; }
 }
 
 /* DA-04: editorial benefit compositions from the approved D+ mockup. */
@@ -529,10 +547,6 @@
   .da05Copy { padding: 1rem .875rem; }
   .da05Actions { align-items: stretch; flex-direction: column; gap: .875rem; margin-top: 1.375rem; }
   .da05Actions > a { width: 100%; justify-content: center; }
-}
-
-@media (max-width: 22.5rem) {
-  .heroVisualDplus { aspect-ratio: .82; }
 }
 
 /* DA-08 — Bento marchand fidèle à la maquette D+. */

@@ -427,6 +427,10 @@ correctifs applicatifs restent soumis à PR et validation de publication.
   `cta=explore_product`, `location=blog_article`. `start_trial` est
   réservé au véritable lien vers l'inscription de l'application. La
   destination et le libellé visibles ne changent pas.
+- Sur la page d'accueil, le CTA secondaire du Hero « Voir comment ça marche »
+  utilise `cta=explore_product`, `location=hero` et pointe vers l'ancre
+  `#fonctionnement` (destination normalisée `/`). Le CTA « Créer mon premier
+  jeu » conserve `cta=start_trial` vers `/inscription`.
 - Les trois UTM explicites utilisent une validation commune de codes courts ;
   les points sont admis pour une source telle que `chatgpt.com`. Les CTA vers
   `/inscription` ou `/connexion` transmettent uniquement ces valeurs validées

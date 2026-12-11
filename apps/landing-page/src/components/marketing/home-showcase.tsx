@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image, { getImageProps } from "next/image";
-import { ArrowRight, Check, LockKeyhole, MapPin, QrCode, ScanLine } from "lucide-react";
+import { ArrowRight, Check, CreditCard, Gift, Handshake, LockKeyhole, MapPin, QrCode, ScanLine } from "lucide-react";
 import merchantDashboard from "../../../public/images/homepage/da-08-09/merchant/dashboard-overview.webp";
 import merchantDashboardMobile from "../../../public/images/homepage/da-08-09/merchant/dashboard-mobile.webp";
 import merchantGamePreview from "../../../public/images/homepage/catalog/catalog-beauty-pop.webp";
@@ -13,8 +13,8 @@ import step03CustomerPlays from "../../../public/images/homepage/how-it-works/st
 import step04PrizeEmail from "../../../public/images/homepage/how-it-works/step-04-prize-email.webp";
 import posterMaisonBotanique from "../../../public/images/homepage/da-04-05/poster-maison-botanique.svg";
 import posterAgenceVoyage from "../../../public/images/homepage/da-04-05/poster-agence-voyage.svg";
-import heroPoster from "../../../public/images/homepage/hero/maison-sepia-poster-elegance.webp";
-import heroGame from "../../../public/images/homepage/hero/maison-sepia-signature-glossy.webp";
+import heroEditorialPhoto from "../../../public/images/homepage/hero/hero-creative-editorial.webp";
+import heroEditorialPhotoMobile from "../../../public/images/homepage/hero/hero-creative-editorial-mobile.webp";
 import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-desktop.webp";
 import beautySectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-mobile.webp";
 import restaurantSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-33-restaurant-desktop.webp";
@@ -37,13 +37,18 @@ export function HomeHero() {
       className={styles.heroDplus}
       aria-labelledby="home-hero-title"
     >
+      <svg className={styles.heroCornerDplus} viewBox="0 0 300 210" aria-hidden="true">
+        <path d="M0 0h210c8 50-7 91-54 111-43 18-88 11-126 43C15 165 7 186 0 210z" fill="#cbb5fa" />
+      </svg>
       <div className={styles.heroCopyDplus}>
-        <p className={styles.heroEyebrowDplus}>
-          Le marketing ludique des commerces de proximité
-        </p>
-        <h1 id="home-hero-title" className={`${styles.heroTitleDplus} dplus-h1`}>
-          <span>Faites jouer vos clients.</span>
-          <em>Donnez-leur envie de revenir.</em>
+        <svg className={styles.heroExclamationDplus} viewBox="0 0 90 76" aria-hidden="true">
+          <path d="M19 48 27 17M45 51 66 29M55 68l24-1" fill="none" stroke="#6c00f6" strokeLinecap="round" strokeWidth="8" />
+        </svg>
+        <h1 id="home-hero-title" className={styles.heroTitleDplus} aria-label="Faites jouer vos clients. Donnez-leur envie de revenir.">
+          <span>Faites jouer</span>{" "}
+          <span>vos clients.</span>{" "}
+          <span>Donnez-leur</span>{" "}
+          <span className={styles.heroTitleHighlightDplus}>envie de revenir.</span>
         </h1>
         <p className={styles.heroDescriptionDplus}>
           Créez des roues de la fortune et des tickets à gratter à votre image.
@@ -54,53 +59,58 @@ export function HomeHero() {
             href={`${APP_URL}/inscription`}
             trackingName="start_trial"
             trackingLocation="hero"
-            className="dplus-button dplus-button--primary dplus-hero-cta"
+            className={styles.heroPrimaryDplus}
           >
             Créer mon premier jeu
           </PrimaryButton>
-          <Link href="#demo" className={styles.heroSecondaryDplus}>
-            Tester un jeu <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-          <p className={styles.heroAssuranceDplus}>
-            30 jours gratuits · Sans carte bancaire · Sans engagement
-          </p>
+          <PrimaryButton
+            href="#fonctionnement"
+            trackingName="explore_product"
+            trackingLocation="hero"
+            appearance="secondary"
+            className={styles.heroSecondaryDplus}
+          >
+            Voir comment ça marche
+          </PrimaryButton>
         </div>
+        <ul className={styles.heroAssuranceDplus} aria-label="Conditions de l’essai Okado">
+          <li><Gift aria-hidden="true" /><span>30 jours gratuits</span></li>
+          <li><CreditCard aria-hidden="true" /><span>Sans carte bancaire</span></li>
+          <li><Handshake aria-hidden="true" /><span>Sans engagement</span></li>
+        </ul>
       </div>
       <figure
         className={styles.heroVisualDplus}
-        aria-label="Affiche et jeu de démonstration Maison Sépia"
+        aria-label="Commerçante souriante consultant son téléphone dans sa boutique"
       >
-        <span className={`${styles.heroOrbitDplus} dplus-motif-wheel`} aria-hidden="true" />
-        <span className={`${styles.heroSparkleDplus} dplus-motif-surprise`} aria-hidden="true" />
-        <Image
-          src={heroPoster}
-          alt="Affiche Maison Sépia avec QR code local de démonstration non opérationnel."
-          sizes="(min-width: 1024px) 290px, 44vw"
-          className={styles.heroPosterDplus}
-          fetchPriority="high"
-          loading="eager"
-        />
-        <div className={styles.heroPhoneDplus}>
+        <picture className={styles.heroPhotoPictureDplus}>
+          <source media="(max-width: 767px)" srcSet={heroEditorialPhotoMobile.src} type="image/webp" />
           <Image
-            src={heroGame}
-            alt="Jeu Signature Glossy de Maison Sépia : roue prune et porcelaine taupe, avec une réduction de 10 % à la prochaine visite."
-            sizes="(min-width: 1024px) 248px, 40vw"
-            className={styles.heroGameDplus}
+            src={heroEditorialPhoto}
+            alt="Commerçante souriante, en tablier prune, qui consulte son téléphone dans une boutique chaleureuse."
+            fill
+            sizes="(min-width: 1024px) 48vw, 100vw"
+            className={styles.heroPhotoDplus}
+            fetchPriority="high"
             loading="eager"
+            quality={88}
           />
-        </div>
-        <aside
-          className={styles.heroRewardDplus}
-          aria-label="Exemple de gain confirmé : moins dix pour cent à la prochaine visite"
-        >
-          <span aria-hidden="true"><Check /></span>
-          <span><strong>Gain confirmé</strong><small>−10 % à la prochaine visite</small></span>
-        </aside>
-        <figcaption className="sr-only">
-          Affiche Maison Sépia et aperçu du jeu Signature Glossy pour la même campagne.
-          La réduction de 10 % annoncée figure parmi les gains visibles sur la roue.
-        </figcaption>
+        </picture>
+        <svg className={styles.heroPhotoHaloDplus} viewBox="0 0 300 300" aria-hidden="true">
+          <path d="M147 5c72-7 144 37 148 111 4 75-44 174-121 181C95 304 15 246 5 168-6 87 65 13 147 5z" fill="#cbb5fa" />
+        </svg>
+        <svg className={styles.heroPhotoMaskDplus} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0h242c-81 111-66 207 10 292 69 77 19 178-61 243-74 60-65 159 0 230 52 57 42 152-10 235H0z" fill="#faf7f2" />
+        </svg>
+        <svg className={styles.heroScribbleDplus} viewBox="0 0 520 230" aria-hidden="true">
+          <path d="M7 208C79 130 187 26 252 22c32-2 17 42-49 90-38 28-86 48-81 62 8 22 107-38 186-60 73-20 126-17 185-34" fill="none" stroke="#dfff65" strokeLinecap="round" strokeLinejoin="round" strokeWidth="13" />
+        </svg>
       </figure>
+      <svg className={styles.heroWaveDplus} viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 53c179-38 280 35 463 12 193-24 295-19 459 12 185 35 338 4 518-30v73H0z" fill="#49128c" />
+        <path d="M0 81c199-30 332 16 512 5 207-13 341-6 491 13 179 22 293-4 437-22v43H0z" fill="#6c00f6" />
+        <path d="M0 101c233-15 394 6 581 0 183-7 332 2 493 11 158 9 250-4 366-13v21H0z" fill="#cbb5fa" />
+      </svg>
     </section>
   );
 }

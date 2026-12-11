@@ -342,6 +342,25 @@ test("les pages et CTA conservent uniquement le contexte d’acquisition autoris
   });
 });
 
+test("accueil : CTA voir comment ça marche garde son attribution", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({
+    version: ANALYTICS_CONSENT_VERSION, choice: "accepted", decidedAt: Date.now(),
+  })), url: baseURL! }]);
+  const events = await capturePackets(page);
+  await page.goto("/?utm_source=fixture&utm_medium=seo&utm_campaign=hero_secondary");
+  await page.getByRole("region", { name: /Faites jouer vos clients/ })
+    .getByRole("link", { name: "Voir comment ça marche", exact: true }).click();
+  await expect(page).toHaveURL(/#fonctionnement$/);
+  await expect(page.locator("#fonctionnement")).toBeInViewport();
+  await expect.poll(() => events.filter(event => event.event === "marketing_cta_clicked" &&
+    event.properties.cta === "explore_product" && event.properties.location === "hero").length).toBe(1);
+  expect(events.find(event => event.event === "marketing_cta_clicked" && event.properties.location === "hero")!.properties).toMatchObject({
+    cta: "explore_product", page: "/", location: "hero", destination: "/",
+    utmSource: "fixture", utmMedium: "seo", utmCampaign: "hero_secondary",
+  });
+  expect(JSON.stringify(events)).not.toMatch(/email=|private@|hero_secondary@example/);
+});
+
 test("accueil : CTA et mécanique après consentement", async ({ page }) => {
   const events = await capturePackets(page);
   await page.route("https://app.okado.app/inscription**", route =>

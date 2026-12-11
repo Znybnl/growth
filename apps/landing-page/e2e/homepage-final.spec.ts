@@ -35,12 +35,11 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   ]);
   expect(heroPalette).toBe("#6c00f6");
   expect(heroButtonColor).toBe(navigationButtonColor);
-  const heroVisualBackground = await hero.locator("figure").evaluate(element => getComputedStyle(element).backgroundImage);
-  expect(heroVisualBackground).toContain("161, 125, 87");
-  expect(heroVisualBackground).toContain("216, 200, 184");
-  expect(heroVisualBackground).toContain("247, 242, 236");
-  expect(heroVisualBackground).not.toContain("234, 216, 249");
-  await expect(page.getByAltText(/roue prune et porcelaine taupe/)).toBeVisible();
+  const heroVisualBackground = await hero.locator("figure").evaluate(element => getComputedStyle(element).backgroundColor);
+  expect(heroVisualBackground).toBe("rgb(203, 181, 250)");
+  const heroTitleFont = await heroTitle.evaluate(element => getComputedStyle(element).fontFamily);
+  expect(heroTitleFont).toMatch(/manrope/i);
+  await expect(page.getByAltText(/Commerçante souriante/)).toBeVisible();
   const gallery = page.locator("#modeles");
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
   const activityFilter = gallery.getByRole("group", { name: "Filtrer par activité" });
@@ -105,7 +104,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
 
   await page.addScriptTag({ content: axe.source });
   const audit = await page.evaluate(async () => {
-    const roots = [document.querySelector("#demo"), document.querySelector("#modeles")].filter((root): root is Element => root !== null);
+    const roots = [document.querySelector("#hero"), document.querySelector("#demo"), document.querySelector("#modeles")].filter((root): root is Element => root !== null);
     const result = await (window as unknown as { axe: { run: (context: Element[]) => Promise<{ violations: Array<{ id: string; impact: string | null; nodes: Array<{ target: string[] }> }> }> } }).axe.run(roots);
     return { violations: result.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(node => node.target) })) };
   });
