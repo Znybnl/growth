@@ -254,7 +254,7 @@ test("@visual-1280 hero produit et sélecteur accessible", async ({ page }, info
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
-    await expect(hero.getByRole("img")).toHaveCount(2);
+    await expect(hero.getByRole("img")).toHaveCount(1);
     await expect(hero.getByRole("link")).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: info.outputPath(`home-${width}.png`) });
