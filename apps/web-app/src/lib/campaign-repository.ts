@@ -1234,7 +1234,8 @@ export async function getSupabaseCampaignSetupPerformance(
       .eq("campaign_id", campaignId).order("id").range(offset,end)),
     readAllRows((offset,end) => supabase
       .from("prizes")
-      .select("id,campaign_id,label,total_quantity,remaining_quantity,probability,estimated_unit_cost,purchase_required,created_at", { count: "exact" })
+      .select("id,campaign_id,label,total_quantity,remaining_quantity,probability,estimated_unit_cost,purchase_required,created_at,assignments:leads!leads_prize_id_fkey(prize_id)", { count: "exact" })
+      .limit(1, { referencedTable: "assignments" })
       .eq("campaign_id", campaignId).order("id").range(offset,end)),
     getCampaignLocalSettings(campaignId),
   ]);
@@ -1244,7 +1245,7 @@ export async function getSupabaseCampaignSetupPerformance(
   const actionsData = unwrapSupabaseResult(actionsResult, "Lecture des actions impossible");
   const prizesData = unwrapSupabaseResult(prizesResult, "Lecture des lots impossible");
 
-  return buildPerformanceBundle(
+  const performance = buildPerformanceBundle(
     merchant,
     [row],
     (actionsData as ActionRow[] | null) ?? [],
@@ -1252,7 +1253,11 @@ export async function getSupabaseCampaignSetupPerformance(
     [],
     [],
     { [campaignId]: localSettings },
-  )[0] ?? null;
+  )[0];
+  if (!performance) return null;
+
+  const prizes = (prizesData ?? []) as (PrizeRow & { assignments: { prize_id: string }[] })[];
+  return { ...performance, assignedPrizeIds: prizes.filter((prize) => prize.assignments?.length).map((prize) => prize.id) };
 }
 
 export async function getSupabasePublicCampaign(

@@ -44,7 +44,7 @@ beforeEach(() => {
     from(table) {
       let start = 0, end = 499, sourceIds;
       const query = {
-        select() { return query; }, eq() { return query; }, order() { return query; },
+        select() { return query; }, limit() { return query; }, eq() { return query; }, order() { return query; },
         neq() { return query; }, in(key, ids) { sourceIds = ids; return query; },
         range(a, b) { start = a; end = b; return query; }, returns() { return query; },
         insert() { return Promise.resolve({ error: null }); },
@@ -90,8 +90,10 @@ test("sauvegarde atomique et relecture réelles de la DAL : marqueur inconnu per
   const savedPrize = state.calls[0].p_prizes[0];
   assert.equal(state.calls[0].p_settings.prizeSettings[savedPrize.id].estimatedUnitCostKnown, false);
   assert.equal(savedPrize.estimated_unit_cost, 0);
+  savedPrize.assignments = [{ prize_id: savedPrize.id }];
   const result = await getSupabaseCampaignSetupPerformance(id, { id: "site", companyName: "Établissement fictif", industry: "Beauté" });
   assert.equal(result.prizes[0].estimatedUnitCostKnown, false);
+  assert.deepEqual(result.assignedPrizeIds, [savedPrize.id]);
   assert.equal(calculatePrizeBudget(result.prizes).complete, false);
   const explicitZero = parseCampaignSetupInput(payload({ id, title: "Test", prizes: [prize(20, 0, { id: savedPrize.id, remainingQuantity: null, estimatedUnitCostKnown: true })] }), "site");
   await updateCampaignSetupInSupabase(explicitZero);

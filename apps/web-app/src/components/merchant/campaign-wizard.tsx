@@ -928,6 +928,8 @@ export function CampaignWizard({
   const [shouldShowPrizeValidationMessages, setShouldShowPrizeValidationMessages] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const removedPrizes = useRef(new Map<string, WizardPrize>());
+  const pendingPrizeAlreadyWon = Boolean(pendingDeletePrize?.id &&
+    initialCampaign?.assignedPrizeIds?.includes(pendingDeletePrize.id));
   const [assignedPrizes, setAssignedPrizes] = useState<WizardPrize[]>([]);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -3262,17 +3264,20 @@ export function CampaignWizard({
       />
       <ValidationDialog
         open={Boolean(pendingDeletePrize)}
-        title="Supprimer ce lot ?"
-        description="Ce lot sera retiré de la composition en cours. Les probabilités des autres lots ne seront pas modifiées."
-        ctaLabel="Supprimer le lot"
-        secondaryCtaLabel={pendingDeletePrize?.id && initialCampaign?.prizes.some((prize) => prize.id === pendingDeletePrize.id) ? "Retirer des prochains tirages" : undefined}
-        onSecondaryAction={() => {
-          const prize = pendingDeletePrize && draft.prizes[pendingDeletePrize.index];
-          if (prize) retirePrizes([prize]);
-        }}
+        title={pendingPrizeAlreadyWon ? "Ce lot a déjà été gagné" : "Supprimer ce lot ?"}
+        description={pendingPrizeAlreadyWon
+          ? `« ${pendingDeletePrize ? draft.prizes[pendingDeletePrize.index]?.label : ""} » doit rester dans le jeu pour que les gagnants puissent le retirer.`
+          : "Ce lot sera retiré de la composition en cours. Les probabilités des autres lots ne seront pas modifiées."}
+        ctaLabel={pendingPrizeAlreadyWon ? "Retirer des prochains tirages" : "Supprimer le lot"}
         onClose={() => setPendingDeletePrize(null)}
         onAction={() => {
-          if (pendingDeletePrize) removePrize(pendingDeletePrize.id, pendingDeletePrize.index);
+          if (!pendingDeletePrize) return;
+          const prize = draft.prizes[pendingDeletePrize.index];
+          if (pendingPrizeAlreadyWon && prize) {
+            retirePrizes([prize]);
+            return;
+          }
+          removePrize(pendingDeletePrize.id, pendingDeletePrize.index);
           setPendingDeletePrize(null);
         }}
         cancelLabel="Annuler"

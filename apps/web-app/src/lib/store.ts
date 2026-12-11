@@ -2466,7 +2466,13 @@ export const getCampaignSetupPerformance = cache(async function getCampaignSetup
     return getCachedSupabaseCampaignSetupPerformance(campaignId, fallbackMerchant);
   }
 
-  return getCampaignPerformanceFromMemory(campaignId);
+  const performance = getCampaignPerformanceFromMemory(campaignId);
+  if (!performance) return null;
+
+  const assignedPrizeIds = store.leads.flatMap((lead) =>
+    lead.campaignId === campaignId && lead.prizeId ? [lead.prizeId] : [],
+  );
+  return { ...performance, assignedPrizeIds: [...new Set(assignedPrizeIds)] };
 });
 
 export const getMerchantDashboard = cache(async function getMerchantDashboard(
