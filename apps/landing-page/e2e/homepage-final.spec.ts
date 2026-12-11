@@ -36,7 +36,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   expect(heroPalette).toBe("#6c00f6");
   expect(heroButtonColor).toBe(navigationButtonColor);
   const heroVisualBackground = await hero.locator("figure").evaluate(element => getComputedStyle(element).backgroundColor);
-  expect(heroVisualBackground).toBe("rgb(203, 181, 250)");
+  expect(heroVisualBackground).toBe("rgb(250, 247, 242)");
   const heroTitleFont = await heroTitle.evaluate(element => getComputedStyle(element).fontFamily);
   expect(heroTitleFont).toMatch(/manrope/i);
   await expect(page.getByAltText(/Commerçante souriante/)).toBeVisible();
