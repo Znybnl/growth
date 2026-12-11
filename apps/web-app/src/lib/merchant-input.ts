@@ -511,6 +511,8 @@ export function parseCampaignSetupInput(input: unknown, merchantId: string): Cam
       id: normalizeString(prize.id, 120),
       label,
       totalQuantity: normalizeNullableInteger(prize.totalQuantity, 0, 1000000),
+      expectedRemainingQuantity: prize.expectedRemainingQuantity === undefined ? undefined
+        : normalizeNullableInteger(prize.expectedRemainingQuantity, 0, 1000000000),
       remainingQuantity: hasRemainingQuantity
         ? normalizeNullableInteger(prize.remainingQuantity, 0, 1000000000)
         : undefined,

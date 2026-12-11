@@ -901,6 +901,7 @@ export function CampaignWizard({
       actions: createAdminWizardActions(merchant),
     };
   });
+  const stockBaseline = useRef(new Map(initialCampaign?.prizes.map((prize) => [prize.id, prize.remainingQuantity])));
   const [stepIndex, setStepIndex] = useState(0);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousStepIndexRef = useRef(stepIndex);
@@ -1532,6 +1533,8 @@ export function CampaignWizard({
     try {
       const { response, payload } = await postCampaignSetup<{
         campaign?: { campaign?: { id?: string }; id?: string };
+        prizeId?: string;
+        current?: number | null;
         errorCode?: string;
         error?: unknown;
       }>({
@@ -1548,12 +1551,28 @@ export function CampaignWizard({
               url: normalizeUrl(action.url),
             }))
           : [],
-        prizes: draft.prizes.map((prize) => ({
-          ...prize,
-          probability: Number(prize.probability || 0),
-        })),
+        prizes: draft.prizes.map((prize) => {
+          const previous = prize.id ? stockBaseline.current.get(prize.id) : undefined;
+          const changed = prize.remainingQuantity !== previous;
+          return {
+            ...prize,
+            remainingQuantity: changed ? prize.remainingQuantity : undefined,
+            expectedRemainingQuantity: changed ? previous : undefined,
+            probability: Number(prize.probability || 0),
+          };
+        }),
       }, adminSaveEndpoint);
       if (!response.ok) {
+        if (response.status === 409 && payload?.errorCode === "stock_conflict" && payload.prizeId && payload.current !== undefined) {
+          const prize = draft.prizes.find((item) => item.id === payload.prizeId);
+          if (prize) {
+            stockBaseline.current.set(payload.prizeId, payload.current);
+            const message = `Le stock de « ${prize.label} » est maintenant de ${payload.current ?? "illimité"}. Enregistrez à nouveau pour confirmer votre saisie (${prize.remainingQuantity ?? "illimité"}), ou modifiez-la.`;
+            options?.onError?.(message);
+            if (!options?.suppressErrorDialog) setSaveError(message);
+            return null;
+          }
+        }
         const errorCode = payload?.errorCode ?? (
           isDuplicateCampaignSetupError({ message: payload?.error }) ? "duplicate_action" : undefined
         );
@@ -1574,6 +1593,9 @@ export function CampaignWizard({
       const campaignId = payload?.campaign?.campaign?.id ?? payload?.campaign?.id;
       if (campaignId) {
         const savedDraft = { ...draft, id: campaignId, isActive: targetIsActive };
+        for (const prize of draft.prizes) {
+          if (prize.id && prize.remainingQuantity !== undefined) stockBaseline.current.set(prize.id, prize.remainingQuantity);
+        }
         setDraft(savedDraft);
         setLastSavedDraftSnapshot(JSON.stringify(savedDraft));
         window.dispatchEvent(new Event("campaigns-updated"));

@@ -1,3 +1,14 @@
+export class PrizeStockConflict extends Error {
+  readonly prizeId: string;
+  readonly current: number | null;
+
+  constructor(prizeId: string, current: number | null) {
+    super("Le stock disponible a changé.");
+    this.prizeId = prizeId;
+    this.current = current;
+  }
+}
+
 export const CAMPAIGN_SETUP_ERROR_CODES = {
   validation: "validation",
   security: "security",

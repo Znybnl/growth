@@ -1,3 +1,4 @@
+import { PrizeStockConflict } from "@/lib/campaign-setup-errors";
 import { conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
 import { normalizeMerchantSignupNames } from "@/lib/merchant-signup-contract";
 import { hasLocalGoogleClickAcceptance } from "@/lib/google-click-acceptance";
@@ -709,7 +710,7 @@ function normalizeStore(rawStore: Store): Store {
     prizes: (rawStore.prizes ?? prizeSeed).map((prize) => ({
       ...prize,
       totalQuantity: prize.totalQuantity ?? null,
-      remainingQuantity: prize.remainingQuantity ?? prize.totalQuantity ?? null,
+      remainingQuantity: prize.remainingQuantity === undefined ? prize.totalQuantity ?? null : prize.remainingQuantity,
     })),
     leads: rawStore.leads ?? [],
     previewLeads: rawStore.previewLeads ?? [],
@@ -2207,6 +2208,16 @@ function updateCampaignSetupInMemory(input: CampaignSetupInput) {
   const existing = input.id ? getCampaign(input.id) : undefined;
 
   if (existing) {
+    const existingPrizes = store.prizes.filter((prize) => prize.campaignId === existing.id);
+    const remainingByPrizeId = new Map(
+      existingPrizes.map((prize) => [prize.id, prize.remainingQuantity]),
+    );
+    for (const prize of input.prizes) {
+      const current = remainingByPrizeId.get(prize.id ?? "");
+      if (current !== undefined && prize.expectedRemainingQuantity !== undefined && current !== prize.expectedRemainingQuantity) {
+        throw new PrizeStockConflict(prize.id!, current);
+      }
+    }
     existing.title = input.title;
     existing.subtitle = input.subtitle;
     existing.goalType = input.goalType;
@@ -2226,10 +2237,6 @@ function updateCampaignSetupInMemory(input: CampaignSetupInput) {
     existing.actions = input.actions;
     existing.rewardRules = input.rewardRules;
 
-    const existingPrizes = store.prizes.filter((prize) => prize.campaignId === existing.id);
-    const remainingByPrizeId = new Map(
-      existingPrizes.map((prize) => [prize.id, prize.remainingQuantity]),
-    );
     store.prizes = store.prizes.filter((prize) => prize.campaignId !== existing.id);
     input.prizes.forEach((prize) => {
       const hasExplicitRemaining = prize.remainingQuantity !== undefined;
@@ -2238,12 +2245,9 @@ function updateCampaignSetupInMemory(input: CampaignSetupInput) {
         campaignId: existing.id,
         label: prize.label,
         totalQuantity: prize.totalQuantity ?? null,
-        remainingQuantity:
-          prize.totalQuantity === null
-            ? null
-            : hasExplicitRemaining
-              ? prize.remainingQuantity ?? null
-              : remainingByPrizeId.get(prize.id ?? "") ?? prize.totalQuantity ?? null,
+        remainingQuantity: remainingByPrizeId.has(prize.id ?? "") && !hasExplicitRemaining
+          ? remainingByPrizeId.get(prize.id ?? "")!
+          : hasExplicitRemaining ? prize.remainingQuantity ?? null : prize.totalQuantity ?? null,
         probability: prize.probability,
         estimatedUnitCost: prize.estimatedUnitCost,
         purchaseRequired: Boolean(prize.purchaseRequired),

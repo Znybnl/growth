@@ -999,6 +999,7 @@ export interface CampaignSetupInput {
     totalQuantity: null | number;
     /** Current stock available for distribution. Omitted during campaign creation. */
     remainingQuantity?: null | number;
+    expectedRemainingQuantity?: null | number;
     probability: number;
     estimatedUnitCost: number;
     estimatedUnitCostKnown?: boolean;
