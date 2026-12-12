@@ -11,6 +11,7 @@ type CampaignAdjustmentControlProps = {
   min: number;
   max: number;
   defaultValue: number;
+  unit?: string;
   accent?: "aubergine" | "blue";
   onChange: (value: number) => void;
 };
@@ -43,6 +44,7 @@ export function CampaignAdjustmentControl({
   min,
   max,
   defaultValue,
+  unit = "%",
   accent = "aubergine",
   onChange,
 }: CampaignAdjustmentControlProps) {
@@ -62,7 +64,7 @@ export function CampaignAdjustmentControl({
           {compactLabel ? <><span className="sm:hidden">{compactLabel}<span className="sr-only">{label.slice(compactLabel.length)}</span></span><span className="hidden sm:inline">{label}</span></> : label}
         </label>
         <div className="flex shrink-0 items-center gap-1.5">
-          <label htmlFor={numberId} className="sr-only">{label} en pourcentage</label>
+          <label htmlFor={numberId} className="sr-only">{label} en {unit}</label>
           <input
             id={numberId}
             type="number"
@@ -76,13 +78,13 @@ export function CampaignAdjustmentControl({
             title={help}
             className={`h-9 w-[4.25rem] rounded-lg border border-border bg-white px-2 text-right text-sm font-semibold text-carbon outline-none focus-visible:ring-2 ${styles.number}`}
           />
-          <span aria-hidden="true" className="text-sm font-semibold text-carbon">%</span>
+          <span aria-hidden="true" className="text-sm font-semibold text-carbon">{unit}</span>
           <button
             type="button"
             disabled={safeValue === defaultValue}
             onClick={() => onChange(defaultValue)}
-            aria-label={`Réinitialiser ${label.toLocaleLowerCase("fr-FR")} à ${defaultValue} %`}
-            title={`Réinitialiser à ${defaultValue} %`}
+            aria-label={`Réinitialiser ${label.toLocaleLowerCase("fr-FR")} à ${defaultValue} ${unit}`}
+            title={`Réinitialiser à ${defaultValue} ${unit}`}
             className={`inline-flex size-11 shrink-0 items-center justify-center rounded-lg transition hover:bg-soft-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40 ${styles.icon} ${styles.resetFocus}`}
           >
             <RotateCcw className="size-4" aria-hidden="true" />

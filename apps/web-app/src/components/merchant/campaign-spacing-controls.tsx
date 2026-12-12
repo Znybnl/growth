@@ -6,6 +6,7 @@ import {
   clampCampaignSpacingPx,
 } from "@/lib/campaign-defaults";
 import { GameType, LogoMode } from "@/lib/types";
+import { CampaignAdjustmentControl } from "@/components/merchant/campaign-adjustment-control";
 
 type CampaignSpacingControlsProps = {
   gameType: GameType;
@@ -37,47 +38,16 @@ export function CampaignSpacingControls({
 
   if (!showLogoSpacing && !showBlockSpacing) return null;
 
-  const subtitleSpacingControl = showSubtitleSpacing ? (
-    <label className="block text-sm">
-      <span className="mb-1 flex items-center justify-between gap-3 font-semibold text-[#182033]">
-        <span>{gameType === "wheel" ? "Espacement entre le texte principal et le sous-titre (px)" : "Espacement entre le titre et le sous-titre du ticket (px)"}</span>
-        <output className="text-aubergine">{clampCampaignSpacingPx(subtitleSpacingPx)} px</output>
-      </span>
-      <input type="range" min={CAMPAIGN_SPACING_MIN_PX} max={CAMPAIGN_SPACING_MAX_PX} step={1} value={clampCampaignSpacingPx(subtitleSpacingPx)} onChange={(event) => onSubtitleSpacingChange(Number(event.target.value))} className="mt-3 w-full cursor-pointer accent-aubergine" aria-label={gameType === "wheel" ? "Espacement entre le texte principal et le sous-titre (px)" : "Espacement entre le titre et le sous-titre du ticket (px)"} />
-    </label>
-  ) : null;
+  const subtitleLabel = gameType === "wheel" ? "Espacement entre le texte principal et le sous-titre" : "Espacement entre le titre et le sous-titre du ticket";
+  const subtitleSpacingControl = showSubtitleSpacing ? <CampaignAdjustmentControl id="campaign-subtitle-spacing" label={subtitleLabel} help="Ajustez l’espace en pixels entre le titre et le sous-titre." value={clampCampaignSpacingPx(subtitleSpacingPx)} min={CAMPAIGN_SPACING_MIN_PX} max={CAMPAIGN_SPACING_MAX_PX} defaultValue={20} unit="px" onChange={onSubtitleSpacingChange} /> : null;
 
-  const blockSpacingControl = showBlockSpacing ? (
-    <label className="block text-sm">
-      <span className="mb-1 flex items-center justify-between gap-3 font-semibold text-[#182033]">
-        <span>{gameType === "wheel" ? "Espacement entre le texte et la roue (px)" : "Espacement entre le texte et la zone à gratter (px)"}</span>
-        <output className="text-aubergine">{clampCampaignSpacingPx(blockSpacingPx)} px</output>
-      </span>
-      <input type="range" min={CAMPAIGN_SPACING_MIN_PX} max={CAMPAIGN_SPACING_MAX_PX} step={1} value={clampCampaignSpacingPx(blockSpacingPx)} onChange={(event) => onBlockSpacingChange(Number(event.target.value))} className="mt-3 w-full cursor-pointer accent-aubergine" aria-label={gameType === "wheel" ? "Espacement entre le texte et la roue (px)" : "Espacement entre le texte et la zone à gratter (px)"} />
-    </label>
-  ) : null;
+  const blockLabel = gameType === "wheel" ? "Espacement entre le texte et la roue" : "Espacement entre le texte et la zone à gratter";
+  const blockSpacingControl = showBlockSpacing ? <CampaignAdjustmentControl id="campaign-block-spacing" label={blockLabel} help="Ajustez l’espace en pixels avant la mécanique du jeu." value={clampCampaignSpacingPx(blockSpacingPx)} min={CAMPAIGN_SPACING_MIN_PX} max={CAMPAIGN_SPACING_MAX_PX} defaultValue={20} unit="px" onChange={onBlockSpacingChange} /> : null;
 
   return (
     <div className="space-y-5">
       {showLogoSpacing ? (
-        <label className="block text-sm">
-          <span className="mb-1 flex items-center justify-between gap-3 font-semibold text-[#182033]">
-            <span>Espacement sous le logo (px)</span>
-            <output className="text-aubergine">
-              {clampCampaignSpacingPx(logoSpacingPx)} px
-            </output>
-          </span>
-          <input
-            type="range"
-            min={CAMPAIGN_SPACING_MIN_PX}
-            max={CAMPAIGN_SPACING_MAX_PX}
-            step={1}
-            value={clampCampaignSpacingPx(logoSpacingPx)}
-            onChange={(event) => onLogoSpacingChange(Number(event.target.value))}
-            className="mt-3 w-full cursor-pointer accent-aubergine"
-            aria-label="Espacement sous le logo (px)"
-          />
-        </label>
+        <CampaignAdjustmentControl id="campaign-logo-spacing" label="Espacement sous le logo" help="Ajustez l’espace en pixels sous le logo." value={clampCampaignSpacingPx(logoSpacingPx)} min={CAMPAIGN_SPACING_MIN_PX} max={CAMPAIGN_SPACING_MAX_PX} defaultValue={20} unit="px" onChange={onLogoSpacingChange} />
       ) : null}
 
       {gameType === "scratch" ? <>{subtitleSpacingControl}{blockSpacingControl}</> : <>{blockSpacingControl}{subtitleSpacingControl}</>}
