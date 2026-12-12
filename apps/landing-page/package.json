@@ -13,6 +13,7 @@
     "capture:gallery-sheets": "node scripts/create-template-gallery-contact-sheets.mjs",
     "capture:lot-b": "node scripts/capture-lot-b.mjs",
     "capture:lot-b-contacts": "node scripts/capture-lot-b-contacts.mjs",
+    "capture:lot-b-states": "node scripts/capture-lot-b-states.mjs",
     "capture:homepage-da06-da07": "node scripts/capture-da06-da07.mjs",
     "capture:demo-states-da06": "node scripts/capture-demo-states-da06.mjs",
     "test:e2e": "playwright test"

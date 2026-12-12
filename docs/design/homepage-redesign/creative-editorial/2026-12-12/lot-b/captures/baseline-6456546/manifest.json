@@ -1,0 +1,43 @@
+{
+  "url": "http://127.0.0.1:3200/",
+  "commit": "64565460dad50775c3df0a298b8a351ed5da4503",
+  "capturedAt": "2026-12-12T16:20:33.563Z",
+  "viewports": [
+    {
+      "viewport": "1920x1080",
+      "directory": "1920x1080"
+    },
+    {
+      "viewport": "1440x900",
+      "directory": "1440x900"
+    },
+    {
+      "viewport": "1280x720",
+      "directory": "1280x720"
+    },
+    {
+      "viewport": "1280x600",
+      "directory": "1280x600"
+    },
+    {
+      "viewport": "1152x900",
+      "directory": "1152x900"
+    },
+    {
+      "viewport": "1024x900",
+      "directory": "1024x900"
+    },
+    {
+      "viewport": "768x1024",
+      "directory": "768x1024"
+    },
+    {
+      "viewport": "390x844",
+      "directory": "390x844"
+    },
+    {
+      "viewport": "320x844",
+      "directory": "320x844"
+    }
+  ]
+}
