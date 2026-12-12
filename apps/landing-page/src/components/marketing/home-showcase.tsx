@@ -41,9 +41,6 @@ export function HomeHero() {
         <path d="M0 0h210c8 50-7 91-54 111-43 18-88 11-126 43C15 165 7 186 0 210z" fill="#cbb5fa" />
       </svg>
       <div className={styles.heroCopyDplus}>
-        <svg className={styles.heroExclamationDplus} viewBox="0 0 90 76" aria-hidden="true">
-          <path d="M19 48 27 17M45 51 66 29M55 68l24-1" fill="none" stroke="#6c00f6" strokeLinecap="round" strokeWidth="8" />
-        </svg>
         <h1 id="home-hero-title" className={styles.heroTitleDplus} aria-label="Faites jouer vos clients. Donnez-leur envie de revenir.">
           <span>Faites jouer</span>{" "}
           <span>vos clients.</span>{" "}
@@ -86,7 +83,7 @@ export function HomeHero() {
         <svg className={styles.heroClipDefinitionsDplus} aria-hidden="true" focusable="false">
           <defs>
             <clipPath id="okado-hero-photo-clip" clipPathUnits="objectBoundingBox">
-              <path d="M1 0 C.80 .025 .58 .08 .43 .14 C.24 .22 .11 .31 .08 .43 C.04 .58 .12 .70 .19 .80 C.27 .92 .19 .97 .42 1 C.62 1 .82 1 1 1 L1 0 Z" />
+              <path d="M1 0 C.80 .025 .58 .08 .43 .14 C.24 .22 .11 .31 .08 .43 C.04 .58 .12 .70 .19 .80 C.27 .92 .19 .97 .42 1 C.62 1 .82 .96 1 .93 L1 0 Z" />
             </clipPath>
           </defs>
         </svg>

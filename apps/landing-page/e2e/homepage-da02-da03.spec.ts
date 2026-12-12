@@ -112,6 +112,7 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
       const pictureStyle = getComputedStyle(picture);
       const pictureBounds = picture.getBoundingClientRect();
       const clipPath = document.querySelector("#okado-hero-photo-clip");
+      const clipPathData = clipPath?.querySelector("path")?.getAttribute("d") ?? "";
       return {
         borderRadii: [
           pictureStyle.borderTopLeftRadius,
@@ -120,11 +121,13 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
           pictureStyle.borderBottomLeftRadius,
         ].map(value => Number.parseFloat(value)),
         clipPath: pictureStyle.clipPath,
+        clipPathData,
         pictureRight: pictureBounds.right,
         pictureZIndex: pictureStyle.zIndex,
         haloZIndex: getComputedStyle(halo).zIndex,
         clipPathUnits: clipPath?.getAttribute("clipPathUnits"),
         clipPathIsClosed: clipPath?.querySelector("path")?.getAttribute("d")?.trim().endsWith("Z"),
+        heroExclamationPresent: section.querySelector('svg[class*="heroExclamationDplus"]') !== null,
         haloIsEllipse: halo.querySelector("ellipse") !== null,
         visualOverflow: getComputedStyle(visual).overflow,
         haloStraddlesTop: haloBounds.top < visualBounds.top && haloBounds.bottom > visualBounds.top,
@@ -137,6 +140,8 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
     expect(composition.clipPath, `the photo should use the organic SVG clip at ${width}px`).toContain("okado-hero-photo-clip");
     expect(composition.clipPathUnits, `the SVG clip should scale with the photo container at ${width}px`).toBe("objectBoundingBox");
     expect(composition.clipPathIsClosed, `the photo clip should have a closed organic edge at ${width}px`).toBe(true);
+    expect(composition.clipPathData, `the lower photo contour should rise smoothly at the right edge at ${width}px`).toContain("C.62 1 .82 .96 1 .93 L1 0 Z");
+    expect(composition.heroExclamationPresent, `the Hero exclamation decoration should remain hidden at ${width}px`).toBe(false);
     expect(composition.haloIsEllipse, `the independent lilac halo should use a fully rounded shape at ${width}px`).toBe(true);
     expect(Math.abs(composition.pictureRight - width), `the image's straight edge should reach the viewport edge at ${width}px`).toBeLessThan(1);
     expect(Number(composition.haloZIndex), `the lilac halo should sit behind the photo at ${width}px`).toBeLessThan(Number(composition.pictureZIndex));

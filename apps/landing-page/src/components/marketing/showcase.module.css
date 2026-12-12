@@ -375,7 +375,6 @@
 .heroPhotoHaloDplus ellipse { fill: var(--hero-editorial-lilac); }
 .heroScribbleDplus { position: absolute; z-index: 6; bottom: -1%; left: -3%; width: min(64%, 32.5rem); overflow: visible; pointer-events: none; }
 .heroCornerDplus { position: absolute; z-index: 0; top: 0; left: 0; display: none; width: clamp(8rem, 13vw, 12rem); height: auto; opacity: 0.7; pointer-events: none; }
-.heroExclamationDplus { position: absolute; z-index: 1; top: 36%; right: 1%; display: none; width: clamp(3.25rem, 6vw, 5rem); height: auto; overflow: visible; pointer-events: none; }
 .heroWaveDplus { position: absolute; z-index: 5; right: 0; bottom: -1px; left: 0; display: block; width: 100%; height: 6rem; pointer-events: none; }
 
 .dplusTrustBar { border-block: 1px solid #e8dfea; background: #fffaf8; }
@@ -395,7 +394,6 @@
   .heroActionsDplus { flex-direction: row; flex-wrap: wrap; align-items: center; }
   .heroActionsDplus > a { width: auto; }
   .heroVisualDplus { aspect-ratio: 1.58; }
-  .heroExclamationDplus { top: 34%; right: 3%; }
   .heroPhotoHaloDplus { top: -2%; left: 4%; width: clamp(14rem, 28vw, 18rem); }
   .heroWaveDplus { height: 7.25rem; }
 }
@@ -440,7 +438,6 @@
   .heroVisualDplus { grid-column: 2; grid-row: 1; min-height: 100%; aspect-ratio: auto; }
   .heroPhotoDplus { object-position: 57% center; }
   .heroCornerDplus { display: block; }
-  .heroExclamationDplus { display: block; }
   .heroWaveDplus { height: 9rem; }
 }
 
