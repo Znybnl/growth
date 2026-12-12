@@ -64,7 +64,7 @@ export function CampaignAdjustmentControl({
           {compactLabel ? <><span className="sm:hidden">{compactLabel}<span className="sr-only">{label.slice(compactLabel.length)}</span></span><span className="hidden sm:inline">{label}</span></> : label}
         </label>
         <div className="flex shrink-0 items-center gap-1.5">
-          <label htmlFor={numberId} className="sr-only">{label} en {unit}</label>
+          <label htmlFor={numberId} className="sr-only">{label} {unit === "%" ? "en pourcentage" : `en ${unit}`}</label>
           <input
             id={numberId}
             type="number"
