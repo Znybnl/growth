@@ -138,7 +138,7 @@ Par rapport à la production, l’écart global de la refonte reste visible : �
 - Préversion Vercel `okado-index` du commit applicatif `6c129da` : [ouvrir l’aperçu](https://okado-index-bo5ylkt7o-pierrehbrunelle-8100s-projects.vercel.app/). La vérification a retourné HTTP 200 et `X-Robots-Tag: noindex`, conformément à la préversion. Le build Lighthouse local est une mesure de laboratoire et ne remplace pas un contrôle d’indexabilité de production.
 - Le score mobile absolu et le LCP face à la production restent un écart hérité de la refonte; le comparatif direct pré-A+/A+ ne montre pas de régression significative imputable au lot B.
 - Dernier état de la suite E2E : le run complet ci-dessus n’est pas vert, mais les cinq cas sont passés lors de relances ciblées (DA-04/05 et DA-12 dans la matrice responsive, DA-13 isolé, SEO tablet et small-mobile). Cette différence entre exécution complète et relances ciblées est documentée; elle ne vaut pas preuve qu’un nouveau run complet serait vert.
-- Le SHA de livraison documentaire, les checks du commit publié et l’URL Vercel du dernier commit seront ajoutés après son push et sa vérification.
+- Le code applicatif, les captures et le benchmark sont rattachés au commit `6c129da` indiqué ci-dessus. Le HEAD documentaire courant, ses checks Vercel et l’URL de sa préversion sont vérifiés dans la description à jour de la [PR #909](https://github.com/Znybnl/growth/pull/909).
 
 - Les issues de suivi #910–#913, #914, #917, #918, #924 et #925 restent ouvertes. Le chantier de sécurité #916 reste séparé.
 
