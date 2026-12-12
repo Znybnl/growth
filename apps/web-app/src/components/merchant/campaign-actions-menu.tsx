@@ -116,14 +116,14 @@ export function CampaignActionsMenu({
               QR Code
           </DropdownMenuItem>
           <DropdownMenuItem className={itemClass} asChild>
-            <a href={`/campaigns/${campaignId}/poster`}>
+            <a href={`/campaigns/${campaignId}/visuals`}>
               <ImageIcon className="h-4 w-4" />
-              Affiche
+              Supports visuels
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem className={itemClass} onSelect={downloadPoster}>
               <Download className="h-4 w-4" />
-              Télécharger l&apos;affiche
+              Télécharger l&apos;affiche A4 / A5
           </DropdownMenuItem>
           <DropdownMenuItem className={itemClass} asChild>
             <a href={`/campaigns/${campaignId}/email`}>

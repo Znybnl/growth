@@ -18,6 +18,9 @@ import {
   CashierRedemptionContext,
   CampaignPerformance,
   CampaignPosterSettings,
+  CampaignVisualSupports,
+  VisualSupportFormat,
+  VisualSupportSettings,
   CampaignSetupInput,
   CreateDrawSessionRequest,
   CreateDrawSessionResult,
@@ -669,6 +672,7 @@ function toCampaign(
           logoBottomMarginPx: localSettings.poster?.logoBottomMarginPx ?? 10,
         },
       ),
+      visualSupports: localSettings.visualSupports,
       email: normalizeCampaignEmailSettings(
         localSettings.email,
         createCampaignEmailDefaults(merchant),
@@ -2065,6 +2069,7 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
       ]),
     ),
     poster: input.presentation.poster,
+    visualSupports: existingCampaignQuery?.data?.campaign_local_settings?.visualSupports,
     email: input.presentation.email,
     compliance: {
       rulesVersion: 1,
@@ -2227,6 +2232,30 @@ export async function updateCampaignPosterSettingsInSupabase(
     poster,
     ...(wheelSubtitle === undefined ? {} : { wheelSubtitle: wheelSubtitle.trim() }),
   });
+}
+
+export async function updateCampaignVisualSupportsInSupabase(
+  campaignId: string,
+  merchantId: string,
+  format: VisualSupportFormat,
+  settings: VisualSupportSettings,
+) {
+  const supabase = getSupabaseAdmin();
+  const { data: campaign, error } = await supabase
+    .from("campaigns")
+    .select("id,merchant_id")
+    .eq("id", campaignId)
+    .maybeSingle<{ id: string; merchant_id: string }>();
+
+  if (error) throw new Error(`Lecture du jeu impossible: ${error.message}`);
+  if (!campaign || campaign.merchant_id !== merchantId) throw new Error("Jeu introuvable");
+
+  const current = await getCampaignLocalSettings(campaignId);
+  const visualSupports: CampaignVisualSupports = {
+    ...current.visualSupports,
+    [format]: settings,
+  };
+  await setCampaignLocalSettings(campaignId, { visualSupports });
 }
 
 export async function duplicateCampaignInSupabase(id: string, merchant: Merchant) {

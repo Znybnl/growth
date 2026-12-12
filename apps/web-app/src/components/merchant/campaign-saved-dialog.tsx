@@ -53,9 +53,9 @@ export function CampaignSavedDialog({
       <Button type="button" variant="primary" className="mt-5 w-full" onClick={onPreview}>
         <Eye className="h-4 w-4" aria-hidden="true" />Prévisualiser mon jeu
       </Button>
-      <a href={`/${adminTargetName ? "admin/" : ""}campaigns/${encodeURIComponent(campaignId)}/poster`}
+      <a href={`/${adminTargetName ? "admin/" : ""}campaigns/${encodeURIComponent(campaignId)}/visuals`}
         className="mt-4 flex min-h-11 items-center justify-center gap-2 text-sm font-medium text-aubergine underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aubergine/30">
-        <ImageIcon className="h-4 w-4" aria-hidden="true" />Personnaliser l’affiche
+        <ImageIcon className="h-4 w-4" aria-hidden="true" />Créer des supports visuels
       </a>
       </div>
       {open ? <div className="min-w-0 border-t border-border pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">

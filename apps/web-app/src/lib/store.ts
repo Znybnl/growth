@@ -43,6 +43,7 @@ import {
   toggleCampaignForMerchantInSupabase,
   updatePrizeStockInSupabase,
   updateCampaignPosterSettingsInSupabase,
+  updateCampaignVisualSupportsInSupabase,
   updateCampaignSetupInSupabase,
 } from "@/lib/campaign-repository";
 import { toPublicCampaignPresentation } from "@/lib/public-campaign";
@@ -94,6 +95,9 @@ import {
   CampaignLogoSettings,
   CampaignLayoutSettings,
   CampaignPosterSettings,
+  CampaignVisualSupports,
+  VisualSupportFormat,
+  VisualSupportSettings,
   CampaignRewardRules,
   CampaignWheelSettings,
   CampaignSetupInput,
@@ -2279,7 +2283,10 @@ function updateCampaignSetupInMemory(input: CampaignSetupInput) {
     existing.logoMode = input.logoMode;
     existing.logoText = input.logoText;
     existing.logoUrl = input.logoUrl;
-    existing.presentation = input.presentation;
+    existing.presentation = {
+      ...input.presentation,
+      visualSupports: input.presentation.visualSupports ?? existing.presentation.visualSupports,
+    };
     existing.actions = input.actions;
     existing.rewardRules = input.rewardRules;
 
@@ -2957,6 +2964,32 @@ export async function updateCampaignPosterSettings(
     poster,
   };
 
+  return clone(campaign);
+}
+
+export async function updateCampaignVisualSupportSettings(
+  campaignId: string,
+  format: VisualSupportFormat,
+  settings: VisualSupportSettings,
+  merchantId?: string,
+) {
+  if (getDataBackend("la mise à jour des supports visuels") === "supabase") {
+    if (!merchantId) throw new Error("Marchand introuvable");
+    await updateCampaignVisualSupportsInSupabase(campaignId, merchantId, format, settings);
+    invalidateCampaignNavigationCache(merchantId, campaignId);
+    return null;
+  }
+
+  const campaign = getCampaign(campaignId);
+  if (!campaign || (merchantId && campaign.merchantId !== merchantId)) {
+    throw new Error("Jeu introuvable");
+  }
+
+  const visualSupports: CampaignVisualSupports = {
+    ...campaign.presentation.visualSupports,
+    [format]: settings,
+  };
+  campaign.presentation = { ...campaign.presentation, visualSupports };
   return clone(campaign);
 }
 

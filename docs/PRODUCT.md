@@ -1,5 +1,15 @@
 # Produit — Okado
 
+## Supports visuels — #972
+
+Le marchand peut créer des PNG Story 9:16, publication portrait 4:5 ou carré
+1:1, avec une composition adaptée à chaque format et à la mécanique du jeu
+(roue ou ticket à gratter). Il choisit un modèle puis personnalise fond,
+couleurs, typographie, logo, textes, appel à l’action et QR code. Chaque format
+enregistre ses propres réglages à la première personnalisation. L’affiche A4/A5
+conserve ses réglages et son rendu historiques ; créer un support social ne
+modifie pas la page de jeu.
+
 ## Rédaction de l’espace marchand
 
 - Vouvoyer le marchand. Employer des phrases courtes, des verbes directs et un ton professionnel. Une description apporte une information utile à la décision ou à l’action.

@@ -4,9 +4,9 @@ export const APPLICATION_ANALYTICS_PAGES = [
   // Classified for the closed route registry; before_send explicitly drops this page and its exit events.
   "/reinitialiser-mot-de-passe",
   "/campaigns", "/campaigns/new", "/campaigns/new/guided",
-  "/campaigns/[id]/edit", "/campaigns/[id]/edit/guided", "/campaigns/[id]/poster", "/campaigns/[id]/email",
+  "/campaigns/[id]/edit", "/campaigns/[id]/edit/guided", "/campaigns/[id]/poster", "/campaigns/[id]/visuals", "/campaigns/[id]/email",
   "/data", "/account", "/contact", "/locations", "/backgrounds", "/affiliates", "/caisse", "/support",
-  "/admin", "/admin/campaigns", "/admin/campaigns/new", "/admin/campaigns/[id]/edit", "/admin/campaigns/[id]/poster", "/admin/prize-suggestions",
+  "/admin", "/admin/campaigns", "/admin/campaigns/new", "/admin/campaigns/[id]/edit", "/admin/campaigns/[id]/poster", "/admin/campaigns/[id]/visuals", "/admin/prize-suggestions",
   "/campaign/[id]", "/campaign/[id]/preview-embed", "/redeem/[code]",
 ] as const;
 
