@@ -50,6 +50,11 @@ async function chooseImage(page: Page, button: Locator, file = imageFile, focusT
   await expect(focusTarget).toBeFocused();
 }
 
+async function expectPreviewImageLoaded(page: Page, alt: string) {
+  const image = page.getByRole("img", { name: alt });
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+}
+
 async function chooseReplacementImage(page: Page, trigger: Locator, file = imageFile) {
   await trigger.click();
   const chooserPromise = page.waitForEvent("filechooser");
@@ -86,6 +91,7 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
 
     await chooseImage(page, backgroundButton, imageFile, page.getByRole("button", { name: "Remplacer l’image de fond" }));
     await expect(page.getByTestId("campaign-background-image-control").getByText("fond-test.png", { exact: true })).toBeVisible();
+    await expectPreviewImageLoaded(page, "Aperçu de l’image de fond sélectionnée");
     await expect(page.getByTestId("campaign-background-image-control").getByRole("status")).toContainText("Image de fond sélectionnée");
     await expect(page.getByRole("button", { name: "Remplacer l’image de fond" })).toBeEnabled();
     expect(uploadedImages).toBe(uploadsBefore + 1);
@@ -101,6 +107,7 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
     });
     await expect(page.getByTestId("campaign-background-image-control").getByText("fond-test.png", { exact: true })).toHaveCount(0);
     await expect(page.getByTestId("campaign-background-image-control").getByText("fond-remplace-nom-long-pour-verifier-la-coupure-du-texte.png", { exact: true })).toBeVisible();
+    await expectPreviewImageLoaded(page, "Aperçu de l’image de fond sélectionnée");
     expect(uploadedImages).toBe(uploadsBefore + 2);
     expect(await main.evaluate((element) => element.scrollTop)).toBe(backgroundScrollBefore);
 
@@ -113,6 +120,7 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
     const logoScrollBefore = await main.evaluate((element) => element.scrollTop);
     await chooseImage(page, logoButton, imageFile, page.getByRole("button", { name: "Remplacer le logo" }));
     await expect(page.getByRole("button", { name: "Remplacer le logo" })).toBeEnabled();
+    await expectPreviewImageLoaded(page, "Aperçu du logo sélectionné");
     await expect(logoSection.getByRole("button", { name: "Aucun", exact: true })).toHaveCount(0);
     await expect(logoSection.getByText("Logo chargé")).toHaveCount(0);
     await expect(logoSection.getByText("fond-test.png", { exact: true })).toBeVisible();
@@ -131,6 +139,7 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
       name: "nouveau-logo.png",
     }, page.getByRole("button", { name: "Remplacer le logo" }));
     await expect(logoSection.getByText("nouveau-logo.png", { exact: true })).toBeVisible();
+    await expectPreviewImageLoaded(page, "Aperçu du logo sélectionné");
 
     if (width === 1280) {
       await captureVisualAt1280(page, info, `issue-961-upload-restored-${height}`, height);
