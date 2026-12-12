@@ -27,7 +27,7 @@ function normalizeHex(value: string) {
 }
 
 export function CampaignColorControl({
-  id, label, pickerLabel, value, onChange, onValueChange, disabled = false, accent = "aubergine", resetValue, onReset, className = "",
+  id, label, pickerLabel, value, onChange, onValueChange, disabled = false, accent = "aubergine", resetValue, onReset,
   "aria-label": ariaLabel,
 }: CampaignColorControlProps) {
   const generatedId = useId();
@@ -50,7 +50,6 @@ export function CampaignColorControl({
   function commitHex() {
     const next = normalizeHex(hexDraft);
     if (!next) {
-      setHexDraft(value.toUpperCase());
       setInvalid(true);
       return;
     }
@@ -62,7 +61,7 @@ export function CampaignColorControl({
   const focusColor = accent === "blue" ? "focus-visible:ring-[#2f6df6]/35" : "focus-visible:ring-aubergine/35";
 
   return (
-    <div className={`min-w-0 ${className}`}>
+    <div className="min-w-0">
       {label ? <label htmlFor={`${controlId}-hex`} className="mb-2 block text-sm font-semibold text-[#182033]">{label}</label> : null}
       <div className={`flex min-h-12 items-center gap-2 rounded-[12px] border bg-white px-2 ${invalid ? "border-red-500" : "border-[#dbe3ed]"}`}>
         <input

@@ -46,6 +46,15 @@ test("le Wizard place le fond avant le logo et prévisualise un dégradé modifi
     .toContain("rgb(19, 87, 155)");
   await expect(controls.getByLabel("Couleur principale, code HEX")).toHaveValue("#13579B");
   await expect(controls.getByLabel("Couleur secondaire, code HEX")).toHaveValue("#FEDCBA");
+  const primaryHex = controls.getByLabel("Couleur principale, code HEX");
+  await primaryHex.fill("#12GG00");
+  await primaryHex.blur();
+  await expect(primaryHex).toHaveAttribute("aria-invalid", "true");
+  await expect(controls.getByRole("alert")).toContainText("code couleur HEX valide");
+  await expect(primary).toHaveValue("#13579b");
+  await primaryHex.fill("#2468AC");
+  await primaryHex.press("Enter");
+  await expect(primary).toHaveValue("#2468ac");
 });
 
 test("le fond dégradé est rendu sur les pages publiques des roues et tickets", async ({ page }) => {

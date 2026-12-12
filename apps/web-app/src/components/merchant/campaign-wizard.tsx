@@ -2705,6 +2705,7 @@ export function CampaignWizard({
                      ) : null}
                    </span>
                    <CampaignColorControl
+                     aria-label={draft.gameType === "wheel" ? "Couleur principale de la roue" : "Couleur principale du ticket"}
 
                       disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId))) || (draft.gameType === "scratch" && scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId))}
                      value={draft.presentation.layout.templateId === "halloween-gold" ? "#ecac52" : (draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#ee3949" : draft.gameType === "wheel" ? draft.presentation.wheel.loseColor : draft.accent.signal}

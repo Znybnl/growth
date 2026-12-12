@@ -162,7 +162,7 @@ test("@visual-1280 Sunset Drive : couleurs fixes, police, taille et espacements 
   const primary = page.getByLabel("Couleur principale de la roue").first();
   await expect(primary).toBeDisabled();
   await expect(primary).toHaveValue("#ee3949");
-  await expect(page.getByLabel("Couleur du texte principal")).toBeDisabled();
+  await expect(page.getByLabel("Couleur du texte principal", { exact: true })).toBeDisabled();
   await expect(page.getByLabel("Couleur du logo", { exact: true })).toBeDisabled();
   await page.locator('#wizard-appearance-colors').getByLabel("Police du texte").selectOption("playfair");
   await page.getByLabel("Taille de la police").first().fill("52");
@@ -195,7 +195,7 @@ test("@visual-1280 Sunset Drive : couleurs fixes, police, taille et espacements 
   await page.getByRole("slider", { name: "Taille du logo" }).fill("60");
   const smallLogo = await previewMargins();
   expect(smallLogo[4]).toBeLessThan(smaller[4]);
-  await page.getByLabel("Couleur du texte principal").scrollIntoViewIfNeeded();
+  await page.getByLabel("Couleur du texte principal", { exact: true }).scrollIntoViewIfNeeded();
   await captureVisualAt1280(page, info, "sunset-reglages");
   const preview = await openWizardPreviewFrame(page);
   await expect(preview.locator("h1").first()).toBeVisible();
