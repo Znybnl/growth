@@ -6,6 +6,7 @@ import { RotateCcw } from "lucide-react";
 type CampaignColorControlProps = {
   id: string;
   label: string;
+  pickerLabel?: string;
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -23,7 +24,7 @@ function normalizeHex(value: string) {
 }
 
 export function CampaignColorControl({
-  id, label, value, onChange, disabled = false, accent = "aubergine", resetValue, onReset,
+  id, label, pickerLabel, value, onChange, disabled = false, accent = "aubergine", resetValue, onReset,
 }: CampaignColorControlProps) {
   const [hexDraft, setHexDraft] = useState(value.toUpperCase());
   const [invalid, setInvalid] = useState(false);
@@ -58,7 +59,7 @@ export function CampaignColorControl({
           value={color}
           disabled={disabled}
           onChange={(event) => { setHexDraft(event.target.value.toUpperCase()); setInvalid(false); onChange(event.target.value); }}
-          aria-label={`Choisir ${label.toLocaleLowerCase("fr-FR")}`}
+          aria-label={pickerLabel ?? `Choisir ${label.toLocaleLowerCase("fr-FR")}`}
           className={`size-9 shrink-0 cursor-pointer rounded-[8px] border border-[#dbe3ed] bg-white p-1 disabled:cursor-not-allowed disabled:opacity-55 ${focusColor}`}
         />
         <input

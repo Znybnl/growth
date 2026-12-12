@@ -44,8 +44,8 @@ test("le Wizard place le fond avant le logo et prévisualise un dégradé modifi
   await expect(controls.getByLabel("Orientation du dégradé")).toHaveValue("vertical");
   await expect.poll(() => controls.getByLabel("Aperçu du dégradé").evaluate((element: HTMLElement) => element.style.backgroundImage))
     .toContain("rgb(19, 87, 155)");
-  await expect(controls.getByText("#13579B")).toBeVisible();
-  await expect(controls.getByText("#FEDCBA")).toBeVisible();
+  await expect(controls.getByLabel("Couleur principale, code HEX")).toHaveValue("#13579B");
+  await expect(controls.getByLabel("Couleur secondaire, code HEX")).toHaveValue("#FEDCBA");
 });
 
 test("le fond dégradé est rendu sur les pages publiques des roues et tickets", async ({ page }) => {
@@ -57,5 +57,25 @@ test("le fond dégradé est rendu sur les pages publiques des roues et tickets",
       .toContain("linear-gradient");
     await expect.poll(() => surface.evaluate((element) => getComputedStyle(element).backgroundImage))
       .toContain("rgb(18, 52, 86)");
+  }
+});
+
+test("captures la page d’apparence complète aux trois résolutions et vérifie les panneaux repliables", async ({ page }, info) => {
+  for (const [label, width, height] of [["desktop", 1440, 960], ["tablette", 768, 1024], ["mobile", 390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic");
+    await selectWizardStep(page, 2);
+    const backgroundPanel = page.locator("#wizard-appearance-background-panel");
+    const logoPanel = page.locator("#wizard-appearance-logo-panel");
+    await expect(backgroundPanel).toBeVisible();
+    await expect(logoPanel).toBeVisible();
+    await expect(backgroundPanel).toHaveAttribute("open", "");
+    await expect(logoPanel).toHaveAttribute("open", "");
+    await page.screenshot({ path: info.outputPath(`appearance-complet-${label}.png`), fullPage: true });
+    await backgroundPanel.locator("summary").click();
+    await expect(backgroundPanel).not.toHaveAttribute("open", "");
+    await expect(logoPanel).toHaveAttribute("open", "");
+    await backgroundPanel.locator("summary").click();
+    await page.screenshot({ path: info.outputPath(`appearance-sections-ouvertes-${label}.png`), fullPage: true });
   }
 });
