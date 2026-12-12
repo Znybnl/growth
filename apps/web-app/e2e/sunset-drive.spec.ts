@@ -164,7 +164,7 @@ test("@visual-1280 Sunset Drive : couleurs fixes, police, taille et espacements 
   await expect(primary).toHaveValue("#ee3949");
   await expect(page.getByLabel("Couleur du texte principal", { exact: true })).toBeDisabled();
   await expect(page.getByLabel("Couleur du logo", { exact: true })).toBeDisabled();
-  await page.locator('#wizard-appearance-colors').getByLabel("Police du texte").selectOption("playfair");
+  await page.locator('#wizard-appearance-text-panel').getByLabel("Police du texte principal").selectOption("playfair");
   await page.getByLabel("Taille de la police").first().fill("52");
   const spacings = ["Espacement sous le logo", "Espacement entre le texte principal et le sous-titre", "Espacement entre le texte et la roue"];
   for (const label of spacings) await page.getByRole("slider", { name: label }).fill("0");

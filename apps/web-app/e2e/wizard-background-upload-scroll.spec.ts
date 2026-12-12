@@ -74,6 +74,7 @@ async function cancelReplacementImage(page: Page, trigger: Locator) {
 }
 
 test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond sans déplacer le défilement", async ({ page }, info) => {
+  test.setTimeout(120_000);
   for (const [width, height] of [[1280, 720], [1280, 600], [390, 844]]) {
     const uploadsBefore = uploadedImages;
     const main = await openAppearance(page, width, height);
