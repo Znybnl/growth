@@ -38,18 +38,34 @@ async function dismissChooserWithoutFile(page: Page, button: Locator, keyboard =
   if (keyboard) await button.press("Enter");
   else await button.click();
   const chooser: FileChooser = await chooserPromise;
-  await expect(button).toBeFocused();
   await chooser.setFiles([]);
   await expect(button).toBeFocused();
 }
 
-async function chooseImage(page: Page, button: Locator) {
+async function chooseImage(page: Page, button: Locator, file = imageFile, focusTarget = button) {
   const chooserPromise = page.waitForEvent("filechooser");
   await button.click();
   const chooser: FileChooser = await chooserPromise;
-  await expect(button).toBeFocused();
-  await chooser.setFiles(imageFile);
-  await expect(button).toBeFocused();
+  await chooser.setFiles(file);
+  await expect(focusTarget).toBeFocused();
+}
+
+async function chooseReplacementImage(page: Page, trigger: Locator, file = imageFile) {
+  await trigger.click();
+  const chooserPromise = page.waitForEvent("filechooser");
+  await page.getByRole("menuitem", { name: "Importer une image" }).click();
+  const chooser = await chooserPromise;
+  await chooser.setFiles(file);
+  await expect(trigger).toBeFocused();
+}
+
+async function cancelReplacementImage(page: Page, trigger: Locator) {
+  await trigger.click();
+  const chooserPromise = page.waitForEvent("filechooser");
+  await page.getByRole("menuitem", { name: "Importer une image" }).click();
+  const chooser = await chooserPromise;
+  await chooser.setFiles([]);
+  await expect(trigger).toBeFocused();
 }
 
 test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond sans déplacer le défilement", async ({ page }, info) => {
@@ -65,19 +81,26 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
     const backgroundScrollBefore = await main.evaluate((element) => element.scrollTop);
     await dismissChooserWithoutFile(page, backgroundButton, true);
     expect(await main.evaluate((element) => element.scrollTop)).toBe(backgroundScrollBefore);
-    await expect(page.getByText("Image de fond sélectionnée")).toHaveCount(0);
+    const backgroundStatus = page.getByTestId("campaign-background-image-control").getByRole("status");
+    await expect(backgroundStatus).toHaveText("");
 
-    await chooseImage(page, backgroundButton);
-    await expect(page.getByText("Image de fond sélectionnée")).toBeVisible();
-    await expect(backgroundButton).toBeEnabled();
+    await chooseImage(page, backgroundButton, imageFile, page.getByRole("button", { name: "Remplacer l’image de fond" }));
+    await expect(page.getByTestId("campaign-background-image-control").getByText("fond-test.png", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("campaign-background-image-control").getByRole("status")).toContainText("Image de fond sélectionnée");
+    await expect(page.getByRole("button", { name: "Remplacer l’image de fond" })).toBeEnabled();
     expect(uploadedImages).toBe(uploadsBefore + 1);
     expect(await main.evaluate((element) => element.scrollTop)).toBe(backgroundScrollBefore);
 
-    await dismissChooserWithoutFile(page, backgroundButton);
-    await expect(page.getByText("Image de fond sélectionnée")).toBeVisible();
+    const replaceBackgroundButton = page.getByRole("button", { name: "Remplacer l’image de fond" });
+    await cancelReplacementImage(page, replaceBackgroundButton);
+    await expect(page.getByTestId("campaign-background-image-control").getByText("fond-test.png", { exact: true })).toBeVisible();
     expect(uploadedImages).toBe(uploadsBefore + 1);
-    await chooseImage(page, backgroundButton);
-    await expect(page.getByText("Image de fond sélectionnée")).toBeVisible();
+    await chooseReplacementImage(page, replaceBackgroundButton, {
+      ...imageFile,
+      name: "fond-remplace-nom-long-pour-verifier-la-coupure-du-texte.png",
+    });
+    await expect(page.getByTestId("campaign-background-image-control").getByText("fond-test.png", { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId("campaign-background-image-control").getByText("fond-remplace-nom-long-pour-verifier-la-coupure-du-texte.png", { exact: true })).toBeVisible();
     expect(uploadedImages).toBe(uploadsBefore + 2);
     expect(await main.evaluate((element) => element.scrollTop)).toBe(backgroundScrollBefore);
 
@@ -88,14 +111,26 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
     await logoButton.scrollIntoViewIfNeeded();
     await expect(logoButton).toBeInViewport({ ratio: 1 });
     const logoScrollBefore = await main.evaluate((element) => element.scrollTop);
-    await chooseImage(page, logoButton);
-    await expect(logoButton).toBeEnabled();
+    await chooseImage(page, logoButton, imageFile, page.getByRole("button", { name: "Remplacer le logo" }));
+    await expect(page.getByRole("button", { name: "Remplacer le logo" })).toBeEnabled();
     await expect(logoSection.getByRole("button", { name: "Aucun", exact: true })).toHaveCount(0);
-    await expect(logoSection.getByText("Logo chargé")).toBeVisible();
-    await expect(logoSection.getByText("fond-test.png")).toBeVisible();
-    await expect(logoSection.getByRole("button", { name: "Supprimer" })).toBeVisible();
+    await expect(logoSection.getByText("Logo chargé")).toHaveCount(0);
+    await expect(logoSection.getByText("fond-test.png", { exact: true })).toBeVisible();
+    await expect(logoSection.getByRole("status")).toContainText("Logo sélectionné");
+    const removeLogoButton = logoSection.getByRole("button", { name: "Supprimer le logo" });
+    await expect(removeLogoButton).toBeVisible();
     expect(uploadedImages).toBe(uploadsBefore + 3);
     expect(await main.evaluate((element) => element.scrollTop)).toBe(logoScrollBefore);
+    await removeLogoButton.click();
+    await expect(logoSection.getByRole("button", { name: "Image", exact: true })).toHaveAttribute("aria-pressed", "true");
+    const emptyLogoButton = logoSection.getByRole("button", { name: "Importer votre logo" });
+    await expect(emptyLogoButton).toBeFocused();
+    await expect(logoSection.getByRole("button", { name: "Aucun", exact: true })).toHaveCount(0);
+    await chooseImage(page, logoSection.getByRole("button", { name: "Importer votre logo" }), {
+      ...imageFile,
+      name: "nouveau-logo.png",
+    }, page.getByRole("button", { name: "Remplacer le logo" }));
+    await expect(logoSection.getByText("nouveau-logo.png", { exact: true })).toBeVisible();
 
     if (width === 1280) {
       await captureVisualAt1280(page, info, `issue-961-upload-restored-${height}`, height);
@@ -109,22 +144,31 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
 test("@visual-1280 Wizard : régler l’assombrissement du fond sans perdre la valeur en changeant de mode", async ({ page }, info) => {
   await openAppearance(page, 1280, 720);
   await page.getByRole("button", { name: "Image", exact: true }).last().click();
-  await chooseImage(page, page.getByRole("button", { name: "Importer une image" }));
+  await chooseImage(page, page.getByRole("button", { name: "Importer une image" }), imageFile, page.getByRole("button", { name: "Remplacer l’image de fond" }));
 
   const darkenSlider = page.getByRole("slider", { name: "Assombrissement du fond" });
   await expect(darkenSlider).toHaveValue("0");
-  await darkenSlider.fill("45");
-  await expect(darkenSlider).toHaveValue("45");
+  const darkenInput = page.getByRole("spinbutton", { name: "Assombrissement du fond en pourcentage" });
+  await darkenInput.fill("35");
+  await expect(darkenSlider).toHaveValue("35");
+  await expect(darkenInput).toHaveValue("35");
   const gamePreviewSurfaces = page.frameLocator("iframe[data-replay-preview]").locator(".okado-preview-surface > div");
-  await expect.poll(() => gamePreviewSurfaces.evaluateAll((elements) => elements.some((element) => getComputedStyle(element).backgroundImage.includes("0.45")))).toBe(true);
+  await expect.poll(() => gamePreviewSurfaces.evaluateAll((elements) => elements.some((element) => getComputedStyle(element).backgroundImage.includes("0.35")))).toBe(true);
   await darkenSlider.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: info.outputPath("issue-994-assombrissement-45.png"), fullPage: false });
+  await page.screenshot({ path: info.outputPath("issue-994-assombrissement-35.png"), fullPage: false });
 
   await page.getByRole("button", { name: "Couleur", exact: true }).click();
   await expect(darkenSlider).toHaveCount(0);
   await page.getByRole("button", { name: "Image", exact: true }).last().click();
-  await expect(darkenSlider).toHaveValue("45");
+  await expect(darkenSlider).toHaveValue("35");
 
-  await page.getByRole("button", { name: "Réinitialiser à 0 %" }).click();
+  await darkenInput.fill("100");
+  await expect(darkenSlider).toHaveValue("100");
+  await expect.poll(() => gamePreviewSurfaces.evaluateAll((elements) => elements.some((element) => getComputedStyle(element).backgroundImage.includes("rgb(0, 0, 0)")))).toBe(true);
+  const reset = page.getByRole("button", { name: "Réinitialiser assombrissement du fond à 0 %" });
+  await expect(reset).toBeEnabled();
+  await reset.click();
   await expect(darkenSlider).toHaveValue("0");
+  await expect(darkenInput).toHaveValue("0");
+  await expect(reset).toBeDisabled();
 });

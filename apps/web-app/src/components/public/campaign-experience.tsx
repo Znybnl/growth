@@ -40,7 +40,7 @@ import { scratchVisualTheme, isImmersiveScratchTemplate as isImmersiveScratchPag
 import { RosePowderDecor } from "@/components/public/rose-powder-decor";
 import { fluidType } from "@/lib/responsive";
 import { textFontClass, textFontFamily, wheelSubtitleFontFamily } from "@/lib/format";
-import { clampBackgroundDarkenPercent, userBackgroundImageStyle } from "@/lib/campaign-background";
+import { userBackgroundImageFilter, userBackgroundImageStyle } from "@/lib/campaign-background";
 import { isMerchantOptimizedImageUrl } from "@/lib/merchant-image-upload";
 import {
   campaignLogoTextSizePx,
@@ -1067,9 +1067,7 @@ export function CampaignExperience({
           priority
           className="pointer-events-none absolute inset-0 z-0 object-cover"
           style={{
-            filter: clampBackgroundDarkenPercent(campaign.presentation.background.darkenPercent) > 0
-              ? `brightness(${1 - clampBackgroundDarkenPercent(campaign.presentation.background.darkenPercent) / 100})`
-              : undefined,
+            filter: userBackgroundImageFilter(campaign.presentation.background.darkenPercent),
           }}
         />
       ) : null}

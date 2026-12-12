@@ -140,9 +140,9 @@ export function christmasScratchDefaultBackground(templateId: string, background
   return !background.color || background.color.toLowerCase() === theme.backgroundColor ? theme.background : undefined;
 }
 
-export function christmasScratchBackgroundImage(templateId: string, background: { mode: string; color?: string; imageUrl?: string | null }) {
+export function christmasScratchBackgroundImage(templateId: string, background: { mode: string; color?: string; imageUrl?: string | null; darkenPercent?: number }) {
   if (!christmasScratchTemplate(templateId)) return undefined;
-  if (background.mode === "image" && background.imageUrl) return userBackgroundImageStyle(background.imageUrl);
+  if (background.mode === "image" && background.imageUrl) return userBackgroundImageStyle(background.imageUrl, background.darkenPercent);
   const native = christmasScratchDefaultBackground(templateId, background);
   return native ? userBackgroundImageStyle(native) : "none";
 }

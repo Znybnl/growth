@@ -42,6 +42,7 @@ import { CampaignPreviewDialog, openCampaignPreview } from "@/components/merchan
 import { reserveCampaignPreviewWindow } from "@/lib/game-preview-viewport";
 import { CampaignSavedDialog } from "@/components/merchant/campaign-saved-dialog";
 import { CampaignImageControl, type CampaignImageMetadata } from "@/components/merchant/campaign-image-control";
+import { CampaignAdjustmentControl } from "@/components/merchant/campaign-adjustment-control";
 import { AdminCampaignQrDownload } from "@/components/merchant/admin-campaign-qr-download";
 import { CampaignQrDownloadDialog } from "@/components/merchant/campaign-qr-download";
 import { CampaignSpacingControls } from "@/components/merchant/campaign-spacing-controls";
@@ -273,6 +274,7 @@ function uploadWizardImage(
   onUploadStateChange?.(true);
   void uploadMerchantImageFile(file, kind, adminTarget)
     .then(({ url, width, height }) => onLoaded(url, {
+      imageUrl: url,
       name: file.name,
       width,
       height,
@@ -1685,19 +1687,31 @@ export function CampaignWizard({
         ))}
       </div>
       {draft.logoMode === "text" ? <label className="mt-3 block text-sm"><span className="mb-2 block font-semibold text-carbon">Texte du logo</span><input value={draft.logoText ?? merchant.companyName} onChange={(event) => patchDraft({ logoText: event.target.value })} className="w-full rounded-[12px] border border-fog bg-white px-3 py-3 text-carbon outline-none focus:border-aubergine focus:ring-4 focus:ring-aubergine/15" /></label> : null}
-      {draft.logoMode === "image" ? <div className="mt-3" aria-live="polite">
+      {draft.logoMode === "image" ? <div className="mt-3">
         <CampaignImageControl
           kind="logo"
+          accent="aubergine"
           imageUrl={draft.logoUrl}
           metadata={logoImageMetadata}
           uploading={imageUploads.logo}
           error={imageUploadErrors.logo}
           onFileSelect={(file) => uploadWizardImage(file, (url, metadata) => { setLogoImageMetadata(metadata); setImageUploadErrors((current) => ({ ...current, logo: undefined })); patchDraft({ logoUrl: url, logoMode: "image" }); }, (message) => setImageUploadErrors((current) => ({ ...current, logo: message })), "logo", adminAccountMerchantId ? { accountMerchantId: adminAccountMerchantId, locationId: merchant.id } : undefined, (isUploading) => setImageUploads((current) => ({ ...current, logo: isUploading })))}
-          onRemove={() => { setLogoImageMetadata(undefined); setImageUploadErrors((current) => ({ ...current, logo: undefined })); patchDraft({ logoUrl: undefined, logoMode: "none" }); }}
+          onRemove={() => { setLogoImageMetadata(undefined); setImageUploadErrors((current) => ({ ...current, logo: undefined })); patchDraft({ logoUrl: undefined, logoMode: "image" }); }}
         />
       </div> : null}
       {draft.logoMode === "none" ? <p className="mt-3 rounded-lg bg-soft-white px-3 py-2 text-xs leading-5 text-ash">Aucun logo n’est affiché actuellement. Choisissez Texte ou Image pour en ajouter un.</p> : null}
-      {draft.logoMode !== "none" ? <div className="mt-4 max-w-xl"><label className="block text-sm"><span className="mb-2 flex items-center justify-between gap-3 font-semibold"><span>Taille du logo</span><output className="text-aubergine">{draft.presentation.logo.sizePercent}%</output></span><input type="range" min={0} max={200} value={draft.presentation.logo.sizePercent} onChange={(event) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, sizePercent: Number(event.target.value) } } })} className="w-full cursor-pointer accent-aubergine" aria-label="Taille du logo" /></label><button type="button" onClick={() => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, sizePercent: 100 } } })} className="mt-1 text-xs font-semibold text-aubergine underline-offset-2 hover:underline">Réinitialiser à 100 %</button></div> : null}
+      {draft.logoMode !== "none" ? (
+        <CampaignAdjustmentControl
+          id="wizard-logo-size"
+          label="Taille du logo"
+          help="Ajustez la taille du logo affiché dans le jeu, entre 0 et 200 %."
+          value={draft.presentation.logo.sizePercent}
+          min={0}
+          max={200}
+          defaultValue={100}
+          onChange={(sizePercent) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, sizePercent } } })}
+        />
+      ) : null}
     </section>
   );
 
@@ -2995,6 +3009,7 @@ export function CampaignWizard({
                     {draft.presentation.background.mode === "image" ? <div className="mt-3" role="group" aria-label="Choisir une image de fond">
                       <CampaignImageControl
                         kind="background"
+                        accent="aubergine"
                         imageUrl={draft.presentation.background.imageUrl}
                         metadata={backgroundImageMetadata}
                         uploading={imageUploads.background}
@@ -3003,7 +3018,19 @@ export function CampaignWizard({
                         onOpenLibrary={() => setBackgroundLibraryOpen(true)}
                         onRemove={() => { setBackgroundImageMetadata(undefined); setImageUploadErrors((current) => ({ ...current, background: undefined })); patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, imageUrl: undefined } } }); }}
                       />
-                      {draft.presentation.background.imageUrl ? <div className="mt-4 max-w-xl rounded-xl bg-soft-white p-3"><label className="block text-sm"><span className="mb-1 flex items-center justify-between gap-3 font-semibold"><span>Assombrissement du fond</span><output className="text-aubergine">{clampBackgroundDarkenPercent(draft.presentation.background.darkenPercent)} %</output></span><span className="block text-xs leading-5 text-ash">Améliorez la lisibilité des textes sur votre image de fond.</span><input type="range" min={0} max={100} step={1} value={clampBackgroundDarkenPercent(draft.presentation.background.darkenPercent)} onChange={(event) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, darkenPercent: Number(event.target.value) } } })} className="mt-2 w-full cursor-pointer accent-aubergine" aria-label="Assombrissement du fond" /></label><button type="button" onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, darkenPercent: 0 } } })} className="mt-1 text-xs font-semibold text-aubergine underline-offset-2 hover:underline">Réinitialiser à 0 %</button></div> : null}
+                      {draft.presentation.background.imageUrl ? (
+                        <CampaignAdjustmentControl
+                          id="wizard-background-darken"
+                          label="Assombrissement du fond"
+                          compactLabel="Assombrissement"
+                          help="Assombrissez uniquement l’image de fond pour améliorer la lisibilité. Réglage de 0 à 100 %."
+                          value={clampBackgroundDarkenPercent(draft.presentation.background.darkenPercent)}
+                          min={0}
+                          max={100}
+                          defaultValue={0}
+                          onChange={(darkenPercent) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, darkenPercent } } })}
+                        />
+                      ) : null}
                     </div> : null}
                     </>}
                   </section>
@@ -3254,7 +3281,7 @@ export function CampaignWizard({
         error={backgroundLibraryError}
         selectedImageUrl={draft.presentation.background.imageUrl}
         onSelect={(asset) => {
-          setBackgroundImageMetadata({ name: asset.label, width: asset.width, height: asset.height, source: "Bibliothèque Okado" });
+          setBackgroundImageMetadata({ imageUrl: asset.imageUrl, name: asset.label, width: asset.width, height: asset.height, source: "Bibliothèque Okado" });
           setImageUploadErrors((current) => ({ ...current, background: undefined }));
           patchDraft({
             presentation: {

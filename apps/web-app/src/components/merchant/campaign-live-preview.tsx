@@ -83,6 +83,7 @@ export type CampaignEditorPreviewModel = {
   };
   hasCustomBackgroundImage: boolean;
   selectedBackgroundImageUrl?: string;
+  backgroundDarkenPercent: number;
   nativeWheelBackgroundUrl?: string | null;
   logoMode: CampaignSetupInput["logoMode"];
   logoAlignmentClass: string;
@@ -241,6 +242,7 @@ export function buildCampaignLivePreviewModel(form: CampaignSetupInput, merchant
     },
     hasCustomBackgroundImage: form.presentation.background.mode === "image" && Boolean(form.presentation.background.imageUrl),
     selectedBackgroundImageUrl: form.presentation.background.mode === "image" ? form.presentation.background.imageUrl : undefined,
+    backgroundDarkenPercent: form.presentation.background.darkenPercent ?? 0,
     nativeWheelBackgroundUrl: form.gameType === "wheel" ? beautyWheelDefaultBackground(templateId, form.presentation.background) : null,
     logoMode: form.logoMode,
     logoAlignmentClass,

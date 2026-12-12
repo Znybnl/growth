@@ -57,6 +57,7 @@ import { reserveCampaignPreviewWindow } from "@/lib/game-preview-viewport";
 import { CampaignLivePreview as SharedCampaignLivePreview } from "@/components/merchant/campaign-live-preview";
 import { CampaignSpacingControls } from "@/components/merchant/campaign-spacing-controls";
 import { CampaignImageControl, type CampaignImageMetadata } from "@/components/merchant/campaign-image-control";
+import { CampaignAdjustmentControl } from "@/components/merchant/campaign-adjustment-control";
 import { GameTypeChoice } from "@/components/merchant/game-type-choice";
 import { BeautyWheelTemplateGallery } from "@/components/merchant/beauty-wheel-template-gallery";
 import { BeautyScratchTemplateGallery } from "@/components/merchant/beauty-scratch-template-gallery";
@@ -295,6 +296,7 @@ export type CampaignEditorPreviewModel = {
   };
   hasCustomBackgroundImage: boolean;
   selectedBackgroundImageUrl?: string;
+  backgroundDarkenPercent: number;
   logoMode: EditorState["logoMode"];
   logoAlignmentClass: string;
   logoBottomSpacingPx: number;
@@ -1700,7 +1702,7 @@ export function buildCampaignLivePreviewModel(
     (beautyScratchTemplate(templateId)
       ? `url("${beautyScratchTemplate(templateId)!.background}")`
       : form.presentation.background.mode === "image" && form.presentation.background.imageUrl
-      ? userBackgroundImageStyle(form.presentation.background.imageUrl)
+      ? userBackgroundImageStyle(form.presentation.background.imageUrl, form.presentation.background.darkenPercent)
       : templateId === "restaurant-pop" || templateId === "signature-glossy"
         ? restaurantPopBackground(form.presentation.background.color, form.presentation.wheel.loseColor)
         : templateId === "classic"
@@ -1740,6 +1742,7 @@ export function buildCampaignLivePreviewModel(
     },
     hasCustomBackgroundImage: form.presentation.background.mode === "image" && Boolean(form.presentation.background.imageUrl),
     selectedBackgroundImageUrl: form.presentation.background.mode === "image" ? form.presentation.background.imageUrl : undefined,
+    backgroundDarkenPercent: form.presentation.background.darkenPercent ?? 0,
     logoMode: form.logoMode,
     logoAlignmentClass,
     logoBottomSpacingPx: clampCampaignSpacingPx(form.presentation.logo.marginBottomPx),
@@ -1864,6 +1867,7 @@ function uploadCampaignImageFile(
   onUploadStateChange(true);
   void uploadMerchantImageFile(file, kind)
     .then(({ url, width, height }) => onLoaded(url, {
+      imageUrl: url,
       name: file.name,
       width,
       height,
@@ -2137,11 +2141,12 @@ export function CampaignEditor({
             mode: form.presentation.background.mode,
             color: form.presentation.background.color,
             imageUrl: form.presentation.background.imageUrl,
+            darkenPercent: form.presentation.background.darkenPercent,
           }) ??
           (beautyScratchTemplate(form.presentation.layout.templateId)
             ? `url("${beautyScratchTemplate(form.presentation.layout.templateId)!.background}")`
             : form.presentation.background.mode === "image" && form.presentation.background.imageUrl
-            ? userBackgroundImageStyle(form.presentation.background.imageUrl)
+            ? userBackgroundImageStyle(form.presentation.background.imageUrl, form.presentation.background.darkenPercent)
             : ["restaurant-pop", "signature-glossy"].includes(form.presentation.layout.templateId ?? "classic")
               ? restaurantPopBackground(form.presentation.background.color, form.presentation.wheel.loseColor)
             : (form.presentation.layout.templateId ?? "classic") === "classic"
@@ -2175,6 +2180,7 @@ export function CampaignEditor({
       },
       hasCustomBackgroundImage: form.presentation.background.mode === "image" && Boolean(form.presentation.background.imageUrl),
       selectedBackgroundImageUrl: form.presentation.background.mode === "image" ? form.presentation.background.imageUrl : undefined,
+      backgroundDarkenPercent: form.presentation.background.darkenPercent ?? 0,
       logoMode: form.logoMode,
       logoAlignmentClass,
       logoBottomSpacingPx: clampCampaignSpacingPx(form.presentation.logo.marginBottomPx),
@@ -2241,6 +2247,7 @@ export function CampaignEditor({
     form.logoText,
     form.logoUrl,
     form.presentation.background.color,
+    form.presentation.background.darkenPercent,
     form.presentation.background.imageUrl,
     form.presentation.background.mode,
     form.presentation.button.backgroundColor,
@@ -3295,8 +3302,8 @@ export function CampaignEditor({
                 </label>
               ) : null}
 
-              {form.logoMode === "image" ? (
-                <div className="md:col-span-2" aria-live="polite">
+      {form.logoMode === "image" ? (
+                <div className="md:col-span-2">
                   <CampaignImageControl
                     kind="logo"
                     accent="blue"
@@ -3305,7 +3312,7 @@ export function CampaignEditor({
                     uploading={imageUploads["campaign-logo"]}
                     error={imageUploadErrors["campaign-logo"]}
                     onFileSelect={(file) => uploadCampaignImageFile(file, (url, metadata) => { setCampaignLogoMetadata(metadata); setImageUploadErrors((current) => ({ ...current, "campaign-logo": undefined })); setForm((current) => ({ ...current, logoUrl: url, logoMode: "image" })); }, (error) => setImageUploadErrors((current) => ({ ...current, "campaign-logo": error })), "campaign-logo", (isUploading) => setImageUploads((current) => ({ ...current, "campaign-logo": isUploading })))}
-                    onRemove={() => { setCampaignLogoMetadata(undefined); setImageUploadErrors((current) => ({ ...current, "campaign-logo": undefined })); setForm((current) => ({ ...current, logoUrl: undefined, logoMode: "none" })); }}
+                    onRemove={() => { setCampaignLogoMetadata(undefined); setImageUploadErrors((current) => ({ ...current, "campaign-logo": undefined })); setForm((current) => ({ ...current, logoUrl: undefined, logoMode: "image" })); }}
                   />
                 </div>
               ) : null}
@@ -3313,38 +3320,23 @@ export function CampaignEditor({
               {form.logoMode === "none" ? <p className="rounded-xl bg-[#f7f9fc] px-4 py-3 text-sm leading-6 text-[#64748b] md:col-span-2">Aucun logo n’est affiché actuellement. Choisissez Texte ou Image pour en ajouter un.</p> : null}
 
               {form.logoMode !== "none" ? (
-                <>
-              <label className="text-sm">
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <span className="text-[#616b7c]">Taille du logo</span>
-                  <output className="font-semibold text-[#182033]">
-                    {clampCampaignLogoSizePercent(form.presentation.logo.sizePercent)}%
-                  </output>
-                </div>
-                <input
-                  type="range"
+                <CampaignAdjustmentControl
+                  id="editor-logo-size"
+                  label="Taille du logo"
+                  help="Ajustez la taille du logo affiché dans le jeu, entre 0 et 200 %."
+                  value={clampCampaignLogoSizePercent(form.presentation.logo.sizePercent)}
                   min={0}
                   max={200}
-                  step={1}
-                  value={clampCampaignLogoSizePercent(form.presentation.logo.sizePercent)}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      presentation: {
-                        ...current.presentation,
-                        logo: {
-                          ...current.presentation.logo,
-                          sizePercent: Number(event.target.value),
-                        },
-                      },
-                    }))
-                  }
-                  className="w-full cursor-pointer accent-[#2f6df6]"
-                  aria-label="Taille du logo"
+                  defaultValue={100}
+                  accent="blue"
+                  onChange={(sizePercent) => setForm((current) => ({
+                    ...current,
+                    presentation: {
+                      ...current.presentation,
+                      logo: { ...current.presentation.logo, sizePercent },
+                    },
+                  }))}
                 />
-              </label>
-              <button type="button" onClick={() => setForm((current) => ({ ...current, presentation: { ...current.presentation, logo: { ...current.presentation.logo, sizePercent: 100 } } }))} className="-mt-2 text-left text-xs font-semibold text-[#214ccf] underline-offset-2 hover:underline">Réinitialiser à 100 %</button>
-                </>
               ) : null}
 
             </div>
@@ -3716,7 +3708,26 @@ export function CampaignEditor({
                       onOpenLibrary={() => setBackgroundLibraryDialogOpen(true)}
                       onRemove={() => { setCampaignBackgroundMetadata(undefined); setImageUploadErrors((current) => ({ ...current, background: undefined })); setForm((current) => ({ ...current, presentation: { ...current.presentation, background: { ...current.presentation.background, imageUrl: undefined } } })); }}
                     />
-                    {form.presentation.background.imageUrl ? <div className="mt-4 max-w-xl rounded-xl bg-white p-3"><label className="block text-sm"><span className="mb-1 flex items-center justify-between gap-3 font-semibold text-[#182033]"><span>Assombrissement du fond</span><output className="text-[#214ccf]">{clampBackgroundDarkenPercent(form.presentation.background.darkenPercent)} %</output></span><span className="block text-xs leading-5 text-[#64748b]">Améliorez la lisibilité des textes sur votre image de fond.</span><input type="range" min={0} max={100} step={1} value={clampBackgroundDarkenPercent(form.presentation.background.darkenPercent)} onChange={(event) => setForm((current) => ({ ...current, presentation: { ...current.presentation, background: { ...current.presentation.background, darkenPercent: Number(event.target.value) } } }))} className="mt-2 w-full cursor-pointer accent-[#2f6df6]" aria-label="Assombrissement du fond" /></label><button type="button" onClick={() => setForm((current) => ({ ...current, presentation: { ...current.presentation, background: { ...current.presentation.background, darkenPercent: 0 } } }))} className="mt-1 text-xs font-semibold text-[#214ccf] underline-offset-2 hover:underline">Réinitialiser à 0 %</button></div> : null}
+                    {form.presentation.background.imageUrl ? (
+                      <CampaignAdjustmentControl
+                        id="editor-background-darken"
+                        label="Assombrissement du fond"
+                        compactLabel="Assombrissement"
+                        help="Assombrissez uniquement l’image de fond pour améliorer la lisibilité. Réglage de 0 à 100 %."
+                        value={clampBackgroundDarkenPercent(form.presentation.background.darkenPercent)}
+                        min={0}
+                        max={100}
+                        defaultValue={0}
+                        accent="blue"
+                        onChange={(darkenPercent) => setForm((current) => ({
+                          ...current,
+                          presentation: {
+                            ...current.presentation,
+                            background: { ...current.presentation.background, darkenPercent },
+                          },
+                        }))}
+                      />
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -4814,7 +4825,7 @@ export function CampaignEditor({
         error={libraryMessage}
         selectedImageUrl={form.presentation.background.imageUrl ?? ""}
         onSelect={(asset) => {
-          setCampaignBackgroundMetadata({ name: asset.label, width: asset.width, height: asset.height, source: "Bibliothèque Okado" });
+          setCampaignBackgroundMetadata({ imageUrl: asset.imageUrl, name: asset.label, width: asset.width, height: asset.height, source: "Bibliothèque Okado" });
           setImageUploadErrors((current) => ({ ...current, background: undefined }));
           selectBackgroundImage(asset.imageUrl);
         }}

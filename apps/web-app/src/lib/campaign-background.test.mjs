@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   clampBackgroundDarkenPercent,
+  userBackgroundImageFilter,
   userBackgroundImageStyle,
 } from "./campaign-background.ts";
 
@@ -16,9 +17,20 @@ test("l’assombrissement est borné entre 0 et 100 et les anciennes valeurs res
 
 test("aucun voile n’est ajouté par défaut", () => {
   assert.equal(userBackgroundImageStyle("https://assets.example.test/background.webp"), "url(\"https://assets.example.test/background.webp\")");
+  assert.equal(userBackgroundImageStyle("https://assets.example.test/background.webp", 0), "url(\"https://assets.example.test/background.webp\")");
+});
+
+test("l’image publique reçoit un filtre limité à sa couche de fond", () => {
+  assert.equal(userBackgroundImageFilter(0), undefined);
+  assert.equal(userBackgroundImageFilter(35), "brightness(0.65)");
+  assert.equal(userBackgroundImageFilter(100), "brightness(0)");
 });
 
 test("le voile noir couvre uniquement le fond sélectionné", () => {
+  assert.equal(
+    userBackgroundImageStyle("https://assets.example.test/background.webp", 35),
+    "linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url(\"https://assets.example.test/background.webp\")",
+  );
   assert.equal(
     userBackgroundImageStyle("https://assets.example.test/background.webp", 40),
     "linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(\"https://assets.example.test/background.webp\")",

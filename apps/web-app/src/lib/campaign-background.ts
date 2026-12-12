@@ -10,3 +10,8 @@ export function userBackgroundImageStyle(imageUrl: string, darkenPercent = 0) {
   if (opacity === 0) return image;
   return `linear-gradient(rgba(0, 0, 0, ${opacity}), rgba(0, 0, 0, ${opacity})), ${image}`;
 }
+
+export function userBackgroundImageFilter(darkenPercent: number | undefined) {
+  const opacity = clampBackgroundDarkenPercent(darkenPercent) / 100;
+  return opacity > 0 ? `brightness(${1 - opacity})` : undefined;
+}

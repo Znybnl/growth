@@ -1,15 +1,29 @@
 "use client";
 
 import Image from "next/image";
-import { Image as ImageIcon, LoaderCircle, RefreshCw, Trash2, Upload } from "lucide-react";
+import {
+  ChevronDown,
+  Image as ImageIcon,
+  LoaderCircle,
+  RefreshCw,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { type ChangeEvent, type DragEvent, useLayoutEffect, useRef, useState } from "react";
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   getMerchantOptimizedImageDimensions,
   MERCHANT_IMAGE_ACCEPT,
 } from "@/lib/merchant-image-upload";
 
 export type CampaignImageMetadata = {
+  imageUrl?: string;
   name?: string;
   width?: number;
   height?: number;
@@ -55,7 +69,7 @@ export function CampaignImageControl({
   metadata,
   uploading = false,
   error,
-  accent = "blue",
+  accent = "aubergine",
   onFileSelect,
   onOpenLibrary,
   onRemove,
@@ -68,15 +82,16 @@ export function CampaignImageControl({
   const restorePickerFocusRef = useRef(false);
   const styles = accentStyles[accent];
   const hasImage = Boolean(imageUrl);
+  const currentMetadata = imageUrl && metadata?.imageUrl === imageUrl ? metadata : undefined;
   const optimizedDimensions = getMerchantOptimizedImageDimensions(imageUrl);
   const loadedDimensions = loadedImage?.url === imageUrl ? loadedImage : null;
-  const dimensions = metadata?.width && metadata.height
-    ? { width: metadata.width, height: metadata.height }
+  const dimensions = currentMetadata?.width && currentMetadata.height
+    ? { width: currentMetadata.width, height: currentMetadata.height }
     : optimizedDimensions ?? (loadedDimensions ? { width: loadedDimensions.width, height: loadedDimensions.height } : null);
-  const fileSize = metadata?.sizeBytes ? formatBytes(metadata.sizeBytes) : null;
+  const fileSize = currentMetadata?.sizeBytes ? formatBytes(currentMetadata.sizeBytes) : null;
   const previewFailed = failedPreviewUrl === imageUrl;
   const title = kind === "logo" ? "logo" : "image de fond";
-  const name = metadata?.name || (hasImage ? (kind === "logo" ? "Logo actuel" : "Image de fond actuelle") : undefined);
+  const selectionAnnouncement = kind === "logo" ? "Logo sélectionné" : "Image de fond sélectionnée";
 
   useLayoutEffect(() => {
     if (!restorePickerFocusRef.current || uploading) return;
@@ -84,8 +99,18 @@ export function CampaignImageControl({
     restorePickerFocusRef.current = false;
   }, [hasImage, uploading]);
 
+  function openFilePicker() {
+    if (!uploading) fileInputRef.current?.click();
+  }
+
   function chooseFile(file?: File) {
     if (file && !uploading) onFileSelect(file);
+  }
+
+  function removeImage() {
+    if (!onRemove) return;
+    restorePickerFocusRef.current = true;
+    onRemove();
   }
 
   function handleDrop(event: DragEvent<HTMLElement>) {
@@ -114,31 +139,50 @@ export function CampaignImageControl({
     />
   );
 
-  const libraryButton = onOpenLibrary ? (
+  const emptyLibraryButton = onOpenLibrary ? (
     <button
       type="button"
       disabled={uploading}
       onClick={onOpenLibrary}
-      className={`flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-xl border bg-white px-4 py-4 text-center text-sm font-semibold shadow-sm transition focus-visible:outline-none focus-visible:ring-4 disabled:cursor-wait disabled:opacity-60 ${styles.button}`}
+      className={`flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-xl border bg-white px-4 py-4 text-center text-sm font-semibold shadow-sm transition focus-visible:outline-none focus-visible:ring-2 disabled:cursor-wait disabled:opacity-60 ${styles.button}`}
     >
       <ImageIcon className={`size-7 ${styles.icon}`} aria-hidden="true" />
       <span>{kind === "background" ? "Bibliothèque Okado" : "Choisir une image"}</span>
-      <span className="text-xs font-normal text-ash">Explorer les visuels</span>
+      <span aria-hidden="true" className="text-xs font-normal text-ash">Explorer les visuels</span>
     </button>
   ) : null;
 
+  function removeButton() {
+    if (!onRemove) return null;
+    return (
+      <button
+        type="button"
+        disabled={uploading}
+        onClick={removeImage}
+        aria-label={kind === "logo" ? "Supprimer le logo" : "Supprimer l’image de fond"}
+        title={kind === "logo" ? "Supprimer le logo" : "Supprimer l’image de fond"}
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-ash transition hover:bg-coral-alert/10 hover:text-coral-alert focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-alert/25 focus-visible:ring-offset-1 disabled:cursor-wait disabled:opacity-60"
+      >
+        <Trash2 className="size-4" aria-hidden="true" />Supprimer
+      </button>
+    );
+  }
+
   return (
-    <div className="space-y-2" data-testid={`campaign-${kind}-image-control`}>
+    <div className="space-y-2" data-testid={`campaign-${kind}-image-control`} aria-busy={uploading}>
+      <p key={imageUrl ?? `${kind}-empty`} role="status" aria-live="polite" className="sr-only">
+        {hasImage ? `${selectionAnnouncement}${currentMetadata?.name ? ` : ${currentMetadata.name}` : ""}` : ""}
+      </p>
       {hasImage ? (
         <div
           onDragOver={(event) => { event.preventDefault(); if (!uploading) setIsDragActive(true); }}
           onDragLeave={() => setIsDragActive(false)}
           onDrop={handleDrop}
-          className={`grid gap-3 rounded-xl border p-3 transition sm:grid-cols-[128px_minmax(0,1fr)] ${
-            isDragActive ? `border-dashed ${styles.dropActive}` : "border-border bg-soft-white"
+          className={`grid min-w-0 grid-cols-[64px_minmax(0,1fr)] items-center gap-2 rounded-xl p-2 transition sm:grid-cols-[104px_minmax(0,1fr)] sm:gap-3 sm:p-3 ${
+            isDragActive ? `border border-dashed ${styles.dropActive}` : "bg-soft-white"
           }`}
         >
-          <div className={`relative flex min-h-[104px] items-center justify-center overflow-hidden rounded-lg border border-border p-3 ${kind === "logo" ? "bg-[linear-gradient(45deg,#e9e9e9_25%,transparent_25%),linear-gradient(-45deg,#e9e9e9_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e9e9e9_75%),linear-gradient(-45deg,transparent_75%,#e9e9e9_75%)] bg-[length:16px_16px] bg-[position:0_0,0_8px,8px_-8px,-8px_0px] bg-white" : "bg-white"}`}>
+          <div className={`relative flex size-16 items-center justify-center overflow-hidden rounded-lg sm:size-24 ${kind === "logo" ? "bg-[linear-gradient(45deg,#e9e9e9_25%,transparent_25%),linear-gradient(-45deg,#e9e9e9_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e9e9e9_75%),linear-gradient(-45deg,transparent_75%,#e9e9e9_75%)] bg-[length:16px_16px] bg-[position:0_0,0_8px,8px_-8px,-8px_0px] bg-white" : "bg-white"}`}>
             {!previewFailed && imageUrl ? (
               <Image
                 src={imageUrl}
@@ -148,54 +192,70 @@ export function CampaignImageControl({
                 unoptimized
                 onLoad={(event) => imageUrl && setLoadedImage({ url: imageUrl, width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}
                 onError={() => setFailedPreviewUrl(imageUrl ?? null)}
-                className="max-h-[112px] w-full object-contain"
+                className="max-h-14 w-full object-contain sm:max-h-20"
               />
             ) : (
-              <span className="px-2 text-center text-xs text-ash">Aperçu indisponible</span>
+              <span className="px-1 text-center text-[11px] leading-4 text-ash">Aperçu indisponible</span>
             )}
           </div>
-          <div className="flex min-w-0 flex-col justify-center gap-2">
+          <div className="flex min-w-0 flex-col justify-center gap-1.5">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-[#18864b]">{kind === "background" ? "Image de fond sélectionnée" : "Logo chargé"}</p>
-              <p className="mt-0.5 truncate text-sm font-semibold text-carbon">{name}</p>
-              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ash">
+              {currentMetadata?.name ? <p title={currentMetadata.name} className="truncate text-sm font-semibold text-carbon">{currentMetadata.name}</p> : null}
+              <div className="mt-0.5 flex min-w-0 flex-wrap gap-x-2 gap-y-0.5 text-xs text-ash">
                 {dimensions ? <span>{dimensions.width} × {dimensions.height} px</span> : null}
                 {fileSize ? <span>{fileSize}</span> : null}
-                {metadata?.source ? <span>{metadata.source}</span> : null}
+                {currentMetadata?.source ? <span>{currentMetadata.source}</span> : null}
               </div>
             </div>
             {uploading ? <p role="status" className="inline-flex items-center gap-2 text-xs font-medium text-ash"><LoaderCircle className="size-4 animate-spin" aria-hidden="true" />Import et optimisation…</p> : null}
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={uploading}
-                onClick={() => fileInputRef.current?.click()}
-                ref={pickerButtonRef}
-                aria-label={kind === "logo" ? "Importer votre logo" : "Importer une image"}
-                className={`inline-flex min-h-10 items-center gap-2 rounded-lg border bg-white px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-4 disabled:cursor-wait disabled:opacity-60 ${styles.button}`}
-              >
-                <RefreshCw className="size-4" aria-hidden="true" />Remplacer
-              </button>
-              {onOpenLibrary ? (
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              {kind === "background" && onOpenLibrary ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      disabled={uploading}
+                      ref={pickerButtonRef}
+                      aria-label="Remplacer l’image de fond"
+                      className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-2.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-wait disabled:opacity-60 sm:px-3 ${styles.button}`}
+                    >
+                      <RefreshCw className="size-4" aria-hidden="true" />
+                      <span>Remplacer</span>
+                      <ChevronDown className="size-3.5" aria-hidden="true" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="min-w-[220px]">
+                    <DropdownMenuItem onSelect={openFilePicker} className="min-h-11 cursor-pointer gap-2">
+                      <Upload className="size-4" aria-hidden="true" />Importer une image
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={onOpenLibrary} className="min-h-11 cursor-pointer gap-2">
+                      <ImageIcon className="size-4" aria-hidden="true" />Bibliothèque Okado
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={openFilePicker}
+                  ref={pickerButtonRef}
+                  aria-label={kind === "logo" ? "Remplacer le logo" : "Importer une image"}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-2.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-wait disabled:opacity-60 sm:px-3 ${styles.button}`}
+                >
+                  <RefreshCw className="size-4" aria-hidden="true" />Remplacer
+                </button>
+              )}
+              {kind !== "background" && onOpenLibrary ? (
                 <button
                   type="button"
                   disabled={uploading}
                   onClick={onOpenLibrary}
-                  className={`inline-flex min-h-10 items-center gap-2 rounded-lg border bg-white px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-4 disabled:cursor-wait disabled:opacity-60 ${styles.button}`}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border bg-white px-2.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-wait disabled:opacity-60 sm:px-3 ${styles.button}`}
                 >
                   <ImageIcon className="size-4" aria-hidden="true" />Bibliothèque Okado
                 </button>
               ) : null}
-              {onRemove ? (
-                <button
-                  type="button"
-                  disabled={uploading}
-                  onClick={onRemove}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-ash transition hover:bg-coral-alert/10 hover:text-coral-alert focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-coral-alert/20 disabled:cursor-wait disabled:opacity-60"
-                >
-                  <Trash2 className="size-4" aria-hidden="true" />Supprimer
-                </button>
-              ) : null}
+              {removeButton()}
             </div>
           </div>
           {fileInput}
@@ -219,21 +279,23 @@ export function CampaignImageControl({
             <button
               type="button"
               disabled={uploading}
-              onClick={() => fileInputRef.current?.click()}
+              onClick={openFilePicker}
               ref={pickerButtonRef}
-              className={`min-h-10 rounded-lg border bg-white px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 disabled:cursor-wait disabled:opacity-60 ${styles.button}`}
+              className={`min-h-11 rounded-lg border bg-white px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-wait disabled:opacity-60 ${styles.button}`}
             >
               {uploading ? "Import en cours…" : kind === "logo" ? "Importer votre logo" : "Importer une image"}
             </button>
           </div>
-          {libraryButton}
+          {emptyLibraryButton}
         </div>
       )}
 
-      <p className="text-xs leading-5 text-ash">
-        PNG, JPEG ou WebP · 4 Mo maximum.{" "}
-        {kind === "logo" ? "Un PNG avec fond transparent est conseillé." : "Un format vertical 9:16 est conseillé pour les écrans mobiles."}
-      </p>
+      {!hasImage ? (
+        <p className="text-xs leading-5 text-ash">
+          PNG, JPEG ou WebP · 4 Mo maximum.{" "}
+          {kind === "logo" ? "Un PNG avec fond transparent est conseillé." : "Un format vertical 9:16 est conseillé pour les écrans mobiles."}
+        </p>
+      ) : null}
       {error ? <p role="alert" className="text-sm font-medium text-coral-alert">{error}</p> : null}
     </div>
   );
