@@ -85,6 +85,8 @@ Les scores Lighthouse SEO sont mesurés sur des builds locaux. Le déploiement V
 
 ## CI, préversion et écarts
 
+- Deux directions graphiques statiques pour une reprise du lot B ont été archivées dans [`proposals/README.md`](proposals/README.md), avec les captures desktop/tablette/mobile, l’inventaire des 40 modèles et l’audit des ressources marchandes. Recommandation : A — Galerie vitrine. L’arbitrage propriétaire reste en attente; aucun composant applicatif n’a été modifié.
+
 - Le benchmark CI est **réussi**. Les deux anciens lancements Lighthouse sans jobs provenaient de l’indentation YAML invalide du workflow DA-14; le correctif est inclus dans `7a50883`. Ils ne sont pas comptés comme des mesures réussies.
 - Le statut combiné du commit `7a50883` montre les déploiements Vercel `okado-index` et `growth` réussis. La vérification finale du commit qui contiendra ce rapport et de ses checks reste à effectuer après publication.
 - Préversion de référence vérifiée : [growth — commit `7a50883`](https://growth-n6ffrb3jb-pierrehbrunelle-8100s-projects.vercel.app/). En-tête `X-Robots-Tag: noindex` confirmé. L’URL de la préversion du dernier commit de la PR est fournie dans la description de la PR après sa vérification.
