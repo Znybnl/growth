@@ -1,20 +1,14 @@
 import Link from "next/link";
 import Image, { getImageProps } from "next/image";
-import { ArrowRight, Check, CreditCard, Gift, Handshake, LockKeyhole, MapPin, QrCode, ScanLine } from "lucide-react";
-import merchantDashboard from "../../../public/images/homepage/da-08-09/merchant/dashboard-overview.webp";
-import merchantDashboardMobile from "../../../public/images/homepage/da-08-09/merchant/dashboard-mobile.webp";
+import { ArrowRight, Check, CreditCard, Gift, Handshake, LockKeyhole, MapPin, Minus, QrCode, ScanLine } from "lucide-react";
 import merchantEditor from "../../../public/images/homepage/da-08-09/merchant/editor-appearance.webp";
 import merchantEditorMobile from "../../../public/images/homepage/da-08-09/merchant/editor-appearance-mobile.webp";
-import merchantPrizeRow from "../../../public/images/homepage/da-08-09/merchant/prize-row.webp";
-import merchantPosterA4 from "../../../public/images/homepage/da-08-09/merchant/poster-a4-preview.webp";
-import merchantPosterA5 from "../../../public/images/homepage/da-08-09/merchant/poster-a5-preview.webp";
-import merchantGainLot from "../../../public/images/homepage/da-08-09/merchant/gain-lot.webp";
-import merchantGainStatus from "../../../public/images/homepage/da-08-09/merchant/gain-status.webp";
-import merchantGainAction from "../../../public/images/homepage/da-08-09/merchant/gain-action.webp";
-import merchantConsentRecorded from "../../../public/images/homepage/da-04-05/vis-12-consent-recorded.webp";
-import merchantConsentDeclined from "../../../public/images/homepage/da-04-05/vis-12-consent-declined.webp";
 import merchantContactList from "../../../public/images/homepage/da-08-09/merchant/contacts-list.webp";
 import merchantContactListMobile from "../../../public/images/homepage/da-08-09/merchant/contacts-list-mobile.webp";
+import maisonSepiaPoster from "../../../public/images/homepage/hero/maison-sepia-poster-elegance.webp";
+import maisonSepiaGame from "../../../public/images/homepage/hero/maison-sepia-signature-glossy.webp";
+import merchantGainsResults from "../../../public/images/homepage/creative-editorial/merchant-redemption-confirmed.png";
+import merchantGainsResultsMobile from "../../../public/images/homepage/creative-editorial/merchant-redemption-confirmed-mobile.png";
 import vis10Desktop from "../../../public/images/homepage/da-04-05/vis-10-desktop.webp";
 import vis11Desktop from "../../../public/images/homepage/da-04-05/vis-11-desktop.webp";
 import vis11Mobile from "../../../public/images/homepage/da-04-05/vis-11-mobile-optimized.webp";
@@ -510,19 +504,30 @@ export function CompactTracking() {
         </header>
         <div className={styles.merchantBento} data-testid="merchant-bento">
           <article className={`${styles.merchantCard} ${styles.merchantDashboardCard}`}>
-            <header className={styles.merchantCardHeader}>
-              <div><p>01 · Vue d’ensemble</p><h3>Vos jeux en un regard</h3></div>
-              <span>INDICATEURS ILLUSTRATIFS</span>
-            </header>
-            <figure className={styles.merchantDashboardFigure}>
-              <a href={merchantDashboard.src} target="_blank" rel="noreferrer" aria-label="Agrandir le tableau de bord marchand">
-                <picture>
-                  <source media="(max-width: 600px)" srcSet={merchantDashboardMobile.src} />
-                  <Image src={merchantDashboard} alt="Tableau de bord Okado avec les indicateurs clés et l’activité récente des jeux." sizes="(min-width: 1200px) 740px, (min-width: 768px) 58vw, 100vw" />
-                </picture>
-              </a>
-              <figcaption>Indicateurs clés, évolution de l’activité et jeux récents.</figcaption>
-            </figure>
+            <div className={styles.merchantDashboardLayout}>
+              <header className={styles.merchantDashboardCopy}>
+                <p>01 · Vue d’ensemble</p>
+                <h3>Vos jeux en un regard</h3>
+                <p className={styles.merchantDashboardDescription}>Indicateurs clés, évolution de l’activité et jeux récents.</p>
+              </header>
+              <figure className={styles.merchantDashboardFigure}>
+                <a
+                  href="/images/homepage/creative-editorial/dashboard-editorial-premium.svg"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Agrandir l’illustration du tableau de bord"
+                  data-testid="merchant-dashboard-illustration"
+                >
+                  <Image
+                    src="/images/homepage/creative-editorial/dashboard-editorial-premium.svg"
+                    alt=""
+                    width={760}
+                    height={480}
+                    sizes="(min-width: 1200px) 65vw, 100vw"
+                  />
+                </a>
+              </figure>
+            </div>
           </article>
 
           <article className={`${styles.merchantCard} ${styles.merchantEditorCard}`}>
@@ -550,63 +555,81 @@ export function CompactTracking() {
             </figure>
           </article>
 
-          <article className={`${styles.merchantCard} ${styles.merchantRewardsCard}`}>
-            <header className={styles.merchantCardHeader}>
-              <div><p>03 · Récompenses</p><h3>Vos lots, vos règles</h3></div>
-            </header>
-            <div className={styles.merchantPrizeComposition}>
-              <figure className={styles.merchantPrizeCapture}>
-                <Image src={merchantPrizeRow} alt="" sizes="(min-width: 1200px) 520px, (min-width: 768px) 44vw, calc(100vw - 64px)" />
-              </figure>
-              <div className={styles.merchantPrizeName} data-testid="merchant-prize-name">
-                <span>Lot configuré</span>
-                <strong>Produit de soin découverte</strong>
-                <p>Sélectionné par l’institut, dans la limite du stock.</p>
-              </div>
-              <dl className={styles.merchantPrizeValues} data-testid="merchant-prize-values" aria-label="Exemple de réglages du lot dans l’éditeur">
-                <div><dt>Probabilité</dt><dd>10 %</dd></div>
-                <div><dt>Stock</dt><dd>20</dd></div>
-                <div><dt>Coût estimé</dt><dd>4,00 €</dd></div>
-              </dl>
+          <article className={`${styles.merchantCard} ${styles.merchantOfferingsCard}`} data-testid="merchant-offerings">
+            <div className={styles.merchantOfferingsGrid}>
+              <section className={styles.merchantRewardsCard} aria-labelledby="merchant-rewards-title">
+                <header className={styles.merchantCardHeader}>
+                  <div><p>03 · Récompenses</p><h3 id="merchant-rewards-title">Vos lots, vos règles</h3></div>
+                </header>
+                <div className={styles.merchantPrizeComposition}>
+                  <figure className={styles.merchantPrizeIllustration} data-testid="merchant-prize-illustration">
+                    <Image src="/images/homepage/creative-editorial/reward-discovery-editorial.svg" alt="" width={480} height={300} sizes="(min-width: 1200px) 28vw, (min-width: 768px) 34vw, 84vw" />
+                  </figure>
+                  <div className={styles.merchantPrizeDetails}>
+                    <div className={styles.merchantPrizeName} data-testid="merchant-prize-name">
+                      <span>Exemple de lot</span>
+                      <strong>Produit de soin découverte</strong>
+                      <p>Choisi par l’institut, dans la limite du stock prévu.</p>
+                    </div>
+                    <dl className={styles.merchantPrizeValues} data-testid="merchant-prize-values" aria-label="Exemple de réglages du lot dans l’éditeur">
+                      <div><dt>Probabilité</dt><dd>10 %</dd></div>
+                      <div><dt>Stock</dt><dd>20</dd></div>
+                      <div><dt>Coût estimé</dt><dd>4,00 €</dd></div>
+                    </dl>
+                    <p className={styles.merchantPrizeConditions} data-testid="merchant-prize-conditions">Conditions de retrait définies par l’établissement.</p>
+                  </div>
+                </div>
+                <p className={styles.merchantCardCaption}>Vous choisissez les lots réellement proposés et leurs conditions.</p>
+              </section>
+
+              <section className={styles.merchantPostersCard} aria-labelledby="merchant-posters-title">
+                <header className={styles.merchantCardHeader}>
+                  <div><p>04 · Supports</p><h3 id="merchant-posters-title">Affichez votre jeu</h3></div>
+                </header>
+                <div className={styles.merchantPosterComposition} role="group" aria-label="Affiche et jeu de la campagne Maison Sépia">
+                  <figure className={styles.merchantPosterSheet}>
+                    <Image src={maisonSepiaPoster} alt="Affiche Maison Sépia avec QR code pour participer à la roue et tenter de gagner une réduction à la prochaine visite." sizes="(min-width: 1200px) 20vw, (min-width: 768px) 28vw, 58vw" />
+                    <figcaption>Affiche de la campagne</figcaption>
+                  </figure>
+                  <figure className={styles.merchantPosterPhone}>
+                    <Image src={maisonSepiaGame} alt="Roue de jeu Maison Sépia assortie à l’affiche." sizes="(min-width: 1200px) 10vw, (min-width: 768px) 16vw, 42vw" />
+                    <figcaption>Jeu mobile</figcaption>
+                  </figure>
+                </div>
+                <p className={styles.merchantPosterCaption}>Formats disponibles : A4, A5 et QR code seul.</p>
+                <p className={styles.merchantCardCaption}>Le support et le jeu reprennent le même univers Maison Sépia.</p>
+              </section>
             </div>
-            <p className={styles.merchantCardCaption}>Une chance, un stock et un coût clairement identifiés.</p>
           </article>
 
-          <article className={`${styles.merchantCard} ${styles.merchantPostersCard}`}>
-            <header className={styles.merchantCardHeader}>
-              <div><p>04 · Supports</p><h3>Affichez votre jeu</h3></div>
-            </header>
-            <figure className={styles.merchantPosterComposition} aria-label="Affiches Okado disponibles en formats A4 et A5">
-              <div className={styles.merchantPosterPrints}>
-                <figure className={styles.merchantPosterSheet}>
-                  <Image src={merchantPosterA4} alt="Affiche de jeu Okado au format A4 avec QR code de participation." sizes="(min-width: 1200px) 290px, (min-width: 768px) 25vw, 42vw" />
-                  <figcaption>A4</figcaption>
-                </figure>
-                <figure className={`${styles.merchantPosterSheet} ${styles.merchantPosterSheetSmall}`}>
-                  <Image src={merchantPosterA5} alt="Affiche de jeu Okado au format A5 avec QR code de participation." sizes="(min-width: 1200px) 240px, (min-width: 768px) 22vw, 36vw" />
-                  <figcaption>A5</figcaption>
-                </figure>
-              </div>
-              <span className={styles.merchantPosterCaption}>Affiche A4, A5 ou QR code seul</span>
-            </figure>
-            <p className={styles.merchantCardCaption}>Téléchargez une affiche ou le QR code de votre jeu.</p>
-          </article>
-
-          <article className={`${styles.merchantCard} ${styles.merchantGainsCard}`}>
+          <article className={`${styles.merchantCard} ${styles.merchantGainsCard}`} data-testid="merchant-gains">
             <header className={styles.merchantCardHeader}>
               <div><p>05 · Gains</p><h3>Scannez le QR du gagnant</h3></div>
             </header>
-            <div className={styles.merchantGainEvidence} role="group" aria-label="Éléments réels du parcours de retrait">
-              <Image src={merchantGainLot} alt="" sizes="(min-width: 1200px) 170px, (min-width: 768px) 27vw, 28vw" />
-              <Image src={merchantGainStatus} alt="" sizes="(min-width: 1200px) 170px, (min-width: 768px) 27vw, 28vw" />
-              <Image src={merchantGainAction} alt="" sizes="(min-width: 1200px) 170px, (min-width: 768px) 27vw, 28vw" />
+            <div className={styles.merchantGainsLayout}>
+              <div className={styles.merchantGainScene} role="group" aria-label="Écran du gagnant relié à une preuve réelle du suivi marchand">
+                <figure className={styles.merchantGainPlayer}>
+                  <Image src="/images/homepage/da-04-05/retail-gain-email.png" alt="E-mail de gain sur téléphone avec le QR individuel à présenter lors d’une visite." width={310} height={685} sizes="(min-width: 1200px) 220px, (min-width: 768px) 26vw, 62vw" />
+                  <figcaption>Côté gagnant</figcaption>
+                </figure>
+                <span className={styles.merchantGainHandoff} aria-hidden="true"><ArrowRight /></span>
+                <figure className={styles.merchantGainMerchant}>
+                  <a href={merchantGainsResults.src} target="_blank" rel="noreferrer" aria-label="Agrandir la capture du suivi des gains">
+                    <picture>
+                      <source media="(max-width: 600px)" srcSet={merchantGainsResultsMobile.src} />
+                      <Image src={merchantGainsResults} alt="Capture du suivi marchand avec un gain au statut Retiré, ainsi que des statuts À retirer, Expiré et Perdu." sizes="(min-width: 1200px) 42vw, (min-width: 768px) 44vw, calc(100vw - 64px)" />
+                    </picture>
+                  </a>
+                  <figcaption>Suivi marchand · statut du gain</figcaption>
+                </figure>
+              </div>
+              <ol className={styles.merchantRedemptionFlow} aria-label="Étapes réelles du retrait d’un gain">
+                <li><span className={styles.merchantRedemptionIcon}><QrCode aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>01 · Côté gagnant</span><strong>Le client présente son QR individuel</strong></li>
+                <li><span className={styles.merchantRedemptionIcon}><ScanLine aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>02 · En boutique</span><strong>Scannez ou saisissez son code</strong></li>
+                <li><span className={styles.merchantRedemptionIcon}><LockKeyhole aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>03 · Vérification</span><strong>Contrôlez les conditions avec le PIN</strong></li>
+                <li><span className={styles.merchantRedemptionIcon}><Check aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>04 · Confirmation</span><strong>Le retrait est enregistré et le suivi actualisé</strong></li>
+              </ol>
             </div>
-            <ol className={styles.merchantRedemptionFlow} aria-label="Étapes réelles du retrait d’un gain">
-              <li><span className={styles.merchantRedemptionIcon}><QrCode aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>01 · Côté gagnant</span><strong>Le client présente son QR individuel</strong></li>
-              <li><span className={styles.merchantRedemptionIcon}><ScanLine aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>02 · En boutique</span><strong>Scannez ou saisissez son code</strong></li>
-              <li><span className={styles.merchantRedemptionIcon}><LockKeyhole aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>03 · Vérification</span><strong>Contrôlez les conditions avec le PIN</strong></li>
-              <li><span className={styles.merchantRedemptionIcon}><Check aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>04 · Confirmation</span><strong>Le retrait est enregistré et le suivi actualisé</strong></li>
-            </ol>
             <p className={styles.merchantCardCaption}>Validez la remise avec le PIN de l’établissement. Le statut du gain s’actualise dans le suivi.</p>
           </article>
 
@@ -626,15 +649,9 @@ export function CompactTracking() {
               </a>
               <figcaption>Le suivi réunit le contact, le lot et l’état du consentement.</figcaption>
             </figure>
-            <div className={styles.merchantConsentStates} aria-label="Le consentement marketing est facultatif">
-              <figure>
-                <figcaption><strong>Accord enregistré</strong><small>Offres marketing acceptées</small></figcaption>
-                <Image src={merchantConsentRecorded} alt="Champ réel du consentement avec la date de son enregistrement." sizes="(min-width: 1200px) 260px, 44vw" />
-              </figure>
-              <figure>
-                <figcaption><strong>Sans accord</strong><small>Pas d’envoi d’offres marketing</small></figcaption>
-                <Image src={merchantConsentDeclined} alt="Champ réel du consentement indiquant Non." sizes="(min-width: 1200px) 260px, 44vw" />
-              </figure>
+            <div className={styles.merchantConsentStates} role="group" aria-label="États de consentement marketing">
+              <div><span className={styles.merchantConsentIcon}><Check aria-hidden="true" /></span><span><strong>Accord enregistré</strong><small>Offres marketing acceptées</small></span></div>
+              <div><span className={styles.merchantConsentIcon}><Minus aria-hidden="true" /></span><span><strong>Sans accord</strong><small>Pas d’envoi d’offres marketing</small></span></div>
             </div>
           </article>
         </div>

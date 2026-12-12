@@ -40,6 +40,18 @@ try {
     await page.evaluate(() => document.fonts.ready);
     const gallery = page.locator("#modeles");
     const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
+    const selectActivity = async (label, value) => {
+      const filters = gallery.getByRole("group", { name: "Filtrer par activité" });
+      const select = filters.locator("select");
+      if (await select.isVisible()) await select.selectOption(value);
+      else await filters.getByRole("button", { name: label, exact: true }).click();
+    };
+    const selectMechanic = async (label, value) => {
+      const filters = gallery.getByRole("group", { name: "Filtrer par mécanique" });
+      const select = filters.locator("select");
+      if (await select.isVisible()) await select.selectOption(value);
+      else await filters.getByRole("button", { name: label, exact: true }).click();
+    };
     const capture = async (name, buffer) => {
       const destination = resolve(outputDirectory, `${viewport.name}-${name}.webp`);
       await sharp(buffer).webp({ quality: 90, effort: 6 }).toFile(destination);
@@ -54,7 +66,7 @@ try {
       ["travel", "Voyages & tourisme", "travel"],
     ];
     for (const [fileName, label, sector] of activityStates) {
-      await gallery.getByRole("group", { name: "Filtrer par activité" }).getByRole("button", { name: label, exact: true }).click();
+      await selectActivity(label, sector);
       const expected = catalog.filter((model) => sector === "all" || model.sectors.includes(sector)).length;
       const visibleCount = await rail.locator("article").count();
       if (visibleCount !== expected) failures.push(`${viewport.name}/${fileName}: attendu ${expected}, obtenu ${visibleCount}.`);
@@ -66,17 +78,17 @@ try {
       await capture(`activity-${fileName}`, await gallery.screenshot({ animations: "disabled", caret: "hide" }));
     }
 
-    await gallery.getByRole("group", { name: "Filtrer par activité" }).getByRole("button", { name: "Toutes", exact: true }).click();
+    await selectActivity("Toutes", "all");
     for (const [fileName, label, gameType] of [["all-mechanics", "Tous", "all"], ["wheel", "Roue de la fortune", "wheel"], ["scratch", "Ticket à gratter", "scratch"]]) {
-      await gallery.getByRole("group", { name: "Filtrer par mécanique" }).getByRole("button", { name: label, exact: true }).click();
+      await selectMechanic(label, gameType);
       const expected = catalog.filter((model) => gameType === "all" || model.gameType === gameType).length;
       const visibleCount = await rail.locator("article").count();
       if (visibleCount !== expected) failures.push(`${viewport.name}/${fileName}: attendu ${expected}, obtenu ${visibleCount}.`);
       await capture(`mechanic-${fileName}`, await gallery.screenshot({ animations: "disabled", caret: "hide" }));
     }
 
-    await gallery.getByRole("group", { name: "Filtrer par activité" }).getByRole("button", { name: "Beauté & bien-être", exact: true }).click();
-    await gallery.getByRole("group", { name: "Filtrer par mécanique" }).getByRole("button", { name: "Tous", exact: true }).click();
+    await selectActivity("Beauté & bien-être", "beauty");
+    await selectMechanic("Tous", "all");
     await rail.locator("article").first().getByRole("button").click();
     const dialog = page.getByRole("dialog");
     if (!(await dialog.isVisible())) failures.push(`${viewport.name}/modal: la prévisualisation ne s’est pas ouverte.`);

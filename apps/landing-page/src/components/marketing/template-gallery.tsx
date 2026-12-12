@@ -69,6 +69,8 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
   const [activity, setActivity] = useState<Activity>("all");
   const [mechanic, setMechanic] = useState<Mechanic>("all");
   const [selected, setSelected] = useState<GallerySelection | null>(null);
+  const [canScrollPrevious, setCanScrollPrevious] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const rail = useRef<HTMLDivElement>(null);
@@ -86,6 +88,24 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
   useEffect(() => {
     rail.current?.scrollTo({ left: 0, behavior: "auto" });
   }, [activity, mechanic]);
+
+  useEffect(() => {
+    const element = rail.current;
+    if (!element) return;
+    const updateControls = () => {
+      const maxScroll = element.scrollWidth - element.clientWidth;
+      setCanScrollPrevious(element.scrollLeft > 2);
+      setCanScrollNext(maxScroll - element.scrollLeft > 2);
+    };
+    updateControls();
+    element.addEventListener("scroll", updateControls, { passive: true });
+    const observer = new ResizeObserver(updateControls);
+    observer.observe(element);
+    return () => {
+      element.removeEventListener("scroll", updateControls);
+      observer.disconnect();
+    };
+  }, [activity, mechanic, filteredTemplates.length]);
 
   function openPreview(model: GallerySelection, button: HTMLButtonElement) {
     opener.current = button;
@@ -115,23 +135,31 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
 
   return (
     <section id="modeles" aria-labelledby={`${id}-title`} className={`${styles.container} ${styles.section} ${styles.gallerySection} ${multisector ? styles.homepageGallery : ""}`}>
-      <div className={styles.sectionTop}>
+      <div className={`${styles.sectionTop} ${multisector ? styles.homeGalleryHeader : ""}`}>
         <div>
           <p className={styles.eyebrow}>Les modèles Okado</p>
           <h2 id={`${id}-title`} className={`${styles.heading} ${multisector ? styles.homeModelHeading : ""}`}>
             {multisector ? "Un jeu aussi unique que votre commerce." : "Un jeu qui ressemble à votre établissement."}
           </h2>
         </div>
+        {multisector ? (
+          <p className={styles.homeGalleryIntro}>
+            Découvrez les univers disponibles dans Okado. Ajoutez votre logo, vos textes et vos lots, puis choisissez la roue ou le ticket qui vous ressemble.
+          </p>
+        ) : null}
       </div>
-      <p className={styles.intro}>
-        Découvrez les univers disponibles dans Okado. Ajoutez votre logo, vos textes et vos lots, puis choisissez la roue ou le ticket qui vous ressemble.
-      </p>
+      {!multisector ? (
+        <p className={styles.intro}>
+          Découvrez les univers disponibles dans Okado. Ajoutez votre logo, vos textes et vos lots, puis choisissez la roue ou le ticket qui vous ressemble.
+        </p>
+      ) : null}
 
       {multisector ? (
         <>
+          <div className={styles.homeModelStage} data-testid="home-model-stage">
           <div className={styles.homeModelControls}>
             <div className={styles.homeModelFilterGroup} role="group" aria-label="Filtrer par activité">
-              <span>Votre activité</span>
+              <span id={`${id}-activity-label`}>Votre activité</span>
               <div className={styles.homeModelFilters}>
                 {activities.map((item) => (
                   <button key={item.id} type="button" aria-pressed={activity === item.id} onClick={() => setActivity(item.id)}>
@@ -139,9 +167,12 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
                   </button>
                 ))}
               </div>
+              <select aria-labelledby={`${id}-activity-label`} value={activity} onChange={(event) => setActivity(event.currentTarget.value as Activity)}>
+                {activities.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+              </select>
             </div>
             <div className={styles.homeModelFilterGroup} role="group" aria-label="Filtrer par mécanique">
-              <span>Votre jeu</span>
+              <span id={`${id}-mechanic-label`}>Votre jeu</span>
               <div className={styles.homeModelFilters}>
                 {mechanics.map((item) => (
                   <button key={item.id} type="button" aria-pressed={mechanic === item.id} onClick={() => setMechanic(item.id)}>
@@ -149,17 +180,22 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
                   </button>
                 ))}
               </div>
+              <select aria-labelledby={`${id}-mechanic-label`} value={mechanic} onChange={(event) => setMechanic(event.currentTarget.value as Mechanic)}>
+                {mechanics.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+              </select>
             </div>
           </div>
 
           <div className={styles.homeModelNav}>
             <span className={styles.homeModelCount} aria-live="polite">{filteredTemplates.length} modèles</span>
-            <button type="button" aria-label="Modèles précédents" aria-controls={`${id}-rail`} onClick={() => scrollRail(-1)}>
-              <ChevronLeft size={20} aria-hidden="true" />
-            </button>
-            <button type="button" aria-label="Modèles suivants" aria-controls={`${id}-rail`} onClick={() => scrollRail(1)}>
-              <ChevronRight size={20} aria-hidden="true" />
-            </button>
+            <div className={styles.homeModelNavButtons}>
+              <button type="button" aria-label="Modèles précédents" aria-controls={`${id}-rail`} disabled={!canScrollPrevious} onClick={() => scrollRail(-1)}>
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
+              <button type="button" aria-label="Modèles suivants" aria-controls={`${id}-rail`} disabled={!canScrollNext} onClick={() => scrollRail(1)}>
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+            </div>
           </div>
           {filteredTemplates.length ? (
             <div
@@ -194,6 +230,7 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
             <p className={styles.homeModelEmpty} role="status">Aucun modèle ne correspond à ces filtres. Choisissez une autre activité ou mécanique.</p>
           )}
           <p className={styles.note}>Ajoutez votre logo, adaptez les textes et choisissez vos lots. Les options de couleur et de fond dépendent du modèle.</p>
+          </div>
         </>
       ) : (
         <div className={styles.modelGrid} role="region" aria-label="Galerie des modèles de jeux">

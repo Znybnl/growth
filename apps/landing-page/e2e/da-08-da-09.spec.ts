@@ -26,7 +26,10 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   const merchant = page.locator("#suivi");
   const gifts = page.locator("#fonctionnalites");
   await expect(merchant.getByRole("heading", { level: 2 })).toHaveText("Toute votre opération, sous contrôle.");
-  await expect(merchant.getByText("INDICATEURS ILLUSTRATIFS", { exact: true })).toBeVisible();
+  await expect(merchant).not.toContainText("INDICATEURS ILLUSTRATIFS");
+  await expect(merchant.getByText("Indicateurs clés, évolution de l’activité et jeux récents.", { exact: true })).toBeVisible();
+  await expect(merchant.getByTestId("merchant-dashboard-illustration")).toHaveAttribute("href", "/images/homepage/creative-editorial/dashboard-editorial-premium.svg");
+  await expect(merchant.getByTestId("merchant-dashboard-illustration").locator("img")).toHaveAttribute("alt", "");
   await expect(merchant.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /Manrope/i);
   await expect(merchant.locator("article h3")).toHaveText([
     "Vos jeux en un regard",
@@ -36,11 +39,18 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
     "Scannez le QR du gagnant",
     "Retrouvez les contacts de vos jeux",
   ]);
+  await expect(merchant.locator("[data-testid='merchant-bento'] > article")).toHaveCount(5);
+  await expect(merchant.getByTestId("merchant-offerings").getByRole("heading", { level: 3 })).toHaveText(["Vos lots, vos règles", "Affichez votre jeu"]);
+  await expect(merchant.getByTestId("merchant-prize-illustration").locator("img")).toHaveAttribute("alt", "");
   await expect(merchant.getByTestId("merchant-prize-values").locator("dt")).toHaveText(["Probabilité", "Stock", "Coût estimé"]);
   await expect(merchant.getByTestId("merchant-prize-values").locator("dd")).toHaveText(["10 %", "20", "4,00 €"]);
   await expect(merchant.getByTestId("merchant-prize-name")).toContainText("Produit de soin découverte");
   await expect(merchant.getByTestId("merchant-prize-name")).toContainText("dans la limite du stock");
+  await expect(merchant.getByTestId("merchant-prize-conditions")).toContainText("Conditions de retrait définies par l’établissement.");
   await expect(merchant.getByTestId("merchant-prize-values").locator("dd").last()).toHaveCSS("white-space", "nowrap");
+  await expect(merchant.getByRole("img", { name: /Affiche Maison Sépia/ })).toBeVisible();
+  await expect(merchant.getByRole("img", { name: /Roue de jeu Maison Sépia assortie à l’affiche/ })).toBeVisible();
+  await expect(merchant).toContainText("Formats disponibles : A4, A5 et QR code seul.");
   await expect(merchant.getByTestId("merchant-editor-preview").getByRole("img", { name: /Écran réel de l’éditeur Okado/ })).toBeVisible();
   await expect(merchant.locator('[aria-label="Options d’apparence disponibles dans l’éditeur Okado"] li')).toHaveText([
     "Modèles",
@@ -61,8 +71,11 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await expect(merchant).toContainText("Le consentement à recevoir des offres reste facultatif et indépendant du jeu et des gains.");
   await expect(merchant).toContainText("Accord enregistré");
   await expect(merchant).toContainText("Sans accord");
-  await expect(merchant.getByRole("img", { name: /Champ réel du consentement avec la date/ })).toHaveCount(1);
-  await expect(merchant.getByRole("img", { name: /Champ réel du consentement indiquant Non/ })).toHaveCount(1);
+  await expect(merchant.getByRole("group", { name: "États de consentement marketing" }).locator("img")).toHaveCount(0);
+  await expect(merchant.getByRole("group", { name: "États de consentement marketing" })).toContainText("Accord enregistré");
+  await expect(merchant.getByRole("group", { name: "États de consentement marketing" })).toContainText("Sans accord");
+  await expect(merchant.getByRole("img", { name: /E-mail de gain sur téléphone avec le QR individuel/ })).toBeVisible();
+  await expect(merchant.getByRole("img", { name: /Capture du suivi marchand avec un gain au statut Retiré/ })).toBeVisible();
   await expect(merchant.getByRole("img", { name: /Liste Okado des contacts et gains/ })).toBeVisible();
 
   await expect(gifts.getByRole("heading", { level: 2 })).toHaveText("Votre budget, vos règles.");
@@ -116,13 +129,16 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
     if (width >= 768 && width <= 1023) {
       expect(cardRects[0].width, `tableau de bord pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.9);
       expect(cardRects[1].width, `éditeur pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.9);
-      for (const index of [2, 3, 4]) {
-        expect(cardRects[index].width, `carte marchande en deux colonnes à ${width}px`).toBeGreaterThan(gridWidth * 0.4);
+      for (const rect of cardRects) {
+        expect(rect.width, `composition marchande pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.9);
       }
-      expect(Math.abs(cardRects[2].y - cardRects[3].y), `récompenses et supports alignés à ${width}px`).toBeLessThan(2);
-      expect(cardRects[2].right, `espace entre récompenses et supports à ${width}px`).toBeLessThanOrEqual(cardRects[3].x + 1);
-      expect(cardRects[5].width, `liste des contacts pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.9);
-      expect(cardRects[5].y, `liste des contacts en dernier après les preuves de gain à ${width}px`).toBeGreaterThan(cardRects[4].y);
+      const offeringsRects = await merchant.getByTestId("merchant-offerings").locator("section").evaluateAll(nodes => nodes.map(node => {
+        const { x, y, width: sectionWidth } = node.getBoundingClientRect();
+        return { x, y, width: sectionWidth, right: x + sectionWidth };
+      }));
+      expect(Math.abs(offeringsRects[0].y - offeringsRects[1].y), `récompenses et supports alignés dans la composition A+ à ${width}px`).toBeLessThan(2);
+      expect(offeringsRects[0].right, `récompenses et supports côte à côte à ${width}px`).toBeLessThanOrEqual(offeringsRects[1].x + 1);
+      expect(cardRects[4].y, `contacts après le suivi des gains à ${width}px`).toBeGreaterThan(cardRects[3].y);
     } else if (width < 768) {
       for (const rect of cardRects) {
         expect(rect.width, `carte marchande pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.96);
@@ -154,12 +170,18 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
       return visibleImages.map(image => ({ complete: image.complete, width: image.naturalWidth, src: image.currentSrc }));
     });
     expect(images.every(image => image.complete && image.width > 0), `image indisponible à ${width}px`).toBe(true);
+    const dashboardIllustration = await merchant.getByTestId("merchant-dashboard-illustration").locator("img").evaluate(element => {
+      const image = element as HTMLImageElement;
+      return { naturalRatio: image.naturalWidth / image.naturalHeight, renderedRatio: image.getBoundingClientRect().width / image.getBoundingClientRect().height };
+    });
+    expect(dashboardIllustration.naturalRatio).toBeCloseTo(760 / 480, 1);
+    expect(dashboardIllustration.renderedRatio).toBeCloseTo(760 / 480, 1);
     if (width <= 600) {
       expect(images.some(image => image.src.includes("-mobile")), "sources adaptées au mobile").toBe(true);
       const contactListSource = await merchant.getByRole("img", { name: /Liste Okado des contacts et gains/ }).evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
       expect(contactListSource, "la liste des contacts utilise sa capture mobile lisible").toContain("contacts-list-mobile.");
-      const dashboardSource = await merchant.getByRole("img", { name: /Tableau de bord Okado/ }).evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
-      expect(dashboardSource, "le tableau de bord mobile réellement choisi").toContain("dashboard-mobile.");
+      const dashboardSource = await merchant.getByTestId("merchant-dashboard-illustration").locator("img").evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
+      expect(dashboardSource, "l’illustration vectorielle est conservée à son ratio intégral sur mobile").toContain("dashboard-editorial-premium.svg");
       expect(await page.locator("#benefices picture source").getAttribute("srcset")).toContain("vis-11-mobile-optimized");
       await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" })).toHaveCSS("overflow-x", "visible");
     }

@@ -1,10 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import axe from "axe-core";
 import {
   ANALYTICS_CONSENT_COOKIE,
   ANALYTICS_CONSENT_VERSION,
 } from "../src/lib/analytics-consent";
 import catalog from "../src/lib/homepage-template-catalog.json";
+
+async function setGalleryFilter(group: Locator, label: string) {
+  const select = group.locator("select");
+  if (await select.isVisible()) await select.selectOption({ label });
+  else await group.getByRole("button", { name: label, exact: true }).click();
+}
 
 test("recette finale accueil : galerie, simulateur et captures pleine page", async ({ page, context, baseURL }, info) => {
   await context.addCookies([{
@@ -44,6 +50,8 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
   const activityFilter = gallery.getByRole("group", { name: "Filtrer par activité" });
   const mechanicFilter = gallery.getByRole("group", { name: "Filtrer par mécanique" });
+  const stageBackground = await gallery.getByTestId("home-model-stage").evaluate(element => getComputedStyle(element, "::before").backgroundImage);
+  expect(stageBackground).toContain("gallery-editorial-stage.svg");
   await expect(rail.locator("article")).toHaveCount(40);
   await expect(rail.locator("article").nth(0)).toContainText("Beauty Pop");
   await expect(rail.locator("article").nth(1)).toContainText("Road trip");
@@ -56,8 +64,10 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   expect(travelPositions).toHaveLength(8);
   expect(travelPositions.slice(1).every((position, index) => position - travelPositions[index] <= 6), "les modèles de voyage sont répartis dans toute la galerie").toBe(true);
   expect(await rail.evaluate(element => element.scrollWidth)).toBeGreaterThan(await rail.evaluate(element => element.clientWidth));
+  await expect(gallery.getByRole("button", { name: "Modèles précédents" })).toBeDisabled();
+  await expect(gallery.getByRole("button", { name: "Modèles suivants" })).toBeEnabled();
 
-  await mechanicFilter.getByRole("button", { name: "Roue de la fortune", exact: true }).click();
+  await setGalleryFilter(mechanicFilter, "Roue de la fortune");
   await expect(rail.locator("article")).toHaveCount(20);
   const beautyWheel = gallery.getByRole("button", { name: "Beauty Pop Roue de la fortune", exact: true });
   await beautyWheel.click();
@@ -68,14 +78,14 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     await page.keyboard.press("Escape");
   await expect(beautyWheel).toBeFocused();
 
-  await mechanicFilter.getByRole("button", { name: "Ticket à gratter", exact: true }).click();
+  await setGalleryFilter(mechanicFilter, "Ticket à gratter");
   await expect(rail.locator("article")).toHaveCount(20);
-  await activityFilter.getByRole("button", { name: "Boutiques & commerces", exact: true }).click();
+  await setGalleryFilter(activityFilter, "Boutiques & commerces");
   const retailScratchCount = catalog.filter(model => (model.sectors.includes("all") || model.sectors.includes("retail")) && model.gameType === "scratch").length;
   await expect(rail.locator("article")).toHaveCount(retailScratchCount);
   await expect(rail.locator("article").first()).toContainText("Ticket à gratter");
-  await mechanicFilter.getByRole("button", { name: "Tous", exact: true }).click();
-  await activityFilter.getByRole("button", { name: "Toutes", exact: true }).click();
+  await setGalleryFilter(mechanicFilter, "Tous");
+  await setGalleryFilter(activityFilter, "Toutes");
 
   await expect.poll(() => rail.evaluate(element => element.scrollLeft)).toBe(0);
   const firstCard = await rail.locator("article").nth(0).boundingBox();

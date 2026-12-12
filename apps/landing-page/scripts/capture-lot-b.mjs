@@ -76,7 +76,7 @@ try {
     };
 
     await writeWebp("viewport", await page.screenshot({ animations: "disabled", fullPage: false }));
-    if (width === 1440 && height === 900) {
+    if ([1440, 768, 390, 320].includes(width)) {
       await page.locator("main#contenu > section").evaluateAll(async (sections) => {
         for (const section of sections) {
           section.scrollIntoView({ block: "start" });
