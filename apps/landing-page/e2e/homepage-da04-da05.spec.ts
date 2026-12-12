@@ -39,8 +39,8 @@ test("DA-04/DA-05 : compositions, ressources, lisibilité et accessibilité resp
   const benefits = page.locator("#benefices");
   const steps = page.locator("#fonctionnement");
   await expect(benefits.getByRole("heading", { level: 2 })).toHaveText("Bien plus qu’un jeu. Un atout pour votre commerce.");
-  await expect(benefits.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfair/i);
-  await expect(steps.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfair/i);
+  await expect(benefits.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
+  await expect(steps.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
   await expect(benefits.getByRole("heading", { name: "Fidélisez vos clients" })).toBeVisible();
   await expect(benefits.getByRole("heading", { name: "Animez votre commerce" })).toBeVisible();
   await expect(benefits.getByText(/Les avis restent facultatifs et indépendants du jeu et des gains\./)).toBeVisible();

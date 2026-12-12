@@ -8,6 +8,7 @@ const out=resolve(here,"../baseline",process.env.OKADO_CAPTURE_ID||"pr-909");
 const url=process.env.OKADO_PREVIEW_URL;
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1,reducedMotion:"reduce"});
+await page.context().addCookies([{name:"okado_analytics_consent",value:encodeURIComponent(JSON.stringify({version:"2026-10-15",choice:"rejected",decidedAt:Date.now()})),url}]);
 await page.goto(url,{waitUntil:"domcontentloaded",timeout:60000});
 await page.waitForSelector("main section");
 await page.evaluate(async()=>{await document.fonts.ready;[...document.images].forEach(i=>i.loading="eager");await Promise.race([Promise.all([...document.images].map(i=>i.decode().catch(()=>undefined))),new Promise(r=>setTimeout(r,10000))])});

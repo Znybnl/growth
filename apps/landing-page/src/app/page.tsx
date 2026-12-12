@@ -52,10 +52,12 @@ export default function IndexPage() {
   return <main id="contenu" className={`${styles.home} okado-dplus ${playfairDisplay.variable} ${manrope.variable}`}>
     <PageSchema path="/" name="Okado — jeux par QR code" faqs={faqs} />
     <HomeHero />
-    <TrustBar />
+    <section id="demo" aria-label="Démonstration interactive" className={`${styles.demo} ${styles.homeDemoSection}`}>
+      <DemoExplorer compact />
+      <TrustBar />
+    </section>
     <ValueBenefits />
     <HowItWorks />
-    <section id="demo" aria-label="Démonstration interactive" className={`${styles.demo} ${styles.homeDemoSection}`}><DemoExplorer compact /></section>
     <TemplateGallery multisector />
     <CompactTracking />
     <GiftSuggestions />

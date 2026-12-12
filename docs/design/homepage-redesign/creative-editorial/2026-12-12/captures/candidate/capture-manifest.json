@@ -1,0 +1,69 @@
+{
+  "url": "http://127.0.0.1:3200/",
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "width": 1280,
+      "height": 600
+    },
+    {
+      "width": 1152,
+      "height": 900
+    },
+    {
+      "width": 1024,
+      "height": 900
+    },
+    {
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 320,
+      "height": 844
+    }
+  ],
+  "sectionViewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      844
+    ]
+  ],
+  "createdAt": "2026-12-12T11:28:15.258Z",
+  "baselineCommit": "c66b25435ded359f106a66428f8c588309e36274",
+  "comparisons": [
+    "comparison-demo-desktop.webp",
+    "comparison-benefices-desktop.webp",
+    "comparison-fonctionnement-desktop.webp",
+    "comparison-demo-mobile.webp",
+    "comparison-benefices-mobile.webp",
+    "comparison-fonctionnement-mobile.webp"
+  ]
+}

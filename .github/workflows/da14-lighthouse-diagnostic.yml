@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 90
     env:
       DA14_MODE: ${{ inputs.mode || (startsWith(github.ref_name, 'da14-lighthouse-compare-') && 'compare' || 'smoke') }}
-      PRODUCTION_SHA: ${{ inputs.production_sha || (startsWith(github.ref_name, 'da14-lighthouse-compare-') && '3760f582096b3b98003389bd95988eb1770e30cf') || '' }}
+      PRODUCTION_SHA: ${{ inputs.production_sha || (startsWith(github.ref_name, 'da14-lighthouse-compare-') && '3fff179d2d28741913b9bbbbfc5442a2b4e85e5c') || '' }}
       CANDIDATE_SHA: ${{ inputs.candidate_sha || (startsWith(github.ref_name, 'da14-lighthouse-compare-') && github.sha) || '' }}
     steps:
       - name: Check out benchmark scripts
