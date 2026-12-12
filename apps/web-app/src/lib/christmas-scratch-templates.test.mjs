@@ -32,6 +32,7 @@ for (const { id } of CHRISTMAS_SCRATCH_TEMPLATES) {
     assert.equal(christmasScratchBackgroundImage(id, background), `url("${theme.background}")`);
     assert.equal(scratchTemplateDefaultBackground(id, { mode: "image", imageUrl: "manual.webp", color: theme.backgroundColor }), undefined);
     assert.equal(christmasScratchBackgroundImage(id, { mode: "image", imageUrl: "manual.webp" }), 'url("manual.webp")');
+    assert.equal(christmasScratchBackgroundImage(id, { mode: "image", imageUrl: "manual.webp", darkenPercent: 35 }), 'linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url("manual.webp")');
     assert.equal(christmasScratchBackgroundImage(id, { mode: "color", color: "#abcdef" }), "none");
     assert.equal(JSON.stringify(background), original);
     assert.equal(christmasScratchBackgroundImage("scratch-coral", background), undefined);

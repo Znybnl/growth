@@ -20,6 +20,7 @@ type CampaignLocalSettings = {
   emailCaptureEnabled?: boolean;
   buttonTextSizePx?: number;
   buttonIsBold?: boolean;
+  backgroundDarkenPercent?: number;
   blockSpacingPx?: number;
   wheelSubtitle?: string;
   scratchSubtitle?: string;

@@ -83,7 +83,11 @@ avec le même déclencheur accessible ; aucune écriture ni image utilisateur
 réelle n’est effectuée. Playwright pilote le choix de fichier sans afficher la
 boîte de dialogue native : la validation manuelle dans un navigateur consiste à
 ouvrir puis annuler le sélecteur aux positions haute et basse du Wizard, puis à
-sélectionner/remplacer une image et vérifier le retour du focus.
+sélectionner/remplacer une image et vérifier le retour du focus. Le même test
+contrôle le réglage d’assombrissement du fond, sa conservation après changement
+de mode et sa remise à zéro. `campaign-background.test.mjs` vérifie la valeur
+par défaut des campagnes existantes, le bornage 0–100 et le voile appliqué à
+l’image uniquement.
 
 ## Mesures opérationnelles serveur — #710
 
@@ -363,6 +367,12 @@ consigner le résultat dans la PR. Ce n'est pas un comparateur pixel avec une
 baseline automatiquement approuvée. Le helper est réutilisable ; la couverture
 initiale porte sur le Wizard, pas automatiquement sur tous les écrans futurs.
 Pour la landing, appliquer la même exigence dans ses tests navigateur.
+
+### Images du jeu et réglage d’assombrissement — #991 / #994
+
+Les suites `wizard-background-upload-scroll.spec.ts` et `campaign-background-darkening.spec.ts` couvrent l’état vide et l’état avec image, le remplacement par import, l’annulation du sélecteur, la suppression/réimport du logo, les actions de bibliothèque, les noms de fichier longs, le focus restitué, les tailles numériques et les zones tactiles. Les captures de recette du Wizard montrent les sections Logo et Fond sur ordinateur (1440 px), tablette (768 px) et mobile (390 px), avec et sans image.
+
+Le voile est testé à 0, 35 et 100 %, réinitialisé à 0 %, conservé après un passage en mode Couleur, puis sauvegardé et relu via le stockage local de campagne simulé par la DAL. Les aperçus du Wizard et de l’éditeur, le rendu public et l’aperçu joueur couvrent une roue et un ticket de Noël avec un fond personnalisé. Le rendu isole le voile sur l’image d’arrière-plan ; les logos, textes et commandes restent sur une couche distincte. Les tests interceptent le réseau et n’écrivent aucune donnée réelle. Le nom/poids/source du fichier ne sont pas restaurés après rechargement (voir la limitation dans `docs/PRODUCT.md`).
 
 `e2e/wizard-responsive.spec.ts` rend le vrai `MerchantShell` et le Wizard sur
 fixture développement : jeu/lots à 1280×600/720, création/édition et assistance,

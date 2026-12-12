@@ -83,6 +83,7 @@ export type CampaignEditorPreviewModel = {
   };
   hasCustomBackgroundImage: boolean;
   selectedBackgroundImageUrl?: string;
+  backgroundDarkenPercent: number;
   nativeWheelBackgroundUrl?: string | null;
   logoMode: CampaignSetupInput["logoMode"];
   logoAlignmentClass: string;
@@ -163,7 +164,10 @@ function previewBackgroundImage(
   const christmasBackground = christmasScratchBackgroundImage(templateId, form.presentation.background);
   if (christmasBackground !== undefined) return christmasBackground;
   if (form.presentation.background.mode === "image" && form.presentation.background.imageUrl) {
-    return userBackgroundImageStyle(form.presentation.background.imageUrl);
+    return userBackgroundImageStyle(
+      form.presentation.background.imageUrl,
+      form.presentation.background.darkenPercent,
+    );
   }
   if (form.gameType === "wheel" && beautyWheelDefaultBackground(templateId, form.presentation.background)) return "none";
   const templateBackground = scratchTemplateDefaultBackground(templateId, form.presentation.background);
@@ -238,6 +242,7 @@ export function buildCampaignLivePreviewModel(form: CampaignSetupInput, merchant
     },
     hasCustomBackgroundImage: form.presentation.background.mode === "image" && Boolean(form.presentation.background.imageUrl),
     selectedBackgroundImageUrl: form.presentation.background.mode === "image" ? form.presentation.background.imageUrl : undefined,
+    backgroundDarkenPercent: form.presentation.background.darkenPercent ?? 0,
     nativeWheelBackgroundUrl: form.gameType === "wheel" ? beautyWheelDefaultBackground(templateId, form.presentation.background) : null,
     logoMode: form.logoMode,
     logoAlignmentClass,

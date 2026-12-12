@@ -40,7 +40,7 @@ import { scratchVisualTheme, isImmersiveScratchTemplate as isImmersiveScratchPag
 import { RosePowderDecor } from "@/components/public/rose-powder-decor";
 import { fluidType } from "@/lib/responsive";
 import { textFontClass, textFontFamily, wheelSubtitleFontFamily } from "@/lib/format";
-import { userBackgroundImageStyle } from "@/lib/campaign-background";
+import { userBackgroundImageFilter, userBackgroundImageStyle } from "@/lib/campaign-background";
 import { isMerchantOptimizedImageUrl } from "@/lib/merchant-image-upload";
 import {
   campaignLogoTextSizePx,
@@ -988,7 +988,10 @@ export function CampaignExperience({
         ? "none"
       : campaign.presentation.background.mode === "image" &&
     campaign.presentation.background.imageUrl
-      ? userBackgroundImageStyle(campaign.presentation.background.imageUrl)
+      ? userBackgroundImageStyle(
+          campaign.presentation.background.imageUrl,
+          campaign.presentation.background.darkenPercent,
+        )
       : templateDefaultBackground
         ? `url("${templateDefaultBackground}")`
       : christmasScratchTemplate(pageTemplate) || isChristmasWheelTemplate(pageTemplate) ? "none"
@@ -1063,6 +1066,9 @@ export function CampaignExperience({
           sizes="100vw"
           priority
           className="pointer-events-none absolute inset-0 z-0 object-cover"
+          style={{
+            filter: userBackgroundImageFilter(campaign.presentation.background.darkenPercent),
+          }}
         />
       ) : null}
       {nativeTemplateScratchBackground || nativeWheelBackgroundUrl || nativeChristmasScratchBackground ? (

@@ -56,6 +56,8 @@ import { CampaignPreviewDialog, openCampaignPreview } from "@/components/merchan
 import { reserveCampaignPreviewWindow } from "@/lib/game-preview-viewport";
 import { CampaignLivePreview as SharedCampaignLivePreview } from "@/components/merchant/campaign-live-preview";
 import { CampaignSpacingControls } from "@/components/merchant/campaign-spacing-controls";
+import { CampaignImageControl, type CampaignImageMetadata } from "@/components/merchant/campaign-image-control";
+import { CampaignAdjustmentControl } from "@/components/merchant/campaign-adjustment-control";
 import { GameTypeChoice } from "@/components/merchant/game-type-choice";
 import { BeautyWheelTemplateGallery } from "@/components/merchant/beauty-wheel-template-gallery";
 import { BeautyScratchTemplateGallery } from "@/components/merchant/beauty-scratch-template-gallery";
@@ -158,7 +160,7 @@ import {
   wheelPaletteForTemplate,
 } from "@/lib/campaign-defaults";
 import { fluidType } from "@/lib/responsive";
-import { userBackgroundImageStyle } from "@/lib/campaign-background";
+import { clampBackgroundDarkenPercent, userBackgroundImageStyle } from "@/lib/campaign-background";
 import { getPrizeValidationMessages } from "@/lib/prize-validation";
 import { buildWheelVisualSegments, WheelVisualSegment } from "@/lib/wheel-segments";
 import { isRestaurantIndustry } from "@/lib/merchant-options";
@@ -294,6 +296,7 @@ export type CampaignEditorPreviewModel = {
   };
   hasCustomBackgroundImage: boolean;
   selectedBackgroundImageUrl?: string;
+  backgroundDarkenPercent: number;
   logoMode: EditorState["logoMode"];
   logoAlignmentClass: string;
   logoBottomSpacingPx: number;
@@ -671,7 +674,7 @@ function BackgroundLibraryDialog({
   isLoading: boolean;
   error: string | null;
   selectedImageUrl: string;
-  onSelect: (imageUrl: string) => void;
+  onSelect: (asset: BackgroundLibraryAsset) => void;
 }) {
   if (!open) {
     return null;
@@ -722,7 +725,7 @@ function BackgroundLibraryDialog({
                   key={asset.id}
                   type="button"
                   onClick={() => {
-                    onSelect(asset.imageUrl);
+                    onSelect(asset);
                     onClose();
                   }}
                   className={`overflow-hidden rounded-[var(--okado-radius-control)] border text-left transition ${
@@ -1699,7 +1702,7 @@ export function buildCampaignLivePreviewModel(
     (beautyScratchTemplate(templateId)
       ? `url("${beautyScratchTemplate(templateId)!.background}")`
       : form.presentation.background.mode === "image" && form.presentation.background.imageUrl
-      ? userBackgroundImageStyle(form.presentation.background.imageUrl)
+      ? userBackgroundImageStyle(form.presentation.background.imageUrl, form.presentation.background.darkenPercent)
       : templateId === "restaurant-pop" || templateId === "signature-glossy"
         ? restaurantPopBackground(form.presentation.background.color, form.presentation.wheel.loseColor)
         : templateId === "classic"
@@ -1739,6 +1742,7 @@ export function buildCampaignLivePreviewModel(
     },
     hasCustomBackgroundImage: form.presentation.background.mode === "image" && Boolean(form.presentation.background.imageUrl),
     selectedBackgroundImageUrl: form.presentation.background.mode === "image" ? form.presentation.background.imageUrl : undefined,
+    backgroundDarkenPercent: form.presentation.background.darkenPercent ?? 0,
     logoMode: form.logoMode,
     logoAlignmentClass,
     logoBottomSpacingPx: clampCampaignSpacingPx(form.presentation.logo.marginBottomPx),
@@ -1837,7 +1841,7 @@ type ImageUploadField = "campaign-logo" | "background" | "poster-logo" | "poster
 
 function uploadUserImage(
   event: ChangeEvent<HTMLInputElement>,
-  onLoaded: (value: string) => void,
+  onLoaded: (value: string, metadata: CampaignImageMetadata) => void,
   onError: ((message: string) => void) | undefined,
   field: ImageUploadField,
   onUploadStateChange: (isUploading: boolean) => void,
@@ -1849,10 +1853,27 @@ function uploadUserImage(
   }
 
   event.target.value = "";
+  uploadCampaignImageFile(file, onLoaded, onError, field, onUploadStateChange);
+}
+
+function uploadCampaignImageFile(
+  file: File,
+  onLoaded: (value: string, metadata: CampaignImageMetadata) => void,
+  onError: ((message: string) => void) | undefined,
+  field: ImageUploadField,
+  onUploadStateChange: (isUploading: boolean) => void,
+) {
   const kind = field === "background" || field === "poster-background" ? "background" : "logo";
   onUploadStateChange(true);
   void uploadMerchantImageFile(file, kind)
-    .then(({ url }) => onLoaded(url))
+    .then(({ url, width, height }) => onLoaded(url, {
+      imageUrl: url,
+      name: file.name,
+      width,
+      height,
+      sizeBytes: file.size,
+      source: "Import personnel",
+    }))
     .catch((error: unknown) => onError?.(error instanceof Error ? error.message : "Import de l’image impossible."))
     .finally(() => onUploadStateChange(false));
 }
@@ -2049,6 +2070,8 @@ export function CampaignEditor({
     Partial<Record<ImageUploadField, string>>
   >({});
   const [imageUploads, setImageUploads] = useState<Partial<Record<ImageUploadField, boolean>>>({});
+  const [campaignLogoMetadata, setCampaignLogoMetadata] = useState<CampaignImageMetadata>();
+  const [campaignBackgroundMetadata, setCampaignBackgroundMetadata] = useState<CampaignImageMetadata>();
 
 
   const previewSegments = useMemo(() => buildPreviewSegments(form.prizes), [form.prizes]);
@@ -2118,11 +2141,12 @@ export function CampaignEditor({
             mode: form.presentation.background.mode,
             color: form.presentation.background.color,
             imageUrl: form.presentation.background.imageUrl,
+            darkenPercent: form.presentation.background.darkenPercent,
           }) ??
           (beautyScratchTemplate(form.presentation.layout.templateId)
             ? `url("${beautyScratchTemplate(form.presentation.layout.templateId)!.background}")`
             : form.presentation.background.mode === "image" && form.presentation.background.imageUrl
-            ? userBackgroundImageStyle(form.presentation.background.imageUrl)
+            ? userBackgroundImageStyle(form.presentation.background.imageUrl, form.presentation.background.darkenPercent)
             : ["restaurant-pop", "signature-glossy"].includes(form.presentation.layout.templateId ?? "classic")
               ? restaurantPopBackground(form.presentation.background.color, form.presentation.wheel.loseColor)
             : (form.presentation.layout.templateId ?? "classic") === "classic"
@@ -2156,6 +2180,7 @@ export function CampaignEditor({
       },
       hasCustomBackgroundImage: form.presentation.background.mode === "image" && Boolean(form.presentation.background.imageUrl),
       selectedBackgroundImageUrl: form.presentation.background.mode === "image" ? form.presentation.background.imageUrl : undefined,
+      backgroundDarkenPercent: form.presentation.background.darkenPercent ?? 0,
       logoMode: form.logoMode,
       logoAlignmentClass,
       logoBottomSpacingPx: clampCampaignSpacingPx(form.presentation.logo.marginBottomPx),
@@ -2222,6 +2247,7 @@ export function CampaignEditor({
     form.logoText,
     form.logoUrl,
     form.presentation.background.color,
+    form.presentation.background.darkenPercent,
     form.presentation.background.imageUrl,
     form.presentation.background.mode,
     form.presentation.button.backgroundColor,
@@ -3253,42 +3279,15 @@ export function CampaignEditor({
             <h2 className="mt-2 text-2xl font-semibold text-[#111827]">
               Personnalisation du logo
             </h2>
+            <p className="mt-2 text-sm leading-6 text-[#64748b]">Personnalisez l’identité visuelle de votre jeu.</p>
 
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div className="text-sm md:col-span-2">
                 <span className="mb-3 block text-[#616b7c]">Type de logo</span>
-                <div className="grid gap-3 md:grid-cols-3">
-                  {[
-                    { value: "text", label: "Texte" },
-                    { value: "image", label: "Image" },
-                    { value: "none", label: "Aucun" },
-                  ].map((mode) => {
-                    const active = form.logoMode === mode.value;
-
-                    return (
-                      <button
-                        key={mode.value}
-                        type="button"
-                        onClick={() =>
-                          setForm((current) => ({
-                            ...current,
-                            logoMode: mode.value as EditorState["logoMode"],
-                            logoText:
-                              mode.value === "text"
-                                ? current.logoText?.trim() || merchant.companyName
-                                : current.logoText,
-                          }))
-                        }
-                        className={`rounded-[20px] border px-4 py-3 text-sm font-semibold ${
-                          active
-                             ? "border-[#2f6df6] bg-[#eff4ff] text-[#214ccf]"
-                            : "border-[#d7e0ed] bg-[#f7f9fc] text-[#182033]"
-                        }`}
-                      >
-                        {mode.label}
-                      </button>
-                    );
-                  })}
+                <div className="inline-flex w-full rounded-xl border border-[#d7e0ed] bg-[#f7f9fc] p-1 md:w-auto" role="group" aria-label="Type de logo">
+                  {([{ value: "text", label: "Texte" }, { value: "image", label: "Image" }] as const).map((mode) => (
+                    <button key={mode.value} type="button" aria-pressed={form.logoMode === mode.value} onClick={() => setForm((current) => ({ ...current, logoMode: mode.value, logoText: mode.value === "text" ? current.logoText?.trim() || merchant.companyName : current.logoText }))} className={`min-h-11 flex-1 rounded-lg px-5 py-2 text-sm font-semibold transition md:flex-none ${form.logoMode === mode.value ? "bg-[#2f6df6] text-white shadow-sm" : "text-[#182033] hover:bg-white"}`}>{mode.label}</button>
+                  ))}
                 </div>
               </div>
 
@@ -3303,114 +3302,41 @@ export function CampaignEditor({
                 </label>
               ) : null}
 
-              {form.logoMode === "image" ? (
-              <div className="md:col-span-2">
-              <label className="group relative flex min-h-[132px] cursor-pointer flex-col justify-between rounded-[24px] border border-dashed border-[#cfd9ea] bg-[#f7f9fc] p-4 text-sm transition hover:border-[#2f6df6] hover:bg-[#eef4ff]">
-                <div>
-                  <span className="mb-2 block text-[#616b7c]">Importer un logo</span>
-                  <p className="max-w-md text-sm leading-6 text-[#516073]">
-                    Déposez un fichier PNG, JPEG ou WebP pour remplacer le logo affiché sur la
-                    page de jeu.
-                  </p>
+      {form.logoMode === "image" ? (
+                <div className="md:col-span-2">
+                  <CampaignImageControl
+                    kind="logo"
+                    accent="blue"
+                    imageUrl={form.logoUrl}
+                    metadata={campaignLogoMetadata}
+                    uploading={imageUploads["campaign-logo"]}
+                    error={imageUploadErrors["campaign-logo"]}
+                    onFileSelect={(file) => uploadCampaignImageFile(file, (url, metadata) => { setCampaignLogoMetadata(metadata); setImageUploadErrors((current) => ({ ...current, "campaign-logo": undefined })); setForm((current) => ({ ...current, logoUrl: url, logoMode: "image" })); }, (error) => setImageUploadErrors((current) => ({ ...current, "campaign-logo": error })), "campaign-logo", (isUploading) => setImageUploads((current) => ({ ...current, "campaign-logo": isUploading })))}
+                    onRemove={() => { setCampaignLogoMetadata(undefined); setImageUploadErrors((current) => ({ ...current, "campaign-logo": undefined })); setForm((current) => ({ ...current, logoUrl: undefined, logoMode: "image" })); }}
+                  />
                 </div>
-                <div className="mt-4 grid gap-4 md:grid-cols-[auto_1fr] md:items-center">
-                  <div
-                    className="flex min-h-[132px] items-center justify-center overflow-hidden rounded-[20px] border border-white/20 p-4"
-                    style={{
-                      backgroundColor: form.presentation.background.color,
-                      backgroundImage:
-                        form.presentation.background.mode === "image" &&
-                        form.presentation.background.imageUrl
-                          ? userBackgroundImageStyle(form.presentation.background.imageUrl)
-                          : undefined,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                    }}
-                  >
-                    {form.logoUrl ? (
-                      <Image
-                        src={form.logoUrl}
-                        alt="Aperçu du logo"
-                        width={240}
-                        height={140}
-                        className="max-h-[110px] max-w-[180px] object-contain"
-                      />
-                    ) : (
-                      <span className="text-sm font-medium text-white/72">Aucun logo affiché</span>
-                    )}
-                  </div>
-                  <div className="space-y-3">
-                    <span className="inline-flex rounded-full bg-white px-3 py-2 text-xs font-semibold text-[#214ccf] shadow-sm">
-                      {form.logoUrl ? "Logo chargé" : "Déposer un logo"}
-                    </span>
-                    <span aria-live="polite" className="flex items-center justify-center gap-2 rounded-[16px] bg-[#2f6df6] px-4 py-2 text-center text-xs font-semibold text-white shadow-[0_10px_18px_rgba(47,109,246,0.2)]">
-                      {imageUploads["campaign-logo"] ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> Import et optimisation…</> : "Choisir un fichier"}
-                    </span>
-                    <p className="text-xs leading-5 text-[#64748b]">
-                      L&apos;aperçu reprend le fond actuellement sélectionné pour la page de jeu.
-                      Formats PNG, JPEG ou WebP, 4 Mo maximum. L’image est optimisée avant stockage.
-                    </p>
-                  </div>
-                </div>
-                <input
-                  type="file"
-                  accept={MERCHANT_IMAGE_ACCEPT}
-                  onChange={(event) =>
-                    uploadUserImage(
-                      event,
-                      (value) => {
-                        setImageUploadErrors((current) => ({ ...current, "campaign-logo": undefined }));
-                        setForm((current) => ({ ...current, logoUrl: value, logoMode: "image" }));
-                      },
-                      (error) => {
-                        setImageUploadErrors((current) => ({ ...current, "campaign-logo": error }));
-                      },
-                      "campaign-logo",
-                      (isUploading) => setImageUploads((current) => ({ ...current, "campaign-logo": isUploading })),
-                    )
-                  }
-                  disabled={imageUploads["campaign-logo"]}
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                />
-              </label>
-              {imageUploadErrors["campaign-logo"] ? (
-                <p role="alert" className="mt-2 text-sm font-medium text-[#b42318]">
-                  {imageUploadErrors["campaign-logo"]}
-                </p>
-              ) : null}
-              </div>
               ) : null}
 
+              {form.logoMode === "none" ? <p className="rounded-xl bg-[#f7f9fc] px-4 py-3 text-sm leading-6 text-[#64748b] md:col-span-2">Aucun logo n’est affiché actuellement. Choisissez Texte ou Image pour en ajouter un.</p> : null}
+
               {form.logoMode !== "none" ? (
-              <label className="text-sm">
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <span className="text-[#616b7c]">Taille du logo</span>
-                  <output className="font-semibold text-[#182033]">
-                    {clampCampaignLogoSizePercent(form.presentation.logo.sizePercent)}%
-                  </output>
-                </div>
-                <input
-                  type="range"
+                <CampaignAdjustmentControl
+                  id="editor-logo-size"
+                  label="Taille du logo"
+                  help="Ajustez la taille du logo affiché dans le jeu, entre 0 et 200 %."
+                  value={clampCampaignLogoSizePercent(form.presentation.logo.sizePercent)}
                   min={0}
                   max={200}
-                  step={1}
-                  value={clampCampaignLogoSizePercent(form.presentation.logo.sizePercent)}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      presentation: {
-                        ...current.presentation,
-                        logo: {
-                          ...current.presentation.logo,
-                          sizePercent: Number(event.target.value),
-                        },
-                      },
-                    }))
-                  }
-                  className="w-full cursor-pointer accent-[#2f6df6]"
-                  aria-label="Taille du logo"
+                  defaultValue={100}
+                  accent="blue"
+                  onChange={(sizePercent) => setForm((current) => ({
+                    ...current,
+                    presentation: {
+                      ...current.presentation,
+                      logo: { ...current.presentation.logo, sizePercent },
+                    },
+                  }))}
                 />
-              </label>
               ) : null}
 
             </div>
@@ -3713,7 +3639,7 @@ export function CampaignEditor({
               <div className="mt-6 grid gap-4 md:grid-cols-2">
                 <div className="text-sm md:col-span-2">
                   <span className="mb-3 block text-[#616b7c]">Type de fond</span>
-                  <div className="grid gap-3 md:grid-cols-2">
+                <div className="inline-flex w-full rounded-xl border border-[#d7e0ed] bg-[#f7f9fc] p-1 md:w-auto" role="group" aria-label="Type de fond">
                     {[
                       { value: "color", label: "Couleur de fond" },
                       { value: "image", label: "Image de fond" },
@@ -3736,11 +3662,8 @@ export function CampaignEditor({
                               },
                             }))
                           }
-                          className={`rounded-[20px] border px-4 py-3 text-sm font-semibold ${
-                            active
-                               ? "border-[#2f6df6] bg-[#eff4ff] text-[#214ccf]"
-                              : "border-[#d7e0ed] bg-[#f7f9fc] text-[#182033]"
-                          }`}
+                          aria-pressed={active}
+                          className={`min-h-11 flex-1 rounded-lg px-5 py-2 text-sm font-semibold transition md:flex-none ${active ? "bg-[#2f6df6] text-white shadow-sm" : "text-[#182033] hover:bg-white"}`}
                         >
                           {mode.label}
                         </button>
@@ -3774,87 +3697,37 @@ export function CampaignEditor({
 
                 {form.presentation.background.mode === "image" ? (
                   <div className="rounded-[24px] border border-[#e1e8f2] bg-[#f8fafc] p-4 md:col-span-2">
-                    <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-                      <div className="rounded-[24px] border border-[#e1e8f2] bg-white p-5">
-                        <span className="block text-sm font-semibold text-[#182033]">
-                          Image de fond
-                        </span>
-                        <p className="mt-2 text-sm leading-6 text-[#64748b]">
-                          Chargez votre propre image ou sélectionnez un visuel existant dans la bibliothèque publique.
-                          Formats PNG, JPEG ou WebP, 4 Mo maximum. L’image est optimisée avant stockage.
-                        </p>
-                        <div className="mt-4 flex flex-wrap items-center gap-3">
-                          <div className="flex flex-col items-start">
-                          <label aria-live="polite" className={`inline-flex items-center gap-2 rounded-[18px] border border-[#d7e0ed] bg-white px-4 py-3 text-sm font-semibold text-[#182033] ${imageUploads.background ? "cursor-wait opacity-75" : "cursor-pointer"}`}>
-                            {imageUploads.background ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> Import et optimisation…</> : "Importer une image"}
-                            <input
-                              type="file"
-                              accept={MERCHANT_IMAGE_ACCEPT}
-                              disabled={imageUploads.background}
-                              onChange={(event) =>
-                                uploadUserImage(
-                                  event,
-                                   (value) => {
-                                     setImageUploadErrors((current) => ({ ...current, background: undefined }));
-                                     setForm((current) => ({
-                                       ...current,
-                                       presentation: {
-                                         ...current.presentation,
-                                         background: {
-                                           ...current.presentation.background,
-                                           mode: "image",
-                                           imageUrl: value,
-                                         },
-                                       },
-                                     }));
-                                   },
-                                   (error) => {
-                                     setImageUploadErrors((current) => ({ ...current, background: error }));
-                                   },
-                                   "background",
-                                   (isUploading) => setImageUploads((current) => ({ ...current, background: isUploading })),
-                                 )
-                              }
-                              className="hidden"
-                            />
-                           </label>
-                           {imageUploadErrors.background ? (
-                             <p role="alert" className="mt-2 text-sm font-medium text-[#b42318]">
-                               {imageUploadErrors.background}
-                             </p>
-                            ) : null}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setBackgroundLibraryDialogOpen(true)}
-                            className="rounded-[18px] border border-[#111827] bg-[#111827] px-4 py-3 text-sm font-semibold text-white"
-                          >
-                            Ouvrir la biblioth&egrave;que
-                          </button>
-                          <span className="inline-flex rounded-full bg-[#eef4ff] px-3 py-2 text-xs font-semibold text-[#214ccf] shadow-sm">
-                        {form.presentation.background.imageUrl ? "Image sélectionnée" : "Aucune image"}
-                          </span>
-                        </div>
-                        {libraryMessage ? (
-                          <div className="mt-4 rounded-[18px] border border-[#f3d4d4] bg-[#fff4f4] px-4 py-3 text-sm text-[#9d3131]">
-                            {libraryMessage}
-                          </div>
-                        ) : null}
-                      </div>
-
-                      <div className="rounded-[24px] border border-[#e1e8f2] bg-white p-4">
-                        <span className="mb-3 block text-sm text-[#616b7c]">Aperçu du fond</span>
-                        <div
-                          className="min-h-[220px] rounded-[20px] border border-white bg-cover bg-center shadow-inner"
-                          style={{
-                            backgroundColor: form.presentation.background.color,
-                            backgroundImage: form.presentation.background.imageUrl
-                              ? `url("${form.presentation.background.imageUrl}")`
-                              : undefined,
-                          }}
-                        />
-                      </div>
-                    </div>
+                    <CampaignImageControl
+                      kind="background"
+                      accent="blue"
+                      imageUrl={form.presentation.background.imageUrl}
+                      metadata={campaignBackgroundMetadata}
+                      uploading={imageUploads.background}
+                      error={imageUploadErrors.background}
+                      onFileSelect={(file) => uploadCampaignImageFile(file, (url, metadata) => { setCampaignBackgroundMetadata(metadata); setImageUploadErrors((current) => ({ ...current, background: undefined })); setForm((current) => ({ ...current, presentation: { ...current.presentation, background: { ...current.presentation.background, mode: "image", imageUrl: url } } })); }, (error) => setImageUploadErrors((current) => ({ ...current, background: error })), "background", (isUploading) => setImageUploads((current) => ({ ...current, background: isUploading })))}
+                      onOpenLibrary={() => setBackgroundLibraryDialogOpen(true)}
+                      onRemove={() => { setCampaignBackgroundMetadata(undefined); setImageUploadErrors((current) => ({ ...current, background: undefined })); setForm((current) => ({ ...current, presentation: { ...current.presentation, background: { ...current.presentation.background, imageUrl: undefined } } })); }}
+                    />
+                    {form.presentation.background.imageUrl ? (
+                      <CampaignAdjustmentControl
+                        id="editor-background-darken"
+                        label="Assombrissement du fond"
+                        compactLabel="Assombrissement"
+                        help="Assombrissez uniquement l’image de fond pour améliorer la lisibilité. Réglage de 0 à 100 %."
+                        value={clampBackgroundDarkenPercent(form.presentation.background.darkenPercent)}
+                        min={0}
+                        max={100}
+                        defaultValue={0}
+                        accent="blue"
+                        onChange={(darkenPercent) => setForm((current) => ({
+                          ...current,
+                          presentation: {
+                            ...current.presentation,
+                            background: { ...current.presentation.background, darkenPercent },
+                          },
+                        }))}
+                      />
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -4951,7 +4824,11 @@ export function CampaignEditor({
         isLoading={isLibraryLoading}
         error={libraryMessage}
         selectedImageUrl={form.presentation.background.imageUrl ?? ""}
-        onSelect={selectBackgroundImage}
+        onSelect={(asset) => {
+          setCampaignBackgroundMetadata({ imageUrl: asset.imageUrl, name: asset.label, width: asset.width, height: asset.height, source: "Bibliothèque Okado" });
+          setImageUploadErrors((current) => ({ ...current, background: undefined }));
+          selectBackgroundImage(asset.imageUrl);
+        }}
       />
       <ValidationDialog
         open={saveDialogOpen}

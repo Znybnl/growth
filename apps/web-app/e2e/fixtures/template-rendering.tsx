@@ -68,8 +68,8 @@ function AnalyticsIdentityProof() {
 }
 
 /** Synthetic rendering only: tests intercept every API request, no session bypass. */
-export function TemplateRenderingProof({ mode = "preview", templateId = "classic", background = "#ffffff", ink, font, secondary, wheelPrimary, wheelSecondary, business, button, buttonText, prizeCase, headline, headingSize, savedStyles, logo }: {
-  mode?: string; templateId?: GamePageTemplateId; background?: string; ink?: string; font?: TextFont; secondary?: string; wheelPrimary?: string; wheelSecondary?: string; business?: string; button?: string; buttonText?: string; prizeCase?: string; headline?: string; headingSize?: string; savedStyles?: string; logo?: string;
+export function TemplateRenderingProof({ mode = "preview", templateId = "classic", background = "#ffffff", darkenPercent = 0, ink, font, secondary, wheelPrimary, wheelSecondary, business, button, buttonText, prizeCase, headline, headingSize, savedStyles, logo }: {
+  mode?: string; templateId?: GamePageTemplateId; background?: string; darkenPercent?: number; ink?: string; font?: TextFont; secondary?: string; wheelPrimary?: string; wheelSecondary?: string; business?: string; button?: string; buttonText?: string; prizeCase?: string; headline?: string; headingSize?: string; savedStyles?: string; logo?: string;
 }) {
   if (mode === "image-export-alpha-proof") return <TransparentLogoExportProof />;
   if (mode === "analytics-identity") return <AnalyticsIdentityProof />;
@@ -112,7 +112,7 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
       },
       background: { mode: backgroundImage ? "image" as const : "color" as const,
         color: backgroundImage ? "#ffffff" : background,
-        imageUrl: backgroundImage },
+        imageUrl: backgroundImage, darkenPercent },
       logo: { ...halloweenFixture.presentation.logo, textColor: logoColor, marginBottomPx: business ? 64 : 20 },
       heading: { ...halloweenFixture.presentation.heading, textColor: color, fontSizePx: headingSize ? Number(headingSize) : business === "retail" ? 34 : 40, fontFamily: font ?? "poppins" as const },
       wheel: {
