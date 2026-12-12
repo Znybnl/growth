@@ -42,6 +42,7 @@
     "test:admin-last-sign-in": "node --experimental-strip-types --test src/lib/admin-last-sign-in.test.mjs src/lib/admin-last-sign-in-page.test.mjs",
     "test:admin-account-counts": "node --experimental-strip-types --test src/lib/admin-account-counts.test.mjs",
     "test:merchant-logo-text": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/merchant-logo-text.test.mjs",
+    "test:campaign-background": "node --experimental-strip-types --test src/lib/campaign-background.test.mjs",
     "test:poster-defaults": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/poster-defaults.test.mjs",
     "test:poster-composition": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/poster-composition.test.mjs",
     "test:onboarding-configuration": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/onboarding-configuration.test.mjs",

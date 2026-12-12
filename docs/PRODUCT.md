@@ -668,3 +668,9 @@ Sunset Drive affiche six secteurs jusqu’à cinq résultats distincts et huit a
 La couleur principale de la roue est corail fixe ; le titre et le sous-titre restent ivoire fixe, indépendamment de la couleur du logo. La police et la taille du titre, la taille du logo ainsi que les trois espacements restent modifiables. La couleur du logo texte est fixée à l’ivoire ; une image de logo conserve ses couleurs.
 
 Le ticket à gratter Sunset Drive reprend le fond et l’en-tête de la roue ; la zone corail utilise le moteur de grattage existant. Le logo texte, le titre et le sous-titre restent ivoire fixe.
+
+## Personnalisation du logo et du fond — #991 / #994
+
+Dans le Wizard et l’éditeur classique, le marchand choisit un logo texte ou une image et un fond uni ou une image. L’image sélectionnée est prévisualisée avec ses dimensions et les actions pour la remplacer, la supprimer ou ouvrir la bibliothèque Okado. Les changements mettent à jour l’aperçu du jeu sans modifier les campagnes avant leur sauvegarde. « Aucun » reste pris en charge pour les campagnes historiques, mais n’est pas proposé comme nouveau choix.
+
+Un fond image peut recevoir un voile noir réglable de 0 à 100 %, uniquement sur l’image, pour améliorer la lisibilité. La valeur est conservée lorsque le marchand passe temporairement au mode couleur puis revient à l’image. Les campagnes antérieures à ce réglage gardent leur apparence, car une valeur absente équivaut à 0 %. La personnalisation du fond s’applique aux jeux à roue et aux tickets à gratter ; la couleur unie ignore le voile sans effacer sa valeur.

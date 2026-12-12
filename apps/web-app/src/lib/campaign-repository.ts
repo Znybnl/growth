@@ -613,6 +613,7 @@ function toCampaign(
         mode: row.background_mode,
         color: row.background_color,
         imageUrl: row.background_image_url ?? "",
+        darkenPercent: localSettings.backgroundDarkenPercent ?? 0,
       },
       heading: {
         textColor: row.heading_text_color,
@@ -2039,6 +2040,7 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
     googleClickRequired: input.googleClickRequired ?? existingCampaignQuery?.data?.campaign_local_settings?.googleClickRequired ?? false,
     googleClickAcceptanceId: input.googleClickAcceptanceId ?? existingCampaignQuery?.data?.campaign_local_settings?.googleClickAcceptanceId,
     emailCaptureEnabled: input.emailCaptureEnabled,
+    backgroundDarkenPercent: input.presentation.background.darkenPercent ?? 0,
     buttonTextSizePx: input.presentation.button.textSizePx,
     buttonIsBold: input.presentation.button.isBold,
     blockSpacingPx: input.presentation.layout.blockSpacingPx,

@@ -163,7 +163,10 @@ function previewBackgroundImage(
   const christmasBackground = christmasScratchBackgroundImage(templateId, form.presentation.background);
   if (christmasBackground !== undefined) return christmasBackground;
   if (form.presentation.background.mode === "image" && form.presentation.background.imageUrl) {
-    return userBackgroundImageStyle(form.presentation.background.imageUrl);
+    return userBackgroundImageStyle(
+      form.presentation.background.imageUrl,
+      form.presentation.background.darkenPercent,
+    );
   }
   if (form.gameType === "wheel" && beautyWheelDefaultBackground(templateId, form.presentation.background)) return "none";
   const templateBackground = scratchTemplateDefaultBackground(templateId, form.presentation.background);

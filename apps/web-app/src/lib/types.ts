@@ -433,6 +433,7 @@ export interface CampaignBackgroundSettings {
   mode: BackgroundMode;
   color: string;
   imageUrl?: string;
+  darkenPercent?: number;
 }
 
 export interface BackgroundLibraryAsset {

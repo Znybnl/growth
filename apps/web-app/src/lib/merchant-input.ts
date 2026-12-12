@@ -633,6 +633,12 @@ export function parseCampaignSetupInput(input: unknown, merchantId: string): Cam
         mode: normalizeEnum(background.mode, BACKGROUND_MODES, "color"),
         color: normalizeColor(background.color, "#ffffff"),
         imageUrl: normalizeImageSource(background.imageUrl) || undefined,
+        darkenPercent: normalizeNumber(background.darkenPercent, {
+          min: 0,
+          max: 100,
+          fallback: 0,
+          integer: true,
+        }),
       },
       heading: {
         textColor: normalizeColor(heading.textColor, "#1f2937"),

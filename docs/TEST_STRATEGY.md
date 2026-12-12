@@ -83,7 +83,11 @@ avec le même déclencheur accessible ; aucune écriture ni image utilisateur
 réelle n’est effectuée. Playwright pilote le choix de fichier sans afficher la
 boîte de dialogue native : la validation manuelle dans un navigateur consiste à
 ouvrir puis annuler le sélecteur aux positions haute et basse du Wizard, puis à
-sélectionner/remplacer une image et vérifier le retour du focus.
+sélectionner/remplacer une image et vérifier le retour du focus. Le même test
+contrôle le réglage d’assombrissement du fond, sa conservation après changement
+de mode et sa remise à zéro. `campaign-background.test.mjs` vérifie la valeur
+par défaut des campagnes existantes, le bornage 0–100 et le voile appliqué à
+l’image uniquement.
 
 ## Mesures opérationnelles serveur — #710
 
