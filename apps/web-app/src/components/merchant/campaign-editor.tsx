@@ -3270,8 +3270,8 @@ export function CampaignEditor({
                 <span className="mb-3 block text-xs leading-5 text-[#69758a]">
                   {currentTemplateId === "travel-scratch-sunset-drive" ? "Palette fixe du template." : "Elle définit la teinte de la zone à gratter et reste personnalisable."}
                 </span>
-                <input
-                  type="color" disabled={currentTemplateId === "travel-scratch-sunset-drive"}
+                <CampaignColorControl
+                   disabled={currentTemplateId === "travel-scratch-sunset-drive"}
                   value={form.accent.signal}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -3334,7 +3334,7 @@ export function CampaignEditor({
                   </div>
                 </div>
 
-                {showBackgroundColor && form.presentation.background.mode === "color" ? <CampaignColorControl id="editor-background-color" label="Couleur de fond" accent="blue" value={form.presentation.background.color} onChange={(color) => setForm((current) => ({ ...current, presentation: { ...current.presentation, background: { ...current.presentation.background, color } } }))} /> : null}
+                {showBackgroundColor && form.presentation.background.mode === "color" ? <CampaignColorControl id="editor-background-color" label="Couleur de fond" accent="blue" value={form.presentation.background.color} onValueChange={(color) => setForm((current) => ({ ...current, presentation: { ...current.presentation, background: { ...current.presentation.background, color } } }))} /> : null}
           <section className="okado-card p-6">
             <p className="text-xs uppercase tracking-[0.28em] text-[#7b8496]">Logo</p>
             <h2 className="mt-2 text-2xl font-semibold text-[#111827]">
@@ -3553,8 +3553,9 @@ export function CampaignEditor({
                   <div className="grid gap-4 md:col-span-2 md:grid-cols-2">
                     <label className="text-sm" hidden={isHalloweenTemplate}>
                       <span className="mb-2 block text-[#616b7c]">Couleur du texte principal</span>
-                      <input
-                        type="color" disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive")}
+                      <CampaignColorControl
+                        aria-label="Couleur du texte principal"
+                         disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive")}
                         value={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "#fff0d6" : form.presentation.heading.textColor}
                         onChange={(event) =>
                           setForm((current) => ({
@@ -3573,8 +3574,8 @@ export function CampaignEditor({
                     </label>
                     <label className="text-sm">
                       <span className="mb-2 block text-[#616b7c]">{(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}</span>
-                      <input
-                        type="color" disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive")}
+                      <CampaignColorControl
+                         disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive")}
                         value={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "#fff0d6" : form.presentation.logo.textColor ?? form.presentation.heading.textColor}
                         onChange={(event) =>
                           setForm((current) => ({
@@ -3595,28 +3596,7 @@ export function CampaignEditor({
                     </label>
                   </div>
 
-                  <label className="text-sm">
-                    <span className="mb-2 block text-[#616b7c]">Taille du texte (px)</span>
-                    <input
-                      type="number"
-                      min={18}
-                      max={72}
-                      value={form.presentation.heading.fontSizePx} onInput={() => { headingSizeManuallyEdited.current = true; }}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          presentation: {
-                            ...current.presentation,
-                            heading: {
-                              ...current.presentation.heading,
-                              fontSizePx: Number(event.target.value || 40),
-                            },
-                          },
-                        }))
-                      }
-                      className="w-full rounded-[20px] border border-[#d7e0ed] bg-white px-4 py-3 outline-none"
-                    />
-                  </label>
+                  <CampaignAdjustmentControl id="editor-heading-size" label="Taille du texte (px)" help="Ajustez la taille du titre en pixels." value={form.presentation.heading.fontSizePx} min={18} max={72} defaultValue={40} unit="px" accent="blue" onChange={(fontSizePx) => { headingSizeManuallyEdited.current = true; setForm((current) => ({ ...current, presentation: { ...current.presentation, heading: { ...current.presentation.heading, fontSizePx } } })); }} />
 
                   <div className="text-sm">
                     <span className="mb-3 block text-[#616b7c]">Police du texte</span>
@@ -3955,8 +3935,8 @@ export function CampaignEditor({
 
               <label className="text-sm">
                 <span className="mb-2 block text-[#616b7c]">Couleur du texte</span>
-                <input
-                  type="color"
+                <CampaignColorControl
+
                   value={form.presentation.poster.headlineTextColor}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -4034,8 +4014,8 @@ export function CampaignEditor({
 
               <label className="text-sm">
                 <span className="mb-2 block text-[#616b7c]">Couleur du bandeau inférieur</span>
-                <input
-                  type="color"
+                <CampaignColorControl
+
                   value={form.presentation.poster.footerBackgroundColor}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -4065,8 +4045,8 @@ export function CampaignEditor({
                   ].map(([key, label]) => (
                     <label key={key} className="text-sm">
                       <span className="mb-2 block text-[#616b7c]">{label}</span>
-                      <input
-                        type="color"
+                      <CampaignColorControl
+
                         value={
                           form.presentation.poster.wheel[
                             key as keyof typeof form.presentation.poster.wheel
@@ -4118,8 +4098,8 @@ export function CampaignEditor({
 
               <label className="text-sm">
                 <span className="mb-2 block text-[#616b7c]">Couleur du texte</span>
-                <input
-                  type="color"
+                <CampaignColorControl
+
                   value={form.presentation.heading.textColor}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -4207,10 +4187,10 @@ export function CampaignEditor({
               </h2>
 
               <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <CampaignColorControl id="editor-wheel-primary" label="Couleur principale" accent="blue" disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive" || isChristmasWheelPaletteTemplate(currentTemplateId))} value={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "#ee3949" : currentTemplateId === "cocorico-wheel" ? resolveCocoricoPrimaryColor(form.presentation.wheel.loseColor) : form.presentation.wheel.loseColor} onChange={updatePrimaryWheelColor} />
+                <CampaignColorControl id="editor-wheel-primary" label="Couleur principale" pickerLabel="Couleur principale" accent="blue" disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive" || isChristmasWheelPaletteTemplate(currentTemplateId))} value={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "#ee3949" : currentTemplateId === "cocorico-wheel" ? resolveCocoricoPrimaryColor(form.presentation.wheel.loseColor) : form.presentation.wheel.loseColor} onValueChange={updatePrimaryWheelColor} />
 
                 {currentTemplateId === "classic" || currentTemplateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(currentTemplateId) ? (
-                  <CampaignColorControl id="editor-wheel-secondary" label="Couleur secondaire" accent="blue" value={form.presentation.wheel.alternateLoseColor} onChange={(color) => setForm((current) => ({ ...current, presentation: { ...current.presentation, wheel: { ...current.presentation.wheel, alternateLoseColor: color } } }))} />
+                  <CampaignColorControl id="editor-wheel-secondary" label="Couleur secondaire" accent="blue" value={form.presentation.wheel.alternateLoseColor} onValueChange={(color) => setForm((current) => ({ ...current, presentation: { ...current.presentation, wheel: { ...current.presentation.wheel, alternateLoseColor: color } } }))} />
                 ) : null}
 
               </div>
@@ -4225,8 +4205,8 @@ export function CampaignEditor({
               <div className="mt-6 grid gap-4 md:grid-cols-2">
                 <label className="text-sm">
                   <span className="mb-2 block text-[#616b7c]">Couleur du fond du ticket</span>
-                  <input
-                    type="color"
+                      <CampaignColorControl
+
                     value={form.accent.paper}
                     onChange={(event) =>
                       setForm((current) => ({
@@ -4245,8 +4225,8 @@ export function CampaignEditor({
                   <span className="mb-2 block text-[#616b7c]">
                     {currentTemplateId === "scratch-lilac" ? "Couleur principale du ticket" : "Couleur de révélation"}
                   </span>
-                  <input
-                    type="color"
+                  <CampaignColorControl
+
                     value={form.accent.signal}
                     onChange={(event) =>
                       setForm((current) => ({
@@ -4268,8 +4248,8 @@ export function CampaignEditor({
                       ? "Ce modèle utilise sa propre palette ; la couleur sélectionnée ici n’est pas utilisée."
                       : "Utilisée pour le logo, le titre et les consignes. Elle est ajustée automatiquement pour rester lisible selon le modèle."}
                   </span>
-                  <input
-                    type="color"
+                  <CampaignColorControl
+
                     value={form.accent.ink}
                     onChange={(event) =>
                       setForm((current) => ({
@@ -4298,8 +4278,8 @@ export function CampaignEditor({
                 <span className="mb-2 block text-[#616b7c]">
                   {form.gameType === "wheel" ? "Couleur du bouton JOUER" : "Couleur du fond"}
                 </span>
-                <input
-                  type="color"
+                <CampaignColorControl
+
                   value={
                     form.gameType === "wheel"
                       ? form.presentation.button.backgroundColor
@@ -4323,8 +4303,8 @@ export function CampaignEditor({
 
               <label className="text-sm">
                 <span className="mb-2 block text-[#616b7c]">Couleur du texte</span>
-                <input
-                  type="color"
+                <CampaignColorControl
+
                   value={form.presentation.button.textColor}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -4344,8 +4324,8 @@ export function CampaignEditor({
 
               <label className="text-sm">
                 <span className="mb-2 block text-[#616b7c]">Couleur de bordure</span>
-                <input
-                  type="color"
+                <CampaignColorControl
+
                   value={form.presentation.button.borderColor}
                   onChange={(event) =>
                     setForm((current) => ({

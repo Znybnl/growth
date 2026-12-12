@@ -38,14 +38,14 @@ test("@visual-1280 réglages avancés ouverts, espacements en dernier et import 
     await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=scratch-nude-classic");
     await selectWizardStep(page, 2);
 
-    const advanced = page.getByRole("region", { name: "Paramètres avancés" });
+    const advanced = page.locator("#wizard-appearance-advanced");
     await expect(advanced).toBeVisible();
-    const subtitleSpacing = page.getByRole("slider", { name: "Espacement entre le titre et le sous-titre du ticket (px)" });
-    const scratchSpacing = page.getByRole("slider", { name: "Espacement entre le texte et la zone à gratter (px)" });
+    const subtitleSpacing = page.getByRole("slider", { name: "Espacement entre le titre et le sous-titre du ticket" });
+    const scratchSpacing = page.getByRole("slider", { name: "Espacement entre le texte et la zone à gratter" });
     await expect(subtitleSpacing).toBeVisible();
     await expect(scratchSpacing).toBeVisible();
     expect(await subtitleSpacing.evaluate((element) => {
-      const next = document.querySelector('[aria-label="Espacement entre le texte et la zone à gratter (px)"]');
+      const next = document.querySelector('[aria-label="Espacement entre le texte et la zone à gratter"]');
       return Boolean(next && (element.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING));
     })).toBe(true);
 
@@ -55,8 +55,8 @@ test("@visual-1280 réglages avancés ouverts, espacements en dernier et import 
     const logoSize = page.getByRole("slider", { name: "Taille du logo" });
     await expect(logoSize).toHaveValue("100");
 
-    await advanced.getByRole("button", { name: "Image", exact: true }).click();
-    const backgroundChoices = advanced.getByRole("group", { name: "Choisir une image de fond" });
+    await page.locator("#wizard-appearance-background").getByRole("button", { name: "Image", exact: true }).click();
+    const backgroundChoices = page.locator("#wizard-appearance-background").getByRole("group", { name: "Choisir une image de fond" });
     await expect(backgroundChoices.getByRole("button", { name: "Importer une image", exact: true })).toBeVisible();
     await expect(backgroundChoices.getByRole("button", { name: "Bibliothèque Okado", exact: true })).toBeVisible();
     await assertNoPageOverflow(page);

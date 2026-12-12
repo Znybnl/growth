@@ -2704,8 +2704,8 @@ export function CampaignWizard({
                        <span className="rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span>
                      ) : null}
                    </span>
-                   <input
-                     type="color"
+                   <CampaignColorControl
+
                       disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId))) || (draft.gameType === "scratch" && scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId))}
                      value={draft.presentation.layout.templateId === "halloween-gold" ? "#ecac52" : (draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#ee3949" : draft.gameType === "wheel" ? draft.presentation.wheel.loseColor : draft.accent.signal}
                      onChange={(event) => {
@@ -2755,8 +2755,8 @@ export function CampaignWizard({
                  {draft.gameType === "wheel" && (draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "restaurant-pop" || draft.presentation.layout.templateId === "signature-glossy" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId)) ? (
                    <label className="block">
                      <span className="text-sm font-semibold text-[#182033]">Couleur secondaire</span>
-                     <input
-                       type="color"
+                     <CampaignColorControl
+
                        value={draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId) ? draft.presentation.wheel.alternateLoseColor : draft.presentation.wheel.winColor}
                        onChange={(event) =>
                          patchDraft({
@@ -2796,33 +2796,7 @@ export function CampaignWizard({
                    </select>
                  </label>
 
-                 <label className="block">
-                   <span className="flex items-center justify-between gap-3 text-sm font-semibold text-[#182033]">
-                     <span>Taille du texte</span>
-                     <output className="text-aubergine">{draft.presentation.heading.fontSizePx} px</output>
-                   </span>
-                   <input
-                     type="range"
-                     min={18}
-                     max={72}
-                     step={1}
-                     value={draft.presentation.heading.fontSizePx}
-                     onChange={(event) =>
-                       patchDraft({
-                         presentation: {
-                           ...draft.presentation,
-                           heading: {
-                             ...draft.presentation.heading,
-                             fontSizePx: Number(event.target.value),
-                           },
-                         },
-                       })
-                     }
-                     className="mt-3 w-full cursor-pointer accent-aubergine"
-                     aria-label="Taille de la police"
-                     onInput={() => { headingSizeManuallyEdited.current = true; }}
-                   />
-                 </label>
+                <CampaignAdjustmentControl id="wizard-heading-size" label="Taille de la police" help="Ajustez la taille du titre en pixels." value={draft.presentation.heading.fontSizePx} min={18} max={72} defaultValue={40} unit="px" onChange={(fontSizePx) => { headingSizeManuallyEdited.current = true; patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, fontSizePx } } }); }} />
                </div>
 
                <details open id="wizard-appearance-background-panel" className="wizard-appearance-anchor rounded-[16px] border border-[#e2e8f0] bg-white">
@@ -2833,7 +2807,7 @@ export function CampaignWizard({
                    <div className="okado-segmented-control mt-3 inline-flex w-full rounded-[var(--okado-radius-control)] border border-[#dbe3ed] bg-[#f7f9fc] p-1 sm:w-auto" role="group" aria-label="Type de fond">
                      {([{ value: "color", label: "Couleur" }, { value: "image", label: "Image" }, { value: "gradient", label: "Dégradé" }] as const).map((mode) => <button key={mode.value} type="button" aria-pressed={draft.presentation.background.mode === mode.value} onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value, ...(mode.value === "gradient" ? { gradient: draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT } : {}) } } })} className={`min-h-10 flex-1 rounded-lg px-5 py-2 text-sm font-semibold transition sm:flex-none ${draft.presentation.background.mode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-[#526078] hover:bg-white"}`}>{mode.label}</button>)}
                    </div>
-                   {draft.presentation.background.mode === "color" ? <div className="mt-3"><CampaignColorControl id="wizard-background-color" label="Couleur de fond" value={draft.presentation.background.color} onChange={(color) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color } } })} /></div> : null}
+                   {draft.presentation.background.mode === "color" ? <div className="mt-3"><CampaignColorControl id="wizard-background-color" label="Couleur de fond" value={draft.presentation.background.color} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color } } })} /></div> : null}
                    {draft.presentation.background.mode === "gradient" ? <BackgroundGradientControls background={draft.presentation.background} onChange={(background) => patchDraft({ presentation: { ...draft.presentation, background: { ...background, mode: "gradient" } } })} /> : null}
                    {draft.presentation.background.mode === "image" ? <div className="mt-3" role="group" aria-label="Choisir une image de fond">
                      <CampaignImageControl
@@ -2869,8 +2843,8 @@ export function CampaignWizard({
                   <span className="text-sm font-semibold text-[#182033]">
                     Couleur de fond
                   </span>
-                  <input
-                    type="color"
+                  <CampaignColorControl
+
                     value={draft.presentation.background.color}
                     onChange={(event) =>
                       patchDraft({
@@ -2892,8 +2866,8 @@ export function CampaignWizard({
                     Couleur principale de la roue
                     {draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId)) ? <span className="rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span> : null}
                   </span>
-                  <input
-                    type="color"
+                  <CampaignColorControl
+
                     disabled={draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId))}
                     value={
                       draft.gameType === "wheel"
@@ -2932,8 +2906,8 @@ export function CampaignWizard({
                      <span className="hidden">
                        Utilisée pour les accents graphiques du modèle Signature.
                      </span>
-                     <input
-                       type="color"
+                     <CampaignColorControl
+
                        value={draft.presentation.wheel.winColor}
                        onChange={(event) =>
                          patchDraft({
@@ -2963,8 +2937,8 @@ export function CampaignWizard({
                       ? "Ce modèle utilise sa propre palette ; la couleur sélectionnée ici n’est pas utilisée."
                       : "Elle colore la zone à gratter et les éléments graphiques du modèle."}
                   </span>
-                  <input
-                    type="color"
+                  <CampaignColorControl
+
                     value={draft.accent.signal}
                     onChange={(event) =>
                       patchDraft({
@@ -3005,33 +2979,7 @@ export function CampaignWizard({
                       ))}
                     </select>
                   </label>
-                  <label className="block text-sm">
-                    <span className="mb-2 flex items-center justify-between gap-3 font-semibold text-[#182033]">
-                      <span>Taille</span>
-                     <output className="text-aubergine">{draft.presentation.heading.fontSizePx} px</output>
-                    </span>
-                    <input
-                      type="range"
-                      min={18}
-                      max={72}
-                      step={1}
-                      value={draft.presentation.heading.fontSizePx}
-                      onChange={(event) =>
-                        patchDraft({
-                          presentation: {
-                            ...draft.presentation,
-                            heading: {
-                              ...draft.presentation.heading,
-                              fontSizePx: Number(event.target.value),
-                            },
-                          },
-                        })
-                      }
-                     className="w-full cursor-pointer accent-aubergine"
-                      aria-label="Taille de la police"
-                      onInput={() => { headingSizeManuallyEdited.current = true; }}
-                    />
-                  </label>
+                  <CampaignAdjustmentControl id="wizard-heading-size-seasonal" label="Taille de la police" help="Ajustez la taille du titre en pixels." value={draft.presentation.heading.fontSizePx} min={18} max={72} defaultValue={40} unit="px" onChange={(fontSizePx) => { headingSizeManuallyEdited.current = true; patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, fontSizePx } } }); }} />
                 </div>
               </div>
                 <div className="space-y-5">
@@ -3041,14 +2989,14 @@ export function CampaignWizard({
                      <div className="mt-3 grid gap-4 sm:grid-cols-2">
                        {!isCocoricoWheelTemplate(draft.presentation.layout.templateId) && draft.presentation.layout.templateId !== "halloween-gold" ? <label className="block text-sm">
                          <span className="mb-2 block font-semibold">Couleur du texte principal</span>
-                         <input type="color" disabled={(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive")} value={(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#fff0d6" : draft.presentation.heading.textColor} onChange={(event) => patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, textColor: event.target.value } } })} className="h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] p-1 disabled:cursor-not-allowed disabled:opacity-55" aria-label="Couleur du texte principal" />
+                         <CampaignColorControl  disabled={(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive")} value={(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#fff0d6" : draft.presentation.heading.textColor} onChange={(event) => patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, textColor: event.target.value } } })} className="h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] p-1 disabled:cursor-not-allowed disabled:opacity-55" aria-label="Couleur du texte principal" />
                        </label> : null}
                        <label className="block text-sm">
                          <span className="mb-2 flex items-center justify-between gap-2 font-semibold">{(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}
                            {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <span className="rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span> : null}
                          </span>
-                         <input
-                           type="color"
+                         <CampaignColorControl
+
                            disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || ((draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive"))}
                            value={isHalloweenFixedPalette(draft.presentation.layout.templateId) ? "#ffffff" : (draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#fff0d6" : draft.presentation.logo.textColor ?? draft.presentation.heading.textColor}
                            onChange={(event) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, textColor: event.target.value } } })}
@@ -3067,8 +3015,8 @@ export function CampaignWizard({
                      </p>
                      <label className="mt-3 block text-sm">
                        <span className="mb-2 block font-semibold">Couleur du bouton JOUER</span>
-                       <input
-                         type="color"
+                       <CampaignColorControl
+
                          value={draft.presentation.button.backgroundColor}
                          onChange={(event) =>
                            patchDraft({
@@ -3097,8 +3045,8 @@ export function CampaignWizard({
                       {([ ["ink", "Texte du ticket", draft.accent.ink] ] as const).map(([key, label, value]) => (
                           <label key={key} className="block text-sm">
                             <span className="mb-2 block font-semibold text-[#182033]">{label}</span>
-                            <input
-                              type="color"
+                            <CampaignColorControl
+
                               value={value}
                               onChange={(event) =>
                                 patchDraft({

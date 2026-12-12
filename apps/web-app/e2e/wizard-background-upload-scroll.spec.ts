@@ -78,8 +78,9 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
     const uploadsBefore = uploadedImages;
     const main = await openAppearance(page, width, height);
 
-    await page.getByRole("button", { name: "Image", exact: true }).last().click();
-    const backgroundButton = page.getByRole("button", { name: "Importer une image", exact: true });
+    const backgroundSection = page.locator("#wizard-appearance-background");
+    await backgroundSection.getByRole("button", { name: "Image", exact: true }).click();
+    const backgroundButton = backgroundSection.getByRole("button", { name: "Importer une image", exact: true });
     await backgroundButton.scrollIntoViewIfNeeded();
     await expect(backgroundButton).toBeInViewport({ ratio: 1 });
     await backgroundButton.focus();
@@ -152,8 +153,9 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
 
 test("@visual-1280 Wizard : régler l’assombrissement du fond sans perdre la valeur en changeant de mode", async ({ page }, info) => {
   await openAppearance(page, 1280, 720);
-  await page.getByRole("button", { name: "Image", exact: true }).last().click();
-  await chooseImage(page, page.getByRole("button", { name: "Importer une image" }), imageFile, page.getByRole("button", { name: "Remplacer l’image de fond" }));
+  const backgroundSection = page.locator("#wizard-appearance-background");
+  await backgroundSection.getByRole("button", { name: "Image", exact: true }).click();
+  await chooseImage(page, backgroundSection.getByRole("button", { name: "Importer une image" }), imageFile, page.getByRole("button", { name: "Remplacer l’image de fond" }));
 
   const darkenSlider = page.getByRole("slider", { name: "Assombrissement du fond" });
   await expect(darkenSlider).toHaveValue("0");
@@ -166,9 +168,9 @@ test("@visual-1280 Wizard : régler l’assombrissement du fond sans perdre la v
   await darkenSlider.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath("issue-994-assombrissement-35.png"), fullPage: false });
 
-  await page.getByRole("button", { name: "Couleur", exact: true }).click();
+  await page.locator("#wizard-appearance-background").getByRole("button", { name: "Couleur", exact: true }).click();
   await expect(darkenSlider).toHaveCount(0);
-  await page.getByRole("button", { name: "Image", exact: true }).last().click();
+  await page.locator("#wizard-appearance-background").getByRole("button", { name: "Image", exact: true }).click();
   await expect(darkenSlider).toHaveValue("35");
 
   await darkenInput.fill("100");

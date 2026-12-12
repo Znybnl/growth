@@ -166,7 +166,7 @@ test("@visual-1280 Sunset Drive : couleurs fixes, police, taille et espacements 
   await expect(page.getByLabel("Couleur du logo", { exact: true })).toBeDisabled();
   await page.locator('#wizard-appearance-colors').getByLabel("Police du texte").selectOption("playfair");
   await page.getByLabel("Taille de la police").first().fill("52");
-  const spacings = ["Espacement sous le logo (px)", "Espacement entre le texte principal et le sous-titre (px)", "Espacement entre le texte et la roue (px)"];
+  const spacings = ["Espacement sous le logo", "Espacement entre le texte principal et le sous-titre", "Espacement entre le texte et la roue"];
   for (const label of spacings) await page.getByRole("slider", { name: label }).fill("0");
   async function previewMargins() {
     const preview = await openWizardPreviewFrame(page);
@@ -227,9 +227,9 @@ test("Sunset Drive : couleurs verrouillées dans l’éditeur classique", async 
   await size.fill("52");
   await expect.poll(async () => parseFloat(await title.evaluate(el => getComputedStyle(el).fontSize))).toBeGreaterThan(before);
   for (const [label, selector, property] of [
-    ["Espacement sous le logo (px)", "header", "marginBottom"],
-    ["Espacement entre le texte principal et le sous-titre (px)", '[data-testid="christmas-wheel-subtitle"]', "marginTop"],
-    ["Espacement entre le texte et la roue (px)", '[data-testid="christmas-wheel"]', "parentMarginTop"],
+    ["Espacement sous le logo", "header", "marginBottom"],
+    ["Espacement entre le texte principal et le sous-titre", '[data-testid="christmas-wheel-subtitle"]', "marginTop"],
+    ["Espacement entre le texte et la roue", '[data-testid="christmas-wheel"]', "parentMarginTop"],
   ] as const) {
     await page.getByRole("slider", { name: label }).fill("0");
     await expect.poll(async () => parseFloat(await preview.locator(selector).first().evaluate((el, prop) => getComputedStyle(prop === "parentMarginTop" ? el.parentElement! : el)[prop === "parentMarginTop" ? "marginTop" : prop], property))).toBe(0);
