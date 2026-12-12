@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 
 export const LIGHTHOUSE_VERSION = "13.4.1";
@@ -43,7 +43,7 @@ export function buildLighthouseArgs({
 }
 
 export async function runLighthouseCli({
-  bin = "lighthouse",
+  bin = process.env.LIGHTHOUSE_BIN || "lighthouse",
   url,
   outputPath,
   blockedUrlPatterns,
@@ -65,7 +65,9 @@ export async function runLighthouseCli({
     saveTrace,
     verbose,
   });
-  const child = spawn(bin, args, {
+  const command = process.platform === "win32" && /\.m?js$/i.test(bin) ? process.execPath : bin;
+  const commandArgs = command === bin ? args : [bin, ...args];
+  const child = spawn(command, commandArgs, {
     env: { ...process.env, ...(process.env.CHROME_PATH ? { CHROME_PATH: process.env.CHROME_PATH } : {}) },
     cwd,
     detached: process.platform !== "win32",
@@ -127,10 +129,10 @@ export async function runLighthouseCli({
     stdout,
     stderr,
     cleanup: {
-      processInspectionSupported: process.platform === "linux",
+      processInspectionSupported: process.platform === "linux" || process.platform === "win32",
       lingeringChromeProcessCount: lingeringBeforeCleanup.length,
       remainingChromeProcessCount: remainingProcesses.length,
-      chromeStopped: process.platform === "linux" && remainingProcesses.length === 0,
+      chromeStopped: (process.platform === "linux" || process.platform === "win32") && remainingProcesses.length === 0,
       profileRemoved,
     },
   };
@@ -179,6 +181,13 @@ async function waitForProfileProcesses(profileDirectory, graceMs) {
 }
 
 async function findProfileProcesses(profileDirectory) {
+  if (process.platform === "win32") {
+    const escaped = profileDirectory.replace(/'/g, "''");
+    const query = `$queryPid = $PID; $needle = '${escaped}'; Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $queryPid -and $_.CommandLine -and $_.CommandLine.Contains($needle) } | ForEach-Object { $_.ProcessId }`;
+    const result = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", query], { encoding: "utf8", windowsHide: true });
+    if (result.status !== 0) return [];
+    return result.stdout.split(/\r?\n/).map((value) => value.trim()).filter(Boolean).map(Number).filter((value) => Number.isInteger(value) && value > 0);
+  }
   if (process.platform !== "linux") return [];
   const entries = await readdir("/proc", { withFileTypes: true });
   const matches = [];
@@ -192,6 +201,7 @@ async function findProfileProcesses(profileDirectory) {
 
 async function signalProcesses(processIds, signal) {
   for (const processId of processIds) {
+    if (!Number.isInteger(processId) || processId <= 0) continue;
     try { process.kill(processId, signal); } catch {}
   }
 }

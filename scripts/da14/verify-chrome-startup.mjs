@@ -2,7 +2,7 @@ import { createWriteStream } from "node:fs";
 import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 
 const chromePath = requiredEnv("CHROME_PATH");
@@ -87,9 +87,9 @@ try {
   await rm(profile, { recursive: true, force: true });
   const profileRemoved = !await stat(profile).then(() => true, () => false);
   const cleanup = {
-    processInspectionSupported: process.platform === "linux",
+    processInspectionSupported: process.platform === "linux" || process.platform === "win32",
     remainingChromeProcessCount: remaining.length,
-    chromeStopped: process.platform === "linux" && remaining.length === 0,
+    chromeStopped: (process.platform === "linux" || process.platform === "win32") && remaining.length === 0,
     profileRemoved,
   };
   if (!cleanup.processInspectionSupported || !cleanup.chromeStopped || !cleanup.profileRemoved) {
@@ -112,6 +112,13 @@ if (failure) throw failure;
 console.log(`Chrome ${browser.Browser} opened a dynamic DevTools port and was stopped cleanly.`);
 
 async function findProfileProcesses(profileDirectory) {
+  if (process.platform === "win32") {
+    const escaped = profileDirectory.replace(/'/g, "''");
+    const query = `$queryPid = $PID; $needle = '${escaped}'; Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $queryPid -and $_.CommandLine -and $_.CommandLine.Contains($needle) } | ForEach-Object { $_.ProcessId }`;
+    const result = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", query], { encoding: "utf8", windowsHide: true });
+    if (result.status !== 0) return [];
+    return result.stdout.split(/\r?\n/).map((value) => value.trim()).filter(Boolean).map(Number).filter((value) => Number.isInteger(value) && value > 0);
+  }
   if (process.platform !== "linux") return [];
   const entries = await readdir("/proc", { withFileTypes: true });
   const matches = [];
@@ -125,13 +132,15 @@ async function findProfileProcesses(profileDirectory) {
 
 async function signalProcesses(processIds, signal) {
   for (const processId of processIds) {
+    if (!Number.isInteger(processId) || processId <= 0) continue;
     try { process.kill(processId, signal); } catch {}
   }
 }
 
 async function signalChrome(child, signal) {
   try {
-    if (process.platform !== "win32" && child.pid) process.kill(-child.pid, signal);
+    if (process.platform === "win32" && child.pid) spawnSync("taskkill.exe", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+    else if (child.pid) process.kill(-child.pid, signal);
     else child.kill(signal);
   } catch {}
 }

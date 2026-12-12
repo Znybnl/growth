@@ -39,11 +39,15 @@ await mkdir(outputRoot, { recursive: true });
 await mkdir(path.join(outputRoot, "reports"), { recursive: true });
 await mkdir(path.join(outputRoot, "server-logs"), { recursive: true });
 
-const lighthouseVersionResult = spawnSync(lighthouseBin, ["--version"], { encoding: "utf8" });
+const lighthouseVersionCommand = commandFor(lighthouseBin, ["--version"]);
+const lighthouseVersionResult = spawnSync(lighthouseVersionCommand.command, lighthouseVersionCommand.args, { encoding: "utf8" });
 if (lighthouseVersionResult.status !== 0 || !lighthouseVersionResult.stdout.includes(LIGHTHOUSE_VERSION)) {
   throw new Error(`Expected Lighthouse ${LIGHTHOUSE_VERSION}; got ${lighthouseVersionResult.stdout || lighthouseVersionResult.stderr}`);
 }
-const chromeVersionResult = spawnSync(chromePath, ["--version"], { encoding: "utf8" });
+const chromeVersionCommand = process.platform === "win32"
+  ? { command: "powershell.exe", args: ["-NoProfile", "-NonInteractive", "-Command", `(Get-Item -LiteralPath '${chromePath.replace(/'/g, "''")}').VersionInfo.ProductVersion`] }
+  : { command: chromePath, args: ["--version"] };
+const chromeVersionResult = spawnSync(chromeVersionCommand.command, chromeVersionCommand.args, { encoding: "utf8", windowsHide: true });
 if (chromeVersionResult.status !== 0 || !chromeVersionResult.stdout.includes(chromeVersion)) {
   throw new Error(`Expected Chrome ${chromeVersion}; got ${chromeVersionResult.stdout || chromeVersionResult.stderr}`);
 }
@@ -51,8 +55,8 @@ if (chromeVersionResult.status !== 0 || !chromeVersionResult.stdout.includes(chr
 const protocol = {
   measuredAt: new Date().toISOString(),
   runner: {
-    name: process.env.RUNNER_NAME || "GitHub-hosted runner",
-    image: "ubuntu-24.04",
+    name: process.env.RUNNER_NAME || (process.env.GITHUB_ACTIONS === "true" ? `${process.env.RUNNER_OS || "GitHub Actions"} hosted runner` : `Local ${os.platform()} runner`),
+    image: process.env.RUNNER_IMAGE || (process.platform === "win32" ? "Windows 11 (local)" : process.env.ImageOS || `${os.platform()} ${os.release()}`),
     platform: `${os.platform()} ${os.release()}`,
     architecture: os.arch(),
     logicalCpus: os.cpus().length,
@@ -163,6 +167,13 @@ function requiredEnv(name) {
   return value;
 }
 
+function commandFor(command, args) {
+  if (process.platform === "win32" && /\.m?js$/i.test(command)) {
+    return { command: process.execPath, args: [command, ...args] };
+  }
+  return { command, args };
+}
+
 function rotate(values, offset) {
   if (!values.length) return values;
   const start = offset % values.length;
@@ -183,7 +194,10 @@ function assertSeriesComplete(rows, targetNames) {
 function startServer(target, root, port) {
   const logPath = path.join(outputRoot, "server-logs", `${target}.log`);
   const logStream = createWriteStream(logPath, { flags: "wx" });
-  const child = spawn("npm", ["run", "start", "--workspace", "@okado/landing-page", "--", "--hostname", "127.0.0.1", "--port", String(port)], {
+  const npmCli = process.env.NPM_CLI_PATH || process.env.npm_execpath;
+  const command = npmCli && process.platform === "win32" ? process.execPath : "npm";
+  const commandArgs = npmCli && process.platform === "win32" ? [npmCli] : [];
+  const child = spawn(command, [...commandArgs, "run", "start", "--workspace", "@okado/landing-page", "--", "--hostname", "127.0.0.1", "--port", String(port)], {
     cwd: root,
     env: {
       ...process.env,
@@ -447,6 +461,9 @@ async function readTail(filePath) {
 }
 
 async function stopServer(server) {
+  if (process.platform === "win32" && server.child.pid) {
+    spawnSync("taskkill.exe", ["/PID", String(server.child.pid), "/T", "/F"], { stdio: "ignore" });
+  }
   if (server.child.exitCode !== null) return;
   try {
     if (process.platform !== "win32" && server.child.pid) process.kill(-server.child.pid, "SIGTERM");
