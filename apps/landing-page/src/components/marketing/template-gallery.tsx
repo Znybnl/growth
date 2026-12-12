@@ -114,7 +114,7 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
   }
 
   return (
-    <section id="modeles" aria-labelledby={`${id}-title`} className={`${styles.container} ${styles.section} ${styles.gallerySection}`}>
+    <section id="modeles" aria-labelledby={`${id}-title`} className={`${styles.container} ${styles.section} ${styles.gallerySection} ${multisector ? styles.homepageGallery : ""}`}>
       <div className={styles.sectionTop}>
         <div>
           <p className={styles.eyebrow}>Les modèles Okado</p>
@@ -172,7 +172,7 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
               onKeyDown={handleRailKeyDown}
             >
               {filteredTemplates.map((model) => (
-                <article key={model.id} className={styles.homeModelCard}>
+                <article key={model.id} className={styles.homeModelCard} data-template-id={model.id}>
                   <button
                     type="button"
                     className={styles.homeModelOpen}

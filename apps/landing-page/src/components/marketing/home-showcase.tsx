@@ -3,7 +3,18 @@ import Image, { getImageProps } from "next/image";
 import { ArrowRight, Check, CreditCard, Gift, Handshake, LockKeyhole, MapPin, QrCode, ScanLine } from "lucide-react";
 import merchantDashboard from "../../../public/images/homepage/da-08-09/merchant/dashboard-overview.webp";
 import merchantDashboardMobile from "../../../public/images/homepage/da-08-09/merchant/dashboard-mobile.webp";
-import merchantGamePreview from "../../../public/images/homepage/catalog/catalog-beauty-pop.webp";
+import merchantEditor from "../../../public/images/homepage/da-08-09/merchant/editor-appearance.webp";
+import merchantEditorMobile from "../../../public/images/homepage/da-08-09/merchant/editor-appearance-mobile.webp";
+import merchantPrizeRow from "../../../public/images/homepage/da-08-09/merchant/prize-row.webp";
+import merchantPosterA4 from "../../../public/images/homepage/da-08-09/merchant/poster-a4-preview.webp";
+import merchantPosterA5 from "../../../public/images/homepage/da-08-09/merchant/poster-a5-preview.webp";
+import merchantGainLot from "../../../public/images/homepage/da-08-09/merchant/gain-lot.webp";
+import merchantGainStatus from "../../../public/images/homepage/da-08-09/merchant/gain-status.webp";
+import merchantGainAction from "../../../public/images/homepage/da-08-09/merchant/gain-action.webp";
+import merchantConsentRecorded from "../../../public/images/homepage/da-04-05/vis-12-consent-recorded.webp";
+import merchantConsentDeclined from "../../../public/images/homepage/da-04-05/vis-12-consent-declined.webp";
+import merchantContactList from "../../../public/images/homepage/da-08-09/merchant/contacts-list.webp";
+import merchantContactListMobile from "../../../public/images/homepage/da-08-09/merchant/contacts-list-mobile.webp";
 import vis10Desktop from "../../../public/images/homepage/da-04-05/vis-10-desktop.webp";
 import vis11Desktop from "../../../public/images/homepage/da-04-05/vis-11-desktop.webp";
 import vis11Mobile from "../../../public/images/homepage/da-04-05/vis-11-mobile-optimized.webp";
@@ -11,8 +22,6 @@ import step01CreateGame from "../../../public/images/homepage/how-it-works/step-
 import step02DisplayQr from "../../../public/images/homepage/how-it-works/step-02-display-qr.webp";
 import step03CustomerPlays from "../../../public/images/homepage/how-it-works/step-03-customer-plays.webp";
 import step04PrizeEmail from "../../../public/images/homepage/how-it-works/step-04-prize-email.webp";
-import posterMaisonBotanique from "../../../public/images/homepage/da-04-05/poster-maison-botanique.svg";
-import posterAgenceVoyage from "../../../public/images/homepage/da-04-05/poster-agence-voyage.svg";
 import heroEditorialPhoto from "../../../public/images/homepage/hero/hero-creative-editorial.webp";
 import heroEditorialPhotoMobile from "../../../public/images/homepage/hero/hero-creative-editorial-mobile-768.webp";
 import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-desktop.webp";
@@ -483,7 +492,7 @@ export function CompactTracking() {
     <section
       id="suivi"
       aria-labelledby="tracking-title"
-      className={styles.section + " " + styles.tracking}
+      className={styles.section + " " + styles.tracking + " " + styles.merchantEditorial}
     >
       <div className={styles.container}>
         <header className={styles.trackingHeader}>
@@ -521,28 +530,23 @@ export function CompactTracking() {
               <div><p>02 · Personnalisation</p><h3>Choisissez votre univers</h3></div>
             </header>
             <figure className={styles.merchantEditorComposition}>
-              <div className={styles.merchantEditorPreview}>
-                <div className={styles.merchantPhoneFrame} data-testid="merchant-phone-preview">
-                  <Image
-                    src={merchantGamePreview}
-                    alt="Jeu Okado Maison Botanique, modèle Beauty Pop, présenté sur smartphone."
-                    sizes="(max-width: 359px) 94px, (max-width: 1023px) 128px, 160px"
-                  />
-                </div>
-                <div className={styles.merchantAppearancePanel} aria-label="Options d’apparence disponibles dans l’éditeur Okado">
-                  <p>Étape 03</p>
-                  <strong>L’apparence</strong>
-                  <ul>
-                    <li>Modèles</li>
-                    <li>Logo</li>
-                    <li>Couleurs</li>
-                    <li>Texte</li>
-                    <li>Fond</li>
-                    <li>Autres réglages</li>
-                  </ul>
-                </div>
-              </div>
-              <figcaption>Un jeu reconnaissable et les réglages visuels de l’éditeur.</figcaption>
+              <picture className={styles.merchantEditorPicture} data-testid="merchant-editor-preview">
+                <source media="(max-width: 600px)" srcSet={merchantEditorMobile.src} />
+                <Image
+                  src={merchantEditor}
+                  alt="Écran réel de l’éditeur Okado : modèles de jeux, réglages d’apparence et aperçu du jeu personnalisé."
+                  sizes="(min-width: 1200px) 1120px, (min-width: 768px) calc(100vw - 64px), calc(100vw - 40px)"
+                />
+              </picture>
+              <ul className={styles.merchantAppearanceList} aria-label="Options d’apparence disponibles dans l’éditeur Okado">
+                <li>Modèles</li>
+                <li>Logo</li>
+                <li>Couleurs</li>
+                <li>Texte</li>
+                <li>Fond</li>
+                <li>Autres réglages</li>
+              </ul>
+              <figcaption>Les réglages visuels s’appliquent à l’aperçu du jeu.</figcaption>
             </figure>
           </article>
 
@@ -551,6 +555,9 @@ export function CompactTracking() {
               <div><p>03 · Récompenses</p><h3>Vos lots, vos règles</h3></div>
             </header>
             <div className={styles.merchantPrizeComposition}>
+              <figure className={styles.merchantPrizeCapture}>
+                <Image src={merchantPrizeRow} alt="" sizes="(min-width: 1200px) 520px, (min-width: 768px) 44vw, calc(100vw - 64px)" />
+              </figure>
               <div className={styles.merchantPrizeName} data-testid="merchant-prize-name">
                 <span>Lot configuré</span>
                 <strong>Produit de soin découverte</strong>
@@ -572,15 +579,15 @@ export function CompactTracking() {
             <figure className={styles.merchantPosterComposition} aria-label="Affiches Okado disponibles en formats A4 et A5">
               <div className={styles.merchantPosterPrints}>
                 <figure className={styles.merchantPosterSheet}>
-                  <Image src={posterMaisonBotanique} alt="Affiche de jeu A4 de Maison Botanique, avec le QR code de participation." sizes="(min-width: 768px) 160px, 40vw" />
-                  <figcaption>Maison Botanique · A4</figcaption>
+                  <Image src={merchantPosterA4} alt="Affiche de jeu Okado au format A4 avec QR code de participation." sizes="(min-width: 1200px) 290px, (min-width: 768px) 25vw, 42vw" />
+                  <figcaption>A4</figcaption>
                 </figure>
                 <figure className={`${styles.merchantPosterSheet} ${styles.merchantPosterSheetSmall}`}>
-                  <Image src={posterAgenceVoyage} alt="Affiche de jeu A5 de l’Agence Voyage, avec le QR code de participation." sizes="(min-width: 768px) 128px, 34vw" />
-                  <figcaption>Agence Voyage · A5</figcaption>
+                  <Image src={merchantPosterA5} alt="Affiche de jeu Okado au format A5 avec QR code de participation." sizes="(min-width: 1200px) 240px, (min-width: 768px) 22vw, 36vw" />
+                  <figcaption>A5</figcaption>
                 </figure>
               </div>
-              <span className={styles.merchantPosterCaption}>Supports imprimables avec le QR code du jeu</span>
+              <span className={styles.merchantPosterCaption}>Affiche A4, A5 ou QR code seul</span>
             </figure>
             <p className={styles.merchantCardCaption}>Téléchargez une affiche ou le QR code de votre jeu.</p>
           </article>
@@ -589,6 +596,11 @@ export function CompactTracking() {
             <header className={styles.merchantCardHeader}>
               <div><p>05 · Gains</p><h3>Scannez le QR du gagnant</h3></div>
             </header>
+            <div className={styles.merchantGainEvidence} role="group" aria-label="Éléments réels du parcours de retrait">
+              <Image src={merchantGainLot} alt="" sizes="(min-width: 1200px) 170px, (min-width: 768px) 27vw, 28vw" />
+              <Image src={merchantGainStatus} alt="" sizes="(min-width: 1200px) 170px, (min-width: 768px) 27vw, 28vw" />
+              <Image src={merchantGainAction} alt="" sizes="(min-width: 1200px) 170px, (min-width: 768px) 27vw, 28vw" />
+            </div>
             <ol className={styles.merchantRedemptionFlow} aria-label="Étapes réelles du retrait d’un gain">
               <li><span className={styles.merchantRedemptionIcon}><QrCode aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>01 · Côté gagnant</span><strong>Le client présente son QR individuel</strong></li>
               <li><span className={styles.merchantRedemptionIcon}><ScanLine aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>02 · En boutique</span><strong>Scannez ou saisissez son code</strong></li>
@@ -605,9 +617,24 @@ export function CompactTracking() {
               </header>
               <p>Le consentement à recevoir des offres reste facultatif et indépendant du jeu et des gains.</p>
             </div>
+            <figure className={styles.merchantContactsFigure}>
+              <a href={merchantContactList.src} target="_blank" rel="noreferrer" aria-label="Agrandir la liste des contacts et gains">
+                <picture>
+                  <source media="(max-width: 600px)" srcSet={merchantContactListMobile.src} />
+                  <Image src={merchantContactList} alt="Liste Okado des contacts et gains avec le lot retiré et le consentement enregistré." sizes="(min-width: 1200px) 1120px, 100vw" />
+                </picture>
+              </a>
+              <figcaption>Le suivi réunit le contact, le lot et l’état du consentement.</figcaption>
+            </figure>
             <div className={styles.merchantConsentStates} aria-label="Le consentement marketing est facultatif">
-              <div><span aria-hidden="true">✓</span><strong>Accord enregistré</strong><small>Offres marketing acceptées</small></div>
-              <div><span aria-hidden="true">—</span><strong>Sans accord</strong><small>Pas d’envoi d’offres marketing</small></div>
+              <figure>
+                <figcaption><strong>Accord enregistré</strong><small>Offres marketing acceptées</small></figcaption>
+                <Image src={merchantConsentRecorded} alt="Champ réel du consentement avec la date de son enregistrement." sizes="(min-width: 1200px) 260px, 44vw" />
+              </figure>
+              <figure>
+                <figcaption><strong>Sans accord</strong><small>Pas d’envoi d’offres marketing</small></figcaption>
+                <Image src={merchantConsentDeclined} alt="Champ réel du consentement indiquant Non." sizes="(min-width: 1200px) 260px, 44vw" />
+              </figure>
             </div>
           </article>
         </div>

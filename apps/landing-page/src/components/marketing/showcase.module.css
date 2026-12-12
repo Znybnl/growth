@@ -33,6 +33,7 @@
 .sectionTop { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
 .sectionTop .heading { margin-top: 14px; }
 .gallerySection { padding-block: 40px; scroll-margin-top: 88px; content-visibility: auto; contain-intrinsic-size: auto 900px; }
+.homepageGallery { padding-block: clamp(4rem, 6vw, 6.25rem); background: #faf7f2; }
 .modelTitleBreak { display: initial; }
 .modelGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 20px; margin-block: 32px 22px; }
 .modelCard { min-width: 0; border: 1px solid #e8dfea; border-radius: 20px; background: #fff; }
@@ -282,7 +283,8 @@
 }
 
 .homeModelControls { display: grid; gap: 1rem; margin-block: 1.75rem 1rem; }
-.homeModelHeading { max-width: none; color: #302039; font-family: var(--dplus-display-font, "Playfair Display", Georgia, serif); font-size: clamp(2.125rem, 3.8vw, 3rem); font-weight: 400; line-height: 1.12; letter-spacing: -.035em; text-align: left; text-wrap: balance; }
+.homeModelHeading { max-width: 20ch; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(2.375rem, 4.7vw, 4rem); font-weight: 800; line-height: 1.04; letter-spacing: -.065em; text-align: left; text-wrap: balance; }
+.gallerySection .homeModelHeading { max-width: 22ch; font-size: clamp(2.5rem, 3.8vw, 4.25rem); }
 .homeModelFilterGroup { display: grid; gap: .55rem; min-width: 0; }
 .homeModelFilterGroup > span { color: #675a6d; font-size: .75rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
 .homeModelFilters { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -293,24 +295,30 @@
 .homeModelNav > span { margin-right: .25rem; color: #62566a; font-size: .875rem; font-weight: 650; }
 .homeModelNav button { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid #ded2e4; border-radius: 50%; background: #fff; color: #513049; cursor: pointer; }
 .homeModelRail { display: flex; gap: 1.125rem; margin-inline: -3px; overflow-x: auto; overscroll-behavior-inline: contain; padding: .25rem 3px 1.125rem; scrollbar-color: #b69bcb #f0e9f4; scrollbar-width: thin; scroll-padding-inline: 3px; scroll-snap-type: x mandatory; }
-.homeModelCard { min-width: 0; flex: 0 0 calc((100% - 3.375rem) / 4); overflow: hidden; border: 1px solid #e5dbe9; border-radius: 1.25rem; background: #fff; box-shadow: 0 10px 24px rgb(48 32 57 / .055); scroll-snap-align: start; }
+.homeModelCard { min-width: 0; flex: 0 0 calc((100% - 3.375rem) / 4); overflow: visible; background: transparent; scroll-snap-align: start; }
 .homeModelOpen { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
-.homeModelArt { display: grid; min-height: 23rem; place-items: center; overflow: hidden; padding: 1.125rem; background: radial-gradient(ellipse at 50% 30%, #fff 0%, #f5edfa 62%, #eee4f3 100%); }
-.homeModelCard:nth-child(4n + 2) .homeModelArt { background: radial-gradient(ellipse at 50% 30%, #fff 0%, #f0f3eb 62%, #e8eee1 100%); }
-.homeModelCard:nth-child(4n + 3) .homeModelArt { background: radial-gradient(ellipse at 50% 30%, #fff 0%, #f8f0e7 62%, #f2e7db 100%); }
-.homeModelPhone { position: relative; width: min(100%, 12.25rem); overflow: hidden; border: 7px solid #28252c; border-radius: 2rem; background: #fff; box-shadow: 0 20px 36px rgb(36 20 42 / .2), 0 0 0 1px rgb(255 255 255 / .9); }
-.homeModelPhone::before { position: absolute; z-index: 1; top: .45rem; left: 50%; width: 26%; height: .3rem; border-radius: 999px; background: #28252c; content: ""; transform: translateX(-50%); }
+.homeModelArt { position: relative; display: grid; min-height: 31rem; place-items: center; overflow: hidden; padding: 1.25rem; border-radius: 2rem 1rem 2rem 1rem; background: #f0e9fc; }
+.homeModelArt::before { position: absolute; top: 12%; left: 50%; width: 72%; aspect-ratio: 1; border-radius: 48% 52% 43% 57%; background: rgb(203 181 250 / .35); content: ""; transform: translateX(-50%) rotate(-12deg); }
+.homeModelCard:nth-child(4n + 2) .homeModelArt { background: #edf2e5; }
+.homeModelCard:nth-child(4n + 3) .homeModelArt { background: #f4e9e9; }
+.homeModelCard:nth-child(4n) .homeModelArt { background: #f4eddd; }
+.homeModelCard:nth-child(4n + 2) .homeModelArt::before { background: rgb(175 203 139 / .28); }
+.homeModelCard:nth-child(4n + 3) .homeModelArt::before { background: rgb(231 162 185 / .25); }
+.homeModelCard:nth-child(4n) .homeModelArt::before { background: rgb(222 190 123 / .26); }
+.homeModelPhone { position: relative; z-index: 1; width: min(100%, 13rem); overflow: hidden; border: 7px solid #211326; border-radius: 2rem; background: #211326; box-shadow: 0 24px 44px rgb(33 19 38 / .2), 0 0 0 1px rgb(255 255 255 / .92); transition: transform .24s ease, box-shadow .24s ease; }
+.homeModelPhone::before { position: absolute; z-index: 1; top: .45rem; left: 50%; width: 26%; height: .3rem; border-radius: 999px; background: #211326; content: ""; transform: translateX(-50%); }
 .homeModelPhone img { display: block; width: 100%; height: auto; }
-.homeModelCopy { display: grid; min-height: 5.25rem; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: .3rem .6rem; padding: .9rem 1rem 1rem; }
-.homeModelCopy strong { overflow: hidden; color: #302039; font-size: .95rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-.homeModelCopy > span { grid-column: 1; color: #6a5d70; font-size: .75rem; }
+.homeModelOpen:hover .homeModelPhone { transform: translateY(-4px); box-shadow: 0 30px 52px rgb(33 19 38 / .25), 0 0 0 1px rgb(255 255 255 / .96); }
+.homeModelCopy { display: grid; min-height: 5rem; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: .35rem .7rem; padding: .85rem .25rem .25rem; }
+.homeModelCopy strong { color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: 1rem; font-weight: 750; line-height: 1.3; }
+.homeModelCopy > span { grid-column: 1; color: #62566a; font-size: .8125rem; }
 .homeModelCopy svg { grid-column: 2; grid-row: 1 / 3; align-self: center; color: #6c00f6; }
-.homeModelCount { color: #62566a; font-size: .875rem; }
+.homeModelCount { margin-right: .4rem; color: #211326; font-size: .875rem; font-weight: 700; }
 .homeModelEmpty { margin-block: 1rem; padding: 1.25rem; border: 1px dashed #cdbbd8; border-radius: 1rem; background: #fbf8fd; color: #55485e; }
-.homeModelDialog { width: min(42rem, calc(100vw - 2rem)); max-width: none; max-height: min(92dvh, 58rem); overflow: auto; padding: 1.5rem; border: 1px solid #e5dbe9; border-radius: 1.5rem; background: #fff; color: #302039; box-shadow: 0 30px 90px rgb(22 16 26 / .35); }
+.homeModelDialog { width: min(42rem, calc(100vw - 2rem)); max-width: none; max-height: min(92dvh, 58rem); overflow: auto; padding: 1.5rem; border: 1px solid #e5dbe9; border-radius: 1.5rem; background: #faf7f2; color: #211326; box-shadow: 0 30px 90px rgb(22 16 26 / .35); }
 .homeModelDialog::backdrop { background: rgb(25 17 31 / .62); backdrop-filter: blur(4px); }
 .homeModelDialogTop { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
-.homeModelDialogTop h3 { margin: 0; color: #302039; font-family: var(--dplus-display-font, "Playfair Display", Georgia, serif); font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 400; line-height: 1.2; }
+.homeModelDialogTop h3 { margin: 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 750; line-height: 1.2; }
 .homeModelDialogTop > button { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; border: 1px solid #ded2e4; border-radius: 50%; background: #fff; color: #302039; cursor: pointer; }
 .homeModelDialogTop > button:focus-visible, .homeModelDialog a:focus-visible { outline: 3px solid #6c00f6; outline-offset: 3px; }
 .homeModelDialog .homeModelPhone { width: min(74vw, 17.5rem); }
@@ -318,20 +326,20 @@
 @media (min-width: 900px) and (max-width: 1199px) { .homeModelCard { flex-basis: calc((100% - 2.25rem) / 3); } }
 @media (min-width: 768px) and (max-width: 899px) { .homeModelCard { flex-basis: calc((100% - 1rem) / 2); } }
 @media (max-width: 767px) {
-  .homeModelHeading { font-size: clamp(1.875rem, 7.5vw, 2.5rem); }
+  .homeModelHeading, .gallerySection .homeModelHeading { font-size: clamp(1.875rem, 7.5vw, 2.5rem); }
   .homeModelControls { gap: .8rem; margin-top: 1.25rem; }
-  .homeModelFilters { flex-wrap: nowrap; overflow-x: auto; padding: 2px 3px 5px; }
-  .homeModelFilters button { flex: 0 0 auto; }
+  .homeModelFilters { flex-wrap: wrap; overflow: visible; padding: 2px 3px 5px; }
+  .homeModelFilters button { flex: 0 1 auto; white-space: normal; }
   .homeModelRail { gap: .75rem; }
   .homeModelCard { flex-basis: 82%; }
-  .homeModelArt { min-height: 22rem; padding: .875rem; }
+  .homeModelArt { min-height: 24rem; padding: .875rem; }
   .homeModelPhone { width: min(100%, 11.75rem); }
   .homeModelCopy { min-height: 4.75rem; padding: .8rem .85rem .9rem; }
   .homeModelCopy strong { font-size: .9rem; }
 }
 @media (max-width: 359px) {
   .homeModelCard { flex-basis: 82%; }
-  .homeModelArt { min-height: 21rem; padding: .7rem; }
+  .homeModelArt { min-height: 22.5rem; padding: .7rem; }
   .homeModelPhone { width: min(100%, 10.75rem); }
   .homeModelDialog { padding: 1.125rem; }
 }
@@ -557,74 +565,83 @@
   .da05Actions > a { width: 100%; justify-content: center; }
 }
 
-/* DA-08 — Bento marchand fidèle à la maquette D+. */
-.tracking { background: #302039; color: #fffaf8; }
-.tracking .heading { max-width: 760px; color: #fffaf8; }
-.tracking .eyebrow { color: #dab8ff; }
-.trackingHeader { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, .75fr); align-items: end; gap: clamp(32px, 6vw, 88px); margin-bottom: 34px; }
+/* DA-08 — Creative Editorial, avec les véritables interfaces comme preuves. */
+.tracking { background: #faf7f2; color: #211326; }
+.tracking .heading { max-width: 820px; color: #211326; }
+.tracking .eyebrow { color: #6c00f6; }
+.trackingHeader { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, .75fr); align-items: end; gap: clamp(32px, 6vw, 88px); margin-bottom: clamp(2rem, 4vw, 3.5rem); }
 .trackingHeader .heading { margin-top: 12px; }
-.trackingIntro { max-width: 560px; margin: 0 0 3px; color: #ded0e3; font-size: 16px; line-height: 1.75; }
-.merchantBento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
-.merchantCard { min-width: 0; overflow: hidden; padding: 22px; border: 1px solid #ffffff27; border-radius: 20px; color: #24142a; box-shadow: 0 18px 42px #150d2024; }
-.merchantDashboardCard { grid-column: span 8; background: #fff; }
-.merchantEditorCard { grid-column: span 4; background: #f4ecff; }
-.merchantRewardsCard, .merchantPostersCard, .merchantGainsCard { grid-column: span 4; min-height: 310px; }
-.merchantRewardsCard { background: #f4ecff; }
-.merchantPostersCard { background: #fffcf9; }
-.merchantGainsCard { background: #f8efdc; }
-.merchantContactsCard { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: 26px; background: #fff; }
-.merchantCardHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.merchantCardHeader p { margin: 0 0 6px; color: #6c4a78; font-size: 10px; font-weight: 750; letter-spacing: .12em; line-height: 1.5; text-transform: uppercase; }
-.merchantCardHeader h3 { margin: 0; color: #24142a; font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
-.merchantCardHeader > span { flex: none; padding: 5px 8px; border-radius: 999px; background: #f3eef5; color: #5e4d69; font-size: 10px; font-weight: 750; letter-spacing: .06em; }
+.trackingHeader .dplusHeading { font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(2.625rem, 5vw, 5rem); font-weight: 800; letter-spacing: -.065em; line-height: .98; }
+.trackingIntro { max-width: 560px; margin: 0 0 3px; color: #594b60; font-size: 16px; line-height: 1.75; }
+.merchantBento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); }
+.merchantCard { min-width: 0; overflow: hidden; padding: clamp(20px, 2.7vw, 36px); border: 0; border-radius: clamp(18px, 2.4vw, 30px); color: #211326; box-shadow: none; }
+.merchantDashboardCard { grid-column: 1 / -1; background: #d9ef98; }
+.merchantEditorCard { grid-column: 1 / -1; background: #f0e9fc; }
+.merchantRewardsCard, .merchantPostersCard, .merchantGainsCard { grid-column: span 6; }
+.merchantRewardsCard { background: #f0e9fc; }
+.merchantPostersCard { background: #f3e5ee; }
+.merchantGainsCard { background: #fff; }
+.merchantContactsCard { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(18px, 2.4vw, 30px); background: #edf2e5; }
+.merchantCardHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.merchantCardHeader p { margin: 0 0 8px; color: #5a337a; font-size: 11px; font-weight: 750; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase; }
+.merchantCardHeader h3 { margin: 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 750; line-height: 1.15; letter-spacing: -.045em; }
+.merchantCardHeader > span { flex: none; padding: 7px 10px; border-radius: 999px; background: #211326; color: #fff; font-size: 10px; font-weight: 750; letter-spacing: .06em; }
 .merchantDashboardFigure, .merchantEditorComposition, .merchantPosterComposition { min-width: 0; margin: 0; }
-.merchantDashboardFigure a { display: block; overflow: hidden; border: 1px solid #e6deea; border-radius: 12px; background: #fbf9fc; }
-.merchantDashboardFigure a:focus-visible { outline: 3px solid #6c00f6; outline-offset: 3px; }
+.merchantDashboardFigure a { display: block; overflow: hidden; border-radius: 18px; background: #fff; box-shadow: 0 12px 32px rgb(33 19 38 / .11); }
+.merchantDashboardFigure a:focus-visible { outline: 3px solid #6c00f6; outline-offset: 4px; }
 .merchantDashboardFigure picture { display: block; }
-.merchantDashboardFigure img { display: block; width: 100%; height: auto; object-fit: contain; object-position: center top; }
-.merchantDashboardFigure figcaption, .merchantEditorComposition figcaption { margin-top: 9px; color: #62566a; font-size: 12px; line-height: 1.5; }
-.merchantEditorPreview { display: grid; grid-template-columns: minmax(90px, .7fr) minmax(0, 1fr); align-items: center; justify-items: center; gap: 12px; min-height: 218px; padding: 14px; border: 1px solid #e6deea; border-radius: 12px; background: #ecdafa; }
-.merchantPhoneFrame { width: min(100%, 132px); aspect-ratio: 9 / 19.5; overflow: hidden; border: 5px solid #302039; border-radius: 21px; background: #fff; box-shadow: 0 10px 24px #3020392b; }
-.merchantPhoneFrame img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.merchantAppearancePanel { width: 100%; padding: 12px; border: 1px solid #e6deea; border-radius: 12px; background: #fff; color: #302039; box-shadow: 0 8px 20px #30203912; }
-.merchantAppearancePanel > p { margin: 0 0 5px; color: #76588a; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.merchantAppearancePanel > strong { display: block; margin-bottom: 10px; font-size: 14px; line-height: 1.25; }
-.merchantAppearancePanel ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
-.merchantAppearancePanel li { display: grid; min-height: 34px; place-items: center; padding: 5px 6px; border: 1px solid #e8dfea; border-radius: 8px; background: #fcfbfd; color: #513049; font-size: 11px; font-weight: 600; line-height: 1.3; text-align: center; }
-.merchantPrizeComposition { display: grid; gap: 12px; }
-.merchantPrizeName { display: grid; align-content: center; gap: 4px; min-height: 74px; padding: 13px 15px; border: 1px solid #e8dfea; border-radius: 12px; background: #fff; }
-.merchantPrizeName > span { color: #76588a; font-size: 10px; font-weight: 750; letter-spacing: .1em; line-height: 1.4; text-transform: uppercase; }
-.merchantPrizeName > strong { color: #24142a; font-size: 16px; line-height: 1.35; }
-.merchantPrizeName > p { margin: 0; color: #62566a; font-size: 12px; line-height: 1.45; }
+.merchantDashboardFigure img { display: block; width: 100%; height: auto; }
+.merchantDashboardFigure figcaption, .merchantEditorComposition figcaption { margin-top: 12px; color: #4e4054; font-size: 13px; line-height: 1.55; }
+.merchantEditorPicture { display: block; overflow: hidden; border-radius: 20px; background: #fff; box-shadow: 0 12px 32px rgb(33 19 38 / .11); }
+.merchantEditorPicture img { display: block; width: 100%; height: auto; }
+.merchantAppearanceList { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 14px; margin: 18px 0 0; padding: 0; border-top: 1px solid rgb(73 18 140 / .2); list-style: none; }
+.merchantAppearanceList li { min-width: 0; padding: 12px 4px 2px; color: #392647; font-size: 13px; font-weight: 650; line-height: 1.4; }
+.merchantPrizeComposition { display: grid; gap: 14px; }
+.merchantPrizeCapture { overflow: hidden; margin: 0; border-radius: 12px; background: #fff; }
+.merchantPrizeCapture img { display: block; width: 100%; height: auto; }
+.merchantPrizeName { display: grid; align-content: center; gap: 4px; min-height: 74px; padding: 4px 0 2px; border-bottom: 1px solid rgb(73 18 140 / .18); }
+.merchantPrizeName > span { color: #5a337a; font-size: 10px; font-weight: 750; letter-spacing: .1em; line-height: 1.4; text-transform: uppercase; }
+.merchantPrizeName > strong { color: #211326; font-size: 17px; line-height: 1.35; }
+.merchantPrizeName > p { margin: 0; color: #594b60; font-size: 13px; line-height: 1.5; }
 .merchantPrizeValues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
-.merchantPrizeValues div { min-width: 0; padding: 10px 11px; border: 1px solid #e8dfea; border-radius: 10px; background: #fff; }
-.merchantPrizeValues dt { color: #65566b; font-size: 12px; line-height: 1.4; }
-.merchantPrizeValues dd { margin: 4px 0 0; color: #24142a; font-size: 18px; font-weight: 750; line-height: 1.2; white-space: nowrap; }
-.merchantCardCaption { margin: 11px 0 0; color: #62566a; font-size: 13px; line-height: 1.5; }
-.merchantPosterComposition { display: grid; min-height: 218px; justify-items: center; align-content: center; overflow: hidden; border: 1px solid #e6deea; border-radius: 12px; background: radial-gradient(ellipse at 50% 35%, #fff 0%, #f2eafb 75%); }
-.merchantPosterPrints { display: flex; height: 190px; align-items: end; justify-content: center; gap: 16px; padding: 6px 12px 0; }
-.merchantPosterSheet { position: relative; width: min(41%, 150px); height: 180px; overflow: hidden; margin: 0; border: 3px solid #fff; border-radius: 4px; background: #fff; box-shadow: 0 12px 24px #3020392e; transform: rotate(-5deg); }
-.merchantPosterSheet img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
-.merchantPosterSheet figcaption { position: absolute; right: 0; bottom: 0; left: 0; padding: 3px 4px; background: #24142adf; color: #fff; font-size: 10px; font-weight: 750; line-height: 1.3; text-align: center; }
-.merchantPosterSheetSmall { width: min(34%, 124px); height: 157px; transform: rotate(5deg); }
-.merchantPosterCaption { align-self: end; margin-top: 6px; color: #62566a; font-size: 12px; line-height: 1.45; text-align: center; }
-.merchantRedemptionFlow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.merchantRedemptionFlow li { display: grid; min-width: 0; align-content: start; gap: 5px; min-height: 112px; padding: 11px; border: 1px solid #eadfcf; border-radius: 11px; background: #fffdfa; }
-.merchantRedemptionIcon { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #e9dcc6; border-radius: 9px; background: #f7f0e5; color: #6a486f; }
+.merchantPrizeValues div { min-width: 0; padding: 11px 12px; border-radius: 10px; background: rgb(255 255 255 / .76); }
+.merchantPrizeValues dt { color: #594b60; font-size: 12px; line-height: 1.4; }
+.merchantPrizeValues dd { margin: 4px 0 0; color: #211326; font-size: 18px; font-weight: 750; line-height: 1.2; white-space: nowrap; }
+.merchantCardCaption { margin: 13px 0 0; color: #594b60; font-size: 13px; line-height: 1.55; }
+.merchantPosterComposition { display: grid; min-height: 0; justify-items: center; align-content: center; padding: clamp(18px, 2.4vw, 30px) 12px 8px; border-radius: 16px; background: rgb(255 255 255 / .5); }
+.merchantPosterPrints { display: flex; align-items: end; justify-content: center; gap: clamp(14px, 2.5vw, 28px); padding: 6px 12px 0; }
+.merchantPosterSheet { width: min(42%, 170px); margin: 0; filter: drop-shadow(0 10px 14px rgb(33 19 38 / .18)); transform: rotate(-4deg); }
+.merchantPosterSheet img { display: block; width: 100%; height: auto; }
+.merchantPosterSheet figcaption { margin-top: 8px; color: #4e4054; font-size: 11px; font-weight: 750; line-height: 1.3; text-align: center; }
+.merchantPosterSheetSmall { width: min(36%, 145px); transform: rotate(4deg); }
+.merchantPosterCaption { margin-top: 16px; color: #4e4054; font-size: 13px; line-height: 1.45; text-align: center; }
+.merchantRedemptionFlow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 18px 0 0; padding: 0; list-style: none; }
+.merchantRedemptionFlow li { display: grid; min-width: 0; align-content: start; gap: 7px; padding: 13px 0 0; border-top: 1px solid #e7e0e9; }
+.merchantRedemptionIcon { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #f0e9fc; color: #49128c; }
 .merchantRedemptionIcon svg { width: 17px; height: 17px; stroke-width: 1.8; }
-.merchantRedemptionNumber { color: #75646f; font-size: 9px; font-weight: 750; letter-spacing: .075em; line-height: 1.4; text-transform: uppercase; }
-.merchantRedemptionFlow strong { color: #302039; font-size: 12px; font-weight: 700; line-height: 1.4; }
-.merchantContactsCopy > .merchantCardHeader { margin-bottom: 8px; }
-.merchantContactsCopy > p { max-width: 460px; margin: 0; color: #62566a; font-size: 14px; line-height: 1.6; }
-.merchantConsentStates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.merchantConsentStates > div { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-content: center; gap: 3px 10px; min-height: 90px; padding: 15px; border: 1px solid #e8dfea; border-radius: 14px; background: #fbf9fc; }
-.merchantConsentStates > div > span { grid-row: 1 / 3; display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: #efe5ff; color: #592090; font-size: 17px; font-weight: 800; }
-.merchantConsentStates strong { color: #24142a; font-size: 14px; line-height: 1.4; }
-.merchantConsentStates small { color: #62566a; font-size: 13px; line-height: 1.45; }
-.trackingAction { margin-top: 22px; }
-.trackingAction .link { color: #eddbff; font-weight: 650; background-color: #302039; }
-.merchantDisclosure { margin-top: 22px; color: #ded0e3; font-size: 13px; line-height: 1.7; }
-.merchantDisclosure a { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.merchantRedemptionNumber { color: #6d5f73; font-size: 10px; font-weight: 750; letter-spacing: .075em; line-height: 1.4; text-transform: uppercase; }
+.merchantRedemptionFlow strong { color: #211326; font-size: 13px; font-weight: 700; line-height: 1.45; }
+.merchantGainEvidence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 10px; }
+.merchantGainEvidence img { display: block; width: 100%; height: auto; border-radius: 8px; background: #fff; }
+.merchantGainEvidence img:nth-child(3) { grid-column: 1 / -1; width: min(100%, 25rem); justify-self: center; }
+.merchantContactsCopy > .merchantCardHeader { margin-bottom: 10px; }
+.merchantContactsCopy > p { max-width: 460px; margin: 0; color: #4e5942; font-size: 14px; line-height: 1.6; }
+.merchantContactsFigure { min-width: 0; margin: 0; }
+.merchantContactsFigure > a { display: block; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgb(33 19 38 / .1); }
+.merchantContactsFigure > a:focus-visible { outline: 3px solid #6c00f6; outline-offset: 4px; }
+.merchantContactsFigure picture { display: block; }
+.merchantContactsFigure img { display: block; width: 100%; height: auto; }
+.merchantContactsFigure figcaption { margin-top: 10px; color: #4e5942; font-size: 12px; line-height: 1.5; }
+.merchantConsentStates { display: grid; gap: 16px; }
+.merchantConsentStates > figure { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: 12px; margin: 0; padding-top: 13px; border-top: 1px solid rgb(33 19 38 / .16); }
+.merchantConsentStates figcaption { display: grid; gap: 3px; }
+.merchantConsentStates strong { color: #211326; font-size: 14px; line-height: 1.4; }
+.merchantConsentStates small { color: #4e5942; font-size: 12px; line-height: 1.45; }
+.merchantConsentStates img { display: block; width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.trackingAction { margin-top: 28px; }
+.trackingAction .link { color: #49128c; font-weight: 700; background-color: transparent; }
+.merchantDisclosure { margin-top: 22px; color: #594b60; font-size: 13px; line-height: 1.7; }
+.merchantDisclosure a { color: #49128c; text-decoration: underline; text-underline-offset: 4px; }
 .dplusHeading { font-family: var(--dplus-display-font, "Playfair Display", Georgia, serif); font-weight: 400; letter-spacing: -.035em; }
 .trackingHeader .dplusHeading { max-width: 760px; }
 .sectorsHeader { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .75fr); align-items: end; gap: clamp(32px, 6vw, 88px); }
@@ -728,12 +745,12 @@
 .priceCard .priceDetails, .priceCard a:focus-visible { color: #eddbff; }
 
 @media (max-width: 1023px) {
-  .merchantDashboardCard { grid-column: 1 / -1; }
-  .merchantEditorCard, .merchantRewardsCard, .merchantPostersCard, .merchantGainsCard { grid-column: span 6; }
+  .merchantDashboardCard, .merchantEditorCard { grid-column: 1 / -1; }
+  .merchantRewardsCard, .merchantPostersCard, .merchantGainsCard { grid-column: span 6; }
   .merchantContactsCard { grid-column: 1 / -1; }
-  .merchantCard { padding: 18px; }
-  .merchantCardHeader h3 { font-size: 18px; }
-  .merchantConsentStates > div { padding: 12px; }
+  .merchantCard { padding: clamp(18px, 3vw, 28px); }
+  .merchantCardHeader h3 { font-size: clamp(18px, 2.4vw, 24px); }
+  .merchantConsentStates > figure { grid-template-columns: 1fr; gap: 8px; }
   .giftDecisionBand { grid-template-columns: minmax(0, 1.15fr) minmax(250px, .85fr); }
 }
 @media (max-width: 767px) {
@@ -762,18 +779,18 @@
   .merchantCardHeader { margin-bottom: 11px; }
   .merchantCardHeader h3 { font-size: 19px; }
   .merchantDashboardFigure img { max-height: none; }
-  .merchantEditorPreview { min-height: 205px; padding: 11px; }
-  .merchantAppearancePanel { padding: 10px; }
-  .merchantAppearancePanel > strong { font-size: 13px; }
+  .merchantAppearanceList { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; margin-top: 12px; }
+  .merchantAppearanceList li { padding-top: 9px; font-size: 12px; }
   .merchantPrizeValues { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .merchantPrizeValues div { padding: 9px 8px; }
   .merchantPrizeValues dd { font-size: 17px; }
-  .merchantPosterComposition { min-height: 218px; }
-  .merchantPosterPrints { height: 188px; }
-  .merchantContactsCard { grid-template-columns: 1fr; gap: 16px; }
-  .merchantConsentStates { gap: 9px; }
-  .merchantConsentStates > div { grid-template-columns: 25px minmax(0, 1fr); gap: 3px 8px; min-height: 82px; padding: 11px; }
-  .merchantConsentStates > div > span { width: 24px; height: 24px; }
+  .merchantPosterPrints { gap: 16px; }
+  .merchantPosterSheet { width: min(42%, 170px); }
+  .merchantPosterSheetSmall { width: min(36%, 145px); }
+  .merchantGainEvidence { gap: 8px; }
+  .merchantContactsCard { gap: 16px; }
+  .merchantConsentStates { gap: 10px; }
+  .merchantConsentStates > figure { gap: 6px; }
   .merchantConsentStates strong { font-size: 13px; }
   .merchantConsentStates small { font-size: 12px; }
   .trackingAction { margin-top: 18px; }
@@ -817,10 +834,6 @@
 @media (max-width: 359px) {
   .merchantCard { padding: 14px; }
   .merchantCardHeader > span { font-size: 9px; }
-  .merchantEditorPreview { grid-template-columns: minmax(84px, .8fr) minmax(0, 1.2fr); gap: 9px; padding: 9px; }
-  .merchantAppearancePanel { padding: 9px; }
-  .merchantAppearancePanel ul { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .merchantAppearancePanel li { min-height: 28px; }
   .merchantPrizeName { padding: 11px 12px; }
   .merchantPrizeName > strong { font-size: 15px; }
   .merchantPrizeValues { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
@@ -832,6 +845,7 @@
   .merchantRedemptionFlow { gap: 7px; }
   .merchantRedemptionFlow li { min-height: 122px; padding: 9px; }
   .merchantRedemptionFlow strong { font-size: 12px; }
+  .merchantAppearanceList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .merchantConsentStates { grid-template-columns: 1fr; }
   .giftLibrary, .giftControlPanel { padding: 15px; }
   .giftLibraryHeading { flex-direction: column; }

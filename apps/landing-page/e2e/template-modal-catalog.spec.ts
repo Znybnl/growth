@@ -20,18 +20,60 @@ test("les aperçus agrandis de tous les modèles utilisent le rendu mobile compl
     const phone = image.locator("xpath=..");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("link", { name: "Créer mon jeu" })).toHaveAttribute("href", "https://app.okado.app/inscription");
-    await expect.poll(() => image.evaluate(node => {
+    await expect.poll(() => image.evaluate((node, sourceRatio) => {
       const img = node as HTMLImageElement;
-      return img.complete && img.naturalWidth > 0 && Math.abs(img.naturalWidth / img.naturalHeight - 390 / 844) < 0.005;
-    })).toBe(true);
-    await expect.poll(() => phone.evaluate(node => {
-      const bounds = node.getBoundingClientRect();
-      return Math.abs(bounds.width / bounds.height - 390 / 844) < 0.035;
-    })).toBe(true);
+      const sourceLoaded = img.complete && img.naturalWidth > 0;
+      const rendered = img.getBoundingClientRect();
+      return sourceLoaded
+        && Math.abs(rendered.width / rendered.height - sourceRatio) < 0.01
+        && getComputedStyle(img).objectFit !== "cover";
+    }, model.width / model.height)).toBe(true);
+    await expect.poll(() => phone.evaluate((node, sourceRatio) => {
+      const shell = node as HTMLElement;
+      const bounds = shell.getBoundingClientRect();
+      const style = getComputedStyle(shell);
+      const horizontalFrame = Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.borderRightWidth);
+      const verticalFrame = Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.borderBottomWidth);
+      return Math.abs((bounds.width - horizontalFrame) / (bounds.height - verticalFrame) - sourceRatio) < 0.01;
+    }, model.width / model.height)).toBe(true);
     const close = dialog.getByRole("button", { name: "Fermer l’aperçu du modèle" });
     await expect(close).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
     await expect(opener).toBeFocused();
+  }
+});
+
+test("les filtres de la galerie correspondent aux secteurs et mécaniques réels du catalogue", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "les filtres sont contrôlés dans le projet desktop");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#modeles");
+  const gallery = page.locator("#modeles");
+  const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
+  const sectors = [
+    ["Restaurants & cafés", "restaurant"],
+    ["Beauté & bien-être", "beauty"],
+    ["Boutiques & commerces", "retail"],
+    ["Voyages & tourisme", "travel"],
+  ] as const;
+
+  for (const [label, sector] of sectors) {
+    await gallery.getByRole("group", { name: "Filtrer par activité" }).getByRole("button", { name: label, exact: true }).click();
+    const expected = catalog.filter((model) => model.sectors.includes(sector)).map((model) => model.id);
+    const actual = await rail.locator("article").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-template-id")));
+    expect(actual).toEqual(expected);
+
+    for (const gameType of ["wheel", "scratch"] as const) {
+      await gallery.getByRole("group", { name: "Filtrer par mécanique" }).getByRole("button", {
+        name: gameType === "wheel" ? "Roue de la fortune" : "Ticket à gratter",
+        exact: true,
+      }).click();
+      const expectedForMechanic = catalog
+        .filter((model) => model.sectors.includes(sector) && model.gameType === gameType)
+        .map((model) => model.id);
+      const actualForMechanic = await rail.locator("article").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-template-id")));
+      expect(actualForMechanic).toEqual(expectedForMechanic);
+    }
+    await gallery.getByRole("group", { name: "Filtrer par mécanique" }).getByRole("button", { name: "Tous", exact: true }).click();
   }
 });

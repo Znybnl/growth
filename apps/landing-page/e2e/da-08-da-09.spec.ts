@@ -4,6 +4,7 @@ import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/
 
 test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours aux points de rupture", async ({ page, context, baseURL }, info) => {
   test.skip(info.project.name !== "desktop", "les points de rupture sont contrôlés dans le projet desktop");
+  test.setTimeout(120_000);
   await context.addCookies([{
     name: ANALYTICS_CONSENT_COOKIE,
     value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })),
@@ -26,7 +27,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   const gifts = page.locator("#fonctionnalites");
   await expect(merchant.getByRole("heading", { level: 2 })).toHaveText("Toute votre opération, sous contrôle.");
   await expect(merchant.getByText("INDICATEURS ILLUSTRATIFS", { exact: true })).toBeVisible();
-  await expect(merchant.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfairDisplay/i);
+  await expect(merchant.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /Manrope/i);
   await expect(merchant.locator("article h3")).toHaveText([
     "Vos jeux en un regard",
     "Choisissez votre univers",
@@ -40,7 +41,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await expect(merchant.getByTestId("merchant-prize-name")).toContainText("Produit de soin découverte");
   await expect(merchant.getByTestId("merchant-prize-name")).toContainText("dans la limite du stock");
   await expect(merchant.getByTestId("merchant-prize-values").locator("dd").last()).toHaveCSS("white-space", "nowrap");
-  await expect(merchant.getByTestId("merchant-phone-preview").getByRole("img", { name: /Jeu Okado Maison Botanique/ })).toBeVisible();
+  await expect(merchant.getByTestId("merchant-editor-preview").getByRole("img", { name: /Écran réel de l’éditeur Okado/ })).toBeVisible();
   await expect(merchant.locator('[aria-label="Options d’apparence disponibles dans l’éditeur Okado"] li')).toHaveText([
     "Modèles",
     "Logo",
@@ -60,6 +61,9 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await expect(merchant).toContainText("Le consentement à recevoir des offres reste facultatif et indépendant du jeu et des gains.");
   await expect(merchant).toContainText("Accord enregistré");
   await expect(merchant).toContainText("Sans accord");
+  await expect(merchant.getByRole("img", { name: /Champ réel du consentement avec la date/ })).toHaveCount(1);
+  await expect(merchant.getByRole("img", { name: /Champ réel du consentement indiquant Non/ })).toHaveCount(1);
+  await expect(merchant.getByRole("img", { name: /Liste Okado des contacts et gains/ })).toBeVisible();
 
   await expect(gifts.getByRole("heading", { level: 2 })).toHaveText("Votre budget, vos règles.");
   await expect(gifts.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfairDisplay/i);
@@ -111,13 +115,14 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
     const gridWidth = await bento.evaluate(node => node.getBoundingClientRect().width);
     if (width >= 768 && width <= 1023) {
       expect(cardRects[0].width, `tableau de bord pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.9);
-      for (const index of [1, 2, 3, 4]) {
+      expect(cardRects[1].width, `éditeur pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.9);
+      for (const index of [2, 3, 4]) {
         expect(cardRects[index].width, `carte marchande en deux colonnes à ${width}px`).toBeGreaterThan(gridWidth * 0.4);
       }
-      expect(Math.abs(cardRects[1].y - cardRects[2].y), `personnalisation et récompenses alignées à ${width}px`).toBeLessThan(2);
-      expect(Math.abs(cardRects[3].y - cardRects[4].y), `supports et gains alignés à ${width}px`).toBeLessThan(2);
-      expect(cardRects[1].right, `espace entre personnalisation et récompenses à ${width}px`).toBeLessThanOrEqual(cardRects[2].x + 1);
-      expect(cardRects[3].right, `espace entre supports et gains à ${width}px`).toBeLessThanOrEqual(cardRects[4].x + 1);
+      expect(Math.abs(cardRects[2].y - cardRects[3].y), `récompenses et supports alignés à ${width}px`).toBeLessThan(2);
+      expect(cardRects[2].right, `espace entre récompenses et supports à ${width}px`).toBeLessThanOrEqual(cardRects[3].x + 1);
+      expect(cardRects[5].width, `liste des contacts pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.9);
+      expect(cardRects[5].y, `liste des contacts en dernier après les preuves de gain à ${width}px`).toBeGreaterThan(cardRects[4].y);
     } else if (width < 768) {
       for (const rect of cardRects) {
         expect(rect.width, `carte marchande pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.96);
@@ -151,6 +156,8 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
     expect(images.every(image => image.complete && image.width > 0), `image indisponible à ${width}px`).toBe(true);
     if (width <= 600) {
       expect(images.some(image => image.src.includes("-mobile")), "sources adaptées au mobile").toBe(true);
+      const contactListSource = await merchant.getByRole("img", { name: /Liste Okado des contacts et gains/ }).evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
+      expect(contactListSource, "la liste des contacts utilise sa capture mobile lisible").toContain("contacts-list-mobile.");
       const dashboardSource = await merchant.getByRole("img", { name: /Tableau de bord Okado/ }).evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
       expect(dashboardSource, "le tableau de bord mobile réellement choisi").toContain("dashboard-mobile.");
       expect(await page.locator("#benefices picture source").getAttribute("srcset")).toContain("vis-11-mobile-optimized");
