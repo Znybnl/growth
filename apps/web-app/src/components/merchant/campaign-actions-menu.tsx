@@ -107,6 +107,26 @@ export function CampaignActionsMenu({
           sideOffset={8}
           className="w-[min(264px,calc(100vw-24px))] rounded-[8px] border-lavender-mist bg-white p-1.5 shadow-product-card"
         >
+          <DropdownMenuItem
+            className={itemClass}
+            onSelect={() =>
+              openCampaignPreview(campaignId, () => setIsPreviewOpen(true))
+            }
+          >
+            <Eye className="h-4 w-4" />
+            Prévisualiser
+          </DropdownMenuItem>
+          <DropdownMenuItem className={itemClass} asChild>
+            <a href={`/data?campaign=${campaignId}`}>
+              <BarChart3 className="h-4 w-4" />
+              Données
+            </a>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem className={itemClass} onSelect={() => setIsQrOpen(true)}>
+              <QrCode className="h-4 w-4" />
+              QR Code
+          </DropdownMenuItem>
           {isActive ? (
             <DropdownMenuItem
               className={itemClass}
@@ -129,26 +149,6 @@ export function CampaignActionsMenu({
               </span>
             </DropdownMenuItem>
           ) : null}
-          <DropdownMenuItem
-            className={itemClass}
-            onSelect={() =>
-              openCampaignPreview(campaignId, () => setIsPreviewOpen(true))
-            }
-          >
-            <Eye className="h-4 w-4" />
-            Prévisualiser
-          </DropdownMenuItem>
-          <DropdownMenuItem className={itemClass} asChild>
-            <a href={`/data?campaign=${campaignId}`}>
-              <BarChart3 className="h-4 w-4" />
-              Données
-            </a>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem className={itemClass} onSelect={() => setIsQrOpen(true)}>
-              <QrCode className="h-4 w-4" />
-              QR Code
-          </DropdownMenuItem>
           <DropdownMenuItem className={itemClass} asChild>
             <a href={`/campaigns/${campaignId}/poster`}>
               <ImageIcon className="h-4 w-4" aria-hidden="true" />
