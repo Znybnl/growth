@@ -56,8 +56,9 @@ test("@visual-1280 réglages avancés ouverts, espacements en dernier et import 
     await expect(logoSize).toHaveValue("100");
 
     await advanced.getByRole("button", { name: "Image", exact: true }).click();
-    await expect(advanced.getByRole("group", { name: "Choisir une image de fond" }).getByText("Importer une image de fond")).toBeVisible();
-    await expect(advanced.getByRole("button", { name: "Choisir dans la bibliothèque" })).toBeVisible();
+    const backgroundChoices = advanced.getByRole("group", { name: "Choisir une image de fond" });
+    await expect(backgroundChoices.getByRole("button", { name: "Importer une image", exact: true })).toBeVisible();
+    await expect(backgroundChoices.getByRole("button", { name: "Bibliothèque Okado", exact: true })).toBeVisible();
     await assertNoPageOverflow(page);
     if (size.width === 1280) await captureVisualAt1280(page, info, "wizard-advanced-scratch-spacing");
     else await page.screenshot({ path: info.outputPath("wizard-advanced-mobile.png"), fullPage: true });

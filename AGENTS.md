@@ -49,6 +49,12 @@ Pour une petite correction déjà parfaitement définie, l'implémentation direc
 
 Il n'existe pas à ce jour d'environnement de préproduction autonome. La prévisualisation d'un jeu est une fonctionnalité produit isolée, et non un environnement de déploiement.
 
+## Vérification des accès Supabase
+
+- Avant de conclure qu'une investigation Supabase est bloquée, vérifier les variables server-side présentes dans `apps/web-app/.env.local` du workspace principal. Un worktree isolé peut ne pas contenir ce fichier ; cela ne prouve pas que les accès du workspace soient absents.
+- Pour une lecture de production explicitement demandée, charger `NEXT_PUBLIC_SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` depuis cet environnement côté serveur, puis confirmer que l'URL désigne bien le projet attendu et non les variables `OKADO_REHEARSAL_SUPABASE_*`.
+- Limiter l'investigation à des lectures nécessaires, ne jamais afficher/copier les valeurs des variables et éviter de publier des données personnelles ou des identifiants de campagne dans les logs, Issues ou PR. Toute écriture reste soumise à une autorisation distincte.
+
 ## Changements sensibles
 
 - Toute migration Supabase doit être ajoutée dans `supabase/migrations/`, réversible ou accompagnée d'un plan de retour arrière, et validée contre les règles RLS concernées.

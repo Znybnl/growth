@@ -31,7 +31,7 @@ async function openAppearance(page: Page, width: number, height: number) {
 
 async function dismissChooserWithoutFile(page: Page, button: Locator, keyboard = false) {
   const chooserPromise = page.waitForEvent("filechooser");
-  if (keyboard) await page.keyboard.press("Enter");
+  if (keyboard) await button.press("Enter");
   else await button.click();
   const chooser: FileChooser = await chooserPromise;
   await expect(button).toBeFocused();
@@ -54,7 +54,7 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
     const main = await openAppearance(page, width, height);
 
     await page.getByRole("button", { name: "Image", exact: true }).last().click();
-    const backgroundButton = page.getByRole("button", { name: "Importer une image de fond" });
+    const backgroundButton = page.getByRole("button", { name: "Importer une image", exact: true });
     await backgroundButton.scrollIntoViewIfNeeded();
     await expect(backgroundButton).toBeInViewport({ ratio: 1 });
     await backgroundButton.focus();

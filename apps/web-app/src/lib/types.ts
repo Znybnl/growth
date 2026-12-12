@@ -476,7 +476,9 @@ export interface CampaignLayoutSettings {
 export interface WheelTemplateStyle {
   logoBottomSpacingPx?: number;
   wheel: CampaignWheelSettings;
-  backgroundColor: string;
+  backgroundColor?: string;
+  backgroundMode?: BackgroundMode;
+  backgroundImageUrl?: string;
   scratchSignal: string;
   scratchTextColor?: string;
   headingTextColor: string;
@@ -827,6 +829,8 @@ export interface PublicDrawResult extends Omit<DrawResult, "campaign"> {
 /** Server-only draw metadata used for transactional email delivery. */
 export interface DrawResultWithEmailContext extends DrawResult {
   rewardEmailAppointmentUrl?: string;
+  /** Private merchant ownership context used to validate inline reward-email logos. */
+  rewardEmailMerchantId?: string;
 }
 
 export interface CampaignKpi {

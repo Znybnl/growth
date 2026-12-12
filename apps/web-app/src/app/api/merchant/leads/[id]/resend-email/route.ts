@@ -35,6 +35,7 @@ export async function POST(request: Request, { params }: LeadResendEmailRoutePro
       appointmentUrl: payload.merchant.appointmentUrl,
       emailSettings: payload.campaign.presentation.email,
       logoUrl: payload.campaign.logoUrl,
+      merchantId: payload.merchant.id,
     });
 
     return NextResponse.json(result);

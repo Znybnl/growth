@@ -41,6 +41,17 @@ synthétiques et les sauvegardes interceptées.
 Les mêmes contrôles vérifient que les deux images de chaque palette sont
 référencées et servies, et que `.vercelignore` les inclut dans le déploiement.
 
+## Isolation des fonds par template — #987 et extension #989
+
+`test:christmas-wheels` vérifie la sélection et la restauration des fonds pour
+les roues Noël, Voyage et Beauté, ainsi que les tickets Voyage et Beauté.
+Lorsqu’un template sans personnalisation enregistrée est choisi après un fond
+personnalisé, le fond hérité est supprimé et le défaut natif du template
+réapparaît. Un fond enregistré pour un template est restauré lorsqu’on y revient.
+Les fixtures couvrent aussi les anciennes entrées sans couleur de fond explicite,
+les modes image/couleur et les images propres aux tickets. Les données sont
+synthétiques ; aucune campagne réelle n’est modifiée.
+
 ## Chargement des vues marchandes — #946, #947, #948
 
 `e2e/merchant-loading.spec.ts` retarde des données synthétiques dans les

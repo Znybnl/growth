@@ -17,17 +17,20 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Download,
   Eye,
+  ImageIcon,
   Info,
   Loader2,
-  Copy,
+  Mail,
   Pencil,
   Plus,
   QrCode,
   Settings2,
   Sparkles,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import { type ChangeEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -82,7 +85,7 @@ import {
   isDuplicateCampaignSetupError,
 } from "@/lib/campaign-setup-errors";
 import { beautyWheelFontOptions, beautyWheelLogoColor, beautyWheelTheme, isBeautyIndustry, isBeautyWheelTemplate } from "@/lib/beauty-wheel-themes";
-import { CHRISTMAS_WHEEL_THEMES, christmasWheelPalette, christmasWheelTheme } from "@/lib/christmas-wheel-themes";
+import { CHRISTMAS_WHEEL_THEMES, christmasWheelPalette, christmasWheelTheme, isChristmasWheelPaletteTemplate } from "@/lib/christmas-wheel-themes";
 import { isTravelWheelTemplate, TRAVEL_WHEEL_THEMES } from "@/lib/travel-wheel-themes";
 import { CHRISTMAS_SCRATCH_TEMPLATES, christmasScratchTemplate } from "@/lib/christmas-scratch-templates";
 import { HALLOWEEN_SCRATCH_TEMPLATE, halloweenScratchTemplate, isHalloweenFixedPalette } from "@/lib/halloween-scratch-template";
@@ -134,6 +137,7 @@ import {
   wheelBackgroundAfterPrimaryColorChange,
   resolveScratchTemplateTextColor,
   wheelBackgroundForTemplateSelection,
+  restoreCampaignTemplateBackground,
   snapshotCampaignTemplateStyle,
   wheelHeadingColorForTemplateSelection,
   wheelHeadingFontForTemplateSelection,
@@ -990,23 +994,14 @@ export function CampaignWizard({
       setDraft((current) => {
         const previousId = current.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
         if (previousId === templateId) return current;
-        wheelTemplateState.current[previousId] = {
-          wheel: current.presentation.wheel, backgroundColor: current.presentation.background.color,
-          scratchSignal: current.accent.signal, scratchTextColor: current.accent.ink,
-          headingTextColor: current.presentation.heading.textColor,
-          logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-          headingFontFamily: current.presentation.heading.fontFamily, headingAlign: current.presentation.heading.align,
-          logoAlign: current.presentation.logo.align, logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-          buttonBackgroundColor: current.presentation.button.backgroundColor,
-          blockSpacingPx: current.presentation.layout.blockSpacingPx, subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-        };
+        wheelTemplateState.current[previousId] = snapshotCampaignTemplateStyle(current);
         const remembered = wheelTemplateState.current[templateId];
         return {
           ...current,
           presentation: {
             ...current.presentation,
             layout: { ...current.presentation.layout, templateId, wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [previousId]: wheelTemplateState.current[previousId] }, blockSpacingPx: remembered?.blockSpacingPx ?? defaultWheelBlockSpacingForTemplate(templateId), subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(templateId) },
-            background: { ...current.presentation.background, color: remembered?.backgroundColor ?? seasonalTheme.background },
+            background: restoreCampaignTemplateBackground(current.presentation.background, remembered, seasonalTheme.background),
             wheel: remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings()),
             heading: { ...current.presentation.heading, fontFamily: remembered?.headingFontFamily ?? wheelHeadingFontForTemplateSelection(templateId, current.presentation.heading.fontFamily), textColor: remembered?.headingTextColor ?? wheelHeadingColorForTemplateSelection(templateId, current.presentation.heading.textColor), align: remembered?.headingAlign ?? "center" },
             logo: { ...current.presentation.logo, textColor: remembered?.logoTextColor ?? wheelLogoColorForTemplateSelection(templateId, current.presentation.logo.textColor ?? current.presentation.heading.textColor), marginBottomPx: wheelLogoGapForTemplateSelection(templateId, previousId, current.presentation.logo.marginBottomPx, remembered?.logoBottomSpacingPx), align: remembered?.logoAlign ?? "center" },
@@ -1025,20 +1020,7 @@ export function CampaignWizard({
       setDraft((current) => {
         const previousId = current.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
         if (previousId === templateId) return current;
-        wheelTemplateState.current[previousId] = {
-          wheel: current.presentation.wheel,
-          backgroundColor: current.presentation.background.color,
-          scratchSignal: current.accent.signal,
-          scratchTextColor: current.accent.ink,
-          headingTextColor: current.presentation.heading.textColor,
-          logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-          headingFontFamily: current.presentation.heading.fontFamily,
-          headingAlign: current.presentation.heading.align,
-          logoAlign: current.presentation.logo.align,
-          logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-          buttonBackgroundColor: current.presentation.button.backgroundColor,
-          subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-        };
+        wheelTemplateState.current[previousId] = snapshotCampaignTemplateStyle(current);
         const remembered = wheelTemplateState.current[templateId];
         const wheel = remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings());
         return {
@@ -1051,10 +1033,7 @@ export function CampaignWizard({
               wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [previousId]: wheelTemplateState.current[previousId] },
               subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(templateId),
             },
-            background: {
-              ...current.presentation.background,
-              color: remembered?.backgroundColor ?? wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color),
-            },
+            background: restoreCampaignTemplateBackground(current.presentation.background, remembered, wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color)),
             wheel,
             heading: {
               ...current.presentation.heading,
@@ -1089,28 +1068,14 @@ export function CampaignWizard({
     setDraft((current) => {
       const previousId = current.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
       if (previousId === templateId) return current;
-      wheelTemplateState.current[previousId] = {
-        wheel: current.presentation.wheel,
-        backgroundColor: current.presentation.background.color,
-        scratchSignal: current.accent.signal,
-        scratchTextColor: current.accent.ink,
-        headingTextColor: current.presentation.heading.textColor,
-        logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-        headingFontFamily: current.presentation.heading.fontFamily,
-        headingAlign: current.presentation.heading.align,
-        logoAlign: current.presentation.logo.align,
-        logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-        buttonBackgroundColor: current.presentation.button.backgroundColor,
-        blockSpacingPx: current.presentation.layout.blockSpacingPx,
-        subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-      };
+      wheelTemplateState.current[previousId] = snapshotCampaignTemplateStyle(current);
       const remembered = wheelTemplateState.current[templateId];
       return {
         ...current,
         presentation: {
           ...current.presentation,
           layout: { ...current.presentation.layout, templateId, blockSpacingPx: remembered?.blockSpacingPx ?? defaultWheelBlockSpacingForTemplate(templateId), subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(templateId), wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [previousId]: wheelTemplateState.current[previousId] } },
-          background: { ...current.presentation.background, color: remembered?.backgroundColor ?? theme.background },
+          background: restoreCampaignTemplateBackground(current.presentation.background, remembered, theme.background),
           wheel: remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings()),
           heading: { ...current.presentation.heading, fontFamily: remembered?.headingFontFamily ?? theme.font, textColor: remembered?.headingTextColor ?? theme.text, align: remembered?.headingAlign ?? "center" },
           logo: { ...current.presentation.logo, marginBottomPx: wheelLogoGapForTemplateSelection(templateId, previousId, current.presentation.logo.marginBottomPx, remembered?.logoBottomSpacingPx), textColor: remembered?.logoTextColor ?? beautyWheelLogoColor(theme.id), align: remembered?.logoAlign ?? "center" },
@@ -1131,21 +1096,7 @@ export function CampaignWizard({
     setDraft((current) => {
       if (current.presentation.layout.templateId === templateId) return current;
       const previousId = current.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
-      wheelTemplateState.current[previousId] = {
-        wheel: current.presentation.wheel,
-        backgroundColor: current.presentation.background.color,
-        scratchSignal: current.accent.signal,
-        scratchTextColor: current.accent.ink,
-        headingTextColor: current.presentation.heading.textColor,
-        logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-        headingFontFamily: current.presentation.heading.fontFamily,
-        headingAlign: current.presentation.heading.align,
-        logoAlign: current.presentation.logo.align,
-        logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-        buttonBackgroundColor: current.presentation.button.backgroundColor,
-        blockSpacingPx: current.presentation.layout.blockSpacingPx,
-        subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-      };
+      wheelTemplateState.current[previousId] = snapshotCampaignTemplateStyle(current);
       const remembered = wheelTemplateState.current[templateId];
       const textColor = remembered?.scratchTextColor ?? theme.text;
       return {
@@ -1160,10 +1111,7 @@ export function CampaignWizard({
               [previousId]: wheelTemplateState.current[previousId],
             },
           },
-          background: {
-            ...current.presentation.background,
-            color: remembered?.backgroundColor ?? wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color, current.presentation.wheel.loseColor),
-          },
+          background: restoreCampaignTemplateBackground(current.presentation.background, remembered, wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color, current.presentation.wheel.loseColor)),
           heading: {
             ...current.presentation.heading,
             fontFamily: remembered?.headingFontFamily ?? theme.font,
@@ -1728,8 +1676,8 @@ export function CampaignWizard({
   const logoSettings = (
     <section className="rounded-[16px] border border-lavender-mist bg-white p-4">
       <p className="text-sm font-semibold text-carbon">Logo</p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        {([{ value: "text", label: "Texte" }, { value: "image", label: "Image" }, { value: "none", label: "Aucun" }] as const).map((mode) => (
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {([{ value: "text", label: "Texte" }, { value: "image", label: "Image" }] as const).map((mode) => (
           <button key={mode.value} type="button" onClick={() => patchDraft({ logoMode: mode.value, logoText: mode.value === "text" ? draft.logoText?.trim() || merchant.companyName : draft.logoText })} className={`cursor-pointer rounded-[4px] border px-3 py-2.5 text-sm font-semibold ${draft.logoMode === mode.value ? "border-aubergine bg-purple-haze text-deep-plum" : "border-fog bg-white text-charcoal"}`}>{mode.label}</button>
         ))}
       </div>
@@ -1762,8 +1710,16 @@ export function CampaignWizard({
               {draft.id ? <>
                 <DropdownMenuItem onSelect={() => setDiffusionQrOpen(true)}>QR code de diffusion</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setQrPreviewOpen(true)}>QR code de prévisualisation</DropdownMenuItem>
-                <DropdownMenuItem asChild><Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false}>Affiche</Link></DropdownMenuItem>
-                {!adminSaveEndpoint ? <DropdownMenuItem asChild><Link href={`/campaigns/${encodeURIComponent(draft.id)}/email`} prefetch={false}>Modifier l’e-mail de gain</Link></DropdownMenuItem> : null}
+                <DropdownMenuItem className="gap-2" asChild>
+                  <Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false}>
+                    <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
+                  </Link>
+                </DropdownMenuItem>
+                {!adminSaveEndpoint ? <DropdownMenuItem className="gap-2" asChild>
+                  <Link href={`/campaigns/${encodeURIComponent(draft.id)}/email`} prefetch={false}>
+                    <Mail className="h-4 w-4" aria-hidden="true" /> Modifier l’e-mail de gain
+                  </Link>
+                </DropdownMenuItem> : null}
               </> : null}
               {!draft.isActive && (isEditing || stepIndex === WIZARD_STEPS.length - 1) ? <DropdownMenuItem disabled={isSaving} onSelect={() => void saveCampaign("publish")}>Publier le jeu</DropdownMenuItem> : null}
               <DropdownMenuItem asChild><Link href={adminSaveEndpoint ? "/admin/campaigns" : "/campaigns"} prefetch={false}>Retour aux jeux</Link></DropdownMenuItem>
@@ -1786,7 +1742,9 @@ export function CampaignWizard({
                   <QrCode className="h-4 w-4" aria-hidden="true" /> QR code
                 </button>
                 <AdminCampaignQrDownload campaignId={draft.id} isActive={draft.isActive} />
-                <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false} className="okado-secondary-action px-4 text-sm">Affiche</Link>
+                <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
+                  <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
+                </Link>
               </> : <>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -1807,8 +1765,12 @@ export function CampaignWizard({
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <Link href={`/campaigns/${draft.id}/poster`} prefetch={false} className="okado-secondary-action px-4 text-sm">Affiche</Link>
-                <Link href={`/campaigns/${draft.id}/email`} prefetch={false} className="okado-secondary-action px-4 text-sm">Modifier l&apos;e-mail de gain</Link>
+                <Link href={`/campaigns/${draft.id}/poster`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
+                  <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
+                </Link>
+                <Link href={`/campaigns/${draft.id}/email`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
+                  <Mail className="h-4 w-4" aria-hidden="true" /> Modifier l&apos;e-mail de gain
+                </Link>
               </>}
               {adminSaveEndpoint && !draft.isActive ? <p className="basis-full text-xs text-ash">Le QR de diffusion n’ouvre le jeu qu’après sa publication.</p> : null}
             </> : null}
@@ -2032,10 +1994,15 @@ export function CampaignWizard({
                       }
                       className="mt-1 h-4 w-4 accent-aubergine"
                     />
-                    <span>
-                      <span className="block font-semibold">Collecter l’e-mail avant le jeu</span>
+                    <span className="min-w-0">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
+                        <span>Collecter l’e-mail avant le jeu</span>
+                        <span className="inline-flex items-center rounded-full border border-[#e4d6eb] bg-[#f8f2fa] px-2.5 py-0.5 text-[11px] font-semibold text-[#64206f]">
+                          Recommandé
+                        </span>
+                      </span>
                       <span className="mt-1 block text-xs leading-5 text-[#8993a6]">
-                        Le joueur saisira son prénom et son e-mail avant de jouer. Sinon, l’e-mail est demandé uniquement après un gain.
+                        Demander le prénom et l’e-mail avant la partie permet de mieux faire respecter le délai minimum entre deux participations défini dans la rubrique Lots. Si l’option est désactivée, l’e-mail n’est demandé qu’après un gain.
                       </span>
                     </span>
                 </label>
@@ -2109,7 +2076,7 @@ export function CampaignWizard({
                           gameType: option.value,
                           presentation: {
                             ...current.presentation,
-                            background: { ...current.presentation.background, color: targetStyle?.backgroundColor ?? wheelBackgroundForTemplateSelection(targetTemplateId, current.presentation.background.color, nextPrimaryColor) },
+                            background: restoreCampaignTemplateBackground(current.presentation.background, targetStyle, wheelBackgroundForTemplateSelection(targetTemplateId, current.presentation.background.color, nextPrimaryColor)),
                             heading: {
                               ...current.presentation.heading,
                               textColor:
@@ -2571,7 +2538,7 @@ export function CampaignWizard({
                      },
                      {
                        id: "rose-institut",
-                       label: "Éclat",
+                       label: "Signature Éclat",
                        text: "Roue lumineuse et personnalisable",
                      },
                      {
@@ -2587,7 +2554,7 @@ export function CampaignWizard({
                      {
                        id: "signature-glossy",
                        label: "Signature Glossy",
-                       text: "Finition lumineuse et en relief Glossy V2",
+                       text: "Finition lumineuse et en relief Glossy",
                      },
                     {
                       id: "cosmic-orbit",
@@ -2624,24 +2591,10 @@ export function CampaignWizard({
                         }
 
                         const currentTemplateId = current.presentation.layout.templateId ?? "classic";
-                        wheelTemplateState.current[currentTemplateId] = {
-                          wheel: current.presentation.wheel,
-                          backgroundColor: current.presentation.background.color,
-                          scratchSignal: current.accent.signal,
-                          scratchTextColor: current.accent.ink,
-                          headingTextColor: current.presentation.heading.textColor,
-                          logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-                          headingFontFamily: current.presentation.heading.fontFamily,
-                          headingAlign: current.presentation.heading.align,
-                          logoAlign: current.presentation.logo.align,
-                          logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-                          buttonBackgroundColor: current.presentation.button.backgroundColor,
-                          blockSpacingPx: current.presentation.layout.blockSpacingPx,
-                          subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-                        };
+                        wheelTemplateState.current[currentTemplateId] = snapshotCampaignTemplateStyle(current);
                         const remembered = wheelTemplateState.current[template.id];
                         const wheel = remembered?.wheel ?? wheelPaletteForTemplate(template.id, createDefaultWheelSettings());
-                        const backgroundColor = remembered?.backgroundColor ?? wheelBackgroundForTemplateSelection(template.id, current.presentation.background.color, wheel.loseColor);
+                        const background = restoreCampaignTemplateBackground(current.presentation.background, remembered, wheelBackgroundForTemplateSelection(template.id, current.presentation.background.color, wheel.loseColor));
                         const headingTextColor = remembered?.headingTextColor ?? (current.gameType === "scratch" ? defaultScratchTextColor(template.id) : template.id === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheelHeadingColorForTemplateSelection(template.id, isBeautyWheelTemplate(currentTemplateId) ? "#1b2842" : current.presentation.heading.textColor));
                         const logoTextColor = remembered?.logoTextColor ?? (current.gameType === "scratch" ? defaultScratchLogoColor(template.id) : template.id === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheelLogoColorForTemplateSelection(template.id, wheelHeadingColorForTemplateSelection(template.id, isBeautyWheelTemplate(currentTemplateId) ? "#1b2842" : current.presentation.logo.textColor ?? current.presentation.heading.textColor)));
                         const firstSelectionHeadingFont = wheelHeadingFontForTemplateSelection(template.id, current.presentation.heading.fontFamily);
@@ -2654,10 +2607,7 @@ export function CampaignWizard({
                           ...current,
                           presentation: {
                             ...current.presentation,
-                            background: {
-                              ...current.presentation.background,
-                              color: backgroundColor,
-                            },
+                            background,
                             layout: {
                               ...current.presentation.layout,
                               templateId: template.id,
@@ -2724,14 +2674,14 @@ export function CampaignWizard({
                  <label className="block">
                    <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#182033]">
                      {draft.gameType === "wheel" ? "Couleur principale de la roue" : "Couleur principale du ticket"}
-                     {isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && isTravelWheelTemplate(draft.presentation.layout.templateId)) || (draft.gameType === "scratch" &&
+                     {isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId))) || (draft.gameType === "scratch" &&
                      scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId)) ? (
                        <span className="rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span>
                      ) : null}
                    </span>
                    <input
                      type="color"
-                      disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && isTravelWheelTemplate(draft.presentation.layout.templateId)) || (draft.gameType === "scratch" && scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId))}
+                      disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId))) || (draft.gameType === "scratch" && scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId))}
                      value={draft.presentation.layout.templateId === "halloween-gold" ? "#ecac52" : (draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#ee3949" : draft.gameType === "wheel" ? draft.presentation.wheel.loseColor : draft.accent.signal}
                      onChange={(event) => {
                        const color = event.target.value;
@@ -2884,11 +2834,11 @@ export function CampaignWizard({
                 <label className="block">
                   <span className="flex items-center gap-2 text-sm font-semibold text-[#182033]">
                     Couleur principale de la roue
-                    {draft.gameType === "wheel" && isTravelWheelTemplate(draft.presentation.layout.templateId) ? <span className="rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span> : null}
+                    {draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId)) ? <span className="rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span> : null}
                   </span>
                   <input
                     type="color"
-                    disabled={draft.gameType === "wheel" && isTravelWheelTemplate(draft.presentation.layout.templateId)}
+                    disabled={draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId))}
                     value={
                       draft.gameType === "wheel"
                         ? draft.presentation.wheel.loseColor
@@ -3035,12 +2985,16 @@ export function CampaignWizard({
                <div className="mt-3 grid gap-3 sm:grid-cols-2">{([{ value: "color", label: "Couleur" }, { value: "image", label: "Image" }] as const).map((mode) => <button key={mode.value} type="button" onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value } } })} className={`cursor-pointer rounded-[12px] border px-3 py-2.5 text-sm font-semibold ${draft.presentation.background.mode === mode.value ? "border-aubergine bg-purple-haze text-deep-plum" : "border-[#dbe3ed] bg-white text-[#526078]"}`}>{mode.label}</button>)}</div>
                     {draft.presentation.background.mode === "color" ? <label className="mt-3 block text-sm"><span className="mb-2 block font-semibold">Couleur de fond</span><input type="color" value={draft.presentation.background.color} onChange={(event) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color: event.target.value } } })} className="h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] p-1" /></label> : null}
                     {imageUploadErrors.background ? <p role="alert" className="mt-2 text-xs text-[#b42318]">{imageUploadErrors.background}</p> : null}
-                    {draft.presentation.background.mode === "image" ? <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label="Choisir une image de fond">
-                      <button type="button" aria-disabled={Boolean(imageUploads.background)} onClick={() => { if (!imageUploads.background) backgroundImageInputRef.current?.click(); }} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-aubergine px-3 py-2.5 text-center text-sm font-semibold text-deep-plum ${imageUploads.background ? "cursor-wait opacity-75" : "cursor-pointer hover:bg-purple-haze"}`}>
-                        <span className="inline-flex items-center gap-2">{imageUploads.background ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> Import et optimisation…</> : "Importer une image de fond"}</span>
+                    {draft.presentation.background.mode === "image" ? <div className="mt-3 grid gap-3 sm:grid-cols-2" role="group" aria-label="Choisir une image de fond">
+                      <button type="button" aria-disabled={Boolean(imageUploads.background)} onClick={() => { if (!imageUploads.background) backgroundImageInputRef.current?.click(); }} className={`inline-flex min-h-28 flex-col items-center justify-center gap-3 rounded-[10px] border border-aubergine px-4 py-6 text-center text-sm font-semibold text-deep-plum transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${imageUploads.background ? "cursor-wait opacity-75" : "cursor-pointer hover:bg-purple-haze"}`}>
+                        {imageUploads.background ? <Loader2 className="size-8 animate-spin" aria-hidden="true" /> : <Upload className="size-8" aria-hidden="true" />}
+                        <span>{imageUploads.background ? "Import et optimisation…" : "Importer une image"}</span>
                       </button>
                       <input ref={backgroundImageInputRef} type="file" accept={MERCHANT_IMAGE_ACCEPT} className="hidden" disabled={imageUploads.background} onChange={(event) => uploadWizardImage(event, (value) => { setImageUploadErrors((current) => ({ ...current, background: undefined })); patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: "image", imageUrl: value } } }); }, (message) => setImageUploadErrors((current) => ({ ...current, background: message })), "background", adminAccountMerchantId ? { accountMerchantId: adminAccountMerchantId, locationId: merchant.id } : undefined, (isUploading) => setImageUploads((current) => ({ ...current, background: isUploading })))} />
-                      <button type="button" onClick={() => setBackgroundLibraryOpen(true)} className="min-h-11 cursor-pointer rounded-[10px] border border-aubergine bg-aubergine px-3 py-2.5 text-sm font-semibold text-white hover:bg-deep-plum">Choisir dans la bibliothèque</button>
+                      <button type="button" onClick={() => setBackgroundLibraryOpen(true)} className="inline-flex min-h-28 cursor-pointer flex-col items-center justify-center gap-3 rounded-[10px] border border-aubergine bg-aubergine px-4 py-6 text-center text-sm font-semibold text-white transition-colors hover:bg-deep-plum focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine">
+                        <ImageIcon className="size-8" aria-hidden="true" />
+                        <span>Bibliothèque Okado</span>
+                      </button>
                     </div> : null}{draft.presentation.background.imageUrl ? <p className="mt-2 text-xs font-medium text-[#18864b]">Image de fond sélectionnée</p> : null}
                     </>}
                   </section>

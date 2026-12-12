@@ -2,6 +2,8 @@ import { Merchant, MerchantBillingSummary, MerchantSubscriptionStatus } from "@/
 
 const ACTIVE_SUBSCRIPTION_STATUSES: MerchantSubscriptionStatus[] = ["active", "trialing"];
 const WARNING_SUBSCRIPTION_STATUSES: MerchantSubscriptionStatus[] = ["past_due", "unpaid"];
+export const CAMPAIGN_PUBLIC_BILLING_LOCKED_MESSAGE =
+  "Votre essai est terminé. Activez votre abonnement pour réouvrir le jeu.";
 
 function startOfToday(date = new Date()) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -78,7 +80,7 @@ export function assertMerchantBillingAccess(
   }
 
   if (feature === "campaign_public") {
-    throw new Error("Votre essai est terminé. Activez votre abonnement pour réouvrir le jeu.");
+    throw new Error(CAMPAIGN_PUBLIC_BILLING_LOCKED_MESSAGE);
   }
 
   throw new Error("Votre essai est terminé. Activez votre abonnement pour exporter vos saisies.");

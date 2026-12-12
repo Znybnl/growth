@@ -84,6 +84,15 @@ export async function POST(request: Request) {
       "background",
       session.merchant.id,
     ) ?? "";
+    for (const style of Object.values(body.presentation.layout.wheelTemplateStyles ?? {})) {
+      if (style) {
+        style.backgroundImageUrl = await migrateInlineImage(
+          style.backgroundImageUrl,
+          "background",
+          session.merchant.id,
+        );
+      }
+    }
     if (body.presentation.poster) {
       body.presentation.poster.logoUrl = await migrateInlineImage(
         body.presentation.poster.logoUrl,

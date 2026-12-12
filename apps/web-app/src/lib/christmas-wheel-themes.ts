@@ -18,6 +18,10 @@ export function isChristmasWheelTemplate(templateId?: GamePageTemplateId): templ
   return Boolean(christmasWheelTheme(templateId));
 }
 
+export function isChristmasWheelPaletteTemplate(templateId?: GamePageTemplateId) {
+  return CHRISTMAS_WHEEL_THEMES.some(theme => theme.id === templateId);
+}
+
 export function christmasWheelArtwork(templateId: ChristmasWheelTemplateId) {
   return travelWheelTheme(templateId)?.artwork ?? `/images/wheel-templates/${templateId}.webp`;
 }
