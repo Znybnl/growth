@@ -58,7 +58,7 @@ test("@visual-1280 le ticket Noël rose poudré est dans Templates Beauté sans 
       await expect(page.getByTestId("classic-template-options").getByRole("button", { name: /Noël rose poudré/ })).toHaveCount(0);
       await christmasRose.click();
       await expect(christmasRose).toHaveAttribute("aria-pressed", "true");
-      await expect(page.getByRole("textbox", { name: /Couleur principale du ticket/ })).toHaveValue("#c6a0aa");
+      await expect(page.getByLabel("Couleur principale du ticket", { exact: true })).toHaveValue("#c6a0aa");
       // The compact wizard uses the toolbar preview flow for existing games.
       // Its integrated preview is deliberately hidden on mobile; the artwork is
       // checked below in the editor and in the desktop wizard preview.
