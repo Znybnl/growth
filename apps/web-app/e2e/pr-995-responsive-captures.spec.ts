@@ -50,6 +50,16 @@ test("captures PR 995: logo et fond, vides et sélectionnés, sur ordinateur/tab
   for (const [device, width, height] of viewports) {
     await openAppearance(page, width, height);
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+    const segmentedControls = page.locator(".okado-segmented-control");
+    await expect(segmentedControls).toHaveCount(2);
+    const measuredRadii = await segmentedControls.evaluateAll((controls) => controls.map((control) => ({
+      outer: getComputedStyle(control).borderTopLeftRadius,
+      buttons: Array.from(control.querySelectorAll("button"), (button) => getComputedStyle(button).borderTopLeftRadius),
+    })));
+    expect(measuredRadii).toEqual([
+      { outer: "12px", buttons: ["7px", "7px"] },
+      { outer: "12px", buttons: ["7px", "7px"] },
+    ]);
 
     const logoSection = page.locator("#wizard-appearance-logo");
     await logoSection.getByRole("button", { name: "Image", exact: true }).click();
