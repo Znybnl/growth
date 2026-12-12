@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
+import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
 const widths = [320, 390, 768, 1280];
 
-test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, request }, testInfo) => {
+test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, request, context, baseURL }, testInfo) => {
+  await context.addCookies([{
+    name: ANALYTICS_CONSENT_COOKIE,
+    value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })),
+    url: baseURL!,
+  }]);
   const mutations: string[] = [];
   page.on("request", (requestEvent) => {
     if (["POST", "PUT", "PATCH", "DELETE"].includes(requestEvent.method())) mutations.push(requestEvent.url());

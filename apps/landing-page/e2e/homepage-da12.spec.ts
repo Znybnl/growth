@@ -1,0 +1,150 @@
+import { expect, test, type BrowserContext } from "@playwright/test";
+import axe from "axe-core";
+import { APP_URL } from "../src/lib/site";
+import {
+  ANALYTICS_CONSENT_COOKIE,
+  ANALYTICS_CONSENT_VERSION,
+} from "../src/lib/analytics-consent";
+
+const responsiveWidths = [1920, 1440, 1280, 1024, 768, 390, 320] as const;
+const affectedRoutes = [
+  "/",
+  "/restaurants",
+  "/instituts-beaute",
+  "/guides",
+  "/blog",
+  "/tarifs",
+  "/confidentialite",
+  "/cgv",
+  "/securite-et-donnees",
+];
+
+const footerHrefs = [
+  "/",
+  "mailto:contact@okado.app",
+  "/comment-ca-marche",
+  "/roue-de-la-fortune",
+  "/#modeles",
+  "/ticket-a-gratter",
+  "/affiches-qr-code",
+  "/tarifs",
+  "/instituts-beaute",
+  "/restaurants",
+  "/agences-voyages",
+  "/guides",
+  "/blog",
+  "/a-propos",
+  "/securite-et-donnees",
+  "/confidentialite",
+  "/cgv",
+  "/campaign/reglement",
+  `${APP_URL}/connexion`,
+];
+
+async function setRejectedConsent(
+  context: BrowserContext,
+  baseURL: string,
+) {
+  await context.addCookies([{
+    name: ANALYTICS_CONSENT_COOKIE,
+    value: encodeURIComponent(JSON.stringify({
+      version: ANALYTICS_CONSENT_VERSION,
+      choice: "rejected",
+      decidedAt: Date.now(),
+    })),
+    url: baseURL,
+  }]);
+}
+
+test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ page, context, baseURL }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "La matrice couvre explicitement les sept largeurs dans un seul projet.");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await setRejectedConsent(context, baseURL!);
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+
+  for (const width of responsiveWidths) {
+    await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+    const response = await page.goto("/", { waitUntil: "load" });
+    expect(response?.status()).toBe(200);
+    await page.addScriptTag({ content: axe.source });
+
+    const faq = page.locator("#faq");
+    const summaries = faq.locator("summary");
+    await expect(faq.getByRole("heading", { level: 2 })).toHaveText("Tout savoir avant de vous lancer.");
+    await expect(faq.getByText("Les repères utiles avant de créer votre première animation.")).toBeVisible();
+    await expect(summaries).toHaveCount(10);
+    await expect(faq.getByRole("link", { name: "Confidentialité" })).toHaveAttribute("href", "/confidentialite");
+    await expect(faq.getByRole("link", { name: "CGV et DPA" })).toHaveAttribute("href", "/cgv");
+    await expect(faq.getByRole("link", { name: "Guides pratiques" })).toHaveAttribute("href", "/guides");
+
+    const firstItem = faq.locator("details").first();
+    const firstSummary = summaries.first();
+    await expect(firstItem).not.toHaveJSProperty("open", true);
+    await firstSummary.focus();
+    await expect(firstSummary).toBeFocused();
+    await expect(firstSummary).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Enter");
+    await expect(firstItem).toHaveJSProperty("open", true);
+    await expect(firstItem.locator("p")).toBeVisible();
+
+    const longItem = faq.locator("details").nth(3);
+    await longItem.locator("summary").click();
+    await expect(longItem).toHaveJSProperty("open", true);
+    await expect(firstItem).toHaveJSProperty("open", true);
+
+    const schema = await page.locator('script[type="application/ld+json"]').evaluateAll(scripts =>
+      scripts.flatMap(script => JSON.parse(script.textContent ?? "{}")["@graph"] ?? [])
+        .filter(item => item["@type"] === "FAQPage"),
+    );
+    expect(schema).toHaveLength(1);
+    expect(schema[0].mainEntity).toHaveLength(10);
+    expect(schema[0].mainEntity.map((item: { name: string }) => item.name)).toEqual(
+      await summaries.allTextContents().then(text => text.map(value => value.trim())),
+    );
+
+    const finalCta = page.locator('section[aria-labelledby="final-cta-title"]');
+    await expect(finalCta.getByText("À votre tour", { exact: true })).toBeVisible();
+    await expect(finalCta.getByRole("heading", { name: "Quel jeu allez-vous proposer à vos clients ?" })).toBeVisible();
+    const createGame = finalCta.getByRole("link", { name: "Créer mon premier jeu" });
+    await expect(createGame).toHaveAttribute("href", `${APP_URL}/inscription`);
+    await expect(finalCta.getByText("30 jours gratuits · Sans carte bancaire")).toBeVisible();
+    await finalCta.getByRole("link", { name: "Tester un jeu" }).click();
+    await expect(page).toHaveURL(/#demo$/);
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const violations = await page.evaluate(async () => {
+      const roots = ["#faq", 'section[aria-labelledby="final-cta-title"]', "footer"]
+        .map(selector => document.querySelector(selector))
+        .filter((root): root is Element => root !== null);
+      const result = await (window as unknown as { axe: { run: (context: Element[]) => Promise<{ violations: Array<{ id: string; impact: string | null; nodes: Array<{ target: string[] }> }> }> } }).axe.run(roots);
+      return result.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(node => node.target) }));
+    });
+    expect(violations, JSON.stringify(violations)).toEqual([]);
+    expect(errors).toEqual([]);
+  }
+});
+
+test("DA-12 : inventaire du footer conservé sur les routes marketing partagées", async ({ page, context, baseURL }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "Les routes sont contrôlées une fois; les largeurs sont exercées par la matrice responsive.");
+  await setRejectedConsent(context, baseURL!);
+  const widths = [320, 1440] as const;
+
+  for (const [index, route] of affectedRoutes.entries()) {
+    const width = widths[index % widths.length];
+    await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+    const response = await page.goto(route, { waitUntil: "load" });
+    expect(response?.status(), `route accessible : ${route}`).toBe(200);
+    const footer = page.locator("footer");
+    await expect(footer).toBeVisible();
+    await expect(footer.getByRole("navigation", { name: "Découvrir" })).toBeVisible();
+    await expect(footer.getByRole("navigation", { name: "Votre activité" })).toBeVisible();
+    await expect(footer.getByRole("navigation", { name: "Informations" })).toBeVisible();
+    await expect(footer.getByRole("link")).toHaveCount(footerHrefs.length);
+    expect(await footer.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href")))).toEqual(footerHrefs);
+    await expect(footer.getByText(/Édité par BRUNELLE PEROLS INVESTISSEMENT/)).toBeVisible();
+    const cookieLauncher = page.getByRole("button", { name: "Gérer les cookies" });
+    if (await cookieLauncher.count()) await expect(cookieLauncher).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});

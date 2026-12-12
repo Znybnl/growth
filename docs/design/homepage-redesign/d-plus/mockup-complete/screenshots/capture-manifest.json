@@ -1,0 +1,104 @@
+{
+  "capturedAt": "2026-12-04T13:08:13.934Z",
+  "source": "Prototype statique mockup-complete/index.html",
+  "note": "Captures visuelles statiques, sans exécuter les contrôles de recette ni analyser l’accessibilité.",
+  "widths": [
+    1440,
+    768,
+    390,
+    320
+  ],
+  "captures": {
+    "full": [
+      {
+        "file": "full/page-1440.webp",
+        "width": 1440,
+        "height": 11036,
+        "format": "webp",
+        "bytes": 1021510
+      },
+      {
+        "file": "full/page-768.webp",
+        "width": 768,
+        "height": 13475,
+        "format": "webp",
+        "bytes": 883168
+      },
+      {
+        "file": "full/page-390.webp",
+        "width": 390,
+        "height": 16350,
+        "format": "webp",
+        "bytes": 733130
+      },
+      {
+        "file": "full/page-320.jpg",
+        "width": 320,
+        "height": 16598,
+        "format": "jpeg",
+        "bytes": 777563
+      }
+    ],
+    "sections": [
+      {
+        "file": "sections/gallery-1440.webp",
+        "width": 1440,
+        "height": 1142,
+        "format": "webp",
+        "bytes": 109558
+      },
+      {
+        "file": "sections/merchant-1440.webp",
+        "width": 1440,
+        "height": 1645,
+        "format": "webp",
+        "bytes": 125572
+      },
+      {
+        "file": "sections/gallery-390.webp",
+        "width": 390,
+        "height": 1245,
+        "format": "webp",
+        "bytes": 49526
+      },
+      {
+        "file": "sections/merchant-390.webp",
+        "width": 390,
+        "height": 3047,
+        "format": "webp",
+        "bytes": 113740
+      }
+    ],
+    "states": [
+      {
+        "file": "states/gallery-wheels-1440.webp",
+        "width": 1440,
+        "height": 1142,
+        "format": "webp",
+        "bytes": 121014
+      },
+      {
+        "file": "states/gallery-scratch-1440.webp",
+        "width": 1440,
+        "height": 1142,
+        "format": "webp",
+        "bytes": 105752
+      },
+      {
+        "file": "states/gallery-beauty-1440.webp",
+        "width": 1440,
+        "height": 1142,
+        "format": "webp",
+        "bytes": 105360
+      },
+      {
+        "file": "states/gallery-travel-1440.webp",
+        "width": 1440,
+        "height": 1142,
+        "format": "webp",
+        "bytes": 130112
+      }
+    ]
+  },
+  "pageErrors": []
+}

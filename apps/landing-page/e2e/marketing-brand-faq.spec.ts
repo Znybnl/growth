@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { accountConnectionFaq } from "../src/lib/marketing-faqs";
+import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
 for (const route of ["/", "/restaurants", "/instituts-beaute", "/agences-voyages"]) {
-  test(`${route}: identité, CTA, FAQ et navigation sans débordement`, async ({ page }, testInfo) => {
+  test(`${route}: identité, CTA, FAQ et navigation sans débordement`, async ({ page, context, baseURL }, testInfo) => {
+    await context.addCookies([{
+      name: ANALYTICS_CONSENT_COOKIE,
+      value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })),
+      url: baseURL!,
+    }]);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const response = await page.goto(route);
@@ -77,9 +83,15 @@ test("Beauté : survol, focus clavier et CTA secondaire lisibles", async ({ page
   await expect(cta).toHaveCSS("color", "rgb(255, 255, 255)");
   await page.mouse.move(0, 0);
   await page.locator('header a[aria-label="Retour à l\'accueil Okado"]').focus();
-  // The Blog entry adds a focus stop on desktop; don't hard-code the menu length.
-  const headerLinks = await page.locator("header a:visible").count();
-  for (let index = 0; index < headerLinks && !(await cta.evaluate((element) => element === document.activeElement)); index++) {
+  // Group summaries add focus stops on desktop; don't hard-code the menu length.
+  const headerFocusStops = await page
+    .locator("header a:visible, header summary:visible, header button:visible")
+    .count();
+  for (
+    let index = 0;
+    index < headerFocusStops && !(await cta.evaluate((element) => element === document.activeElement));
+    index++
+  ) {
     await page.keyboard.press("Tab");
   }
   await expect(cta).toBeFocused();

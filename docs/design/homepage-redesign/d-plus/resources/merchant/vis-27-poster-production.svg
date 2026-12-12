@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+    <svg xmlns="http://www.w3.org/2000/svg" width="794" height="1123" viewBox="0 0 794 1123">
+      <defs>
+        <style>
+          <![CDATA[
+
+            @font-face {
+              font-family: "Geogrotesque";
+              src: url("file:///C:/Users/PBRUNELLE/AppData/Local/Temp/okado-pr909-capture/apps/web-app/public/fonts/poster/roboto.ttf") format("truetype");
+              font-weight: 100 900;
+              font-style: normal;
+            }
+
+            @font-face {
+              font-family: "Roboto";
+              src: url("file:///C:/Users/PBRUNELLE/AppData/Local/Temp/okado-pr909-capture/apps/web-app/public/fonts/poster/roboto.ttf") format("truetype");
+              font-weight: 100 900;
+              font-style: normal;
+            }
+          ]]>
+        </style>
+        <filter id="posterShadow" x="-25%" y="-25%" width="150%" height="150%">
+          <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#020617" flood-opacity="0.25"/>
+        </filter>
+        <marker id="posterArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 10 5 0 10" fill="none" stroke="#060642" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <filter id="posterSoftShadow" x="-25%" y="-25%" width="150%" height="150%">
+          <feDropShadow dx="0" dy="9" stdDeviation="12" flood-color="#6b425b" flood-opacity="0.14"/>
+        </filter>
+        <radialGradient id="posterIvoryBackdrop" cx="50%" cy="38%" r="85%">
+          <stop offset="0%" stop-color="#fffefa"/>
+          <stop offset="72%" stop-color="#fffdf8"/>
+          <stop offset="100%" stop-color="#f8f4eb"/>
+        </radialGradient>
+        <linearGradient id="posterPastelBase" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffe3d4"/>
+          <stop offset="49%" stop-color="#f5d0df"/>
+          <stop offset="100%" stop-color="#e6d2f3"/>
+        </linearGradient>
+        <linearGradient id="posterPastelSweep" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f6adc3"/>
+          <stop offset="55%" stop-color="#f8c2c5"/>
+          <stop offset="100%" stop-color="#ffdacc"/>
+        </linearGradient>
+        <linearGradient id="posterPastelLilac" x1="0" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stop-color="#e3c7ed"/>
+          <stop offset="100%" stop-color="#f4cbdc"/>
+        </linearGradient>
+        <linearGradient id="scratchMetal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#dbe2ee"/>
+          <stop offset="48%" stop-color="#ffffff"/>
+          <stop offset="100%" stop-color="#aeb9ce"/>
+        </linearGradient>
+      </defs>
+
+
+      <rect width="794" height="1123" fill="#f4f3ff"/>
+      <circle cx="398" cy="530" r="470" fill="#49351e" opacity="0.085"/>
+      <circle cx="510" cy="706" r="360" fill="#ffffff" opacity="0.38"/>
+
+
+    <text x="397" y="52.564" text-anchor="middle" fill="#1b2842" font-family="Inter, Geist, DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="20.2" font-weight="600" letter-spacing="0">Le bistro</text>
+    <line x1="370" y1="82.564" x2="424" y2="82.564" stroke="#403c70" stroke-width="2"/>
+
+
+    <g>
+
+        <text
+          x="397"
+          y="190"
+          transform="rotate(0 397 190)"
+          text-anchor="middle"
+          fill="#1b2842"
+          font-family="Geogrotesque, Roboto, Inter, Geist, DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif"
+          font-size="48.64"
+          font-weight="900"
+          font-style="normal"
+          letter-spacing="-2"
+          paint-order="stroke"
+          stroke="none"
+          stroke-width="0"
+           textLength="642" lengthAdjust="spacingAndGlyphs"
+        >TENTEZ DE GAGNER UN</text>
+
+        <text
+          x="397"
+          y="242.5312"
+          transform="rotate(0 397 242.5312)"
+          text-anchor="middle"
+          fill="#49351e"
+          font-family="Geogrotesque, Roboto, Inter, Geist, DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif"
+          font-size="48.64"
+          font-weight="900"
+          font-style="normal"
+          letter-spacing="-2"
+          paint-order="stroke"
+          stroke="none"
+          stroke-width="0"
+
+        >DESSERT !</text>
+
+    </g>
+
+
+
+
+    <g filter="url(#posterShadow)">
+      <defs><clipPath id="posterWheelSegmentClip0"><path d="M 272 728 L 485.9 604.5 A 247 247 0 0 0 272.0 481.0 Z"/></clipPath><clipPath id="posterWheelSegmentClip1"><path d="M 272 728 L 485.9 851.5 A 247 247 0 0 0 485.9 604.5 Z"/></clipPath><clipPath id="posterWheelSegmentClip2"><path d="M 272 728 L 272.0 975.0 A 247 247 0 0 0 485.9 851.5 Z"/></clipPath><clipPath id="posterWheelSegmentClip3"><path d="M 272 728 L 58.1 851.5 A 247 247 0 0 0 272.0 975.0 Z"/></clipPath><clipPath id="posterWheelSegmentClip4"><path d="M 272 728 L 58.1 604.5 A 247 247 0 0 0 58.1 851.5 Z"/></clipPath><clipPath id="posterWheelSegmentClip5"><path d="M 272 728 L 272.0 481.0 A 247 247 0 0 0 58.1 604.5 Z"/></clipPath></defs>
+      <circle cx="272" cy="728" r="283" fill="#fff7ef" opacity="0.88"/>
+      <circle cx="272" cy="728" r="247" fill="#ffffff" stroke="#403c70" stroke-width="9"/>
+
+        <path d="M 272 728 L 485.9 604.5 A 247 247 0 0 0 272.0 481.0 Z" fill="#49351e" stroke="#403c70" stroke-width="2"/>
+        <g transform="translate(343.6 603.9) rotate(30)" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="-19" y="-10" width="38" height="29" rx="3"/>
+            <path d="M-22 -10h44v10h-44zM0 -10v29M-22 0h44"/>
+            <path d="M0 -10c-15 0-20-3-17-10 3-6 12-2 17 10Zm0 0c15 0 20-3 17-10-3-6-12-2-17 10Z"/>
+          </g>
+
+        <path d="M 272 728 L 485.9 851.5 A 247 247 0 0 0 485.9 604.5 Z" fill="#fff7ef" stroke="#403c70" stroke-width="2"/>
+        <g transform="translate(415.3 728.0) rotate(90)" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="-19" y="-10" width="38" height="29" rx="3"/>
+            <path d="M-22 -10h44v10h-44zM0 -10v29M-22 0h44"/>
+            <path d="M0 -10c-15 0-20-3-17-10 3-6 12-2 17 10Zm0 0c15 0 20-3 17-10-3-6-12-2-17 10Z"/>
+          </g>
+
+        <path d="M 272 728 L 272.0 975.0 A 247 247 0 0 0 485.9 851.5 Z" fill="#49351e" stroke="#403c70" stroke-width="2"/>
+        <g transform="translate(343.6 852.1) rotate(150)" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="-19" y="-10" width="38" height="29" rx="3"/>
+            <path d="M-22 -10h44v10h-44zM0 -10v29M-22 0h44"/>
+            <path d="M0 -10c-15 0-20-3-17-10 3-6 12-2 17 10Zm0 0c15 0 20-3 17-10-3-6-12-2-17 10Z"/>
+          </g>
+
+        <path d="M 272 728 L 58.1 851.5 A 247 247 0 0 0 272.0 975.0 Z" fill="#fff7ef" stroke="#403c70" stroke-width="2"/>
+        <g transform="translate(200.4 852.1) rotate(210)" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="-19" y="-10" width="38" height="29" rx="3"/>
+            <path d="M-22 -10h44v10h-44zM0 -10v29M-22 0h44"/>
+            <path d="M0 -10c-15 0-20-3-17-10 3-6 12-2 17 10Zm0 0c15 0 20-3 17-10-3-6-12-2-17 10Z"/>
+          </g>
+
+        <path d="M 272 728 L 58.1 604.5 A 247 247 0 0 0 58.1 851.5 Z" fill="#49351e" stroke="#403c70" stroke-width="2"/>
+        <g transform="translate(128.7 728.0) rotate(270)" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="-19" y="-10" width="38" height="29" rx="3"/>
+            <path d="M-22 -10h44v10h-44zM0 -10v29M-22 0h44"/>
+            <path d="M0 -10c-15 0-20-3-17-10 3-6 12-2 17 10Zm0 0c15 0 20-3 17-10-3-6-12-2-17 10Z"/>
+          </g>
+
+        <path d="M 272 728 L 272.0 481.0 A 247 247 0 0 0 58.1 604.5 Z" fill="#fff7ef" stroke="#403c70" stroke-width="2"/>
+        <g transform="translate(200.4 603.9) rotate(330)" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="-19" y="-10" width="38" height="29" rx="3"/>
+            <path d="M-22 -10h44v10h-44zM0 -10v29M-22 0h44"/>
+            <path d="M0 -10c-15 0-20-3-17-10 3-6 12-2 17 10Zm0 0c15 0 20-3 17-10-3-6-12-2-17 10Z"/>
+          </g>
+
+      <circle cx="272" cy="728" r="33" fill="#060642"/>
+      <path d="M 243 435 Q 240 435 243 441 L 268 487 Q 272 495 276 487 L 301 441 Q 304 435 301 435 Z" fill="#060642" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+    </g>
+
+
+      <g filter="url(#posterShadow)" transform="translate(408 512)">
+        <rect x="-18" y="-18" width="313.4" height="313.4" rx="30" fill="#ffffff" stroke="#49351e" stroke-width="2.5"/>
+        <image href="data:image/png;base64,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" x="0" y="0" width="277.4" height="277.4"/>
+      </g>
+      <g filter="url(#posterShadow)" transform="translate(359 824) rotate(0 195 34)">
+        <rect width="390" height="68" rx="30" fill="#49351e" stroke="#ffffff" stroke-width="3"/>
+        <text x="195" y="43" text-anchor="middle" fill="#ffffff" font-family="Inter, Geist, DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="27" font-weight="900" letter-spacing="0.5">SCANNEZ POUR JOUER</text>
+      </g>
+
+
+      <g data-poster-footer="editorial-steps" transform="translate(0 925)">
+        <rect width="794" height="198" fill="#ffffff" fill-opacity=".68"/>
+        <path d="M268 80h48" stroke="#060642" stroke-width="2" marker-end="url(#posterArrow)"/>
+        <path d="M475 80h48" stroke="#060642" stroke-width="2" marker-end="url(#posterArrow)"/>
+        <circle cx="190" cy="80" r="47" fill="#ffffff" fill-opacity=".82" stroke="#49351e" stroke-opacity=".72" stroke-width="2.5"/><g transform="translate(190 80) scale(.78)" fill="none" stroke="#060642" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="-22" y="-35" width="44" height="70" rx="7"/><path d="M-14-23h28M-14 22h28" stroke-width="3"/><circle cx="0" cy="28" r="2" fill="#060642"/></g><text x="190" y="155" text-anchor="middle" fill="#060642" font-family="Inter, Geist, DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="2">1. SCANNEZ</text><circle cx="397" cy="80" r="47" fill="#ffffff" fill-opacity=".82" stroke="#49351e" stroke-opacity=".72" stroke-width="2.5"/><g transform="translate(397 80) scale(.8)" fill="none" stroke="#060642" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle r="34"/><circle r="4" fill="#060642" stroke="none"/><path d="M0-30v60M-30 0h60M-21-21l42 42M21-21l-42 42"/></g><text x="397" y="155" text-anchor="middle" fill="#060642" font-family="Inter, Geist, DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="2">2. JOUEZ</text><circle cx="604" cy="80" r="47" fill="#ffffff" fill-opacity=".82" stroke="#49351e" stroke-opacity=".72" stroke-width="2.5"/><g transform="translate(604 80) scale(2.25) translate(-12 -12)" fill="none" stroke="#060642" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></g><text x="604" y="155" text-anchor="middle" fill="#060642" font-family="Inter, Geist, DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="2">3. GAGNEZ</text>
+      </g>
+
+    </svg>

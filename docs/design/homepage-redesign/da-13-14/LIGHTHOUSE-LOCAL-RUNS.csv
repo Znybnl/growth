@@ -1,0 +1,61 @@
+phase,profile,target,run,performance,accessibility,best_practices,seo_local,fcp_ms,lcp_ms,tbt_ms,cls,total_transfer_bytes,style_layout_ms,script_eval_ms,lcp_element,longest_task_ms
+pre-optimization,mobile,production-bca3066,1,90,100,100,100,1062.4,3561.9,109,0,378047,420.9,435.0,body.min-h-full > section#okado-cookie-preferences > p.mt-2,186
+pre-optimization,mobile,production-bca3066,2,88,100,100,100,1060.8,3717.7,146,0,378047,344.1,448.0,body.min-h-full > section#okado-cookie-preferences > p.mt-2,166
+pre-optimization,mobile,production-bca3066,3,89,100,100,100,1063.6,3618.3,148,0,378047,496.2,541.9,body.min-h-full > section#okado-cookie-preferences > p.mt-2,229.0000000000001
+pre-optimization,mobile,production-bca3066,4,86,100,100,100,1063.9,3701.8,206,0,378047,395.8,642.6,body.min-h-full > section#okado-cookie-preferences > p.mt-2,188
+pre-optimization,mobile,production-bca3066,5,78,100,100,100,1204.6,3620.4,493,0,378047,794.8,727.6,body.min-h-full > section#okado-cookie-preferences > p.mt-2,384
+pre-optimization,mobile,candidate-5227dd1,1,83,100,100,100,1209.9,4481.8,131,0,585566,674.0,503.8,body.min-h-full > section#okado-cookie-preferences > p.mt-2,283
+pre-optimization,mobile,candidate-5227dd1,2,79,100,100,100,1211.5,4500.0,266.8,0,585566,701.8,523.4,body.min-h-full > section#okado-cookie-preferences > p.mt-2,304.0000000000002
+pre-optimization,mobile,candidate-5227dd1,3,83,100,100,100,1213.0,4427.0,165.5,0,585566,748.2,509.5,body.min-h-full > section#okado-cookie-preferences > p.mt-2,322.9999999999999
+pre-optimization,mobile,candidate-5227dd1,4,76,100,100,100,1212.7,4568.4,331.7,0,585566,905.5,793.9,body.min-h-full > section#okado-cookie-preferences > p.mt-2,374.9999999999999
+pre-optimization,mobile,candidate-5227dd1,5,54,100,100,100,1214.0,4702.1,2271.5,0,585566,2797.5,993.5,body.min-h-full > section#okado-cookie-preferences > p.mt-2,1049
+pre-optimization,desktop,production-bca3066,1,85,100,100,100,380.8,1015.6,313.0,0,455575,325.5,362.9,body.min-h-full > section#okado-cookie-preferences > p.mt-2,280.99999999999983
+pre-optimization,desktop,production-bca3066,2,75,100,100,100,416.4,1070.7,544.0,0,455557,391.0,384.5,body.min-h-full > section#okado-cookie-preferences > p.mt-2,472
+pre-optimization,desktop,production-bca3066,3,99,100,100,100,334.8,952.1,16,0,455575,222.1,227.8,body.min-h-full > section#okado-cookie-preferences > p.mt-2,111
+pre-optimization,desktop,production-bca3066,4,99,100,100,100,330.5,943.9,4.0,0,455575,214.3,203.4,body.min-h-full > section#okado-cookie-preferences > p.mt-2,106.99999999999997
+pre-optimization,desktop,production-bca3066,5,99,100,100,100,295.1,919.6,5,0,455575,137.8,187.3,body.min-h-full > section#okado-cookie-preferences > p.mt-2,66
+pre-optimization,desktop,candidate-5227dd1,1,67,100,100,100,326.1,1223.7,701.4,0.0001,615307,1317.5,413.9,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,453.0000000000001
+pre-optimization,desktop,candidate-5227dd1,2,96,100,100,100,382.0,972.5,132,0,615306,369.1,235.4,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,165
+pre-optimization,desktop,candidate-5227dd1,3,99,100,100,100,377.7,987.6,3.5,0,615306,351.7,217.9,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,153
+pre-optimization,desktop,candidate-5227dd1,4,68,100,100,100,373.5,1275.4,620.0,0,615306,1354.1,483.0,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,494.00000000000017
+pre-optimization,desktop,candidate-5227dd1,5,68,100,100,100,319.7,878.5,1051,0,615306,812.6,462.7,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,748.0000000000001
+final,mobile,production-bca3066,1,62,100,100,100,1072.9,3686.9,2086.0,0,378089,305.5,527.7,body.min-h-full > section#okado-cookie-preferences > p.mt-2,1952
+final,mobile,production-bca3066,2,89,100,100,100,1061.8,3666.7,99.1,0,378089,360.4,349.0,body.min-h-full > section#okado-cookie-preferences > p.mt-2,147
+final,mobile,production-bca3066,3,89,100,100,100,1061.6,3583.2,141,0,378089,480.6,424.3,body.min-h-full > section#okado-cookie-preferences > p.mt-2,220
+final,mobile,production-bca3066,4,87,100,100,100,1063.3,3739.7,180.3,0,378089,362.9,536.3,body.min-h-full > section#okado-cookie-preferences > p.mt-2,161
+final,mobile,production-bca3066,5,80,100,100,100,1141.9,3910.8,333,0,378089,689.6,689.8,body.min-h-full > section#okado-cookie-preferences > p.mt-2,330
+final,mobile,candidate-da14,1,85,100,100,100,1215.5,4239.9,106.5,0,551050,455.6,433.8,body.min-h-full > section#okado-cookie-preferences > p.mt-2,128.99999999999955
+final,mobile,candidate-da14,2,57,100,100,100,1214.8,4320.6,2372.6,0,551050,1378.6,546.3,body.min-h-full > section#okado-cookie-preferences > p.mt-2,1981.9999999999993
+final,mobile,candidate-da14,3,66,100,100,100,1217.1,4577.8,694.4,0,551050,1450.3,851.5,body.min-h-full > section#okado-cookie-preferences > p.mt-2,425
+final,mobile,candidate-da14,4,85,100,100,100,1213.8,4366.6,90,0,551050,498.5,435.5,body.min-h-full > section#okado-cookie-preferences > p.mt-2,135
+final,mobile,candidate-da14,5,82,100,100,100,1215.9,4323.8,182.5,0,551050,585.9,675.5,body.min-h-full > section#okado-cookie-preferences > p.mt-2,171
+final,desktop,production-bca3066,1,94,100,100,100,296.1,902.7,178.9,0,455631,114.7,146.4,body.min-h-full > section#okado-cookie-preferences > p.mt-2,237
+final,desktop,production-bca3066,2,99,100,100,100,293.7,903.4,0,0,455631,115.4,134.4,body.min-h-full > section#okado-cookie-preferences > p.mt-2,53.99999999999997
+final,desktop,production-bca3066,3,79,100,100,100,357.3,931.3,434.5,0,455631,251.1,347.3,body.min-h-full > section#okado-cookie-preferences > p.mt-2,389.99999999999983
+final,desktop,production-bca3066,4,99,100,100,100,302.8,921.8,0,0,455631,150.3,170.9,body.min-h-full > section#okado-cookie-preferences > p.mt-2,65.00000000000003
+final,desktop,production-bca3066,5,82,100,100,100,293.7,904.8,383.2,0,455631,117.3,133.0,body.min-h-full > section#okado-cookie-preferences > p.mt-2,441.0000000000003
+final,desktop,candidate-da14,1,72,100,100,100,338.7,1019.7,663.5,0,601759,338.3,267.2,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,658
+final,desktop,candidate-da14,2,72,100,100,100,307.0,1084.0,611.5,0,601759,474.0,403.3,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,500.00000000000017
+final,desktop,candidate-da14,3,99,100,100,100,297.4,954.2,7.0,0,601759,163.5,172.1,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,57.000000000000114
+final,desktop,candidate-da14,4,76,100,100,100,297.7,1034.9,496.5,0,601759,272.2,277.0,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,486.0000000000001
+final,desktop,candidate-da14,5,99,100,100,100,295.4,928.6,0,0,601759,183.3,150.5,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,0
+final-exact-current,mobile,production-bca3066,1,50,100,100,100,1190.7313,4449.096949999999,4893.317175,0,378089,1471.0600000000004,1738.7039999999968,body.min-h-full > section#okado-cookie-preferences > p.mt-2,3208
+final-exact-current,mobile,candidate-current-40,1,54,100,100,100,1425.7541999999999,4941.016799999999,1797.9999999999995,0,551237,1912.492,1689.9839999999958,body.min-h-full > section#okado-cookie-preferences > p.mt-2,519.9999999999995
+final-exact-current,desktop,production-bca3066,1,99,100,100,100,349.40205000000003,938.6081999999999,40.00000000000006,0,455631,234.695,208.79199999999994,body.min-h-full > section#okado-cookie-preferences > p.mt-2,111.00000000000006
+final-exact-current,desktop,candidate-current-40,1,69,100,100,100,325.3426,1090.3704,750.0000000000005,0,601946,518.969,425.82799999999924,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,655.0000000000005
+final-exact-current,mobile,production-bca3066,2,71,100,100,100,1474.2993000000001,4040.1972000000005,614,0,378089,1222.304,1126.799999999996,body.min-h-full > section#okado-cookie-preferences > p.mt-2,565.0000000000001
+final-exact-current,mobile,candidate-current-40,2,71,100,100,100,1215.5248,4655.0496,466.23760000000016,0,551237,939.3559999999999,933.663999999996,body.min-h-full > section#okado-cookie-preferences > p.mt-2,271
+final-exact-current,desktop,production-bca3066,2,99,100,100,100,326.58009999999996,952.3204000000001,55.50000000000006,0,455631,201.24999999999997,230.9089999999996,body.min-h-full > section#okado-cookie-preferences > p.mt-2,100
+final-exact-current,desktop,candidate-current-40,2,99,100,100,100,312.9599,963.8195500000002,12.5,0,601946,285.975,251.6299999999998,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,90
+final-exact-current,mobile,production-bca3066,3,72,100,100,100,1375.664,4003.656,582,0,378089,1074.4040000000002,1176.0919999999992,body.min-h-full > section#okado-cookie-preferences > p.mt-2,524
+final-exact-current,mobile,candidate-current-40,3,52,100,100,100,1238.3442007063375,4806.688401412675,3081.5000000000005,0,551237,2729.0800000000013,1583.523999999994,body.min-h-full > section#okado-cookie-preferences > p.mt-2,1488.0000000000005
+final-exact-current,desktop,production-bca3066,3,96,100,100,100,430.6705,1109.682,117,0,455631,372.374,466.81199999999865,body.min-h-full > section#okado-cookie-preferences > p.mt-2,187
+final-exact-current,desktop,candidate-current-40,3,81,100,100,100,330.8102,1091.1459,386.0000000000001,0,601946,364.648,353.23899999999924,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,341.0000000000001
+final-exact-current,mobile,production-bca3066,4,49,100,100,100,1642.6779999999999,4710.7119999999995,3793,0,378089,1793.796,1852.0519999999924,body.min-h-full > section#okado-cookie-preferences > p.mt-2,2444.0000000000005
+final-exact-current,mobile,candidate-current-40,4,47,100,100,100,1246.158,5191.315999999999,4940.5,0,551237,3173.8039999999996,1841.9639999999913,body.min-h-full > section#okado-cookie-preferences > p.mt-2,2702.9999999999995
+final-exact-current,desktop,production-bca3066,4,87,100,100,100,393.26575,952.063,287.49999999999983,0,455631,291.241,323.8479999999991,body.min-h-full > section#okado-cookie-preferences > p.mt-2,255.99999999999977
+final-exact-current,desktop,candidate-current-40,4,78,100,100,100,301.63429999999994,1024.2685999999999,453.99999999999994,0,601946,401.755,386.1589999999993,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,428
+final-exact-current,mobile,production-bca3066,5,53,100,100,100,1551.4125,4446.65,2667.5,0,378089,1613.5679999999995,1720.8079999999925,body.min-h-full > section#okado-cookie-preferences > p.mt-2,1343
+final-exact-current,mobile,candidate-current-40,5,52,100,100,100,1324.49665,4954.9866,2262.5,0,551237,1808.48,1427.4399999999969,body.min-h-full > section#okado-cookie-preferences > p.mt-2,1053
+final-exact-current,desktop,production-bca3066,5,70,100,100,100,597.5510177797719,1153.6020355595438,695,0.0007950118494303827,455617,924.9589999999997,440.661999999997,body.min-h-full > section#okado-cookie-preferences > p.mt-2,482
+final-exact-current,desktop,candidate-current-40,5,68,100,100,100,374.20079999999996,1260.6023999999998,651.9999999999998,0,601946,1380.0120000000002,536.2229999999983,main#contenu > section#hero > figure.vXsdPq_heroVisualDplus > img.vXsdPq_heroPosterDplus,459.9999999999997

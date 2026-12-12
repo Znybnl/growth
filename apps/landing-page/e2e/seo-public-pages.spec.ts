@@ -17,10 +17,18 @@ const routes = [
   ...blogPosts.map((post) => post.path),
 ];
 
+test.beforeEach(async ({ page }) => {
+  await page.route(/https:\/\/[^/]*posthog\.com\//, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: '{"status":1}' }),
+  );
+  await page.route("**/_vercel/insights/**", (route) => route.fulfill({ status: 200, body: "" }));
+});
+
 test("chaque page publique : HTML indexable, canonical, image sociale et navigation mobile", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(60_000);
+  // This route matrix visits every public page and captures several full pages per viewport.
+  test.setTimeout(120_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const titles = new Set<string>();

@@ -1,0 +1,74 @@
+[
+  {
+    "site": "typeform",
+    "url": "https://www.typeform.com/",
+    "title": "Form Builder with AI Automation | Typeform",
+    "width": 1440,
+    "file": "typeform-1440.webp",
+    "bytes": 27846,
+    "errors": []
+  },
+  {
+    "site": "typeform",
+    "url": "https://www.typeform.com/",
+    "title": "Form Builder with AI Automation | Typeform",
+    "width": 390,
+    "file": "typeform-390.webp",
+    "bytes": 25430,
+    "errors": []
+  },
+  {
+    "site": "shopify",
+    "url": "https://www.shopify.com/",
+    "title": "Shopify: The All-in-One Commerce Platform for Businesses - Shopify",
+    "width": 1440,
+    "file": "shopify-1440.webp",
+    "bytes": 46816,
+    "errors": []
+  },
+  {
+    "site": "shopify",
+    "url": "https://www.shopify.com/",
+    "title": "Shopify: The All-in-One Commerce Platform for Businesses - Shopify",
+    "width": 390,
+    "file": "shopify-390.webp",
+    "bytes": 30936,
+    "errors": []
+  },
+  {
+    "site": "canva",
+    "url": "https://www.canva.com/",
+    "title": "Canva: Visual Suite for Everyone",
+    "width": 1440,
+    "file": "canva-1440.webp",
+    "bytes": 49916,
+    "errors": []
+  },
+  {
+    "site": "canva",
+    "url": "https://www.canva.com/",
+    "title": "Canva: Visual Suite for Everyone",
+    "width": 390,
+    "file": "canva-390.webp",
+    "bytes": 25238,
+    "errors": []
+  },
+  {
+    "site": "square",
+    "url": "https://squareup.com/us/en",
+    "title": "Power your entire business | Square",
+    "width": 1440,
+    "file": "square-1440.webp",
+    "bytes": 52314,
+    "errors": []
+  },
+  {
+    "site": "square",
+    "url": "https://squareup.com/us/en",
+    "title": "Power your entire business | Square",
+    "width": 390,
+    "file": "square-390.webp",
+    "bytes": 30254,
+    "errors": []
+  }
+]

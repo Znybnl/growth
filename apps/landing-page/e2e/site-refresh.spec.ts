@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
+import catalog from "../src/lib/homepage-template-catalog.json";
 
 test.beforeEach(async ({ context, baseURL, page }) => {
   await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })), url: baseURL! }]);
@@ -7,7 +8,7 @@ test.beforeEach(async ({ context, baseURL, page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
-test("six modèles en grille et aperçu accessible sans appel métier @visual-1280", async ({ page }, info) => {
+test("galerie exhaustive et aperçu accessible sans appel métier @visual-1280", async ({ page }, info) => {
   if (info.project.name === "desktop") await page.setViewportSize({ width: 1280, height: 720 });
   const mutations: string[] = [];
   const analytics: string[] = [];
@@ -18,29 +19,58 @@ test("six modèles en grille et aperçu accessible sans appel métier @visual-12
   for (const path of ["/", "/ticket-a-gratter"]) {
     await page.goto(path);
     const gallery = page.locator("#modeles");
-    await expect(gallery.getByRole("button", { name: /^Voir le modèle / })).toHaveCount(6);
-    const grid = gallery.getByRole("region", { name: "Galerie des modèles de jeux" });
-    await expect(gallery.getByRole("button", { name: /Modèles (suivants|précédents)/ })).toHaveCount(0);
-    await expect(grid).toHaveCSS("display", "grid");
-    expect(await grid.evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(await grid.evaluate(el => el.clientWidth));
-    const bounds = (await grid.boundingBox())!;
-    const cards = await grid.locator("article").all();
-    for (const card of cards) {
-      await expect(card).toBeVisible();
-      const box = (await card.boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(bounds.x - 1);
-      expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
-    }
-    const first = (await cards[0].boundingBox())!;
     const width = page.viewportSize()!.width;
-    const columns = width < 768 ? 2 : width >= 1200 ? 6 : 3;
-    expect((await cards[columns - 1].boundingBox())!.y).toBe(first.y);
-    if (columns < 6) expect((await cards[columns].boundingBox())!.y).toBeGreaterThan(first.y + first.height);
-    if (path === "/") await expect(grid).not.toContainText("Confetti");
-    const examples = [["Nude Élégance", "Ticket à gratter"], ["Beauty Pop", "Roue de la fortune"],
-      ...(path === "/" ? [["Noël traditionnel", "Roue de la fortune"], ["Halloween", "Roue de la fortune"]] : [])];
-    for (const [name, type] of examples) {
-      const opener = gallery.getByRole("button", { name: `Voir le modèle ${name} — ${type}`, exact: true });
+    if (path === "/") {
+      const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
+      await expect(rail.locator("article")).toHaveCount(catalog.length);
+      await expect(gallery.getByRole("button", { name: /Modèles (suivants|précédents)/ })).toHaveCount(2);
+      expect(await rail.evaluate(el => el.scrollWidth)).toBeGreaterThan(await rail.evaluate(el => el.clientWidth));
+      for (const [name, type] of [["Beauty Pop", "Roue de la fortune"], ["Signature", "Roue de la fortune"], ["Road trip", "Ticket à gratter"]]) {
+        const opener = gallery.getByRole("button", { name: `${name} ${type}`, exact: true });
+        await opener.click();
+        const dialog = page.getByRole("dialog", { name, exact: true });
+        await expect(dialog).toBeVisible();
+        await expect(dialog).not.toContainText(/Exemple fictif|données de démonstration/i);
+        await expect(dialog.getByRole("link", { name: "Créer mon jeu" })).toBeVisible();
+        await expect.poll(() => dialog.locator("img").evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+        const close = dialog.getByRole("button", { name: "Fermer l’aperçu du modèle" });
+        await expect(close).toBeFocused();
+        await page.keyboard.press("Tab");
+        expect(await page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement?.closest("dialog")))).toBe(true);
+        await page.keyboard.press("Shift+Tab");
+        await expect(close).toBeFocused();
+        if (width >= 1200) await page.screenshot({ path: info.outputPath(`${name.toLowerCase().replaceAll(" ", "-")}-dialog.png`) });
+        await page.keyboard.press("Escape");
+        await expect(dialog).not.toBeVisible();
+        await expect(opener).toBeFocused();
+      }
+      await rail.focus();
+      const scrollStart = await rail.evaluate(el => el.scrollLeft);
+      await page.keyboard.press("ArrowRight");
+      await expect.poll(() => rail.evaluate(el => el.scrollLeft)).toBeGreaterThan(scrollStart);
+      await page.screenshot({ path: info.outputPath("models-viewport.png") });
+      await gallery.screenshot({ path: info.outputPath("models.png"), style: "header.sticky { visibility: hidden !important; }" });
+    } else {
+      const grid = gallery.getByRole("region", { name: "Galerie des modèles de jeux" });
+      const models = gallery.getByRole("button", { name: /^Voir le modèle / });
+      await expect(models).toHaveCount(6);
+      await expect(gallery.getByRole("button", { name: /Modèles (suivants|précédents)/ })).toHaveCount(0);
+      await expect(grid).toHaveCSS("display", "grid");
+      expect(await grid.evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(await grid.evaluate(el => el.clientWidth));
+      const bounds = (await grid.boundingBox())!;
+      const cards = await grid.locator("article").all();
+      for (const card of cards) {
+        await expect(card).toBeVisible();
+        const box = (await card.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(bounds.x - 1);
+        expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
+      }
+      const first = (await cards[0].boundingBox())!;
+      const columns = width < 768 ? 2 : width >= 1200 ? 6 : 3;
+      expect((await cards[columns - 1].boundingBox())!.y).toBe(first.y);
+      if (columns < cards.length) expect((await cards[columns].boundingBox())!.y).toBeGreaterThan(first.y + first.height);
+      for (const [name, type] of [["Nude Élégance", "Ticket à gratter"], ["Beauty Pop", "Roue de la fortune"]]) {
+        const opener = gallery.getByRole("button", { name: `Voir le modèle ${name} — ${type}`, exact: true });
       await opener.click();
       const dialog = page.getByRole("dialog", { name, exact: true });
       await expect(dialog).toBeVisible();
@@ -54,17 +84,11 @@ test("six modèles en grille et aperçu accessible sans appel métier @visual-12
       expect(await page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement?.closest("dialog")))).toBe(true);
       await page.keyboard.press("Shift+Tab");
       await expect(close).toBeFocused();
-      if (path === "/") await page.screenshot({ path: info.outputPath(`${name === "Noël traditionnel" ? "christmas" : name.toLowerCase().replaceAll(" ", "-")}-dialog.png`) });
       await page.keyboard.press("Escape");
       await expect(dialog).not.toBeVisible();
       await expect(opener).toBeFocused();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
-    if (path === "/") {
-      await gallery.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "start" }));
-      if (width >= 1200) for (const card of cards) await expect(card).toBeInViewport({ ratio: 1 });
-      await page.screenshot({ path: info.outputPath("models-viewport.png") });
-      await gallery.screenshot({ path: info.outputPath("models.png"), style: "header.sticky { visibility: hidden !important; }" });
     }
   }
   expect(mutations).toEqual([]);
@@ -72,84 +96,73 @@ test("six modèles en grille et aperçu accessible sans appel métier @visual-12
   expect(errors).toEqual([]);
 });
 
-test("galerie : accès aux aperçus saisonniers à 1280 × 600 @visual-1280", async ({ page }, info) => {
+test("galerie : accès aux aperçus des roues à 1280 × 600 @visual-1280", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Contrôle de hauteur sur ordinateur");
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto("/#modeles");
   const gallery = page.locator("#modeles");
-  for (const name of ["Noël traditionnel", "Halloween"]) {
-    const opener = gallery.getByRole("button", { name: `Voir le modèle ${name} — Roue de la fortune` });
+  for (const name of ["Signature", "Beauty Pop"]) {
+    const opener = gallery.getByRole("button", { name: `${name} Roue de la fortune` });
     await opener.click();
     const dialog = page.getByRole("dialog", { name, exact: true });
     const close = dialog.getByRole("button", { name: "Fermer l’aperçu du modèle" });
     await expect(close).toBeInViewport({ ratio: 1 });
-    await page.screenshot({ path: info.outputPath(`seasonal-600-${name === "Halloween" ? "halloween" : "christmas"}.png`) });
+    await page.screenshot({ path: info.outputPath(`models-600-${name}.png`) });
     await close.click();
     await expect(opener).toBeFocused();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
 });
 
-test("l’accueil expose les bons secteurs et un suivi compact", async ({ page }, info) => {
+test("l’accueil expose son parcours, les secteurs et un tableau de suivi explicite", async ({ page }, info) => {
   await page.goto("/");
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
-  const hero = page.getByRole("region", { name: /Donnez à vos clients/ });
-  await expect(hero.getByRole("link", { name: "Essayer gratuitement", exact: true })).toHaveAttribute("href", "https://app.okado.app/inscription");
-  await expect(hero.getByRole("link")).toHaveCount(1);
-  await expect(hero.locator("img, figure")).toHaveCount(0);
-  await expect(hero).toContainText("Vos clients scannent, jouent et peuvent gagner un cadeau");
-  await expect(hero).toContainText("30 jours sans carte bancaire, sans engagement.");
+  const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
+  await expect(hero.getByRole("link", { name: "Créer mon premier jeu", exact: true })).toHaveAttribute("href", "https://app.okado.app/inscription");
+  await expect(hero.getByRole("link", { name: "Voir comment ça marche", exact: true })).toHaveAttribute("href", "#fonctionnement");
+  await expect(hero.getByRole("link")).toHaveCount(2);
+  await expect(hero.getByRole("img")).toHaveCount(1);
+  await expect(hero.getByRole("img", { name: /Commerçante souriante/ })).toBeVisible();
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName("Faites jouer vos clients. Donnez-leur envie de revenir.");
+  await expect(hero).toContainText("Vos clients jouent grâce à un simple QR code, sans application.");
+  await expect(hero.locator("ul[aria-label='Conditions de l’essai Okado'] > li")).toHaveText(["30 jours gratuits", "Sans carte bancaire", "Sans engagement"]);
   await expect(hero).not.toContainText(/Voir la démo|Jeux interactifs|Jeux personnalisables|Lots maîtrisés|Retraits suivis/);
-  await expect(page.locator("#demo").getByRole("heading", { level: 2 })).toHaveText("Essayez le parcours de vos clients");
+  await expect(page.locator("#benefices")).toBeVisible();
+  await expect(page.locator("#fonctionnement")).toBeVisible();
+  await expect(page.locator("#demo").getByRole("heading", { level: 2 })).toHaveText("À vous de jouer !");
   await expect(page.locator("#demo").getByTestId("demo-phone")).toHaveCount(1);
   const sectors = page.locator("#cas-usage");
   for (const [label, href] of [["Explorer la beauté", "/instituts-beaute"], ["Explorer la restauration", "/restaurants"], ["Essayer le ticket boutique", "#demo-retail"]]) {
     await expect(sectors.getByRole("link", { name: label })).toHaveAttribute("href", href);
   }
-  await expect(page.locator("#suivi dt")).toHaveText(["Participations", "Gains attribués", "Lots récupérés"]);
+  await expect(page.locator("#suivi dt")).toHaveText(["Probabilité", "Stock", "Coût estimé"]);
   await expect(page.locator("#suivi")).toContainText("Il ne prouve pas, à lui seul, une vente supplémentaire");
   await expect(page.locator("#suivi").getByTestId("merchant-digest-example")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("home-hero.png") });
   await page.locator("#fonctionnalites").screenshot({ path: info.outputPath("gift-suggestions.png"), style: "header.sticky { visibility: hidden !important; }" });
 });
 
-test("hero centré : respiration, CTA et entrée de démo visibles @visual-1280", async ({ page }, info) => {
+test("hero Creative Editorial : texte, CTA et visuels sans débordement @visual-1280", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "La matrice complète est exécutée une seule fois.");
-  test.setTimeout(45_000);
+  test.setTimeout(90_000);
   const measurements: object[] = [];
-  for (const [width, height] of [[320, 740], [360, 800], [390, 844], [768, 1024], [1280, 720], [1280, 600], [1440, 900]]) {
+  for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [1280, 600], [1024, 900], [768, 1024], [390, 844], [320, 844]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
-    const hero = page.getByRole("region", { name: /Donnez à vos clients/ });
-    const intro = (await hero.locator("div").first().boundingBox())!;
-    const cta = (await hero.getByRole("link", { name: "Essayer gratuitement", exact: true }).boundingBox())!;
-    const conditions = hero.getByText("30 jours sans carte bancaire, sans engagement.", { exact: true });
-    const frame = (await page.locator('#demo [class*="workspace"]').boundingBox())!;
-    const demoHeading = (await page.locator("#demo").getByRole("heading", { level: 2 }).boundingBox())!;
-    const heroBounds = (await hero.boundingBox())!;
-    const toolbar = (await page.locator('#demo [class*="compactToolbar"]').boundingBox())!;
-    expect(Math.abs(heroBounds.x - frame.x)).toBeLessThan(1);
-    expect(Math.abs(heroBounds.width - frame.width)).toBeLessThan(1);
-    expect(Math.round(toolbar.y - heroBounds.y - heroBounds.height)).toBe(width < 768 ? 24 : 32);
-    expect(Math.round(frame.y - toolbar.y - toolbar.height)).toBe(20);
-    expect(cta.y).toBeGreaterThanOrEqual(intro.y + intro.height + 24);
-    expect(Math.abs(cta.x + cta.width / 2 - width / 2)).toBeLessThan(1);
-    expect(Math.abs(intro.x + intro.width / 2 - width / 2)).toBeLessThan(1);
-    await expect(hero.locator("h1")).toHaveCSS("text-align", "center");
-    await expect(conditions).toBeInViewport({ ratio: 1 });
-    await expect(hero.getByRole("link")).toHaveCount(1);
-    await expect(hero.locator("img, figure")).toHaveCount(0);
-    if (width === 390) expect(demoHeading.y + demoHeading.height).toBeLessThan(844);
-    if (width >= 1280) expect(heroBounds.height).toBeGreaterThan(420);
-    if (width === 1440) {
-      expect(frame.y).toBeLessThan(900);
-      const title = hero.locator("h1");
-      const lineHeight = await title.evaluate(el => parseFloat(getComputedStyle(el).lineHeight));
-      expect((await title.boundingBox())!.height).toBeCloseTo(lineHeight * 2, 0);
-    }
-    measurements.push({ width, height, heroHeight: heroBounds.height, ctaY: cta.y, demoHeadingY: demoHeading.y, frameY: frame.y });
+    const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
+    const title = (await hero.getByRole("heading", { level: 1 }).boundingBox())!;
+    const stage = (await hero.locator("figure").boundingBox())!;
+    const primary = (await hero.getByRole("link", { name: "Créer mon premier jeu" }).boundingBox())!;
+    const secondary = (await hero.getByRole("link", { name: "Voir comment ça marche" }).boundingBox())!;
+    if (width >= 1200) expect(stage.x).toBeGreaterThan(title.x + title.width);
+    else expect(stage.y).toBeGreaterThan(secondary.y + secondary.height);
+    expect(primary.y).toBeGreaterThan(title.y + title.height);
+    await expect(hero.getByRole("img")).toHaveCount(1);
+    await expect.poll(() => hero.getByRole("img").evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    measurements.push({ width, height, title, stage });
     await page.screenshot({ path: info.outputPath(`hero-${width}x${height}.png`) });
   }
   await info.attach("hero-layout", { body: JSON.stringify(measurements, null, 2), contentType: "application/json" });

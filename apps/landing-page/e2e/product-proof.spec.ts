@@ -18,7 +18,10 @@ test("la démo reste locale et ne propose plus de validation marchand", async ({
     const demo = page.locator("#demo");
     await expect(demo.getByTestId("merchant-redemption-demo")).toHaveCount(0);
     await expect(demo).not.toContainText(/validation du retrait|Simuler la validation par PIN/);
-    const kpis = await demo.locator("dl").first().innerText();
+    const kpisSummary = demo.locator("dl").first();
+    if (path === "/") await expect(demo.locator("dl")).toHaveCount(0);
+    else await expect(kpisSummary).toBeVisible();
+    const kpis = path === "/" ? null : await kpisSummary.innerText();
     const storage = await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage)]);
     await demo.getByRole("button", { name: "Jouer", exact: true }).click();
     await demo.getByRole("button", { name: "Jouer maintenant" }).click();
@@ -29,7 +32,7 @@ test("la démo reste locale et ne propose plus de validation marchand", async ({
     await expect(demo.getByRole("button", { name: "Voir l’e-mail" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(demo.getByRole("heading", { name: "Votre e-mail de gain" })).toBeFocused();
-    expect(await demo.locator("dl").first().innerText()).toBe(kpis);
+    if (kpis !== null) expect(await demo.locator("dl").first().innerText()).toBe(kpis);
     expect(await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage)])).toEqual(storage);
     await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
     await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeFocused();

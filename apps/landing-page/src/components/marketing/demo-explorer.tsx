@@ -1,9 +1,11 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { beautyDemoRewards, demoSectors, isBeautyDemoSpecialty, type DemoSector } from "@/lib/demo-examples";
 import { captureMarketingEvent } from "@/lib/marketing-analytics";
+import { APP_URL } from "@/lib/site";
 import { LandingDemo } from "./landing-demo";
+import { PrimaryButton } from "./primary-button";
 import styles from "./landing-demo.module.css";
 
 function subscribe(onChange: () => void) {
@@ -14,22 +16,57 @@ function subscribe(onChange: () => void) {
 // Native fragment links preserve attribution and static rendering. Only known
 // editorial IDs can change the simulation; nothing is saved or sent to an API.
 export function DemoExplorer({ sector, compact = false }: { sector?: DemoSector; compact?: boolean }) {
+  const [choice, setChoice] = useState<{ sector: DemoSector; mechanic: "wheel" | "scratch" }>();
+  const [flow, setFlow] = useState<{ scenario: string; stage: 0 | 1 | 2 }>({ scenario: "", stage: 0 });
   const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => "");
   const requested = hash.replace(/^#demo-/, "");
   const specialty = isBeautyDemoSpecialty(requested) && sector === "beauty" ? requested : undefined;
   const variant = specialty ? "beauty" : demoSectors.find(item => item.id === requested && (!sector || item.id === sector))?.id ?? sector ?? "restaurant";
+  const mechanic = choice?.sector === variant ? choice.mechanic : variant === "retail" ? "scratch" : "wheel";
   const selection = specialty ?? variant;
+  const scenario = `${selection}-${mechanic}`;
+  const stage = flow.scenario === scenario ? flow.stage : 0;
+  const reportStage = useCallback((next: 0 | 1 | 2) => setFlow({ scenario, stage: next }), [scenario]);
   const sectorChoices = !sector ? <nav className={styles.sectorChoices} aria-label="Activité de la démo">
     {demoSectors.map(item => <a key={item.id} href={`#demo-${item.id}`} aria-label={item.label} aria-current={variant === item.id ? "true" : undefined}
-      onClick={() => captureMarketingEvent("marketing_cta_clicked", { cta: "select_demo_sector", location: "demo_selector", variant: item.id, destination: "/" })}><span className={styles.sectorFull}>{item.label}</span><span className={styles.sectorShort}>{item.id === "beauty" ? "Beauté" : item.id === "restaurant" ? "Restaurant" : "Boutique"}</span></a>)}
+      onClick={() => { reportStage(0); captureMarketingEvent("marketing_cta_clicked", { cta: "select_demo_sector", location: "demo_selector", variant: item.id, destination: "/" }); }}>{item.label}</a>)}
   </nav> : specialty ? <p className={styles.selectedSpecialty}>Exemple · {beautyDemoRewards[specialty].label} <a href="#demo-beauty">Revenir à la démo beauté générale</a></p> : null;
 
   return <div className={`${styles.explorer}${compact ? ` ${styles.explorerCompact}` : ""}`}>
     {(sector === "beauty" ? ["beauty", ...Object.keys(beautyDemoRewards)] : demoSectors.map(item => item.id)).map(id =>
       <span key={id} id={`demo-${id}`} className={styles.anchor} aria-hidden="true" />)}
-    {compact ? <div className={styles.compactToolbar}>
-      <header className={styles.heading}><h2>Essayez le parcours de vos clients</h2></header>
-      {sectorChoices}
+    {compact ? <div className={styles.homeExperience}>
+      <div className={styles.homeControls}>
+        <header className={styles.homeHeading}>
+          <h2>À vous de jouer !</h2>
+          <p>Essayez une roue ou un ticket, puis découvrez votre gain.</p>
+        </header>
+        {sectorChoices}
+        <div role="group" aria-label="Type de jeu" className={styles.mechanicChoices}>
+          {(["wheel", "scratch"] as const).map(type => (
+            <button key={type} type="button" aria-pressed={mechanic === type}
+              onClick={() => { setChoice({ sector: variant, mechanic: type }); reportStage(0); }}>
+              {type === "wheel" ? "Roue de la fortune" : "Ticket à gratter"}
+            </button>
+          ))}
+        </div>
+        <aside className={`${styles.homeStory}${stage === 2 ? "" : ` ${styles.homeStoryIntro}`}`} data-testid="demo-context-card" aria-live="polite" aria-atomic="true">
+          {stage === 2 ? <>
+            <p className={styles.homeStoryEyebrow}>Le parcours de vos clients</p>
+            <h3>Imaginez cette expérience avec votre propre marque.</h3>
+            <p>Personnalisez votre jeu, choisissez vos cadeaux et préparez votre affiche QR code.</p>
+            <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="demo_complete">
+              Créer un jeu comme celui-ci
+            </PrimaryButton>
+          </> : <>
+            <p className={styles.homeStoryEyebrow}>Du QR code au cadeau</p>
+            <p>Suivez le parcours du jeu jusqu’à la confirmation et à l’e-mail de gain.</p>
+          </>}
+        </aside>
+      </div>
+      <div className={styles.homeGame}>
+        <LandingDemo key={scenario} variant={variant} specialty={specialty} hideHeading homepage mechanic={mechanic} onStageChange={reportStage} />
+      </div>
     </div> : <>
       <header className={styles.heading}>
         <p className={styles.eyebrow}>Démo interactive</p>
@@ -38,6 +75,6 @@ export function DemoExplorer({ sector, compact = false }: { sector?: DemoSector;
       </header>
       {sectorChoices}
     </>}
-    <LandingDemo key={selection} variant={variant} specialty={specialty} hideHeading />
+    {!compact && <LandingDemo key={selection} variant={variant} specialty={specialty} hideHeading />}
   </div>;
 }

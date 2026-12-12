@@ -1,48 +1,252 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { Expand, X } from "lucide-react";
-import { gameModels, homeGameModels, type GameModel } from "@/lib/marketing-examples";
+import Image from "next/image";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { PrimaryButton } from "./primary-button";
+import { APP_URL } from "@/lib/site";
+import { gameModels, type GameModel } from "@/lib/marketing-examples";
 import { captureMarketingEvent } from "@/lib/marketing-analytics";
-import { GamePreview } from "./game-preview";
 import styles from "./showcase.module.css";
+import catalog from "@/lib/homepage-template-catalog.json";
+
+type HomepageTemplate = {
+  id: string;
+  name: string;
+  gameType: "wheel" | "scratch";
+  sectors: string[];
+  previewBackground: string;
+  preview: string;
+  width: number;
+  height: number;
+  description: string;
+};
+
+type Activity = "all" | "restaurant" | "beauty" | "retail" | "travel";
+type Mechanic = "all" | "wheel" | "scratch";
+type GallerySelection = GameModel | HomepageTemplate;
+
+const homepageTemplates = catalog as HomepageTemplate[];
+const activities: Array<{ id: Activity; label: string }> = [
+  { id: "all", label: "Toutes" },
+  { id: "restaurant", label: "Restaurants & cafés" },
+  { id: "beauty", label: "Beauté & bien-être" },
+  { id: "retail", label: "Boutiques & commerces" },
+  { id: "travel", label: "Voyages & tourisme" },
+];
+const mechanics: Array<{ id: Mechanic; label: string }> = [
+  { id: "all", label: "Tous" },
+  { id: "wheel", label: "Roue de la fortune" },
+  { id: "scratch", label: "Ticket à gratter" },
+];
+
+function isHomepageTemplate(model: GallerySelection): model is HomepageTemplate {
+  return "preview" in model;
+}
+
+function mechanicLabel(type: string) {
+  return type === "wheel" ? "Roue de la fortune" : "Ticket à gratter";
+}
+
+function HomepagePreview({ model, eager = false, sizes }: { model: HomepageTemplate; eager?: boolean; sizes: string }) {
+  return (
+    <div className={styles.homeModelPhone} style={{ backgroundColor: model.previewBackground }}>
+      <Image
+        src={model.preview}
+        alt=""
+        width={model.width}
+        height={model.height}
+        sizes={sizes}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : undefined}
+        quality={82}
+      />
+    </div>
+  );
+}
 
 export function TemplateGallery({ multisector = false }: { multisector?: boolean }) {
-  const models = multisector ? homeGameModels : gameModels;
+  const [activity, setActivity] = useState<Activity>("all");
+  const [mechanic, setMechanic] = useState<Mechanic>("all");
+  const [selected, setSelected] = useState<GallerySelection | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
-  const [selected, setSelected] = useState<GameModel | null>(null);
+  const rail = useRef<HTMLDivElement>(null);
   const id = useId();
+  const filteredTemplates = homepageTemplates.filter((model) => {
+    const matchesActivity = activity === "all" || model.sectors.includes(activity);
+    const matchesMechanic = mechanic === "all" || model.gameType === mechanic;
+    return matchesActivity && matchesMechanic;
+  });
 
   useEffect(() => {
     if (selected && !dialog.current?.open) dialog.current?.showModal();
   }, [selected]);
 
+  useEffect(() => {
+    rail.current?.scrollTo({ left: 0, behavior: "auto" });
+  }, [activity, mechanic]);
+
+  function openPreview(model: GallerySelection, button: HTMLButtonElement) {
+    opener.current = button;
+    setSelected(model);
+    captureMarketingEvent("marketing_cta_clicked", {
+      cta: "model_preview",
+      location: "models",
+      variant: model.id,
+      destination: "#modeles",
+    });
+  }
+
+  function scrollRail(direction: -1 | 1) {
+    if (!rail.current) return;
+    rail.current.scrollBy({
+      left: direction * Math.max(rail.current.clientWidth * 0.84, 260),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }
+
+  function handleRailKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      scrollRail(event.key === "ArrowRight" ? 1 : -1);
+    }
+  }
+
   return (
     <section id="modeles" aria-labelledby={`${id}-title`} className={`${styles.container} ${styles.section} ${styles.gallerySection}`}>
       <div className={styles.sectionTop}>
-        <div><p className={styles.eyebrow}>Les modèles Okado</p><h2 id={`${id}-title`} className={styles.heading}>Un jeu qui ressemble<br className={styles.modelTitleBreak} /> à votre établissement.</h2></div>
+        <div>
+          <p className={styles.eyebrow}>Les modèles Okado</p>
+          <h2 id={`${id}-title`} className={`${styles.heading} ${multisector ? styles.homeModelHeading : ""}`}>
+            {multisector ? "Un jeu aussi unique que votre commerce." : "Un jeu qui ressemble à votre établissement."}
+          </h2>
+        </div>
       </div>
-      <p className={styles.intro}>Choisissez un univers graphique. Ajoutez votre logo, vos textes et vos lots. Roue ou ticket à gratter, la surprise porte votre signature.</p>
-      <div id={`${id}-models`} className={styles.modelGrid} role="region" aria-label="Galerie des modèles de jeux">
-        {models.map(model => <article key={model.id} className={styles.modelCard}>
-          <button type="button" className={styles.modelButton} aria-label={`Voir le modèle ${model.name} — ${model.type}`} onClick={event => {
-            opener.current = event.currentTarget;
-            setSelected(model);
-            captureMarketingEvent("marketing_cta_clicked", { cta: "model_preview", location: "models", variant: model.id, destination: "#modeles" });
-          }}>
-            <div className={styles.modelArt}><GamePreview model={model} sizes="(min-width: 1200px) 116px, (min-width: 768px) 164px, (min-width: 360px) 116px, 96px" /></div>
-            <div className={styles.modelCopy}><strong>{model.name}</strong><span>{model.type}</span><small>Agrandir</small><Expand size={17} aria-hidden="true" /></div>
-          </button>
-        </article>)}
-      </div>
-      <p className={styles.note}>{multisector ? "Des univers Beauté, restaurant et fêtes de saison, avec enseignes et lots fictifs." : "Une sélection de la collection Beauté, avec enseigne et lots fictifs. D’autres modèles sont disponibles pour les autres activités."} Sélectionnez un modèle pour l’agrandir. Les options de couleur et de fond varient selon le modèle.</p>
-      <dialog ref={dialog} className={styles.dialog} aria-labelledby={`${id}-dialog-title`}
-        onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}
-        onClose={() => { setSelected(null); opener.current?.focus({ preventScroll: true }); }}>
-        <div className={styles.dialogTop}><h3 id={`${id}-dialog-title`}>{selected?.name}</h3><button type="button" aria-label="Fermer l’aperçu du modèle" onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true" /></button></div>
-        {selected ? <><div className={styles.dialogArt}><GamePreview model={selected} eager sizes="228px" /></div><p className={styles.note}>{selected.type} · Exemple fictif. Logo, textes et lots personnalisables ; les options de couleur et de fond dépendent du modèle.</p></> : null}
+      <p className={styles.intro}>
+        Découvrez les univers disponibles dans Okado. Ajoutez votre logo, vos textes et vos lots, puis choisissez la roue ou le ticket qui vous ressemble.
+      </p>
+
+      {multisector ? (
+        <>
+          <div className={styles.homeModelControls}>
+            <div className={styles.homeModelFilterGroup} role="group" aria-label="Filtrer par activité">
+              <span>Votre activité</span>
+              <div className={styles.homeModelFilters}>
+                {activities.map((item) => (
+                  <button key={item.id} type="button" aria-pressed={activity === item.id} onClick={() => setActivity(item.id)}>
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className={styles.homeModelFilterGroup} role="group" aria-label="Filtrer par mécanique">
+              <span>Votre jeu</span>
+              <div className={styles.homeModelFilters}>
+                {mechanics.map((item) => (
+                  <button key={item.id} type="button" aria-pressed={mechanic === item.id} onClick={() => setMechanic(item.id)}>
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.homeModelNav}>
+            <span className={styles.homeModelCount} aria-live="polite">{filteredTemplates.length} modèles</span>
+            <button type="button" aria-label="Modèles précédents" aria-controls={`${id}-rail`} onClick={() => scrollRail(-1)}>
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+            <button type="button" aria-label="Modèles suivants" aria-controls={`${id}-rail`} onClick={() => scrollRail(1)}>
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+          </div>
+          {filteredTemplates.length ? (
+            <div
+              ref={rail}
+              id={`${id}-rail`}
+              className={styles.homeModelRail}
+              role="region"
+              aria-label="Galerie des modèles Okado, faites défiler avec les flèches"
+              tabIndex={0}
+              onKeyDown={handleRailKeyDown}
+            >
+              {filteredTemplates.map((model) => (
+                <article key={model.id} className={styles.homeModelCard}>
+                  <button
+                    type="button"
+                    className={styles.homeModelOpen}
+                    onClick={(event) => openPreview(model, event.currentTarget)}
+                  >
+                    <div className={styles.homeModelArt}>
+                      <HomepagePreview model={model} sizes="(min-width: 768px) 182px, (min-width: 390px) 174px, 158px" />
+                    </div>
+                    <div className={styles.homeModelCopy}>
+                      <strong>{model.name}</strong>
+                      <span>{mechanicLabel(model.gameType)}</span>
+                      <Expand size={18} aria-hidden="true" />
+                    </div>
+                  </button>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className={styles.homeModelEmpty} role="status">Aucun modèle ne correspond à ces filtres. Choisissez une autre activité ou mécanique.</p>
+          )}
+          <p className={styles.note}>Ajoutez votre logo, adaptez les textes et choisissez vos lots. Les options de couleur et de fond dépendent du modèle.</p>
+        </>
+      ) : (
+        <div className={styles.modelGrid} role="region" aria-label="Galerie des modèles de jeux">
+          {gameModels.map((model) => (
+            <article key={model.id} className={styles.modelCard}>
+              <button type="button" className={styles.modelButton} aria-label={`Voir le modèle ${model.name} — ${model.type}`} onClick={(event) => openPreview(model, event.currentTarget)}>
+                <div className={styles.modelArt}><LegacyPreview model={model} /></div>
+                <div className={styles.modelCopy}><strong>{model.name}</strong><span>{model.type}</span><small>Agrandir</small><Expand size={17} aria-hidden="true" /></div>
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <dialog
+        ref={dialog}
+        className={multisector ? styles.homeModelDialog : styles.dialog}
+        aria-labelledby={`${id}-dialog-title`}
+        onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}
+        onClose={() => { setSelected(null); opener.current?.focus({ preventScroll: true }); }}
+      >
+        <div className={multisector ? styles.homeModelDialogTop : styles.dialogTop}>
+          <h3 id={`${id}-dialog-title`}>{selected?.name}</h3>
+          <button type="button" aria-label="Fermer l’aperçu du modèle" onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true" /></button>
+        </div>
+        {selected ? (
+          <>
+            <div className={styles.dialogArt}>
+              {isHomepageTemplate(selected)
+                ? <HomepagePreview model={selected} eager sizes="(min-width: 720px) 300px, 74vw" />
+                : <LegacyPreview model={selected} eager sizes="228px" />}
+            </div>
+            {multisector ? (
+              <>
+                <p className={styles.note}>{mechanicLabel(isHomepageTemplate(selected) ? selected.gameType : "wheel")} · Personnalisez le logo, les textes et les lots selon le modèle.</p>
+                <PrimaryButton href={`${APP_URL}/inscription`} appearance="text" trackingName="start_trial" trackingLocation="model_preview" trackingVariant={selected.id}>
+                  Créer mon jeu
+                </PrimaryButton>
+              </>
+            ) : (
+              <p className={styles.note}>{isHomepageTemplate(selected) ? mechanicLabel(selected.gameType) : selected.type} · Exemple fictif. Logo, textes et lots personnalisables ; les options de couleur et de fond dépendent du modèle.</p>
+            )}
+          </>
+        ) : null}
       </dialog>
     </section>
+  );
+}
+
+function LegacyPreview({ model, eager = false, sizes = "208px" }: { model: GameModel; eager?: boolean; sizes?: string }) {
+  return (
+    <div className={styles.phone}>
+      <Image src={model.image} alt={`Rendu Okado du modèle ${model.name} — ${model.type}`} sizes={sizes} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} />
+    </div>
   );
 }

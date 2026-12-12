@@ -1,11 +1,113 @@
 import { expect, test } from "@playwright/test";
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 import { beautyDemoRewards } from "../src/lib/demo-examples";
+import catalog from "../src/lib/homepage-template-catalog.json";
 
 test.beforeEach(async ({ context, baseURL, page }) => {
   await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })), url: baseURL! }]);
   await context.route("**/_vercel/insights/**", route => route.abort());
   await page.emulateMedia({ reducedMotion: "reduce" });
+});
+
+test("les six parcours d’accueil gardent lot, e-mail, inscription et redémarrage cohérents", async ({ page }, testInfo) => {
+  test.setTimeout(90000);
+  const outgoing: string[] = [];
+  const errors: string[] = [];
+  page.on("request", request => { if (request.method() !== "GET") outgoing.push(request.url()); });
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/?utm_source=da06_e2e&utm_campaign=six_combinations");
+  await page.evaluate(() => {
+    document.addEventListener("click", (event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("#demo a") : null;
+      if (link && new URL(link.href).origin === "https://app.okado.app") event.preventDefault();
+    }, true);
+  });
+
+  const demo = page.locator("#demo");
+  const sectors = page.getByRole("navigation", { name: "Activité de la démo" });
+  const mechanics = demo.getByRole("group", { name: "Type de jeu" });
+  const scenarios = [
+    ["Restaurants & cafés", "Le bistro", "1 dessert"],
+    ["Beauté & bien-être", "L’atelier beauté", "un soin découverte"],
+    ["Boutiques & commerces", "La petite boutique", "un produit découverte"],
+  ] as const;
+  let finalSignup = demo.getByRole("link", { name: /Créer un jeu comme celui-ci/ });
+
+  for (const [sector, business, reward] of scenarios) {
+    await sectors.getByRole("link", { name: sector, exact: true }).click();
+    await expect(sectors.getByRole("link", { name: sector, exact: true })).toHaveAttribute("aria-current", "true");
+    await expect(demo.getByTestId("demo-phone")).toContainText(business);
+
+    for (const [mechanic, gameType] of [["Roue de la fortune", "wheel"], ["Ticket à gratter", "scratch"]] as const) {
+      const mechanicButton = mechanics.getByRole("button", { name: mechanic, exact: true });
+      await mechanicButton.click();
+      await expect(mechanicButton).toHaveAttribute("aria-pressed", "true");
+      await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+      await demo.getByRole("button", { name: "Jouer maintenant", exact: true }).click();
+      if (gameType === "scratch") await demo.getByRole("button", { name: "Révéler le ticket", exact: true }).click();
+      await expect(demo.getByRole("heading", { name: new RegExp(`Félicitations.*${reward}`) })).toBeFocused();
+      await demo.getByLabel("Prénom de démonstration").fill("Camille");
+      await demo.getByLabel("E-mail de démonstration").fill("local-only@example.test");
+      await demo.getByRole("button", { name: "Recevoir mon gain", exact: true }).click();
+      await expect(demo.getByRole("heading", { name: "Votre gain est confirmé !" })).toBeFocused();
+      await demo.getByRole("button", { name: "Voir l’e-mail", exact: true }).click();
+      await expect(demo.getByTestId("demo-phone")).toContainText(reward);
+      await expect(demo.getByTestId("demo-phone")).not.toContainText("local-only@example.test");
+      finalSignup = demo.getByRole("link", { name: /Créer un jeu comme celui-ci/ });
+      await expect(finalSignup).toHaveAttribute("href", "https://app.okado.app/inscription");
+      if (sector === "Boutiques & commerces" && gameType === "scratch") {
+        await demo.getByTestId("demo-phone").screenshot({ path: testInfo.outputPath("da06-retail-scratch-email.png") });
+      }
+      await finalSignup.click();
+      await expect(finalSignup).toHaveAttribute("href", /app\.okado\.app\/inscription\?utm_source=da06_e2e&utm_campaign=six_combinations/);
+      if (!(sector === "Boutiques & commerces" && gameType === "scratch")) {
+        await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
+        await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeFocused();
+        await expect(demo.getByLabel("E-mail de démonstration")).toHaveCount(0);
+      }
+    }
+  }
+
+  expect(catalog).toHaveLength(40);
+  expect(outgoing).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("le téléphone de la démo garde des proportions smartphone et l’étape 4 reste sans mockup de téléphone", async ({ page }) => {
+  await page.goto("/");
+  const phone = page.locator("#demo").getByTestId("demo-phone");
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const box = await phone.boundingBox();
+    expect(box, `mockup visible à ${width}px`).not.toBeNull();
+    expect(box!.width / box!.height, `proportions smartphone à ${width}px`).toBeGreaterThanOrEqual(0.43);
+    expect(box!.width / box!.height, `proportions smartphone à ${width}px`).toBeLessThanOrEqual(0.49);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+
+  const stepFour = page.locator("#fonctionnement li").nth(3);
+  await expect(stepFour.locator('[data-how-it-works-illustration="prize-email"]')).toHaveCount(1);
+  await expect(stepFour.locator("img")).toHaveCount(1);
+});
+
+test("l’espace marchand ne chevauche pas les fonctionnalités aux largeurs responsive", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [320, 390, 412, 600, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const bounds = await page.evaluate(() => {
+      const tracking = document.querySelector("#suivi");
+      const features = document.querySelector("#fonctionnalites");
+      if (!tracking || !features) return null;
+      const trackingRect = tracking.getBoundingClientRect();
+      const featuresRect = features.getBoundingClientRect();
+      return {
+        trackingBottom: trackingRect.bottom + window.scrollY,
+        featuresTop: featuresRect.top + window.scrollY,
+      };
+    });
+    expect(bounds, `sections présentes à ${width}px`).not.toBeNull();
+    expect(bounds!.featuresTop, `pas de chevauchement à ${width}px`).toBeGreaterThanOrEqual(bounds!.trackingBottom);
+  }
 });
 
 test("les trois secteurs, lots et destinations restent cohérents sans collecte", async ({ page }, info) => {
@@ -14,14 +116,20 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   page.on("pageerror", error => errors.push(error.message));
   page.on("request", request => { if (request.method() !== "GET" || /posthog\.com/.test(request.url())) outgoing.push(request.url()); });
   await page.goto("/?utm_source=fixture&utm_campaign=multisector_607");
-  const models = page.locator("#modeles").getByRole("button", { name: /^Voir le modèle / });
-  await expect(models).toHaveCount(6);
-  await expect(models.nth(0)).toHaveAccessibleName("Voir le modèle Nude Élégance — Ticket à gratter");
-  await expect(models.nth(1)).toHaveAccessibleName("Voir le modèle Classique — Roue de la fortune");
-  await expect(models.nth(2)).toHaveAccessibleName("Voir le modèle Beauty Pop — Roue de la fortune");
-  await expect(page.locator("#modeles")).not.toContainText("Confetti");
-  await expect(models.nth(4)).toHaveAccessibleName("Voir le modèle Noël traditionnel — Roue de la fortune");
-  await expect(models.nth(5)).toHaveAccessibleName("Voir le modèle Halloween — Roue de la fortune");
+  const homepageGallery = page.locator("#modeles").getByRole("region", { name: /Galerie des modèles Okado/ });
+  await expect(homepageGallery.locator("article")).toHaveCount(catalog.length);
+  await expect(homepageGallery.locator("article").nth(0)).toContainText("Beauty Pop");
+  await expect(homepageGallery.locator("article").nth(1)).toContainText("Road trip");
+  await expect(homepageGallery.locator("article").nth(2)).toContainText("Signature");
+  await expect(homepageGallery.locator("article").nth(3)).toContainText("Vert bouteille & rubans");
+  await expect(homepageGallery).not.toContainText(/Confetti|Exemple fictif|données de démonstration/i);
+  const beautyFilter = page.locator("#modeles").getByRole("group", { name: "Filtrer par activité" });
+  await beautyFilter.getByRole("button", { name: "Beauté & bien-être" }).click();
+  const beautyModels = catalog.filter((model) => model.sectors.includes("beauty"));
+  await expect(homepageGallery.locator("article")).toHaveCount(beautyModels.length);
+  expect(await homepageGallery.locator("article strong").allTextContents()).toEqual(beautyModels.map((model) => model.name));
+  await beautyFilter.getByRole("button", { name: "Toutes" }).click();
+  await expect(homepageGallery.locator("article")).toHaveCount(catalog.length);
   const storage = await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage)]);
   const demo = page.locator("#demo");
   const choices = demo.getByRole("navigation", { name: "Activité de la démo" });
@@ -139,15 +247,15 @@ test("changer d’activité annule la rotation et respecte l’historique", asyn
   await expect(demo.getByTestId("demo-phone")).toContainText("Le bistro");
 });
 
-test("@visual-1280 hero compact et sélecteur accessible", async ({ page }, info) => {
+test("@visual-1280 hero produit et sélecteur accessible", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Une seule matrice visuelle.");
   for (const width of [320, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 720 });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    const hero = page.getByRole("region", { name: /Donnez à vos clients/ });
-    await expect(hero.locator("img, figure")).toHaveCount(0);
-    await expect(hero.getByRole("link")).toHaveCount(1);
+    const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
+    await expect(hero.getByRole("img")).toHaveCount(1);
+    await expect(hero.getByRole("link")).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: info.outputPath(`home-${width}.png`) });
     await page.goto("/#demo-retail");

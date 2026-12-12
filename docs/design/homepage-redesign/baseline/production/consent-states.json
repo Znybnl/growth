@@ -1,0 +1,89 @@
+{
+  "url": "https://www.okado.app/",
+  "capturedAt": "2026-12-02T17:33:57.177Z",
+  "preferencesVisibleBefore": true,
+  "preferencesVisibleAfterRefusal": false,
+  "choice": "Refuser",
+  "viewportScreenshots": [
+    "consent-open-1440-viewport.webp",
+    "consent-open-390-viewport.webp"
+  ],
+  "fullPageNoPreferences": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "file": "no-preferences/homepage-1920-full.webp"
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "file": "no-preferences/homepage-1440-full.webp"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "file": "no-preferences/homepage-1280-full.webp"
+    },
+    {
+      "width": 1024,
+      "height": 900,
+      "file": "no-preferences/homepage-1024-full.webp"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "file": "no-preferences/homepage-768-full.webp"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "file": "no-preferences/homepage-390-full.webp"
+    },
+    {
+      "width": 320,
+      "height": 760,
+      "file": "no-preferences/homepage-320-full.webp"
+    }
+  ],
+  "sectionsNoPreferences": [
+    {
+      "i": 0,
+      "heading": "Donnez à vos clients une bonne raison de revenir."
+    },
+    {
+      "i": 1,
+      "heading": "Réassurance"
+    },
+    {
+      "i": 2,
+      "heading": "Un jeu qui ressemble à votre établissement."
+    },
+    {
+      "i": 3,
+      "heading": "Pas d’idée de cadeau ? On vous aide."
+    },
+    {
+      "i": 4,
+      "heading": "Votre activité. Vos clients. Votre jeu."
+    },
+    {
+      "i": 5,
+      "heading": "Vos jeux, vos gains. Vous gardez la main."
+    },
+    {
+      "i": 6,
+      "heading": "Une offre simple. Des coûts explicites."
+    },
+    {
+      "i": 7,
+      "heading": "Les réponses avant de vous lancer."
+    },
+    {
+      "i": 8,
+      "heading": "Prêt à donner une nouvelle raison de revenir à vos clients ?"
+    }
+  ],
+  "analyticsConsentCookieSet": true,
+  "cookieValueNotRecorded": null,
+  "note": "Le refus masque le panneau et mémorise le choix ; la mesure cookieless reste indépendante du choix, conformément à #862. Aucun formulaire ou donnée personnelle saisi."
+}

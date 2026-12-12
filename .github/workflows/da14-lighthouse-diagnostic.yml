@@ -1,0 +1,193 @@
+name: DA-14 Lighthouse diagnostic
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Run only the local CLI smoke test, or the full comparison after it passes
+        required: true
+        default: smoke
+        type: choice
+        options:
+          - smoke
+          - compare
+      production_sha:
+        description: Exact currently deployed production application revision (required for compare)
+        required: false
+        type: string
+      candidate_sha:
+        description: Exact candidate application revision (required for compare)
+        required: false
+        type: string
+      reference_sha:
+        description: Optional before-lot-A reference revision for a three-target comparison
+        required: false
+        type: string
+  push:
+    tags:
+      - da14-lighthouse-smoke-*
+      - da14-lighthouse-compare-*
+      - da14-lighthouse-three-way-*
+
+permissions:
+  contents: read
+
+concurrency:
+  group: da14-lighthouse-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    name: Isolated production-build comparison
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      DA14_MODE: ${{ inputs.mode || ((startsWith(github.ref_name, 'da14-lighthouse-compare-') || startsWith(github.ref_name, 'da14-lighthouse-three-way-')) && 'compare' || 'smoke') }}
+      PRODUCTION_SHA: ${{ inputs.production_sha || ((startsWith(github.ref_name, 'da14-lighthouse-three-way-') || startsWith(github.ref_name, 'da14-lighthouse-compare-')) && '4f7fea71d047a76e4f821c2999a30617938896cd') || '' }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha || ((startsWith(github.ref_name, 'da14-lighthouse-compare-') || startsWith(github.ref_name, 'da14-lighthouse-three-way-')) && github.sha) || '' }}
+      REFERENCE_SHA: ${{ inputs.reference_sha || (startsWith(github.ref_name, 'da14-lighthouse-three-way-') && 'c66b25435ded359f106a66428f8c588309e36274') || '' }}
+    steps:
+      - name: Check out benchmark scripts
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: benchmark-tools
+          persist-credentials: false
+
+      - name: Use pinned Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+
+      - name: Install pinned Chrome for Testing
+        id: chrome
+        uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4
+        with:
+          # Lighthouse 13.4.1 is released for Chrome 152; keep the pair aligned.
+          chrome-version: 152.0.7977.82
+          install-dependencies: true
+
+      - name: Verify Chrome dynamic DevTools startup and cleanup
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          CHROME_VERSION: 152.0.7977.82
+          BENCHMARK_OUTPUT: ${{ runner.temp }}/da14-lighthouse
+        run: node benchmark-tools/scripts/da14/verify-chrome-startup.mjs
+
+      - name: Install pinned Lighthouse
+        run: npm install --global lighthouse@13.4.1
+
+      - name: Verify the benchmark toolchain
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          node --version
+          npm --version
+          lighthouse --version
+          "$CHROME_PATH" --version
+
+      - name: Audit a local fixture before any target build
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          BENCHMARK_OUTPUT: ${{ runner.temp }}/da14-lighthouse
+        run: node benchmark-tools/scripts/da14/verify-lighthouse-cli.mjs
+
+      - name: Require explicit comparison revisions
+        if: env.DA14_MODE == 'compare'
+        env:
+          PRODUCTION_SHA: ${{ env.PRODUCTION_SHA }}
+          CANDIDATE_SHA: ${{ env.CANDIDATE_SHA }}
+          REFERENCE_SHA: ${{ env.REFERENCE_SHA }}
+        run: |
+          test -n "$PRODUCTION_SHA"
+          test -n "$CANDIDATE_SHA"
+          if test -n "$REFERENCE_SHA"; then test "$REFERENCE_SHA" != "$PRODUCTION_SHA"; fi
+
+      - name: Check out the current production commit
+        if: env.DA14_MODE == 'compare'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.PRODUCTION_SHA }}
+          path: targets/production
+          persist-credentials: false
+
+      - name: Check out the exact candidate application commit
+        if: env.DA14_MODE == 'compare'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          path: targets/candidate
+          persist-credentials: false
+
+      - name: Check out the before-lot-A reference commit
+        if: env.DA14_MODE == 'compare' && env.REFERENCE_SHA != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REFERENCE_SHA }}
+          path: targets/before-lot-a
+          persist-credentials: false
+
+      - name: Install production dependencies from its lockfile
+        if: env.DA14_MODE == 'compare'
+        working-directory: targets/production
+        env:
+          npm_config_cache: ${{ runner.temp }}/npm-cache-production
+        run: npm ci
+
+      - name: Install candidate dependencies from its lockfile
+        if: env.DA14_MODE == 'compare'
+        working-directory: targets/candidate
+        env:
+          npm_config_cache: ${{ runner.temp }}/npm-cache-candidate
+        run: npm ci
+
+      - name: Install before-lot-A dependencies from its lockfile
+        if: env.DA14_MODE == 'compare' && env.REFERENCE_SHA != ''
+        working-directory: targets/before-lot-a
+        env:
+          npm_config_cache: ${{ runner.temp }}/npm-cache-before-lot-a
+        run: npm ci
+
+      - name: Build both landing applications for production
+        if: env.DA14_MODE == 'compare'
+        env:
+          NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
+          NEXT_PUBLIC_POSTHOG_ENABLED: "true"
+          NEXT_TELEMETRY_DISABLED: "1"
+          VERCEL_ENV: production
+          REFERENCE_SHA: ${{ env.REFERENCE_SHA }}
+        run: |
+          npm run build:landing --prefix targets/production
+          npm run build:landing --prefix targets/candidate
+          if test -n "$REFERENCE_SHA"; then npm run build:landing --prefix targets/before-lot-a; fi
+
+      - name: Run alternating Lighthouse profiles and the consent diagnostic
+        if: env.DA14_MODE == 'compare'
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          PRODUCTION_ROOT: ${{ github.workspace }}/targets/production
+          CANDIDATE_ROOT: ${{ github.workspace }}/targets/candidate
+      REFERENCE_ROOT: ${{ ((inputs.reference_sha || startsWith(github.ref_name, 'da14-lighthouse-three-way-')) && format('{0}/targets/before-lot-a', github.workspace)) || '' }}
+          PRODUCTION_SHA: ${{ env.PRODUCTION_SHA }}
+          CANDIDATE_SHA: ${{ env.CANDIDATE_SHA }}
+          REFERENCE_SHA: ${{ env.REFERENCE_SHA }}
+          BENCHMARK_OUTPUT: ${{ runner.temp }}/da14-lighthouse
+          NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
+          NEXT_PUBLIC_POSTHOG_ENABLED: "true"
+          NEXT_TELEMETRY_DISABLED: "1"
+          VERCEL_ENV: production
+        run: node benchmark-tools/scripts/da14/run-lighthouse-comparison.mjs
+
+      - name: Scan reports and traces before artifact upload
+        id: secret_scan
+        if: always()
+        run: node benchmark-tools/scripts/da14/scan-benchmark-artifacts.mjs "${{ runner.temp }}/da14-lighthouse"
+
+      - name: Preserve the complete benchmark evidence
+        if: always() && steps.secret_scan.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: da14-lighthouse-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/da14-lighthouse
+          if-no-files-found: warn
+          retention-days: 30

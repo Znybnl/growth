@@ -468,8 +468,12 @@ Un espace réservé sous le vrai `MerchantShell` protège les actions du wizard 
 le contrôle reste sous le menu mobile et les fenêtres métier. Marchand et
 administration (alertes incluses), 1280×720/600 et
 320/390 px : menu défilable, actions non recouvertes, ouverture au clavier,
-retour du focus et refus durable. Le site public conserve son contrôle flottant.
-Les captures doivent être inspectées ; API et analytics sont interceptées.
+retour du focus et refus durable. Le site public conserve son gestionnaire de
+cookies ; sur la page d’accueil, son lanceur flotte à partir de 1280 px et reste
+dans le flux normal en dessous pour ne pas recouvrir le contenu essentiel. Les
+tests responsive vérifient les indicateurs marchands aux largeurs 320, 390, 768,
+1024, 1280 et 1440 px. Les captures doivent être inspectées ; API et analytics
+sont interceptées.
 
 Suite #877 : `tests/analytics-consent-scenarios.ts` exerce les libellés
 « Continuer sans accepter » et « Accepter les cookies », les styles de boutons,

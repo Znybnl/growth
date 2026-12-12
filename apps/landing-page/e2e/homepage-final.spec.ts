@@ -1,0 +1,186 @@
+import { expect, test } from "@playwright/test";
+import axe from "axe-core";
+import {
+  ANALYTICS_CONSENT_COOKIE,
+  ANALYTICS_CONSENT_VERSION,
+} from "../src/lib/analytics-consent";
+import catalog from "../src/lib/homepage-template-catalog.json";
+
+test("recette finale accueil : galerie, simulateur et captures pleine page", async ({ page, context, baseURL }, info) => {
+  await context.addCookies([{
+    name: ANALYTICS_CONSENT_COOKIE,
+    value: encodeURIComponent(JSON.stringify({
+      version: ANALYTICS_CONSENT_VERSION,
+      choice: "rejected",
+      decidedAt: Date.now(),
+    })),
+    url: baseURL!,
+  }]);
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/");
+  const hero = page.locator("#hero");
+  const heroTitle = hero.locator("h1");
+  const heroTitleBox = await heroTitle.boundingBox();
+  expect(heroTitleBox).not.toBeNull();
+  if (page.viewportSize()!.width <= 359) {
+    expect(heroTitleBox!.x, "le titre conserve une marge lisible à 320 px").toBeGreaterThanOrEqual(16);
+  }
+  const heroPrimary = page.getByRole("link", { name: "Créer mon premier jeu" }).first();
+  const navigationPrimary = page.getByRole("link", { name: "Essai gratuit" });
+  const heroPalette = await hero.evaluate(element => getComputedStyle(element).getPropertyValue("--dplus-violet").trim());
+  const [heroButtonColor, navigationButtonColor] = await Promise.all([
+    heroPrimary.evaluate(element => getComputedStyle(element).backgroundColor),
+    navigationPrimary.evaluate(element => getComputedStyle(element).backgroundColor),
+  ]);
+  expect(heroPalette).toBe("#6c00f6");
+  expect(heroButtonColor).toBe(navigationButtonColor);
+  const heroVisualBackground = await hero.locator("figure").evaluate(element => getComputedStyle(element).backgroundColor);
+  expect(heroVisualBackground).toBe("rgb(250, 247, 242)");
+  const heroTitleFont = await heroTitle.evaluate(element => getComputedStyle(element).fontFamily);
+  expect(heroTitleFont).toMatch(/manrope/i);
+  await expect(page.getByAltText(/Commerçante souriante/)).toBeVisible();
+  const gallery = page.locator("#modeles");
+  const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
+  const activityFilter = gallery.getByRole("group", { name: "Filtrer par activité" });
+  const mechanicFilter = gallery.getByRole("group", { name: "Filtrer par mécanique" });
+  await expect(rail.locator("article")).toHaveCount(40);
+  await expect(rail.locator("article").nth(0)).toContainText("Beauty Pop");
+  await expect(rail.locator("article").nth(1)).toContainText("Road trip");
+  await expect(rail.locator("article").nth(2)).toContainText("Signature");
+  await expect(rail.locator("article").nth(3)).toContainText("Vert bouteille & rubans");
+  await expect(rail.getByRole("button", { name: /Signature Glossy/ })).toHaveCount(1);
+  await expect(gallery).not.toContainText(/Confetti|Exemple fictif|données de démonstration/i);
+  expect(catalog).toHaveLength(40);
+  const travelPositions = catalog.flatMap((model, index) => model.business === "travel" ? [index] : []);
+  expect(travelPositions).toHaveLength(8);
+  expect(travelPositions.slice(1).every((position, index) => position - travelPositions[index] <= 6), "les modèles de voyage sont répartis dans toute la galerie").toBe(true);
+  expect(await rail.evaluate(element => element.scrollWidth)).toBeGreaterThan(await rail.evaluate(element => element.clientWidth));
+
+  await mechanicFilter.getByRole("button", { name: "Roue de la fortune", exact: true }).click();
+  await expect(rail.locator("article")).toHaveCount(20);
+  const beautyWheel = gallery.getByRole("button", { name: "Beauty Pop Roue de la fortune", exact: true });
+  await beautyWheel.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Roue de la fortune");
+    await expect(dialog).not.toContainText(/Exemple fictif|données de démonstration/i);
+    await expect(dialog.getByRole("link", { name: "Créer mon jeu" })).toHaveAttribute("href", "https://app.okado.app/inscription");
+    await page.keyboard.press("Escape");
+  await expect(beautyWheel).toBeFocused();
+
+  await mechanicFilter.getByRole("button", { name: "Ticket à gratter", exact: true }).click();
+  await expect(rail.locator("article")).toHaveCount(20);
+  await activityFilter.getByRole("button", { name: "Boutiques & commerces", exact: true }).click();
+  const retailScratchCount = catalog.filter(model => (model.sectors.includes("all") || model.sectors.includes("retail")) && model.gameType === "scratch").length;
+  await expect(rail.locator("article")).toHaveCount(retailScratchCount);
+  await expect(rail.locator("article").first()).toContainText("Ticket à gratter");
+  await mechanicFilter.getByRole("button", { name: "Tous", exact: true }).click();
+  await activityFilter.getByRole("button", { name: "Toutes", exact: true }).click();
+
+  await expect.poll(() => rail.evaluate(element => element.scrollLeft)).toBe(0);
+  const firstCard = await rail.locator("article").nth(0).boundingBox();
+  const secondCard = await rail.locator("article").nth(1).boundingBox();
+  const railBox = await rail.boundingBox();
+  expect(firstCard && secondCard && railBox).not.toBeNull();
+  if (page.viewportSize()!.width < 768) {
+    expect(firstCard!.x + firstCard!.width).toBeLessThanOrEqual(railBox!.x + railBox!.width + 1);
+    expect(secondCard!.x).toBeLessThan(railBox!.x + railBox!.width);
+  } else if (page.viewportSize()!.width >= 1200) {
+    const fullyVisible = await rail.locator("article").evaluateAll((cards, bounds: { left: number; right: number }) => cards.filter(card => {
+      const box = card.getBoundingClientRect();
+      return box.left >= bounds.left - 1 && box.right <= bounds.right + 1;
+    }).length, { left: railBox!.x, right: railBox!.x + railBox!.width });
+    expect(fullyVisible).toBe(4);
+  }
+
+  await rail.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => rail.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  const keyboardPosition = await rail.evaluate(element => element.scrollLeft);
+  await gallery.getByRole("button", { name: "Modèles précédents" }).click();
+  await expect.poll(() => rail.evaluate(element => element.scrollLeft)).toBeLessThan(keyboardPosition);
+  await gallery.getByRole("button", { name: "Modèles suivants" }).click();
+  await expect.poll(() => rail.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+
+  await page.addScriptTag({ content: axe.source });
+  const audit = await page.evaluate(async () => {
+    const roots = [document.querySelector("#hero"), document.querySelector("#demo"), document.querySelector("#modeles")].filter((root): root is Element => root !== null);
+    const result = await (window as unknown as { axe: { run: (context: Element[]) => Promise<{ violations: Array<{ id: string; impact: string | null; nodes: Array<{ target: string[] }> }> }> } }).axe.run(roots);
+    return { violations: result.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(node => node.target) })) };
+  });
+  expect(audit.violations, JSON.stringify(audit.violations)).toEqual([]);
+
+  const demo = page.locator("#demo");
+  const scratch = demo.getByRole("button", { name: "Ticket à gratter", exact: true });
+  await scratch.click();
+  await expect(scratch).toHaveAttribute("aria-pressed", "true");
+  await demo.getByRole("button", { name: "Roue de la fortune", exact: true }).click();
+  await expect(scratch).toHaveAttribute("aria-pressed", "false");
+
+  const simulator = page.getByRole("region", { name: /rentable pour vous/ });
+  const result = simulator.locator("output");
+  const basket = simulator.getByRole("spinbutton", { name: "Panier moyen HT (€)" });
+  const rate = simulator.getByRole("spinbutton", { name: "Taux de marge (%)" });
+  const gift = simulator.getByRole("spinbutton", { name: "Coût du cadeau par achat supplémentaire (€)" });
+  await expect(result).toHaveText("2 achats supplémentaires par mois pour couvrir vos coûts.");
+  for (const [input, value, expected, reset] of [
+    [gift, "21", /doit être positive/, "4"],
+    [gift, "22", /doit être positive/, "4"],
+    [basket, "0", /doit être positive/, "35"],
+    [basket, "-1", /Vérifiez/, "35"],
+    [basket, "", /Vérifiez/, "35"],
+    [rate, "101", /Vérifiez/, "60"],
+    [basket, "39.99", /2 achats/, "35"],
+    [basket, "40", /1 achat supplémentaire/, "35"],
+  ] as const) {
+    await input.fill(value);
+    await expect(result).toHaveText(expected);
+    await input.fill(reset);
+  }
+  await page.evaluate(async step => {
+    document.documentElement.style.scrollBehavior = "auto";
+    const waitForPaint = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    let position = 0;
+    while (position < document.documentElement.scrollHeight) {
+      window.scrollTo(0, position);
+      await waitForPaint();
+      position += step;
+    }
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await waitForPaint();
+  }, Math.max(240, Math.round(page.viewportSize()!.height * 0.8)));
+  await page.locator("main img").evaluateAll(images => Promise.all(images.filter(image => !image.closest("#modeles")).map(image => {
+    const img = image as HTMLImageElement;
+    img.loading = "eager";
+    return img.decode();
+  })));
+  const howImages = await page.locator("[data-how-it-works-illustration]").evaluateAll(images => images.map(image => {
+    const img = image as HTMLImageElement;
+    const url = new URL(img.currentSrc);
+    const optimizedWidth = Number(url.searchParams.get("w"));
+    const timing = performance.getEntriesByName(img.currentSrc).at(-1) as PerformanceResourceTiming | undefined;
+    return { name: img.dataset.howItWorksIllustration, naturalWidth: img.naturalWidth, renderedWidth: img.getBoundingClientRect().width, optimizedWidth, transferSize: timing?.transferSize ?? 0 };
+  }));
+  expect(howImages, "les quatre illustrations sont chargées").toHaveLength(4);
+  expect(howImages.every(image => image.naturalWidth > 0 && image.transferSize > 0), "les illustrations ont été réellement téléchargées").toBe(true);
+  if (page.viewportSize()!.width <= 600) {
+    expect(howImages.every(image => image.optimizedWidth >= image.renderedWidth * 0.85), "la source mobile est adaptée à la largeur réellement affichée").toBe(true);
+  }
+  await page.addStyleTag({ content: "main.okado-dplus > section { content-visibility: visible !important; contain-intrinsic-size: none !important; }" });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  expect(errors).toEqual([]);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator("#hero").screenshot({ path: info.outputPath("hero.png"), animations: "disabled" });
+  await page.screenshot({ path: info.outputPath("accueil.png"), fullPage: true, animations: "disabled" });
+
+  const canadaPage = await context.newPage();
+  await canadaPage.goto("/?country=CA");
+  const canadaSimulator = canadaPage.getByRole("region", { name: /rentable pour vous/ });
+  await expect(canadaPage.getByText("CAD / mois")).toBeVisible();
+  await expect(canadaPage.getByText("Prix affiché pour le Canada. Taxes calculées au moment de la facturation.")).toBeVisible();
+  await expect(canadaSimulator.getByText("Abonnement France · 20 € HT par mois.")).toBeVisible();
+  const canadaBasket = canadaSimulator.getByRole("spinbutton", { name: "Panier moyen HT (€)" });
+  await canadaBasket.fill("40");
+  await expect(canadaSimulator.locator("output")).toHaveText("1 achat supplémentaire par mois pour couvrir vos coûts.");
+  await canadaPage.close();
+});

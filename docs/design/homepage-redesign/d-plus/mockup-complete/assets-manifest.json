@@ -1,0 +1,682 @@
+{
+  "generatedAt": "2026-12-04T12:40:17.091Z",
+  "note": "Crops optimized specifically for the isolated D+ static mockup. Merchant screens are authentic local captures with synthetic data; all photography is illustrative.",
+  "assets": [
+    {
+      "file": "photos/vis-11-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 121220
+    },
+    {
+      "file": "photos/vis-11-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 94762
+    },
+    {
+      "file": "photos/vis-10-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 142390
+    },
+    {
+      "file": "photos/vis-10-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 71442
+    },
+    {
+      "file": "photos/vis-30-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 138348
+    },
+    {
+      "file": "photos/vis-30-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 114490
+    },
+    {
+      "file": "photos/vis-31-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 153940
+    },
+    {
+      "file": "photos/vis-31-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 110464
+    },
+    {
+      "file": "photos/vis-32-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 183848
+    },
+    {
+      "file": "photos/vis-32-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 118202
+    },
+    {
+      "file": "photos/vis-33-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 174598
+    },
+    {
+      "file": "photos/vis-33-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 129936
+    },
+    {
+      "file": "photos/vis-34-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 185796
+    },
+    {
+      "file": "photos/vis-34-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 127974
+    },
+    {
+      "file": "photos/vis-35-desktop.webp",
+      "width": 1440,
+      "height": 960,
+      "format": "webp",
+      "bytes": 324702
+    },
+    {
+      "file": "photos/vis-35-mobile.webp",
+      "width": 960,
+      "height": 1200,
+      "format": "webp",
+      "bytes": 233612
+    },
+    {
+      "file": "gallery/model-nude-elegance.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 54108
+    },
+    {
+      "file": "gallery/model-classique.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 113302
+    },
+    {
+      "file": "gallery/model-beauty-pop.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 117704
+    },
+    {
+      "file": "gallery/model-confetti.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 41816
+    },
+    {
+      "file": "gallery/model-botanique-premium.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 82104
+    },
+    {
+      "file": "gallery/model-halloween.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 176796
+    },
+    {
+      "file": "gallery/model-lilas-soin-doux.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 65010
+    },
+    {
+      "file": "gallery/model-noel-traditionnel.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 189384
+    },
+    {
+      "file": "gallery/model-noir-or-signature.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 77656
+    },
+    {
+      "file": "gallery/model-noir-or-wheel.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 70392
+    },
+    {
+      "file": "gallery/model-nude-or-wheel.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 61086
+    },
+    {
+      "file": "demo/wheel-restaurant.webp",
+      "width": 311,
+      "height": 616,
+      "format": "webp",
+      "bytes": 30836
+    },
+    {
+      "file": "demo/wheel-retail.webp",
+      "width": 311,
+      "height": 616,
+      "format": "webp",
+      "bytes": 32368
+    },
+    {
+      "file": "demo/scratch-retail.webp",
+      "width": 311,
+      "height": 574,
+      "format": "webp",
+      "bytes": 18340
+    },
+    {
+      "file": "demo/gain-confirmation.webp",
+      "width": 262,
+      "height": 502,
+      "format": "webp",
+      "bytes": 18210
+    },
+    {
+      "file": "demo/gain-email.webp",
+      "width": 297,
+      "height": 629,
+      "format": "webp",
+      "bytes": 23886
+    },
+    {
+      "file": "merchant/dashboard.webp",
+      "width": 1320,
+      "height": 650,
+      "format": "webp",
+      "bytes": 49074
+    },
+    {
+      "file": "merchant/dashboard-overview.webp",
+      "width": 1200,
+      "height": 470,
+      "format": "webp",
+      "bytes": 38058
+    },
+    {
+      "file": "merchant/dashboard-mobile.webp",
+      "width": 390,
+      "height": 780,
+      "format": "webp",
+      "bytes": 37988
+    },
+    {
+      "file": "merchant/editor-appearance.webp",
+      "width": 1330,
+      "height": 800,
+      "format": "webp",
+      "bytes": 203310
+    },
+    {
+      "file": "merchant/editor-appearance-mobile.webp",
+      "width": 390,
+      "height": 650,
+      "format": "webp",
+      "bytes": 53596
+    },
+    {
+      "file": "merchant/rewards-config.webp",
+      "width": 1020,
+      "height": 1035,
+      "format": "webp",
+      "bytes": 96220
+    },
+    {
+      "file": "merchant/rewards-config-mobile.webp",
+      "width": 360,
+      "height": 400,
+      "format": "webp",
+      "bytes": 20462
+    },
+    {
+      "file": "merchant/rewards-validity-mobile.webp",
+      "width": 360,
+      "height": 540,
+      "format": "webp",
+      "bytes": 37660
+    },
+    {
+      "file": "merchant/poster-builder.webp",
+      "width": 1320,
+      "height": 780,
+      "format": "webp",
+      "bytes": 166214
+    },
+    {
+      "file": "merchant/poster-builder-mobile.webp",
+      "width": 370,
+      "height": 570,
+      "format": "webp",
+      "bytes": 39504
+    },
+    {
+      "file": "merchant/gains.webp",
+      "width": 1238,
+      "height": 564,
+      "format": "webp",
+      "bytes": 76678
+    },
+    {
+      "file": "merchant/gains-status-redeem.webp",
+      "width": 900,
+      "height": 564,
+      "format": "webp",
+      "bytes": 59472
+    },
+    {
+      "file": "merchant/gains-mobile-redeemed.webp",
+      "width": 390,
+      "height": 844,
+      "format": "webp",
+      "bytes": 33852
+    },
+    {
+      "file": "merchant/gains-mobile-pending.webp",
+      "width": 390,
+      "height": 844,
+      "format": "webp",
+      "bytes": 35652
+    },
+    {
+      "file": "merchant/consent-row-opted-in.webp",
+      "width": 324,
+      "height": 55,
+      "format": "webp",
+      "bytes": 3592
+    },
+    {
+      "file": "merchant/consent-row-no.webp",
+      "width": 324,
+      "height": 55,
+      "format": "webp",
+      "bytes": 1832
+    },
+    {
+      "file": "merchant/poster-a4-preview.webp",
+      "width": 620,
+      "height": 877,
+      "format": "webp",
+      "bytes": 54798
+    },
+    {
+      "file": "merchant/poster-a5-preview.webp",
+      "width": 620,
+      "height": 880,
+      "format": "webp",
+      "bytes": 55452
+    },
+    {
+      "id": "beauty-scratch-nude",
+      "file": "gallery/catalog-beauty-scratch-nude.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 21904
+    },
+    {
+      "id": "classic",
+      "file": "gallery/catalog-classic.webp",
+      "width": 390,
+      "height": 538,
+      "format": "webp",
+      "bytes": 42060
+    },
+    {
+      "id": "beauty-pop",
+      "file": "gallery/catalog-beauty-pop.webp",
+      "width": 390,
+      "height": 613,
+      "format": "webp",
+      "bytes": 45054
+    },
+    {
+      "id": "scratch-confetti",
+      "file": "gallery/catalog-scratch-confetti.webp",
+      "width": 780,
+      "height": 1688,
+      "format": "webp",
+      "bytes": 40256
+    },
+    {
+      "id": "beauty-scratch-botanical",
+      "file": "gallery/catalog-beauty-scratch-botanical.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 37888
+    },
+    {
+      "id": "travel-sunset-drive",
+      "file": "gallery/catalog-travel-sunset-drive.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 81046
+    },
+    {
+      "id": "beauty-rose",
+      "file": "gallery/catalog-beauty-rose.webp",
+      "width": 390,
+      "height": 550,
+      "format": "webp",
+      "bytes": 32606
+    },
+    {
+      "id": "scratch-halloween-gold",
+      "file": "gallery/catalog-scratch-halloween-gold.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 83794
+    },
+    {
+      "id": "beauty-scratch-noir-or",
+      "file": "gallery/catalog-beauty-scratch-noir-or.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 36006
+    },
+    {
+      "id": "christmas-rose",
+      "file": "gallery/catalog-christmas-rose.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 86136
+    },
+    {
+      "id": "christmas-natural",
+      "file": "gallery/catalog-christmas-natural.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 84430
+    },
+    {
+      "id": "christmas-traditional",
+      "file": "gallery/catalog-christmas-traditional.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 87970
+    },
+    {
+      "id": "halloween-gold",
+      "file": "gallery/catalog-halloween-gold.webp",
+      "width": 390,
+      "height": 694,
+      "format": "webp",
+      "bytes": 79464
+    },
+    {
+      "id": "cocorico-wheel",
+      "file": "gallery/catalog-cocorico-wheel.webp",
+      "width": 390,
+      "height": 525,
+      "format": "webp",
+      "bytes": 34396
+    },
+    {
+      "id": "cocorico-duo-wheel",
+      "file": "gallery/catalog-cocorico-duo-wheel.webp",
+      "width": 390,
+      "height": 525,
+      "format": "webp",
+      "bytes": 35018
+    },
+    {
+      "id": "rose-institut",
+      "file": "gallery/catalog-rose-institut.webp",
+      "width": 390,
+      "height": 697,
+      "format": "webp",
+      "bytes": 27646
+    },
+    {
+      "id": "restaurant-pop",
+      "file": "gallery/catalog-restaurant-pop.webp",
+      "width": 390,
+      "height": 538,
+      "format": "webp",
+      "bytes": 28156
+    },
+    {
+      "id": "beauty-nude",
+      "file": "gallery/catalog-beauty-nude.webp",
+      "width": 390,
+      "height": 553,
+      "format": "webp",
+      "bytes": 35578
+    },
+    {
+      "id": "beauty-botanical",
+      "file": "gallery/catalog-beauty-botanical.webp",
+      "width": 390,
+      "height": 553,
+      "format": "webp",
+      "bytes": 44794
+    },
+    {
+      "id": "beauty-editorial",
+      "file": "gallery/catalog-beauty-editorial.webp",
+      "width": 390,
+      "height": 553,
+      "format": "webp",
+      "bytes": 42094
+    },
+    {
+      "id": "beauty-tech",
+      "file": "gallery/catalog-beauty-tech.webp",
+      "width": 390,
+      "height": 553,
+      "format": "webp",
+      "bytes": 26996
+    },
+    {
+      "id": "travel-elegant",
+      "file": "gallery/catalog-travel-elegant.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 44156
+    },
+    {
+      "id": "travel-tropical",
+      "file": "gallery/catalog-travel-tropical.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 64380
+    },
+    {
+      "id": "travel-roadtrip",
+      "file": "gallery/catalog-travel-roadtrip.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 77674
+    },
+    {
+      "id": "beauty-scratch-lilas",
+      "file": "gallery/catalog-beauty-scratch-lilas.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 27784
+    },
+    {
+      "id": "beauty-scratch-corail",
+      "file": "gallery/catalog-beauty-scratch-corail.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 30380
+    },
+    {
+      "id": "travel-scratch-sunset-drive",
+      "file": "gallery/catalog-travel-scratch-sunset-drive.webp",
+      "width": 390,
+      "height": 511,
+      "format": "webp",
+      "bytes": 60892
+    },
+    {
+      "id": "scratch-christmas-rose",
+      "file": "gallery/catalog-scratch-christmas-rose.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 82762
+    },
+    {
+      "id": "scratch-christmas-natural",
+      "file": "gallery/catalog-scratch-christmas-natural.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 80284
+    },
+    {
+      "id": "scratch-christmas-traditional",
+      "file": "gallery/catalog-scratch-christmas-traditional.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 88618
+    },
+    {
+      "id": "scratch-christmas-evergreen",
+      "file": "gallery/catalog-scratch-christmas-evergreen.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 54928
+    },
+    {
+      "id": "scratch-christmas-champagne",
+      "file": "gallery/catalog-scratch-christmas-champagne.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 42676
+    },
+    {
+      "id": "scratch-christmas-noir-or",
+      "file": "gallery/catalog-scratch-christmas-noir-or.webp",
+      "width": 390,
+      "height": 740,
+      "format": "webp",
+      "bytes": 62154
+    },
+    {
+      "id": "scratch-nude-classic",
+      "file": "gallery/catalog-scratch-nude-classic.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 23432
+    },
+    {
+      "id": "scratch-vault",
+      "file": "gallery/catalog-scratch-vault.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 20564
+    },
+    {
+      "id": "scratch-coral",
+      "file": "gallery/catalog-scratch-coral.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 18724
+    },
+    {
+      "id": "scratch-lilac",
+      "file": "gallery/catalog-scratch-lilac.webp",
+      "width": 390,
+      "height": 822,
+      "format": "webp",
+      "bytes": 19350
+    },
+    {
+      "id": "travel-scratch-elegant",
+      "file": "gallery/catalog-travel-scratch-elegant.webp",
+      "width": 390,
+      "height": 506,
+      "format": "webp",
+      "bytes": 28288
+    },
+    {
+      "id": "travel-scratch-tropical",
+      "file": "gallery/catalog-travel-scratch-tropical.webp",
+      "width": 390,
+      "height": 506,
+      "format": "webp",
+      "bytes": 47798
+    },
+    {
+      "id": "travel-scratch-roadtrip",
+      "file": "gallery/catalog-travel-scratch-roadtrip.webp",
+      "width": 390,
+      "height": 506,
+      "format": "webp",
+      "bytes": 57258
+    }
+  ],
+  "catalog": {
+    "inventoryDate": "2026-12-04",
+    "selectableCount": 39,
+    "existingCampaignExampleCount": 1,
+    "retiredCount": 5
+  }
+}

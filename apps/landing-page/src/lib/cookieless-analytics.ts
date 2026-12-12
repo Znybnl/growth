@@ -98,7 +98,7 @@ function initialize() {
                 if (value) safeProperties[name] = value;
               }
             } else if (event.event === "marketing_demo_started" || event.event === "marketing_demo_completed") {
-              for (const name of ["variant", "specialty"]) {
+              for (const name of ["variant", "specialty", "game_type"]) {
                 const value = safeSlug(properties[name]);
                 if (value) safeProperties[name] = value;
               }
@@ -135,7 +135,7 @@ function capture(event: "$pageview" | MarketingEvent, href: string, properties: 
       if (value) safeProperties[name] = value;
     }
   } else if (event === "marketing_demo_started" || event === "marketing_demo_completed") {
-    for (const name of ["variant", "specialty"]) {
+    for (const name of ["variant", "specialty", "game_type"]) {
       const value = safeSlug(properties[name]);
       if (value) safeProperties[name] = value;
     }
