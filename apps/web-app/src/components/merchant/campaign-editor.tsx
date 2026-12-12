@@ -3263,14 +3263,14 @@ export function CampaignEditor({
             </div>
             {isHalloweenTemplate ? <p className="mt-5 text-sm leading-6 text-[#616b7c]">Décor Halloween et palette fixes. Le logo, les textes, leurs tailles et espacements restent personnalisables.</p> : null}
             {form.gameType === "scratch" && currentTemplateId !== CLASSIC_NUDE_SCRATCH_TEMPLATE_ID ? (
-              <label className="mt-6 block max-w-md text-sm">
-                <span className="mb-1 block font-semibold text-[#111827]">
-                  Couleur principale du ticket
-                </span>
+              <div className="mt-6 block max-w-md text-sm">
                 <span className="mb-3 block text-xs leading-5 text-[#69758a]">
                   {currentTemplateId === "travel-scratch-sunset-drive" ? "Palette fixe du template." : "Elle définit la teinte de la zone à gratter et reste personnalisable."}
                 </span>
                 <CampaignColorControl
+                  id="editor-scratch-primary-color"
+                  label="Couleur principale du ticket"
+                  pickerLabel="Couleur principale du ticket"
                    disabled={currentTemplateId === "travel-scratch-sunset-drive"}
                   value={form.accent.signal}
                   onChange={(event) =>
@@ -3281,7 +3281,7 @@ export function CampaignEditor({
                   }
                   className="h-14 w-full rounded-[20px] border border-[#d7e0ed] bg-[#f7f9fc] px-2 py-2 outline-none"
                 />
-              </label>
+              </div>
             ) : null}
           </section>
 
@@ -3551,10 +3551,11 @@ export function CampaignEditor({
               {isExpertMode ? (
                 <>
                   <div className="grid gap-4 md:col-span-2 md:grid-cols-2">
-                    <label className="text-sm" hidden={isHalloweenTemplate}>
-                      <span className="mb-2 block text-[#616b7c]">Couleur du texte principal</span>
+                    <div className="text-sm" hidden={isHalloweenTemplate}>
                       <CampaignColorControl
-                        aria-label="Couleur du texte principal"
+                        id="editor-heading-color"
+                        label="Couleur du texte principal"
+                        pickerLabel="Couleur du texte principal"
                          disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive")}
                         value={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "#fff0d6" : form.presentation.heading.textColor}
                         onChange={(event) =>
@@ -3571,10 +3572,12 @@ export function CampaignEditor({
                         }
                         className="h-14 w-full rounded-[20px] border border-[#d7e0ed] bg-[#f7f9fc] px-2 py-2 outline-none disabled:cursor-not-allowed disabled:opacity-55"
                       />
-                    </label>
-                    <label className="text-sm">
-                      <span className="mb-2 block text-[#616b7c]">{(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}</span>
+                    </div>
+                    <div className="text-sm">
                       <CampaignColorControl
+                         id="editor-logo-color"
+                         label={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}
+                         pickerLabel={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}
                          disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive")}
                         value={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "#fff0d6" : form.presentation.logo.textColor ?? form.presentation.heading.textColor}
                         onChange={(event) =>
@@ -3593,7 +3596,7 @@ export function CampaignEditor({
                         aria-label={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}
                       />
                       {(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? <span className="mt-2 block text-xs text-[#526078]">Logo texte, titre et sous-titre : ivoire fixe du template.</span> : null}
-                    </label>
+                    </div>
                   </div>
 
                   <CampaignAdjustmentControl id="editor-heading-size" label="Taille du texte (px)" help="Ajustez la taille du titre en pixels." value={form.presentation.heading.fontSizePx} min={18} max={72} defaultValue={40} unit="px" accent="blue" onChange={(fontSizePx) => { headingSizeManuallyEdited.current = true; setForm((current) => ({ ...current, presentation: { ...current.presentation, heading: { ...current.presentation.heading, fontSizePx } } })); }} />
