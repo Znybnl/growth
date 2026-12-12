@@ -4,7 +4,8 @@ import type { CampaignPresentation, PublicCampaignPresentation } from "@/lib/typ
 export function toPublicCampaignPresentation(
   presentation: CampaignPresentation,
 ): PublicCampaignPresentation {
-  const { poster: _poster, ...publicPresentation } = presentation;
+  const { poster: _poster, visualSupports: _visualSupports, ...publicPresentation } = presentation;
   void _poster;
+  void _visualSupports;
   return publicPresentation;
 }

@@ -34,7 +34,8 @@ Utiliser ces termes dans l'interface, les Issues, les critères d'acceptation, l
 | Personnel du commerce | Employé qui remet un lot. Il n'a pas de compte dédié à la plateforme et utilise le QR de retrait du client, puis le PIN marchand. | Marchand ou administrateur plateforme. | Validation d'un retrait en point de vente. |
 | QR code de diffusion | QR code destiné aux clients pour accéder au jeu de production. | QR code de prévisualisation ou de retrait. | QR affiché sur l'affiche du jeu. |
 | Prévisualisation | Mode de test isolé du jeu, accessible par lien ou QR code temporaire. | Production. | Tester une roue sans modifier les stocks. |
-| Affiche | Support imprimable A4/A5 du jeu contenant son QR code de diffusion. | Page de jeu mobile. | « Personnaliser l'affiche ». |
+| Supports visuels | Images PNG créées à partir d'un jeu pour impression ou partage numérique. Les réglages sociaux sont indépendants des réglages de la page de jeu et de l'affiche historique. | Page de jeu mobile. | Story 9:16, publication portrait 4:5, carré 1:1 ou affiche A4/A5. |
+| Affiche | Support imprimable A4/A5 du jeu contenant son QR code de diffusion ; ses réglages et son rendu historiques restent compatibles. | Page de jeu mobile. | « Personnaliser l'affiche A4 / A5 ». |
 | Brouillon | Jeu enregistré sans être publié ; il peut être incomplet. | Jeu actif. | Un brouillon est prévisualisable. |
 | Jeu actif | Jeu publié et accessible au public par son QR code de diffusion. | Brouillon. | Le jeu peut recevoir des participations de production. |
 | E-mail de gain | E-mail transactionnel envoyé au joueur après un gain avec les informations de retrait. | Collecte d'e-mail. | Objet contenant le nom du lot remporté. |

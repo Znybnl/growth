@@ -15,7 +15,7 @@ export type BetaReplayPolicy = {
 // Deliberate allowlist: no public games, auth, payment, participant lists or admin data.
 export function betaReplayPage(path: string): string | null {
   if (["/", "/merchant", "/onboarding", "/campaigns", "/campaigns/new", "/campaigns/new/guided", "/backgrounds"].includes(path)) return path;
-  if (/^\/campaigns\/[^/?#]+\/(edit(?:\/guided)?|poster|email)$/.test(path)) {
+  if (/^\/campaigns\/[^/?#]+\/(edit(?:\/guided)?|poster|visuals|email)$/.test(path)) {
     return path.replace(/^\/campaigns\/[^/]+\//, "/campaigns/[id]/");
   }
   return null;

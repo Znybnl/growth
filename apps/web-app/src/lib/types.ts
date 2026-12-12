@@ -29,6 +29,26 @@ export type TextFont =
 export type LogoMode = "none" | "image" | "text";
 export type ButtonSize = "sm" | "md" | "lg";
 export type BackgroundMode = "color" | "image";
+export type VisualSupportFormat = "story" | "portrait" | "square";
+export type VisualSupportTemplateId = "signature" | "botanical" | "pop" | "minimal";
+export type VisualSupportFontFamily = "sans" | "serif" | "display";
+
+export interface VisualSupportSettings {
+  templateId: VisualSupportTemplateId;
+  backgroundColor: string;
+  primaryColor: string;
+  accentColor: string;
+  fontFamily: VisualSupportFontFamily;
+  logoMode: LogoMode;
+  logoText: string;
+  headline: string;
+  subtitle: string;
+  ctaText: string;
+  showQr: boolean;
+}
+
+export type CampaignVisualSupports = Partial<Record<VisualSupportFormat, VisualSupportSettings>>;
+
 export type PosterBackgroundMotif = "plain" | "soft-gradient" | "terracotta";
 export type PosterTemplateId =
   | "classic-wheel"
@@ -546,6 +566,7 @@ export interface CampaignPresentation {
   layout: CampaignLayoutSettings;
   wheel: CampaignWheelSettings;
   poster: CampaignPosterSettings;
+  visualSupports?: CampaignVisualSupports;
   email: CampaignEmailSettings;
 }
 
@@ -741,7 +762,7 @@ export interface PublicCampaignPrize {
   purchaseRequired: boolean;
 }
 
-export type PublicCampaignPresentation = Omit<CampaignPresentation, "poster">;
+export type PublicCampaignPresentation = Omit<CampaignPresentation, "poster" | "visualSupports">;
 
 export interface PublicCampaign {
   googleClickRequired?: boolean;
