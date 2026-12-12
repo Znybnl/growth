@@ -37,6 +37,7 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
   const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
   const heading = hero.getByRole("heading", { level: 1 });
   const heroImage = hero.getByRole("img", { name: /Commerçante souriante, en tablier prune/ });
+  const brandName = page.locator('[data-site-header] a[aria-label="Retour à l\'accueil Okado"]').getByText("Okado", { exact: true });
   await expect(hero.locator('picture source[media="(max-width: 767px)"]')).toHaveAttribute(
     "srcset",
     /hero-creative-editorial-mobile-768/i,
@@ -47,6 +48,8 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
   await expect(heading).toContainText("Donnez-leur envie de revenir.");
   await expect(heading).toHaveCSS("font-family", /manrope/i);
   await expect(heading).toHaveCSS("-webkit-text-stroke-width", "0.35px");
+  await expect(brandName).toHaveCSS("font-size", "20px");
+  await expect(page.locator("[data-site-header]")).not.toContainText(/jeux? par qr code/i);
   await expect(hero.getByRole("list", { name: "Conditions de l’essai Okado" }).locator("li")).toHaveText([
     "30 jours gratuits",
     "Sans carte bancaire",

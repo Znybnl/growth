@@ -20,7 +20,7 @@ export function SiteHeader() {
       </div>
       <header data-site-header className="sticky top-0 z-30 border-b border-[#e5e7eb] bg-white/95 backdrop-blur-xl">
         <div data-site-header-inner className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-2 px-4 md:px-5">
-          <BrandMark subtitle="jeux par QR code" />
+          <BrandMark />
           <DesktopNavigation />
           <div className="flex items-center gap-2 sm:gap-4 [&>a:last-of-type]:px-3 [&>a:last-of-type]:text-xs sm:[&>a:last-of-type]:px-5 sm:[&>a:last-of-type]:text-[15px]">
             <Link
@@ -80,7 +80,7 @@ export function SiteFooter() {
     <footer className={footerStyles.footer}>
       <div className={footerStyles.inner}>
         <div className={footerStyles.about}>
-          <BrandMark subtitle="jeux par QR code" />
+          <BrandMark />
           <p className={footerStyles.description}>
             Créez un jeu mobile, affichez son QR code et suivez les
             participations, les gains et les retraits.
