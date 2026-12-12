@@ -1,5 +1,16 @@
 # Produit — Okado
 
+## Personnalisation de l’apparence des jeux — #998 à #1001
+
+Dans l’étape Apparence du Wizard, les réglages sont regroupés par tâche dans
+l’ordre Fond, Logo, Textes et typographie, Roue ou Ticket à gratter, puis
+Espacements. Chaque groupe peut être ouvert ou replié séparément ; son résumé
+reflète la configuration en cours. Les contrôles couleur et numériques communs
+au Wizard et à l’éditeur classique gardent les mêmes règles de validation,
+bornes et réinitialisation. Les restrictions de template restent visibles et
+actives ; ces changements d’interface ne modifient pas le format des campagnes
+déjà enregistrées.
+
 ## Rédaction de l’espace marchand
 
 - Vouvoyer le marchand. Employer des phrases courtes, des verbes directs et un ton professionnel. Une description apporte une information utile à la décision ou à l’action.
