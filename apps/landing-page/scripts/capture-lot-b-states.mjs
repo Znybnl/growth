@@ -98,16 +98,24 @@ try {
 
     const merchant = page.locator("#suivi");
     const cards = merchant.getByTestId("merchant-bento").locator("article");
-    if (await cards.count() !== 6) failures.push(`${viewport.name}/merchant: attendu 6 familles de preuves, obtenu ${await cards.count()}.`);
-    const merchantNames = ["dashboard", "editor", "rewards", "posters", "gains", "contacts"];
-    for (let index = 0; index < merchantNames.length; index += 1) {
-      const card = cards.nth(index);
+    const offerings = merchant.getByTestId("merchant-offerings").locator("section");
+    if (await cards.count() !== 5) failures.push(`${viewport.name}/merchant: attendu 5 compositions, obtenu ${await cards.count()}.`);
+    if (await offerings.count() !== 2) failures.push(`${viewport.name}/merchant: attendu 2 familles dans la composition Récompenses et supports, obtenu ${await offerings.count()}.`);
+    const merchantProofs = [
+      ["dashboard", cards.nth(0)],
+      ["editor", cards.nth(1)],
+      ["rewards", offerings.nth(0)],
+      ["posters", offerings.nth(1)],
+      ["gains", cards.nth(3)],
+      ["contacts", cards.nth(4)],
+    ];
+    for (const [name, card] of merchantProofs) {
       await card.scrollIntoViewIfNeeded();
       await card.locator("img").evaluateAll(async (images) => {
         images.forEach((image) => { image.loading = "eager"; });
         await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
       });
-      await capture(`merchant-${String(index + 1).padStart(2, "0")}-${merchantNames[index]}`, await card.screenshot({ animations: "disabled", caret: "hide" }));
+      await capture(`merchant-${name}`, await card.screenshot({ animations: "disabled", caret: "hide" }));
     }
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);

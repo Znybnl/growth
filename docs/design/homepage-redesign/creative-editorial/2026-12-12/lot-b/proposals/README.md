@@ -1,16 +1,26 @@
 # Lot B — Deux pistes de conception
 
-**État :** maquettes statiques proposées au propriétaire. Aucune intégration applicative n’a été faite.
+**État :** les deux propositions archivées ci-dessous restent des maquettes d’arbitrage. Leur variante A+ est maintenant intégrée dans la PR #909 et documentée dans [`LOT-B-REPORT.md`](../LOT-B-REPORT.md).
 
 **Référence applicative :** commit `7044ca6` pour les sources et ressources du lot B. Les captures ci-dessous représentent uniquement ces maquettes statiques, préparées après la revue visuelle des captures candidates du lot B sur `7a50883`.
 
-## Décision proposée
+## Décision validée — variante A+
 
-Je recommande **A — Galerie vitrine**. Elle donne une vue plus directe du catalogue, conserve un rail qui se parcourt naturellement et met en avant les preuves marchandes dans des compositions de tailles différentes. Son intégration demanderait surtout une réorganisation visuelle autour des filtres, du rail et des mêmes cartes produit.
+Le propriétaire a retenu **A — Galerie vitrine** comme base, puis a validé sa variante A+. L’intégration garde le catalogue et ses contrôles fonctionnels, reprend le fond prune organique de A et réorganise l’espace marchand en cinq compositions.
 
-**B — Index éditorial** est l’alternative la plus distinctive : un modèle mis en avant, suivi de trois aperçus et d’un récit marchand séquencé. Elle donne plus de place à chaque histoire, mais allonge davantage l’espace marchand sur mobile et demande une liaison plus visible entre la sélection mise en avant, le rail et l’aperçu.
+La variante A+ associe aussi la composition affiche et smartphone Maison Sépia de B, des illustrations vectorielles fournies ou validées par le propriétaire, et une hiérarchie plus directe des bénéfices commerciaux. La recette de son intégration est tenue à part ci-dessous afin de ne pas confondre les anciennes maquettes statiques et le rendu applicatif livré.
 
 Les deux maquettes sont des supports d’arbitrage. Leurs filtres, libellés de réglage et liens sont volontairement statiques; aucun contrôle n’y prétend fonctionner. La validation d’une piste précède toute modification de composants.
+
+## Variante A+ intégrée dans la landing
+
+- **Galerie :** catalogue réel et dynamique de 40 modèles, filtres croisés, compteurs, rail clavier/tactile, flèches avec états désactivés et ouverture des aperçus.
+- **Tableau de bord :** composition HTML et SVG `dashboard-editorial-premium.svg` fournie par le propriétaire sur fond `#D9EF98`. Le texte reste en HTML; le SVG est décoratif et n’est pas décrit comme une capture produit. Les véritables captures du dashboard restent archivées dans les ressources du projet.
+- **Récompenses et supports :** une composition commune avec le SVG `reward-discovery-editorial.svg`, les valeurs d’exemple conservées en HTML et l’affiche Maison Sépia liée à son véritable jeu.
+- **Gains :** capture client et preuve de suivi marchand réelles reliées visuellement; les quatre étapes et le lien produit existants restent présents.
+- **Contacts :** la liste réelle reste consultable; les deux états de consentement sont maintenant du texte HTML, avec le rappel de leur caractère facultatif et indépendant du jeu et des gains.
+
+Les SVG `gallery-editorial-stage.svg` et `reward-discovery-editorial.svg` fournis par le propriétaire sont conservés sans ressource externe, script, animation ni police embarquée dans `apps/landing-page/public/images/homepage/creative-editorial/`. Les captures A+ et le détail des contrôles sont dans le [rapport de recette](../LOT-B-REPORT.md).
 
 ## Comparaison des propositions
 

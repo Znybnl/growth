@@ -74,6 +74,15 @@ try {
       await sharp(buffer).webp({ quality: 90, effort: 6 }).toFile(path);
       return path;
     };
+    const writeFullPage = async (buffer) => {
+      const { height: imageHeight = 0 } = await sharp(buffer).metadata();
+      const extension = imageHeight > 16_383 ? "png" : "webp";
+      const path = resolve(folder, `full-page.${extension}`);
+      const image = sharp(buffer);
+      if (extension === "png") await image.png({ compressionLevel: 9 }).toFile(path);
+      else await image.webp({ quality: 90, effort: 6 }).toFile(path);
+      return path;
+    };
 
     await writeWebp("viewport", await page.screenshot({ animations: "disabled", fullPage: false }));
     if ([1440, 768, 390, 320].includes(width)) {
@@ -87,7 +96,7 @@ try {
         images.forEach((image) => { image.loading = "eager"; });
         await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
       });
-      await writeWebp("full-page", await page.screenshot({ animations: "disabled", fullPage: true }));
+      await writeFullPage(await page.screenshot({ animations: "disabled", fullPage: true }));
     }
 
     for (const [selector, fileName] of [["#modeles", "modeles"], ["#suivi", "merchant"]]) {
