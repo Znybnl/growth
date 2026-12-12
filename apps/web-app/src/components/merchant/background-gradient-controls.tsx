@@ -2,6 +2,7 @@
 
 import type { CampaignBackgroundSettings } from "@/lib/types";
 import { DEFAULT_BACKGROUND_GRADIENT, userBackgroundGradientStyle } from "@/lib/campaign-background";
+import { CampaignColorControl } from "@/components/merchant/campaign-color-control";
 
 const directions = [
   { value: "horizontal", label: "Horizontal" },
@@ -25,38 +26,8 @@ export function BackgroundGradientControls({
   return (
     <div className="mt-4 space-y-4" data-testid="background-gradient-controls">
       <div className="grid grid-cols-2 gap-3">
-        <label className="min-w-0 text-sm">
-          <span className="mb-2 flex items-center justify-between gap-2 font-semibold text-[#182033]">
-            <span>Couleur principale</span>
-            <output className="text-xs font-medium text-[#616b7c]">{gradient.primaryColor.toUpperCase()}</output>
-          </span>
-          <input
-            type="color"
-            aria-label="Couleur principale du dégradé"
-            value={gradient.primaryColor}
-            onChange={(event) => onChange({
-              ...background,
-              gradient: { ...gradient, primaryColor: event.target.value },
-            })}
-            className={`h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] bg-white p-1 ${accentClass}`}
-          />
-        </label>
-        <label className="min-w-0 text-sm">
-          <span className="mb-2 flex items-center justify-between gap-2 font-semibold text-[#182033]">
-            <span>Couleur secondaire</span>
-            <output className="text-xs font-medium text-[#616b7c]">{gradient.secondaryColor.toUpperCase()}</output>
-          </span>
-          <input
-            type="color"
-            aria-label="Couleur secondaire du dégradé"
-            value={gradient.secondaryColor}
-            onChange={(event) => onChange({
-              ...background,
-              gradient: { ...gradient, secondaryColor: event.target.value },
-            })}
-            className={`h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] bg-white p-1 ${accentClass}`}
-          />
-        </label>
+        <CampaignColorControl id="background-gradient-primary" label="Couleur principale" value={gradient.primaryColor} accent={accent} onChange={(primaryColor) => onChange({ ...background, gradient: { ...gradient, primaryColor } })} />
+        <CampaignColorControl id="background-gradient-secondary" label="Couleur secondaire" value={gradient.secondaryColor} accent={accent} onChange={(secondaryColor) => onChange({ ...background, gradient: { ...gradient, secondaryColor } })} />
       </div>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <label className="text-sm">

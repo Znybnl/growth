@@ -58,6 +58,7 @@ import { CampaignLivePreview as SharedCampaignLivePreview } from "@/components/m
 import { CampaignSpacingControls } from "@/components/merchant/campaign-spacing-controls";
 import { CampaignImageControl, type CampaignImageMetadata } from "@/components/merchant/campaign-image-control";
 import { BackgroundGradientControls } from "@/components/merchant/background-gradient-controls";
+import { CampaignColorControl } from "@/components/merchant/campaign-color-control";
 import { CampaignAdjustmentControl } from "@/components/merchant/campaign-adjustment-control";
 import { GameTypeChoice } from "@/components/merchant/game-type-choice";
 import { BeautyWheelTemplateGallery } from "@/components/merchant/beauty-wheel-template-gallery";
@@ -3333,28 +3334,7 @@ export function CampaignEditor({
                   </div>
                 </div>
 
-                {showBackgroundColor && form.presentation.background.mode === "color" ? (
-                  <label className="text-sm">
-                    <span className="mb-2 block text-[#616b7c]">Couleur de fond</span>
-                    <input
-                      type="color"
-                      value={form.presentation.background.color}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          presentation: {
-                            ...current.presentation,
-                            background: {
-                              ...current.presentation.background,
-                              color: event.target.value,
-                            },
-                          },
-                        }))
-                      }
-                      className="h-14 w-full rounded-[20px] border border-[#d7e0ed] bg-[#f7f9fc] px-2 py-2 outline-none"
-                    />
-                  </label>
-                ) : null}
+                {showBackgroundColor && form.presentation.background.mode === "color" ? <CampaignColorControl id="editor-background-color" label="Couleur de fond" accent="blue" value={form.presentation.background.color} onChange={(color) => setForm((current) => ({ ...current, presentation: { ...current.presentation, background: { ...current.presentation.background, color } } }))} /> : null}
           <section className="okado-card p-6">
             <p className="text-xs uppercase tracking-[0.28em] text-[#7b8496]">Logo</p>
             <h2 className="mt-2 text-2xl font-semibold text-[#111827]">
@@ -4227,41 +4207,10 @@ export function CampaignEditor({
               </h2>
 
               <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <label className="text-sm">
-                  <span className="mb-2 flex items-center gap-2 text-[#616b7c]">Couleur principale{isChristmasWheelPaletteTemplate(currentTemplateId) ? <span className="rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span> : null}</span>
-                  <input
-                    type="color" disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive" || isChristmasWheelPaletteTemplate(currentTemplateId))}
-                    value={
-                      (currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "#ee3949" : currentTemplateId === "cocorico-wheel"
-                        ? resolveCocoricoPrimaryColor(form.presentation.wheel.loseColor)
-                        : form.presentation.wheel.loseColor
-                    }
-                    onChange={(event) => updatePrimaryWheelColor(event.target.value)}
-                    className="h-14 w-full rounded-[20px] border border-[#d7e0ed] bg-[#f7f9fc] px-2 py-2 outline-none disabled:cursor-not-allowed disabled:opacity-55"
-                  />
-                </label>
+                <CampaignColorControl id="editor-wheel-primary" label="Couleur principale" accent="blue" disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive" || isChristmasWheelPaletteTemplate(currentTemplateId))} value={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "#ee3949" : currentTemplateId === "cocorico-wheel" ? resolveCocoricoPrimaryColor(form.presentation.wheel.loseColor) : form.presentation.wheel.loseColor} onChange={updatePrimaryWheelColor} />
 
                 {currentTemplateId === "classic" || currentTemplateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(currentTemplateId) ? (
-                  <label className="text-sm">
-                    <span className="mb-2 block text-[#616b7c]">Couleur secondaire</span>
-                    <input
-                      type="color"
-                      value={form.presentation.wheel.alternateLoseColor}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          presentation: {
-                            ...current.presentation,
-                            wheel: {
-                              ...current.presentation.wheel,
-                              alternateLoseColor: event.target.value,
-                            },
-                          },
-                        }))
-                      }
-                      className="h-14 w-full rounded-[20px] border border-[#d7e0ed] bg-[#f7f9fc] px-2 py-2 outline-none"
-                    />
-                  </label>
+                  <CampaignColorControl id="editor-wheel-secondary" label="Couleur secondaire" accent="blue" value={form.presentation.wheel.alternateLoseColor} onChange={(color) => setForm((current) => ({ ...current, presentation: { ...current.presentation, wheel: { ...current.presentation.wheel, alternateLoseColor: color } } }))} />
                 ) : null}
 
               </div>
