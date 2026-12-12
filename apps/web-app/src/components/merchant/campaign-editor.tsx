@@ -57,6 +57,7 @@ import { reserveCampaignPreviewWindow } from "@/lib/game-preview-viewport";
 import { CampaignLivePreview as SharedCampaignLivePreview } from "@/components/merchant/campaign-live-preview";
 import { CampaignSpacingControls } from "@/components/merchant/campaign-spacing-controls";
 import { CampaignImageControl, type CampaignImageMetadata } from "@/components/merchant/campaign-image-control";
+import { BackgroundGradientControls } from "@/components/merchant/background-gradient-controls";
 import { CampaignAdjustmentControl } from "@/components/merchant/campaign-adjustment-control";
 import { GameTypeChoice } from "@/components/merchant/game-type-choice";
 import { BeautyWheelTemplateGallery } from "@/components/merchant/beauty-wheel-template-gallery";
@@ -160,7 +161,7 @@ import {
   wheelPaletteForTemplate,
 } from "@/lib/campaign-defaults";
 import { fluidType } from "@/lib/responsive";
-import { clampBackgroundDarkenPercent, userBackgroundImageStyle } from "@/lib/campaign-background";
+import { DEFAULT_BACKGROUND_GRADIENT, clampBackgroundDarkenPercent, userBackgroundGradientStyle, userBackgroundImageStyle } from "@/lib/campaign-background";
 import { getPrizeValidationMessages } from "@/lib/prize-validation";
 import { buildWheelVisualSegments, WheelVisualSegment } from "@/lib/wheel-segments";
 import { isRestaurantIndustry } from "@/lib/merchant-options";
@@ -296,6 +297,7 @@ export type CampaignEditorPreviewModel = {
   };
   hasCustomBackgroundImage: boolean;
   selectedBackgroundImageUrl?: string;
+  selectedBackgroundGradient?: CampaignSetupInput["presentation"]["background"]["gradient"];
   backgroundDarkenPercent: number;
   logoMode: EditorState["logoMode"];
   logoAlignmentClass: string;
@@ -1615,7 +1617,7 @@ function toEditorState(merchant: Merchant, campaign: CampaignPerformance | null)
           logoUrl: undefined,
           logoSizePercent: campaign.campaign.presentation.logo.sizePercent,
           logoBottomMarginPx: campaign.campaign.presentation.poster?.logoBottomMarginPx ?? 10,
-          backgroundMode: campaign.campaign.presentation.background.mode,
+          backgroundMode: campaign.campaign.presentation.background.mode === "image" ? "image" : "color",
           backgroundColor: campaign.campaign.presentation.background.color,
           backgroundImageUrl: "",
           headline: campaign.campaign.subtitle,
@@ -1698,7 +1700,9 @@ export function buildCampaignLivePreviewModel(
     ? wheelBackgroundForTemplate(templateId, form.presentation.background.color, form.presentation.wheel.loseColor)
     : form.presentation.background.color;
   const backgroundImage =
-    christmasScratchBackgroundImage(templateId, form.presentation.background) ??
+    (form.presentation.background.mode === "gradient"
+      ? userBackgroundGradientStyle(form.presentation.background.gradient)
+      : christmasScratchBackgroundImage(templateId, form.presentation.background)) ??
     (beautyScratchTemplate(templateId)
       ? `url("${beautyScratchTemplate(templateId)!.background}")`
       : form.presentation.background.mode === "image" && form.presentation.background.imageUrl
@@ -1742,6 +1746,7 @@ export function buildCampaignLivePreviewModel(
     },
     hasCustomBackgroundImage: form.presentation.background.mode === "image" && Boolean(form.presentation.background.imageUrl),
     selectedBackgroundImageUrl: form.presentation.background.mode === "image" ? form.presentation.background.imageUrl : undefined,
+    selectedBackgroundGradient: form.presentation.background.mode === "gradient" ? form.presentation.background.gradient : undefined,
     backgroundDarkenPercent: form.presentation.background.darkenPercent ?? 0,
     logoMode: form.logoMode,
     logoAlignmentClass,
@@ -2137,12 +2142,15 @@ export function CampaignEditor({
       backgroundStyle: {
         backgroundColor: pageBackgroundColor,
         backgroundImage:
-          christmasScratchBackgroundImage(currentTemplateId, {
+          (form.presentation.background.mode === "gradient"
+            ? userBackgroundGradientStyle(form.presentation.background.gradient)
+            : christmasScratchBackgroundImage(currentTemplateId, {
             mode: form.presentation.background.mode,
             color: form.presentation.background.color,
             imageUrl: form.presentation.background.imageUrl,
             darkenPercent: form.presentation.background.darkenPercent,
-          }) ??
+            gradient: form.presentation.background.gradient,
+          })) ??
           (beautyScratchTemplate(form.presentation.layout.templateId)
             ? `url("${beautyScratchTemplate(form.presentation.layout.templateId)!.background}")`
             : form.presentation.background.mode === "image" && form.presentation.background.imageUrl
@@ -2180,6 +2188,7 @@ export function CampaignEditor({
       },
       hasCustomBackgroundImage: form.presentation.background.mode === "image" && Boolean(form.presentation.background.imageUrl),
       selectedBackgroundImageUrl: form.presentation.background.mode === "image" ? form.presentation.background.imageUrl : undefined,
+      selectedBackgroundGradient: form.presentation.background.mode === "gradient" ? form.presentation.background.gradient : undefined,
       backgroundDarkenPercent: form.presentation.background.darkenPercent ?? 0,
       logoMode: form.logoMode,
       logoAlignmentClass,
@@ -2248,6 +2257,7 @@ export function CampaignEditor({
     form.logoUrl,
     form.presentation.background.color,
     form.presentation.background.darkenPercent,
+    form.presentation.background.gradient,
     form.presentation.background.imageUrl,
     form.presentation.background.mode,
     form.presentation.button.backgroundColor,
@@ -3274,6 +3284,77 @@ export function CampaignEditor({
             ) : null}
           </section>
 
+          {isExpertMode && !isHalloweenTemplate ? (
+            <section className="okado-card p-6">
+              <p className="text-xs uppercase tracking-[0.28em] text-[#7b8496]">Fond</p>
+              <h2 className="mt-2 text-2xl font-semibold text-[#111827]">
+                Couleur ou image de fond
+              </h2>
+              <p className="mt-3 max-w-3xl text-sm leading-7 text-[#5c6577]">
+                Gardez une couleur unie ou piochez un visuel dans votre bibliothèque pour habiller
+                la page de jeu sans casser le parcours de configuration.
+              </p>
+
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                <div className="text-sm md:col-span-2">
+                  <span className="mb-3 block text-[#616b7c]">Type de fond</span>
+                <div className="inline-flex w-full rounded-xl border border-[#d7e0ed] bg-[#f7f9fc] p-1 md:w-auto" role="group" aria-label="Type de fond">
+                    {[
+                      { value: "color", label: "Couleur de fond" },
+                      { value: "image", label: "Image de fond" },
+                      { value: "gradient", label: "Dégradé" },
+                    ].filter((mode) => showBackgroundColor || mode.value !== "color").map((mode) => {
+                      const active = form.presentation.background.mode === mode.value;
+
+                      return (
+                        <button
+                          key={mode.value}
+                          type="button"
+                          onClick={() =>
+                            setForm((current) => ({
+                              ...current,
+                              presentation: {
+                                ...current.presentation,
+                                background: {
+                                  ...current.presentation.background,
+                                  mode: mode.value as "color" | "image" | "gradient",
+                                  ...(mode.value === "gradient" ? { gradient: current.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT } : {}),
+                                },
+                              },
+                            }))
+                          }
+                          aria-pressed={active}
+                          className={`min-h-11 flex-1 rounded-lg px-5 py-2 text-sm font-semibold transition md:flex-none ${active ? "bg-[#2f6df6] text-white shadow-sm" : "text-[#182033] hover:bg-white"}`}
+                        >
+                          {mode.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {showBackgroundColor && form.presentation.background.mode === "color" ? (
+                  <label className="text-sm">
+                    <span className="mb-2 block text-[#616b7c]">Couleur de fond</span>
+                    <input
+                      type="color"
+                      value={form.presentation.background.color}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          presentation: {
+                            ...current.presentation,
+                            background: {
+                              ...current.presentation.background,
+                              color: event.target.value,
+                            },
+                          },
+                        }))
+                      }
+                      className="h-14 w-full rounded-[20px] border border-[#d7e0ed] bg-[#f7f9fc] px-2 py-2 outline-none"
+                    />
+                  </label>
+                ) : null}
           <section className="okado-card p-6">
             <p className="text-xs uppercase tracking-[0.28em] text-[#7b8496]">Logo</p>
             <h2 className="mt-2 text-2xl font-semibold text-[#111827]">
@@ -3625,74 +3706,22 @@ export function CampaignEditor({
             </div>
           </section>
 
-          {isExpertMode && !isHalloweenTemplate ? (
-            <section className="okado-card p-6">
-              <p className="text-xs uppercase tracking-[0.28em] text-[#7b8496]">Fond</p>
-              <h2 className="mt-2 text-2xl font-semibold text-[#111827]">
-                Couleur ou image de fond
-              </h2>
-              <p className="mt-3 max-w-3xl text-sm leading-7 text-[#5c6577]">
-                Gardez une couleur unie ou piochez un visuel dans votre bibliothèque pour habiller
-                la page de jeu sans casser le parcours de configuration.
-              </p>
 
-              <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <div className="text-sm md:col-span-2">
-                  <span className="mb-3 block text-[#616b7c]">Type de fond</span>
-                <div className="inline-flex w-full rounded-xl border border-[#d7e0ed] bg-[#f7f9fc] p-1 md:w-auto" role="group" aria-label="Type de fond">
-                    {[
-                      { value: "color", label: "Couleur de fond" },
-                      { value: "image", label: "Image de fond" },
-                    ].filter((mode) => showBackgroundColor || mode.value === "image").map((mode) => {
-                      const active = form.presentation.background.mode === mode.value;
 
-                      return (
-                        <button
-                          key={mode.value}
-                          type="button"
-                          onClick={() =>
-                            setForm((current) => ({
-                              ...current,
-                              presentation: {
-                                ...current.presentation,
-                                background: {
-                                  ...current.presentation.background,
-                                  mode: mode.value as "color" | "image",
-                                },
-                              },
-                            }))
-                          }
-                          aria-pressed={active}
-                          className={`min-h-11 flex-1 rounded-lg px-5 py-2 text-sm font-semibold transition md:flex-none ${active ? "bg-[#2f6df6] text-white shadow-sm" : "text-[#182033] hover:bg-white"}`}
-                        >
-                          {mode.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {showBackgroundColor && form.presentation.background.mode === "color" ? (
-                  <label className="text-sm">
-                    <span className="mb-2 block text-[#616b7c]">Couleur de fond</span>
-                    <input
-                      type="color"
-                      value={form.presentation.background.color}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          presentation: {
-                            ...current.presentation,
-                            background: {
-                              ...current.presentation.background,
-                              color: event.target.value,
-                            },
-                          },
-                        }))
-                      }
-                      className="h-14 w-full rounded-[20px] border border-[#d7e0ed] bg-[#f7f9fc] px-2 py-2 outline-none"
+                {form.presentation.background.mode === "gradient" ? (
+                  <div className="md:col-span-2">
+                    <BackgroundGradientControls
+                      accent="blue"
+                      background={form.presentation.background}
+                      onChange={(background) => setForm((current) => ({
+                        ...current,
+                        presentation: {
+                          ...current.presentation,
+                          background: { ...background, mode: "gradient" },
+                        },
+                      }))}
                     />
-                  </label>
+                  </div>
                 ) : null}
 
                 {form.presentation.background.mode === "image" ? (

@@ -28,7 +28,9 @@ export type TextFont =
   | "sans";
 export type LogoMode = "none" | "image" | "text";
 export type ButtonSize = "sm" | "md" | "lg";
-export type BackgroundMode = "color" | "image";
+export type BackgroundMode = "color" | "image" | "gradient";
+export type StaticBackgroundMode = "color" | "image";
+export type BackgroundGradientDirection = "horizontal" | "vertical" | "diagonal-up" | "diagonal-down";
 export type PosterBackgroundMotif = "plain" | "soft-gradient" | "terracotta";
 export type PosterTemplateId =
   | "classic-wheel"
@@ -434,6 +436,11 @@ export interface CampaignBackgroundSettings {
   color: string;
   imageUrl?: string;
   darkenPercent?: number;
+  gradient?: {
+    primaryColor: string;
+    secondaryColor: string;
+    direction: BackgroundGradientDirection;
+  };
 }
 
 export interface BackgroundLibraryAsset {
@@ -478,7 +485,7 @@ export interface WheelTemplateStyle {
   logoBottomSpacingPx?: number;
   wheel: CampaignWheelSettings;
   backgroundColor?: string;
-  backgroundMode?: BackgroundMode;
+  backgroundMode?: StaticBackgroundMode;
   backgroundImageUrl?: string;
   scratchSignal: string;
   scratchTextColor?: string;
@@ -512,7 +519,7 @@ export interface CampaignPosterSettings {
   logoSizePercent: number;
   logoBottomMarginPx: number;
   posterSubtitleEnabled?: boolean;
-  backgroundMode?: BackgroundMode;
+  backgroundMode?: StaticBackgroundMode;
   backgroundMotif?: PosterBackgroundMotif;
   backgroundColor?: string;
   backgroundImageUrl?: string;

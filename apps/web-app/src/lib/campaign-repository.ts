@@ -40,6 +40,7 @@ import {
   PublicRedemptionContext,
   RewardEmailDelivery,
   RewardEmailEvent,
+  StaticBackgroundMode,
 } from "@/lib/types";
 import { toPublicCampaignPresentation } from "@/lib/public-campaign";
 import { assertMerchantBillingAccess } from "@/lib/billing";
@@ -91,7 +92,7 @@ type CampaignRow = {
   logo_size_percent: number;
   logo_margin_bottom_px: number;
   logo_align: Campaign["presentation"]["logo"]["align"];
-  background_mode: Campaign["presentation"]["background"]["mode"];
+  background_mode: StaticBackgroundMode;
   background_color: string;
   background_image_url: string | null;
   heading_text_color: string;
@@ -610,10 +611,13 @@ function toCampaign(
         textColor: localSettings.logoTextColor ?? row.heading_text_color ?? "#1f2937",
       },
       background: {
-        mode: row.background_mode,
+        mode: localSettings.backgroundGradient && row.background_mode === "color"
+          ? "gradient"
+          : row.background_mode,
         color: row.background_color,
         imageUrl: row.background_image_url ?? "",
         darkenPercent: localSettings.backgroundDarkenPercent ?? 0,
+        gradient: localSettings.backgroundGradient ?? undefined,
       },
       heading: {
         textColor: row.heading_text_color,
@@ -1931,7 +1935,11 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
     logo_size_percent: input.presentation.logo.sizePercent,
     logo_margin_bottom_px: input.presentation.logo.marginBottomPx,
     logo_align: input.presentation.logo.align,
-    background_mode: input.presentation.background.mode,
+    // Keep the historical database constraint (color/image); the gradient
+    // configuration itself lives in campaign_local_settings.
+    background_mode: input.presentation.background.mode === "gradient"
+      ? "color"
+      : input.presentation.background.mode,
     background_color: input.presentation.background.color,
     background_image_url: input.presentation.background.imageUrl || null,
     heading_text_color: input.presentation.heading.textColor,
@@ -2041,6 +2049,9 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
     googleClickAcceptanceId: input.googleClickAcceptanceId ?? existingCampaignQuery?.data?.campaign_local_settings?.googleClickAcceptanceId,
     emailCaptureEnabled: input.emailCaptureEnabled,
     backgroundDarkenPercent: input.presentation.background.darkenPercent ?? 0,
+    backgroundGradient: input.presentation.background.mode === "gradient"
+      ? input.presentation.background.gradient
+      : null,
     buttonTextSizePx: input.presentation.button.textSizePx,
     buttonIsBold: input.presentation.button.isBold,
     blockSpacingPx: input.presentation.layout.blockSpacingPx,

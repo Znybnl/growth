@@ -649,7 +649,7 @@ function normalizeCampaign(rawCampaign: Campaign | (Partial<Campaign> & Record<s
           logoUrl: rawCampaign.logoUrl,
           logoSizePercent: presentation.logo?.sizePercent ?? 100,
           logoBottomMarginPx: presentation.logo?.marginBottomPx ?? 10,
-          backgroundMode: presentation.background?.mode ?? "color",
+          backgroundMode: presentation.background?.mode === "image" ? "image" : "color",
           backgroundColor: presentation.background?.color ?? "#ffffff",
           backgroundImageUrl: presentation.background?.imageUrl ?? "",
           headline: rawCampaign.subtitle ?? fallback.subtitle,

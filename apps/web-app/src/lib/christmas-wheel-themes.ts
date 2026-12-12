@@ -27,8 +27,8 @@ export function christmasWheelArtwork(templateId: ChristmasWheelTemplateId) {
 }
 
 /** Resolve native artwork without persisting it as a shared merchant image. */
-export function christmasWheelDefaultBackground(templateId: ChristmasWheelTemplateId, background: { color: string; imageUrl?: string }) {
-  if (background.imageUrl) return null;
+export function christmasWheelDefaultBackground(templateId: ChristmasWheelTemplateId, background: { color: string; imageUrl?: string; gradient?: unknown }) {
+  if (background.imageUrl || background.gradient) return null;
   return background.color.toLowerCase() === christmasWheelTheme(templateId)!.background
     ? christmasWheelArtwork(templateId) : null;
 }

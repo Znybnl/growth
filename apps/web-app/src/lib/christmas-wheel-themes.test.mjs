@@ -10,6 +10,30 @@ import { TRAVEL_SCRATCH_THEMES } from "./travel-scratch-themes.ts";
 import { BEAUTY_WHEEL_THEMES } from "./beauty-wheel-themes.ts";
 import { BEAUTY_SCRATCH_TEMPLATES } from "./beauty-scratch-templates.ts";
 
+test("le mode dégradé et ses couleurs sont normalisés à la lecture des réglages", () => {
+  const form = parseCampaignSetupInput({
+    gameType: "wheel",
+    rewardRules: {},
+    accent: {},
+    presentation: {
+      logo: {},
+      background: {
+        mode: "gradient",
+        color: "#ffffff",
+        gradient: { primaryColor: "#123456", secondaryColor: "#ABCDEF", direction: "diagonal-up" },
+      },
+      heading: {}, button: {}, wheel: {}, poster: { wheel: {} }, email: {}, layout: { templateId: "classic" },
+    },
+  }, "fixture-merchant");
+  assert.deepEqual(form.presentation.background, {
+    mode: "gradient",
+    color: "#ffffff",
+    imageUrl: undefined,
+    gradient: { primaryColor: "#123456", secondaryColor: "#abcdef", direction: "diagonal-up" },
+    darkenPercent: 0,
+  });
+});
+
 for (const theme of TRAVEL_WHEEL_THEMES) {
   test(`${theme.id}: modèle persistant, fond natif et fond personnalisé`, () => {
     const form = parseCampaignSetupInput({ gameType: "wheel", rewardRules: {}, accent: {}, presentation: { logo: {}, background: {}, heading: {}, button: {}, wheel: {}, poster: { wheel: {} }, email: {}, layout: { templateId: theme.id } } }, "fixture-merchant");

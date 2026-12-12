@@ -35,6 +35,7 @@ Utiliser ces termes dans l'interface, les Issues, les critères d'acceptation, l
 | QR code de diffusion | QR code destiné aux clients pour accéder au jeu de production. | QR code de prévisualisation ou de retrait. | QR affiché sur l'affiche du jeu. |
 | Prévisualisation | Mode de test isolé du jeu, accessible par lien ou QR code temporaire. | Production. | Tester une roue sans modifier les stocks. |
 | Affiche | Support imprimable A4/A5 du jeu contenant son QR code de diffusion. | Page de jeu mobile. | « Personnaliser l'affiche ». |
+| Dégradé de fond | Fond du jeu passant progressivement d'une couleur à une autre selon une orientation choisie. | Couleur de la roue ou du bouton Jouer. | Dégradé vertical du fond de page. |
 | Brouillon | Jeu enregistré sans être publié ; il peut être incomplet. | Jeu actif. | Un brouillon est prévisualisable. |
 | Jeu actif | Jeu publié et accessible au public par son QR code de diffusion. | Brouillon. | Le jeu peut recevoir des participations de production. |
 | E-mail de gain | E-mail transactionnel envoyé au joueur après un gain avec les informations de retrait. | Collecte d'e-mail. | Objet contenant le nom du lot remporté. |

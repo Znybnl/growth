@@ -1,5 +1,9 @@
 # Stratégie de test — Okado
 
+## Dégradé du fond de jeu — #992
+
+`campaign-background.test.mjs` vérifie les quatre orientations, les deux couleurs et la normalisation des valeurs non valides. `campaign-background-gradient.spec.ts` vérifie l’ordre Fond/Logo dans le Wizard, les contrôles côte à côte et le rendu public du dégradé sur une roue et un ticket à gratter. Les parcours existants couvrent la sauvegarde des réglages de campagne ; aucune migration de schéma n’est nécessaire.
+
 ## Erreurs d’enregistrement du Wizard — #969
 
 `campaign-setup-errors.test.mjs` vérifie les messages contrôlés des catégories

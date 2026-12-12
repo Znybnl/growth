@@ -42,6 +42,7 @@ import { CampaignPreviewDialog, openCampaignPreview } from "@/components/merchan
 import { reserveCampaignPreviewWindow } from "@/lib/game-preview-viewport";
 import { CampaignSavedDialog } from "@/components/merchant/campaign-saved-dialog";
 import { CampaignImageControl, type CampaignImageMetadata } from "@/components/merchant/campaign-image-control";
+import { BackgroundGradientControls } from "@/components/merchant/background-gradient-controls";
 import { CampaignAdjustmentControl } from "@/components/merchant/campaign-adjustment-control";
 import { AdminCampaignQrDownload } from "@/components/merchant/admin-campaign-qr-download";
 import { CampaignQrDownloadDialog } from "@/components/merchant/campaign-qr-download";
@@ -77,7 +78,7 @@ import { captureClientError } from "@/lib/client-observability";
 import { captureClientProductEvent } from "@/lib/client-product-analytics";
 import { useProductStepTracking } from "@/components/analytics/product-step-tracking";
 import { uploadMerchantImageFile } from "@/lib/client-merchant-image-upload";
-import { clampBackgroundDarkenPercent } from "@/lib/campaign-background";
+import { DEFAULT_BACKGROUND_GRADIENT, clampBackgroundDarkenPercent } from "@/lib/campaign-background";
 import { postCampaignSetup } from "@/lib/campaign-setup-request";
 import {
   getCampaignSetupFailureMessage,
@@ -535,7 +536,7 @@ function draftFromCampaign(merchant: Merchant, performance: CampaignPerformance)
     logoUrl: campaign.logoUrl,
     logoSizePercent: campaign.presentation.logo.sizePercent,
     logoBottomMarginPx: campaign.presentation.poster?.logoBottomMarginPx ?? 10,
-    backgroundMode: campaign.presentation.background.mode,
+    backgroundMode: campaign.presentation.background.mode === "image" ? "image" : "color",
     backgroundColor: campaign.presentation.background.color,
     backgroundImageUrl: campaign.presentation.background.imageUrl ?? "",
     headline: campaign.subtitle,
@@ -2496,8 +2497,9 @@ export function CampaignWizard({
               <nav className="wizard-appearance-shortcuts" aria-label="Accès rapide aux réglages d’apparence">
                 <a href="#wizard-appearance-templates">Modèles</a>
                 <a href="#wizard-appearance-colors">Couleurs et texte</a>
+                <a href="#wizard-appearance-background">Fond</a>
                 <a href="#wizard-appearance-logo">Logo</a>
-                <a href="#wizard-appearance-advanced">Fond et autres réglages</a>
+                <a href="#wizard-appearance-advanced">Autres réglages</a>
               </nav>
               <div id="wizard-appearance-templates" className="wizard-appearance-anchor" aria-hidden="true" />
               {draft.gameType === "wheel" && isBeautyIndustry(merchant.industry) ? (
@@ -2822,6 +2824,31 @@ export function CampaignWizard({
                  </label>
                </div>
 
+               <section id="wizard-appearance-background" aria-label="Personnalisation du fond" className="wizard-appearance-anchor rounded-[16px] border border-[#e2e8f0] bg-white p-4">
+                 <p className="text-sm font-semibold text-[#182033]">Fond</p>
+                 {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <p className="mt-3 text-sm text-[#526078]">Décor Halloween et palette fixes. Le logo, les textes, leurs tailles et espacements restent personnalisables.</p> : <>
+                   <div className="okado-segmented-control mt-3 inline-flex w-full rounded-[var(--okado-radius-control)] border border-[#dbe3ed] bg-[#f7f9fc] p-1 sm:w-auto" role="group" aria-label="Type de fond">
+                     {([{ value: "color", label: "Couleur" }, { value: "image", label: "Image" }, { value: "gradient", label: "Dégradé" }] as const).map((mode) => <button key={mode.value} type="button" aria-pressed={draft.presentation.background.mode === mode.value} onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value, ...(mode.value === "gradient" ? { gradient: draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT } : {}) } } })} className={`min-h-10 flex-1 rounded-lg px-5 py-2 text-sm font-semibold transition sm:flex-none ${draft.presentation.background.mode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-[#526078] hover:bg-white"}`}>{mode.label}</button>)}
+                   </div>
+                   {draft.presentation.background.mode === "color" ? <label className="mt-3 block text-sm"><span className="mb-2 block font-semibold">Couleur de fond</span><input type="color" value={draft.presentation.background.color} onChange={(event) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color: event.target.value } } })} className="h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] p-1" /></label> : null}
+                   {draft.presentation.background.mode === "gradient" ? <BackgroundGradientControls background={draft.presentation.background} onChange={(background) => patchDraft({ presentation: { ...draft.presentation, background: { ...background, mode: "gradient" } } })} /> : null}
+                   {draft.presentation.background.mode === "image" ? <div className="mt-3" role="group" aria-label="Choisir une image de fond">
+                     <CampaignImageControl
+                       kind="background"
+                       accent="aubergine"
+                       imageUrl={draft.presentation.background.imageUrl}
+                       metadata={backgroundImageMetadata}
+                       uploading={imageUploads.background}
+                       error={imageUploadErrors.background}
+                       onFileSelect={(file) => uploadWizardImage(file, (url, metadata) => { setBackgroundImageMetadata(metadata); setImageUploadErrors((current) => ({ ...current, background: undefined })); patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: "image", imageUrl: url } } }); }, (message) => setImageUploadErrors((current) => ({ ...current, background: message })), "background", adminAccountMerchantId ? { accountMerchantId: adminAccountMerchantId, locationId: merchant.id } : undefined, (isUploading) => setImageUploads((current) => ({ ...current, background: isUploading }))) }
+                       onOpenLibrary={() => setBackgroundLibraryOpen(true)}
+                       onRemove={() => { setBackgroundImageMetadata(undefined); setImageUploadErrors((current) => ({ ...current, background: undefined })); patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, imageUrl: undefined } } }); }}
+                     />
+                     {draft.presentation.background.imageUrl ? <CampaignAdjustmentControl id="wizard-background-darken" label="Assombrissement du fond" compactLabel="Assombrissement" help="Assombrissez uniquement l’image de fond pour améliorer la lisibilité. Réglage de 0 à 100 %." value={clampBackgroundDarkenPercent(draft.presentation.background.darkenPercent)} min={0} max={100} defaultValue={0} onChange={(darkenPercent) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, darkenPercent } } })} /> : null}
+                   </div> : null}
+                 </>}
+               </section>
+
                <div id="wizard-appearance-logo" className="wizard-appearance-anchor">{logoSettings}</div>
 
                <section id="wizard-appearance-advanced" aria-labelledby="wizard-advanced-settings-title" className="wizard-appearance-anchor rounded-[16px] border border-[#e2e8f0] bg-[#fbfcfe]">
@@ -3001,39 +3028,7 @@ export function CampaignWizard({
                 </div>
               </div>
                 <div className="space-y-5">
-                  <section className="rounded-[16px] border border-[#e2e8f0] bg-white p-4">
-                    <p className="text-sm font-semibold text-[#182033]">Fond</p>
-                    {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <p className="mt-3 text-sm text-[#526078]">Décor Halloween et palette fixes. Le logo, les textes, leurs tailles et espacements restent personnalisables.</p> : <>
-               <div className="okado-segmented-control mt-3 inline-flex w-full rounded-[var(--okado-radius-control)] border border-[#dbe3ed] bg-[#f7f9fc] p-1 sm:w-auto" role="group" aria-label="Type de fond">{([{ value: "color", label: "Couleur" }, { value: "image", label: "Image" }] as const).map((mode) => <button key={mode.value} type="button" aria-pressed={draft.presentation.background.mode === mode.value} onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value } } })} className={`min-h-10 flex-1 rounded-lg px-5 py-2 text-sm font-semibold transition sm:flex-none ${draft.presentation.background.mode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-[#526078] hover:bg-white"}`}>{mode.label}</button>)}</div>
-                    {draft.presentation.background.mode === "color" ? <label className="mt-3 block text-sm"><span className="mb-2 block font-semibold">Couleur de fond</span><input type="color" value={draft.presentation.background.color} onChange={(event) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color: event.target.value } } })} className="h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] p-1" /></label> : null}
-                    {draft.presentation.background.mode === "image" ? <div className="mt-3" role="group" aria-label="Choisir une image de fond">
-                      <CampaignImageControl
-                        kind="background"
-                        accent="aubergine"
-                        imageUrl={draft.presentation.background.imageUrl}
-                        metadata={backgroundImageMetadata}
-                        uploading={imageUploads.background}
-                        error={imageUploadErrors.background}
-                        onFileSelect={(file) => uploadWizardImage(file, (url, metadata) => { setBackgroundImageMetadata(metadata); setImageUploadErrors((current) => ({ ...current, background: undefined })); patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: "image", imageUrl: url } } }); }, (message) => setImageUploadErrors((current) => ({ ...current, background: message })), "background", adminAccountMerchantId ? { accountMerchantId: adminAccountMerchantId, locationId: merchant.id } : undefined, (isUploading) => setImageUploads((current) => ({ ...current, background: isUploading })))}
-                        onOpenLibrary={() => setBackgroundLibraryOpen(true)}
-                        onRemove={() => { setBackgroundImageMetadata(undefined); setImageUploadErrors((current) => ({ ...current, background: undefined })); patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, imageUrl: undefined } } }); }}
-                      />
-                      {draft.presentation.background.imageUrl ? (
-                        <CampaignAdjustmentControl
-                          id="wizard-background-darken"
-                          label="Assombrissement du fond"
-                          compactLabel="Assombrissement"
-                          help="Assombrissez uniquement l’image de fond pour améliorer la lisibilité. Réglage de 0 à 100 %."
-                          value={clampBackgroundDarkenPercent(draft.presentation.background.darkenPercent)}
-                          min={0}
-                          max={100}
-                          defaultValue={0}
-                          onChange={(darkenPercent) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, darkenPercent } } })}
-                        />
-                      ) : null}
-                    </div> : null}
-                    </>}
-                  </section>
+
                    <section className="rounded-[16px] border border-[#e2e8f0] bg-white p-4">
                      <p className="text-sm font-semibold text-[#182033]">Couleur du texte</p>
                      <div className="mt-3 grid gap-4 sm:grid-cols-2">
