@@ -40,6 +40,32 @@ Les filtres affichent les modèles correspondant aux secteurs réels du catalogu
 
 Les quatre anciennes assertions de ratio de l’aperçu correspondaient au même modèle, « Vert bouteille & rubans », répété dans les projets responsive. Le test utilisait à tort un ratio fixe de viewport (390/844) au lieu du ratio réel de sa source (780/1480). L’assertion a été rendue dépendante des dimensions réelles du catalogue; les 40 aperçus passent désormais, sans recadrer le visuel.
 
+Commandes de recette :
+
+```powershell
+$env:NEXT_PUBLIC_POSTHOG_KEY = "phc_consent_fixture"
+$env:NEXT_PUBLIC_POSTHOG_ENABLED = "true"
+npm run lint --workspace @okado/landing-page
+npm run build --workspace @okado/landing-page
+npm run check:homepage-gallery --workspace @okado/landing-page
+npm run test:e2e --workspace @okado/landing-page -- --workers=2
+```
+
+Dans un premier terminal, garder le serveur de production local actif :
+
+```powershell
+npm run start --workspace @okado/landing-page -- --port 3200
+```
+
+Dans un second terminal, générer les captures :
+
+```powershell
+npm run capture:lot-b --workspace @okado/landing-page -- --out docs/design/homepage-redesign/creative-editorial/2026-12-12/lot-b/captures/candidate-7a50883
+npm run capture:lot-b-states --workspace @okado/landing-page -- --out docs/design/homepage-redesign/creative-editorial/2026-12-12/lot-b/captures/candidate-7a50883/states
+```
+
+Le serveur `next start` reste actif pendant les deux commandes de capture. La collecte PostHog de production n’est pas utilisée pour la recette.
+
 ## Lighthouse — mesure reproductible
 
 Le workflow GitHub Actions [DA-14, run 49009948529](https://github.com/Znybnl/growth/actions/runs/49009948529) a terminé avec succès le 12 décembre 2026. Il a produit 30 audits de première visite et 9 audits distincts avec consentement refusé, en alternant les cibles et les profils. Les médianes et plages sont dans [`summary.md`](lighthouse/7a50883/summary.md); les rapports détaillés et traces sont conservés dans l’artefact du workflow, avec une rétention GitHub de 30 jours.
