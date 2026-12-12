@@ -1,16 +1,17 @@
 # Stratégie de test — Okado
 
-## Supports visuels — #972
+## Supports visuels — #990 (complément de #972)
 
-`test:visual-supports` vérifie les dimensions des trois exports, l’échappement
-des textes, la validation des personnalisations, le rendu roue/ticket et
-l’absence de QR lorsque le marchand le masque. `e2e/visual-supports.spec.ts`
-utilise les deux mécaniques dans le vrai shell à 1280×720 et 390×844, contrôle
-les trois étapes, l’aperçu PNG, l’enregistrement du format actif sans payload
-d’affiche, le téléchargement et l’absence de débordement. Les sauvegardes sont
-interceptées. `poster-render.ts` et `poster-composition` restent couverts par la
-suite existante ; leur sortie A4/A5 doit rester identique tant que l’éditeur
-historique n’est pas utilisé.
+`test:visual-supports` vérifie les SVG portrait et carré, leurs dimensions,
+l’échappement des textes, les limites de personnalisation, la couleur principale
+et le remplacement du QR d’exemple par celui du jeu. `e2e/visual-supports.spec.ts`
+vérifie dans le vrai shell les trois sections visibles sur une seule page, la
+position sticky de l’aperçu à 1280 px, la sélection des deux formats,
+l’enregistrement indépendant, la personnalisation du texte/de la couleur,
+l’export PNG aux bonnes dimensions à 1280×720 et 1280×600, et l’absence de
+débordement à 390×844. Les sauvegardes sont interceptées. `poster-render.ts`
+et `poster-composition` restent couverts par la suite existante ; leur sortie
+A4/A5 n’est pas modifiée.
 
 ## Erreurs d’enregistrement du Wizard — #969
 

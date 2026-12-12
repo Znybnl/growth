@@ -1,14 +1,16 @@
 # Produit — Okado
 
-## Supports visuels — #972
+## Supports visuels — #990 (complément de #972)
 
-Le marchand peut créer des PNG Story 9:16, publication portrait 4:5 ou carré
-1:1, avec une composition adaptée à chaque format et à la mécanique du jeu
-(roue ou ticket à gratter). Il choisit un modèle puis personnalise fond,
-couleurs, typographie, logo, textes, appel à l’action et QR code. Chaque format
-enregistre ses propres réglages à la première personnalisation. L’affiche A4/A5
-conserve ses réglages et son rendu historiques ; créer un support social ne
-modifie pas la page de jeu.
+Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024),
+chacune à partir de son SVG de référence et avec un seul modèle disponible.
+L’aperçu reprend la composition du format sélectionné ; les étapes sont
+présentées sur une seule page avec l’aperçu fixe à droite sur grand écran.
+Seuls les textes du modèle et la couleur principale sont personnalisables. Le
+logo du jeu est placé automatiquement lorsqu’il est disponible et le QR code
+renvoie toujours à la page de diffusion du jeu. Les réglages restent séparés
+pour chaque format et à côté des paramètres existants du jeu. L’affiche A4/A5
+conserve son éditeur historique ; la PLV ne modifie pas la page du jeu.
 
 ## Rédaction de l’espace marchand
 

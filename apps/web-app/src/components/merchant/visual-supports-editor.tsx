@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Download, Image as ImageIcon, Loader2, Printer, QrCode, Save, Sparkles, Square, Type } from "lucide-react";
+import { ArrowLeft, Check, Download, Loader2, Palette, Printer, Save, Square, Type } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useMemo, useState } from "react";
 
-import { PageHeader } from "@/components/ui/workspace";
-import { Campaign, Prize, VisualSupportFormat, VisualSupportSettings } from "@/lib/types";
+import { ActionBar, FormSection, PageHeader, SectionCard, StatusNotice } from "@/components/ui/workspace";
+import type { Campaign, Prize, VisualSupportFormat, VisualSupportSettings } from "@/lib/types";
 import { buildVisualSupportSvg } from "@/lib/visual-support-render";
 import { createDefaultVisualSupportSettings, normalizeCampaignVisualSupports, normalizeVisualSupportSettings, VISUAL_SUPPORT_FORMATS, VISUAL_SUPPORT_TEMPLATES } from "@/lib/visual-supports";
 
@@ -20,9 +20,12 @@ type VisualSupportsEditorProps = {
 };
 
 type PreviewImage = { blob: Blob; url: string; key: string };
+type LoadedAsset = { format: VisualSupportFormat; svg: string };
+type LoadedQr = { primaryColor: string; dataUrl: string };
 type LoadedLogo = { imageUrl: string; dataUrl?: string; error?: string };
+type AssetFailure = { format: VisualSupportFormat; message: string };
+type QrFailure = { primaryColor: string; message: string };
 type RenderFailure = { svg: string; message: string };
-type VisualSupportStage = 1 | 2 | 3;
 
 async function renderSvgAsPng(svg: string, width: number, height: number) {
   const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
@@ -57,69 +60,102 @@ function saveBlob(blob: Blob, fileName: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const actionClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-aubergine px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#56205f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--okado-border-control)] bg-white px-4 py-2.5 text-sm font-semibold text-charcoal transition hover:bg-[var(--okado-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine disabled:cursor-not-allowed disabled:opacity-50";
+const actionClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] bg-aubergine px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#56205f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border border-[var(--okado-border-control)] bg-white px-4 py-2 text-sm font-semibold text-charcoal transition hover:bg-[var(--okado-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine disabled:cursor-not-allowed disabled:opacity-50";
 const fieldClass = "mt-1.5 min-h-11 w-full rounded-xl border border-[var(--okado-border-control)] bg-white px-3 py-2 text-sm text-charcoal outline-none focus:border-aubergine focus:ring-2 focus:ring-aubergine/15";
+const textareaClass = `${fieldClass} min-h-20 resize-y`;
 
-export function VisualSupportsEditor({ campaign, prizes, settingsEndpoint, returnHref, adminMode = false }: VisualSupportsEditorProps) {
+export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, adminMode = false }: VisualSupportsEditorProps) {
   const endpoint = settingsEndpoint ?? `/api/campaigns/${encodeURIComponent(campaign.id)}/visual-supports`;
-  const [stage, setStage] = useState<VisualSupportStage>(1);
-  const [format, setFormat] = useState<VisualSupportFormat>("story");
+  const [format, setFormat] = useState<VisualSupportFormat>("portrait");
   const [drafts, setDrafts] = useState<Partial<Record<VisualSupportFormat, VisualSupportSettings>>>(
     () => normalizeCampaignVisualSupports(campaign.presentation.visualSupports),
   );
   const [saved, setSaved] = useState<Partial<Record<VisualSupportFormat, VisualSupportSettings>>>(
     () => normalizeCampaignVisualSupports(campaign.presentation.visualSupports),
   );
-  const [qrDataUrl, setQrDataUrl] = useState<string | undefined>();
-  const [qrError, setQrError] = useState<string | null>(null);
+  const [loadedAsset, setLoadedAsset] = useState<LoadedAsset | null>(null);
+  const [assetError, setAssetError] = useState<AssetFailure | null>(null);
+  const [loadedQr, setLoadedQr] = useState<LoadedQr | null>(null);
+  const [qrError, setQrError] = useState<QrFailure | null>(null);
   const [loadedLogo, setLoadedLogo] = useState<LoadedLogo | null>(null);
   const [preview, setPreview] = useState<PreviewImage | null>(null);
   const [renderFailure, setRenderFailure] = useState<RenderFailure | null>(null);
   const [saveMessage, setSaveMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const defaultSettings = useMemo(() => createDefaultVisualSupportSettings(campaign), [campaign]);
+  const defaultSettings = useMemo(() => createDefaultVisualSupportSettings(), []);
   const settings = drafts[format] ?? defaultSettings;
   const savedSettings = saved[format] ?? defaultSettings;
   const isDirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
   const dimensions = VISUAL_SUPPORT_FORMATS[format];
-  const selectedTemplate = VISUAL_SUPPORT_TEMPLATES.find((template) => template.id === settings.templateId)
-    ?? VISUAL_SUPPORT_TEMPLATES[0];
+  const selectedTemplate = VISUAL_SUPPORT_TEMPLATES[format];
+  const templateSvg = loadedAsset?.format === format ? loadedAsset.svg : null;
+  const qrDataUrl = loadedQr?.primaryColor === settings.primaryColor ? loadedQr.dataUrl : undefined;
+  const assetErrorMessage = assetError?.format === format ? assetError.message : null;
+  const qrErrorMessage = qrError?.primaryColor === settings.primaryColor ? qrError.message : null;
   const logoDataUrl = campaign.logoUrl?.startsWith("data:image/")
     ? campaign.logoUrl
     : loadedLogo && loadedLogo.imageUrl === campaign.logoUrl ? loadedLogo.dataUrl : undefined;
-  const logoMessage = loadedLogo && loadedLogo.imageUrl === campaign.logoUrl ? loadedLogo.error : undefined;
+  const logoPending = Boolean(campaign.logoUrl && !campaign.logoUrl.startsWith("data:image/") && !logoDataUrl && !loadedLogo?.error);
+  const settingsAreValid = Boolean(normalizeVisualSupportSettings(settings));
 
   const svg = useMemo(() => {
-    if (settings.logoMode === "image" && campaign.logoUrl && !logoDataUrl) return null;
-    if (settings.showQr && !qrDataUrl && !qrError) return null;
+    if (!templateSvg || !qrDataUrl || logoPending) return null;
     return buildVisualSupportSvg({
       format,
-      campaign,
-      prizes,
+      templateSvg,
       settings,
       qrDataUrl,
-      logoDataUrl: settings.logoMode === "image" ? logoDataUrl : undefined,
+      logoDataUrl,
+      logoText: campaign.logoText,
     });
-  }, [format, campaign, prizes, settings, qrDataUrl, qrError, logoDataUrl]);
+  }, [format, templateSvg, settings, qrDataUrl, logoPending, logoDataUrl, campaign.logoText]);
   const previewIsCurrent = Boolean(svg && preview?.key === svg);
-  const renderMessage = qrError ?? (svg && renderFailure?.svg === svg ? renderFailure.message : null);
+  const renderMessage = assetErrorMessage ?? qrErrorMessage ?? (svg && renderFailure?.svg === svg ? renderFailure.message : null);
+
+  useEffect(() => {
+    let active = true;
+    void fetch(dimensions.assetPath, { cache: "force-cache" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Le modèle PLV n’a pas pu être chargé.");
+        return response.text();
+      })
+      .then((assetSvg) => {
+        if (active) {
+          setLoadedAsset({ format, svg: assetSvg });
+          setAssetError(null);
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) setAssetError({
+          format,
+          message: error instanceof Error ? error.message : "Le modèle PLV n’a pas pu être chargé.",
+        });
+      });
+    return () => { active = false; };
+  }, [format, dimensions.assetPath]);
 
   useEffect(() => {
     let active = true;
     void QRCode.toDataURL(`${window.location.origin}/campaign/${campaign.id}`, {
       width: 360,
-      margin: 0,
+      margin: 4,
       errorCorrectionLevel: "H",
-      color: { dark: "#15212b", light: "#ffffff" },
-    }).then((dataUrl) => { if (active) setQrDataUrl(dataUrl); })
-      .catch(() => { if (active) setQrError("Le QR code n’a pas pu être préparé."); });
+      color: { dark: settings.primaryColor, light: "#ffffff" },
+    }).then((dataUrl) => {
+      if (active) {
+        setLoadedQr({ primaryColor: settings.primaryColor, dataUrl });
+        setQrError(null);
+      }
+    }).catch(() => {
+      if (active) setQrError({ primaryColor: settings.primaryColor, message: "Le QR code n’a pas pu être préparé." });
+    });
     return () => { active = false; };
-  }, [campaign.id]);
+  }, [campaign.id, settings.primaryColor]);
 
   useEffect(() => {
-    if (settings.logoMode !== "image" || !campaign.logoUrl || campaign.logoUrl.startsWith("data:image/")) return;
+    if (!campaign.logoUrl || campaign.logoUrl.startsWith("data:image/")) return;
     let active = true;
     const routePrefix = adminMode ? "/api/admin" : "/api";
     const query = new URLSearchParams({ url: campaign.logoUrl });
@@ -139,7 +175,7 @@ export function VisualSupportsEditor({ campaign, prizes, settingsEndpoint, retur
       });
     });
     return () => { active = false; };
-  }, [adminMode, campaign.id, campaign.logoUrl, settings.logoMode]);
+  }, [adminMode, campaign.id, campaign.logoUrl]);
 
   useEffect(() => {
     if (!svg) return;
@@ -173,26 +209,14 @@ export function VisualSupportsEditor({ campaign, prizes, settingsEndpoint, retur
 
   function chooseFormat(nextFormat: VisualSupportFormat) {
     setFormat(nextFormat);
-    setStage(2);
     setSaveMessage(null);
-  }
-
-  function chooseTemplate(templateId: VisualSupportSettings["templateId"]) {
-    const template = VISUAL_SUPPORT_TEMPLATES.find((item) => item.id === templateId)!;
-    updateSettings({
-      templateId,
-      backgroundColor: template.backgroundColor,
-      primaryColor: template.primaryColor,
-      accentColor: template.accentColor,
-    });
-    setStage(3);
   }
 
   async function saveSettings() {
     if (isSaving) return;
     const validated = normalizeVisualSupportSettings(settings);
     if (!validated) {
-      setSaveMessage({ kind: "error", text: "Certains paramètres ne sont pas valides." });
+      setSaveMessage({ kind: "error", text: "Vérifiez les limites de texte avant d’enregistrer." });
       return;
     }
     setIsSaving(true);
@@ -205,12 +229,12 @@ export function VisualSupportsEditor({ campaign, prizes, settingsEndpoint, retur
         body: JSON.stringify({ format, settings: validated }),
       });
       const payload = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(payload.error ?? "Le support n’a pas pu être enregistré.");
+      if (!response.ok) throw new Error(payload.error ?? "La personnalisation n’a pas pu être enregistrée.");
       setSaved((current) => ({ ...current, [format]: validated }));
       setDrafts((current) => ({ ...current, [format]: validated }));
-      setSaveMessage({ kind: "success", text: "Personnalisation enregistrée pour ce format." });
+      setSaveMessage({ kind: "success", text: `Personnalisation enregistrée pour le format ${dimensions.label.toLowerCase()}.` });
     } catch (error) {
-      setSaveMessage({ kind: "error", text: error instanceof Error ? error.message : "Le support n’a pas pu être enregistré." });
+      setSaveMessage({ kind: "error", text: error instanceof Error ? error.message : "La personnalisation n’a pas pu être enregistrée." });
     } finally {
       setIsSaving(false);
     }
@@ -218,111 +242,128 @@ export function VisualSupportsEditor({ campaign, prizes, settingsEndpoint, retur
 
   function downloadPng() {
     if (!preview || !previewIsCurrent) return;
-    saveBlob(preview.blob, `${campaign.id}-${format}-1080x${dimensions.height}.png`);
+    saveBlob(preview.blob, `${campaign.id}-plv-${format}-${dimensions.width}x${dimensions.height}.png`);
   }
 
-  const steps = ["Format", "Modèle", "Personnaliser"] as const;
   return (
     <div className="space-y-6" data-testid="visual-supports-editor">
       <PageHeader
         eyebrow="Supports visuels"
-        title="Créez un visuel prêt à partager"
-        description="Choisissez le format, personnalisez votre composition et téléchargez un PNG aux dimensions adaptées. Vos réglages de jeu restent inchangés."
+        title="Créez une PLV personnalisée"
+        description="Choisissez le format portrait ou carré, adaptez les textes et la couleur principale. Le QR code de diffusion du jeu est intégré automatiquement."
         actions={<Link href={returnHref} prefetch={false} className={secondaryClass}><ArrowLeft size={16} aria-hidden="true" /> Retour au jeu</Link>}
       />
 
-      <nav aria-label="Étapes de création" className="grid grid-cols-3 gap-2 rounded-2xl border border-[var(--okado-border-subtle)] bg-white p-2 sm:gap-3 sm:p-3">
-        {steps.map((label, index) => {
-          const number = (index + 1) as VisualSupportStage;
-          const active = stage === number;
-          const complete = stage > number;
-          return <button key={label} type="button" onClick={() => number <= stage && setStage(number)} disabled={number > stage}
-            aria-current={active ? "step" : undefined}
-            className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold transition sm:justify-start sm:px-4 ${active ? "bg-aubergine text-white" : complete ? "bg-[#f3edf6] text-aubergine" : "text-ash"}`}>
-            <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs ${active ? "bg-white/20" : complete ? "bg-white" : "bg-[var(--okado-surface-muted)]"}`}>{complete ? <Check size={14} /> : index + 1}</span>
-            <span>{label}</span>
-          </button>;
-        })}
-      </nav>
-
-      {stage === 1 ? <section className="space-y-5 rounded-2xl border border-[var(--okado-border-subtle)] bg-white p-4 shadow-sm sm:p-6">
-        <div><p className="text-xs font-bold uppercase tracking-[.12em] text-aubergine">Étape 1</p><h2 className="mt-1 text-xl font-semibold text-charcoal">Où souhaitez-vous partager ce visuel ?</h2><p className="mt-1 text-sm text-ash">Chaque composition est créée à la bonne taille pour éviter les recadrages.</p></div>
-        <div className="grid gap-3 md:grid-cols-3">
-          {(Object.entries(VISUAL_SUPPORT_FORMATS) as Array<[VisualSupportFormat, (typeof VISUAL_SUPPORT_FORMATS)[VisualSupportFormat]]>).map(([id, item]) => {
-            const Icon = id === "story" ? ImageIcon : id === "portrait" ? Printer : Square;
-            return <button key={id} type="button" onClick={() => chooseFormat(id)} className="group min-h-44 rounded-2xl border border-[var(--okado-border-control)] bg-gradient-to-br from-white to-[#faf6fb] p-5 text-left transition hover:-translate-y-0.5 hover:border-aubergine hover:shadow-md focus-visible:outline-2 focus-visible:outline-aubergine">
-              <span className="flex size-11 items-center justify-center rounded-xl bg-[#f1e7f4] text-aubergine"><Icon size={22} aria-hidden="true" /></span>
-              <span className="mt-5 block text-lg font-semibold text-charcoal">{item.label}</span>
-              <span className="mt-1 block text-sm text-ash">{item.detail} · {item.width} × {item.height}</span>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-aubergine">Choisir <ArrowRight size={15} aria-hidden="true" /></span>
-            </button>;
-          })}
-        </div>
-        <Link href={`${adminMode ? "/admin" : ""}/campaigns/${encodeURIComponent(campaign.id)}/poster`} className="flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-[var(--okado-border-control)] bg-[#fffdfa] px-4 py-3 transition hover:border-aubergine">
-          <span className="flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-xl bg-[#f4eee8] text-[#81532d]"><Printer size={19} aria-hidden="true" /></span><span><span className="block font-semibold text-charcoal">Affiche imprimable A4 / A5</span><span className="block text-sm text-ash">Ouvrir l’éditeur d’affiche existant et ses modèles.</span></span></span>
-          <span className="inline-flex items-center gap-2 text-sm font-semibold text-aubergine">Accéder <ArrowRight size={16} aria-hidden="true" /></span>
-        </Link>
-      </section> : null}
-
-      {stage === 2 ? <section className="space-y-5 rounded-2xl border border-[var(--okado-border-subtle)] bg-white p-4 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.12em] text-aubergine">Étape 2 · {dimensions.label}</p><h2 className="mt-1 text-xl font-semibold text-charcoal">Choisissez une direction visuelle</h2><p className="mt-1 text-sm text-ash">Les compositions s’adaptent à {dimensions.detail.toLowerCase()}.</p></div><button type="button" className={secondaryClass} onClick={() => setStage(1)}><ArrowLeft size={16} aria-hidden="true" /> Formats</button></div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {VISUAL_SUPPORT_TEMPLATES.map((template) => {
-            const selected = settings.templateId === template.id;
-            return <button key={template.id} type="button" onClick={() => chooseTemplate(template.id)} aria-pressed={selected}
-              className={`rounded-2xl border p-3 text-left transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-aubergine ${selected ? "border-aubergine bg-[#fbf6fc] ring-2 ring-aubergine/15" : "border-[var(--okado-border-control)] bg-white"}`}>
-              <span className="relative block h-28 overflow-hidden rounded-xl border border-black/5" style={{ backgroundColor: template.backgroundColor }}>
-                <span className="absolute inset-x-5 top-5 h-2 rounded-full opacity-90" style={{ backgroundColor: template.primaryColor }} />
-                <span className="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded-full border-[5px]" style={{ borderColor: template.accentColor, backgroundColor: template.primaryColor }} />
-                <span className="absolute bottom-3 left-1/2 h-2 w-20 -translate-x-1/2 rounded-full" style={{ backgroundColor: template.accentColor }} />
-                {selected ? <span className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-aubergine text-white"><Check size={15} /></span> : null}
-              </span>
-              <span className="mt-3 block font-semibold text-charcoal">{template.label}</span><span className="mt-1 block min-h-10 text-sm leading-5 text-ash">{template.description}</span>
-            </button>;
-          })}
-        </div>
-      </section> : null}
-
-      {stage === 3 ? <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(300px,.78fr)]">
-        <section className="min-w-0 space-y-5 rounded-2xl border border-[var(--okado-border-subtle)] bg-white p-4 shadow-sm sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.12em] text-aubergine">Étape 3 · {dimensions.label} · {selectedTemplate.label}</p><h2 className="mt-1 text-xl font-semibold text-charcoal">Ajustez votre composition</h2><p className="mt-1 text-sm text-ash">Les modifications s’appliquent uniquement à ce format.</p></div><button type="button" className={secondaryClass} onClick={() => setStage(2)}><ArrowLeft size={16} aria-hidden="true" /> Modèles</button></div>
-
-          <fieldset className="space-y-4 rounded-xl border border-[var(--okado-border-subtle)] p-4"><legend className="px-1 text-sm font-semibold text-charcoal"><span className="inline-flex items-center gap-2"><Sparkles size={16} className="text-aubergine" aria-hidden="true" /> Couleurs et style</span></legend>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {([["backgroundColor", "Fond"], ["primaryColor", "Couleur principale"], ["accentColor", "Accent"]] as const).map(([field, label]) => <label key={field} className="min-w-0 text-sm font-medium text-charcoal">{label}<span className="mt-1.5 flex h-11 items-center gap-2 rounded-xl border border-[var(--okado-border-control)] p-1.5"><input type="color" aria-label={label} value={settings[field]} onChange={(event) => updateSettings({ [field]: event.target.value })} className="h-8 w-10 cursor-pointer rounded border-0 bg-transparent p-0" /><span className="text-xs uppercase text-ash">{settings[field]}</span></span></label>)}
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,.9fr)]">
+        <div className="order-2 min-w-0 space-y-5 xl:order-1">
+          <FormSection eyebrow="Étape 1" title="Format du support" description="Choisissez le format à préparer. Chaque format conserve ses propres textes et sa couleur.">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(Object.entries(VISUAL_SUPPORT_FORMATS) as Array<[VisualSupportFormat, (typeof VISUAL_SUPPORT_FORMATS)[VisualSupportFormat]]>).map(([id, item]) => {
+                const Icon = id === "portrait" ? Printer : Square;
+                const selected = format === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => chooseFormat(id)}
+                    aria-pressed={selected}
+                    className={`group min-h-32 rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${selected ? "border-aubergine bg-[#f9f0ff]" : "border-[var(--okado-border-control)] bg-white hover:border-aubergine"}`}
+                  >
+                    <span className="flex items-center justify-between gap-3">
+                      <span className={`flex size-10 items-center justify-center rounded-xl ${selected ? "bg-aubergine text-white" : "bg-[var(--okado-surface-muted)] text-graphite"}`}><Icon size={20} aria-hidden="true" /></span>
+                      {selected ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-aubergine"><Check size={14} aria-hidden="true" /> Sélectionné</span> : null}
+                    </span>
+                    <span className="mt-3 block font-semibold text-charcoal">{item.label}</span>
+                    <span className="mt-1 block text-sm text-ash">{item.detail} · {item.width} × {item.height} px</span>
+                  </button>
+                );
+              })}
             </div>
-            <label className="block text-sm font-medium text-charcoal"><span className="inline-flex items-center gap-2"><Type size={16} className="text-aubergine" aria-hidden="true" /> Typographie</span><select className={fieldClass} value={settings.fontFamily} onChange={(event) => updateSettings({ fontFamily: event.target.value as VisualSupportSettings["fontFamily"] })}><option value="sans">Sans serif · moderne</option><option value="serif">Sérif · éditoriale</option><option value="display">Condensée · impact</option></select></label>
-          </fieldset>
+          </FormSection>
 
-          <fieldset className="space-y-3 rounded-xl border border-[var(--okado-border-subtle)] p-4"><legend className="px-1 text-sm font-semibold text-charcoal">Logo</legend>
-            <label className="block text-sm font-medium text-charcoal">Affichage du logo<select className={fieldClass} value={settings.logoMode} onChange={(event) => updateSettings({ logoMode: event.target.value as VisualSupportSettings["logoMode"] })}><option value="none">Sans logo</option><option value="text">Nom de l’établissement</option><option value="image" disabled={!campaign.logoUrl}>Logo image du jeu</option></select></label>
-            {settings.logoMode === "text" ? <label className="block text-sm font-medium text-charcoal">Texte du logo<input className={fieldClass} maxLength={80} value={settings.logoText} onChange={(event) => updateSettings({ logoText: event.target.value })} /></label> : null}
-            {logoMessage ? <p role="status" className="text-sm text-[var(--okado-status-danger-text)]">{logoMessage}</p> : null}
-          </fieldset>
-
-          <fieldset className="space-y-3 rounded-xl border border-[var(--okado-border-subtle)] p-4"><legend className="px-1 text-sm font-semibold text-charcoal">Textes</legend>
-            <label className="block text-sm font-medium text-charcoal">Titre<input className={fieldClass} maxLength={100} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value })} /></label>
-            <label className="block text-sm font-medium text-charcoal">Texte secondaire<textarea className={`${fieldClass} min-h-20 resize-y`} maxLength={180} value={settings.subtitle} onChange={(event) => updateSettings({ subtitle: event.target.value })} /></label>
-            <label className="block text-sm font-medium text-charcoal">Appel à l’action<input className={fieldClass} maxLength={42} value={settings.ctaText} onChange={(event) => updateSettings({ ctaText: event.target.value })} /></label>
-          </fieldset>
-
-          <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-xl border border-[var(--okado-border-subtle)] px-4 py-3 text-sm font-medium text-charcoal"><span className="flex items-center gap-2"><QrCode size={18} className="text-aubergine" aria-hidden="true" /> Inclure le QR code de diffusion</span><input type="checkbox" checked={settings.showQr} onChange={(event) => updateSettings({ showQr: event.target.checked })} className="size-5 accent-aubergine" /></label>
-
-          {saveMessage ? <p role={saveMessage.kind === "error" ? "alert" : "status"} className={`rounded-xl px-4 py-3 text-sm ${saveMessage.kind === "error" ? "bg-[#fff1f0] text-[var(--okado-status-danger-text)]" : "bg-[#ecf8f0] text-[#166239]"}`}>{saveMessage.text}</p> : null}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--okado-border-subtle)] pt-4"><span className="text-sm text-ash">{isDirty ? "Modifications non enregistrées" : "Personnalisation enregistrée"}</span><button type="button" className={actionClass} onClick={() => void saveSettings()} disabled={!isDirty || isSaving}>{isSaving ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}{isSaving ? "Enregistrement…" : "Enregistrer"}</button></div>
-        </section>
-
-        <aside className="min-w-0 rounded-2xl border border-[var(--okado-border-subtle)] bg-[#f8f4fa] p-4 shadow-sm sm:p-5 xl:sticky xl:top-4">
-          <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.12em] text-aubergine">Aperçu en direct</p><h2 className="mt-1 font-semibold text-charcoal">{dimensions.label} · {dimensions.width} × {dimensions.height}</h2><p className="mt-1 flex items-center gap-1.5 text-xs text-ash"><span className="size-2 rounded-full bg-[#2c9b5b]" />{campaign.gameType === "wheel" ? "Roue" : "Ticket à gratter"} · le jeu reste inchangé</p></div><button type="button" className={secondaryClass} onClick={downloadPng} disabled={!previewIsCurrent}><Download size={16} aria-hidden="true" /> PNG</button></div>
-          <div className="mt-4 flex min-h-[360px] items-center justify-center overflow-hidden rounded-2xl border border-white bg-[#ebe3ef] p-3 sm:min-h-[480px] xl:min-h-[560px]">
-            <div className="relative max-h-[560px] w-full max-w-[330px] overflow-hidden rounded-lg bg-white shadow-xl" style={{ aspectRatio: `${dimensions.width} / ${dimensions.height}` }}>
-              {previewIsCurrent && preview ? <Image src={preview.url} alt={`Prévisualisation du support ${dimensions.label}`} fill unoptimized className="object-contain" data-testid="visual-support-preview" /> : <div className="absolute inset-0 flex items-center justify-center p-5 text-center text-sm text-ash" role={renderMessage ? "alert" : "status"}>{renderMessage ?? "Préparation de l’aperçu…"}</div>}
+          <FormSection eyebrow="Étape 2" title="Modèle" description="Un seul modèle est disponible pour ce format. Les proportions et les repères du SVG fourni sont conservés.">
+            <div className="flex flex-col gap-4 rounded-2xl border border-aubergine bg-[#f9f0ff] p-4 sm:flex-row sm:items-center">
+              <div className="flex h-44 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--okado-border-subtle)] bg-white px-3">
+                {previewIsCurrent && preview ? (
+                  <Image src={preview.url} alt="" width={dimensions.width} height={dimensions.height} unoptimized className="h-auto w-auto max-h-full max-w-full object-contain" />
+                ) : <span className="text-xs text-ash">Chargement du modèle…</span>}
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-charcoal">{selectedTemplate.label}</p>
+                <p className="mt-1 text-sm leading-5 text-ash">{selectedTemplate.description}</p>
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-[4px] bg-white px-2.5 py-1 text-xs font-semibold text-aubergine"><Check size={13} aria-hidden="true" /> Modèle unique</span>
+              </div>
             </div>
+          </FormSection>
+
+          <FormSection eyebrow="Étape 3" title="Personnalisation" description="Le modèle affiche les textes en capitales. Gardez des lignes courtes pour préserver leur lisibilité.">
+            <div className="space-y-5">
+              <label htmlFor="plv-headline" className="block text-sm font-medium text-charcoal">
+                <span className="inline-flex items-center gap-2"><Type size={16} className="text-aubergine" aria-hidden="true" /> Titre principal</span>
+                <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={3} maxLength={40} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value })} aria-describedby="plv-headline-help" />
+                <span id="plv-headline-help" className="mt-1 block text-xs font-normal text-ash">3 lignes maximum, 12 caractères par ligne.</span>
+              </label>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label htmlFor="plv-left-label" className="block text-sm font-medium text-charcoal">
+                  Texte à gauche
+                  <input id="plv-left-label" className={fieldClass} maxLength={14} value={settings.leftLabel} onChange={(event) => updateSettings({ leftLabel: event.target.value })} aria-describedby="plv-left-help" />
+                  <span id="plv-left-help" className="mt-1 block text-xs font-normal text-ash">Une ligne, 14 caractères maximum.</span>
+                </label>
+                <label htmlFor="plv-right-label" className="block text-sm font-medium text-charcoal">
+                  Texte à droite
+                  <textarea id="plv-right-label" className={textareaClass} rows={2} maxLength={29} value={settings.rightLabel} onChange={(event) => updateSettings({ rightLabel: event.target.value })} aria-describedby="plv-right-help" />
+                  <span id="plv-right-help" className="mt-1 block text-xs font-normal text-ash">2 lignes maximum, 14 caractères par ligne.</span>
+                </label>
+              </div>
+
+              <label htmlFor="plv-bottom-label" className="block text-sm font-medium text-charcoal">
+                Texte en bas
+                <textarea id="plv-bottom-label" className={textareaClass} rows={2} maxLength={29} value={settings.bottomLabel} onChange={(event) => updateSettings({ bottomLabel: event.target.value })} aria-describedby="plv-bottom-help" />
+                <span id="plv-bottom-help" className="mt-1 block text-xs font-normal text-ash">2 lignes maximum, 14 caractères par ligne.</span>
+              </label>
+
+              <label htmlFor="plv-primary-color" className="block text-sm font-medium text-charcoal">
+                <span className="inline-flex items-center gap-2"><Palette size={16} className="text-aubergine" aria-hidden="true" /> Couleur principale</span>
+                <span className="mt-1.5 flex h-11 items-center gap-3 rounded-xl border border-[var(--okado-border-control)] bg-white px-2.5">
+                  <input id="plv-primary-color" type="color" aria-label="Couleur principale" value={settings.primaryColor} onChange={(event) => updateSettings({ primaryColor: event.target.value.toUpperCase() })} className="size-8 cursor-pointer rounded border-0 bg-transparent p-0" />
+                  <span className="font-mono text-xs uppercase text-ash">{settings.primaryColor}</span>
+                </span>
+              </label>
+            </div>
+
+            {!settingsAreValid ? <StatusNotice tone="warning" className="mt-4">Vérifiez les longueurs et le nombre de lignes avant d’enregistrer.</StatusNotice> : null}
+            {saveMessage ? <StatusNotice tone={saveMessage.kind === "error" ? "danger" : "success"} className="mt-4">{saveMessage.text}</StatusNotice> : null}
+            <ActionBar className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--okado-border-subtle)] pt-4">
+              <span className="text-sm text-ash">{isDirty ? "Modifications non enregistrées" : "Personnalisation enregistrée"}</span>
+              <button type="button" className={actionClass} onClick={() => void saveSettings()} disabled={!isDirty || !settingsAreValid || isSaving}>
+                {isSaving ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
+                {isSaving ? "Enregistrement…" : "Enregistrer"}
+              </button>
+            </ActionBar>
+          </FormSection>
+        </div>
+
+        <SectionCard aria-label="Aperçu en direct" className="order-1 flex flex-col gap-3 p-4 xl:sticky xl:top-4 xl:order-2 xl:max-h-[calc(100vh-2rem)]">
+          <div className="flex shrink-0 items-start justify-between gap-3">
+            <div>
+              <p className="okado-label text-aubergine">Aperçu en direct</p>
+              <h2 className="mt-2 text-base font-semibold text-charcoal">PLV {dimensions.label.toLowerCase()}</h2>
+              <p className="mt-1 text-xs text-ash">{dimensions.width} × {dimensions.height} px · QR de diffusion</p>
+            </div>
+            <button type="button" className={secondaryClass} onClick={downloadPng} disabled={!previewIsCurrent}><Download size={15} aria-hidden="true" /> PNG</button>
           </div>
-          <button type="button" className={`${actionClass} mt-4 w-full`} onClick={downloadPng} disabled={!previewIsCurrent}><Download size={17} aria-hidden="true" /> Télécharger le PNG</button>
-          <p className="mt-3 text-center text-xs leading-5 text-ash">Fichier 1080 × {dimensions.height} px · le QR code renvoie vers la page du jeu.</p>
-        </aside>
-      </div> : null}
+
+          <div className="flex h-[min(54vh,500px)] min-h-[280px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--okado-border-subtle)] bg-[var(--okado-surface-muted)] p-3">
+            {previewIsCurrent && preview ? (
+              <Image src={preview.url} alt={`Prévisualisation de la PLV ${dimensions.label.toLowerCase()}`} width={dimensions.width} height={dimensions.height} unoptimized className="h-auto w-auto max-h-full max-w-full rounded-md object-contain shadow-sm" data-testid="visual-support-preview" />
+            ) : <div className="max-w-xs px-4 text-center text-sm text-ash" role={renderMessage ? "alert" : "status"}>{renderMessage ?? "Préparation de l’aperçu…"}</div>}
+          </div>
+
+          <button type="button" className={`${actionClass} mt-1 w-full`} onClick={downloadPng} disabled={!previewIsCurrent}><Download size={17} aria-hidden="true" /> Télécharger le PNG</button>
+          <p className="shrink-0 text-center text-xs leading-5 text-ash">Le QR code ouvre la page de ce jeu. Chaque format garde sa personnalisation.</p>
+        </SectionCard>
+      </div>
     </div>
   );
 }

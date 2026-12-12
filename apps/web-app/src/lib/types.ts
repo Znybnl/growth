@@ -29,22 +29,16 @@ export type TextFont =
 export type LogoMode = "none" | "image" | "text";
 export type ButtonSize = "sm" | "md" | "lg";
 export type BackgroundMode = "color" | "image";
-export type VisualSupportFormat = "story" | "portrait" | "square";
-export type VisualSupportTemplateId = "signature" | "botanical" | "pop" | "minimal";
-export type VisualSupportFontFamily = "sans" | "serif" | "display";
+export type VisualSupportFormat = "portrait" | "square";
+export type VisualSupportTemplateId = "plv-personnalisable";
 
 export interface VisualSupportSettings {
   templateId: VisualSupportTemplateId;
-  backgroundColor: string;
   primaryColor: string;
-  accentColor: string;
-  fontFamily: VisualSupportFontFamily;
-  logoMode: LogoMode;
-  logoText: string;
   headline: string;
-  subtitle: string;
-  ctaText: string;
-  showQr: boolean;
+  leftLabel: string;
+  rightLabel: string;
+  bottomLabel: string;
 }
 
 export type CampaignVisualSupports = Partial<Record<VisualSupportFormat, VisualSupportSettings>>;

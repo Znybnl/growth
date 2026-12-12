@@ -1,65 +1,77 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { buildVisualSupportSvg } from "./visual-support-render.ts";
-import { normalizeVisualSupportSettings, VISUAL_SUPPORT_FORMATS } from "./visual-supports.ts";
+import {
+  createDefaultVisualSupportSettings,
+  normalizeCampaignVisualSupports,
+  normalizeVisualSupportSettings,
+  VISUAL_SUPPORT_FORMATS,
+} from "./visual-supports.ts";
 
-const settings = {
-  templateId: "signature",
-  backgroundColor: "#fff8ed",
-  primaryColor: "#174b3a",
-  accentColor: "#d2a449",
-  fontFamily: "sans",
-  logoMode: "text",
-  logoText: "Maison",
-  headline: "Une surprise",
-  subtitle: "Jouez et gagnez",
-  ctaText: "Scanner pour jouer",
-  showQr: true,
-};
+const templates = Object.fromEntries(await Promise.all(
+  Object.entries(VISUAL_SUPPORT_FORMATS).map(async ([format, item]) => [
+    format,
+    await readFile(new URL(`../../public${item.assetPath}`, import.meta.url), "utf8"),
+  ]),
+));
 
-const campaign = {
-  id: "visual-fixture",
-  title: "Jeu de test",
-  subtitle: "Jouez",
-  gameType: "wheel",
-  logoText: "Maison",
-  logoUrl: undefined,
-  presentation: { wheel: { rimColor: "#d2a449" } },
-};
+const settings = createDefaultVisualSupportSettings();
+const qrDataUrl = "data:image/png;base64,ZmFrZQ==";
 
-test("les paramètres de support valident les champs autorisés et refusent les valeurs injectées", () => {
+test("les paramètres valident les textes, les limites et la couleur principale", () => {
   assert.deepEqual(normalizeVisualSupportSettings(settings), settings);
-  assert.equal(normalizeVisualSupportSettings({ ...settings, backgroundColor: '" onload="alert(1)' }), null);
-  assert.equal(normalizeVisualSupportSettings({ ...settings, ctaText: "x".repeat(43) }), null);
-  assert.equal(normalizeVisualSupportSettings({ ...settings, showQr: "true" }), null);
+  assert.equal(normalizeVisualSupportSettings({ ...settings, primaryColor: "\" onload=\"alert(1)" }), null);
+  assert.equal(normalizeVisualSupportSettings({ ...settings, headline: "UN TITRE TROP LONG" }), null);
+  assert.equal(normalizeVisualSupportSettings({ ...settings, rightLabel: "LIGNE UNE\nLIGNE DEUX\nLIGNE TROIS" }), null);
+
+  const legacy = normalizeCampaignVisualSupports({ portrait: settings, square: settings, story: settings });
+  assert.deepEqual(legacy, { portrait: settings, square: settings });
 });
 
-test("chaque format produit un SVG adapté et embarque la mécanique roue avec son lot", () => {
+test("les SVG portrait et carré conservent leurs dimensions et reçoivent le QR réel", () => {
   for (const [format, dimensions] of Object.entries(VISUAL_SUPPORT_FORMATS)) {
     const svg = buildVisualSupportSvg({
       format,
-      campaign,
-      prizes: [{ id: "prize-1", label: "Cadeau & joie", probability: 50 }],
+      templateSvg: templates[format],
       settings,
-      qrDataUrl: "data:image/png;base64,ZmFrZQ==",
+      qrDataUrl,
+      logoText: "Maison & Fils",
     });
+
     assert.match(svg, new RegExp(`width="${dimensions.width}" height="${dimensions.height}"`));
-    assert.match(svg, /CADEAU &amp;/);
-    assert.match(svg, />JOIE</);
-    assert.match(svg, /data:image\/png;base64/);
-    assert.match(svg, /SCANNER POUR JOUER/);
+    assert.match(svg, /style="color:#29628F"/);
+    assert.match(svg, /<text id="headline-1"[^>]*>JOUEZ POUR<\/text>/);
+    assert.match(svg, /<text id="label-right-1"[^>]*>BATTERIE<\/text>/);
+    assert.match(svg, /<text id="label-bottom-2"[^>]*>SURPRISES<\/text>/);
+    assert.match(svg, /<image id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
+    assert.match(svg, /MAISON/);
+    assert.match(svg, /&amp; FILS/);
+    assert.doesNotMatch(svg, /example\.com|qr-modules/);
   }
 });
 
-test("la publication ticket affiche un ticket, pas une roue, et peut masquer le QR", () => {
+test("les textes sont échappés et les lignes absentes sont masquées sans injecter de markup", () => {
+  const safeSettings = {
+    ...settings,
+    primaryColor: "#7b2a88",
+    headline: "A $&\nTENTEZ\nGAGNEZ",
+    leftLabel: "",
+    rightLabel: "UNE LIGNE",
+    bottomLabel: "A&B",
+  };
   const svg = buildVisualSupportSvg({
-    format: "portrait",
-    campaign: { ...campaign, gameType: "scratch" },
-      prizes: [{ id: "prize-1", label: "Un cadeau", probability: 50 }],
-    settings: { ...settings, showQr: false },
+    format: "square",
+    templateSvg: templates.square,
+    settings: safeSettings,
+    qrDataUrl,
   });
-  assert.match(svg, /TICKET CHANCEUX/);
-  assert.match(svg, /GRATTEZ ICI/);
-  assert.doesNotMatch(svg, /<image href=/);
+
+  assert.match(svg, /<text id="headline-1"[^>]*>A \$&amp;<\/text>/);
+  assert.match(svg, /<text id="headline-2"[^>]*>TENTEZ<\/text>/);
+  assert.match(svg, /<text id="label-left"[^>]*display="none"><\/text>/);
+  assert.match(svg, /<text id="label-right-1"[^>]*>UNE LIGNE<\/text>/);
+  assert.match(svg, /<text id="label-bottom-1"[^>]*>A&amp;B<\/text>/);
+  assert.doesNotMatch(svg, /A \$A|<script/);
 });

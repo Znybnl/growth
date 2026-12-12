@@ -1,82 +1,44 @@
 import type {
-  Campaign,
   CampaignVisualSupports,
   VisualSupportSettings,
   VisualSupportTemplateId,
 } from "@/lib/types";
 
 export const VISUAL_SUPPORT_FORMATS = {
-  story: { label: "Story", detail: "Vertical · 9:16", width: 1080, height: 1920 },
-  portrait: { label: "Portrait", detail: "Publication · 4:5", width: 1080, height: 1350 },
-  square: { label: "Carré", detail: "Publication · 1:1", width: 1080, height: 1080 },
+  portrait: { label: "Portrait", detail: "PLV portrait", width: 1024, height: 1453, assetPath: "/visual-supports/plv-personnalisable.svg" },
+  square: { label: "Carré", detail: "PLV carrée", width: 1024, height: 1024, assetPath: "/visual-supports/plv-carre.svg" },
 } as const;
 
-export const VISUAL_SUPPORT_TEMPLATES: Array<{
+export const VISUAL_SUPPORT_TEMPLATES: Record<keyof typeof VISUAL_SUPPORT_FORMATS, {
   id: VisualSupportTemplateId;
   label: string;
   description: string;
-  backgroundColor: string;
-  primaryColor: string;
-  accentColor: string;
-}> = [
-  {
-    id: "signature",
-    label: "Signature",
-    description: "Ivoire chaleureux, vert profond et détails dorés.",
-    backgroundColor: "#fff8ed",
-    primaryColor: "#174b3a",
-    accentColor: "#d2a449",
+}> = {
+  portrait: {
+    id: "plv-personnalisable",
+    label: "PLV portrait personnalisable",
+    description: "Le modèle portrait fourni, prêt à afficher en boutique.",
   },
-  {
-    id: "botanical",
-    label: "Botanique",
-    description: "Vert sauge, crème et motifs organiques.",
-    backgroundColor: "#f0f3e9",
-    primaryColor: "#314d3d",
-    accentColor: "#899c73",
+  square: {
+    id: "plv-personnalisable",
+    label: "PLV carrée personnalisable",
+    description: "Le modèle carré fourni, prêt à afficher en boutique.",
   },
-  {
-    id: "pop",
-    label: "Pop",
-    description: "Lavande lumineuse, prune et rose vif.",
-    backgroundColor: "#f3eafa",
-    primaryColor: "#5c286d",
-    accentColor: "#e982a6",
-  },
-  {
-    id: "minimal",
-    label: "Minimal",
-    description: "Fond clair, contraste net et touche corail.",
-    backgroundColor: "#fbf8f2",
-    primaryColor: "#26343a",
-    accentColor: "#dc7652",
-  },
-];
+};
 
-const MAX_HEADLINE_LENGTH = 100;
-const MAX_SUBTITLE_LENGTH = 180;
-const MAX_CTA_LENGTH = 42;
-const MAX_LOGO_TEXT_LENGTH = 80;
+const MAX_HEADLINE_LINES = 3;
+const MAX_HEADLINE_LINE_LENGTH = 12;
+const MAX_LABEL_LINES = 2;
+const MAX_LABEL_LINE_LENGTH = 14;
 
-export function createDefaultVisualSupportSettings(
-  campaign: Campaign,
-  templateId: VisualSupportTemplateId = "signature",
-): VisualSupportSettings {
-  const template = VISUAL_SUPPORT_TEMPLATES.find((item) => item.id === templateId)
-    ?? VISUAL_SUPPORT_TEMPLATES[0];
-
+export function createDefaultVisualSupportSettings(): VisualSupportSettings {
   return {
-    templateId,
-    backgroundColor: template.backgroundColor,
-    primaryColor: template.primaryColor,
-    accentColor: template.accentColor,
-    fontFamily: "sans",
-    logoMode: campaign.logoUrl ? "image" : campaign.logoText ? "text" : "none",
-    logoText: campaign.logoText ?? "",
-    headline: campaign.title,
-    subtitle: campaign.subtitle,
-    ctaText: "SCANNER POUR JOUER",
-    showQr: true,
+    templateId: "plv-personnalisable",
+    primaryColor: "#29628F",
+    headline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
+    leftLabel: "TOTEBAGS",
+    rightLabel: "BATTERIE\nEXTERNE",
+    bottomLabel: "ET PLEIN DE\nSURPRISES",
   };
 }
 
@@ -84,41 +46,48 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+function normalizeTextLines(
+  value: unknown,
+  maxLines: number,
+  maxCharacters: number,
+  required = false,
+): string | null {
+  if (typeof value !== "string") return null;
+  const lines = value.replaceAll("\r", "").split("\n").map((line) => line.trim());
+  if (lines.length > maxLines || lines.some((line) => line.length > maxCharacters)) return null;
+  const normalized = lines.filter(Boolean).join("\n");
+  if (required && !normalized) return null;
+  return normalized;
+}
+
 export function normalizeVisualSupportSettings(value: unknown): VisualSupportSettings | null {
   if (!isRecord(value)) return null;
 
-  const templateIds = VISUAL_SUPPORT_TEMPLATES.map((template) => template.id);
   const isColor = (candidate: unknown): candidate is string =>
     typeof candidate === "string" && /^#[\da-f]{6}$/i.test(candidate);
-  const isText = (candidate: unknown, maximum: number, allowEmpty = true): candidate is string =>
-    typeof candidate === "string" && candidate.length <= maximum && (allowEmpty || candidate.trim().length > 0);
+  const headline = normalizeTextLines(value.headline, MAX_HEADLINE_LINES, MAX_HEADLINE_LINE_LENGTH, true);
+  const leftLabel = normalizeTextLines(value.leftLabel, 1, MAX_LABEL_LINE_LENGTH);
+  const rightLabel = normalizeTextLines(value.rightLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
+  const bottomLabel = normalizeTextLines(value.bottomLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
 
   if (
-    typeof value.templateId !== "string" || !templateIds.includes(value.templateId as VisualSupportTemplateId) ||
-    !isColor(value.backgroundColor) || !isColor(value.primaryColor) || !isColor(value.accentColor) ||
-    !["sans", "serif", "display"].includes(String(value.fontFamily)) ||
-    !["none", "image", "text"].includes(String(value.logoMode)) ||
-    !isText(value.logoText, MAX_LOGO_TEXT_LENGTH) ||
-    !isText(value.headline, MAX_HEADLINE_LENGTH, false) ||
-    !isText(value.subtitle, MAX_SUBTITLE_LENGTH) ||
-    !isText(value.ctaText, MAX_CTA_LENGTH, false) ||
-    typeof value.showQr !== "boolean"
+    value.templateId !== "plv-personnalisable" ||
+    !isColor(value.primaryColor) ||
+    headline === null ||
+    leftLabel === null ||
+    rightLabel === null ||
+    bottomLabel === null
   ) {
     return null;
   }
 
   return {
-    templateId: value.templateId as VisualSupportTemplateId,
-    backgroundColor: value.backgroundColor,
-    primaryColor: value.primaryColor,
-    accentColor: value.accentColor,
-    fontFamily: value.fontFamily as VisualSupportSettings["fontFamily"],
-    logoMode: value.logoMode as VisualSupportSettings["logoMode"],
-    logoText: value.logoText,
-    headline: value.headline.trim(),
-    subtitle: value.subtitle.trim(),
-    ctaText: value.ctaText.trim(),
-    showQr: value.showQr,
+    templateId: value.templateId,
+    primaryColor: value.primaryColor.toUpperCase(),
+    headline,
+    leftLabel,
+    rightLabel,
+    bottomLabel,
   };
 }
 
