@@ -15,12 +15,13 @@ const outputRoot = requiredEnv("BENCHMARK_OUTPUT");
 const productionSha = requiredEnv("PRODUCTION_SHA");
 const candidateSha = requiredEnv("CANDIDATE_SHA");
 const referenceSha = process.env.REFERENCE_SHA || "";
+const referenceName = process.env.REFERENCE_NAME || "before-lot-a";
 if (Boolean(referenceRoot) !== Boolean(referenceSha)) {
   throw new Error("REFERENCE_ROOT and REFERENCE_SHA must either both be set or both be empty.");
 }
 const targets = [
   { name: "production", root: productionRoot, sha: productionSha },
-  ...(referenceRoot ? [{ name: "before-lot-a", root: referenceRoot, sha: referenceSha }] : []),
+  ...(referenceRoot ? [{ name: referenceName, root: referenceRoot, sha: referenceSha }] : []),
   { name: "candidate", root: candidateRoot, sha: candidateSha },
 ].map((target, index) => ({ ...target, port: 4101 + index }));
 const chromeVersion = CHROME_VERSION;

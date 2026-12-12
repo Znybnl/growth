@@ -20,7 +20,11 @@ on:
         required: false
         type: string
       reference_sha:
-        description: Optional before-lot-A reference revision for a three-target comparison
+        description: Optional reference revision for a three-target comparison
+        required: false
+        type: string
+      reference_name:
+        description: Short label for the reference revision in the report
         required: false
         type: string
   push:
@@ -28,6 +32,7 @@ on:
       - da14-lighthouse-smoke-*
       - da14-lighthouse-compare-*
       - da14-lighthouse-three-way-*
+      - da14-lighthouse-lot-b-*
 
 permissions:
   contents: read
@@ -42,10 +47,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      DA14_MODE: ${{ inputs.mode || ((startsWith(github.ref_name, 'da14-lighthouse-compare-') || startsWith(github.ref_name, 'da14-lighthouse-three-way-')) && 'compare' || 'smoke') }}
-      PRODUCTION_SHA: ${{ inputs.production_sha || ((startsWith(github.ref_name, 'da14-lighthouse-three-way-') || startsWith(github.ref_name, 'da14-lighthouse-compare-')) && '4f7fea71d047a76e4f821c2999a30617938896cd') || '' }}
-      CANDIDATE_SHA: ${{ inputs.candidate_sha || ((startsWith(github.ref_name, 'da14-lighthouse-compare-') || startsWith(github.ref_name, 'da14-lighthouse-three-way-')) && github.sha) || '' }}
-      REFERENCE_SHA: ${{ inputs.reference_sha || (startsWith(github.ref_name, 'da14-lighthouse-three-way-') && 'c66b25435ded359f106a66428f8c588309e36274') || '' }}
+      DA14_MODE: ${{ inputs.mode || ((startsWith(github.ref_name, 'da14-lighthouse-compare-') || startsWith(github.ref_name, 'da14-lighthouse-three-way-') || startsWith(github.ref_name, 'da14-lighthouse-lot-b-')) && 'compare' || 'smoke') }}
+      PRODUCTION_SHA: ${{ inputs.production_sha || (startsWith(github.ref_name, 'da14-lighthouse-lot-b-') && '727bdf3f8b16e78ade10d3ff5673741a8c96d903') || ((startsWith(github.ref_name, 'da14-lighthouse-three-way-') || startsWith(github.ref_name, 'da14-lighthouse-compare-')) && '4f7fea71d047a76e4f821c2999a30617938896cd') || '' }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha || ((startsWith(github.ref_name, 'da14-lighthouse-compare-') || startsWith(github.ref_name, 'da14-lighthouse-three-way-') || startsWith(github.ref_name, 'da14-lighthouse-lot-b-')) && github.sha) || '' }}
+      REFERENCE_SHA: ${{ inputs.reference_sha || (startsWith(github.ref_name, 'da14-lighthouse-lot-b-') && '802e0163121e6d2decbd3579ce9a00f030011296') || (startsWith(github.ref_name, 'da14-lighthouse-three-way-') && 'c66b25435ded359f106a66428f8c588309e36274') || '' }}
+      REFERENCE_NAME: ${{ inputs.reference_name || (startsWith(github.ref_name, 'da14-lighthouse-lot-b-') && 'lot-a-final') || (startsWith(github.ref_name, 'da14-lighthouse-three-way-') && 'before-lot-a') || '' }}
     steps:
       - name: Check out benchmark scripts
         uses: actions/checkout@v4
@@ -119,7 +125,7 @@ jobs:
           path: targets/candidate
           persist-credentials: false
 
-      - name: Check out the before-lot-A reference commit
+      - name: Check out the optional reference commit
         if: env.DA14_MODE == 'compare' && env.REFERENCE_SHA != ''
         uses: actions/checkout@v4
         with:
@@ -141,14 +147,14 @@ jobs:
           npm_config_cache: ${{ runner.temp }}/npm-cache-candidate
         run: npm ci
 
-      - name: Install before-lot-A dependencies from its lockfile
+      - name: Install reference dependencies from its lockfile
         if: env.DA14_MODE == 'compare' && env.REFERENCE_SHA != ''
         working-directory: targets/before-lot-a
         env:
-          npm_config_cache: ${{ runner.temp }}/npm-cache-before-lot-a
+          npm_config_cache: ${{ runner.temp }}/npm-cache-reference
         run: npm ci
 
-      - name: Build both landing applications for production
+      - name: Build all landing comparison targets for production
         if: env.DA14_MODE == 'compare'
         env:
           NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
@@ -167,10 +173,11 @@ jobs:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
           PRODUCTION_ROOT: ${{ github.workspace }}/targets/production
           CANDIDATE_ROOT: ${{ github.workspace }}/targets/candidate
-      REFERENCE_ROOT: ${{ ((inputs.reference_sha || startsWith(github.ref_name, 'da14-lighthouse-three-way-')) && format('{0}/targets/before-lot-a', github.workspace)) || '' }}
+          REFERENCE_ROOT: ${{ (env.REFERENCE_SHA != '' && format('{0}/targets/before-lot-a', github.workspace)) || '' }}
           PRODUCTION_SHA: ${{ env.PRODUCTION_SHA }}
           CANDIDATE_SHA: ${{ env.CANDIDATE_SHA }}
           REFERENCE_SHA: ${{ env.REFERENCE_SHA }}
+          REFERENCE_NAME: ${{ env.REFERENCE_NAME }}
           BENCHMARK_OUTPUT: ${{ runner.temp }}/da14-lighthouse
           NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
           NEXT_PUBLIC_POSTHOG_ENABLED: "true"
