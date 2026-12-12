@@ -53,6 +53,31 @@ function replaceTextElement(svg: string, id: string, value: string, y: number, f
   return svg.replace(pattern, () => `${openingTag}${content}${match[2]}`);
 }
 
+function replaceTextElementWithLines(
+  svg: string,
+  id: string,
+  values: string[],
+  baselines: number[],
+  fontSize: number,
+  maxWidth: number,
+) {
+  const pattern = new RegExp(`(<text\\b[^>]*\\bid="${id}"[^>]*>)[\\s\\S]*?(</text>)`);
+  const match = svg.match(pattern);
+  if (!match) throw new Error(`Le modèle PLV ne contient pas le texte ${id}.`);
+
+  let openingTag = match[1].replace(/\s+textLength="[\d.]+"/, "");
+  openingTag = openingTag.replace(/\s+y="[\d.]+"/, ` y="${baselines[0] ?? 0}"`);
+  const x = openingTag.match(/\bx="([\d.]+)"/)?.[1];
+  if (!x) throw new Error(`Le modèle PLV ne contient pas la position du texte ${id}.`);
+  if (!values.length) openingTag = openingTag.replace(">", ' display="none">');
+
+  const content = values.map((value, index) => {
+    const text = escapeXml(value.toLocaleUpperCase("fr-FR"));
+    return `<tspan x="${x}" y="${baselines[index]}" textLength="${textLength(value, fontSize, maxWidth)}" lengthAdjust="spacingAndGlyphs">${text}</tspan>`;
+  }).join("");
+  return svg.replace(pattern, () => `${openingTag}${content}${match[2]}`);
+}
+
 function templateY(svg: string, id: string) {
   const pattern = new RegExp(`(<text\\b[^>]*\\bid="${id}"[^>]*>)`);
   const openingTag = svg.match(pattern)?.[1];
@@ -86,6 +111,7 @@ export function buildVisualSupportSvg(input: {
   const dimensions = VISUAL_SUPPORT_FORMATS[input.format];
   const { settings } = input;
   const headlineLines = lines(settings.headline, 3);
+  const leftLines = lines(settings.leftLabel, 2);
   const rightLines = lines(settings.rightLabel, 2);
   const bottomLines = lines(settings.bottomLabel, 2);
 
@@ -101,7 +127,14 @@ export function buildVisualSupportSvg(input: {
     svg = replaceTextElement(svg, headlineIds[index], headlineLines[index] ?? "", headlineY[index] ?? 389, 144, 740);
   }
 
-  svg = replaceTextElement(svg, "label-left", settings.leftLabel, templateY(svg, "label-left"), 43, 205);
+  if (leftLines.length > 1) {
+    const centerY = templateY(svg, "label-left");
+    const lineHeight = templateY(svg, "label-right-2") - templateY(svg, "label-right-1");
+    const baselines = [centerY - lineHeight / 2, centerY + lineHeight / 2];
+    svg = replaceTextElementWithLines(svg, "label-left", leftLines, baselines, 43, 205);
+  } else {
+    svg = replaceTextElement(svg, "label-left", settings.leftLabel, templateY(svg, "label-left"), 43, 205);
+  }
   const rightIds = ["label-right-1", "label-right-2"];
   const rightY = positionsForLineCount(svg, rightIds, rightLines.length);
   for (let index = 0; index < 2; index += 1) {

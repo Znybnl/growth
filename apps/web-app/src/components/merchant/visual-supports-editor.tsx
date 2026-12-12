@@ -281,23 +281,27 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
             </div>
           </FormSection>
 
-          <FormSection eyebrow="Étape 2" title="Modèle" description="Un seul modèle est disponible pour ce format. Les proportions et les repères du SVG fourni sont conservés.">
-            <div className="flex flex-col gap-4 rounded-2xl border border-aubergine bg-[#f9f0ff] p-4 sm:flex-row sm:items-center">
-              <div className="flex h-44 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--okado-border-subtle)] bg-white px-3">
-                {previewIsCurrent && preview ? (
-                  <Image src={preview.url} alt="" width={dimensions.width} height={dimensions.height} unoptimized className="h-auto w-auto max-h-full max-w-full object-contain" />
-                ) : <span className="text-xs text-ash">Chargement du modèle…</span>}
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-charcoal">{selectedTemplate.label}</p>
-                <p className="mt-1 text-sm leading-5 text-ash">{selectedTemplate.description}</p>
-                <span className="mt-3 inline-flex items-center gap-1.5 rounded-[4px] bg-white px-2.5 py-1 text-xs font-semibold text-aubergine"><Check size={13} aria-hidden="true" /> Modèle unique</span>
-              </div>
+          <FormSection eyebrow="Étape 2" title="Modèle">
+            <div role="group" aria-label={`Modèle sélectionné : ${selectedTemplate.label}`} className="relative flex min-h-[min(56vh,440px)] items-center justify-center overflow-hidden rounded-2xl border-2 border-aubergine bg-white p-4 shadow-sm sm:p-5">
+              <span className="absolute right-3 top-3 z-10 inline-flex size-9 items-center justify-center rounded-full bg-aubergine text-white shadow-sm">
+                <Check size={19} aria-hidden="true" />
+              </span>
+              {previewIsCurrent && preview ? (
+                <Image src={preview.url} alt="" width={dimensions.width} height={dimensions.height} unoptimized className="h-auto w-auto max-h-[min(52vh,400px)] max-w-full object-contain" />
+              ) : <span className="text-xs text-ash" role="status">Chargement du modèle…</span>}
             </div>
           </FormSection>
 
           <FormSection eyebrow="Étape 3" title="Personnalisation" description="Le modèle affiche les textes en capitales. Gardez des lignes courtes pour préserver leur lisibilité.">
             <div className="space-y-5">
+              <label htmlFor="plv-primary-color" className="block text-sm font-medium text-charcoal">
+                <span className="inline-flex items-center gap-2"><Palette size={16} className="text-aubergine" aria-hidden="true" /> Couleur principale</span>
+                <span className="mt-1.5 flex h-11 items-center gap-3 rounded-xl border border-[var(--okado-border-control)] bg-white px-2.5">
+                  <input id="plv-primary-color" type="color" aria-label="Couleur principale" value={settings.primaryColor} onChange={(event) => updateSettings({ primaryColor: event.target.value.toUpperCase() })} className="size-8 cursor-pointer rounded border-0 bg-transparent p-0" />
+                  <span className="font-mono text-xs uppercase text-ash">{settings.primaryColor}</span>
+                </span>
+              </label>
+
               <label htmlFor="plv-headline" className="block text-sm font-medium text-charcoal">
                 <span className="inline-flex items-center gap-2"><Type size={16} className="text-aubergine" aria-hidden="true" /> Titre principal</span>
                 <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={3} maxLength={40} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value })} aria-describedby="plv-headline-help" />
@@ -307,8 +311,8 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
               <div className="grid gap-4 sm:grid-cols-2">
                 <label htmlFor="plv-left-label" className="block text-sm font-medium text-charcoal">
                   Texte à gauche
-                  <input id="plv-left-label" className={fieldClass} maxLength={14} value={settings.leftLabel} onChange={(event) => updateSettings({ leftLabel: event.target.value })} aria-describedby="plv-left-help" />
-                  <span id="plv-left-help" className="mt-1 block text-xs font-normal text-ash">Une ligne, 14 caractères maximum.</span>
+                  <textarea id="plv-left-label" className={textareaClass} rows={2} maxLength={29} value={settings.leftLabel} onChange={(event) => updateSettings({ leftLabel: event.target.value })} aria-describedby="plv-left-help" />
+                  <span id="plv-left-help" className="mt-1 block text-xs font-normal text-ash">2 lignes maximum, 14 caractères par ligne.</span>
                 </label>
                 <label htmlFor="plv-right-label" className="block text-sm font-medium text-charcoal">
                   Texte à droite
@@ -323,13 +327,6 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
                 <span id="plv-bottom-help" className="mt-1 block text-xs font-normal text-ash">2 lignes maximum, 14 caractères par ligne.</span>
               </label>
 
-              <label htmlFor="plv-primary-color" className="block text-sm font-medium text-charcoal">
-                <span className="inline-flex items-center gap-2"><Palette size={16} className="text-aubergine" aria-hidden="true" /> Couleur principale</span>
-                <span className="mt-1.5 flex h-11 items-center gap-3 rounded-xl border border-[var(--okado-border-control)] bg-white px-2.5">
-                  <input id="plv-primary-color" type="color" aria-label="Couleur principale" value={settings.primaryColor} onChange={(event) => updateSettings({ primaryColor: event.target.value.toUpperCase() })} className="size-8 cursor-pointer rounded border-0 bg-transparent p-0" />
-                  <span className="font-mono text-xs uppercase text-ash">{settings.primaryColor}</span>
-                </span>
-              </label>
             </div>
 
             {!settingsAreValid ? <StatusNotice tone="warning" className="mt-4">Vérifiez les longueurs et le nombre de lignes avant d’enregistrer.</StatusNotice> : null}

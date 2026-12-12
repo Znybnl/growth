@@ -12,17 +12,14 @@ export const VISUAL_SUPPORT_FORMATS = {
 export const VISUAL_SUPPORT_TEMPLATES: Record<keyof typeof VISUAL_SUPPORT_FORMATS, {
   id: VisualSupportTemplateId;
   label: string;
-  description: string;
 }> = {
   portrait: {
     id: "plv-personnalisable",
     label: "PLV portrait personnalisable",
-    description: "Le modèle portrait fourni, prêt à afficher en boutique.",
   },
   square: {
     id: "plv-personnalisable",
     label: "PLV carrée personnalisable",
-    description: "Le modèle carré fourni, prêt à afficher en boutique.",
   },
 };
 
@@ -66,7 +63,7 @@ export function normalizeVisualSupportSettings(value: unknown): VisualSupportSet
   const isColor = (candidate: unknown): candidate is string =>
     typeof candidate === "string" && /^#[\da-f]{6}$/i.test(candidate);
   const headline = normalizeTextLines(value.headline, MAX_HEADLINE_LINES, MAX_HEADLINE_LINE_LENGTH, true);
-  const leftLabel = normalizeTextLines(value.leftLabel, 1, MAX_LABEL_LINE_LENGTH);
+  const leftLabel = normalizeTextLines(value.leftLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
   const rightLabel = normalizeTextLines(value.rightLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
   const bottomLabel = normalizeTextLines(value.bottomLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
 
