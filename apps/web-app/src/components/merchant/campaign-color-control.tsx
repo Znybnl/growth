@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 
 type CampaignColorControlProps = {
@@ -28,12 +28,13 @@ export function CampaignColorControl({
 }: CampaignColorControlProps) {
   const [hexDraft, setHexDraft] = useState(value.toUpperCase());
   const [invalid, setInvalid] = useState(false);
+  const [lastValue, setLastValue] = useState(value);
   const color = normalizeHex(value) ?? "#000000";
-
-  useEffect(() => {
+  if (value !== lastValue) {
+    setLastValue(value);
     setHexDraft(value.toUpperCase());
     setInvalid(false);
-  }, [value]);
+  }
 
   function commitHex() {
     const next = normalizeHex(hexDraft);

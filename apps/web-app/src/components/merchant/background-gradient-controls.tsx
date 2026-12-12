@@ -21,7 +21,6 @@ export function BackgroundGradientControls({
   accent?: "aubergine" | "blue";
 }) {
   const gradient = background.gradient ?? DEFAULT_BACKGROUND_GRADIENT;
-  const accentClass = accent === "blue" ? "accent-[#2f6df6]" : "accent-aubergine";
 
   return (
     <div className="mt-4 space-y-4" data-testid="background-gradient-controls">
