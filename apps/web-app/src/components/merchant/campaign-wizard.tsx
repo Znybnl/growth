@@ -2825,7 +2825,9 @@ export function CampaignWizard({
                  </label>
                </div>
 
-               <section id="wizard-appearance-background" aria-label="Personnalisation du fond" className="wizard-appearance-anchor rounded-[16px] border border-[#e2e8f0] bg-white p-4">
+               <details open id="wizard-appearance-background-panel" className="wizard-appearance-anchor rounded-[16px] border border-[#e2e8f0] bg-white">
+               <summary className="cursor-pointer list-none rounded-[16px] px-4 py-3 text-sm font-semibold text-[#182033] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aubergine">Arrière-plan · {draft.presentation.background.mode === "gradient" ? "Dégradé" : draft.presentation.background.mode === "image" ? "Image" : "Couleur"}</summary>
+               <section id="wizard-appearance-background" aria-label="Personnalisation du fond" className="border-t border-[#e2e8f0] p-4">
                  <p className="text-sm font-semibold text-[#182033]">Fond</p>
                  {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <p className="mt-3 text-sm text-[#526078]">Décor Halloween et palette fixes. Le logo, les textes, leurs tailles et espacements restent personnalisables.</p> : <>
                    <div className="okado-segmented-control mt-3 inline-flex w-full rounded-[var(--okado-radius-control)] border border-[#dbe3ed] bg-[#f7f9fc] p-1 sm:w-auto" role="group" aria-label="Type de fond">
@@ -2849,11 +2851,15 @@ export function CampaignWizard({
                    </div> : null}
                  </>}
                </section>
+               </details>
 
-               <div id="wizard-appearance-logo" className="wizard-appearance-anchor">{logoSettings}</div>
+               <details open id="wizard-appearance-logo-panel" className="wizard-appearance-anchor rounded-[16px] border border-[#e2e8f0] bg-white">
+                 <summary className="cursor-pointer list-none rounded-[16px] px-4 py-3 text-sm font-semibold text-[#182033] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aubergine">Logo · {draft.logoMode === "image" ? "Image" : draft.logoMode === "none" ? "Aucun" : "Texte"}</summary>
+                 <div id="wizard-appearance-logo" className="border-t border-[#e2e8f0] p-4">{logoSettings}</div>
+               </details>
 
                <section id="wizard-appearance-advanced" aria-labelledby="wizard-advanced-settings-title" className="wizard-appearance-anchor rounded-[16px] border border-[#e2e8f0] bg-[#fbfcfe]">
-                <div className="px-4 py-4 text-sm font-semibold text-[#182033]"><h3 id="wizard-advanced-settings-title">Paramètres avancés</h3></div>
+                <div className="px-4 py-4 text-sm font-semibold text-[#182033]"><h3 id="wizard-advanced-settings-title">Textes, typographie et réglages du jeu</h3></div>
                  <div className="space-y-5 border-t border-[#e2e8f0] px-4 pb-4 pt-4">
                <div className="hidden">
                     {draft.gameType === "wheel" ? (
