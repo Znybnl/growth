@@ -57,6 +57,7 @@
     ]
   ],
   "createdAt": "2026-12-12T11:28:15.258Z",
+  "candidateCommit": "f952a1835ab3db1387249d2ec31cd6290bfdf290",
   "baselineCommit": "c66b25435ded359f106a66428f8c588309e36274",
   "comparisons": [
     "comparison-demo-desktop.webp",
