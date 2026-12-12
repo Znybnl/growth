@@ -86,7 +86,7 @@
 .homeExperience { display: grid; width: min(100%, 1320px); grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); grid-template-areas: "controls game"; align-items: center; gap: 1.5rem clamp(2rem, 5vw, 5rem); margin-inline: auto; }
 .homeControls { display: grid; grid-area: controls; align-content: center; gap: 1.625rem; min-width: 0; }
 .homeGame { position: relative; z-index: 0; display: grid; grid-area: game; min-width: 0; place-items: center; }
-.homeGame::before { position: absolute; z-index: -1; inset: 5% 10%; border: 1px solid rgb(223 255 101 / .22); border-radius: 47% 53% 51% 49% / 51% 47% 53% 49%; content: ""; transform: rotate(-8deg); }
+.homeGame::before { position: absolute; z-index: -1; inset: 5% 10%; border: 1px solid rgb(223 255 101 / .14); border-radius: 47% 53% 51% 49% / 51% 47% 53% 49%; content: ""; transform: rotate(-8deg); }
 .homeExperience .sectorChoices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .homeStory { min-width: 0; margin-top: 0; padding: 1rem 0 1rem 1.125rem; border: 0; border-left: 2px solid #dfff65; border-radius: 0; background: transparent; box-shadow: none; color: #faf7f2; }
 .homeStoryIntro { padding: 1rem 0 1rem 1.125rem; border: 0; border-left: 2px solid #dfff65; border-radius: 0; background: transparent; box-shadow: none; }
@@ -148,6 +148,9 @@
 .demoHomepage .progress { order: 2; justify-content: center; gap: clamp(10px, 2vw, 24px); margin: 16px 0 20px; }
 .demoHomepage .progress li { color: #eee5ff; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .75rem; }
 .demoHomepage .progress li[aria-current] { color: #dfff65; }
+.demoHomepage .progress li:not([aria-current]) > span { border-color: #cbb5fa; background: #faf7f2; color: #211326; font-size: .75rem; font-weight: 750; }
+.demoHomepage .progress li[aria-current] > span { border-color: #6c00f6; background: #6c00f6; color: #fff; font-size: .75rem; font-weight: 750; }
+.demoHomepage .progress li[data-complete="true"] > span { border-color: #cfc1e9; background: #ece5f9; color: #5a3b9e; font-size: .75rem; font-weight: 750; }
 .demoHomepage .phone { display: flex; flex: 0 0 auto; flex-direction: column; order: 3; width: 286px; max-width: 100%; height: auto; aspect-ratio: 9 / 19.5; border-width: 8px; border-radius: 40px; box-shadow: 0 24px 48px -24px #24142a75, 0 0 0 1px #ffffffc7; }
 .demoHomepage .phoneTop, .demoHomepage .phone::after { flex: 0 0 auto; }
 .demoHomepage .screen { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
@@ -170,6 +173,7 @@
 }
 @media (max-width: 767px) {
   .homeExperience { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; gap: 1.5rem; }
+  .demoHomepage { width: 100%; }
   .homeControls { display: contents; }
   .homeHeading { order: 1; }
   .homeHeading h2 { font-size: clamp(2.375rem, 9.4vw, 3rem); }
@@ -179,7 +183,7 @@
   .homeExperience .mechanicChoices { order: 3; gap: .5rem; }
   .homeExperience .mechanicChoices button { min-height: 3rem; padding: .625rem .5rem; font-size: .8125rem; }
   .homeGame { grid-area: auto; order: 4; width: 100%; }
-  .demoHomepage .phone { width: min(100%, 340px); max-width: 340px; }
+  .demoHomepage .phone { width: min(100%, 340px); max-width: 340px; align-self: center; }
   .demoHomepage .columnLabel { align-self: center; margin-inline: 0; }
   .demoHomepage .progress { gap: clamp(8px, 3vw, 15px); margin-block: 14px 18px; }
   .homeStory { order: 5; }

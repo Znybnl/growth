@@ -25,7 +25,7 @@ import { APP_URL } from "@/lib/site";
 import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
 
-const vis11MobileImageProps = getImageProps({ src: vis11Mobile, alt: "", sizes: "43vw", quality: 82 }).props;
+const vis11MobileImageProps = getImageProps({ src: vis11Mobile, alt: "", sizes: "calc(100vw - 40px)", quality: 82 }).props;
 const beautySectorMobileImageProps = getImageProps({ src: beautySectorMobile, alt: "", sizes: "35vw", quality: 82 }).props;
 const restaurantSectorMobileImageProps = getImageProps({ src: restaurantSectorMobile, alt: "", sizes: "35vw", quality: 82 }).props;
 const retailSectorMobileImageProps = getImageProps({ src: retailSectorMobile, alt: "", sizes: "35vw", quality: 82 }).props;
@@ -171,10 +171,11 @@ export function ValueBenefits() {
             <Image
               src={vis10Desktop}
               alt="Un commerçant remet une récompense à une cliente dans un café."
-              sizes="(min-width: 1200px) min(58vw, 680px), (min-width: 768px) calc(100vw - 40px), calc(100vw - 40px)"
+              sizes="(min-width: 1200px) min(58vw, 680px), (min-width: 768px) calc((100vw - 68px) * .526), calc(100vw - 40px)"
               className={styles.da04FeatureImage}
+              data-benefit-visual="loyalty"
             />
-            <div className={styles.da04FeatureCopy}>
+            <div className={styles.da04FeatureCopy} data-benefit-copy="loyalty">
               <p className={styles.da04CardEyebrow}>01 · Fidélisation</p>
               <h3>Fidélisez vos clients</h3>
               <p>
@@ -185,7 +186,7 @@ export function ValueBenefits() {
           </article>
 
           <article className={`${styles.da04Side} ${styles.da04Animation}`}>
-            <picture className={styles.da04AnimationMedia}>
+            <picture className={styles.da04AnimationMedia} data-benefit-visual="animation">
               <source media="(max-width: 700px)" srcSet={vis11MobileImageProps.srcSet} sizes={vis11MobileImageProps.sizes} />
               <Image
                 src={vis11Desktop}
@@ -193,7 +194,7 @@ export function ValueBenefits() {
                 sizes="(min-width: 1024px) 23vw, (min-width: 768px) 45vw, 45vw"
               />
             </picture>
-            <div className={styles.da04SideCopy}>
+            <div className={styles.da04SideCopy} data-benefit-copy="animation">
               <p className={styles.da04CardEyebrow}>02 · Visibilité locale</p>
               <h3>Animez votre commerce</h3>
               <p>
@@ -210,6 +211,7 @@ export function ValueBenefits() {
             <div
               className={styles.da04ContactArt}
               role="img"
+              data-benefit-visual="relationship"
               aria-label="Trois contacts, une enveloppe et un carnet de contacts."
             >
               <div className={styles.da04ContactPeople} aria-hidden="true">
@@ -221,7 +223,7 @@ export function ValueBenefits() {
               </div>
               <span className={styles.da04ContactSpark} aria-hidden="true">✦</span>
             </div>
-            <div className={styles.da04SideCopy}>
+            <div className={styles.da04SideCopy} data-benefit-copy="relationship">
               <p className={styles.da04CardEyebrow}>03 · Relation client</p>
               <h3>Développez votre relation client</h3>
               <p>
@@ -246,10 +248,12 @@ export function HowItWorks() {
     >
       <div className={styles.container}>
         <header className={styles.da05Header}>
-          <p className={styles.eyebrow}>Comment ça marche</p>
-          <h2 id="how-it-works-title" className={styles.heading}>
-            Votre premier jeu en quatre étapes.
-          </h2>
+          <div className={styles.da05TitleGroup} data-how-it-works-title-group>
+            <p className={styles.eyebrow}>Comment ça marche</p>
+            <h2 id="how-it-works-title" className={styles.heading}>
+              Votre premier jeu en quatre étapes.
+            </h2>
+          </div>
           <p className={styles.intro}>
             Créez votre jeu, affichez votre QR code et proposez une nouvelle
             expérience à vos clients.
@@ -257,14 +261,16 @@ export function HowItWorks() {
         </header>
         <ol className={styles.da05Grid}>
           <li className={styles.da05Card}>
-            <figure className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`}>
-              <Image
-                src={step01CreateGame}
-                alt="Une commerçante prépare l’apparence de sa roue de jeu sur ordinateur."
-                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 48px)"
-                className={styles.da05IllustrationImage}
-                data-how-it-works-illustration="create-game"
-              />
+            <figure className={styles.da05Figure}>
+              <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="create-game">
+                <Image
+                  src={step01CreateGame}
+                  alt="Une commerçante prépare l’apparence de sa roue de jeu sur ordinateur."
+                  sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 40px)"
+                  className={styles.da05IllustrationImage}
+                  data-how-it-works-illustration="create-game"
+                />
+              </div>
               <figcaption className={styles.da05Caption}>
                 Préparez votre jeu sur ordinateur
               </figcaption>
@@ -280,14 +286,16 @@ export function HowItWorks() {
           </li>
 
           <li className={styles.da05Card}>
-            <figure className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`}>
-              <Image
-                src={step02DisplayQr}
-                alt="Une commerçante installe une affiche de jeu avec QR code et prépare des supports imprimés dans son établissement."
-                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 48px)"
-                className={styles.da05IllustrationImage}
-                data-how-it-works-illustration="display-qr"
-              />
+            <figure className={styles.da05Figure}>
+              <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="display-qr">
+                <Image
+                  src={step02DisplayQr}
+                  alt="Une commerçante installe une affiche de jeu avec QR code et prépare des supports imprimés dans son établissement."
+                  sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 40px)"
+                  className={styles.da05IllustrationImage}
+                  data-how-it-works-illustration="display-qr"
+                />
+              </div>
               <figcaption className={styles.da05Caption}>
                 Affichez le QR code dans votre établissement
               </figcaption>
@@ -303,14 +311,16 @@ export function HowItWorks() {
           </li>
 
           <li className={styles.da05Card}>
-            <figure className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`}>
-              <Image
-                src={step03CustomerPlays}
-                alt="Une cliente s’apprête à lancer une roue de jeu sur son smartphone, dans une boutique."
-                sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 48px)"
-                className={styles.da05IllustrationImage}
-                data-how-it-works-illustration="customer-plays"
-              />
+            <figure className={styles.da05Figure}>
+              <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="customer-plays">
+                <Image
+                  src={step03CustomerPlays}
+                  alt="Une cliente s’apprête à lancer une roue de jeu sur son smartphone, dans une boutique."
+                  sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 40px)"
+                  className={styles.da05IllustrationImage}
+                  data-how-it-works-illustration="customer-plays"
+                />
+              </div>
               <figcaption className={styles.da05Caption}>
                 Le jeu s’ouvre sur le téléphone du client
               </figcaption>
@@ -326,14 +336,16 @@ export function HowItWorks() {
           </li>
 
           <li className={styles.da05Card}>
-            <figure className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`}>
-              <Image
-                src={step04PrizeEmail}
-                alt="Une personne consulte sur son ordinateur un e-mail annonçant un cadeau gagné."
-                sizes="(min-width: 1024px) 16vw, (min-width: 768px) 36vw, calc(100vw - 48px)"
-                className={styles.da05IllustrationImage}
-                data-how-it-works-illustration="prize-email"
-              />
+            <figure className={styles.da05Figure}>
+              <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="prize-email">
+                <Image
+                  src={step04PrizeEmail}
+                  alt="Une personne consulte sur son ordinateur un e-mail annonçant un cadeau gagné."
+                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 36vw, calc(100vw - 40px)"
+                  className={styles.da05IllustrationImage}
+                  data-how-it-works-illustration="prize-email"
+                />
+              </div>
               <figcaption className={styles.da05Caption}>
                 E-mail de gain et QR individuel de retrait
               </figcaption>

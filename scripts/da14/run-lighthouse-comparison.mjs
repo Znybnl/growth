@@ -9,10 +9,20 @@ import { CHROME_VERSION, LIGHTHOUSE_VERSION, runLighthouseCli, validateLighthous
 
 const productionRoot = requiredEnv("PRODUCTION_ROOT");
 const candidateRoot = requiredEnv("CANDIDATE_ROOT");
+const referenceRoot = process.env.REFERENCE_ROOT || "";
 const chromePath = requiredEnv("CHROME_PATH");
 const outputRoot = requiredEnv("BENCHMARK_OUTPUT");
 const productionSha = requiredEnv("PRODUCTION_SHA");
 const candidateSha = requiredEnv("CANDIDATE_SHA");
+const referenceSha = process.env.REFERENCE_SHA || "";
+if (Boolean(referenceRoot) !== Boolean(referenceSha)) {
+  throw new Error("REFERENCE_ROOT and REFERENCE_SHA must either both be set or both be empty.");
+}
+const targets = [
+  { name: "production", root: productionRoot, sha: productionSha },
+  ...(referenceRoot ? [{ name: "before-lot-a", root: referenceRoot, sha: referenceSha }] : []),
+  { name: "candidate", root: candidateRoot, sha: candidateSha },
+].map((target, index) => ({ ...target, port: 4101 + index }));
 const chromeVersion = CHROME_VERSION;
 const lighthouseBin = process.env.LIGHTHOUSE_BIN || "lighthouse";
 const blockedUrlPatterns = [
@@ -54,8 +64,7 @@ const protocol = {
     freeMemoryBytesBefore: os.freemem(),
   },
   targets: {
-    production: { sha: productionSha },
-    candidate: { sha: candidateSha },
+    ...Object.fromEntries(targets.map(({ name, sha }) => [name, { sha }])),
   },
   cache: {
     dependencies: "npm ci in isolated checkouts with separate fresh npm cache directories",
@@ -64,12 +73,12 @@ const protocol = {
   },
   analytics: {
     blockedHosts: blockedUrlPatterns,
-    mainSeries: "same PostHog and Vercel Live hosts blocked for both targets; no consent cookie or decision",
+    mainSeries: "same PostHog and Vercel Live hosts blocked for every target; no consent cookie or decision",
     diagnosticSeries: "local synthetic rejected-consent cookie only; same blocked hosts; results kept separate",
   },
   execution: {
     mainPassesPerTargetAndProfile: 5,
-    order: "strict target alternation per profile; mobile/desktop pair order alternates each round",
+    order: "targets rotate per round within each profile; mobile/desktop pair order alternates each round",
     consentDiagnosticPassesPerTarget: 3,
     overlappingBuildTestOrCapture: false,
   },
@@ -81,16 +90,15 @@ const measurements = [];
 let syntheticCookieDirectory;
 
 try {
-  servers.push(startServer("production", productionRoot, 4101));
-  servers.push(startServer("candidate", candidateRoot, 4102));
+  for (const target of targets) servers.push(startServer(target.name, target.root, target.port));
   await Promise.all(servers.map(waitForServer));
 
   let order = 0;
   for (let round = 1; round <= 5; round += 1) {
     const profiles = round % 2 === 1 ? ["mobile", "desktop"] : ["desktop", "mobile"];
-    const targets = round % 2 === 1 ? ["production", "candidate"] : ["candidate", "production"];
+    const roundTargets = rotate(targets.map(({ name }) => name), round - 1);
     for (const profile of profiles) {
-      for (const target of targets) {
+      for (const target of roundTargets) {
         order += 1;
         measurements.push(await measure({
           order,
@@ -117,8 +125,8 @@ try {
   protocol.execution.consentProbe = await verifyRejectedConsent({ consent, servers });
 
   for (let round = 1; round <= 3; round += 1) {
-    const targets = round % 2 === 1 ? ["production", "candidate"] : ["candidate", "production"];
-    for (const target of targets) {
+    const roundTargets = rotate(targets.map(({ name }) => name), round - 1);
+    for (const target of roundTargets) {
       order += 1;
       measurements.push(await measure({
         order,
@@ -136,6 +144,7 @@ try {
   protocol.runner.loadAverageAfter = os.loadavg();
   protocol.runner.freeMemoryBytesAfter = os.freemem();
   protocol.runner.measurementCount = measurements.length;
+  assertSeriesComplete(measurements, targets.map(({ name }) => name));
   protocol.completedAt = new Date().toISOString();
   await writeFile(path.join(outputRoot, "runner-and-protocol.json"), `${JSON.stringify(protocol, null, 2)}\n`);
   await writeFile(path.join(outputRoot, "measurements.json"), `${JSON.stringify(measurements, null, 2)}\n`);
@@ -152,6 +161,23 @@ function requiredEnv(name) {
   const value = process.env[name];
   if (!value) throw new Error(`Missing required environment variable ${name}`);
   return value;
+}
+
+function rotate(values, offset) {
+  if (!values.length) return values;
+  const start = offset % values.length;
+  return [...values.slice(start), ...values.slice(0, start)];
+}
+
+function assertSeriesComplete(rows, targetNames) {
+  for (const target of targetNames) {
+    for (const profile of ["mobile", "desktop"]) {
+      const count = rows.filter((row) => row.series === "first-visit" && row.target === target && row.profile === profile).length;
+      if (count !== 5) throw new Error(`Expected five first-visit ${profile} runs for ${target}; got ${count}.`);
+    }
+    const consentCount = rows.filter((row) => row.series === "consent-rejected-diagnostic" && row.target === target && row.profile === "mobile").length;
+    if (consentCount !== 3) throw new Error(`Expected three rejected-consent diagnostics for ${target}; got ${consentCount}.`);
+  }
 }
 
 function startServer(target, root, port) {
@@ -411,7 +437,7 @@ function toMarkdownSummary(rows) {
     const [series, profile, target] = key.split("/");
     lines.push(`| ${series} | ${profile} | ${target} | ${display(group, "performance")} | ${display(group, "accessibility")} | ${display(group, "bestPractices")} | ${display(group, "seo")} | ${display(group, "lcpMs")} | ${display(group, "tbtMs")} | ${display(group, "cls")} | ${display(group, "transferBytes")} | ${display(group, "html")} | ${display(group, "css")} | ${display(group, "javascript")} | ${display(group, "fonts")} | ${display(group, "images")} | ${display(group, "other")} |`);
   }
-  lines.push("", "The CSV and individual Lighthouse JSON reports are authoritative for all 26 runs. Each first-visit run also has its Chrome trace and DevTools log.");
+  lines.push("", `The CSV and individual Lighthouse JSON reports are authoritative for all ${rows.length} audits. Each first-visit run also has its Chrome trace and DevTools log.`);
   return lines.join("\n");
 }
 

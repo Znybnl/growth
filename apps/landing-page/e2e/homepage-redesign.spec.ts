@@ -10,9 +10,9 @@ test("la page guide du bénéfice au démarrage et garde ses menus accessibles",
     .locator("main > section[id]")
     .evaluateAll((sections) => sections.map((section) => section.id));
   const orderedSections = [
+    "demo",
     "benefices",
     "fonctionnement",
-    "demo",
     "modeles",
     "suivi",
     "fonctionnalites",

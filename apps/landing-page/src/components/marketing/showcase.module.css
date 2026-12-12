@@ -22,8 +22,8 @@
 .phone { position: relative; width: 220px; max-width: 100%; border: 6px solid #302b31; border-radius: 30px; background: #302b31; box-shadow: 0 14px 28px #2c193d12; overflow: hidden; }
 .phone img { display: block; width: 100%; height: auto; border-radius: 23px; }
 .demo { padding: 0 20px 55px; scroll-margin-top: 150px; }
-.homeDemoSection { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(3rem, 5vw, 4.5rem) 2.25rem; background: linear-gradient(180deg, #cbb5fa 0, #6c00f6 9rem, #49128c 20rem, #49128c 100%); color: #faf7f2; }
-.homeDemoSection::before { position: absolute; z-index: -1; top: 17%; right: 3%; width: min(53vw, 45rem); aspect-ratio: 1; border: 1px solid rgb(223 255 101 / .24); border-radius: 46% 54% 51% 49% / 52% 47% 53% 48%; content: ""; pointer-events: none; transform: rotate(-13deg); }
+.homeDemoSection { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(3rem, 5vw, 4.5rem) 2.25rem; background-color: #49128c; background-image: linear-gradient(180deg, #cbb5fa 0, #a485cc 1.5rem, #7352ad 5rem, #572f99 9.5rem, #49128c 14rem, #49128c 100%); color: #faf7f2; }
+.homeDemoSection::before { position: absolute; z-index: -1; top: 17%; right: 3%; width: min(53vw, 45rem); aspect-ratio: 1; border: 1px solid rgb(223 255 101 / .13); border-radius: 46% 54% 51% 49% / 52% 47% 53% 48%; content: ""; pointer-events: none; transform: rotate(-13deg); }
 .homeDemoSection > aside { position: relative; border: 0; border-top: 1px solid rgb(255 255 255 / .24); margin-top: clamp(2.5rem, 5vw, 4rem); background: transparent; }
 .homeDemoSection .dplusTrustList { width: min(100% - 40px, 1240px); padding: 1.4rem 0 0; }
 .homeDemoSection .dplusTrustList li + li { border-color: rgb(255 255 255 / .22); }
@@ -453,7 +453,7 @@
 .da04Header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, .62fr); align-items: end; gap: clamp(2rem, 5vw, 5.5rem); margin-bottom: clamp(2.5rem, 5vw, 4.25rem); }
 .da04Header .heading, .da05Header .heading { max-width: 47rem; margin-top: .875rem; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(2.375rem, 4.6vw, 4rem); font-weight: 800; letter-spacing: -.065em; line-height: 1.04; text-wrap: balance; }
 .da04Intro { max-width: 31rem; margin: 0 0 .25rem; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.0625rem, 1.45vw, 1.25rem); line-height: 1.6; }
-.da04Grid { display: grid; gap: clamp(3rem, 6vw, 5.75rem); }
+.da04Grid { display: grid; gap: clamp(2.5rem, 4vw, 4.5rem); }
 .da04Feature, .da04Side { position: relative; min-width: 0; overflow: visible; border-radius: 0; }
 .da04Feature { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); align-items: center; gap: clamp(2rem, 5vw, 5.5rem); background: transparent; }
 .da04Feature::after { display: none; }
@@ -463,15 +463,15 @@
 .da04FeatureCopy .da04CardEyebrow { color: #6c00f6; }
 .da04FeatureCopy h3, .da04SideCopy h3 { margin: 0 0 .875rem; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(2rem, 3.2vw, 3rem); font-weight: 800; letter-spacing: -.06em; line-height: 1.03; text-wrap: balance; }
 .da04FeatureCopy > p:last-child { max-width: 31rem; margin: 0; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: 1.0625rem; line-height: 1.65; }
-.da04Side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: center; gap: clamp(2rem, 5vw, 5.5rem); padding-block: clamp(2rem, 4vw, 3.5rem); border-top: 1px solid #dcd3df; }
-.da04Animation { grid-template-areas: "media copy" "media note"; }
+.da04Side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: center; gap: clamp(2rem, 5vw, 5.5rem); padding-block: clamp(1.75rem, 3vw, 2.5rem); border-top: 1px solid #dcd3df; }
+.da04Animation { grid-template-areas: "copy media" "note media"; }
 .da04AnimationMedia { position: relative; grid-area: media; display: block; min-width: 0; min-height: 20rem; overflow: hidden; border-radius: 1.5rem 1.5rem 0 1.5rem; }
 .da04AnimationMedia img { display: block; width: 100%; height: 100%; min-height: 20rem; object-fit: cover; object-position: center; }
 .da04SideCopy { grid-area: copy; align-self: end; min-width: 0; padding: 1.5rem clamp(0rem, 1vw, 1rem) 0; }
 .da04SideCopy h3 { max-width: 34rem; font-size: clamp(2rem, 3.1vw, 2.875rem); }
 .da04SideCopy > p:last-child { max-width: 33rem; margin: 0; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: 1.0625rem; line-height: 1.65; }
 .da04Independence { grid-area: note; align-self: start; margin: 0; padding: .85rem 0 0 1rem; border-left: 2px solid #6c00f6; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .9375rem; line-height: 1.55; }
-.da04Relationship { grid-template-areas: "copy art"; }
+.da04Relationship { grid-template-areas: "art copy"; }
 .da04Relationship .da04SideCopy { grid-area: copy; align-self: center; }
 .da04ContactArt { position: relative; grid-area: art; display: grid; min-width: 0; min-height: 23rem; align-content: center; justify-items: center; gap: 1.25rem; overflow: hidden; padding: 2rem; border-radius: 0 1.5rem 1.5rem 1.5rem; background: #cbb5fa; }
 .da04ContactArt::before { position: absolute; top: -25%; right: -8%; width: 68%; aspect-ratio: 1; border: 1px solid rgb(73 18 140 / .2); border-radius: 50%; box-shadow: 0 0 0 2.25rem rgb(73 18 140 / .06), 0 0 0 4.5rem rgb(73 18 140 / .04); content: ""; }
@@ -488,11 +488,15 @@
 /* Four illustrated steps: a connected editorial sequence, not boxed cards. */
 .da05Section { padding-block: clamp(5.5rem, 8vw, 8rem); background: #fff; }
 .da05Header { display: grid; max-width: none; grid-template-columns: minmax(0, 1fr) minmax(18rem, .62fr); align-items: end; gap: clamp(2rem, 5vw, 5.5rem); margin: 0 0 clamp(2.5rem, 5vw, 4rem); text-align: left; }
+.da05TitleGroup { display: grid; gap: .625rem; }
+.da05TitleGroup .eyebrow { margin: 0; }
+.da05TitleGroup .heading { margin-top: 0; }
 .da05Header .heading { margin-inline: 0; }
 .da05Header .intro { max-width: 32rem; margin: 0 0 .25rem; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.0625rem, 1.45vw, 1.25rem); line-height: 1.6; text-align: left; }
 .da05Grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.25rem, 2vw, 2rem); margin: 0; padding: 0; list-style: none; }
 .da05Card { display: flex; min-width: 0; flex-direction: column; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.da05Visual { position: relative; display: block; min-width: 0; min-height: 0; flex: 0 0 auto; overflow: hidden; margin: 0; padding: 0; border-radius: 1.25rem 1.25rem 1.25rem 0; background: #f0e9fc; aspect-ratio: 4 / 3; }
+.da05Figure { min-width: 0; margin: 0; }
+.da05Visual { position: relative; display: block; min-width: 0; min-height: 0; overflow: hidden; margin: 0; padding: 0; border-radius: 1.25rem 1.25rem 1.25rem 0; background: #f0e9fc; aspect-ratio: 4 / 3; }
 .da05IllustrationVisual { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0; padding: 0; background: #f0e9fc; aspect-ratio: 4 / 3; }
 .da05IllustrationImage { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .da05Caption { display: block; padding: .75rem 0 .25rem; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .8125rem; line-height: 1.4; text-align: left; }
@@ -518,7 +522,7 @@
 }
 
 @media (max-width: 47.999rem) {
-  .homeDemoSection { padding-top: 2.25rem; padding-bottom: 1.5rem; background: linear-gradient(180deg, #cbb5fa 0, #6c00f6 6rem, #49128c 14rem, #49128c 100%); }
+  .homeDemoSection { padding-top: 2.25rem; padding-bottom: 1.5rem; }
   .homeDemoSection::before { top: 37%; right: -23%; width: min(100vw, 26rem); }
   .homeDemoSection > aside { margin-top: 2rem; }
   .homeDemoSection .dplusTrustList { grid-template-columns: 1fr; gap: .5rem; width: min(100% - 40px, 1240px); padding-top: 1rem; }
@@ -529,14 +533,14 @@
   .da04Header, .da05Header { gap: .875rem; margin-bottom: 2rem; }
   .da04Header .heading, .da05Header .heading { font-size: clamp(2rem, 9vw, 2.65rem); line-height: 1.06; letter-spacing: -.06em; }
   .da04Intro, .da05Header .intro { font-size: 1rem; }
-  .da04Grid { gap: 2rem; }
+  .da04Grid { gap: 1.75rem; }
   .da04Feature, .da04Side { grid-template-columns: 1fr; gap: 0; }
   .da04Feature { overflow: hidden; border-radius: 1.125rem 1.125rem 1.125rem 0; background: #f0e9fc; }
   .da04FeatureImage { aspect-ratio: 1.28; border-radius: 0; }
   .da04FeatureCopy { padding: 1.5rem 1.375rem 1.75rem; }
   .da04FeatureCopy h3, .da04SideCopy h3 { font-size: clamp(1.75rem, 8vw, 2.25rem); }
   .da04FeatureCopy > p:last-child, .da04SideCopy > p:last-child { font-size: 1rem; }
-  .da04Side { padding-block: 1.75rem 0; }
+  .da04Side { padding-block: 1.25rem 0; }
   .da04Animation { grid-template-areas: "media" "copy" "note"; }
   .da04AnimationMedia { min-height: 0; aspect-ratio: 1.25; border-radius: 1.125rem 1.125rem 0 1.125rem; }
   .da04AnimationMedia img { min-height: 0; }
@@ -547,7 +551,7 @@
   .da04ContactPeople span { width: 3.5rem; height: 3.5rem; }
   .da04ContactBook { width: min(100%, 19rem); }
   .da05Grid { grid-template-columns: 1fr; gap: 2.25rem; }
-  .da05Visual, .da05IllustrationVisual { aspect-ratio: 1.32; border-radius: 1.125rem 1.125rem 1.125rem 0; }
+  .da05Visual { aspect-ratio: 1.32; border-radius: 1.125rem 1.125rem 1.125rem 0; }
   .da05Copy { padding-top: .5rem; }
   .da05Actions { align-items: stretch; flex-direction: column; gap: .875rem; margin-top: 2rem; }
   .da05Actions > a { width: 100%; justify-content: center; }

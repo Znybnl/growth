@@ -31,8 +31,8 @@ for (const sector of sectors) {
         await expect.poll(() => phone.boundingBox(), { message: `phone has a measurable frame in ${state}` }).not.toBeNull();
         const current = await phone.boundingBox();
         expect(current, `phone is visible in ${state}`).not.toBeNull();
-        expect(Math.abs(current!.width - initialPhoneBox!.width), `phone width stays fixed in ${state}`).toBeLessThan(1);
-        expect(Math.abs(current!.height - initialPhoneBox!.height), `phone height stays fixed in ${state}`).toBeLessThan(1);
+        expect(Math.abs(current!.width - initialPhoneBox!.width), `phone width stays fixed in ${state}: ${initialPhoneBox!.width} → ${current!.width}`).toBeLessThan(1);
+        expect(Math.abs(current!.height - initialPhoneBox!.height), `phone height stays fixed in ${state}: ${initialPhoneBox!.height} → ${current!.height}`).toBeLessThan(1);
       };
       await expect(contextCard).toContainText("Du QR code au cadeau");
       await picker.getByRole("button", { name: mechanic, exact: true }).click();

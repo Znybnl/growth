@@ -91,6 +91,30 @@ test("Creative Editorial lot A : ordre, démonstration et responsive sans régre
     const sectorFontSize = await page.locator("#demo").getByRole("navigation", { name: "Activité de la démo" }).getByRole("link").first().evaluate(element => Number.parseFloat(getComputedStyle(element).fontSize));
     const progressFontSize = await page.locator("#demo ol[aria-label='Étapes de la démonstration'] li").first().evaluate(element => Number.parseFloat(getComputedStyle(element).fontSize));
     const disclaimerFontSize = await page.getByTestId("demo-disclaimer").evaluate(element => Number.parseFloat(getComputedStyle(element).fontSize));
+    const progressBadgeContrasts = await page.locator("#demo ol[aria-label='Étapes de la démonstration'] li > span").evaluateAll(elements => {
+      const luminance = (color: string) => {
+        const channels = color.match(/[\d.]+/g)?.slice(0, 3).map(Number) ?? [];
+        if (channels.length !== 3) return 0;
+        const linear = channels.map(value => {
+          const channel = value / 255;
+          return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+        });
+        return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+      };
+      return elements.map(element => {
+        const style = getComputedStyle(element);
+        const foreground = luminance(style.color);
+        const background = luminance(style.backgroundColor);
+        return (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05);
+      });
+    });
+    await page.locator("#fonctionnement").scrollIntoViewIfNeeded();
+    const howFigureCaptions = await page.locator("#fonctionnement figure").evaluateAll(figures => figures.map(figure => {
+      const imageFrame = figure.querySelector("[data-how-it-works-visual]")?.getBoundingClientRect();
+      const caption = figure.querySelector("figcaption")?.getBoundingClientRect();
+      const figureBounds = figure.getBoundingClientRect();
+      return Boolean(imageFrame && caption && caption.top >= imageFrame.bottom - 1 && caption.bottom <= figureBounds.bottom + 1);
+    }));
     expect(dimensions.documentWidth, `pas de débordement à ${width}px`).toBeLessThanOrEqual(width);
     expect(Math.abs(dimensions.heroBottom - dimensions.demoTop), `transition sans espace à ${width}px`).toBeLessThanOrEqual(1);
     expect(dimensions.phoneRatio, `proportions smartphone à ${width}px`).toBeGreaterThanOrEqual(.43);
@@ -98,7 +122,11 @@ test("Creative Editorial lot A : ordre, démonstration et responsive sans régre
     expect(sectorFontSize, `libellés de secteur lisibles à ${width}px`).toBeGreaterThanOrEqual(12);
     expect(progressFontSize, `étapes lisibles à ${width}px`).toBeGreaterThanOrEqual(12);
     expect(disclaimerFontSize, `mention de démonstration lisible à ${width}px`).toBeGreaterThanOrEqual(12);
+    expect(progressBadgeContrasts, `contraste des numéros d’étape à ${width}px`).toHaveLength(3);
+    expect(Math.min(...progressBadgeContrasts), `contraste des numéros d’étape à ${width}px: ${JSON.stringify(progressBadgeContrasts)}`).toBeGreaterThanOrEqual(4.5);
+    expect(howFigureCaptions, `légendes entières sous les images à ${width}px`).toEqual([true, true, true, true]);
     expect(dimensions.background, `transition violette à ${width}px`).toContain("linear-gradient");
+    expect(dimensions.background, `pas de bande violette lumineuse à ${width}px`).not.toContain("rgb(108, 0, 246)");
     if (width <= 767) {
       expect(dimensions.controlsTop, `sélecteurs avant téléphone à ${width}px`).toBeLessThan(dimensions.phoneTop);
       expect(dimensions.phoneTop, `téléphone avant les informations à ${width}px`).toBeLessThan(dimensions.storyTop);
@@ -113,6 +141,27 @@ test("Creative Editorial lot A : ordre, démonstration et responsive sans régre
         return result.violations.map(({ id, impact, help, nodes }) => ({ id, impact, help, targets: nodes.map(node => node.target) }));
       });
       expect(violations, `axe-core à ${width}px`).toEqual([]);
+    }
+
+    if (width >= 1200) {
+      const benefitOrder = await page.evaluate(() => {
+        const firstImage = document.querySelector("#benefices [data-benefit-visual='loyalty']")!.getBoundingClientRect();
+        const firstCopy = document.querySelector("#benefices [data-benefit-copy='loyalty']")!.getBoundingClientRect();
+        const animationImage = document.querySelector("#benefices [data-benefit-visual='animation']")!.getBoundingClientRect();
+        const animationCopy = document.querySelector("#benefices [data-benefit-copy='animation']")!.getBoundingClientRect();
+        const relationshipArt = document.querySelector("#benefices [data-benefit-visual='relationship']")!.getBoundingClientRect();
+        const relationshipCopy = document.querySelector("#benefices [data-benefit-copy='relationship']")!.getBoundingClientRect();
+        return {
+          loyaltyPhotoLeft: firstImage.left < firstCopy.left,
+          animationCopyLeft: animationCopy.left < animationImage.left,
+          relationshipArtLeft: relationshipArt.left < relationshipCopy.left,
+        };
+      });
+      expect(benefitOrder, "alternance éditoriale des bénéfices sur desktop").toEqual({ loyaltyPhotoLeft: true, animationCopyLeft: true, relationshipArtLeft: true });
+      const howHeadingGrouped = await page.locator("#fonctionnement [data-how-it-works-title-group]").evaluate(group => {
+        return group.contains(group.querySelector("p:first-child")) && group.contains(group.querySelector("#how-it-works-title"));
+      });
+      expect(howHeadingGrouped, "surtitre et titre de la section réunis").toBe(true);
     }
   }
 
