@@ -60,7 +60,7 @@ export function CampaignAdjustmentControl({
   return (
     <div className="mt-4 max-w-xl">
       <div className="mb-1 flex items-center justify-between gap-3">
-        <label htmlFor={id} title={help} className="min-w-0 whitespace-nowrap text-xs font-semibold text-carbon sm:text-sm">
+        <label htmlFor={id} title={help} className="min-w-0 text-xs font-semibold leading-5 text-carbon sm:text-sm">
           {compactLabel ? <><span className="sm:hidden">{compactLabel}<span className="sr-only">{label.slice(compactLabel.length)}</span></span><span className="hidden sm:inline">{label}</span></> : label}
         </label>
         <div className="flex shrink-0 items-center gap-1.5">

@@ -3639,32 +3639,27 @@ export function CampaignEditor({
                 </>
               ) : null}
               {!isExpertMode && isCocoricoWheelTemplate(currentTemplateId) ? (
-                <label className="text-sm">
-                  <span className="mb-2 flex items-center justify-between gap-3 text-[#616b7c]">
-                    <span>Taille du texte (px)</span>
-                    <output className="font-semibold text-aubergine">{form.presentation.heading.fontSizePx} px</output>
-                  </span>
-                  <input
-                    type="number"
-                    min={18}
-                    max={72}
-                    value={form.presentation.heading.fontSizePx} onInput={() => { headingSizeManuallyEdited.current = true; }}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        presentation: {
-                          ...current.presentation,
-                          heading: {
-                            ...current.presentation.heading,
-                            fontSizePx: Number(event.target.value || 40),
-                          },
-                        },
-                      }))
-                    }
-                    className="w-full rounded-[12px] border border-[#d7e0ed] bg-white px-4 py-3 outline-none"
-                    aria-label="Taille du texte Moderne (px)"
-                  />
-                </label>
+                <CampaignAdjustmentControl
+                  id="editor-heading-size-cocorico"
+                  label="Taille du texte Moderne (px)"
+                  help="Ajustez la taille du titre en pixels."
+                  value={form.presentation.heading.fontSizePx}
+                  min={18}
+                  max={72}
+                  defaultValue={40}
+                  unit="px"
+                  accent="blue"
+                  onChange={(fontSizePx) => {
+                    headingSizeManuallyEdited.current = true;
+                    setForm((current) => ({
+                      ...current,
+                      presentation: {
+                        ...current.presentation,
+                        heading: { ...current.presentation.heading, fontSizePx },
+                      },
+                    }));
+                  }}
+                />
               ) : null}
             </div>
           </section>
