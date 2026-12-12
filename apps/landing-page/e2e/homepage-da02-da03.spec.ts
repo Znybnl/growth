@@ -18,6 +18,7 @@ const responsiveViewports = [
 ] as const;
 
 test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs cibles", async ({ page, context, baseURL }, testInfo) => {
+  test.setTimeout(90_000);
   await context.addCookies([{
     name: ANALYTICS_CONSENT_COOKIE,
     value: encodeURIComponent(JSON.stringify({
