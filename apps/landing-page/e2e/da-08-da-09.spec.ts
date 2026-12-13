@@ -177,8 +177,8 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
     expect(dashboardIllustration.renderedRatio).toBeCloseTo(760 / 480, 1);
     if (width <= 600) {
       expect(images.some(image => image.src.includes("-mobile")), "sources adaptées au mobile").toBe(true);
-      const contactListSource = await merchant.getByRole("img", { name: /Liste Okado des contacts et gains/ }).evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
-      expect(contactListSource, "la liste des contacts utilise sa capture mobile lisible").toContain("contacts-list-mobile.");
+      await expect(merchant.getByRole("link", { name: "Agrandir la liste des contacts et gains" })).toBeVisible();
+      await expect(merchant.locator('img[alt^="Liste Okado des contacts et gains"]')).toBeHidden();
       const dashboardSource = await merchant.getByTestId("merchant-dashboard-illustration").evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
       expect(dashboardSource, "l’illustration vectorielle est conservée à son ratio intégral sur mobile").toContain("dashboard-editorial-premium.svg");
       expect(await page.locator("#benefices picture source").getAttribute("srcset")).toContain("vis-11-mobile-optimized");

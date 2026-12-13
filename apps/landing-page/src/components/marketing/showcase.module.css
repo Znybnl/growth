@@ -991,3 +991,8 @@
  .merchantContactsFigure picture { max-height:190px; overflow:hidden; }
  .merchantContactsFigure img { object-position:top; }
 }
+@media (max-width:767px) {
+ .merchantContactsFigure picture { display:none; }
+ .merchantContactsFigure > a { position:relative; min-height:160px; background:#fff; }
+ .merchantContactsFigure > a::before { content:""; position:absolute; inset:24px 20px; border-radius:12px; background:radial-gradient(circle at 18px 19px,#cbb5fa 0 11px,transparent 12px),radial-gradient(circle at 18px 57px,#d9ef98 0 11px,transparent 12px),radial-gradient(circle at 18px 95px,#cbb5fa 0 11px,transparent 12px),linear-gradient(#211326,#211326) 43px 13px / 38% 5px no-repeat,linear-gradient(#b6a8bd,#b6a8bd) 43px 24px / 54% 4px no-repeat,linear-gradient(#211326,#211326) 43px 51px / 32% 5px no-repeat,linear-gradient(#b6a8bd,#b6a8bd) 43px 62px / 48% 4px no-repeat,linear-gradient(#211326,#211326) 43px 89px / 42% 5px no-repeat,linear-gradient(#b6a8bd,#b6a8bd) 43px 100px / 50% 4px no-repeat; }
+}
