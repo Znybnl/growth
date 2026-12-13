@@ -156,7 +156,9 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     })) as Partial<Record<VisualSupportTemplateId, string>>;
   }, [format, loadedAssets, modelQrDataUrl, templates]);
   const previewIsCurrent = Boolean(svg && preview?.key === svg);
-  const renderMessage = assetErrorMessage ?? qrErrorMessage ?? (selectedTemplate.supportsImageCustomization ? customImageError : null) ?? (selectedTemplate.supportsImageCustomization && customImagePending ? "Chargement de l’image personnalisée…" : null) ?? (svg && renderFailure?.svg === svg ? renderFailure.message : null);
+  const previewSource = preview?.url ?? modelPreviewSources[selectedTemplate.id] ?? null;
+  const renderErrorMessage = assetErrorMessage ?? qrErrorMessage ?? (selectedTemplate.supportsImageCustomization ? customImageError : null) ?? (svg && renderFailure?.svg === svg ? renderFailure.message : null);
+  const previewIsLoading = !previewIsCurrent && !renderErrorMessage;
 
   useEffect(() => {
     let active = true;
@@ -526,11 +528,17 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
             </div>
           </div>
 
-          <div className="flex h-[min(54vh,500px)] min-h-[280px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--okado-border-subtle)] bg-[var(--okado-surface-muted)] p-3">
-            {previewIsCurrent && preview ? (
-              <Image src={preview.url} alt={`Prévisualisation de la PLV ${dimensions.label.toLowerCase()}`} width={dimensions.width} height={dimensions.height} unoptimized className="h-auto w-auto max-h-full max-w-full rounded-md object-contain shadow-sm" data-testid="visual-support-preview" />
-            ) : <div className="max-w-xs px-4 text-center text-sm text-ash" role={renderMessage ? "alert" : "status"}>{renderMessage ?? "Préparation de l’aperçu…"}</div>}
+          <div aria-busy={previewIsLoading} className="relative flex h-[min(54vh,500px)] min-h-[280px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--okado-border-subtle)] bg-[var(--okado-surface-muted)] p-3">
+            {previewSource ? (
+              <Image src={previewSource} alt={`Prévisualisation de la PLV ${dimensions.label.toLowerCase()}`} width={dimensions.width} height={dimensions.height} unoptimized className="h-auto w-auto max-h-full max-w-full rounded-md object-contain shadow-sm" data-testid="visual-support-preview" />
+            ) : renderErrorMessage ? <div className="max-w-xs px-4 text-center text-sm text-ash" role="alert">{renderErrorMessage}</div> : null}
+            {previewIsLoading ? (
+              <span className="absolute right-4 top-4 inline-flex size-9 items-center justify-center rounded-full border border-[var(--okado-border-control)] bg-white text-aubergine shadow-sm" role="status" aria-label="Mise à jour de l’aperçu">
+                <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+              </span>
+            ) : null}
           </div>
+          {renderErrorMessage && previewSource ? <StatusNotice tone="danger" className="mt-1">{renderErrorMessage}</StatusNotice> : null}
 
           <button type="button" className={`${actionClass} mt-1 w-full`} onClick={downloadPng} disabled={!previewIsCurrent}><Download size={17} aria-hidden="true" /> Télécharger le PNG</button>
           <p className="shrink-0 text-center text-xs leading-5 text-ash">Le QR code ouvre la page de ce jeu. Chaque format garde sa personnalisation.</p>

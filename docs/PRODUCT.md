@@ -17,7 +17,10 @@ page de diffusion du jeu. Les réglages restent séparés pour chaque format et 
 côté des paramètres existants du jeu. Chaque modèle mémorise sa propre couleur
 principale ; la modifier n’affecte ni les autres modèles ni l’ancien éditeur
 d’affiches A4/A5, qui reste accessible depuis la PLV. Celle-ci ne modifie pas la
-page du jeu.
+page du jeu. Les quatre modèles utilisent un titre principal en graisse 900 ;
+le QR des flyers Poké est agrandi en conservant une marge intérieure. L’aperçu
+reste visible pendant son recalcul, avec un indicateur de chargement en haut à
+droite.
 
 ## Rédaction de l’espace marchand
 
