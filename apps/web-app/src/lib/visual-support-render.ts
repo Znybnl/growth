@@ -136,13 +136,13 @@ function setRootAttributes(svg: string, width: number, height: number, color: st
 }
 
 function setHeadline(svg: string, settings: VisualSupportSettings, format: "portrait" | "square") {
-  const isPokeFlyer = settings.templateId === "flyer-poke-graisse-700";
+  const isPokeFlyer = settings.templateId.startsWith("flyer-poke-");
   const headlineLines = lines(settings.headline, isPokeFlyer ? 2 : 3);
   const headlineIds = ["headline-1", "headline-2", "headline-3"].filter((id) => hasText(svg, id));
   const baselineValues = headlineIds.map((id) => templateY(svg, id)).filter((value): value is number => value !== null);
   const baselines = positionsForLineCount(baselineValues, headlineLines.length);
-  const fontSize = isPokeFlyer ? 157 : format === "square" ? 108 : 144;
-  const maxWidth = isPokeFlyer ? [818, 570] : 740;
+  const fontSize = isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
+  const maxWidth = isPokeFlyer ? format === "square" ? [750, 535] : [818, 570] : 740;
 
   for (let index = 0; index < headlineIds.length; index += 1) {
     const line = headlineLines[index] ?? "";
@@ -265,7 +265,7 @@ export function buildVisualSupportSvg(input: {
   logoText?: string;
 }) {
   const dimensions = VISUAL_SUPPORT_FORMATS[input.format];
-  const headlineLines = lines(input.settings.headline, input.settings.templateId === "flyer-poke-graisse-700" ? 2 : 3);
+  const headlineLines = lines(input.settings.headline, input.settings.templateId.startsWith("flyer-poke-") ? 2 : 3);
   let svg = input.templateSvg.replace(
     /(<title\b[^>]*>)[\s\S]*?(<\/title>)/,
     (_match, opening: string, closing: string) => `${opening}${escapeXml(headlineLines.join(" ").toLocaleUpperCase("fr-FR"))}${closing}`,

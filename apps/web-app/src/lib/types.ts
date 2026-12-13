@@ -30,7 +30,7 @@ export type LogoMode = "none" | "image" | "text";
 export type ButtonSize = "sm" | "md" | "lg";
 export type BackgroundMode = "color" | "image";
 export type VisualSupportFormat = "portrait" | "square";
-export type VisualSupportTemplateId = "plv-personnalisable" | "flyer-poke-graisse-700";
+export type VisualSupportTemplateId = "plv-personnalisable" | "flyer-poke-graisse-700" | "flyer-poke-carre-v2";
 
 export interface VisualSupportSettings {
   templateId: VisualSupportTemplateId;

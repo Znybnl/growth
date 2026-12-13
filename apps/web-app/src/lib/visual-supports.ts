@@ -47,6 +47,14 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
       showPrizeLabels: true,
     },
+    {
+      id: "flyer-poke-carre-v2",
+      label: "Flyer Poké carré",
+      assetPath: "/visual-supports/flyer-poke-carre-v2.svg",
+      maxHeadlineLines: 2,
+      defaultHeadline: "GAGNEZ 1 AN\nDE POKÉS",
+      showPrizeLabels: false,
+    },
   ],
 };
 

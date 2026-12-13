@@ -4,7 +4,8 @@
 
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).
 Le format portrait propose le modèle PLV personnalisable et le flyer Poké ; le
-format carré propose le modèle PLV personnalisable. L’aperçu reprend la
+format carré propose le modèle PLV personnalisable et le flyer Poké carré.
+L’aperçu reprend la
 composition du modèle sélectionné ; les étapes sont présentées sur une seule
 page avec l’aperçu fixe à droite sur grand écran. Les textes du modèle et sa
 couleur principale sont personnalisables. Le logo du jeu est placé
