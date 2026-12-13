@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Check, Download, Loader2, Palette, Printer, Save, Square, Type } from "lucide-react";
+import { ArrowLeft, Check, Download, Info, Loader2, Palette, RectangleVertical, Save, Square, Type } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useMemo, useState } from "react";
 
@@ -22,6 +22,7 @@ type VisualSupportsEditorProps = {
 type PreviewImage = { blob: Blob; url: string; key: string };
 type LoadedAsset = { format: VisualSupportFormat; svg: string };
 type LoadedQr = { primaryColor: string; dataUrl: string };
+type ModelQr = { dataUrl: string; error?: boolean };
 type LoadedLogo = { imageUrl: string; dataUrl?: string; error?: string };
 type AssetFailure = { format: VisualSupportFormat; message: string };
 type QrFailure = { primaryColor: string; message: string };
@@ -64,6 +65,7 @@ const actionClass = "inline-flex min-h-11 items-center justify-center gap-2 roun
 const secondaryClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border border-[var(--okado-border-control)] bg-white px-4 py-2 text-sm font-semibold text-charcoal transition hover:bg-[var(--okado-surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine disabled:cursor-not-allowed disabled:opacity-50";
 const fieldClass = "mt-1.5 min-h-11 w-full rounded-xl border border-[var(--okado-border-control)] bg-white px-3 py-2 text-sm text-charcoal outline-none focus:border-aubergine focus:ring-2 focus:ring-aubergine/15";
 const textareaClass = `${fieldClass} min-h-20 resize-y`;
+const MODEL_PREVIEW_COLOR = "#0401AD";
 
 export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, adminMode = false }: VisualSupportsEditorProps) {
   const endpoint = settingsEndpoint ?? `/api/campaigns/${encodeURIComponent(campaign.id)}/visual-supports`;
@@ -77,6 +79,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const [loadedAsset, setLoadedAsset] = useState<LoadedAsset | null>(null);
   const [assetError, setAssetError] = useState<AssetFailure | null>(null);
   const [loadedQr, setLoadedQr] = useState<LoadedQr | null>(null);
+  const [modelQr, setModelQr] = useState<ModelQr | null>(null);
   const [qrError, setQrError] = useState<QrFailure | null>(null);
   const [loadedLogo, setLoadedLogo] = useState<LoadedLogo | null>(null);
   const [preview, setPreview] = useState<PreviewImage | null>(null);
@@ -85,6 +88,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const [isSaving, setIsSaving] = useState(false);
 
   const defaultSettings = useMemo(() => createDefaultVisualSupportSettings(), []);
+  const modelPreviewSettings = useMemo(() => ({ ...defaultSettings, primaryColor: MODEL_PREVIEW_COLOR }), [defaultSettings]);
   const settings = drafts[format] ?? defaultSettings;
   const savedSettings = saved[format] ?? defaultSettings;
   const isDirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
@@ -111,6 +115,20 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       logoText: campaign.logoText,
     });
   }, [format, templateSvg, settings, qrDataUrl, logoPending, logoDataUrl, campaign.logoText]);
+  const modelQrDataUrl = modelQr?.dataUrl;
+  const modelPreviewSvg = useMemo(() => {
+    if (!templateSvg || !modelQrDataUrl) return null;
+    return buildVisualSupportSvg({
+      format,
+      templateSvg,
+      settings: modelPreviewSettings,
+      qrDataUrl: modelQrDataUrl,
+      logoText: "Votre enseigne",
+    });
+  }, [format, templateSvg, modelPreviewSettings, modelQrDataUrl]);
+  const modelPreviewSource = modelPreviewSvg
+    ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(modelPreviewSvg)}`
+    : null;
   const previewIsCurrent = Boolean(svg && preview?.key === svg);
   const renderMessage = assetErrorMessage ?? qrErrorMessage ?? (svg && renderFailure?.svg === svg ? renderFailure.message : null);
 
@@ -153,6 +171,21 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     });
     return () => { active = false; };
   }, [campaign.id, settings.primaryColor]);
+
+  useEffect(() => {
+    let active = true;
+    void QRCode.toDataURL("OKADO MODELE PLV", {
+      width: 360,
+      margin: 4,
+      errorCorrectionLevel: "H",
+      color: { dark: MODEL_PREVIEW_COLOR, light: "#ffffff" },
+    }).then((dataUrl) => {
+      if (active) setModelQr({ dataUrl });
+    }).catch(() => {
+      if (active) setModelQr({ dataUrl: "", error: true });
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!campaign.logoUrl || campaign.logoUrl.startsWith("data:image/")) return;
@@ -256,25 +289,30 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,.9fr)]">
         <div className="order-2 min-w-0 space-y-5 xl:order-1">
-          <FormSection eyebrow="Étape 1" title="Format du support" description="Choisissez le format à préparer. Chaque format conserve ses propres textes et sa couleur.">
+          <FormSection eyebrow="Étape 1" title="Format du support">
             <div className="grid gap-3 sm:grid-cols-2">
               {(Object.entries(VISUAL_SUPPORT_FORMATS) as Array<[VisualSupportFormat, (typeof VISUAL_SUPPORT_FORMATS)[VisualSupportFormat]]>).map(([id, item]) => {
-                const Icon = id === "portrait" ? Printer : Square;
+                const Icon = id === "portrait" ? RectangleVertical : Square;
                 const selected = format === id;
+                const tooltipText = `${item.detail} · ${item.width} × ${item.height} px`;
                 return (
                   <button
                     key={id}
                     type="button"
                     onClick={() => chooseFormat(id)}
                     aria-pressed={selected}
+                    aria-describedby={`visual-support-format-${id}-details`}
                     className={`group min-h-32 rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${selected ? "border-aubergine bg-[#f9f0ff]" : "border-[var(--okado-border-control)] bg-white hover:border-aubergine"}`}
                   >
                     <span className="flex items-center justify-between gap-3">
                       <span className={`flex size-10 items-center justify-center rounded-xl ${selected ? "bg-aubergine text-white" : "bg-[var(--okado-surface-muted)] text-graphite"}`}><Icon size={20} aria-hidden="true" /></span>
                       {selected ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-aubergine"><Check size={14} aria-hidden="true" /> Sélectionné</span> : null}
                     </span>
-                    <span className="mt-3 block font-semibold text-charcoal">{item.label}</span>
-                    <span className="mt-1 block text-sm text-ash">{item.detail} · {item.width} × {item.height} px</span>
+                    <span className="mt-3 inline-flex items-center gap-1.5 font-semibold text-charcoal">
+                      {item.label}
+                      <span title={tooltipText} className="inline-flex text-ash" aria-hidden="true"><Info size={15} /></span>
+                    </span>
+                    <span id={`visual-support-format-${id}-details`} className="sr-only">{tooltipText}</span>
                   </button>
                 );
               })}
@@ -282,13 +320,13 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
           </FormSection>
 
           <FormSection eyebrow="Étape 2" title="Modèle">
-            <div role="group" aria-label={`Modèle sélectionné : ${selectedTemplate.label}`} className="relative flex min-h-[min(56vh,440px)] items-center justify-center overflow-hidden rounded-2xl border-2 border-aubergine bg-white p-4 shadow-sm sm:p-5">
+            <div role="group" aria-label={`Modèle sélectionné : ${selectedTemplate.label}`} className="relative mx-auto w-fit max-w-full overflow-hidden rounded-xl border-2 border-aubergine shadow-sm">
               <span className="absolute right-3 top-3 z-10 inline-flex size-9 items-center justify-center rounded-full bg-aubergine text-white shadow-sm">
                 <Check size={19} aria-hidden="true" />
               </span>
-              {previewIsCurrent && preview ? (
-                <Image src={preview.url} alt="" width={dimensions.width} height={dimensions.height} unoptimized className="h-auto w-auto max-h-[min(52vh,400px)] max-w-full object-contain" />
-              ) : <span className="text-xs text-ash" role="status">Chargement du modèle…</span>}
+              {modelPreviewSource ? (
+                <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className="block h-auto w-auto max-h-[min(56vh,480px)] max-w-full object-contain" />
+              ) : <span className="block p-3 text-xs text-ash" role={modelQr?.error ? "alert" : "status"}>{modelQr?.error ? "Le modèle n’a pas pu être préparé." : "Chargement du modèle…"}</span>}
             </div>
           </FormSection>
 
@@ -311,13 +349,11 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
               <div className="grid gap-4 sm:grid-cols-2">
                 <label htmlFor="plv-left-label" className="block text-sm font-medium text-charcoal">
                   Texte à gauche
-                  <textarea id="plv-left-label" className={textareaClass} rows={2} maxLength={29} value={settings.leftLabel} onChange={(event) => updateSettings({ leftLabel: event.target.value })} aria-describedby="plv-left-help" />
-                  <span id="plv-left-help" className="mt-1 block text-xs font-normal text-ash">2 lignes maximum, 14 caractères par ligne.</span>
+                  <textarea id="plv-left-label" className={textareaClass} rows={2} maxLength={29} value={settings.leftLabel} onChange={(event) => updateSettings({ leftLabel: event.target.value })} />
                 </label>
                 <label htmlFor="plv-right-label" className="block text-sm font-medium text-charcoal">
                   Texte à droite
-                  <textarea id="plv-right-label" className={textareaClass} rows={2} maxLength={29} value={settings.rightLabel} onChange={(event) => updateSettings({ rightLabel: event.target.value })} aria-describedby="plv-right-help" />
-                  <span id="plv-right-help" className="mt-1 block text-xs font-normal text-ash">2 lignes maximum, 14 caractères par ligne.</span>
+                  <textarea id="plv-right-label" className={textareaClass} rows={2} maxLength={29} value={settings.rightLabel} onChange={(event) => updateSettings({ rightLabel: event.target.value })} />
                 </label>
               </div>
 
@@ -348,7 +384,6 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
               <h2 className="mt-2 text-base font-semibold text-charcoal">PLV {dimensions.label.toLowerCase()}</h2>
               <p className="mt-1 text-xs text-ash">{dimensions.width} × {dimensions.height} px · QR de diffusion</p>
             </div>
-            <button type="button" className={secondaryClass} onClick={downloadPng} disabled={!previewIsCurrent}><Download size={15} aria-hidden="true" /> PNG</button>
           </div>
 
           <div className="flex h-[min(54vh,500px)] min-h-[280px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--okado-border-subtle)] bg-[var(--okado-surface-muted)] p-3">

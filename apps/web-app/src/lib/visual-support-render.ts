@@ -110,6 +110,7 @@ export function buildVisualSupportSvg(input: {
 }) {
   const dimensions = VISUAL_SUPPORT_FORMATS[input.format];
   const { settings } = input;
+  const headlineFontSize = input.format === "square" ? 108 : 144;
   const headlineLines = lines(settings.headline, 3);
   const leftLines = lines(settings.leftLabel, 2);
   const rightLines = lines(settings.rightLabel, 2);
@@ -124,7 +125,7 @@ export function buildVisualSupportSvg(input: {
   const headlineIds = ["headline-1", "headline-2", "headline-3"];
   const headlineY = positionsForLineCount(svg, headlineIds, headlineLines.length);
   for (let index = 0; index < 3; index += 1) {
-    svg = replaceTextElement(svg, headlineIds[index], headlineLines[index] ?? "", headlineY[index] ?? 389, 144, 740);
+    svg = replaceTextElement(svg, headlineIds[index], headlineLines[index] ?? "", headlineY[index] ?? 389, headlineFontSize, 740);
   }
 
   if (leftLines.length > 1) {
