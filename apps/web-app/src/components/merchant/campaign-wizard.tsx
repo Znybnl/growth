@@ -80,7 +80,7 @@ import { captureClientError } from "@/lib/client-observability";
 import { captureClientProductEvent } from "@/lib/client-product-analytics";
 import { useProductStepTracking } from "@/components/analytics/product-step-tracking";
 import { uploadMerchantImageFile } from "@/lib/client-merchant-image-upload";
-import { DEFAULT_BACKGROUND_GRADIENT, clampBackgroundDarkenPercent } from "@/lib/campaign-background";
+import { DEFAULT_BACKGROUND_GRADIENT, clampBackgroundDarkenPercent, userBackgroundGradientStyle } from "@/lib/campaign-background";
 import { postCampaignSetup } from "@/lib/campaign-setup-request";
 import {
   getCampaignSetupFailureMessage,
@@ -1681,10 +1681,9 @@ export function CampaignWizard({
   }
 
   const logoSettings = (
-    <section className="rounded-[16px] border border-lavender-mist bg-white p-4">
-      <p className="text-sm font-semibold text-carbon">Logo</p>
-      <p className="mt-1 text-xs leading-5 text-ash">Personnalisez l’identité visuelle de votre jeu.</p>
-      <div className="okado-segmented-control mt-3 inline-flex w-full rounded-[var(--okado-radius-control)] border border-fog bg-soft-white p-1 sm:w-auto" role="group" aria-label="Type de logo">
+    <div className="space-y-4">
+      <p className="text-sm leading-6 text-ash">Personnalisez l’identité visuelle de votre jeu.</p>
+      <div className="okado-segmented-control inline-flex w-full rounded-[var(--okado-radius-control)] border border-fog bg-soft-white p-1 sm:w-auto" role="group" aria-label="Type de logo">
         {([{ value: "text", label: "Texte" }, { value: "image", label: "Image" }] as const).map((mode) => (
           <button key={mode.value} type="button" aria-pressed={draft.logoMode === mode.value} onClick={() => patchDraft({ logoMode: mode.value, logoText: mode.value === "text" ? draft.logoText?.trim() || merchant.companyName : draft.logoText })} className={`min-h-10 flex-1 rounded-lg px-5 py-2 text-sm font-semibold transition sm:flex-none ${draft.logoMode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-charcoal hover:bg-white"}`}>{mode.label}</button>
         ))}
@@ -1702,7 +1701,7 @@ export function CampaignWizard({
           onRemove={() => { setLogoImageMetadata(undefined); setImageUploadErrors((current) => ({ ...current, logo: undefined })); patchDraft({ logoUrl: undefined, logoMode: "image" }); }}
         />
       </div> : null}
-      {draft.logoMode === "none" ? <p className="mt-3 rounded-lg bg-soft-white px-3 py-2 text-xs leading-5 text-ash">Aucun logo n’est affiché actuellement. Choisissez Texte ou Image pour en ajouter un.</p> : null}
+      {draft.logoMode === "none" ? <p className="rounded-lg bg-soft-white px-3 py-2 text-xs leading-5 text-ash">Aucun logo n’est affiché actuellement.</p> : null}
       {draft.logoMode !== "none" ? (
         <CampaignAdjustmentControl
           id="wizard-logo-size"
@@ -1715,7 +1714,7 @@ export function CampaignWizard({
           onChange={(sizePercent) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, sizePercent } } })}
         />
       ) : null}
-    </section>
+    </div>
   );
 
   return (
@@ -1906,7 +1905,7 @@ export function CampaignWizard({
           </div>
 
           {step.id === "identity" ? (
-            <div className="mt-7 space-y-5">
+            <div className="mt-7 space-y-4">
               <label className="block">
                 <span className="text-sm font-semibold text-[#182033]">
                   Nom du jeu <span className="text-[#b42318]">*</span>
@@ -2701,7 +2700,7 @@ export function CampaignWizard({
                  id="wizard-appearance-background-panel"
                  contentId="wizard-appearance-background"
                  title="Arrière-plan"
-                 summary={draft.presentation.background.mode === "gradient" ? `Dégradé · ${draft.presentation.background.gradient?.primaryColor.toUpperCase() ?? "#F4F4F5"} → ${draft.presentation.background.gradient?.secondaryColor.toUpperCase() ?? "#E4E4E7"}` : draft.presentation.background.mode === "image" ? "Image de fond" : `Couleur · ${draft.presentation.background.color.toUpperCase()}`}
+                summary={draft.presentation.background.mode === "gradient" ? <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Dégradé ${draft.presentation.background.gradient?.primaryColor ?? "#F4E9FF"} vers ${draft.presentation.background.gradient?.secondaryColor ?? "#FFFFFF"}`} className="size-4 rounded-full border border-[#dbe3ed]" style={{ backgroundImage: userBackgroundGradientStyle(draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT) }} />Dégradé</span> : draft.presentation.background.mode === "image" ? draft.presentation.background.imageUrl ? `Image${(draft.presentation.background.darkenPercent ?? 0) > 0 ? ` · Assombrissement ${draft.presentation.background.darkenPercent}%` : ""}` : "Aucune image sélectionnée" : <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Couleur unie ${draft.presentation.background.color}`} className="size-4 rounded-full border border-[#cbd5e1]" style={{ backgroundColor: draft.presentation.background.color }} />Couleur unie</span>}
                >
                  {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <p className="text-sm text-[#526078]">Décor Halloween et palette fixes. Le logo, les textes, leurs tailles et espacements restent personnalisables.</p> : <>
                    <div className="okado-segmented-control inline-flex w-full rounded-[var(--okado-radius-control)] border border-[#dbe3ed] bg-[#f7f9fc] p-1 sm:w-auto" role="group" aria-label="Type de fond">
@@ -2730,32 +2729,19 @@ export function CampaignWizard({
                  id="wizard-appearance-logo-panel"
                  contentId="wizard-appearance-logo"
                  title="Logo"
-                 summary={`${draft.logoMode === "image" ? "Image" : draft.logoMode === "none" ? "Sans logo" : "Texte personnalisé"} · ${draft.presentation.logo.sizePercent}%`}
+                 summary={draft.logoMode === "none" ? "Aucun logo affiché" : draft.logoMode === "image" ? draft.logoUrl ? `Image · ${draft.presentation.logo.sizePercent}%` : "Aucune image sélectionnée" : `Texte · ${draft.presentation.logo.sizePercent}%`}
                >
-                 <div className="space-y-4">
+                <div className="space-y-4 @container">
                    {logoSettings}
-                 <div>
-                     {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <span className="mb-2 inline-flex rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span> : null}
-                     <CampaignColorControl
-                       id="wizard-logo-text-color"
-                       label="Couleur du logo et du sous-titre"
-                       pickerLabel={draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive" ? "Couleur du logo" : "Couleur du logo et sous-titre"}
-                       disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive"}
-                       value={isHalloweenFixedPalette(draft.presentation.layout.templateId) ? "#ffffff" : (draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#fff0d6" : draft.presentation.logo.textColor ?? draft.presentation.heading.textColor}
-                       onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, textColor: color } } })}
-                     />
-                     {draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive" ? <span className="mt-2 block text-xs text-[#526078]">Logo texte, titre et sous-titre : ivoire fixe du modèle.</span> : null}
-                     {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <span className="mt-2 block text-xs text-[#526078]">Logo blanc et sous-titre doré : couleurs fixes du modèle.</span> : null}
-                   </div>
                  </div>
                </CampaignAppearanceSection>
 
                <CampaignAppearanceSection
                  id="wizard-appearance-text-panel"
                  title="Textes et typographie"
-                 summary={`${textFontLabel(draft.presentation.heading.fontFamily)} · ${draft.presentation.heading.fontSizePx} px · ${draft.presentation.heading.textColor.toUpperCase()}`}
+                 summary={`${textFontLabel(draft.presentation.heading.fontFamily)} · ${draft.presentation.heading.fontSizePx} px`}
                >
-                 <div className="space-y-4">
+                 <div className="space-y-4 @container">
                    <label className="block text-sm">
                      <span className="mb-2 block font-semibold text-[#182033]">Police du texte principal</span>
                      <select
@@ -2766,7 +2752,13 @@ export function CampaignWizard({
                        {(beautyWheelFontOptions(draft.presentation.layout.templateId) ?? (isCocoricoWheelTemplate(draft.presentation.layout.templateId) ? COCORICO_TEXT_FONTS : WIZARD_TEXT_FONTS)).map((font) => <option key={font} value={font} className={textFontClass(font)}>{textFontLabel(font)}</option>)}
                      </select>
                    </label>
+                   <div className="grid grid-cols-1 gap-4 @md:grid-cols-2">
                    {!isCocoricoWheelTemplate(draft.presentation.layout.templateId) && draft.presentation.layout.templateId !== "halloween-gold" ? <CampaignColorControl id="wizard-heading-color" label="Couleur du texte principal" pickerLabel="Couleur du texte principal" disabled={draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive"} value={draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive" ? "#fff0d6" : draft.presentation.heading.textColor} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, textColor: color } } })} /> : null}
+                   <div>
+                     {(isHalloweenFixedPalette(draft.presentation.layout.templateId) || draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? <span className="mb-1 block text-xs text-[#526078]">Couleur définie par le modèle.</span> : null}
+                     <CampaignColorControl id="wizard-logo-text-color" label={draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive" ? "Couleur du logo" : "Couleur du logo et du sous-titre"} pickerLabel="Couleur du logo et du sous-titre" disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive"} value={isHalloweenFixedPalette(draft.presentation.layout.templateId) ? "#ffffff" : (draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#fff0d6" : draft.presentation.logo.textColor ?? draft.presentation.heading.textColor} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, textColor: color } } })} />
+                   </div>
+                   </div>
                    <CampaignAdjustmentControl id="wizard-heading-size" label="Taille de la police" help="Ajustez la taille du titre en pixels." value={draft.presentation.heading.fontSizePx} min={18} max={72} defaultValue={40} unit="px" onChange={(fontSizePx) => { headingSizeManuallyEdited.current = true; patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, fontSizePx } } }); }} />
                  </div>
                </CampaignAppearanceSection>
@@ -2774,9 +2766,10 @@ export function CampaignWizard({
                <CampaignAppearanceSection
                  id="wizard-appearance-mechanics-panel"
                  title={draft.gameType === "wheel" ? "Roue de la fortune" : "Ticket à gratter"}
-                 summary={`${draft.gameType === "wheel" ? draft.presentation.wheel.loseColor.toUpperCase() : draft.accent.signal.toUpperCase()}${isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId))) || (draft.gameType === "scratch" && scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId)) ? " · Palette fixe" : ""}`}
+                 summary={isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId))) || (draft.gameType === "scratch" && scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId)) ? "Palette du modèle" : draft.gameType === "wheel" ? <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Couleur principale ${draft.presentation.wheel.loseColor}`} className="size-4 rounded-full border border-[#cbd5e1]" style={{ backgroundColor: draft.presentation.wheel.loseColor }} /><span role="img" aria-label={`Couleur secondaire ${draft.presentation.wheel.alternateLoseColor}`} className="size-4 rounded-full border border-[#cbd5e1]" style={{ backgroundColor: draft.presentation.wheel.alternateLoseColor }} />Palette personnalisée</span> : "Couleur personnalisée"}
                >
-                 <div className="space-y-4">
+                <div className="space-y-4 @container">
+                  <div className="grid grid-cols-1 gap-4 @md:grid-cols-2">
                    <div>
                      {isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId))) || (draft.gameType === "scratch" && scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId)) ? <span className="mb-2 inline-flex rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span> : null}
                      <CampaignColorControl
@@ -2810,6 +2803,7 @@ export function CampaignWizard({
                    {draft.gameType === "wheel" && (draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "restaurant-pop" || draft.presentation.layout.templateId === "signature-glossy" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId)) ? <div>
                      <CampaignColorControl id="wizard-mechanics-secondary-color" label="Couleur secondaire" value={draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId) ? draft.presentation.wheel.alternateLoseColor : draft.presentation.wheel.winColor} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, wheel: draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId) ? { ...draft.presentation.wheel, alternateLoseColor: color } : { ...draft.presentation.wheel, winColor: color } } })} />
                    </div> : null}
+                  </div>
                    {draft.gameType === "wheel" && draft.presentation.layout.templateId !== "halloween-gold" ? <div>
                      <span className="mb-2 block text-xs leading-5 text-[#8993a6]">Personnalisez la couleur du bouton central de la roue. Par défaut, elle reprend celle du texte principal.</span>
                      <CampaignColorControl id="wizard-play-button-color" label="Couleur du bouton JOUER" value={draft.presentation.button.backgroundColor} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, button: { ...draft.presentation.button, backgroundColor: color } } })} />
@@ -2824,7 +2818,7 @@ export function CampaignWizard({
                <CampaignAppearanceSection
                  id="wizard-appearance-spacing-panel"
                  title="Espacements"
-                 summary={`Sous le logo ${draft.presentation.logo.marginBottomPx} px · texte/jeu ${draft.presentation.layout.blockSpacingPx} px · interligne ${draft.presentation.layout.subtitleSpacingPx ?? DEFAULT_WHEEL_SUBTITLE_SPACING_PX} px`}
+                 summary={draft.presentation.logo.marginBottomPx === DEFAULT_WHEEL_SPACING_PX && draft.presentation.layout.blockSpacingPx === defaultWheelBlockSpacingForTemplate(draft.presentation.layout.templateId) && (draft.presentation.layout.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(draft.presentation.layout.templateId)) === defaultWheelSubtitleSpacingForTemplate(draft.presentation.layout.templateId) ? "Valeurs par défaut" : "Espacements personnalisés"}
                >
                  <CampaignSpacingControls
                    gameType={draft.gameType}

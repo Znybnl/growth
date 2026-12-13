@@ -109,8 +109,8 @@ test("@visual-1280 captures la page complète et chaque section d’apparence au
 
     const panels = sections.map(([, id]) => page.locator(`#${id}`));
     for (const panel of panels) await expect(panel).toHaveAttribute("open", "");
-    await expect(panels[0].locator("summary")).toContainText("Couleur · #FFFFFF");
-    await expect(panels[1].locator("summary")).toContainText("Texte personnalisé · 100%");
+    await expect(panels[0].locator("summary > span > span:nth-child(2)")).toBeHidden();
+    await expect(panels[1].locator("summary")).toContainText("Texte · 100%");
     const positions = await Promise.all(panels.map((panel) => panel.evaluate((element) => element.getBoundingClientRect().top + window.scrollY)));
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
 
@@ -124,6 +124,8 @@ test("@visual-1280 captures la page complète et chaque section d’apparence au
 
     for (const panel of panels) await panel.locator("summary").click();
     for (const panel of panels) await expect(panel).not.toHaveAttribute("open", "");
+    await expect(panels[0].locator("summary > span > span:nth-child(2)")).toBeVisible();
+    await expect(panels[0].locator("summary")).toContainText("Couleur unie");
     await page.screenshot({ path: info.outputPath(`appearance-tout-replie-${viewport}.png`), fullPage: true });
 
     for (const [name, id] of sections) {
@@ -147,10 +149,20 @@ test("@visual-1280 captures la page complète et chaque section d’apparence au
       if (mode === "Dégradé") {
         const gradientControls = page.getByTestId("background-gradient-controls");
         await expect(gradientControls).toBeVisible();
-        await expect(backgroundSummary).toContainText("Dégradé · #F4E9FF → #FFFFFF");
         await gradientControls.getByLabel("Couleur principale, code HEX").fill("#2468AC");
         await gradientControls.getByLabel("Couleur principale, code HEX").press("Enter");
-        await expect(backgroundSummary).toContainText("#2468AC → #FFFFFF");
+        await page.locator("#wizard-appearance-background-panel > summary").click();
+        await expect(backgroundSummary).toContainText("Dégradé");
+        await expect(backgroundSummary.locator('[role="img"][aria-label^="Dégradé"]')).toBeVisible();
+        await page.locator("#wizard-appearance-background-panel > summary").click();
+        const hex = gradientControls.getByLabel("Couleur principale, code HEX");
+        await hex.fill("pas-une-couleur");
+        await hex.press("Enter");
+        await expect(hex).toHaveAttribute("aria-invalid", "true");
+        await page.screenshot({ path: info.outputPath(`appearance-hex-invalide-${viewport}.png`) });
+        await hex.fill("#2468AC");
+        await hex.press("Enter");
+        await expect(hex).toHaveAttribute("aria-invalid", "false");
       }
       await background.screenshot({ path: info.outputPath(`appearance-fond-${filename}-${viewport}.png`) });
     }

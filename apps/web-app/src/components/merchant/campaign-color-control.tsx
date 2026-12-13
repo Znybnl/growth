@@ -63,7 +63,7 @@ export function CampaignColorControl({
   return (
     <div className="min-w-0">
       {label ? <label htmlFor={`${controlId}-hex`} className="mb-2 block text-sm font-semibold text-[#182033]">{label}</label> : null}
-      <div className={`flex min-h-12 items-center gap-2 rounded-[12px] border bg-white px-2 ${invalid ? "border-red-500" : "border-[#dbe3ed]"}`}>
+      <div className={`flex h-11 w-full max-w-[190px] min-w-0 items-center gap-2 rounded-[var(--okado-radius-control)] border bg-white px-2 transition focus-within:ring-2 ${invalid ? "border-red-500 focus-within:ring-red-500/25" : `border-[#dbe3ed] ${accent === "blue" ? "focus-within:ring-[#2f6df6]/25" : "focus-within:ring-aubergine/25"}`}`}>
         <input
           id={`${controlId}-picker`}
           type="color"
@@ -71,7 +71,7 @@ export function CampaignColorControl({
           disabled={disabled}
           onChange={(event) => { setHexDraft(event.target.value.toUpperCase()); setInvalid(false); emit(event.target.value); }}
           aria-label={pickerLabel ?? (label ? `Choisir ${label.toLocaleLowerCase("fr-FR")}` : ariaLabel ?? "Choisir la couleur")}
-          className={`size-9 shrink-0 cursor-pointer rounded-[8px] border border-[#dbe3ed] bg-white p-1 disabled:cursor-not-allowed disabled:opacity-55 ${focusColor}`}
+          className={`size-8 shrink-0 cursor-pointer rounded-[8px] border border-[#dbe3ed] bg-white p-1 disabled:cursor-not-allowed disabled:opacity-55 ${focusColor}`}
         />
         <input
           id={`${controlId}-hex`}
@@ -85,7 +85,7 @@ export function CampaignColorControl({
           aria-invalid={invalid}
           aria-describedby={invalid ? `${controlId}-error` : undefined}
           maxLength={7}
-          className={`h-9 min-w-0 flex-1 rounded-[8px] border border-transparent bg-transparent px-2 font-mono text-sm text-[#182033] outline-none focus-visible:border-[#dbe3ed] focus-visible:ring-2 ${focusColor} disabled:cursor-not-allowed disabled:opacity-55`}
+          className={`h-9 min-w-0 flex-1 border-0 bg-transparent px-1 font-mono text-sm text-[#182033] outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55`}
         />
         {onReset && resetValue ? (
           <button type="button" onClick={onReset} disabled={disabled || color === resetValue.toLowerCase()} aria-label={`Réinitialiser ${displayLabel.toLocaleLowerCase("fr-FR")}`} title="Réinitialiser" className={`inline-flex size-9 shrink-0 items-center justify-center rounded-[8px] text-[#526078] hover:bg-[#f7f9fc] focus-visible:outline-none focus-visible:ring-2 ${focusColor} disabled:cursor-not-allowed disabled:opacity-40`}>

@@ -24,9 +24,11 @@ export function BackgroundGradientControls({
 
   return (
     <div className="mt-4 space-y-4" data-testid="background-gradient-controls">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="@container">
+      <div className="grid grid-cols-1 gap-3 @md:grid-cols-2">
         <CampaignColorControl id="background-gradient-primary" label="Couleur principale" pickerLabel="Couleur principale du dégradé" value={gradient.primaryColor} accent={accent} onValueChange={(primaryColor) => onChange({ ...background, gradient: { ...gradient, primaryColor } })} />
         <CampaignColorControl id="background-gradient-secondary" label="Couleur secondaire" pickerLabel="Couleur secondaire du dégradé" value={gradient.secondaryColor} accent={accent} onValueChange={(secondaryColor) => onChange({ ...background, gradient: { ...gradient, secondaryColor } })} />
+      </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <label className="text-sm">

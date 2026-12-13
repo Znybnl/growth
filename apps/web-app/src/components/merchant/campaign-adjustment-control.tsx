@@ -6,7 +6,7 @@ type CampaignAdjustmentControlProps = {
   id: string;
   label: string;
   compactLabel?: string;
-  help: string;
+  help?: string;
   value: number;
   min: number;
   max: number;
@@ -74,7 +74,7 @@ export function CampaignAdjustmentControl({
             step={1}
             value={safeValue}
             onChange={(event) => updateValue(event.currentTarget.valueAsNumber)}
-            aria-describedby={helpId}
+            aria-describedby={help ? helpId : undefined}
             title={help}
             className={`h-9 w-[4.25rem] rounded-lg border border-border bg-white px-2 text-right text-sm font-semibold text-carbon outline-none focus-visible:ring-2 ${styles.number}`}
           />
@@ -100,11 +100,11 @@ export function CampaignAdjustmentControl({
         value={safeValue}
         onChange={(event) => updateValue(event.currentTarget.valueAsNumber)}
         aria-label={label}
-        aria-describedby={helpId}
+        aria-describedby={help ? helpId : undefined}
         title={help}
         className={`w-full cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${styles.range}`}
       />
-      <p id={helpId} className="mt-1 text-xs leading-5 text-ash">{help}</p>
+      {help ? <p id={helpId} className="mt-1 text-xs leading-5 text-ash">{help}</p> : null}
     </div>
   );
 }
