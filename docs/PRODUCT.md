@@ -11,14 +11,15 @@ textes et la couleur principale sont personnalisables. Les flyers Poké
 permettent aussi de remplacer leur photo et de régler la couleur secondaire :
 la couleur principale s’applique au titre, au QR code et au fond inférieur ;
 la secondaire au surlignage du titre et au fond/contour du QR code. Leur couleur
-principale initiale est #FFF8E0. Le logo du jeu est placé
-automatiquement lorsqu’il est disponible et le QR code renvoie toujours à la
-page de diffusion du jeu. Les réglages restent séparés pour chaque format et à
-côté des paramètres existants du jeu. Chaque modèle mémorise sa propre couleur
+principale initiale est #FFF8E0. La PLV personnalisable utilise par défaut
+#0401AD, avec un fond de QR blanc et sans couleur secondaire. Le logo du jeu
+est placé automatiquement lorsqu’il est disponible. Le QR code renvoie toujours
+à la page de diffusion du jeu. Les réglages restent séparés pour chaque format
+et à côté des paramètres existants du jeu. Chaque modèle mémorise sa propre couleur
 principale ; la modifier n’affecte ni les autres modèles ni l’ancien éditeur
 d’affiches A4/A5, qui reste accessible depuis la PLV. Celle-ci ne modifie pas la
-page du jeu. Les quatre modèles utilisent un titre principal en graisse 900 ;
-le QR des flyers Poké est agrandi en conservant une marge intérieure. L’aperçu
+page du jeu. Les deux PLV de base utilisent un titre principal en graisse 900 ;
+les flyers Poké utilisent une graisse 700 et un QR avec bloc agrandi. L’aperçu
 reste visible pendant son recalcul, avec un indicateur de chargement en haut à
 droite.
 

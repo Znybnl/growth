@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" id="plv" viewBox="0 0 1024 1024" width="1024" height="1024" style="color:#29628F" role="img" aria-labelledby="plv-title">
+<svg xmlns="http://www.w3.org/2000/svg" id="plv" viewBox="0 0 1024 1024" width="1024" height="1024" style="color:#0401AD" role="img" aria-labelledby="plv-title">
   <title id="plv-title">Jouez pour gagner des goodies</title>
   <defs>
     <style>
@@ -20,7 +20,7 @@
     <text id="headline-3" x="512" y="454" textLength="482" lengthAdjust="spacingAndGlyphs">GOODIES</text>
   </g>
   <g id="qr-code" transform="translate(0 18)">
-    <rect id="qr-background" x="352" y="502" width="320" height="320" rx="23" fill="currentColor"/>
+    <rect id="qr-background" x="352" y="502" width="320" height="320" rx="23" fill="#FFFFFF"/>
     <svg id="qr-viewport" x="352" y="502" width="320" height="320" viewBox="0 0 33 33"></svg>
   </g>
   <g id="arrows" class="plv-arrow" transform="translate(0 18)">

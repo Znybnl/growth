@@ -32,7 +32,7 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       maxHeadlineLines: 3,
       defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
       showPrizeLabels: true,
-      defaultPrimaryColor: "#29628F",
+      defaultPrimaryColor: "#0401AD",
       defaultSecondaryColor: "#000000",
       usesSecondaryColor: false,
       supportsImageCustomization: false,
@@ -58,7 +58,7 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       maxHeadlineLines: 3,
       defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
       showPrizeLabels: true,
-      defaultPrimaryColor: "#29628F",
+      defaultPrimaryColor: "#0401AD",
       defaultSecondaryColor: "#000000",
       usesSecondaryColor: false,
       supportsImageCustomization: false,
@@ -81,6 +81,7 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
 const MAX_HEADLINE_LINE_LENGTH = 12;
 const MAX_LABEL_LINES = 2;
 const MAX_LABEL_LINE_LENGTH = 14;
+const LEGACY_PLV_PRIMARY_COLOR = "#29628F";
 
 export function createDefaultVisualSupportSettings(
   format: VisualSupportFormat = "portrait",
@@ -160,12 +161,20 @@ export function normalizeVisualSupportSettings(
     return null;
   }
 
-  const primaryColor = value.primaryColor.toUpperCase();
+  const rawPrimaryColor = value.primaryColor.toUpperCase();
+  const primaryColor = template.id === "plv-personnalisable" && rawPrimaryColor === LEGACY_PLV_PRIMARY_COLOR
+    ? template.defaultPrimaryColor
+    : rawPrimaryColor;
   const templateColors: Partial<Record<VisualSupportTemplateId, string>> = {};
   if (isRecord(value.templateColors)) {
     for (const availableTemplate of VISUAL_SUPPORT_TEMPLATES[format]) {
       const color = value.templateColors[availableTemplate.id];
-      if (isColor(color)) templateColors[availableTemplate.id] = color.toUpperCase();
+      if (isColor(color)) {
+        const normalizedColor = color.toUpperCase();
+        templateColors[availableTemplate.id] = availableTemplate.id === "plv-personnalisable" && normalizedColor === LEGACY_PLV_PRIMARY_COLOR
+          ? availableTemplate.defaultPrimaryColor
+          : normalizedColor;
+      }
     }
   }
   // The active color is authoritative for older saved settings and keeps this

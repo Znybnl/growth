@@ -41,7 +41,7 @@ test("les SVG portrait et carré conservent leurs dimensions et reçoivent le QR
     });
 
     assert.match(svg, new RegExp(`width="${dimensions.width}" height="${dimensions.height}"`));
-    assert.match(svg, /style="color:#29628F"/);
+    assert.match(svg, /style="color:#0401AD"/);
     assert.match(svg, /<text id="headline-1"[^>]*>JOUEZ POUR<\/text>/);
     assert.match(svg, /<text id="label-right-1"[^>]*>BATTERIE<\/text>/);
     assert.match(svg, /<text id="label-bottom-2"[^>]*>SURPRISES<\/text>/);

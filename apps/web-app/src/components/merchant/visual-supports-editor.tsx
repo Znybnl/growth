@@ -425,7 +425,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
                     onClick={() => chooseTemplate(template.id)}
                     aria-label={`Sélectionner le modèle ${template.label}`}
                     aria-pressed={selected}
-                    className={`relative block w-fit max-w-full overflow-hidden border-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${selected ? "border-aubergine" : "border-transparent hover:border-[var(--okado-border-control)]"}`}
+                    className={`relative block w-fit max-w-full overflow-hidden rounded-xl border-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${selected ? "border-aubergine" : "border-transparent hover:border-[var(--okado-border-control)]"}`}
                   >
                     {selected ? <span className="absolute right-2 top-2 z-10 inline-flex size-8 items-center justify-center rounded-full bg-aubergine text-white shadow-sm"><Check size={17} aria-hidden="true" /></span> : null}
                     {modelPreviewSource ? (

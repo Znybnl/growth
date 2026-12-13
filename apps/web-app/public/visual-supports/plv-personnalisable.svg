@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" id="plv"
      viewBox="0 0 1024 1453" width="1024" height="1453"
-     style="color:#29628F" role="img" aria-labelledby="plv-title">
+     style="color:#0401AD" role="img" aria-labelledby="plv-title">
   <title id="plv-title">Jouez pour gagner des goodies</title>
   <defs>
     <style>
@@ -21,7 +21,7 @@
     <text id="headline-3" x="516" y="662" textLength="482" lengthAdjust="spacingAndGlyphs">GOODIES</text>
   </g>
   <g id="qr-code">
-    <rect id="qr-background" x="340" y="782" width="344" height="343" rx="24" fill="currentColor"/>
+    <rect id="qr-background" x="340" y="782" width="344" height="343" rx="24" fill="#FFFFFF"/>
     <svg id="qr-viewport" x="340.5" y="782.5" width="343" height="343" viewBox="0 0 33 33"></svg>
   </g>
   <g id="arrows" class="plv-arrow">
