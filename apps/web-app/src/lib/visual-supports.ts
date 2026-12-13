@@ -1,5 +1,6 @@
 import type {
   CampaignVisualSupports,
+  VisualSupportFormat,
   VisualSupportSettings,
   VisualSupportTemplateId,
 } from "@/lib/types";
@@ -9,30 +10,60 @@ export const VISUAL_SUPPORT_FORMATS = {
   square: { label: "Carré", detail: "PLV carrée", width: 1024, height: 1024, assetPath: "/visual-supports/plv-carre.svg" },
 } as const;
 
-export const VISUAL_SUPPORT_TEMPLATES: Record<keyof typeof VISUAL_SUPPORT_FORMATS, {
+export type VisualSupportTemplate = {
   id: VisualSupportTemplateId;
   label: string;
-}> = {
-  portrait: {
-    id: "plv-personnalisable",
-    label: "PLV portrait personnalisable",
-  },
-  square: {
-    id: "plv-personnalisable",
-    label: "PLV carrée personnalisable",
-  },
+  assetPath: string;
+  maxHeadlineLines: number;
+  defaultHeadline: string;
+  showPrizeLabels: boolean;
 };
 
-const MAX_HEADLINE_LINES = 3;
+export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly VisualSupportTemplate[]> = {
+  portrait: [
+    {
+      id: "plv-personnalisable",
+      label: "PLV portrait personnalisable",
+      assetPath: VISUAL_SUPPORT_FORMATS.portrait.assetPath,
+      maxHeadlineLines: 3,
+      defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
+      showPrizeLabels: true,
+    },
+    {
+      id: "flyer-poke-graisse-700",
+      label: "Flyer Poké",
+      assetPath: "/visual-supports/flyer-poke-graisse-700.svg",
+      maxHeadlineLines: 2,
+      defaultHeadline: "GAGNEZ 1 AN\nDE POKÉS",
+      showPrizeLabels: false,
+    },
+  ],
+  square: [
+    {
+      id: "plv-personnalisable",
+      label: "PLV carrée personnalisable",
+      assetPath: VISUAL_SUPPORT_FORMATS.square.assetPath,
+      maxHeadlineLines: 3,
+      defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
+      showPrizeLabels: true,
+    },
+  ],
+};
+
 const MAX_HEADLINE_LINE_LENGTH = 12;
 const MAX_LABEL_LINES = 2;
 const MAX_LABEL_LINE_LENGTH = 14;
 
-export function createDefaultVisualSupportSettings(): VisualSupportSettings {
+export function createDefaultVisualSupportSettings(
+  format: VisualSupportFormat = "portrait",
+  templateId: VisualSupportTemplateId = VISUAL_SUPPORT_TEMPLATES[format][0].id,
+): VisualSupportSettings {
+  const template = VISUAL_SUPPORT_TEMPLATES[format].find((item) => item.id === templateId)
+    ?? VISUAL_SUPPORT_TEMPLATES[format][0];
   return {
-    templateId: "plv-personnalisable",
+    templateId: template.id,
     primaryColor: "#29628F",
-    headline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
+    headline: template.defaultHeadline,
     leftLabel: "TOTEBAGS",
     rightLabel: "BATTERIE\nEXTERNE",
     bottomLabel: "ET PLEIN DE\nSURPRISES",
@@ -57,18 +88,22 @@ function normalizeTextLines(
   return normalized;
 }
 
-export function normalizeVisualSupportSettings(value: unknown): VisualSupportSettings | null {
+export function normalizeVisualSupportSettings(
+  value: unknown,
+  format: VisualSupportFormat = "portrait",
+): VisualSupportSettings | null {
   if (!isRecord(value)) return null;
 
+  const template = VISUAL_SUPPORT_TEMPLATES[format].find((item) => item.id === value.templateId);
   const isColor = (candidate: unknown): candidate is string =>
     typeof candidate === "string" && /^#[\da-f]{6}$/i.test(candidate);
-  const headline = normalizeTextLines(value.headline, MAX_HEADLINE_LINES, MAX_HEADLINE_LINE_LENGTH, true);
+  const headline = normalizeTextLines(value.headline, template?.maxHeadlineLines ?? 0, MAX_HEADLINE_LINE_LENGTH, true);
   const leftLabel = normalizeTextLines(value.leftLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
   const rightLabel = normalizeTextLines(value.rightLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
   const bottomLabel = normalizeTextLines(value.bottomLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
 
   if (
-    value.templateId !== "plv-personnalisable" ||
+    !template ||
     !isColor(value.primaryColor) ||
     headline === null ||
     leftLabel === null ||
@@ -79,7 +114,7 @@ export function normalizeVisualSupportSettings(value: unknown): VisualSupportSet
   }
 
   return {
-    templateId: value.templateId,
+    templateId: template.id,
     primaryColor: value.primaryColor.toUpperCase(),
     headline,
     leftLabel,
@@ -92,7 +127,7 @@ export function normalizeCampaignVisualSupports(value: unknown): CampaignVisualS
   if (!isRecord(value)) return {};
   const result: CampaignVisualSupports = {};
   for (const format of Object.keys(VISUAL_SUPPORT_FORMATS) as Array<keyof typeof VISUAL_SUPPORT_FORMATS>) {
-    const settings = normalizeVisualSupportSettings(value[format]);
+    const settings = normalizeVisualSupportSettings(value[format], format);
     if (settings) result[format] = settings;
   }
   return result;

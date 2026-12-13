@@ -2,15 +2,16 @@
 
 ## Supports visuels — #990 (complément de #972)
 
-Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024),
-chacune à partir de son SVG de référence et avec un seul modèle disponible.
-L’aperçu reprend la composition du format sélectionné ; les étapes sont
-présentées sur une seule page avec l’aperçu fixe à droite sur grand écran.
-Seuls les textes du modèle et la couleur principale sont personnalisables. Le
-logo du jeu est placé automatiquement lorsqu’il est disponible et le QR code
-renvoie toujours à la page de diffusion du jeu. Les réglages restent séparés
-pour chaque format et à côté des paramètres existants du jeu. L’affiche A4/A5
-conserve son éditeur historique ; la PLV ne modifie pas la page du jeu.
+Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).
+Le format portrait propose le modèle PLV personnalisable et le flyer Poké ; le
+format carré propose le modèle PLV personnalisable. L’aperçu reprend la
+composition du modèle sélectionné ; les étapes sont présentées sur une seule
+page avec l’aperçu fixe à droite sur grand écran. Les textes du modèle et sa
+couleur principale sont personnalisables. Le logo du jeu est placé
+automatiquement lorsqu’il est disponible et le QR code renvoie toujours à la
+page de diffusion du jeu. Les réglages restent séparés pour chaque format et à
+côté des paramètres existants du jeu. L’ancien éditeur d’affiches A4/A5 reste
+accessible depuis la PLV ; celle-ci ne modifie pas la page du jeu.
 
 ## Rédaction de l’espace marchand
 

@@ -41,13 +41,22 @@ function textLength(value: string, fontSize: number, maximum: number) {
   return Math.min(maximum, Math.max(fontSize * 0.5, Math.round(value.length * fontSize * 0.49)));
 }
 
+function textPattern(id: string) {
+  return new RegExp(`(<text\\b[^>]*\\bid="${id}"[^>]*>)[\\s\\S]*?(</text>)`);
+}
+
+function hasText(svg: string, id: string) {
+  return textPattern(id).test(svg);
+}
+
 function replaceTextElement(svg: string, id: string, value: string, y: number, fontSize: number, maxWidth: number) {
-  const pattern = new RegExp(`(<text\\b[^>]*\\bid="${id}"[^>]*>)[\\s\\S]*?(</text>)`);
+  const pattern = textPattern(id);
   const match = svg.match(pattern);
-  if (!match) throw new Error(`Le modèle PLV ne contient pas le texte ${id}.`);
+  if (!match) return svg;
 
   let openingTag = match[1].replace(/\s+textLength="[\d.]+"/, ` textLength="${textLength(value, fontSize, maxWidth)}"`);
   openingTag = openingTag.replace(/\s+y="[\d.]+"/, ` y="${y}"`);
+  openingTag = openingTag.replace(/\s+display="none"/, "");
   if (!value) openingTag = openingTag.replace(">", ' display="none">');
   const content = escapeXml(value.toLocaleUpperCase("fr-FR"));
   return svg.replace(pattern, () => `${openingTag}${content}${match[2]}`);
@@ -61,14 +70,15 @@ function replaceTextElementWithLines(
   fontSize: number,
   maxWidth: number,
 ) {
-  const pattern = new RegExp(`(<text\\b[^>]*\\bid="${id}"[^>]*>)[\\s\\S]*?(</text>)`);
+  const pattern = textPattern(id);
   const match = svg.match(pattern);
-  if (!match) throw new Error(`Le modèle PLV ne contient pas le texte ${id}.`);
+  if (!match) return svg;
 
   let openingTag = match[1].replace(/\s+textLength="[\d.]+"/, "");
   openingTag = openingTag.replace(/\s+y="[\d.]+"/, ` y="${baselines[0] ?? 0}"`);
+  openingTag = openingTag.replace(/\s+display="none"/, "");
   const x = openingTag.match(/\bx="([\d.]+)"/)?.[1];
-  if (!x) throw new Error(`Le modèle PLV ne contient pas la position du texte ${id}.`);
+  if (!x) return svg;
   if (!values.length) openingTag = openingTag.replace(">", ' display="none">');
 
   const content = values.map((value, index) => {
@@ -79,25 +89,171 @@ function replaceTextElementWithLines(
 }
 
 function templateY(svg: string, id: string) {
-  const pattern = new RegExp(`(<text\\b[^>]*\\bid="${id}"[^>]*>)`);
-  const openingTag = svg.match(pattern)?.[1];
+  const openingTag = svg.match(new RegExp(`(<text\\b[^>]*\\bid="${id}"[^>]*>)`))?.[1];
   const y = openingTag?.match(/\by="([\d.]+)"/)?.[1];
-  if (!y) throw new Error(`Le modèle PLV ne contient pas la position du texte ${id}.`);
-  return Number(y);
+  return y ? Number(y) : null;
 }
 
-function positionsForLineCount(svg: string, ids: string[], lineCount: number) {
-  const baseline = ids.map((id) => templateY(svg, id));
-  if (lineCount >= baseline.length) return baseline;
+function positionsForLineCount(baselines: number[], lineCount: number) {
+  if (!lineCount) return [];
+  if (lineCount >= baselines.length) return baselines;
   if (lineCount === 1) {
-    if (baseline.length === 1) return baseline;
-    if (baseline.length === 2) return [(baseline[0] + baseline[1]) / 2];
-    return [baseline[1]];
+    if (baselines.length === 1) return baselines;
+    if (baselines.length === 2) return [(baselines[0] + baselines[1]) / 2];
+    return [baselines[1]];
   }
-  if (baseline.length === 3) {
-    return [(baseline[0] + baseline[1]) / 2, (baseline[1] + baseline[2]) / 2];
+  if (baselines.length === 3) {
+    return [(baselines[0] + baselines[1]) / 2, (baselines[1] + baselines[2]) / 2];
   }
-  return baseline.slice(0, lineCount);
+  return baselines.slice(0, lineCount);
+}
+
+function mixColors(background: string, foreground: string, amount: number) {
+  const backgroundRgb = background.match(/[\da-f]{2}/gi)?.map((part) => Number.parseInt(part, 16));
+  const foregroundRgb = foreground.match(/[\da-f]{2}/gi)?.map((part) => Number.parseInt(part, 16));
+  if (backgroundRgb?.length !== 3 || foregroundRgb?.length !== 3) return foreground;
+  return `#${backgroundRgb.map((channel, index) => Math.round(channel * (1 - amount) + (foregroundRgb[index] ?? 0) * amount).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+}
+
+function tintBackground(svg: string, color: string) {
+  return svg.replace(/(<rect\b[^>]*\bid="background"[^>]*\bfill=")(#[\da-f]{6})("[^>]*\/?\s*>)/i, (_match, before: string, base: string, after: string) => {
+    return `${before}${mixColors(base, color, 0.18)}${after}`;
+  });
+}
+
+function setRootAttributes(svg: string, width: number, height: number, color: string) {
+  return svg.replace(/<svg\b([^>]*)>/, (_match, attributes: string) => {
+    let updated = attributes
+      .replace(/\s+width="[^"]*"/, ` width="${width}"`)
+      .replace(/\s+height="[^"]*"/, ` height="${height}"`);
+    if (/\s+style="[^"]*"/.test(updated)) {
+      updated = updated.replace(/\s+style="[^"]*"/, ` style="color:${color}"`);
+    } else {
+      updated += ` style="color:${color}"`;
+    }
+    return `<svg${updated}>`;
+  });
+}
+
+function setHeadline(svg: string, settings: VisualSupportSettings, format: "portrait" | "square") {
+  const isPokeFlyer = settings.templateId === "flyer-poke-graisse-700";
+  const headlineLines = lines(settings.headline, isPokeFlyer ? 2 : 3);
+  const headlineIds = ["headline-1", "headline-2", "headline-3"].filter((id) => hasText(svg, id));
+  const baselineValues = headlineIds.map((id) => templateY(svg, id)).filter((value): value is number => value !== null);
+  const baselines = positionsForLineCount(baselineValues, headlineLines.length);
+  const fontSize = isPokeFlyer ? 157 : format === "square" ? 108 : 144;
+  const maxWidth = isPokeFlyer ? [818, 570] : 740;
+
+  for (let index = 0; index < headlineIds.length; index += 1) {
+    const line = headlineLines[index] ?? "";
+    const originalBaseline = baselineValues[index] ?? 0;
+    const y = isPokeFlyer && headlineLines.length === 1
+      ? originalBaseline
+      : baselines[index] ?? originalBaseline;
+    const lineMaxWidth = Array.isArray(maxWidth) ? maxWidth[index] ?? maxWidth[maxWidth.length - 1] ?? 740 : maxWidth;
+    svg = replaceTextElement(svg, headlineIds[index], line, y, fontSize, lineMaxWidth);
+    if (isPokeFlyer) {
+      const highlightId = `highlight-${index + 1}`;
+      svg = svg.replace(new RegExp(`(<rect\\b[^>]*\\bid="${highlightId}"[^>]*)(>)`), (_match, opening: string, end: string) => {
+        const cleaned = opening.replace(/\s+display="none"/, "");
+        return line ? `${cleaned}${end}` : `${cleaned} display="none"${end}`;
+      });
+    }
+  }
+  return svg;
+}
+
+function setLabels(svg: string, settings: VisualSupportSettings) {
+  const leftLines = lines(settings.leftLabel, 2);
+  const rightLines = lines(settings.rightLabel, 2);
+  const bottomLines = lines(settings.bottomLabel, 2);
+
+  if (hasText(svg, "label-left")) {
+    if (leftLines.length > 1) {
+      const centerY = templateY(svg, "label-left");
+      const rightFirst = templateY(svg, "label-right-1");
+      const rightSecond = templateY(svg, "label-right-2");
+      const lineHeight = rightFirst !== null && rightSecond !== null ? rightSecond - rightFirst : 40;
+      const baselines = centerY === null ? [0, lineHeight] : [centerY - lineHeight / 2, centerY + lineHeight / 2];
+      svg = replaceTextElementWithLines(svg, "label-left", leftLines, baselines, 43, 205);
+    } else {
+      svg = replaceTextElement(svg, "label-left", settings.leftLabel, templateY(svg, "label-left") ?? 0, 43, 205);
+    }
+  }
+
+  const rightIds = ["label-right-1", "label-right-2"].filter((id) => hasText(svg, id));
+  const rightY = positionsForLineCount(rightIds.map((id) => templateY(svg, id) ?? 0), rightLines.length);
+  for (let index = 0; index < rightIds.length; index += 1) {
+    svg = replaceTextElement(svg, rightIds[index], rightLines[index] ?? "", rightY[index] ?? templateY(svg, rightIds[index]) ?? 0, 43, 180);
+  }
+
+  const bottomIds = ["label-bottom-1", "label-bottom-2"].filter((id) => hasText(svg, id));
+  const bottomY = positionsForLineCount(bottomIds.map((id) => templateY(svg, id) ?? 0), bottomLines.length);
+  for (let index = 0; index < bottomIds.length; index += 1) {
+    svg = replaceTextElement(svg, bottomIds[index], bottomLines[index] ?? "", bottomY[index] ?? templateY(svg, bottomIds[index]) ?? 0, 43, 220);
+  }
+  return svg;
+}
+
+function setLogo(svg: string, logoDataUrl?: string, logoText?: string) {
+  const circleId = hasText(svg, "headline-1") && /id="logo-background"/.test(svg) ? "logo-background" : "top-circle";
+  const circlePattern = new RegExp(`(<circle\\b[^>]*\\bid="${circleId}"[^>]*\\/?>)`);
+  const circleTag = svg.match(circlePattern)?.[1];
+  if (!circleTag) throw new Error("Le modèle PLV ne contient pas l’emplacement du logo.");
+  const circleAttributes = Object.fromEntries([...circleTag.matchAll(/([\w-]+)="([^"]*)"/g)].map((match) => [match[1], match[2]]));
+  const circleX = Number(circleAttributes.cx);
+  const circleY = Number(circleAttributes.cy);
+  const circleRadius = Number(circleAttributes.r);
+  if (![circleX, circleY, circleRadius].every(Number.isFinite) || circleRadius <= 0) {
+    throw new Error("Les dimensions de l’emplacement du logo sont invalides.");
+  }
+
+  const existingImagePattern = /<image\b[^>]*\bid="logo-image"[^>]*\/?\s*>/;
+  if (existingImagePattern.test(svg)) {
+    svg = svg.replace(existingImagePattern, (imageTag) => {
+      if (!logoDataUrl) return imageTag.replace(/\s+visibility="[^"]*"/, ' visibility="hidden"');
+      const hrefPattern = /\s+(?:xlink:)?href="[^"]*"/;
+      let updated = hrefPattern.test(imageTag)
+        ? imageTag.replace(hrefPattern, ` href="${escapeXml(logoDataUrl)}"`)
+        : imageTag.replace(/\/?\s*>$/, ` href="${escapeXml(logoDataUrl)}"/>`);
+      updated = updated.replace(/\s+visibility="[^"]*"/, "");
+      return updated;
+    });
+  } else if (logoDataUrl) {
+    const logoInset = circleRadius * 0.08;
+    const logoSize = circleRadius * 2 - logoInset * 2;
+    const logoMarkup = `<image id="merchant-logo" href="${escapeXml(logoDataUrl)}" x="${circleX - circleRadius + logoInset}" y="${circleY - circleRadius + logoInset}" width="${logoSize}" height="${logoSize}" preserveAspectRatio="xMidYMid meet"/>`;
+    svg = svg.replace(circlePattern, (match) => `${match}${logoMarkup}`);
+  }
+
+  if (!logoDataUrl && logoText?.trim()) {
+    const logoTextLines = splitLogoText(logoText);
+    const logoFontSize = circleRadius * 0.28;
+    const logoMarkup = `<text id="merchant-logo" x="${circleX}" y="${circleY + (logoTextLines.length === 1 ? logoFontSize * 0.35 : -logoFontSize * 0.15)}" text-anchor="middle" fill="currentColor" font-family="Anton, Impact, 'Arial Narrow', sans-serif" font-size="${logoFontSize}" font-weight="700">${logoTextLines.map((line, index) => `<tspan x="${circleX}" dy="${index === 0 ? 0 : logoFontSize * 1.15}" textLength="${textLength(line, logoFontSize, circleRadius * 1.7)}" lengthAdjust="spacingAndGlyphs">${escapeXml(line.toLocaleUpperCase("fr-FR"))}</tspan>`).join("")}</text>`;
+    if (!/id="merchant-logo"/.test(svg)) svg = svg.replace(circlePattern, (match) => `${match}${logoMarkup}`);
+  }
+  return svg;
+}
+
+function setQrCode(svg: string, qrDataUrl: string) {
+  const pattern = /(<svg\b[^>]*\bid="qr-viewport"[^>]*>)[\s\S]*?(<\/svg>)/;
+  const match = svg.match(pattern);
+  if (!match) throw new Error("Le modèle PLV ne contient pas la zone QR.");
+  const opening = match[1];
+  const attributes = Object.fromEntries([...opening.matchAll(/([\w-]+)="([^"]*)"/g)].map((item) => [item[1], item[2]]));
+  const viewBox = attributes.viewBox?.split(/[ ,]+/).map(Number);
+  const width = Number(attributes.width);
+  const height = Number(attributes.height);
+  const boxWidth = viewBox?.[2] ?? Number.NaN;
+  const boxHeight = viewBox?.[3] ?? Number.NaN;
+  if (![width, height, boxWidth, boxHeight].every(Number.isFinite) || width <= 0 || height <= 0) {
+    throw new Error("Les dimensions de la zone QR sont invalides.");
+  }
+  const insetX = 5 * boxWidth / width;
+  const insetY = 5 * boxHeight / height;
+  const image = `<image id="qr-image" href="${escapeXml(qrDataUrl)}" x="${insetX}" y="${insetY}" width="${boxWidth - insetX * 2}" height="${boxHeight - insetY * 2}" preserveAspectRatio="none"/>`;
+  const cleanedSvg = svg.replace(/<image\b[^>]*\bid="qr-image"[^>]*\/>/, "");
+  return cleanedSvg.replace(pattern, (_match, start: string, end: string) => `${start}${image}${end}`);
 }
 
 export function buildVisualSupportSvg(input: {
@@ -109,72 +265,16 @@ export function buildVisualSupportSvg(input: {
   logoText?: string;
 }) {
   const dimensions = VISUAL_SUPPORT_FORMATS[input.format];
-  const { settings } = input;
-  const headlineFontSize = input.format === "square" ? 108 : 144;
-  const headlineLines = lines(settings.headline, 3);
-  const leftLines = lines(settings.leftLabel, 2);
-  const rightLines = lines(settings.rightLabel, 2);
-  const bottomLines = lines(settings.bottomLabel, 2);
-
+  const headlineLines = lines(input.settings.headline, input.settings.templateId === "flyer-poke-graisse-700" ? 2 : 3);
   let svg = input.templateSvg.replace(
     /(<title\b[^>]*>)[\s\S]*?(<\/title>)/,
     (_match, opening: string, closing: string) => `${opening}${escapeXml(headlineLines.join(" ").toLocaleUpperCase("fr-FR"))}${closing}`,
   );
-  svg = svg.replace(/style="color:[^"]+"/, `style="color:${settings.primaryColor}"`);
-
-  const headlineIds = ["headline-1", "headline-2", "headline-3"];
-  const headlineY = positionsForLineCount(svg, headlineIds, headlineLines.length);
-  for (let index = 0; index < 3; index += 1) {
-    svg = replaceTextElement(svg, headlineIds[index], headlineLines[index] ?? "", headlineY[index] ?? 389, headlineFontSize, 740);
-  }
-
-  if (leftLines.length > 1) {
-    const centerY = templateY(svg, "label-left");
-    const lineHeight = templateY(svg, "label-right-2") - templateY(svg, "label-right-1");
-    const baselines = [centerY - lineHeight / 2, centerY + lineHeight / 2];
-    svg = replaceTextElementWithLines(svg, "label-left", leftLines, baselines, 43, 205);
-  } else {
-    svg = replaceTextElement(svg, "label-left", settings.leftLabel, templateY(svg, "label-left"), 43, 205);
-  }
-  const rightIds = ["label-right-1", "label-right-2"];
-  const rightY = positionsForLineCount(svg, rightIds, rightLines.length);
-  for (let index = 0; index < 2; index += 1) {
-    svg = replaceTextElement(svg, rightIds[index], rightLines[index] ?? "", rightY[index] ?? 971, 43, 180);
-  }
-  const bottomIds = ["label-bottom-1", "label-bottom-2"];
-  const bottomY = positionsForLineCount(svg, bottomIds, bottomLines.length);
-  for (let index = 0; index < 2; index += 1) {
-    svg = replaceTextElement(svg, bottomIds[index], bottomLines[index] ?? "", bottomY[index] ?? 1248, 43, 220);
-  }
-
-  const circlePattern = /(<circle id="top-circle"[^>]*\/>)/;
-  const circleTag = svg.match(circlePattern)?.[1];
-  if (!circleTag) throw new Error("Le modèle PLV ne contient pas l’emplacement du logo.");
-  const circleAttributes = Object.fromEntries([...circleTag.matchAll(/([\w-]+)="([^"]*)"/g)].map((match) => [match[1], match[2]]));
-  const circleX = Number(circleAttributes.cx);
-  const circleY = Number(circleAttributes.cy);
-  const circleRadius = Number(circleAttributes.r);
-  if (![circleX, circleY, circleRadius].every(Number.isFinite) || circleRadius <= 0) {
-    throw new Error("Les dimensions de l’emplacement du logo sont invalides.");
-  }
-  const logoInset = circleRadius * 0.08;
-  const logoSize = circleRadius * 2 - logoInset * 2;
-  const logoTextLines = input.logoText ? splitLogoText(input.logoText) : [];
-  const logoFontSize = circleRadius * 0.28;
-  const logoMarkup = input.logoDataUrl
-    ? `<image id="merchant-logo" href="${escapeXml(input.logoDataUrl)}" x="${circleX - circleRadius + logoInset}" y="${circleY - circleRadius + logoInset}" width="${logoSize}" height="${logoSize}" preserveAspectRatio="xMidYMid meet"/>`
-    : logoTextLines.length
-      ? `<text id="merchant-logo" x="${circleX}" y="${circleY + (logoTextLines.length === 1 ? logoFontSize * 0.35 : -logoFontSize * 0.15)}" text-anchor="middle" fill="currentColor" font-family="Anton, Impact, 'Arial Narrow', sans-serif" font-size="${logoFontSize}" font-weight="700">${logoTextLines.map((line, index) => `<tspan x="${circleX}" dy="${index === 0 ? 0 : logoFontSize * 1.15}" textLength="${textLength(line, logoFontSize, circleRadius * 1.7)}" lengthAdjust="spacingAndGlyphs">${escapeXml(line.toLocaleUpperCase("fr-FR"))}</tspan>`).join("")}</text>`
-      : "";
-  svg = svg.replace(circlePattern, (match) => `${match}${logoMarkup}`);
-
-  const qrPattern = /(<svg id="qr-viewport"[^>]*>)[\s\S]*?(<\/svg>)/;
-  const qrImage = `<image id="qr-image" href="${escapeXml(input.qrDataUrl)}" x="0" y="0" width="33" height="33" preserveAspectRatio="none"/>`;
-  if (!qrPattern.test(svg)) throw new Error("Le modèle PLV ne contient pas la zone QR.");
-  svg = svg.replace(qrPattern, (_match, opening: string, closing: string) => `${opening}${qrImage}${closing}`);
-
-  if (!svg.includes(`width="${dimensions.width}" height="${dimensions.height}"`)) {
-    throw new Error(`Les dimensions du modèle PLV ne correspondent pas au format ${input.format}.`);
-  }
+  svg = setRootAttributes(svg, dimensions.width, dimensions.height, input.settings.primaryColor);
+  svg = tintBackground(svg, input.settings.primaryColor);
+  svg = setHeadline(svg, input.settings, input.format);
+  svg = setLabels(svg, input.settings);
+  svg = setLogo(svg, input.logoDataUrl, input.logoText);
+  svg = setQrCode(svg, input.qrDataUrl);
   return svg;
 }

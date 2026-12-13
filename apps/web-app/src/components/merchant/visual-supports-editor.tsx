@@ -7,7 +7,7 @@ import QRCode from "qrcode";
 import { useEffect, useMemo, useState } from "react";
 
 import { ActionBar, FormSection, PageHeader, SectionCard, StatusNotice } from "@/components/ui/workspace";
-import type { Campaign, Prize, VisualSupportFormat, VisualSupportSettings } from "@/lib/types";
+import type { Campaign, Prize, VisualSupportFormat, VisualSupportSettings, VisualSupportTemplateId } from "@/lib/types";
 import { buildVisualSupportSvg } from "@/lib/visual-support-render";
 import { createDefaultVisualSupportSettings, normalizeCampaignVisualSupports, normalizeVisualSupportSettings, VISUAL_SUPPORT_FORMATS, VISUAL_SUPPORT_TEMPLATES } from "@/lib/visual-supports";
 
@@ -20,7 +20,7 @@ type VisualSupportsEditorProps = {
 };
 
 type PreviewImage = { blob: Blob; url: string; key: string };
-type LoadedAsset = { format: VisualSupportFormat; svg: string };
+type LoadedAssets = Partial<Record<VisualSupportFormat, Partial<Record<VisualSupportTemplateId, string>>>>;
 type LoadedQr = { primaryColor: string; dataUrl: string };
 type ModelQr = { dataUrl: string; error?: boolean };
 type LoadedLogo = { imageUrl: string; dataUrl?: string; error?: string };
@@ -76,7 +76,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const [saved, setSaved] = useState<Partial<Record<VisualSupportFormat, VisualSupportSettings>>>(
     () => normalizeCampaignVisualSupports(campaign.presentation.visualSupports),
   );
-  const [loadedAsset, setLoadedAsset] = useState<LoadedAsset | null>(null);
+  const [loadedAssets, setLoadedAssets] = useState<LoadedAssets>({});
   const [assetError, setAssetError] = useState<AssetFailure | null>(null);
   const [loadedQr, setLoadedQr] = useState<LoadedQr | null>(null);
   const [modelQr, setModelQr] = useState<ModelQr | null>(null);
@@ -87,14 +87,14 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const [saveMessage, setSaveMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const defaultSettings = useMemo(() => createDefaultVisualSupportSettings(), []);
-  const modelPreviewSettings = useMemo(() => ({ ...defaultSettings, primaryColor: MODEL_PREVIEW_COLOR }), [defaultSettings]);
+  const defaultSettings = useMemo(() => createDefaultVisualSupportSettings(format), [format]);
   const settings = drafts[format] ?? defaultSettings;
   const savedSettings = saved[format] ?? defaultSettings;
   const isDirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
   const dimensions = VISUAL_SUPPORT_FORMATS[format];
-  const selectedTemplate = VISUAL_SUPPORT_TEMPLATES[format];
-  const templateSvg = loadedAsset?.format === format ? loadedAsset.svg : null;
+  const templates = VISUAL_SUPPORT_TEMPLATES[format];
+  const selectedTemplate = templates.find((template) => template.id === settings.templateId) ?? templates[0]!;
+  const templateSvg = loadedAssets[format]?.[selectedTemplate.id] ?? null;
   const qrDataUrl = loadedQr?.primaryColor === settings.primaryColor ? loadedQr.dataUrl : undefined;
   const assetErrorMessage = assetError?.format === format ? assetError.message : null;
   const qrErrorMessage = qrError?.primaryColor === settings.primaryColor ? qrError.message : null;
@@ -102,7 +102,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     ? campaign.logoUrl
     : loadedLogo && loadedLogo.imageUrl === campaign.logoUrl ? loadedLogo.dataUrl : undefined;
   const logoPending = Boolean(campaign.logoUrl && !campaign.logoUrl.startsWith("data:image/") && !logoDataUrl && !loadedLogo?.error);
-  const settingsAreValid = Boolean(normalizeVisualSupportSettings(settings));
+  const settingsAreValid = Boolean(normalizeVisualSupportSettings(settings, format));
 
   const svg = useMemo(() => {
     if (!templateSvg || !qrDataUrl || logoPending) return null;
@@ -116,32 +116,37 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     });
   }, [format, templateSvg, settings, qrDataUrl, logoPending, logoDataUrl, campaign.logoText]);
   const modelQrDataUrl = modelQr?.dataUrl;
-  const modelPreviewSvg = useMemo(() => {
-    if (!templateSvg || !modelQrDataUrl) return null;
-    return buildVisualSupportSvg({
-      format,
-      templateSvg,
-      settings: modelPreviewSettings,
-      qrDataUrl: modelQrDataUrl,
-      logoText: "Votre enseigne",
-    });
-  }, [format, templateSvg, modelPreviewSettings, modelQrDataUrl]);
-  const modelPreviewSource = modelPreviewSvg
-    ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(modelPreviewSvg)}`
-    : null;
+  const modelPreviewSources = useMemo<Partial<Record<VisualSupportTemplateId, string>>>(() => {
+    if (!modelQrDataUrl) return {};
+    return Object.fromEntries(templates.flatMap((template) => {
+      const asset = loadedAssets[format]?.[template.id];
+      if (!asset) return [];
+      const previewSvg = buildVisualSupportSvg({
+        format,
+        templateSvg: asset,
+        settings: {
+          ...createDefaultVisualSupportSettings(format, template.id),
+          primaryColor: MODEL_PREVIEW_COLOR,
+        },
+        qrDataUrl: modelQrDataUrl,
+        logoText: "Votre enseigne",
+      });
+      return [[template.id, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(previewSvg)}`]];
+    })) as Partial<Record<VisualSupportTemplateId, string>>;
+  }, [format, loadedAssets, modelQrDataUrl, templates]);
   const previewIsCurrent = Boolean(svg && preview?.key === svg);
   const renderMessage = assetErrorMessage ?? qrErrorMessage ?? (svg && renderFailure?.svg === svg ? renderFailure.message : null);
 
   useEffect(() => {
     let active = true;
-    void fetch(dimensions.assetPath, { cache: "force-cache" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Le modèle PLV n’a pas pu être chargé.");
-        return response.text();
-      })
-      .then((assetSvg) => {
+    void Promise.all(templates.map(async (template) => {
+      const response = await fetch(template.assetPath, { cache: "force-cache" });
+      if (!response.ok) throw new Error("Le modèle PLV n’a pas pu être chargé.");
+      return [template.id, await response.text()] as const;
+    }))
+      .then((assets) => {
         if (active) {
-          setLoadedAsset({ format, svg: assetSvg });
+          setLoadedAssets((current) => ({ ...current, [format]: Object.fromEntries(assets) }));
           setAssetError(null);
         }
       })
@@ -152,7 +157,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
         });
       });
     return () => { active = false; };
-  }, [format, dimensions.assetPath]);
+  }, [format, templates]);
 
   useEffect(() => {
     let active = true;
@@ -245,9 +250,18 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     setSaveMessage(null);
   }
 
+  function chooseTemplate(templateId: VisualSupportTemplateId) {
+    const nextTemplate = templates.find((template) => template.id === templateId);
+    if (!nextTemplate || selectedTemplate.id === templateId) return;
+    const headline = settings.headline === selectedTemplate.defaultHeadline
+      ? nextTemplate.defaultHeadline
+      : settings.headline.split("\n").slice(0, nextTemplate.maxHeadlineLines).map((line) => line.slice(0, 12)).join("\n");
+    updateSettings({ templateId, headline });
+  }
+
   async function saveSettings() {
     if (isSaving) return;
-    const validated = normalizeVisualSupportSettings(settings);
+    const validated = normalizeVisualSupportSettings(settings, format);
     if (!validated) {
       setSaveMessage({ kind: "error", text: "Vérifiez les limites de texte avant d’enregistrer." });
       return;
@@ -284,7 +298,10 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
         eyebrow="Supports visuels"
         title="Créez une PLV personnalisée"
         description="Choisissez le format portrait ou carré, adaptez les textes et la couleur principale. Le QR code de diffusion du jeu est intégré automatiquement."
-        actions={<Link href={returnHref} prefetch={false} className={secondaryClass}><ArrowLeft size={16} aria-hidden="true" /> Retour au jeu</Link>}
+        actions={<>
+          <Link href={adminMode ? `/admin/campaigns/${encodeURIComponent(campaign.id)}/poster` : `/campaigns/${encodeURIComponent(campaign.id)}/poster`} prefetch={false} className={secondaryClass}>Ancien éditeur d’affiches</Link>
+          <Link href={returnHref} prefetch={false} className={secondaryClass}><ArrowLeft size={16} aria-hidden="true" /> Retour au jeu</Link>
+        </>}
       />
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,.9fr)]">
@@ -320,13 +337,26 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
           </FormSection>
 
           <FormSection eyebrow="Étape 2" title="Modèle">
-            <div role="group" aria-label={`Modèle sélectionné : ${selectedTemplate.label}`} className="relative mx-auto w-fit max-w-full overflow-hidden rounded-xl border-2 border-aubergine shadow-sm">
-              <span className="absolute right-3 top-3 z-10 inline-flex size-9 items-center justify-center rounded-full bg-aubergine text-white shadow-sm">
-                <Check size={19} aria-hidden="true" />
-              </span>
-              {modelPreviewSource ? (
-                <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className="block h-auto w-auto max-h-[min(56vh,480px)] max-w-full object-contain" />
-              ) : <span className="block p-3 text-xs text-ash" role={modelQr?.error ? "alert" : "status"}>{modelQr?.error ? "Le modèle n’a pas pu être préparé." : "Chargement du modèle…"}</span>}
+            <div role="group" aria-label="Sélection du modèle" className="flex flex-wrap justify-start gap-4">
+              {templates.map((template) => {
+                const modelPreviewSource = modelPreviewSources[template.id];
+                const selected = settings.templateId === template.id;
+                return (
+                  <button
+                    key={template.id}
+                    type="button"
+                    onClick={() => chooseTemplate(template.id)}
+                    aria-label={`Sélectionner le modèle ${template.label}`}
+                    aria-pressed={selected}
+                    className={`relative block w-fit max-w-full overflow-hidden border-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${selected ? "border-aubergine" : "border-transparent hover:border-[var(--okado-border-control)]"}`}
+                  >
+                    {selected ? <span className="absolute right-2 top-2 z-10 inline-flex size-8 items-center justify-center rounded-full bg-aubergine text-white shadow-sm"><Check size={17} aria-hidden="true" /></span> : null}
+                    {modelPreviewSource ? (
+                      <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className="block h-auto w-auto max-h-[min(34vh,280px)] max-w-full object-contain" />
+                    ) : <span className="flex h-32 w-24 items-center justify-center text-xs text-ash" role={modelQr?.error || assetErrorMessage ? "alert" : "status"}>{modelQr?.error || assetErrorMessage ? "Modèle indisponible" : "Chargement…"}</span>}
+                  </button>
+                );
+              })}
             </div>
           </FormSection>
 
@@ -342,26 +372,28 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
 
               <label htmlFor="plv-headline" className="block text-sm font-medium text-charcoal">
                 <span className="inline-flex items-center gap-2"><Type size={16} className="text-aubergine" aria-hidden="true" /> Titre principal</span>
-                <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={3} maxLength={40} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value })} aria-describedby="plv-headline-help" />
-                <span id="plv-headline-help" className="mt-1 block text-xs font-normal text-ash">3 lignes maximum, 12 caractères par ligne.</span>
+                <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={selectedTemplate.maxHeadlineLines} maxLength={selectedTemplate.maxHeadlineLines * 13 - 1} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value })} aria-describedby="plv-headline-help" />
+                <span id="plv-headline-help" className="mt-1 block text-xs font-normal text-ash">{selectedTemplate.maxHeadlineLines} lignes maximum, 12 caractères par ligne.</span>
               </label>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label htmlFor="plv-left-label" className="block text-sm font-medium text-charcoal">
-                  Texte à gauche
-                  <textarea id="plv-left-label" className={textareaClass} rows={2} maxLength={29} value={settings.leftLabel} onChange={(event) => updateSettings({ leftLabel: event.target.value })} />
-                </label>
-                <label htmlFor="plv-right-label" className="block text-sm font-medium text-charcoal">
-                  Texte à droite
-                  <textarea id="plv-right-label" className={textareaClass} rows={2} maxLength={29} value={settings.rightLabel} onChange={(event) => updateSettings({ rightLabel: event.target.value })} />
-                </label>
-              </div>
+              {selectedTemplate.showPrizeLabels ? <>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label htmlFor="plv-left-label" className="block text-sm font-medium text-charcoal">
+                    Texte à gauche
+                    <textarea id="plv-left-label" className={textareaClass} rows={2} maxLength={29} value={settings.leftLabel} onChange={(event) => updateSettings({ leftLabel: event.target.value })} />
+                  </label>
+                  <label htmlFor="plv-right-label" className="block text-sm font-medium text-charcoal">
+                    Texte à droite
+                    <textarea id="plv-right-label" className={textareaClass} rows={2} maxLength={29} value={settings.rightLabel} onChange={(event) => updateSettings({ rightLabel: event.target.value })} />
+                  </label>
+                </div>
 
-              <label htmlFor="plv-bottom-label" className="block text-sm font-medium text-charcoal">
-                Texte en bas
-                <textarea id="plv-bottom-label" className={textareaClass} rows={2} maxLength={29} value={settings.bottomLabel} onChange={(event) => updateSettings({ bottomLabel: event.target.value })} aria-describedby="plv-bottom-help" />
-                <span id="plv-bottom-help" className="mt-1 block text-xs font-normal text-ash">2 lignes maximum, 14 caractères par ligne.</span>
-              </label>
+                <label htmlFor="plv-bottom-label" className="block text-sm font-medium text-charcoal">
+                  Texte en bas
+                  <textarea id="plv-bottom-label" className={textareaClass} rows={2} maxLength={29} value={settings.bottomLabel} onChange={(event) => updateSettings({ bottomLabel: event.target.value })} aria-describedby="plv-bottom-help" />
+                  <span id="plv-bottom-help" className="mt-1 block text-xs font-normal text-ash">2 lignes maximum, 14 caractères par ligne.</span>
+                </label>
+              </> : null}
 
             </div>
 

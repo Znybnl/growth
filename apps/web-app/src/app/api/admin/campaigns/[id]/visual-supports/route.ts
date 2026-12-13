@@ -31,14 +31,15 @@ export async function POST(request: Request, { params }: RouteContext) {
     if (typeof body.format !== "string" || !Object.hasOwn(VISUAL_SUPPORT_FORMATS, body.format)) {
       return NextResponse.json({ error: "Format de support inconnu." }, { status: 400 });
     }
-    const settings = normalizeVisualSupportSettings(body.settings);
+    const format = body.format as VisualSupportFormat;
+    const settings = normalizeVisualSupportSettings(body.settings, format);
     if (!settings) {
       return NextResponse.json({ error: "Les paramètres du support sont invalides." }, { status: 400 });
     }
 
     await updateCampaignVisualSupportSettings(
       id,
-      body.format as VisualSupportFormat,
+      format,
       settings,
       context.targetLocationId,
     );
