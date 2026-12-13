@@ -45,6 +45,7 @@ import { CampaignImageControl, type CampaignImageMetadata } from "@/components/m
 import { BackgroundGradientControls } from "@/components/merchant/background-gradient-controls";
 import { CampaignColorControl } from "@/components/merchant/campaign-color-control";
 import { CampaignAppearanceSection } from "@/components/merchant/campaign-appearance-section";
+import { CampaignTemplateGalleryPanel } from "@/components/merchant/campaign-template-gallery-panel";
 import { CampaignAdjustmentControl } from "@/components/merchant/campaign-adjustment-control";
 import { AdminCampaignQrDownload } from "@/components/merchant/admin-campaign-qr-download";
 import { CampaignQrDownloadDialog } from "@/components/merchant/campaign-qr-download";
@@ -89,7 +90,7 @@ import {
 } from "@/lib/campaign-setup-errors";
 import { beautyWheelFontOptions, beautyWheelLogoColor, beautyWheelTheme, isBeautyIndustry, isBeautyWheelTemplate } from "@/lib/beauty-wheel-themes";
 import { CHRISTMAS_WHEEL_THEMES, christmasWheelPalette, christmasWheelTheme, isChristmasWheelPaletteTemplate } from "@/lib/christmas-wheel-themes";
-import { isTravelWheelTemplate, TRAVEL_WHEEL_THEMES } from "@/lib/travel-wheel-themes";
+import { isTravelWheelTemplate, TRAVEL_WHEEL_THEMES, travelWheelTheme } from "@/lib/travel-wheel-themes";
 import { CHRISTMAS_SCRATCH_TEMPLATES, christmasScratchTemplate } from "@/lib/christmas-scratch-templates";
 import { HALLOWEEN_SCRATCH_TEMPLATE, halloweenScratchTemplate, isHalloweenFixedPalette } from "@/lib/halloween-scratch-template";
 import { beautyScratchTemplate, scratchVisualTheme, isHiddenScratchTemplate, isImmersiveScratchTemplate } from "@/lib/beauty-scratch-templates";
@@ -152,6 +153,7 @@ import {
   CampaignAction,
   CampaignPerformance,
   CampaignSetupInput,
+  GameType,
   GamePageTemplateId,
   BackgroundLibraryAsset,
   Merchant,
@@ -304,6 +306,31 @@ function normalizeUrl(value: string) {
   const trimmed = value.trim();
   if (!trimmed) return "";
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+const TEMPLATE_GALLERY_LABELS: Partial<Record<GamePageTemplateId, string>> = {
+  "halloween-gold": "Halloween doré",
+  classic: "Dynamique",
+  "cocorico-wheel": "Moderne",
+  "cocorico-duo-wheel": "Bicolore",
+  "restaurant-pop": "Signature",
+  "signature-glossy": "Signature Glossy",
+  "cosmic-orbit": "Orbit néon",
+  "sunburst-festival": "Soleil pop",
+  "scratch-vault": "Coffre néon",
+  "scratch-coral": "Corail joyeux",
+  "scratch-lilac": "Cadeau lilas",
+  "scratch-confetti": "Carte confettis",
+  "scratch-sunburst": "Rayons soleil",
+  "scratch-nude-classic": "Nude",
+};
+
+function campaignTemplateGalleryLabel(templateId: GamePageTemplateId | undefined, gameType: GameType) {
+  if (!templateId) return "Choisissez un modèle";
+  const thematicName = gameType === "wheel"
+    ? christmasWheelTheme(templateId)?.name ?? beautyWheelTheme(templateId)?.name ?? travelWheelTheme(templateId)?.name
+    : scratchVisualTheme(templateId)?.name;
+  return thematicName ?? TEMPLATE_GALLERY_LABELS[templateId] ?? templateId.replaceAll("-", " ");
 }
 
 function createWizardActions(
@@ -2496,14 +2523,21 @@ export function CampaignWizard({
           {step.id === "appearance" ? (
             <div className="mt-7 space-y-5">
               <nav className="wizard-appearance-shortcuts" aria-label="Accès rapide aux réglages d’apparence">
-                <a href="#wizard-appearance-templates">Modèles</a>
+                <a href="#wizard-appearance-templates" onClick={() => {
+                  const panel = document.getElementById("wizard-appearance-templates");
+                  if (panel instanceof HTMLDetailsElement) panel.open = true;
+                }}>Modèles</a>
                 <a href="#wizard-appearance-background">Fond</a>
                 <a href="#wizard-appearance-logo">Logo</a>
                 <a href="#wizard-appearance-text-panel" aria-label="Textes et typographie">Textes</a>
                 <a href="#wizard-appearance-mechanics-panel" aria-label="Roue ou ticket">Jeu</a>
                 <a href="#wizard-appearance-spacing-panel">Espacements</a>
               </nav>
-              <div id="wizard-appearance-templates" className="wizard-appearance-anchor" aria-hidden="true" />
+              <CampaignTemplateGalleryPanel
+                gameType={draft.gameType}
+                selectedTemplateName={campaignTemplateGalleryLabel(draft.presentation.layout.templateId, draft.gameType)}
+                initialOpen={!isEditing}
+              >
               {draft.gameType === "wheel" && isBeautyIndustry(merchant.industry) ? (
                 <BeautyWheelTemplateGallery
                   selectedTemplateId={draft.presentation.layout.templateId}
@@ -2695,6 +2729,7 @@ export function CampaignWizard({
                   </GameTemplateCard>
                 ))}
                </div>
+              </CampaignTemplateGalleryPanel>
 
                <CampaignAppearanceSection
                  id="wizard-appearance-background-panel"

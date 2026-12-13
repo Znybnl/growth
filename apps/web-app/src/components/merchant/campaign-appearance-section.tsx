@@ -9,15 +9,17 @@ export function CampaignAppearanceSection({
   summary,
   children,
   contentId,
+  initialOpen = false,
 }: {
   id: string;
   title: string;
   summary: ReactNode;
   children: ReactNode;
   contentId?: string;
+  initialOpen?: boolean;
 }) {
   return (
-    <details id={id} className="wizard-appearance-anchor group rounded-[16px] border border-[#e2e8f0] bg-white">
+    <details id={id} open={initialOpen || undefined} className="wizard-appearance-anchor group rounded-[16px] border border-[#e2e8f0] bg-white">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-[16px] px-4 py-3 text-sm font-semibold text-[#182033] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aubergine [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="block">{title}</span>
