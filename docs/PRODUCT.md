@@ -3,8 +3,10 @@
 ## Supports visuels — #990 (complément de #972)
 
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).
-Le format portrait propose le modèle PLV personnalisable et le flyer Poké ; le
-format carré propose le modèle PLV personnalisable et le flyer Poké carré.
+Le format portrait propose le modèle PLV personnalisable, le flyer Poké et le
+flyer repas. Le flyer repas utilise par défaut la photo fournie avec le modèle
+et le titre « GAGNEZ DES CADEAUX ». Le format carré propose le modèle PLV
+personnalisable et le flyer Poké carré.
 L’aperçu reprend la composition du modèle sélectionné ; les étapes sont
 présentées sur une seule page avec l’aperçu fixe à droite sur grand écran. Les
 textes et la couleur principale sont personnalisables. Les flyers Poké

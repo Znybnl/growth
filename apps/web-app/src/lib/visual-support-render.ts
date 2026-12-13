@@ -161,17 +161,18 @@ function setRootAttributes(svg: string, width: number, height: number, color: st
 
 function setHeadline(svg: string, settings: VisualSupportSettings, format: "portrait" | "square") {
   const isPokeFlyer = settings.templateId.startsWith("flyer-poke-");
-  const headlineLines = lines(settings.headline, isPokeFlyer ? 2 : 3);
+  const isMealFlyer = settings.templateId === "flyer-repas-okado-g700-assombri";
+  const headlineLines = lines(settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   const headlineIds = ["headline-1", "headline-2", "headline-3"].filter((id) => hasText(svg, id));
   const baselineValues = headlineIds.map((id) => templateY(svg, id)).filter((value): value is number => value !== null);
   const baselines = positionsForLineCount(baselineValues, headlineLines.length);
-  const fontSize = isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
-  const maxWidth = isPokeFlyer ? format === "square" ? [750, 535] : [818, 570] : 740;
+  const fontSize = isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
+  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? format === "square" ? [750, 535] : [818, 570] : 740;
 
   for (let index = 0; index < headlineIds.length; index += 1) {
     const line = headlineLines[index] ?? "";
     const originalBaseline = baselineValues[index] ?? 0;
-    const y = isPokeFlyer && headlineLines.length === 1
+    const y = (isPokeFlyer || isMealFlyer) && headlineLines.length === 1
       ? originalBaseline
       : baselines[index] ?? originalBaseline;
     const lineMaxWidth = Array.isArray(maxWidth) ? maxWidth[index] ?? maxWidth[maxWidth.length - 1] ?? 740 : maxWidth;
@@ -291,7 +292,8 @@ export function buildVisualSupportSvg(input: {
 }) {
   const dimensions = VISUAL_SUPPORT_FORMATS[input.format];
   const isPokeFlyer = input.settings.templateId.startsWith("flyer-poke-");
-  const headlineLines = lines(input.settings.headline, isPokeFlyer ? 2 : 3);
+  const isMealFlyer = input.settings.templateId === "flyer-repas-okado-g700-assombri";
+  const headlineLines = lines(input.settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   let svg = input.templateSvg.replace(
     /(<title\b[^>]*>)[\s\S]*?(<\/title>)/,
     (_match, opening: string, closing: string) => `${opening}${escapeXml(headlineLines.join(" ").toLocaleUpperCase("fr-FR"))}${closing}`,

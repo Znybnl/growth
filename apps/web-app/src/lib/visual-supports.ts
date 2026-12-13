@@ -49,6 +49,18 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       usesSecondaryColor: true,
       supportsImageCustomization: true,
     },
+    {
+      id: "flyer-repas-okado-g700-assombri",
+      label: "Flyer repas",
+      assetPath: "/visual-supports/flyer-repas-okado-g700-assombri.svg",
+      maxHeadlineLines: 2,
+      defaultHeadline: "GAGNEZ DES\nCADEAUX",
+      showPrizeLabels: false,
+      defaultPrimaryColor: "#242424",
+      defaultSecondaryColor: "#000000",
+      usesSecondaryColor: false,
+      supportsImageCustomization: false,
+    },
   ],
   square: [
     {
