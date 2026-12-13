@@ -13,7 +13,7 @@ const commit = process.env.GALLERY_CAPTURE_COMMIT ?? execFileSync("git", ["rev-p
 const shortCommit = commit.slice(0, 7);
 const outputDirectory = process.env.GALLERY_CAPTURE_OUTPUT
   ? resolve(process.env.GALLERY_CAPTURE_OUTPUT)
-  : resolve(repoDirectory, `docs/design/homepage-redesign/creative-editorial/2026-12-12/lot-b/captures/creative-gallery-retake-${shortCommit}`);
+  : resolve(repoDirectory, `docs/design/homepage-redesign/creative-editorial/2026-12-12/lot-b/captures/creative-gallery-finish-${shortCommit}`);
 const viewports = [
   { width: 1920, height: 1080 },
   { width: 1440, height: 900 },
@@ -118,7 +118,17 @@ try {
       const manrope = await page.evaluate(() => document.fonts.check('700 16px "Manrope"'));
       if (!manrope) failures.push(`${name}: Manrope n’est pas chargée.`);
       const filterColumns = await gallery.getByTestId("home-model-explore").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
-      if (width <= 767 && filterColumns !== 1) failures.push(`${name}: les filtres mobiles doivent être empilés pour garder les libellés lisibles.`);
+      const expectedFilterColumns = width <= 359 ? 1 : width <= 767 ? 2 : null;
+      if (expectedFilterColumns !== null && filterColumns !== expectedFilterColumns) failures.push(`${name}: ${expectedFilterColumns} colonne(s) de filtres attendue(s), ${filterColumns} détectée(s).`);
+      const galleryBackground = await gallery.evaluate((element) => getComputedStyle(element).backgroundColor);
+      const stageBackground = await gallery.getByTestId("home-model-stage").evaluate((element) => ({
+        color: getComputedStyle(element).backgroundColor,
+        image: getComputedStyle(element).backgroundImage,
+      }));
+      if (galleryBackground !== "rgba(0, 0, 0, 0)") failures.push(`${name}: le conteneur externe de la galerie n’est pas transparent (${galleryBackground}).`);
+      if (stageBackground.color !== "rgb(33, 19, 38)" || !stageBackground.image.includes("gallery-editorial-stage-v2.svg")) {
+        failures.push(`${name}: le fond prune/SVG validé de la vitrine a changé.`);
+      }
       const styles = await rail.getByTestId("home-model-art").evaluateAll((arts) => arts.map((art) => ({
         background: getComputedStyle(art).backgroundColor,
         pseudo: getComputedStyle(art, "::before").content,
@@ -137,6 +147,31 @@ try {
       });
       if (visibleImages.some((image) => !image.complete || image.width === 0)) failures.push(`${name}: une image de modèle visible ne se charge pas.`);
       await save(page, `galerie-${name}`, gallery);
+
+      if (width === 1440) {
+        const transition = await page.evaluate(() => {
+          const gallerySection = document.querySelector("#modeles");
+          if (!gallerySection) throw new Error("Section galerie #modeles introuvable.");
+          const sections = Array.from(document.querySelectorAll("main section"));
+          const index = sections.indexOf(gallerySection);
+          const previous = sections[index - 1];
+          const next = sections[index + 1];
+          if (!previous || !next) throw new Error("Sections adjacentes à la galerie introuvables.");
+          const previousRect = previous.getBoundingClientRect();
+          const galleryRect = gallerySection.getBoundingClientRect();
+          const nextRect = next.getBoundingClientRect();
+          return {
+            top: Math.max(0, Math.round(previousRect.bottom + window.scrollY - 180)),
+            height: Math.round(Math.min(nextRect.bottom, galleryRect.bottom + 320) - (previousRect.bottom - 180)),
+          };
+        });
+        await page.setViewportSize({ width: 1440, height: Math.min(Math.max(transition.height, 1000), 1800) });
+        await page.evaluate((top) => window.scrollTo(0, top), transition.top);
+        await page.waitForTimeout(100);
+        await save(page, `continuite-sections-1440x${Math.min(Math.max(transition.height, 1000), 1800)}`, null, false);
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
 
       if (width === 1440 || width === 390) {
         for (const [file, activity] of [["restaurants", "restaurant"], ["beaute", "beauty"], ["boutiques", "retail"], ["voyages", "travel"]]) {
