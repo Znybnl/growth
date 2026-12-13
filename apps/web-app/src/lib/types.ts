@@ -36,6 +36,7 @@ export interface VisualSupportSettings {
   templateId: VisualSupportTemplateId;
   primaryColor: string;
   templateColors: Partial<Record<VisualSupportTemplateId, string>>;
+  templateHeadlines: Partial<Record<VisualSupportTemplateId, string>>;
   secondaryColor: string;
   backgroundImageUrl: string;
   headline: string;

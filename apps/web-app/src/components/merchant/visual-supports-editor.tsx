@@ -25,7 +25,7 @@ type VisualSupportsEditorProps = {
 type PreviewImage = { blob: Blob; url: string; key: string };
 type LoadedAssets = Partial<Record<VisualSupportFormat, Partial<Record<VisualSupportTemplateId, string>>>>;
 type LoadedQr = { templateId: VisualSupportTemplateId; primaryColor: string; secondaryColor: string; dataUrl: string };
-type ModelQr = { dataUrl: string; error?: boolean };
+type ModelQr = { dataUrl?: string; whiteDataUrl?: string; error?: boolean };
 type LoadedLogo = { imageUrl: string; dataUrl?: string; error?: string };
 type LoadedFlyerImage = { imageUrl: string; dataUrl?: string; error?: string };
 type AssetFailure = { format: VisualSupportFormat; message: string };
@@ -135,9 +135,10 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       backgroundImageDataUrl: selectedTemplate.supportsImageCustomization ? customImageDataUrl : undefined,
     });
   }, [format, templateSvg, settings, qrDataUrl, logoPending, logoDataUrl, campaign.logoText, selectedTemplate.supportsImageCustomization, customImageDataUrl, customImagePending, isUploadingImage]);
-  const modelQrDataUrl = modelQr?.dataUrl;
   const modelPreviewSources = useMemo<Partial<Record<VisualSupportTemplateId, string>>>(() => {
-    if (!modelQrDataUrl) return {};
+    const warmBackgroundQrDataUrl = modelQr?.dataUrl;
+    const whiteBackgroundQrDataUrl = modelQr?.whiteDataUrl;
+    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl) return {};
     return Object.fromEntries(templates.flatMap((template) => {
       const asset = loadedAssets[format]?.[template.id];
       if (!asset) return [];
@@ -149,12 +150,12 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
           primaryColor: MODEL_PREVIEW_COLOR,
           ...(template.usesSecondaryColor ? { secondaryColor: "#FFF8E0" } : {}),
         },
-        qrDataUrl: modelQrDataUrl,
+        qrDataUrl: template.usesSecondaryColor ? warmBackgroundQrDataUrl : whiteBackgroundQrDataUrl,
         logoText: "Votre enseigne",
       });
       return [[template.id, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(previewSvg)}`]];
     })) as Partial<Record<VisualSupportTemplateId, string>>;
-  }, [format, loadedAssets, modelQrDataUrl, templates]);
+  }, [format, loadedAssets, modelQr, templates]);
   const previewIsCurrent = Boolean(svg && preview?.key === svg);
   const previewSource = preview?.url ?? modelPreviewSources[selectedTemplate.id] ?? null;
   const renderErrorMessage = assetErrorMessage ?? qrErrorMessage ?? (selectedTemplate.supportsImageCustomization ? customImageError : null) ?? (svg && renderFailure?.svg === svg ? renderFailure.message : null);
@@ -228,13 +229,12 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
 
   useEffect(() => {
     let active = true;
-    void QRCode.toDataURL("OKADO MODELE PLV", {
-      width: 360,
-      margin: 4,
-      errorCorrectionLevel: "H",
-      color: { dark: MODEL_PREVIEW_COLOR, light: "#FFF8E0" },
-    }).then((dataUrl) => {
-      if (active) setModelQr({ dataUrl });
+    const options = { width: 360, margin: 4, errorCorrectionLevel: "H" as const };
+    void Promise.all([
+      QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: MODEL_PREVIEW_COLOR, light: "#FFF8E0" } }),
+      QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: MODEL_PREVIEW_COLOR, light: "#FFFFFF" } }),
+    ]).then(([dataUrl, whiteDataUrl]) => {
+      if (active) setModelQr({ dataUrl, whiteDataUrl });
     }).catch(() => {
       if (active) setModelQr({ dataUrl: "", error: true });
     });
@@ -321,15 +321,16 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   function chooseTemplate(templateId: VisualSupportTemplateId) {
     const nextTemplate = templates.find((template) => template.id === templateId);
     if (!nextTemplate || selectedTemplate.id === templateId) return;
-    const headline = settings.headline === selectedTemplate.defaultHeadline
-      ? nextTemplate.defaultHeadline
-      : settings.headline.split("\n").slice(0, nextTemplate.maxHeadlineLines).map((line) => line.slice(0, nextTemplate.maxHeadlineCharacters)).join("\n");
+    const templateHeadlines = { ...settings.templateHeadlines, [selectedTemplate.id]: settings.headline };
+    const headline = templateHeadlines[nextTemplate.id] ?? nextTemplate.defaultHeadline;
+    templateHeadlines[nextTemplate.id] = headline;
     const templateColors = { ...settings.templateColors, [selectedTemplate.id]: settings.primaryColor };
     const primaryColor = templateColors[nextTemplate.id] ?? nextTemplate.defaultPrimaryColor;
     templateColors[nextTemplate.id] = primaryColor;
     updateSettings({
       templateId,
       headline,
+      templateHeadlines,
       primaryColor,
       templateColors,
       secondaryColor: settings.secondaryColor === selectedTemplate.defaultSecondaryColor ? nextTemplate.defaultSecondaryColor : settings.secondaryColor,
@@ -482,8 +483,8 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
 
               <label htmlFor="plv-headline" className="block text-sm font-medium text-charcoal">
                 <span className="inline-flex items-center gap-2"><Type size={16} className="text-aubergine" aria-hidden="true" /> Titre principal</span>
-                <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={selectedTemplate.maxHeadlineLines} maxLength={selectedTemplate.maxHeadlineLines * selectedTemplate.maxHeadlineCharacters + selectedTemplate.maxHeadlineLines - 1} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value })} aria-describedby="plv-headline-help" />
-                <span id="plv-headline-help" className="mt-1 block text-xs font-normal text-ash">{selectedTemplate.maxHeadlineLines} lignes maximum, {selectedTemplate.maxHeadlineCharacters} caractères par ligne.</span>
+                <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={selectedTemplate.maxHeadlineLines} maxLength={(selectedTemplate.maxHeadlineTotalCharacters ?? selectedTemplate.maxHeadlineLines * selectedTemplate.maxHeadlineCharacters) + selectedTemplate.maxHeadlineLines - 1} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value, templateHeadlines: { ...settings.templateHeadlines, [selectedTemplate.id]: event.target.value } })} aria-describedby="plv-headline-help" />
+                <span id="plv-headline-help" className="mt-1 block text-xs font-normal text-ash">{selectedTemplate.autoWrapHeadline ? `${selectedTemplate.maxHeadlineLines} lignes maximum, retours à la ligne automatiques (${selectedTemplate.maxHeadlineTotalCharacters} caractères maximum).` : `${selectedTemplate.maxHeadlineLines} lignes maximum, ${selectedTemplate.maxHeadlineCharacters} caractères par ligne.`}</span>
               </label>
 
               {selectedTemplate.showPrizeLabels ? <>

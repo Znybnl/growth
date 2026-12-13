@@ -16,6 +16,8 @@ export type VisualSupportTemplate = {
   assetPath: string;
   maxHeadlineLines: number;
   maxHeadlineCharacters: number;
+  maxHeadlineTotalCharacters?: number;
+  autoWrapHeadline?: boolean;
   defaultHeadline: string;
   showPrizeLabels: boolean;
   defaultPrimaryColor: string;
@@ -33,6 +35,8 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       assetPath: VISUAL_SUPPORT_FORMATS.portrait.assetPath,
       maxHeadlineLines: 3,
       maxHeadlineCharacters: 12,
+      maxHeadlineTotalCharacters: 36,
+      autoWrapHeadline: true,
       defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
       showPrizeLabels: true,
       defaultPrimaryColor: "#0401AD",
@@ -75,6 +79,8 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       assetPath: VISUAL_SUPPORT_FORMATS.square.assetPath,
       maxHeadlineLines: 3,
       maxHeadlineCharacters: 12,
+      maxHeadlineTotalCharacters: 36,
+      autoWrapHeadline: true,
       defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
       showPrizeLabels: true,
       defaultPrimaryColor: "#0401AD",
@@ -114,6 +120,7 @@ export function createDefaultVisualSupportSettings(
     templateId: template.id,
     primaryColor: template.defaultPrimaryColor,
     templateColors: { [template.id]: template.defaultPrimaryColor },
+      templateHeadlines: { [template.id]: template.defaultHeadline },
     secondaryColor: template.defaultSecondaryColor,
     backgroundImageUrl: "",
     headline: template.defaultHeadline,
@@ -141,6 +148,72 @@ function normalizeTextLines(
   return normalized;
 }
 
+export function wrapVisualSupportHeadline(value: string, format: VisualSupportFormat) {
+  const fontSize = format === "square" ? 108 : 144;
+  const maxWidth = 740;
+  const estimatedWidth = (text: string) => text.length * fontSize * 0.49;
+  const wrapped: string[] = [];
+
+  for (const paragraph of value.replaceAll("\r", "").split("\n")) {
+    const words = paragraph.trim().toLocaleUpperCase("fr-FR").split(/\s+/).filter(Boolean);
+    let line = "";
+    for (const word of words) {
+      if (estimatedWidth(word) > maxWidth) {
+        if (line) wrapped.push(line);
+        line = "";
+        let segment = "";
+        for (const character of word) {
+          if (segment && estimatedWidth(segment + character) > maxWidth) {
+            wrapped.push(segment);
+            segment = character;
+          } else {
+            segment += character;
+          }
+        }
+        line = segment;
+      } else if (line && estimatedWidth(`${line} ${word}`) > maxWidth) {
+        wrapped.push(line);
+        line = word;
+      } else {
+        line = line ? `${line} ${word}` : word;
+      }
+    }
+    if (line) wrapped.push(line);
+  }
+
+  return wrapped;
+}
+
+function normalizeHeadline(
+  value: unknown,
+  template: VisualSupportTemplate | undefined,
+  format: VisualSupportFormat,
+  required = false,
+) {
+  if (!template?.autoWrapHeadline) {
+    return normalizeTextLines(
+      value,
+      template?.maxHeadlineLines ?? 0,
+      template?.maxHeadlineCharacters ?? DEFAULT_MAX_HEADLINE_LINE_LENGTH,
+      required,
+    );
+  }
+  if (typeof value !== "string") return null;
+
+  const lines = value.replaceAll("\r", "").split("\n").map((line) => line.trim()).filter(Boolean);
+  const normalized = lines.join("\n");
+  const characterCount = lines.reduce((total, line) => total + line.length, 0);
+  if (
+    lines.length > template.maxHeadlineLines ||
+    characterCount > (template.maxHeadlineTotalCharacters ?? template.maxHeadlineLines * template.maxHeadlineCharacters) ||
+    wrapVisualSupportHeadline(normalized, format).length > template.maxHeadlineLines ||
+    (required && !normalized)
+  ) {
+    return null;
+  }
+  return normalized;
+}
+
 export function normalizeVisualSupportSettings(
   value: unknown,
   format: VisualSupportFormat = "portrait",
@@ -160,12 +233,7 @@ export function normalizeVisualSupportSettings(
       return null;
     }
   };
-  const headline = normalizeTextLines(
-    value.headline,
-    template?.maxHeadlineLines ?? 0,
-    template?.maxHeadlineCharacters ?? DEFAULT_MAX_HEADLINE_LINE_LENGTH,
-    true,
-  );
+  const headline = normalizeHeadline(value.headline, template, format, true);
   const secondaryColor = value.secondaryColor === undefined
     ? template?.defaultSecondaryColor ?? null
     : isColor(value.secondaryColor) ? value.secondaryColor.toUpperCase() : null;
@@ -207,10 +275,20 @@ export function normalizeVisualSupportSettings(
   // template's color independent from the other templates in the same format.
   templateColors[template.id] = primaryColor;
 
+  const templateHeadlines: Partial<Record<VisualSupportTemplateId, string>> = {};
+  if (isRecord(value.templateHeadlines)) {
+    for (const availableTemplate of VISUAL_SUPPORT_TEMPLATES[format]) {
+      const savedHeadline = normalizeHeadline(value.templateHeadlines[availableTemplate.id], availableTemplate, format);
+      if (savedHeadline !== null) templateHeadlines[availableTemplate.id] = savedHeadline;
+    }
+  }
+  templateHeadlines[template.id] = headline;
+
   return {
     templateId: template.id,
     primaryColor,
     templateColors,
+    templateHeadlines,
     secondaryColor,
     backgroundImageUrl,
     headline,

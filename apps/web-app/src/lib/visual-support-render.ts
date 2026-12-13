@@ -1,5 +1,5 @@
 import type { VisualSupportSettings } from "@/lib/types";
-import { VISUAL_SUPPORT_FORMATS } from "@/lib/visual-supports";
+import { VISUAL_SUPPORT_FORMATS, wrapVisualSupportHeadline } from "@/lib/visual-supports";
 
 function escapeXml(value: string) {
   return value
@@ -60,6 +60,20 @@ function replaceTextElement(svg: string, id: string, value: string, y: number, f
   if (!value) openingTag = openingTag.replace(">", ' display="none">');
   const content = escapeXml(value.toLocaleUpperCase("fr-FR"));
   return svg.replace(pattern, () => `${openingTag}${content}${match[2]}`);
+}
+
+function replaceAutoWrappedTextElement(svg: string, id: string, value: string, y: number) {
+  const pattern = textPattern(id);
+  const match = svg.match(pattern);
+  if (!match) return svg;
+
+  let openingTag = match[1]
+    .replace(/\s+textLength="[\d.]+"/, "")
+    .replace(/\s+lengthAdjust="[^"]*"/, "");
+  openingTag = openingTag.replace(/\s+y="[\d.]+"/, ` y="${y}"`);
+  openingTag = openingTag.replace(/\s+display="none"/, "");
+  if (!value) openingTag = openingTag.replace(">", ' display="none">');
+  return svg.replace(pattern, () => `${openingTag}${escapeXml(value.toLocaleUpperCase("fr-FR"))}${match[2]}`);
 }
 
 function replaceTextElementWithLines(
@@ -192,7 +206,10 @@ function setRootAttributes(svg: string, width: number, height: number, color: st
 function setHeadline(svg: string, settings: VisualSupportSettings, format: "portrait" | "square") {
   const isPokeFlyer = settings.templateId.startsWith("flyer-poke-");
   const isMealFlyer = settings.templateId === "flyer-repas-okado-g700-assombri";
-  const headlineLines = lines(settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
+  const autoWrapHeadline = settings.templateId === "plv-personnalisable";
+  const headlineLines = autoWrapHeadline
+    ? wrapVisualSupportHeadline(settings.headline, format).slice(0, 3)
+    : lines(settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   const headlineIds = ["headline-1", "headline-2", "headline-3"].filter((id) => hasText(svg, id));
   const baselineValues = headlineIds.map((id) => templateY(svg, id)).filter((value): value is number => value !== null);
   const baselines = positionsForLineCount(baselineValues, headlineLines.length);
@@ -208,7 +225,9 @@ function setHeadline(svg: string, settings: VisualSupportSettings, format: "port
       : baselines[index] ?? originalBaseline;
     const y = baseline + verticalOffset;
     const lineMaxWidth = Array.isArray(maxWidth) ? maxWidth[index] ?? maxWidth[maxWidth.length - 1] ?? 740 : maxWidth;
-    svg = replaceTextElement(svg, headlineIds[index], line, y, fontSize, lineMaxWidth);
+    svg = autoWrapHeadline
+      ? replaceAutoWrappedTextElement(svg, headlineIds[index], line, y)
+      : replaceTextElement(svg, headlineIds[index], line, y, fontSize, lineMaxWidth);
     if (isPokeFlyer) {
       const highlightId = `highlight-${index + 1}`;
       const centerX = templateX(svg, headlineIds[index]) ?? VISUAL_SUPPORT_FORMATS[format].width / 2;
@@ -250,7 +269,7 @@ function setLabels(svg: string, settings: VisualSupportSettings) {
   return svg;
 }
 
-function setLogo(svg: string, logoDataUrl?: string, logoText?: string) {
+function setLogo(svg: string, logoDataUrl?: string, logoText?: string, logoScale = 1) {
   const circleId = hasText(svg, "headline-1") && /id="logo-background"/.test(svg) ? "logo-background" : "top-circle";
   const circlePattern = new RegExp(`(<circle\\b[^>]*\\bid="${circleId}"[^>]*\\/?>)`);
   const circleTag = svg.match(circlePattern)?.[1];
@@ -272,19 +291,27 @@ function setLogo(svg: string, logoDataUrl?: string, logoText?: string) {
         ? imageTag.replace(hrefPattern, ` href="${escapeXml(logoDataUrl)}"`)
         : imageTag.replace(/\/?\s*>$/, ` href="${escapeXml(logoDataUrl)}"/>`);
       updated = updated.replace(/\s+visibility="[^"]*"/, "");
+      if (logoScale !== 1) {
+        const imageWidth = Number(imageTag.match(/\bwidth="([\d.]+)"/)?.[1] ?? 0) * logoScale;
+        const imageHeight = Number(imageTag.match(/\bheight="([\d.]+)"/)?.[1] ?? 0) * logoScale;
+        updated = updated.replace(/(\sx=")[^"]*"/, `$1${circleX - imageWidth / 2}"`);
+        updated = updated.replace(/(\sy=")[^"]*"/, `$1${circleY - imageHeight / 2}"`);
+        updated = updated.replace(/(\swidth=")[^"]*"/, `$1${imageWidth}"`);
+        updated = updated.replace(/(\sheight=")[^"]*"/, `$1${imageHeight}"`);
+      }
       return updated;
     });
   } else if (logoDataUrl) {
     const logoInset = circleRadius * 0.08;
-    const logoSize = circleRadius * 2 - logoInset * 2;
-    const logoMarkup = `<image id="merchant-logo" href="${escapeXml(logoDataUrl)}" x="${circleX - circleRadius + logoInset}" y="${circleY - circleRadius + logoInset}" width="${logoSize}" height="${logoSize}" preserveAspectRatio="xMidYMid meet"/>`;
+    const logoSize = (circleRadius * 2 - logoInset * 2) * logoScale;
+    const logoMarkup = `<image id="merchant-logo" href="${escapeXml(logoDataUrl)}" x="${circleX - logoSize / 2}" y="${circleY - logoSize / 2}" width="${logoSize}" height="${logoSize}" preserveAspectRatio="xMidYMid meet"/>`;
     svg = svg.replace(circlePattern, (match) => `${match}${logoMarkup}`);
   }
 
   if (!logoDataUrl && logoText?.trim()) {
     const logoTextLines = splitLogoText(logoText);
-    const logoFontSize = circleRadius * 0.28;
-    const logoMarkup = `<text id="merchant-logo" x="${circleX}" y="${circleY + (logoTextLines.length === 1 ? logoFontSize * 0.35 : -logoFontSize * 0.15)}" text-anchor="middle" fill="currentColor" font-family="Anton, Impact, 'Arial Narrow', sans-serif" font-size="${logoFontSize}" font-weight="700">${logoTextLines.map((line, index) => `<tspan x="${circleX}" dy="${index === 0 ? 0 : logoFontSize * 1.15}" textLength="${textLength(line, logoFontSize, circleRadius * 1.7)}" lengthAdjust="spacingAndGlyphs">${escapeXml(line.toLocaleUpperCase("fr-FR"))}</tspan>`).join("")}</text>`;
+    const logoFontSize = circleRadius * 0.28 * logoScale;
+    const logoMarkup = `<text id="merchant-logo" x="${circleX}" y="${circleY + (logoTextLines.length === 1 ? logoFontSize * 0.35 : -logoFontSize * 0.15)}" text-anchor="middle" fill="currentColor" font-family="Anton, Impact, 'Arial Narrow', sans-serif" font-size="${logoFontSize}" font-weight="700">${logoTextLines.map((line, index) => `<tspan x="${circleX}" dy="${index === 0 ? 0 : logoFontSize * 1.15}" textLength="${textLength(line, logoFontSize, circleRadius * 1.7 * logoScale)}" lengthAdjust="spacingAndGlyphs">${escapeXml(line.toLocaleUpperCase("fr-FR"))}</tspan>`).join("")}</text>`;
     if (!/id="merchant-logo"/.test(svg)) svg = svg.replace(circlePattern, (match) => `${match}${logoMarkup}`);
   }
   return svg;
@@ -323,7 +350,9 @@ export function buildVisualSupportSvg(input: {
   const dimensions = VISUAL_SUPPORT_FORMATS[input.format];
   const isPokeFlyer = input.settings.templateId.startsWith("flyer-poke-");
   const isMealFlyer = input.settings.templateId === "flyer-repas-okado-g700-assombri";
-  const headlineLines = lines(input.settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
+  const headlineLines = input.settings.templateId === "plv-personnalisable"
+    ? wrapVisualSupportHeadline(input.settings.headline, input.format).slice(0, 3)
+    : lines(input.settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   let svg = input.templateSvg.replace(
     /(<title\b[^>]*>)[\s\S]*?(<\/title>)/,
     (_match, opening: string, closing: string) => `${opening}${escapeXml(headlineLines.join(" ").toLocaleUpperCase("fr-FR"))}${closing}`,
@@ -336,7 +365,7 @@ export function buildVisualSupportSvg(input: {
   }
   svg = setHeadline(svg, input.settings, input.format);
   svg = setLabels(svg, input.settings);
-  svg = setLogo(svg, input.logoDataUrl, input.logoText);
+  svg = setLogo(svg, input.logoDataUrl, input.logoText, input.settings.templateId === "flyer-poke-carre-v2" ? 0.78 : 1);
   svg = setQrCode(svg, input.qrDataUrl, input.settings.templateId === "plv-personnalisable" ? 12 : 5);
   return svg;
 }
