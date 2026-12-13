@@ -72,6 +72,19 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       supportsImageCustomization: true,
       defaultImagePath: "/visual-supports/flyer-repas-okado-header.webp",
     },
+    {
+      id: "affiche-cadeau-v9",
+      label: "Affiche cadeau",
+      assetPath: "/visual-supports/affiche-cadeau-v9.svg",
+      maxHeadlineLines: 3,
+      maxHeadlineCharacters: 18,
+      defaultHeadline: "SCANNEZ, JOUEZ,\nRÉCUPÉREZ\nVOTRE CADEAU !",
+      showPrizeLabels: false,
+      defaultPrimaryColor: "#143F3C",
+      defaultSecondaryColor: "#FFFFFF",
+      usesSecondaryColor: false,
+      supportsImageCustomization: false,
+    },
   ],
   square: [
     {

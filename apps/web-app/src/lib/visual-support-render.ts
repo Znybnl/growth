@@ -206,13 +206,14 @@ function setRootAttributes(svg: string, width: number, height: number, color: st
 function setHeadline(svg: string, settings: VisualSupportSettings, format: "portrait" | "square") {
   const isPokeFlyer = settings.templateId.startsWith("flyer-poke-");
   const isMealFlyer = settings.templateId === "flyer-repas-okado-g700-assombri";
+  const isGiftPoster = settings.templateId === "affiche-cadeau-v9";
   const autoWrapHeadline = settings.templateId === "plv-personnalisable";
   const headlineLines = autoWrapHeadline
     ? wrapVisualSupportHeadline(settings.headline, format).slice(0, 3)
     : lines(settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   const headlineIds = ["headline-1", "headline-2", "headline-3"].filter((id) => hasText(svg, id));
   const baselineValues = headlineIds.map((id) => templateY(svg, id)).filter((value): value is number => value !== null);
-  const fontSize = autoWrapHeadline ? format === "square" ? 96 : 125 : isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
+  const fontSize = autoWrapHeadline ? format === "square" ? 96 : 125 : isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : isGiftPoster ? 92 : format === "square" ? 108 : 144;
   const baseLineCenter = baselineValues.length
     ? baselineValues.reduce((total, baseline) => total + baseline, 0) / baselineValues.length
     : 0;
@@ -220,7 +221,7 @@ function setHeadline(svg: string, settings: VisualSupportSettings, format: "port
   const baselines = autoWrapHeadline
     ? headlineLines.map((_line, index) => baseLineCenter + (index - (headlineLines.length - 1) / 2) * baseLineHeight)
     : positionsForLineCount(baselineValues, headlineLines.length);
-  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : VISUAL_SUPPORT_FORMATS[format].width * 0.83;
+  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.83;
   const verticalOffset = isPokeFlyer ? format === "portrait" ? -30 : -24 : 0;
 
   for (let index = 0; index < headlineIds.length; index += 1) {

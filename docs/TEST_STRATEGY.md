@@ -16,7 +16,9 @@ remplacement et son rétablissement, l’indépendance des images entre flyers, 
 couleurs par défaut #0401AD et blanche du flyer Poké, la police Impact de la PLV
 personnalisable, les marges du titre, la largeur des trois cartes portrait sans
 padding, leur hauteur responsive et la hauteur accrue de l’aperçu. Vérifier aussi
-que les vignettes Pizza et repas sont servies en preview Vercel. `poster-render.ts`
+que les vignettes Pizza et repas sont servies en preview Vercel. Le carrousel
+portrait est navigable aux flèches et aux quatre points, et l’affiche cadeau
+conserve son visuel, son titre modifiable et sa couleur initiale. `poster-render.ts`
 et `poster-composition` restent couverts par la suite existante ; leur sortie A4/A5
 n’est pas modifiée.
 

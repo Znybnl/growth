@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Check, Download, ImagePlus, Info, Loader2, Palette, RectangleVertical, Save, Square, Trash2, Type } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, ImagePlus, Info, Loader2, Palette, RectangleVertical, Save, Square, Trash2, Type } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 
@@ -382,6 +382,35 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     saveBlob(preview.blob, `${campaign.id}-plv-${format}-${dimensions.width}x${dimensions.height}.png`);
   }
 
+  function moveSelectedTemplate(direction: -1 | 1) {
+    const currentIndex = templates.findIndex((template) => template.id === selectedTemplate.id);
+    const nextTemplate = templates[(currentIndex + direction + templates.length) % templates.length];
+    if (nextTemplate) chooseTemplate(nextTemplate.id);
+  }
+
+  function renderModelCard(template: (typeof templates)[number], carousel = false) {
+    const modelPreviewSource = modelPreviewSources[template.id];
+    const selected = settings.templateId === template.id;
+    const buttonClass = selected
+      ? "relative block w-full min-w-0 p-0 overflow-hidden rounded-xl border-2 border-aubergine transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine"
+      : "relative block w-full min-w-0 p-0 overflow-hidden rounded-xl border-2 border-transparent transition hover:border-[var(--okado-border-control)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine";
+    const imageClass = carousel
+      ? "block h-auto w-auto max-h-[min(42vh,380px)] max-w-full object-contain sm:max-h-[min(52vh,500px)]"
+      : "block h-auto w-full max-h-[min(30vh,240px)] object-contain sm:max-h-[min(38vh,320px)]";
+
+    return <button
+      key={template.id}
+      type="button"
+      onClick={() => chooseTemplate(template.id)}
+      aria-label={"Sélectionner le modèle " + template.label}
+      aria-pressed={selected}
+      className={carousel ? buttonClass.replace("w-full", "w-fit max-w-full") : buttonClass}
+    >
+      {selected ? <span className="absolute right-2 top-2 z-10 inline-flex size-8 items-center justify-center rounded-full bg-aubergine text-white shadow-sm"><Check size={17} aria-hidden="true" /></span> : null}
+      {modelPreviewSource ? <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className={imageClass} /> : <span className={carousel ? "flex h-64 w-40 items-center justify-center text-xs text-ash" : "flex h-32 w-24 items-center justify-center text-xs text-ash"} role={modelQr?.error || assetErrorMessage ? "alert" : "status"}>{modelQr?.error || assetErrorMessage ? "Modèle indisponible" : "Chargement…"}</span>}
+    </button>;
+  }
+
   return (
     <div className="okado-editor-page space-y-6" data-testid="visual-supports-editor">
       <PageHeader
@@ -427,27 +456,28 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
           </FormSection>
 
           <FormSection eyebrow="Étape 2" title="Modèle">
-            <div role="group" aria-label="Sélection du modèle" className={templates.length > 2 ? "grid w-full grid-cols-1 gap-3 sm:grid-cols-3" : "grid w-full grid-cols-1 gap-3 sm:grid-cols-2"}>
-              {templates.map((template) => {
-                const modelPreviewSource = modelPreviewSources[template.id];
-                const selected = settings.templateId === template.id;
-                return (
-                  <button
-                    key={template.id}
-                    type="button"
-                    onClick={() => chooseTemplate(template.id)}
-                    aria-label={`Sélectionner le modèle ${template.label}`}
-                    aria-pressed={selected}
-                    className={`relative block w-full min-w-0 p-0 overflow-hidden rounded-xl border-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${selected ? "border-aubergine" : "border-transparent hover:border-[var(--okado-border-control)]"}`}
-                  >
-                    {selected ? <span className="absolute right-2 top-2 z-10 inline-flex size-8 items-center justify-center rounded-full bg-aubergine text-white shadow-sm"><Check size={17} aria-hidden="true" /></span> : null}
-                    {modelPreviewSource ? (
-                      <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className="block h-auto w-full max-h-[min(30vh,240px)] sm:max-h-[min(38vh,320px)] object-contain" />
-                    ) : <span className="flex h-32 w-24 items-center justify-center text-xs text-ash" role={modelQr?.error || assetErrorMessage ? "alert" : "status"}>{modelQr?.error || assetErrorMessage ? "Modèle indisponible" : "Chargement…"}</span>}
-                  </button>
-                );
-              })}
-            </div>
+            {format === "portrait" ? <div role="region" aria-label="Modèles portrait" aria-roledescription="carrousel" className="space-y-2">
+              <div className="relative flex min-h-64 w-full items-center justify-center px-11">
+                <button type="button" onClick={() => moveSelectedTemplate(-1)} aria-label="Modèle précédent" className="absolute left-0 top-1/2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--okado-border-control)] bg-white text-charcoal shadow-sm transition hover:border-aubergine hover:text-aubergine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine">
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+                {renderModelCard(selectedTemplate, true)}
+                <button type="button" onClick={() => moveSelectedTemplate(1)} aria-label="Modèle suivant" className="absolute right-0 top-1/2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--okado-border-control)] bg-white text-charcoal shadow-sm transition hover:border-aubergine hover:text-aubergine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine">
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </div>
+              <div role="group" aria-label="Choisir un modèle portrait" className="flex items-center justify-center gap-1">
+                {templates.map((template, index) => {
+                  const current = settings.templateId === template.id;
+                  return <button key={template.id} type="button" onClick={() => chooseTemplate(template.id)} aria-label={"Modèle " + (index + 1) + " sur " + templates.length + " : " + template.label} aria-pressed={current} className="group flex size-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine">
+                    <span className={current ? "h-2.5 w-6 rounded-full bg-aubergine transition-all duration-200" : "h-2.5 w-2.5 rounded-full bg-[#d6d3dc] transition-all duration-200 group-hover:bg-[#a879b3]"} />
+                  </button>;
+                })}
+              </div>
+              <p className="sr-only" aria-live="polite">{selectedTemplate.label}, modèle {templates.findIndex((template) => template.id === selectedTemplate.id) + 1} sur {templates.length}</p>
+            </div> : <div role="group" aria-label="Sélection du modèle" className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+              {templates.map((template) => renderModelCard(template))}
+            </div>}
           </FormSection>
 
           <FormSection eyebrow="Étape 3" title="Personnalisation" description="Le modèle affiche les textes en capitales. Gardez des lignes courtes pour préserver leur lisibilité.">
