@@ -33,6 +33,7 @@ on:
       - da14-lighthouse-compare-*
       - da14-lighthouse-three-way-*
       - da14-lighthouse-lot-b-*
+      - da14-lighthouse-lot-c-*
 
 permissions:
   contents: read
@@ -47,11 +48,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      DA14_MODE: ${{ inputs.mode || ((startsWith(github.ref_name, 'da14-lighthouse-compare-') || startsWith(github.ref_name, 'da14-lighthouse-three-way-') || startsWith(github.ref_name, 'da14-lighthouse-lot-b-')) && 'compare' || 'smoke') }}
-      PRODUCTION_SHA: ${{ inputs.production_sha || (startsWith(github.ref_name, 'da14-lighthouse-lot-b-') && '727bdf3f8b16e78ade10d3ff5673741a8c96d903') || ((startsWith(github.ref_name, 'da14-lighthouse-three-way-') || startsWith(github.ref_name, 'da14-lighthouse-compare-')) && '4f7fea71d047a76e4f821c2999a30617938896cd') || '' }}
-      CANDIDATE_SHA: ${{ inputs.candidate_sha || ((startsWith(github.ref_name, 'da14-lighthouse-compare-') || startsWith(github.ref_name, 'da14-lighthouse-three-way-') || startsWith(github.ref_name, 'da14-lighthouse-lot-b-')) && github.sha) || '' }}
-      REFERENCE_SHA: ${{ inputs.reference_sha || (startsWith(github.ref_name, 'da14-lighthouse-lot-b-') && '802e0163121e6d2decbd3579ce9a00f030011296') || (startsWith(github.ref_name, 'da14-lighthouse-three-way-') && 'c66b25435ded359f106a66428f8c588309e36274') || '' }}
-      REFERENCE_NAME: ${{ inputs.reference_name || (startsWith(github.ref_name, 'da14-lighthouse-lot-b-') && 'lot-a-final') || (startsWith(github.ref_name, 'da14-lighthouse-three-way-') && 'before-lot-a') || '' }}
+      DA14_MODE: ${{ inputs.mode || ((startsWith(github.ref_name, 'da14-lighthouse-compare-') || startsWith(github.ref_name, 'da14-lighthouse-three-way-') || startsWith(github.ref_name, 'da14-lighthouse-lot-b-') || startsWith(github.ref_name, 'da14-lighthouse-lot-c-')) && 'compare' || 'smoke') }}
+      PRODUCTION_SHA: ${{ inputs.production_sha || (startsWith(github.ref_name, 'da14-lighthouse-lot-c-') && '849ef317189961bc68321503b4db3c70e6ee7975') || (startsWith(github.ref_name, 'da14-lighthouse-lot-b-') && '727bdf3f8b16e78ade10d3ff5673741a8c96d903') || ((startsWith(github.ref_name, 'da14-lighthouse-three-way-') || startsWith(github.ref_name, 'da14-lighthouse-compare-')) && '4f7fea71d047a76e4f821c2999a30617938896cd') || '' }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha || ((startsWith(github.ref_name, 'da14-lighthouse-compare-') || startsWith(github.ref_name, 'da14-lighthouse-three-way-') || startsWith(github.ref_name, 'da14-lighthouse-lot-b-') || startsWith(github.ref_name, 'da14-lighthouse-lot-c-')) && github.sha) || '' }}
+      REFERENCE_SHA: ${{ inputs.reference_sha || (startsWith(github.ref_name, 'da14-lighthouse-lot-c-') && '897a041c403b162772302bf577601df9116014af') || (startsWith(github.ref_name, 'da14-lighthouse-lot-b-') && '802e0163121e6d2decbd3579ce9a00f030011296') || (startsWith(github.ref_name, 'da14-lighthouse-three-way-') && 'c66b25435ded359f106a66428f8c588309e36274') || '' }}
+      REFERENCE_NAME: ${{ inputs.reference_name || (startsWith(github.ref_name, 'da14-lighthouse-lot-c-') && 'pre-lot-c') || (startsWith(github.ref_name, 'da14-lighthouse-lot-b-') && 'lot-a-final') || (startsWith(github.ref_name, 'da14-lighthouse-three-way-') && 'before-lot-a') || '' }}
     steps:
       - name: Check out benchmark scripts
         uses: actions/checkout@v4
