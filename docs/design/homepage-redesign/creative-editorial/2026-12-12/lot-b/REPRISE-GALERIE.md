@@ -81,3 +81,25 @@ Préversion Vercel de la PR : <https://okado-index-mn1u4jjgr-pierrehbrunelle-810
 - Le contrôle GitHub signale que la PR n’est pas fusionnable avec `main` en raison des conflits suivis par l’issue #1002. Ce travail est hors du périmètre de la galerie.
 - La revue de la galerie n’entraîne ni fusion, ni clôture d’issue, ni lancement du lot C.
 - Les SVG reçus pour des compositions d’autres sections ne sont pas inclus dans ce changement limité à la galerie.
+
+## Dernières finitions — 13 décembre 2026
+
+**Commit applicatif :** `1bafd6497a757ff8844257867c7f361cf79430f5`.
+
+La [préversion Vercel de ce commit](https://okado-index-qh82j8bkr-pierrehbrunelle-8100s-projects.vercel.app/) est READY, répond HTTP 200 et conserve `X-Robots-Tag: noindex`.
+
+- `.homepageGallery` est transparente : sa règle ne déclare aucun fond et aucune media query ne le réintroduit. Le fond prune et le SVG `gallery-editorial-stage-v2.svg` sont préservés sur toutes les largeurs mesurées.
+- À 390 px, les deux sélecteurs sont côte à côte. À 320 px, ils restent empilés; les libellés, les interactions et les zones de saisie restent lisibles. Aucun débordement horizontal du document n’a été détecté.
+- Le script de recette vérifie les styles calculés de `.homepageGallery` et `.homeModelStage`, la répartition des colonnes à 390/320 px, le chargement des images, les 40 modèles et l’absence de fonds pastel.
+- Nouvelle recette navigateur : 34 états capturés après refus réel du consentement; un état séparé conserve la première visite. Les captures responsive demandées et la continuité avec les sections adjacentes ont été inspectées visuellement.
+
+| Viewport | Galerie |
+|---|---|
+| 1440 × 900 | [capture](captures/creative-gallery-finish-1bafd64/galerie-1440x900.webp) |
+| 768 × 1024 | [capture](captures/creative-gallery-finish-1bafd64/galerie-768x1024.webp) |
+| 390 × 844 | [capture](captures/creative-gallery-finish-1bafd64/galerie-390x844.webp) |
+| 320 × 844 | [capture](captures/creative-gallery-finish-1bafd64/galerie-320x844.webp) |
+
+[Transition entre les sections précédente, galerie et espace marchand](captures/creative-gallery-finish-1bafd64/continuite-sections-1440x1700.webp) · [manifeste des 34 états](captures/creative-gallery-finish-1bafd64/manifest.json).
+
+Vérifications de cette itération : lint réussi, build Next.js réussi, inventaire cohérent (40 modèles, 20 roues, 20 tickets), E2E ciblés **5 réussis, 3 ignorés par configuration de projets, 0 échec**. La suite E2E complète reste verte sur l’itération précédente : 302 réussis, 74 exclusions prévues, 0 échec; elle n’a pas été relancée pour ces deux ajustements CSS.
