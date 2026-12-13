@@ -5,10 +5,13 @@
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).
 Le format portrait propose le modèle PLV personnalisable et le flyer Poké ; le
 format carré propose le modèle PLV personnalisable et le flyer Poké carré.
-L’aperçu reprend la
-composition du modèle sélectionné ; les étapes sont présentées sur une seule
-page avec l’aperçu fixe à droite sur grand écran. Les textes du modèle et sa
-couleur principale sont personnalisables. Le logo du jeu est placé
+L’aperçu reprend la composition du modèle sélectionné ; les étapes sont
+présentées sur une seule page avec l’aperçu fixe à droite sur grand écran. Les
+textes et la couleur principale sont personnalisables. Les flyers Poké
+permettent aussi de remplacer leur photo et de régler la couleur secondaire :
+la couleur principale s’applique au titre, au QR code et au fond inférieur ;
+la secondaire au surlignage du titre et au fond/contour du QR code. Leur couleur
+principale initiale est #FFF8E0. Le logo du jeu est placé
 automatiquement lorsqu’il est disponible et le QR code renvoie toujours à la
 page de diffusion du jeu. Les réglages restent séparés pour chaque format et à
 côté des paramètres existants du jeu. L’ancien éditeur d’affiches A4/A5 reste

@@ -24,6 +24,7 @@ export default async function AdminCampaignVisualsPage({ params }: AdminCampaign
       prizes={performance.prizes}
       settingsEndpoint={`/api/admin/campaigns/${encodeURIComponent(id)}/visual-supports`}
       returnHref={`/admin/campaigns/${encodeURIComponent(id)}/edit`}
+      adminImageTarget={{ accountMerchantId: context.accountMerchantId, locationId: context.targetLocationId }}
       adminMode
     />
   );

@@ -17,6 +17,10 @@ export type VisualSupportTemplate = {
   maxHeadlineLines: number;
   defaultHeadline: string;
   showPrizeLabels: boolean;
+  defaultPrimaryColor: string;
+  defaultSecondaryColor: string;
+  usesSecondaryColor: boolean;
+  supportsImageCustomization: boolean;
 };
 
 export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly VisualSupportTemplate[]> = {
@@ -28,6 +32,10 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       maxHeadlineLines: 3,
       defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
       showPrizeLabels: true,
+      defaultPrimaryColor: "#29628F",
+      defaultSecondaryColor: "#000000",
+      usesSecondaryColor: false,
+      supportsImageCustomization: false,
     },
     {
       id: "flyer-poke-graisse-700",
@@ -36,6 +44,10 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       maxHeadlineLines: 2,
       defaultHeadline: "GAGNEZ 1 AN\nDE POKÉS",
       showPrizeLabels: false,
+      defaultPrimaryColor: "#FFF8E0",
+      defaultSecondaryColor: "#000000",
+      usesSecondaryColor: true,
+      supportsImageCustomization: true,
     },
   ],
   square: [
@@ -46,6 +58,10 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       maxHeadlineLines: 3,
       defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
       showPrizeLabels: true,
+      defaultPrimaryColor: "#29628F",
+      defaultSecondaryColor: "#000000",
+      usesSecondaryColor: false,
+      supportsImageCustomization: false,
     },
     {
       id: "flyer-poke-carre-v2",
@@ -54,6 +70,10 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       maxHeadlineLines: 2,
       defaultHeadline: "GAGNEZ 1 AN\nDE POKÉS",
       showPrizeLabels: false,
+      defaultPrimaryColor: "#FFF8E0",
+      defaultSecondaryColor: "#000000",
+      usesSecondaryColor: true,
+      supportsImageCustomization: true,
     },
   ],
 };
@@ -70,7 +90,9 @@ export function createDefaultVisualSupportSettings(
     ?? VISUAL_SUPPORT_TEMPLATES[format][0];
   return {
     templateId: template.id,
-    primaryColor: "#29628F",
+    primaryColor: template.defaultPrimaryColor,
+    secondaryColor: template.defaultSecondaryColor,
+    backgroundImageUrl: "",
     headline: template.defaultHeadline,
     leftLabel: "TOTEBAGS",
     rightLabel: "BATTERIE\nEXTERNE",
@@ -105,7 +127,21 @@ export function normalizeVisualSupportSettings(
   const template = VISUAL_SUPPORT_TEMPLATES[format].find((item) => item.id === value.templateId);
   const isColor = (candidate: unknown): candidate is string =>
     typeof candidate === "string" && /^#[\da-f]{6}$/i.test(candidate);
+  const normalizeImageUrl = (candidate: unknown) => {
+    if (candidate === undefined || candidate === "") return "";
+    if (typeof candidate !== "string" || candidate.length > 2048) return null;
+    try {
+      const url = new URL(candidate);
+      return url.protocol === "https:" && !url.username && !url.password ? candidate : null;
+    } catch {
+      return null;
+    }
+  };
   const headline = normalizeTextLines(value.headline, template?.maxHeadlineLines ?? 0, MAX_HEADLINE_LINE_LENGTH, true);
+  const secondaryColor = value.secondaryColor === undefined
+    ? template?.defaultSecondaryColor ?? null
+    : isColor(value.secondaryColor) ? value.secondaryColor.toUpperCase() : null;
+  const backgroundImageUrl = normalizeImageUrl(value.backgroundImageUrl);
   const leftLabel = normalizeTextLines(value.leftLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
   const rightLabel = normalizeTextLines(value.rightLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
   const bottomLabel = normalizeTextLines(value.bottomLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
@@ -113,6 +149,8 @@ export function normalizeVisualSupportSettings(
   if (
     !template ||
     !isColor(value.primaryColor) ||
+    secondaryColor === null ||
+    backgroundImageUrl === null ||
     headline === null ||
     leftLabel === null ||
     rightLabel === null ||
@@ -124,6 +162,8 @@ export function normalizeVisualSupportSettings(
   return {
     templateId: template.id,
     primaryColor: value.primaryColor.toUpperCase(),
+    secondaryColor,
+    backgroundImageUrl,
     headline,
     leftLabel,
     rightLabel,

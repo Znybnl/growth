@@ -35,6 +35,8 @@ export type VisualSupportTemplateId = "plv-personnalisable" | "flyer-poke-graiss
 export interface VisualSupportSettings {
   templateId: VisualSupportTemplateId;
   primaryColor: string;
+  secondaryColor: string;
+  backgroundImageUrl: string;
   headline: string;
   leftLabel: string;
   rightLabel: string;

@@ -59,6 +59,27 @@ function getOwnedManagedImageObjectPath(imageUrl: string, merchantId: string) {
   return object;
 }
 
+export function isOwnedMerchantImageUrl(imageUrl: string, merchantId: string) {
+  return Boolean(getOwnedManagedImageObjectPath(imageUrl, merchantId));
+}
+
+/** Inline an optimized merchant WebP for the browser SVG and PNG preview. */
+export async function getMerchantVisualSupportImageDataUrl(imageUrl: string, merchantId: string) {
+  const object = getOwnedManagedImageObjectPath(imageUrl, merchantId);
+  if (!object) throw new Error("L’image du support n’est pas autorisée.");
+
+  const { data, error } = await getSupabaseAdmin().storage
+    .from(MERCHANT_IMAGE_BUCKET)
+    .download(object.path);
+  if (error || !data) throw new Error("Impossible de charger l’image du support.");
+  if (data.size === 0 || data.size > MAX_STORED_IMAGE_BYTES) {
+    throw new Error("L’image du support dépasse la taille autorisée.");
+  }
+
+  const imageBuffer = Buffer.from(await data.arrayBuffer());
+  return `data:image/webp;base64,${imageBuffer.toString("base64")}`;
+}
+
 /**
  * Read a merchant-owned optimized logo and inline it as PNG for SVG renderers.
  * SVG rasterizers do not reliably load remote WebP resources; embedding the

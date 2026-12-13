@@ -2,14 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Check, Download, Info, Loader2, Palette, RectangleVertical, Save, Square, Type } from "lucide-react";
+import { ArrowLeft, Check, Download, ImagePlus, Info, Loader2, Palette, RectangleVertical, Save, Square, Trash2, Type } from "lucide-react";
 import QRCode from "qrcode";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 
 import { ActionBar, FormSection, PageHeader, SectionCard, StatusNotice } from "@/components/ui/workspace";
 import type { Campaign, Prize, VisualSupportFormat, VisualSupportSettings, VisualSupportTemplateId } from "@/lib/types";
 import { buildVisualSupportSvg } from "@/lib/visual-support-render";
 import { createDefaultVisualSupportSettings, normalizeCampaignVisualSupports, normalizeVisualSupportSettings, VISUAL_SUPPORT_FORMATS, VISUAL_SUPPORT_TEMPLATES } from "@/lib/visual-supports";
+import { uploadMerchantImageFile } from "@/lib/client-merchant-image-upload";
+import { MERCHANT_IMAGE_ACCEPT } from "@/lib/merchant-image-upload";
 
 type VisualSupportsEditorProps = {
   campaign: Campaign;
@@ -17,15 +19,17 @@ type VisualSupportsEditorProps = {
   settingsEndpoint?: string;
   returnHref: string;
   adminMode?: boolean;
+  adminImageTarget?: { accountMerchantId: string; locationId: string };
 };
 
 type PreviewImage = { blob: Blob; url: string; key: string };
 type LoadedAssets = Partial<Record<VisualSupportFormat, Partial<Record<VisualSupportTemplateId, string>>>>;
-type LoadedQr = { primaryColor: string; dataUrl: string };
+type LoadedQr = { templateId: VisualSupportTemplateId; primaryColor: string; secondaryColor: string; dataUrl: string };
 type ModelQr = { dataUrl: string; error?: boolean };
 type LoadedLogo = { imageUrl: string; dataUrl?: string; error?: string };
+type LoadedFlyerImage = { imageUrl: string; dataUrl?: string; error?: string };
 type AssetFailure = { format: VisualSupportFormat; message: string };
-type QrFailure = { primaryColor: string; message: string };
+type QrFailure = { templateId: VisualSupportTemplateId; primaryColor: string; secondaryColor: string; message: string };
 type RenderFailure = { svg: string; message: string };
 
 async function renderSvgAsPng(svg: string, width: number, height: number) {
@@ -67,7 +71,7 @@ const fieldClass = "mt-1.5 min-h-11 w-full rounded-xl border border-[var(--okado
 const textareaClass = `${fieldClass} min-h-20 resize-y`;
 const MODEL_PREVIEW_COLOR = "#0401AD";
 
-export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, adminMode = false }: VisualSupportsEditorProps) {
+export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, adminMode = false, adminImageTarget }: VisualSupportsEditorProps) {
   const endpoint = settingsEndpoint ?? `/api/campaigns/${encodeURIComponent(campaign.id)}/visual-supports`;
   const [format, setFormat] = useState<VisualSupportFormat>("portrait");
   const [drafts, setDrafts] = useState<Partial<Record<VisualSupportFormat, VisualSupportSettings>>>(
@@ -82,6 +86,9 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const [modelQr, setModelQr] = useState<ModelQr | null>(null);
   const [qrError, setQrError] = useState<QrFailure | null>(null);
   const [loadedLogo, setLoadedLogo] = useState<LoadedLogo | null>(null);
+  const [loadedFlyerImage, setLoadedFlyerImage] = useState<LoadedFlyerImage | null>(null);
+  const [imageUploadError, setImageUploadError] = useState<string | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [preview, setPreview] = useState<PreviewImage | null>(null);
   const [renderFailure, setRenderFailure] = useState<RenderFailure | null>(null);
   const [saveMessage, setSaveMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -95,17 +102,29 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const templates = VISUAL_SUPPORT_TEMPLATES[format];
   const selectedTemplate = templates.find((template) => template.id === settings.templateId) ?? templates[0]!;
   const templateSvg = loadedAssets[format]?.[selectedTemplate.id] ?? null;
-  const qrDataUrl = loadedQr?.primaryColor === settings.primaryColor ? loadedQr.dataUrl : undefined;
+  const qrDataUrl = loadedQr?.templateId === settings.templateId && loadedQr.primaryColor === settings.primaryColor && loadedQr.secondaryColor === settings.secondaryColor
+    ? loadedQr.dataUrl
+    : undefined;
   const assetErrorMessage = assetError?.format === format ? assetError.message : null;
-  const qrErrorMessage = qrError?.primaryColor === settings.primaryColor ? qrError.message : null;
+  const qrErrorMessage = qrError?.templateId === settings.templateId && qrError.primaryColor === settings.primaryColor && qrError.secondaryColor === settings.secondaryColor
+    ? qrError.message
+    : null;
   const logoDataUrl = campaign.logoUrl?.startsWith("data:image/")
     ? campaign.logoUrl
     : loadedLogo && loadedLogo.imageUrl === campaign.logoUrl ? loadedLogo.dataUrl : undefined;
   const logoPending = Boolean(campaign.logoUrl && !campaign.logoUrl.startsWith("data:image/") && !logoDataUrl && !loadedLogo?.error);
-  const settingsAreValid = Boolean(normalizeVisualSupportSettings(settings, format));
+  const customImageDataUrl = loadedFlyerImage?.imageUrl === settings.backgroundImageUrl ? loadedFlyerImage.dataUrl : undefined;
+  const customImageError = loadedFlyerImage?.imageUrl === settings.backgroundImageUrl ? loadedFlyerImage.error : undefined;
+  const customImagePending = Boolean(settings.backgroundImageUrl && !customImageDataUrl && !customImageError);
+  const settingsAreValid = Boolean(
+    normalizeVisualSupportSettings(settings, format),
+  );
+  const canSaveSettings = settingsAreValid &&
+    (!selectedTemplate.supportsImageCustomization || !settings.backgroundImageUrl || Boolean(customImageDataUrl)) &&
+    !isUploadingImage;
 
   const svg = useMemo(() => {
-    if (!templateSvg || !qrDataUrl || logoPending) return null;
+    if (!templateSvg || !qrDataUrl || logoPending || (selectedTemplate.supportsImageCustomization && customImagePending) || isUploadingImage) return null;
     return buildVisualSupportSvg({
       format,
       templateSvg,
@@ -113,8 +132,9 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       qrDataUrl,
       logoDataUrl,
       logoText: campaign.logoText,
+      backgroundImageDataUrl: selectedTemplate.supportsImageCustomization ? customImageDataUrl : undefined,
     });
-  }, [format, templateSvg, settings, qrDataUrl, logoPending, logoDataUrl, campaign.logoText]);
+  }, [format, templateSvg, settings, qrDataUrl, logoPending, logoDataUrl, campaign.logoText, selectedTemplate.supportsImageCustomization, customImageDataUrl, customImagePending, isUploadingImage]);
   const modelQrDataUrl = modelQr?.dataUrl;
   const modelPreviewSources = useMemo<Partial<Record<VisualSupportTemplateId, string>>>(() => {
     if (!modelQrDataUrl) return {};
@@ -127,6 +147,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
         settings: {
           ...createDefaultVisualSupportSettings(format, template.id),
           primaryColor: MODEL_PREVIEW_COLOR,
+          ...(template.usesSecondaryColor ? { secondaryColor: "#FFF8E0" } : {}),
         },
         qrDataUrl: modelQrDataUrl,
         logoText: "Votre enseigne",
@@ -135,7 +156,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     })) as Partial<Record<VisualSupportTemplateId, string>>;
   }, [format, loadedAssets, modelQrDataUrl, templates]);
   const previewIsCurrent = Boolean(svg && preview?.key === svg);
-  const renderMessage = assetErrorMessage ?? qrErrorMessage ?? (svg && renderFailure?.svg === svg ? renderFailure.message : null);
+  const renderMessage = assetErrorMessage ?? qrErrorMessage ?? (selectedTemplate.supportsImageCustomization ? customImageError : null) ?? (selectedTemplate.supportsImageCustomization && customImagePending ? "Chargement de l’image personnalisée…" : null) ?? (svg && renderFailure?.svg === svg ? renderFailure.message : null);
 
   useEffect(() => {
     let active = true;
@@ -161,21 +182,47 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
 
   useEffect(() => {
     let active = true;
+    const usesSecondaryColor = selectedTemplate.usesSecondaryColor;
     void QRCode.toDataURL(`${window.location.origin}/campaign/${campaign.id}`, {
       width: 360,
       margin: 4,
       errorCorrectionLevel: "H",
-      color: { dark: settings.primaryColor, light: "#ffffff" },
+      color: { dark: settings.primaryColor, light: usesSecondaryColor ? settings.secondaryColor : "#FFFFFF" },
     }).then((dataUrl) => {
       if (active) {
-        setLoadedQr({ primaryColor: settings.primaryColor, dataUrl });
+        setLoadedQr({ templateId: settings.templateId, primaryColor: settings.primaryColor, secondaryColor: settings.secondaryColor, dataUrl });
         setQrError(null);
       }
     }).catch(() => {
-      if (active) setQrError({ primaryColor: settings.primaryColor, message: "Le QR code n’a pas pu être préparé." });
+      if (active) setQrError({ templateId: settings.templateId, primaryColor: settings.primaryColor, secondaryColor: settings.secondaryColor, message: "Le QR code n’a pas pu être préparé." });
     });
     return () => { active = false; };
-  }, [campaign.id, settings.primaryColor]);
+  }, [campaign.id, selectedTemplate.usesSecondaryColor, settings.primaryColor, settings.secondaryColor, settings.templateId]);
+
+  useEffect(() => {
+    const imageUrl = settings.backgroundImageUrl;
+    if (!imageUrl) return;
+    let active = true;
+    const query = new URLSearchParams({ url: imageUrl });
+    const adminAccountMerchantId = adminImageTarget?.accountMerchantId;
+    const adminLocationId = adminImageTarget?.locationId;
+    if (adminAccountMerchantId && adminLocationId) {
+      query.set("accountMerchantId", adminAccountMerchantId);
+      query.set("locationId", adminLocationId);
+    }
+    void fetch(`/api/merchant/images?${query}`, { credentials: "same-origin", cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json() as { dataUrl?: string; error?: string };
+        if (!response.ok || !payload.dataUrl?.startsWith("data:image/webp;base64,")) {
+          throw new Error(payload.error ?? "L’image personnalisée n’a pas pu être chargée.");
+        }
+        if (active) setLoadedFlyerImage({ imageUrl, dataUrl: payload.dataUrl });
+      })
+      .catch((error: unknown) => {
+        if (active) setLoadedFlyerImage({ imageUrl, error: error instanceof Error ? error.message : "L’image personnalisée n’a pas pu être chargée." });
+      });
+    return () => { active = false; };
+  }, [adminImageTarget?.accountMerchantId, adminImageTarget?.locationId, settings.backgroundImageUrl]);
 
   useEffect(() => {
     let active = true;
@@ -183,7 +230,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       width: 360,
       margin: 4,
       errorCorrectionLevel: "H",
-      color: { dark: MODEL_PREVIEW_COLOR, light: "#ffffff" },
+      color: { dark: MODEL_PREVIEW_COLOR, light: "#FFF8E0" },
     }).then((dataUrl) => {
       if (active) setModelQr({ dataUrl });
     }).catch(() => {
@@ -245,6 +292,25 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     setSaveMessage(null);
   }
 
+  async function uploadFlyerImage(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setIsUploadingImage(true);
+    setImageUploadError(null);
+    setSaveMessage(null);
+    try {
+      const image = await uploadMerchantImageFile(file, "background", adminImageTarget);
+      setLoadedFlyerImage(null);
+      updateSettings({ backgroundImageUrl: image.url });
+    } catch (error) {
+      setImageUploadError(error instanceof Error ? error.message : "Import de l’image impossible.");
+    } finally {
+      setIsUploadingImage(false);
+    }
+  }
+
   function chooseFormat(nextFormat: VisualSupportFormat) {
     setFormat(nextFormat);
     setSaveMessage(null);
@@ -256,11 +322,16 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     const headline = settings.headline === selectedTemplate.defaultHeadline
       ? nextTemplate.defaultHeadline
       : settings.headline.split("\n").slice(0, nextTemplate.maxHeadlineLines).map((line) => line.slice(0, 12)).join("\n");
-    updateSettings({ templateId, headline });
+    updateSettings({
+      templateId,
+      headline,
+      primaryColor: settings.primaryColor === selectedTemplate.defaultPrimaryColor ? nextTemplate.defaultPrimaryColor : settings.primaryColor,
+      secondaryColor: settings.secondaryColor === selectedTemplate.defaultSecondaryColor ? nextTemplate.defaultSecondaryColor : settings.secondaryColor,
+    });
   }
 
   async function saveSettings() {
-    if (isSaving) return;
+    if (isSaving || !canSaveSettings) return;
     const validated = normalizeVisualSupportSettings(settings, format);
     if (!validated) {
       setSaveMessage({ kind: "error", text: "Vérifiez les limites de texte avant d’enregistrer." });
@@ -370,6 +441,36 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
                 </span>
               </label>
 
+              {selectedTemplate.usesSecondaryColor ? <label htmlFor="plv-secondary-color" className="block text-sm font-medium text-charcoal">
+                <span className="inline-flex items-center gap-2"><Palette size={16} className="text-aubergine" aria-hidden="true" /> Couleur secondaire</span>
+                <span className="mt-1.5 flex h-11 items-center gap-3 rounded-xl border border-[var(--okado-border-control)] bg-white px-2.5">
+                  <input id="plv-secondary-color" type="color" aria-label="Couleur secondaire" value={settings.secondaryColor} onChange={(event) => updateSettings({ secondaryColor: event.target.value.toUpperCase() })} className="size-8 cursor-pointer rounded border-0 bg-transparent p-0" />
+                  <span className="font-mono text-xs uppercase text-ash">{settings.secondaryColor}</span>
+                </span>
+              </label> : null}
+
+              {selectedTemplate.supportsImageCustomization ? <div>
+                <p className="text-sm font-medium text-charcoal">Image principale</p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--okado-border-control)] bg-white p-3">
+                  {customImageDataUrl ? (
+                    <Image src={customImageDataUrl} alt="Image principale personnalisée" width={160} height={96} unoptimized className="h-16 w-28 rounded-lg object-cover" />
+                  ) : <span className="flex h-16 w-28 items-center justify-center rounded-lg bg-[var(--okado-surface-muted)] px-2 text-center text-xs text-ash">{settings.backgroundImageUrl ? "Chargement de l’image…" : "Image fournie avec le modèle"}</span>}
+                  <label className={`${secondaryClass} cursor-pointer ${isUploadingImage ? "pointer-events-none opacity-60" : ""}`}>
+                    {isUploadingImage ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <ImagePlus size={16} aria-hidden="true" />}
+                    {isUploadingImage ? "Import en cours…" : settings.backgroundImageUrl ? "Remplacer l’image" : "Choisir une image"}
+                    <input type="file" accept={MERCHANT_IMAGE_ACCEPT} onChange={(event) => void uploadFlyerImage(event)} disabled={isUploadingImage} className="sr-only" aria-label="Choisir une image pour le flyer" />
+                  </label>
+                  {settings.backgroundImageUrl ? <button type="button" className={secondaryClass} onClick={() => {
+                    setLoadedFlyerImage(null);
+                    setImageUploadError(null);
+                    updateSettings({ backgroundImageUrl: "" });
+                  }} disabled={isUploadingImage}><Trash2 size={16} aria-hidden="true" /> Rétablir l’image du modèle</button> : null}
+                </div>
+                <p className="mt-1 text-xs font-normal text-ash">PNG, JPEG ou WebP · 4 Mo maximum.</p>
+                {imageUploadError ? <p role="alert" className="mt-2 text-sm font-medium text-coral-alert">{imageUploadError}</p> : null}
+                {customImageError ? <p role="alert" className="mt-2 text-sm font-medium text-coral-alert">{customImageError}</p> : null}
+              </div> : null}
+
               <label htmlFor="plv-headline" className="block text-sm font-medium text-charcoal">
                 <span className="inline-flex items-center gap-2"><Type size={16} className="text-aubergine" aria-hidden="true" /> Titre principal</span>
                 <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={selectedTemplate.maxHeadlineLines} maxLength={selectedTemplate.maxHeadlineLines * 13 - 1} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value })} aria-describedby="plv-headline-help" />
@@ -401,7 +502,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
             {saveMessage ? <StatusNotice tone={saveMessage.kind === "error" ? "danger" : "success"} className="mt-4">{saveMessage.text}</StatusNotice> : null}
             <ActionBar className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--okado-border-subtle)] pt-4">
               <span className="text-sm text-ash">{isDirty ? "Modifications non enregistrées" : "Personnalisation enregistrée"}</span>
-              <button type="button" className={actionClass} onClick={() => void saveSettings()} disabled={!isDirty || !settingsAreValid || isSaving}>
+              <button type="button" className={actionClass} onClick={() => void saveSettings()} disabled={!isDirty || !canSaveSettings || isSaving}>
                 {isSaving ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
                 {isSaving ? "Enregistrement…" : "Enregistrer"}
               </button>

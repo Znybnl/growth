@@ -5,6 +5,11 @@ import { assertTrustedMutationRequest, getRequestSecurityErrorStatus } from "@/l
 import { getCampaignPerformance, updateCampaignVisualSupportSettings } from "@/lib/store";
 import { normalizeVisualSupportSettings, VISUAL_SUPPORT_FORMATS } from "@/lib/visual-supports";
 import type { VisualSupportFormat } from "@/lib/types";
+import {
+  deleteMerchantImagesIfUnreferenced,
+  getCampaignMerchantImageUrls,
+  isOwnedMerchantImageUrl,
+} from "@/lib/merchant-image-storage";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -32,6 +37,10 @@ export async function POST(request: Request, { params }: RouteContext) {
     if (!performance || performance.campaign.merchantId !== session.merchant.id) {
       return NextResponse.json({ error: "Jeu introuvable." }, { status: 404 });
     }
+    if (settings.backgroundImageUrl && !isOwnedMerchantImageUrl(settings.backgroundImageUrl, session.merchant.id)) {
+      return NextResponse.json({ error: "Image de campagne non autorisée." }, { status: 400 });
+    }
+    const previousImageUrls = await getCampaignMerchantImageUrls(session.merchant.id, id).catch(() => []);
 
     await updateCampaignVisualSupportSettings(
       id,
@@ -39,6 +48,8 @@ export async function POST(request: Request, { params }: RouteContext) {
       settings,
       session.merchant.id,
     );
+    try { await deleteMerchantImagesIfUnreferenced(previousImageUrls); }
+    catch { /* Keep a successful settings save independent from best-effort cleanup. */ }
     return NextResponse.json({ campaignId: id });
   } catch (error) {
     return NextResponse.json(

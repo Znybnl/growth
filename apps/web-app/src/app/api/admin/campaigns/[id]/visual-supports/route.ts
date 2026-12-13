@@ -7,6 +7,11 @@ import { assertTrustedMutationRequest, getRequestSecurityErrorStatus } from "@/l
 import { updateCampaignVisualSupportSettings } from "@/lib/store";
 import { normalizeVisualSupportSettings, VISUAL_SUPPORT_FORMATS } from "@/lib/visual-supports";
 import type { VisualSupportFormat } from "@/lib/types";
+import {
+  deleteMerchantImagesIfUnreferenced,
+  getCampaignMerchantImageUrls,
+  isOwnedMerchantImageUrl,
+} from "@/lib/merchant-image-storage";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -36,6 +41,10 @@ export async function POST(request: Request, { params }: RouteContext) {
     if (!settings) {
       return NextResponse.json({ error: "Les paramètres du support sont invalides." }, { status: 400 });
     }
+    if (settings.backgroundImageUrl && !isOwnedMerchantImageUrl(settings.backgroundImageUrl, context.targetLocationId)) {
+      return NextResponse.json({ error: "Image de campagne non autorisée." }, { status: 400 });
+    }
+    const previousImageUrls = await getCampaignMerchantImageUrls(context.targetLocationId, id).catch(() => []);
 
     await updateCampaignVisualSupportSettings(
       id,
@@ -43,6 +52,8 @@ export async function POST(request: Request, { params }: RouteContext) {
       settings,
       context.targetLocationId,
     );
+    try { await deleteMerchantImagesIfUnreferenced(previousImageUrls); }
+    catch { /* Keep a successful settings save independent from best-effort cleanup. */ }
     return NextResponse.json({ campaignId: id });
   } catch (error) {
     return NextResponse.json(

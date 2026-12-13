@@ -115,10 +115,34 @@ function mixColors(background: string, foreground: string, amount: number) {
   return `#${backgroundRgb.map((channel, index) => Math.round(channel * (1 - amount) + (foregroundRgb[index] ?? 0) * amount).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
-function tintBackground(svg: string, color: string) {
+function tintBackground(svg: string, color: string, useExactColor: boolean) {
+  const fill = useExactColor ? color : mixColors("#FFFFFF", color, 0.06);
   return svg.replace(/(<rect\b[^>]*\bid="background"[^>]*\bfill=")(#[\da-f]{6})("[^>]*\/?\s*>)/i, (_match, before: string, base: string, after: string) => {
-    return `${before}${mixColors(base, color, 0.18)}${after}`;
+    void base;
+    return `${before}${fill}${after}`;
   });
+}
+
+function setElementFill(svg: string, id: string, color: string, attributes = ["fill"]) {
+  const pattern = new RegExp(`(<(?:g|rect)\\b[^>]*\\bid="${id}"[^>]*>)`);
+  return svg.replace(pattern, (tag) => attributes.reduce((updated, attribute) => {
+    const colorAttribute = new RegExp(`(\\s${attribute}=")[^"]*"`);
+    return colorAttribute.test(updated)
+      ? updated.replace(colorAttribute, `$1${color}"`)
+      : updated.replace(/>$/, ` ${attribute}="${color}">`);
+  }, tag));
+}
+
+function setPokeFlyerColors(svg: string, settings: VisualSupportSettings) {
+  svg = setElementFill(svg, "headline-text", settings.primaryColor, ["fill", "stroke"]);
+  svg = setElementFill(svg, "highlight", settings.secondaryColor);
+  svg = setElementFill(svg, "qr-frame", settings.secondaryColor);
+  return setElementFill(svg, "qr-background", settings.secondaryColor);
+}
+
+function setPhoto(svg: string, imageDataUrl?: string) {
+  if (!imageDataUrl) return svg;
+  return svg.replace(/(<image\b[^>]*\bid="photo"[^>]*\bhref=")[^"]*("[^>]*\/?\s*>)/, (_match, before: string, after: string) => `${before}${escapeXml(imageDataUrl)}${after}`);
 }
 
 function setRootAttributes(svg: string, width: number, height: number, color: string) {
@@ -235,7 +259,7 @@ function setLogo(svg: string, logoDataUrl?: string, logoText?: string) {
   return svg;
 }
 
-function setQrCode(svg: string, qrDataUrl: string) {
+function setQrCode(svg: string, qrDataUrl: string, insetPx: number) {
   const pattern = /(<svg\b[^>]*\bid="qr-viewport"[^>]*>)[\s\S]*?(<\/svg>)/;
   const match = svg.match(pattern);
   if (!match) throw new Error("Le modèle PLV ne contient pas la zone QR.");
@@ -249,8 +273,8 @@ function setQrCode(svg: string, qrDataUrl: string) {
   if (![width, height, boxWidth, boxHeight].every(Number.isFinite) || width <= 0 || height <= 0) {
     throw new Error("Les dimensions de la zone QR sont invalides.");
   }
-  const insetX = 5 * boxWidth / width;
-  const insetY = 5 * boxHeight / height;
+  const insetX = insetPx * boxWidth / width;
+  const insetY = insetPx * boxHeight / height;
   const image = `<image id="qr-image" href="${escapeXml(qrDataUrl)}" x="${insetX}" y="${insetY}" width="${boxWidth - insetX * 2}" height="${boxHeight - insetY * 2}" preserveAspectRatio="none"/>`;
   const cleanedSvg = svg.replace(/<image\b[^>]*\bid="qr-image"[^>]*\/>/, "");
   return cleanedSvg.replace(pattern, (_match, start: string, end: string) => `${start}${image}${end}`);
@@ -263,18 +287,24 @@ export function buildVisualSupportSvg(input: {
   qrDataUrl: string;
   logoDataUrl?: string;
   logoText?: string;
+  backgroundImageDataUrl?: string;
 }) {
   const dimensions = VISUAL_SUPPORT_FORMATS[input.format];
-  const headlineLines = lines(input.settings.headline, input.settings.templateId.startsWith("flyer-poke-") ? 2 : 3);
+  const isPokeFlyer = input.settings.templateId.startsWith("flyer-poke-");
+  const headlineLines = lines(input.settings.headline, isPokeFlyer ? 2 : 3);
   let svg = input.templateSvg.replace(
     /(<title\b[^>]*>)[\s\S]*?(<\/title>)/,
     (_match, opening: string, closing: string) => `${opening}${escapeXml(headlineLines.join(" ").toLocaleUpperCase("fr-FR"))}${closing}`,
   );
   svg = setRootAttributes(svg, dimensions.width, dimensions.height, input.settings.primaryColor);
-  svg = tintBackground(svg, input.settings.primaryColor);
+  svg = tintBackground(svg, input.settings.primaryColor, isPokeFlyer);
+  if (isPokeFlyer) {
+    svg = setPokeFlyerColors(svg, input.settings);
+    svg = setPhoto(svg, input.backgroundImageDataUrl);
+  }
   svg = setHeadline(svg, input.settings, input.format);
   svg = setLabels(svg, input.settings);
   svg = setLogo(svg, input.logoDataUrl, input.logoText);
-  svg = setQrCode(svg, input.qrDataUrl);
+  svg = setQrCode(svg, input.qrDataUrl, input.settings.templateId === "plv-personnalisable" ? 12 : 5);
   return svg;
 }
