@@ -53,7 +53,8 @@ test("découverte : consentement compact, menu et présentation produit @visual-
         await section.screenshot({ path: info.outputPath(`${id}-${width}x${height}.png`), style: "header.sticky { visibility: hidden !important; }" });
       }
       await expect(page.locator("#suivi")).not.toContainText("INDICATEURS ILLUSTRATIFS");
-      await expect(page.locator("#suivi").getByRole("link", { name: "Agrandir l’illustration du tableau de bord" })).toHaveAttribute("target", "_blank");
+      await expect(page.locator("#suivi").getByTestId("merchant-dashboard-illustration")).toHaveAttribute("alt", "");
+      await expect(page.locator("#suivi").getByRole("link", { name: "Agrandir l’illustration du tableau de bord" })).toHaveCount(0);
       expect(calls).toEqual([]);
     } finally { await context.close(); }
   }
