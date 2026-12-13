@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 import { selectWizardStep } from "./helpers/wizard-step";
 import { openWizardPreviewFrame } from "./helpers/wizard-preview";
@@ -8,6 +8,13 @@ test.beforeEach(async ({ page, context, baseURL }) => {
   await page.route(/https:\/\//, route => route.abort());
   await page.route("**/api/**", route => route.fulfill({ json: { campaign: { actions: [] }, suggestions: [], items: [], assets: {} } }));
 });
+
+async function openWizardThematicTemplates(page: Page) {
+  const panel = page.locator("#wizard-appearance-templates");
+  if (!(await panel.getAttribute("open"))) await panel.locator("summary").click();
+  await panel.getByTestId("template-filter-thematic").click();
+  return panel.getByTestId("template-gallery-grid");
+}
 
 test("Sunset Drive : typographie, fond, lots et interaction", async ({ page }, info) => {
   for (const width of [320, 390]) {
@@ -102,7 +109,8 @@ test("@visual-1280 Sunset Drive dans les éditeurs", async ({ page }, info) => {
   for (const mode of ["wizard-responsive-edit", "editor-prize-budget"]) {
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=classic&business=travel`);
     if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
-    const card = page.getByTestId("travel-template-options").getByRole("button", { name: /Sunset Drive/ });
+    const options = mode.startsWith("wizard") ? await openWizardThematicTemplates(page) : page.getByTestId("travel-template-options");
+    const card = options.getByRole("button", { name: /Sunset Drive/ });
     await card.click();
     await expect(card).toHaveAttribute("aria-pressed", "true");
     await card.scrollIntoViewIfNeeded();
@@ -118,7 +126,8 @@ test("Sunset Drive disponible hors secteur Voyage et taille du titre modifiable"
   for (const mode of ["wizard-responsive-edit", "editor-prize-budget"]) {
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=classic&business=retail`);
     if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
-    const card = page.getByTestId("classic-template-options").getByRole("button", { name: /Sunset Drive/ });
+    const options = mode.startsWith("wizard") ? await openWizardThematicTemplates(page) : page.getByTestId("classic-template-options");
+    const card = options.getByRole("button", { name: /Sunset Drive/ });
     await card.click();
     await expect(card).toHaveAttribute("aria-pressed", "true");
   }
