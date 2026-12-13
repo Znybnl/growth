@@ -2535,6 +2535,7 @@ export function CampaignWizard({
               </nav>
               <CampaignTemplateGalleryPanel
                 gameType={draft.gameType}
+                selectedTemplateId={draft.presentation.layout.templateId}
                 selectedTemplateName={campaignTemplateGalleryLabel(draft.presentation.layout.templateId, draft.gameType)}
                 initialOpen={!isEditing}
               >
@@ -2558,14 +2559,14 @@ export function CampaignWizard({
               ) : null}
               {draft.gameType === "wheel" && merchant.industry === "Agences de voyage" ? <section aria-labelledby="travel-templates-heading">
                 <h3 id="travel-templates-heading" className="mb-3 text-base font-semibold text-carbon">Modèles Voyage</h3>
-                <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3" data-testid="travel-template-options">
+                <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3" data-testid="travel-template-options">
                   {TRAVEL_WHEEL_THEMES.map(theme => <GameTemplateCard key={theme.id} label={theme.name} description={theme.description} selected={draft.presentation.layout.templateId === theme.id} onSelect={() => selectBeautyWheelTemplate(theme.id)}>
                     <WheelTemplateThumbnail templateId={theme.id} card />
                   </GameTemplateCard>)}
                 </div>
               </section> : null}
               <h3 className="text-base font-semibold text-carbon">Autres modèles</h3>
-              <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3" data-testid="classic-template-options">
+              <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3" data-testid="classic-template-options">
                 {draft.gameType === "scratch" && merchant.industry !== "Agences de voyage" ? <TravelScratchTemplateCard theme={travelScratchTheme("travel-scratch-sunset-drive")!} selectedTemplateId={draft.presentation.layout.templateId} onSelect={selectBeautyScratchTemplate} /> : null}
                 {draft.gameType === "wheel" && merchant.industry !== "Agences de voyage" ? <GameTemplateCard label="Sunset Drive" description="Promenade au soleil couchant et roue corail" selected={draft.presentation.layout.templateId === "travel-sunset-drive"} onSelect={() => selectBeautyWheelTemplate("travel-sunset-drive")}><WheelTemplateThumbnail templateId="travel-sunset-drive" card /></GameTemplateCard> : null}
                 {(

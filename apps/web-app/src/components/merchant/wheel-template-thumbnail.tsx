@@ -71,7 +71,7 @@ function signatureThumbnailSlice(index: number) {
 
 function SignatureFlatThumbnailWheel({ card }: { card: boolean }) {
   const className = card
-    ? "absolute -bottom-5 -right-3 h-32 w-32 overflow-visible"
+    ? "relative mt-auto mb-2 block h-auto w-[82%] max-w-[190px] overflow-visible"
     : "h-28 w-28 overflow-visible";
 
   return (
@@ -122,7 +122,7 @@ function SignatureFlatThumbnailWheel({ card }: { card: boolean }) {
 /** Static composition of the public Modern wheel: blue/white sectors, gifts,
  * blue ring, rounded white pointer and hand in the center. No nested button. */
 function ModernThumbnailWheel() {
-  return <svg data-testid="modern-thumbnail-wheel" viewBox="0 0 128 132" className="absolute -bottom-5 -right-3 h-32 w-32 overflow-visible" aria-hidden="true">
+  return <svg data-testid="modern-thumbnail-wheel" viewBox="0 0 128 132" className="relative mt-auto mb-2 block h-auto w-[82%] max-w-[190px] overflow-visible" aria-hidden="true">
     <circle cx="64" cy="68" r="60" fill="white" />
     <circle cx="64" cy="68" r="57" fill="none" stroke="#073f78" strokeWidth="1.6" />
     {Array.from({ length: 8 }, (_, index) => {
@@ -144,10 +144,10 @@ function ModernThumbnailWheel() {
 
 export function WheelTemplateThumbnail({ templateId, card = false }: { templateId: GamePageTemplateId; card?: boolean }) {
   if (isChristmasWheelTemplate(templateId)) return <ChristmasTemplateThumbnail templateId={templateId} card={card} />;
-  if (templateId === "halloween-gold") return <div aria-hidden="true" data-testid="wheel-template-thumbnail-halloween-gold" className={`relative overflow-hidden bg-black ${card ? "h-full px-4 pt-3" : "mb-3 flex h-28 items-center justify-center rounded-xl"}`}>
+  if (templateId === "halloween-gold") return <div aria-hidden="true" data-testid="wheel-template-thumbnail-halloween-gold" className={`relative overflow-hidden bg-black ${card ? "flex h-full flex-col items-center px-3 pt-3 text-center" : "mb-3 flex h-28 items-center justify-center rounded-xl"}`}>
     <Image src={HALLOWEEN_WHEEL_BACKGROUND} alt="" fill sizes="220px" className="object-cover" />
-    {card ? <div className="relative z-10 max-w-[44%] text-[#f8f6ef]"><div className="min-h-[20px] text-[8px] font-semibold uppercase leading-[1.15] tracking-[0.06em]">Votre établissement</div><div data-testid="template-sample-heading" className="mt-3 font-cormorant text-[20px] leading-[1.05] text-[#ecac52]">Tournez<br />la roue</div><div className="mt-2 font-serif text-[8px] leading-[1.35] text-[#ecac52]">Une surprise exclusive vous attend — Spécial Halloween</div></div> : null}
-    <div className={card ? "absolute -bottom-4 -right-3 w-32" : "relative w-[94px] pt-2"}><HalloweenWheelVisual segments={Array.from({ length: 6 }, (_, index) => ({ id: `thumbnail-${index}`, label: "Cadeau", tone: "win" as const }))} interactive={false} /></div>
+    {card ? <div className="relative z-10 w-full text-center text-[#f8f6ef]"><div className="min-h-[18px] text-[8px] font-semibold uppercase leading-[1.15] tracking-[0.06em]">Votre établissement</div><div data-testid="template-sample-heading" className="mt-2 font-cormorant text-[20px] leading-[1.05] text-[#ecac52]">Tournez la roue</div><div className="mt-1 font-serif text-[8px] leading-[1.35] text-[#ecac52]">Une surprise exclusive vous attend — Spécial Halloween</div></div> : null}
+    <div className={card ? "relative mt-auto mb-2 w-[82%] max-w-[190px]" : "relative w-[94px] pt-2"}><HalloweenWheelVisual segments={Array.from({ length: 6 }, (_, index) => ({ id: `thumbnail-${index}`, label: "Cadeau", tone: "win" as const }))} interactive={false} /></div>
   </div>;
   const style = THUMBNAIL_STYLES[templateId];
   if (!style) return null;
@@ -163,16 +163,16 @@ export function WheelTemplateThumbnail({ templateId, card = false }: { templateI
     <div
       aria-hidden="true"
       data-testid={`wheel-template-thumbnail-${templateId}`}
-      className={`relative overflow-hidden ${card ? "h-full px-4 pt-3" : "mb-3 flex h-28 items-center justify-center rounded-xl"}`}
+      className={`relative overflow-hidden ${card ? "flex h-full flex-col items-center px-3 pt-3 text-center" : "mb-3 flex h-28 items-center justify-center rounded-xl"}`}
       style={{ background: style.background }}
     >
       {templateId !== "restaurant-pop" ? <span className="absolute -right-4 -top-8 h-28 w-28 rounded-full opacity-30 blur-2xl" style={{ backgroundColor: style.marker }} /> : null}
-      {card ? <div className="relative z-10 max-w-[44%]" style={{ color: templateId === "classic" || templateId === "cocorico-wheel" || templateId === "cosmic-orbit" ? "#ffffff" : style.center }}>
-        <div className="min-h-[20px] text-[8px] font-semibold uppercase leading-[1.15] tracking-[0.06em]">Votre établissement</div>
-        <div data-testid="template-sample-heading" className="mt-3 text-[18px] font-bold leading-[1.08]" style={{ fontFamily: textFontFamily(templateId === "classic" ? "poppins" : (templateId === "restaurant-pop" || templateId === "signature-glossy") ? "lato" : templateId === "rose-institut" ? "playfair" : "fredoka") }}>Jouez &amp;<br />gagnez</div>
-        <div data-testid="template-sample-subtitle" className="mt-2 text-[8px] leading-[1.35] opacity-90">De belles surprises vous attendent lors de votre prochaine visite</div>
+      {card ? <div className="relative z-10 w-full text-center" style={{ color: templateId === "classic" || templateId === "cocorico-wheel" || templateId === "cosmic-orbit" ? "#ffffff" : style.center }}>
+        <div className="min-h-[18px] text-[8px] font-semibold uppercase leading-[1.15] tracking-[0.06em]">Votre établissement</div>
+        <div data-testid="template-sample-heading" className="mt-2 text-[18px] font-bold leading-[1.08]" style={{ fontFamily: textFontFamily(templateId === "classic" ? "poppins" : (templateId === "restaurant-pop" || templateId === "signature-glossy") ? "lato" : templateId === "rose-institut" ? "playfair" : "fredoka") }}>Jouez &amp; gagnez</div>
+        <div data-testid="template-sample-subtitle" className="mx-auto mt-1 max-w-[88%] text-[8px] leading-[1.25] opacity-90">De belles surprises vous attendent lors de votre prochaine visite</div>
       </div> : null}
-      {templateId === "restaurant-pop" ? <SignatureFlatThumbnailWheel card={card} /> : card && templateId === "cocorico-wheel" ? <ModernThumbnailWheel /> : <div className={`shrink-0 rounded-full border-[5px] ${card ? "absolute -bottom-5 -right-3 h-32 w-32" : overflowingWheel ? "absolute top-9 h-[126px] w-[126px]" : "relative h-[88px] w-[88px]"}`} style={wheelStyle}>
+      {templateId === "restaurant-pop" ? <SignatureFlatThumbnailWheel card={card} /> : card && templateId === "cocorico-wheel" ? <ModernThumbnailWheel /> : <div className={`shrink-0 rounded-full border-[5px] ${card ? "relative mt-auto mb-2 aspect-square w-[82%] max-w-[190px]" : overflowingWheel ? "absolute top-9 h-[126px] w-[126px]" : "relative h-[88px] w-[88px]"}`} style={wheelStyle}>
         <span
           className="absolute -top-[9px] left-1/2 z-10 h-[19px] w-[18px] -translate-x-1/2"
           style={{ backgroundColor: style.marker, clipPath: "polygon(8% 0,92% 0,50% 100%)", filter: "drop-shadow(0 2px 2px rgba(15,23,42,.28))" }}

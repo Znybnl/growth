@@ -12,7 +12,7 @@ export function SeasonalScratchThumbnail({ templateId, card = false }: { templat
   const brushClipPath = isFestiveBrush ? SMOOTH_FESTIVE_BRUSH_CLIP_PATH : BRUSH_CLIP_PATH;
   return <div aria-hidden="true" data-testid={`scratch-template-thumbnail-${templateId}`} style={{ position: "relative" }} className={`relative flex items-center justify-center overflow-hidden p-2 ${card ? "h-full" : "mb-3 h-[148px] rounded-xl"}`}>
     <Image src={theme.background} alt="" fill sizes="240px" className="object-cover" />
-    <div style={{ position: "relative" }} className="relative flex h-[144px] w-[96px] flex-col items-center overflow-hidden rounded-xl border border-white/70 px-2 pb-2 pt-3 text-center shadow-lg">
+      <div style={{ position: "relative" }} className={`relative flex flex-col items-center overflow-hidden rounded-xl border border-white/70 px-2 pb-2 pt-3 text-center shadow-lg ${card ? "h-[82%] w-[62%]" : "h-[144px] w-[96px]"}`}>
       <Image src={theme.background} alt="" fill sizes="96px" className="object-cover" />
       <div className="relative z-10 flex flex-col items-center" style={{ color: theme.text }}>
         <span className="font-cormorant text-[6px]" style={{ color: theme.logo }}>Votre établissement</span>

@@ -16,7 +16,7 @@ export function TravelScratchTemplateGallery({
       <h3 id="travel-scratch-templates-title" className="text-base font-semibold text-carbon">
         Modèles Voyage
       </h3>
-      <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3" data-testid="travel-scratch-template-options">
+      <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3" data-testid="travel-scratch-template-options">
         {TRAVEL_SCRATCH_THEMES.map((theme) => <TravelScratchTemplateCard key={theme.id} theme={theme} selectedTemplateId={selectedTemplateId} onSelect={onSelect} />)}
       </div>
     </section>
@@ -33,7 +33,7 @@ export function TravelScratchTemplateCard({ theme, selectedTemplateId, onSelect 
           >
             <div className="relative flex h-full items-center justify-center overflow-hidden bg-cover bg-center p-2" style={{ backgroundImage: `url("${theme.artwork}")` }}>
               <div aria-hidden="true" className="absolute inset-0 bg-black/5" />
-              <div className="relative flex h-[144px] w-[96px] shrink-0 flex-col items-center overflow-hidden rounded-[11px] border border-white/80 bg-cover bg-center px-2 pb-2 pt-3 text-center shadow-[0_9px_22px_rgba(33,28,41,.28)]" style={{ backgroundImage: `url("${theme.artwork}")`, color: theme.text }}>
+              <div className="relative flex h-[84%] w-[66%] shrink-0 flex-col items-center overflow-hidden rounded-[11px] border border-white/80 bg-cover bg-center px-2 pb-2 pt-3 text-center shadow-[0_9px_22px_rgba(33,28,41,.28)]" style={{ backgroundImage: `url("${theme.artwork}")`, color: theme.text }}>
                 <span className={`${theme.fontClass} max-w-full truncate text-[5px] font-semibold`}>Votre établissement</span>
                 <span className={`${theme.fontClass} mt-2 line-clamp-2 max-w-full text-[11px] font-semibold leading-[1.05]`}>{theme.sampleHeadline}</span>
                 <span className="mt-1 max-w-full line-clamp-2 text-[4px] leading-tight">{theme.sampleSubline}</span>

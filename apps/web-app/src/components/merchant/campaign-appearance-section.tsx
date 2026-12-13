@@ -23,7 +23,7 @@ export function CampaignAppearanceSection({
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-[16px] px-4 py-3 text-sm font-semibold text-[#182033] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aubergine [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="block">{title}</span>
-          <span className="mt-0.5 block truncate text-xs font-normal text-[#526078] group-open:hidden">{summary}</span>
+          <span className="mt-0.5 block min-w-0 text-xs font-normal text-[#526078] group-open:hidden">{summary}</span>
         </span>
         <ChevronDown className="size-4 shrink-0 text-[#526078] transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>

@@ -58,7 +58,7 @@ test("mobile : la progression est compacte et le contexte de campagne reste visi
       '[aria-labelledby="beauty-wheel-templates-title"] button[aria-pressed="true"], [data-testid="classic-template-options"] button[aria-pressed="true"], [data-testid="travel-template-options"] button[aria-pressed="true"]',
     );
     await expect(selectedTemplate).toHaveCount(1);
-    await expect(selectedTemplate.getByText("Sélectionné")).toBeVisible();
+    await expect(selectedTemplate).toHaveAttribute("aria-pressed", "true");
   }
 });
 

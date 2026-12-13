@@ -125,7 +125,7 @@ export function ScratchTemplateThumbnail({ templateId, card = false }: { templat
         <span className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_13%_22%,#ec8b55_0_2px,transparent_2.5px),radial-gradient(circle_at_83%_24%,#f0bf45_0_2px,transparent_2.5px),radial-gradient(circle_at_20%_77%,#8a9b70_0_2px,transparent_2.5px),radial-gradient(circle_at_84%_73%,#df8875_0_2px,transparent_2.5px)]" />
       ) : null}
       <span
-        className="relative flex h-full w-[91px] flex-col items-center overflow-hidden rounded-[11px] border border-white/80 px-2.5 pb-2.5 pt-3 shadow-[0_9px_22px_rgba(33,28,41,.2)]"
+        className={`relative flex flex-col items-center overflow-hidden rounded-[11px] border border-white/80 px-2.5 pb-2.5 pt-3 shadow-[0_9px_22px_rgba(33,28,41,.2)] ${card ? "h-[92%] w-[68%]" : "h-full w-[91px]"}`}
         style={{ background: template.ticket }}
       >
         {isVault ? (

@@ -10,13 +10,13 @@ export function BeautyScratchTemplateGallery({
 }) {
   return <section aria-labelledby="beauty-scratch-templates-title" className="space-y-3">
     <h3 id="beauty-scratch-templates-title" className="text-base font-semibold text-carbon">Modèles Beauté</h3>
-    <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3">
+    <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
       {BEAUTY_SCRATCH_TEMPLATES.map(template => <GameTemplateCard key={template.id}
         label={template.name} description={template.description}
         selected={selectedTemplateId === template.id} onSelect={() => onSelect(template.id)}>
-        <div aria-hidden="true" className="flex h-full items-center justify-center bg-cover bg-center p-2"
+        <div aria-hidden="true" className="relative flex h-full items-center justify-center overflow-hidden bg-cover bg-center p-2"
           style={{ backgroundImage: `url("${template.background}")` }}>
-          <div className="flex h-[144px] w-[96px] shrink-0 flex-col items-center overflow-hidden rounded-[11px] border border-white/80 bg-cover bg-center px-2 pb-2 pt-3 text-center shadow-[0_9px_22px_rgba(33,28,41,.2)]"
+          <div className="relative flex h-[84%] w-[66%] shrink-0 flex-col items-center overflow-hidden rounded-[11px] border border-white/80 bg-cover bg-center px-2 pb-2 pt-3 text-center shadow-[0_9px_22px_rgba(33,28,41,.2)]"
             style={{ backgroundImage: `url("${template.background}")`, color: template.text }}>
             <span className={`${template.fontClass} max-w-full truncate text-[5px] font-semibold`}>Votre établissement</span>
             <span className={`${template.fontClass} mt-2 max-w-full text-[12px] leading-[1.05]`}>Grattez &amp;<br />gagnez</span>
