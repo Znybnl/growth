@@ -1,0 +1,79 @@
+{
+  "url": "http://127.0.0.1:3210/",
+  "commit": "39335796df037f0e7f875b74671b7033413b01bb",
+  "capturedAt": "2026-12-13T09:53:29.887Z",
+  "viewports": [
+    {
+      "viewport": "1920x1080",
+      "directory": "1920x1080",
+      "manropeLoaded": true,
+      "sectionImages": 46,
+      "brokenSectionImages": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1440x900",
+      "directory": "1440x900",
+      "manropeLoaded": true,
+      "sectionImages": 46,
+      "brokenSectionImages": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1280x720",
+      "directory": "1280x720",
+      "manropeLoaded": true,
+      "sectionImages": 46,
+      "brokenSectionImages": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1280x600",
+      "directory": "1280x600",
+      "manropeLoaded": true,
+      "sectionImages": 46,
+      "brokenSectionImages": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1152x900",
+      "directory": "1152x900",
+      "manropeLoaded": true,
+      "sectionImages": 46,
+      "brokenSectionImages": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1024x900",
+      "directory": "1024x900",
+      "manropeLoaded": true,
+      "sectionImages": 46,
+      "brokenSectionImages": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "768x1024",
+      "directory": "768x1024",
+      "manropeLoaded": true,
+      "sectionImages": 46,
+      "brokenSectionImages": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "390x844",
+      "directory": "390x844",
+      "manropeLoaded": true,
+      "sectionImages": 46,
+      "brokenSectionImages": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "320x844",
+      "directory": "320x844",
+      "manropeLoaded": true,
+      "sectionImages": 46,
+      "brokenSectionImages": 0,
+      "horizontalOverflow": false
+    }
+  ]
+}

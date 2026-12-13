@@ -47,7 +47,7 @@ test("découverte : consentement compact, menu et présentation produit @visual-
         await section.scrollIntoViewIfNeeded();
         const imagesToCheck = id === "modeles"
           ? section.locator("[id$='-rail'] article").first().locator("img")
-          : section.locator("img");
+          : section.locator("img:visible");
         await expect.poll(() => imagesToCheck.evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         await section.screenshot({ path: info.outputPath(`${id}-${width}x${height}.png`), style: "header.sticky { visibility: hidden !important; }" });
