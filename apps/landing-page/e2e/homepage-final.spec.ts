@@ -58,7 +58,8 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   expect(stageBackground).toContain("gallery-editorial-stage-v2.svg");
   if (page.viewportSize()!.width <= 767) {
     const filterColumns = await gallery.getByTestId("home-model-explore").evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length);
-    expect(filterColumns, "sur mobile, les sélecteurs ont la largeur requise pour garder les libellés lisibles").toBe(1);
+    const expectedColumns = page.viewportSize()!.width <= 359 ? 1 : 2;
+    expect(filterColumns, "les filtres sont côte à côte quand la largeur préserve leur lisibilité").toBe(expectedColumns);
   }
   await expect(rail.locator("article")).toHaveCount(40);
   await expect(rail.locator("article").nth(0)).toContainText("Beauty Pop");
