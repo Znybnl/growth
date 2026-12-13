@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { CHRISTMAS_WHEEL_THEMES } from "../src/lib/christmas-wheel-themes";
 import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
-import { selectWizardStep } from "./helpers/wizard-step";
+import { openAppearanceTemplateGallery, selectWizardStep } from "./helpers/wizard-step";
 import { openWizardPreviewFrame } from "./helpers/wizard-preview";
 
 test.beforeEach(async ({ page, context, baseURL }) => {
@@ -190,6 +190,7 @@ test("@visual-1280 les trois modèles dans le vrai wizard, 1280×720 et 1280×60
     await page.setViewportSize({ width: 1280, height });
     await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=beauty");
     await selectWizardStep(page, 2);
+    await openAppearanceTemplateGallery(page);
     for (const theme of CHRISTMAS_WHEEL_THEMES) {
       const card = page.getByRole("button", { name: new RegExp(theme.name) });
       await card.scrollIntoViewIfNeeded(); await card.click();
@@ -238,6 +239,7 @@ test("@visual-1280 sélection dans l'éditeur classique et le wizard d'un commer
   await captureVisualAt1280(page, info, "noel-editeur-classique");
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=retail");
   await selectWizardStep(page, 2);
+  await openAppearanceTemplateGallery(page);
   for (const theme of CHRISTMAS_WHEEL_THEMES) {
     const card = page.getByRole("button", { name: new RegExp(theme.name) });
     await card.scrollIntoViewIfNeeded(); await card.click();
