@@ -43,7 +43,7 @@ test("la galerie s’ouvre à la création, reste repliée à la modification et
 });
 
 test("les cartes de modèle gardent leur format portrait et la grille s’adapte aux écrans", async ({ page }) => {
-  for (const [width, height, expectedColumns] of [[320, 740, 2], [390, 844, 2], [768, 1024, 3], [1280, 720, 3], [1920, 1080, 4]] as const) {
+  for (const [width, height, expectedColumns] of [[320, 740, 2], [390, 844, 2], [768, 1024, 3], [1280, 720, 3], [1920, 1080, 5]] as const) {
     await page.setViewportSize({ width, height });
     await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=beauty-rose&business=beauty");
     await selectWizardStep(page, 2);
@@ -76,13 +76,15 @@ test("la miniature Sunset Drive agrandit ses textes et remonte la roue", async (
   const art = card.getByTestId("wheel-template-thumbnail-travel-sunset-drive");
   await expect(art.getByTestId("template-sample-brand")).toHaveCSS("font-size", "9px");
   await expect(art.getByTestId("template-sample-heading")).toHaveCSS("font-size", "20px");
-  await expect(art.getByTestId("template-sample-heading")).toHaveCSS("margin-top", "16px");
+  await expect(art.getByTestId("template-sample-heading")).toHaveCSS("margin-top", "0px");
+  await expect(art.getByTestId("template-sample-heading")).toHaveText("JOUEZ & GAGNEZ");
+  await expect(art.getByTestId("template-sample-subtitle")).toHaveText("De belles surprises pour votre prochaine visite");
   await expect(art.getByTestId("template-sample-subtitle")).toHaveCSS("font-size", "10px");
   await expect(art.getByTestId("template-sample-subtitle")).toHaveCSS("margin-top", "8px");
   await expect(art.locator('[data-gallery-art="wheel"]')).toHaveCSS("margin-bottom", "12px");
 });
 
-test("toutes les miniatures de roue harmonisent la typographie, les espacements et la garde basse", async ({ page }, info) => {
+test("toutes les miniatures de roue harmonisent le texte, son centrage et la garde basse sur cinq colonnes", async ({ page }, info) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=beauty");
   await selectWizardStep(page, 2);
@@ -91,8 +93,8 @@ test("toutes les miniatures de roue harmonisent la typographie, les espacements 
   await gallery.locator("summary").click();
   const grid = gallery.getByTestId("template-gallery-grid");
   const columns = await grid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
-  expect(columns).toBe(4);
-  await page.screenshot({ path: info.outputPath("roues-quatre-colonnes-1920x1080.png"), animations: "disabled" });
+  expect(columns).toBe(5);
+  await page.screenshot({ path: info.outputPath("roues-cinq-colonnes-1920x1080.png"), animations: "disabled" });
 
   const cards = await grid.getByTestId("game-template-card").all();
   expect(cards.length).toBeGreaterThan(10);
@@ -101,14 +103,22 @@ test("toutes les miniatures de roue harmonisent la typographie, les espacements 
     await expect(art.getByTestId("template-sample-brand")).toHaveCSS("font-size", "9px");
     const heading = art.getByTestId("template-sample-heading");
     await expect(heading).toHaveCSS("font-size", "20px");
-    await expect(heading).toHaveCSS("margin-top", "16px");
+    await expect(heading).toHaveCSS("margin-top", "0px");
     const subtitle = art.getByTestId("template-sample-subtitle");
     await expect(subtitle).toHaveCSS("font-size", "10px");
     await expect(subtitle).toHaveCSS("margin-top", "8px");
+    const isHoliday = await art.locator('[data-testid^="wheel-template-thumbnail-christmas-"], [data-testid="wheel-template-thumbnail-halloween-gold"]').count() > 0;
+    if (!isHoliday) {
+      await expect(heading).toHaveText("JOUEZ & GAGNEZ");
+      await expect(subtitle).toHaveText("De belles surprises pour votre prochaine visite");
+    }
     const wheel = art.locator('[data-gallery-art="wheel"]');
     await expect(wheel).toBeVisible();
-    const [artBounds, wheelBounds] = await Promise.all([art.boundingBox(), wheel.boundingBox()]);
+    const [artBounds, wheelBounds, brandBounds, headingBounds, subtitleBounds] = await Promise.all([art.boundingBox(), wheel.boundingBox(), art.getByTestId("template-sample-brand").boundingBox(), heading.boundingBox(), subtitle.boundingBox()]);
     expect(Math.abs(artBounds!.y + artBounds!.height - wheelBounds!.y - wheelBounds!.height - 12)).toBeLessThanOrEqual(1);
+    const targetCenter = (brandBounds!.y + brandBounds!.height + wheelBounds!.y) / 2;
+    const copyCenter = (headingBounds!.y + subtitleBounds!.y + subtitleBounds!.height) / 2;
+    expect(Math.abs(copyCenter - targetCenter)).toBeLessThanOrEqual(4);
   }
 });
 
@@ -126,13 +136,54 @@ test("toutes les miniatures de ticket harmonisent la typographie et les espaceme
     await expect(art.getByTestId("template-sample-brand")).toHaveCSS("font-size", "9px");
     const heading = art.getByTestId("template-sample-heading");
     await expect(heading).toHaveCSS("font-size", "18px");
-    await expect(heading).toHaveCSS("margin-top", "16px");
+    await expect(heading).toHaveCSS("margin-top", "0px");
     const subtitleArt = art.getByTestId("template-sample-subtitle-art");
-    if (await subtitleArt.count()) continue;
     const subtitle = art.getByTestId("template-sample-subtitle");
+    const isHoliday = await art.locator('[data-testid^="scratch-template-thumbnail-scratch-christmas-"], [data-testid="scratch-template-thumbnail-scratch-halloween-gold"]').count() > 0;
+    if (!isHoliday) {
+      await expect(heading).toHaveText("JOUEZ & GAGNEZ");
+      await expect(subtitle).toHaveText("De belles surprises pour votre prochaine visite");
+    }
+    if (await subtitleArt.count()) {
+      const [brandBounds, headingBounds, subtitleBounds, ticketBounds] = await Promise.all([art.getByTestId("template-sample-brand").boundingBox(), heading.boundingBox(), subtitleArt.boundingBox(), art.getByTestId("template-sample-ticket").boundingBox()]);
+      const targetCenter = (brandBounds!.y + brandBounds!.height + ticketBounds!.y) / 2;
+      expect(Math.abs((headingBounds!.y + subtitleBounds!.y + subtitleBounds!.height) / 2 - targetCenter)).toBeLessThanOrEqual(5);
+      continue;
+    }
     await expect(subtitle).toHaveCSS("font-size", "9px");
     await expect(subtitle).toHaveCSS("margin-top", "8px");
+    const [brandBounds, headingBounds, subtitleBounds, ticketBounds] = await Promise.all([art.getByTestId("template-sample-brand").boundingBox(), heading.boundingBox(), subtitle.boundingBox(), art.getByTestId("template-sample-ticket").boundingBox()]);
+    const targetCenter = (brandBounds!.y + brandBounds!.height + ticketBounds!.y) / 2;
+    expect(Math.abs((headingBounds!.y + subtitleBounds!.y + subtitleBounds!.height) / 2 - targetCenter)).toBeLessThanOrEqual(5);
   }
+});
+
+test("le badge du modèle sélectionné reste sous la barre fixe pendant le défilement", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=travel-sunset-drive&business=retail");
+  await selectWizardStep(page, 2);
+  const gallery = page.locator("#wizard-appearance-templates");
+  await gallery.locator("summary").click();
+  const selectedArt = gallery.getByTestId("template-gallery-grid").locator('button[aria-pressed="true"] [data-testid="game-template-art"]');
+  const toolbar = page.getByTestId("wizard-save-toolbar");
+  await page.evaluate(() => {
+    const toolbarNode = document.querySelector<HTMLElement>('[data-testid="wizard-save-toolbar"]')!;
+    const art = document.querySelector<HTMLElement>('[data-testid="template-gallery-grid"] button[aria-pressed="true"] [data-testid="game-template-art"]')!;
+    const toolbarBottom = toolbarNode.getBoundingClientRect().bottom;
+    const artTop = art.getBoundingClientRect().top;
+    const scrollRegion = document.querySelector<HTMLElement>("main")!;
+    scrollRegion.scrollBy(0, artTop - (toolbarBottom - 30));
+  });
+  const badge = selectedArt.getByTestId("template-card-selection-check");
+  await expect(badge).toBeVisible();
+  await page.screenshot({ path: info.outputPath("badge-sous-barre-fixe-1280x900.png"), animations: "disabled" });
+  const hit = await badge.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    const target = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    return target?.closest('[data-testid="wizard-save-toolbar"]') !== null;
+  });
+  await expect(toolbar).toBeVisible();
+  expect(hit).toBe(true);
 });
 
 test("les filtres reflètent le catalogue sans modifier le modèle sélectionné", async ({ page }) => {

@@ -135,11 +135,13 @@ export function ScratchTemplateThumbnail({ templateId, card = false }: { templat
         <span data-testid="template-sample-brand" className={`relative font-semibold uppercase tracking-[0.2em] ${card ? galleryMetrics.brand : "text-[5px]"}`} style={{ color: template.muted }}>
           Votre logo
         </span>
-        <span data-testid="template-sample-heading" className={`relative line-clamp-2 text-center font-serif ${card ? galleryMetrics.ticketTitle : "mt-2 text-[10px] leading-[1.05]"}`} style={{ color: template.ink }}>
-          {card ? "Grattez & gagnez" : template.headline}
-        </span>
-        <span data-testid="template-sample-subtitle" className={`relative text-center font-semibold uppercase tracking-[0.12em] ${card ? galleryMetrics.ticketSubtitle : "mt-1.5 text-[4px]"}`} style={{ color: template.muted }}>
-          {card ? "De belles surprises pour votre prochaine visite" : template.eyebrow}
+        <span data-testid="template-sample-copy" className={card ? "relative flex min-h-0 w-full flex-1 flex-col items-center justify-center" : "contents"}>
+          <span data-testid="template-sample-heading" className={`relative line-clamp-2 text-center font-serif ${card ? galleryMetrics.ticketTitle : "mt-2 text-[10px] leading-[1.05]"}`} style={{ color: template.ink }}>
+            {card ? "JOUEZ & GAGNEZ" : template.headline}
+          </span>
+          <span data-testid="template-sample-subtitle" className={`relative text-center font-semibold uppercase tracking-[0.12em] ${card ? galleryMetrics.ticketSubtitle : "mt-1.5 text-[4px]"}`} style={{ color: template.muted }}>
+            {card ? "De belles surprises pour votre prochaine visite" : template.eyebrow}
+          </span>
         </span>
         <span
           data-testid={card ? "template-sample-ticket" : undefined}

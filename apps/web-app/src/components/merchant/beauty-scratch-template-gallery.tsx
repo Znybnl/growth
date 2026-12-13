@@ -10,8 +10,10 @@ export function BeautyScratchTemplateArtwork({ templateId, card = false }: { tem
       <div className="relative flex h-[84%] w-[66%] shrink-0 flex-col items-center overflow-hidden rounded-[11px] border border-white/80 bg-cover bg-center px-2 pb-2 pt-3 text-center shadow-[0_9px_22px_rgba(33,28,41,.2)]"
         style={{ backgroundImage: `url("${template.background}")`, color: template.text }}>
         <span data-testid="template-sample-brand" className={`${template.fontClass} max-w-full truncate font-semibold ${card ? galleryMetrics.brand : "text-[5px]"}`}>Votre établissement</span>
-        <span data-testid="template-sample-heading" className={`${template.fontClass} max-w-full ${card ? galleryMetrics.ticketTitle : "mt-2 text-[12px] leading-[1.05]"}`}>Grattez &amp;<br />gagnez</span>
-        <span data-testid="template-sample-subtitle" className={`max-w-full uppercase tracking-[0.06em] leading-tight ${card ? galleryMetrics.ticketSubtitle : "mt-1 text-[4px]"}`}>De belles surprises pour votre prochaine visite</span>
+        <span data-testid="template-sample-copy" className={card ? "flex min-h-0 w-full flex-1 flex-col items-center justify-center" : "contents"}>
+          <span data-testid="template-sample-heading" className={`${template.fontClass} max-w-full ${card ? galleryMetrics.ticketTitle : "mt-2 text-[12px] leading-[1.05]"}`}>{card ? "JOUEZ & GAGNEZ" : <>Grattez &amp;<br />gagnez</>}</span>
+          <span data-testid="template-sample-subtitle" className={`max-w-full uppercase tracking-[0.06em] leading-tight ${card ? galleryMetrics.ticketSubtitle : "mt-1 text-[4px]"}`}>{card ? "De belles surprises pour votre prochaine visite" : template.sampleSubline}</span>
+        </span>
         <span data-testid={card ? "template-sample-ticket" : undefined} className={`${card ? "mt-auto mb-2" : "mt-2"} block aspect-square w-[67%] shrink-0 rounded-full border border-white/90 bg-cover bg-center shadow-sm`}
           style={{ backgroundImage: `url("${template.scratch.texture}")` }} />
       </div>

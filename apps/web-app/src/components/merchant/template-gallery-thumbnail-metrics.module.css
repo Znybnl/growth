@@ -4,7 +4,7 @@
 }
 
 .wheelTitle {
-  margin-top: 16px;
+  margin-top: 0;
   font-size: 20px;
   line-height: 1.05;
 }
@@ -16,7 +16,7 @@
 }
 
 .ticketTitle {
-  margin-top: 16px;
+  margin-top: 0;
   font-size: 18px;
   line-height: 1.05;
 }
