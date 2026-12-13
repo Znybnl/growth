@@ -59,7 +59,18 @@ La PR #909 indique actuellement deux checks Vercel réussis pour ce commit. Les 
 
 ## Lighthouse
 
-Le protocole reproductible du dépôt a été lancé sur le commit applicatif exact avec le workflow « DA-14 Lighthouse diagnostic » : production `727bdf3f8b16e78ade10d3ff5673741a8c96d903`, candidat `6cc058d5599a657cd2c0a2b3e34146eb61ea672e`, référence lot A `802e0163121e6d2decbd3579ce9a00f030011296`. Les builds de comparaison et les profils alternés sont en cours ; les scores et éventuels écarts seront ajoutés ici après la fin du workflow. Le `noindex` de la préversion n’est pas assimilé à un défaut de SEO de la production.
+Le [workflow reproductible DA-14](https://github.com/Znybnl/growth/actions/runs/49106278590) a réussi le 13 décembre 2026. Il a comparé cinq premières visites par profil et cible, puis trois mesures séparées après refus du consentement. Les trois builds sont exécutés avec `VERCEL_ENV=production`; le `noindex` de la préversion ne fausse donc pas le score SEO. Le benchmark contient **39 audits valides**; Lighthouse 13.4.1, Chrome 152.0.7977.82 et Ubuntu 24.04 ont été épinglés.
+
+| Cible | Profil | Performance | Accessibilité | Bonnes pratiques | SEO | LCP médian | LCP min–max | TBT médian | CLS | Transfert médian |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Production `727bdf3` | Mobile | 95 | 100 | 100 | 100 | 2 838 ms | 2 831–2 857 ms | 104 ms | 0 | 382 333 o |
+| Lot A final `802e016` | Mobile | 88 | 100 | 100 | 100 | 3 757 ms | 3 613–3 769 ms | 112 ms | 0 | 554 306 o |
+| Candidat `6cc058d` | Mobile | 87 | 100 | 100 | 100 | 3 892 ms | 3 315–3 913 ms | 103 ms | 0 | 561 245 o |
+| Production `727bdf3` | Desktop | 100 | 100 | 100 | 100 | 629 ms | 612–631 ms | 0 ms | 0 | 486 009 o |
+| Lot A final `802e016` | Desktop | 100 | 100 | 100 | 100 | 750 ms | 736–902 ms | 0 ms | 0 | 539 757 o |
+| Candidat `6cc058d` | Desktop | 100 | 100 | 100 | 100 | 783 ms | 777–787 ms | 0 ms | 0 | 546 696 o |
+
+Écart du candidat à la référence lot A : **−1 point mobile** (plages de scores qui se recouvrent), **+135 ms de LCP mobile** et **+6 939 octets transférés**; desktop reste à 100, avec **+32 ms de LCP** et les mêmes +6 939 octets. Ce sont des écarts modestes, sans dégradation des autres catégories ni déplacement du CLS. Le delta plus marqué entre le candidat et la production (mobile −8 points et +1 054 ms de LCP) est associé à la refonte antérieure; il ne doit pas être imputé à cette reprise de galerie seule. Les CSV, rapports individuels, traces et mesures de consentement sont conservés dans l’artefact [da14-lighthouse-49106278590-1](https://github.com/Znybnl/growth/actions/runs/49106278590).
 
 ## Préversion et SEO
 
