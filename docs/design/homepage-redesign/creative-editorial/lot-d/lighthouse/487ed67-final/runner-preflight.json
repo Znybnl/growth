@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "checkedAt": "2026-12-13T21:10:39.811Z",
+  "lighthouseVersion": "13.4.1",
+  "categories": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 96,
+    "seo": 100
+  },
+  "metrics": {
+    "fcpMs": 609,
+    "lcpMs": 758,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 1239
+  },
+  "chromeCleanup": {
+    "processInspectionSupported": true,
+    "lingeringChromeProcessCount": 0,
+    "remainingChromeProcessCount": 0,
+    "chromeStopped": true,
+    "profileRemoved": true
+  },
+  "blockedUrlPatterns": [
+    "https://*.posthog.com/*",
+    "https://*.i.posthog.com/*",
+    "https://*.vercel.live/*",
+    "http://127.0.0.1:58689/__da14-blocked-probe*"
+  ],
+  "blockedProbeRequestCount": 0
+}

@@ -1,0 +1,9 @@
+{
+  "auditCount": 39,
+  "allExitCodesZero": true,
+  "allCompletedWithoutTimeout": true,
+  "allChromeProcessesStopped": true,
+  "allProfilesRemoved": true,
+  "processInspectionSupportedForAll": true,
+  "lingeringChromeProcessTotal": 0.0
+}

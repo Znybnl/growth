@@ -1,0 +1,197 @@
+{
+  "commit": "729dfdfcf6044424d5e1051682032f96c9f29215",
+  "url": "http://127.0.0.1:4202/",
+  "capturedAt": "2026-12-13T21:34:41.415Z",
+  "consent": "reject via UI",
+  "viewports": [
+    {
+      "viewport": "1920x1080",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "failedLocalResponses": [],
+      "overflow": false,
+      "assets": {
+        "brokenImages": [],
+        "failedFonts": [],
+        "documentWidth": 1920,
+        "fonts": {
+          "faq": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "pricing": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "cta": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "footer": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif"
+        },
+        "footerBackground": "rgb(255, 255, 255)",
+        "ctaDecoration": null
+      }
+    },
+    {
+      "viewport": "1440x900",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "failedLocalResponses": [],
+      "overflow": false,
+      "assets": {
+        "brokenImages": [],
+        "failedFonts": [],
+        "documentWidth": 1440,
+        "fonts": {
+          "faq": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "pricing": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "cta": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "footer": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif"
+        },
+        "footerBackground": "rgb(255, 255, 255)",
+        "ctaDecoration": null
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "failedLocalResponses": [],
+      "overflow": false,
+      "assets": {
+        "brokenImages": [],
+        "failedFonts": [],
+        "documentWidth": 1280,
+        "fonts": {
+          "faq": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "pricing": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "cta": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "footer": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif"
+        },
+        "footerBackground": "rgb(255, 255, 255)",
+        "ctaDecoration": null
+      }
+    },
+    {
+      "viewport": "1280x600",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "failedLocalResponses": [],
+      "overflow": false,
+      "assets": {
+        "brokenImages": [],
+        "failedFonts": [],
+        "documentWidth": 1280,
+        "fonts": {
+          "faq": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "pricing": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "cta": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "footer": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif"
+        },
+        "footerBackground": "rgb(255, 255, 255)",
+        "ctaDecoration": null
+      }
+    },
+    {
+      "viewport": "1152x900",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "failedLocalResponses": [],
+      "overflow": false,
+      "assets": {
+        "brokenImages": [],
+        "failedFonts": [],
+        "documentWidth": 1152,
+        "fonts": {
+          "faq": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "pricing": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "cta": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "footer": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif"
+        },
+        "footerBackground": "rgb(255, 255, 255)",
+        "ctaDecoration": null
+      }
+    },
+    {
+      "viewport": "1024x900",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "failedLocalResponses": [],
+      "overflow": false,
+      "assets": {
+        "brokenImages": [],
+        "failedFonts": [],
+        "documentWidth": 1024,
+        "fonts": {
+          "faq": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "pricing": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "cta": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "footer": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif"
+        },
+        "footerBackground": "rgb(255, 255, 255)",
+        "ctaDecoration": null
+      }
+    },
+    {
+      "viewport": "768x1024",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "failedLocalResponses": [],
+      "overflow": false,
+      "assets": {
+        "brokenImages": [],
+        "failedFonts": [],
+        "documentWidth": 768,
+        "fonts": {
+          "faq": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "pricing": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "cta": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "footer": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif"
+        },
+        "footerBackground": "rgb(255, 255, 255)",
+        "ctaDecoration": null
+      }
+    },
+    {
+      "viewport": "390x844",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "failedLocalResponses": [],
+      "overflow": false,
+      "assets": {
+        "brokenImages": [],
+        "failedFonts": [],
+        "documentWidth": 390,
+        "fonts": {
+          "faq": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "pricing": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "cta": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "footer": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif"
+        },
+        "footerBackground": "rgb(255, 255, 255)",
+        "ctaDecoration": null
+      }
+    },
+    {
+      "viewport": "320x844",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "failedLocalResponses": [],
+      "overflow": false,
+      "assets": {
+        "brokenImages": [],
+        "failedFonts": [],
+        "documentWidth": 320,
+        "fonts": {
+          "faq": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "pricing": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "cta": "playfairDisplay, \"playfairDisplay Fallback\", Georgia, serif",
+          "footer": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif"
+        },
+        "footerBackground": "rgb(255, 255, 255)",
+        "ctaDecoration": null
+      }
+    }
+  ]
+}
