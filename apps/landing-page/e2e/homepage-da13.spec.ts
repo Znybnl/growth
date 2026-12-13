@@ -65,13 +65,22 @@ test("DA-13 : la FAQ garde la ponctuation française et son JSON-LD conforme", a
   expect(schema[0].mainEntity.map((item: { name: string }) => item.name)).toEqual(questions.map(question => question.trim()));
 });
 
-test("DA-07 : la carte Vert bouteille reprend le véritable fond du modèle", async ({ page }, testInfo) => {
+test("DA-07 : Vert bouteille garde son visuel intégral sans fond pastel artificiel", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Une vérification suffit pour la ressource commune.");
   await page.goto("/#modeles", { waitUntil: "load" });
   const gallery = page.getByRole("region", { name: "Galerie des modèles Okado, faites défiler avec les flèches" });
   const card = gallery.getByRole("article").filter({ hasText: "Vert bouteille & rubans" });
   await expect(card).toBeVisible();
-  await expect(card.locator("[style]").first()).toHaveCSS("background-color", "rgb(245, 237, 221)");
+  const art = card.getByTestId("home-model-art");
+  const phone = card.getByTestId("home-model-phone");
+  await expect(art).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(phone).toHaveCSS("background-color", "rgb(16, 13, 19)");
+  expect(await phone.evaluate(element => (element as HTMLElement).style.backgroundColor)).toBe("");
+  const image = phone.locator("img");
+  await expect(image).toHaveAttribute("src", /catalog-scratch-christmas-evergreen/);
+  await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth > 0)).toBe(true);
+  const ratio = await image.evaluate(element => (element as HTMLImageElement).naturalWidth / (element as HTMLImageElement).naturalHeight);
+  expect(ratio).toBeCloseTo(780 / 1480, 2);
 });
 
 test("DA-13 : le panneau de consentement et son bouton ne recouvrent pas les commandes tarifaires", async ({ page }, testInfo) => {

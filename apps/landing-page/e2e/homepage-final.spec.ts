@@ -7,6 +7,10 @@ import {
 import catalog from "../src/lib/homepage-template-catalog.json";
 
 async function setGalleryFilter(group: Locator, label: string) {
+  if (await group.evaluate(element => element.tagName === "SELECT")) {
+    await group.selectOption({ label });
+    return;
+  }
   const select = group.locator("select");
   if (await select.isVisible()) await select.selectOption({ label });
   else await group.getByRole("button", { name: label, exact: true }).click();
@@ -48,10 +52,14 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await expect(page.getByAltText(/Commerçante souriante/)).toBeVisible();
   const gallery = page.locator("#modeles");
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
-  const activityFilter = gallery.getByRole("group", { name: "Filtrer par activité" });
-  const mechanicFilter = gallery.getByRole("group", { name: "Filtrer par mécanique" });
-  const stageBackground = await gallery.getByTestId("home-model-stage").evaluate(element => getComputedStyle(element, "::before").backgroundImage);
-  expect(stageBackground).toContain("gallery-editorial-stage.svg");
+  const activityFilter = gallery.getByLabel("Votre activité");
+  const mechanicFilter = gallery.getByRole("group", { name: "Votre jeu" });
+  const stageBackground = await gallery.getByTestId("home-model-stage").evaluate(element => getComputedStyle(element).backgroundImage);
+  expect(stageBackground).toContain("gallery-editorial-stage-v2.svg");
+  if (page.viewportSize()!.width <= 767) {
+    const filterColumns = await gallery.getByTestId("home-model-explore").evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length);
+    expect(filterColumns, "sur mobile, les sélecteurs ont la largeur requise pour garder les libellés lisibles").toBe(1);
+  }
   await expect(rail.locator("article")).toHaveCount(40);
   await expect(rail.locator("article").nth(0)).toContainText("Beauty Pop");
   await expect(rail.locator("article").nth(1)).toContainText("Road trip");
@@ -69,7 +77,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
 
   await setGalleryFilter(mechanicFilter, "Roue de la fortune");
   await expect(rail.locator("article")).toHaveCount(20);
-  const beautyWheel = gallery.getByRole("button", { name: "Beauty Pop Roue de la fortune", exact: true });
+  const beautyWheel = gallery.getByRole("button", { name: "Voir le modèle Beauty Pop — Roue de la fortune", exact: true });
   await beautyWheel.click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("Roue de la fortune");
@@ -87,6 +95,24 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await setGalleryFilter(mechanicFilter, "Tous");
   await setGalleryFilter(activityFilter, "Toutes");
 
+  await setGalleryFilter(activityFilter, "Restaurants & cafés");
+  await setGalleryFilter(mechanicFilter, "Ticket à gratter");
+  await expect(rail).toHaveCount(0);
+  await expect(gallery.getByRole("status")).toHaveText("Aucun modèle ne correspond à ces filtres. Choisissez une autre activité ou mécanique.");
+  await expect(gallery.getByRole("button", { name: "Modèles précédents" })).toBeDisabled();
+  await expect(gallery.getByRole("button", { name: "Modèles suivants" })).toBeDisabled();
+  await setGalleryFilter(activityFilter, "Toutes");
+  await setGalleryFilter(mechanicFilter, "Tous");
+  await expect(rail.locator("article")).toHaveCount(40);
+
+  const artStyles = await rail.getByTestId("home-model-art").evaluateAll(elements => elements.map(element => ({
+    background: getComputedStyle(element).backgroundColor,
+    pseudo: getComputedStyle(element, "::before").content,
+    phoneInlineBackground: element.querySelector('[data-testid="home-model-phone"]')?.getAttribute("style") ?? "",
+  })));
+  expect(artStyles).toHaveLength(40);
+  expect(artStyles.every(style => style.background === "rgba(0, 0, 0, 0)" && style.pseudo === "none" && !/background/i.test(style.phoneInlineBackground))).toBe(true);
+
   await expect.poll(() => rail.evaluate(element => element.scrollLeft)).toBe(0);
   const firstCard = await rail.locator("article").nth(0).boundingBox();
   const secondCard = await rail.locator("article").nth(1).boundingBox();
@@ -95,12 +121,16 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   if (page.viewportSize()!.width < 768) {
     expect(firstCard!.x + firstCard!.width).toBeLessThanOrEqual(railBox!.x + railBox!.width + 1);
     expect(secondCard!.x).toBeLessThan(railBox!.x + railBox!.width);
+    const firstPhone = await rail.getByTestId("home-model-phone").first().boundingBox();
+    expect(firstPhone?.width).toBeGreaterThanOrEqual(page.viewportSize()!.width === 320 ? 185 : 215);
   } else if (page.viewportSize()!.width >= 1200) {
     const fullyVisible = await rail.locator("article").evaluateAll((cards, bounds: { left: number; right: number }) => cards.filter(card => {
       const box = card.getBoundingClientRect();
       return box.left >= bounds.left - 1 && box.right <= bounds.right + 1;
     }).length, { left: railBox!.x, right: railBox!.x + railBox!.width });
     expect(fullyVisible).toBe(4);
+    const artBottoms = await rail.getByTestId("home-model-art").evaluateAll(elements => elements.slice(0, 4).map(element => element.getBoundingClientRect().bottom));
+    expect(Math.max(...artBottoms) - Math.min(...artBottoms)).toBeLessThan(1);
   }
 
   await rail.focus();

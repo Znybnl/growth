@@ -12,7 +12,7 @@ test("les aperçus agrandis de tous les modèles utilisent le rendu mobile compl
 
   for (const model of catalog) {
     const gameType = model.gameType === "wheel" ? "Roue de la fortune" : "Ticket à gratter";
-    const opener = gallery.getByRole("button", { name: `${model.name} ${gameType}`, exact: true });
+    const opener = gallery.getByRole("button", { name: `Voir le modèle ${model.name} — ${gameType}`, exact: true });
     await opener.click();
 
     const dialog = page.getByRole("dialog", { name: model.name, exact: true });
@@ -47,33 +47,34 @@ test("les aperçus agrandis de tous les modèles utilisent le rendu mobile compl
 test("les filtres de la galerie correspondent aux secteurs et mécaniques réels du catalogue", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "les filtres sont contrôlés dans le projet desktop");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/#modeles");
+  await page.goto("/#modeles", { waitUntil: "networkidle" });
   const gallery = page.locator("#modeles");
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
-  const sectors = [
-    ["Restaurants & cafés", "restaurant"],
-    ["Beauté & bien-être", "beauty"],
-    ["Boutiques & commerces", "retail"],
-    ["Voyages & tourisme", "travel"],
-  ] as const;
+  const activityFilter = gallery.getByLabel("Votre activité");
+  const mechanicGroup = gallery.getByRole("group", { name: "Votre jeu" });
+  const sectors = ["restaurant", "beauty", "retail", "travel"] as const;
 
-  for (const [label, sector] of sectors) {
-    await gallery.getByRole("group", { name: "Filtrer par activité" }).getByRole("button", { name: label, exact: true }).click();
+  for (const sector of sectors) {
+    await activityFilter.selectOption(sector);
+    await expect(activityFilter).toHaveValue(sector);
     const expected = catalog.filter((model) => model.sectors.includes(sector)).map((model) => model.id);
-    const actual = await rail.locator("article").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-template-id")));
-    expect(actual).toEqual(expected);
+    await expect.poll(() => rail.locator("article").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-template-id")))).toEqual(expected);
 
     for (const gameType of ["wheel", "scratch"] as const) {
-      await gallery.getByRole("group", { name: "Filtrer par mécanique" }).getByRole("button", {
+      const mechanic = mechanicGroup.getByRole("button", {
         name: gameType === "wheel" ? "Roue de la fortune" : "Ticket à gratter",
         exact: true,
-      }).click();
+      });
+      await mechanic.click();
+      await expect(mechanic).toHaveAttribute("aria-pressed", "true");
       const expectedForMechanic = catalog
         .filter((model) => model.sectors.includes(sector) && model.gameType === gameType)
         .map((model) => model.id);
-      const actualForMechanic = await rail.locator("article").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-template-id")));
-      expect(actualForMechanic).toEqual(expectedForMechanic);
+      await expect.poll(() => rail.locator("article").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-template-id")))).toEqual(expectedForMechanic);
     }
-    await gallery.getByRole("group", { name: "Filtrer par mécanique" }).getByRole("button", { name: "Tous", exact: true }).click();
+    const allMechanics = mechanicGroup.getByRole("button", { name: "Tous", exact: true });
+    await allMechanics.click();
+    await expect(allMechanics).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => rail.locator("article").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-template-id")))).toEqual(expected);
   }
 });

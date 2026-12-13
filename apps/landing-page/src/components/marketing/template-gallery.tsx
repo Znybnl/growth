@@ -50,7 +50,7 @@ function mechanicLabel(type: string) {
 
 function HomepagePreview({ model, eager = false, sizes }: { model: HomepageTemplate; eager?: boolean; sizes: string }) {
   return (
-    <div className={styles.homeModelPhone} style={{ backgroundColor: model.previewBackground }}>
+    <div className={styles.homeModelPhone} data-testid="home-model-phone">
       <Image
         src={model.preview}
         alt=""
@@ -91,7 +91,11 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
 
   useEffect(() => {
     const element = rail.current;
-    if (!element) return;
+    if (!element) {
+      setCanScrollPrevious(false);
+      setCanScrollNext(false);
+      return;
+    }
     const updateControls = () => {
       const maxScroll = element.scrollWidth - element.clientWidth;
       setCanScrollPrevious(element.scrollLeft > 2);
@@ -156,22 +160,14 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
 
       {multisector ? (
         <>
-          <div className={styles.homeModelStage} data-testid="home-model-stage">
-          <div className={styles.homeModelControls}>
-            <div className={styles.homeModelFilterGroup} role="group" aria-label="Filtrer par activité">
-              <span id={`${id}-activity-label`}>Votre activité</span>
-              <div className={styles.homeModelFilters}>
-                {activities.map((item) => (
-                  <button key={item.id} type="button" aria-pressed={activity === item.id} onClick={() => setActivity(item.id)}>
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-              <select aria-labelledby={`${id}-activity-label`} value={activity} onChange={(event) => setActivity(event.currentTarget.value as Activity)}>
+          <div className={styles.homeModelExplore} data-testid="home-model-explore">
+            <div className={`${styles.homeModelFilterGroup} ${styles.homeModelActivity}`}>
+              <label htmlFor={`${id}-activity`}>Votre activité</label>
+              <select id={`${id}-activity`} value={activity} onChange={(event) => setActivity(event.currentTarget.value as Activity)}>
                 {activities.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
               </select>
             </div>
-            <div className={styles.homeModelFilterGroup} role="group" aria-label="Filtrer par mécanique">
+            <div className={styles.homeModelFilterGroup} role="group" aria-labelledby={`${id}-mechanic-label`}>
               <span id={`${id}-mechanic-label`}>Votre jeu</span>
               <div className={styles.homeModelFilters}>
                 {mechanics.map((item) => (
@@ -180,23 +176,25 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
                   </button>
                 ))}
               </div>
-              <select aria-labelledby={`${id}-mechanic-label`} value={mechanic} onChange={(event) => setMechanic(event.currentTarget.value as Mechanic)}>
+              <select aria-label="Votre jeu" value={mechanic} onChange={(event) => setMechanic(event.currentTarget.value as Mechanic)}>
                 {mechanics.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
               </select>
             </div>
-          </div>
 
-          <div className={styles.homeModelNav}>
-            <span className={styles.homeModelCount} aria-live="polite">{filteredTemplates.length} modèles</span>
-            <div className={styles.homeModelNavButtons}>
-              <button type="button" aria-label="Modèles précédents" aria-controls={`${id}-rail`} disabled={!canScrollPrevious} onClick={() => scrollRail(-1)}>
-                <ChevronLeft size={20} aria-hidden="true" />
-              </button>
-              <button type="button" aria-label="Modèles suivants" aria-controls={`${id}-rail`} disabled={!canScrollNext} onClick={() => scrollRail(1)}>
-                <ChevronRight size={20} aria-hidden="true" />
-              </button>
+            <div className={styles.homeModelNav}>
+              <span className={styles.homeModelCount} aria-live="polite">{filteredTemplates.length} {filteredTemplates.length === 1 ? "modèle" : "modèles"}</span>
+              <div className={styles.homeModelNavButtons}>
+                <button type="button" aria-label="Modèles précédents" aria-controls={`${id}-rail`} disabled={!canScrollPrevious} onClick={() => scrollRail(-1)}>
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <button type="button" aria-label="Modèles suivants" aria-controls={`${id}-rail`} disabled={!canScrollNext} onClick={() => scrollRail(1)}>
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
+
+          <div className={styles.homeModelStage} data-testid="home-model-stage">
           {filteredTemplates.length ? (
             <div
               ref={rail}
@@ -213,14 +211,17 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
                     type="button"
                     className={styles.homeModelOpen}
                     onClick={(event) => openPreview(model, event.currentTarget)}
+                    aria-label={`Voir le modèle ${model.name} — ${mechanicLabel(model.gameType)}`}
                   >
-                    <div className={styles.homeModelArt}>
-                      <HomepagePreview model={model} sizes="(min-width: 768px) 182px, (min-width: 390px) 174px, 158px" />
+                    <div className={styles.homeModelArt} data-testid="home-model-art">
+                      <HomepagePreview model={model} sizes="(min-width: 1440px) 240px, (min-width: 900px) 224px, (min-width: 768px) 220px, (min-width: 390px) 224px, 208px" />
                     </div>
                     <div className={styles.homeModelCopy}>
-                      <strong>{model.name}</strong>
-                      <span>{mechanicLabel(model.gameType)}</span>
-                      <Expand size={18} aria-hidden="true" />
+                      <span className={styles.homeModelIdentity}>
+                        <strong>{model.name}</strong>
+                        <span>{mechanicLabel(model.gameType)}</span>
+                      </span>
+                      <span className={styles.homeModelAction}><Expand size={15} aria-hidden="true" /> Voir le modèle</span>
                     </div>
                   </button>
                 </article>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 600" width="100%" height="100%" fill="none">
+  <defs>
+    <radialGradient id="galleryHalo">
+      <stop offset="0" stop-color="#6C00F6" stop-opacity=".24" />
+      <stop offset=".65" stop-color="#49128C" stop-opacity=".15" />
+      <stop offset="1" stop-color="#49128C" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="600" fill="#211326" />
+  <ellipse cx="640" cy="290" rx="650" ry="310" fill="url(#galleryHalo)" />
+  <path d="M-70 575C240 430 470 650 810 490S1130 370 1350 460V650H-70Z" fill="#CBB5FA" fill-opacity=".045" />
+  <path d="M-70 575C240 430 470 650 810 490S1130 370 1350 460" stroke="#CBB5FA" stroke-width="1.5" stroke-opacity=".11" />
+</svg>

@@ -123,15 +123,12 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   await expect(homepageGallery.locator("article").nth(2)).toContainText("Signature");
   await expect(homepageGallery.locator("article").nth(3)).toContainText("Vert bouteille & rubans");
   await expect(homepageGallery).not.toContainText(/Confetti|Exemple fictif|données de démonstration/i);
-  const beautyFilter = page.locator("#modeles").getByRole("group", { name: "Filtrer par activité" });
-  const beautySelect = beautyFilter.locator("select");
-  if (await beautySelect.isVisible()) await beautySelect.selectOption("beauty");
-  else await beautyFilter.getByRole("button", { name: "Beauté & bien-être" }).click();
+  const beautySelect = page.locator("#modeles").getByLabel("Votre activité");
+  await beautySelect.selectOption("beauty");
   const beautyModels = catalog.filter((model) => model.sectors.includes("beauty"));
   await expect(homepageGallery.locator("article")).toHaveCount(beautyModels.length);
   expect(await homepageGallery.locator("article strong").allTextContents()).toEqual(beautyModels.map((model) => model.name));
-  if (await beautySelect.isVisible()) await beautySelect.selectOption("all");
-  else await beautyFilter.getByRole("button", { name: "Toutes" }).click();
+  await beautySelect.selectOption("all");
   await expect(homepageGallery.locator("article")).toHaveCount(catalog.length);
   const storage = await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage)]);
   const demo = page.locator("#demo");
