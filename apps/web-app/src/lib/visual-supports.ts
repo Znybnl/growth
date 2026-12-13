@@ -152,8 +152,8 @@ function normalizeTextLines(
 
 export function wrapVisualSupportHeadline(value: string, format: VisualSupportFormat) {
   const fontSize = format === "square" ? 96 : 125;
-  const letterSpacing = -3;
-  const maxWidth = VISUAL_SUPPORT_FORMATS[format].width * 0.79;
+  const letterSpacing = -2;
+  const maxWidth = VISUAL_SUPPORT_FORMATS[format].width * 0.83;
   const glyphWidths: Record<string, number> = {
     A: 0.667, B: 0.667, C: 0.722, D: 0.722, E: 0.611, F: 0.556, G: 0.778,
     H: 0.722, I: 0.278, J: 0.5, K: 0.667, L: 0.556, M: 0.833, N: 0.722,

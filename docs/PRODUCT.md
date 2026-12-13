@@ -11,7 +11,11 @@ l’aperçu reste fixe à droite sur grand écran, visible pendant son recalcul.
 La couleur principale et le texte sont indépendants pour chaque modèle.
 La couleur principale est #0401AD par défaut sur les trois modèles portrait et
 les deux modèles carrés. La PLV personnalisable conserve un QR à fond blanc et
-n’utilise pas de couleur secondaire ; son titre utilise la police Impact.
+n’utilise pas de couleur secondaire ; son titre utilise Impact en graisse 800,
+avec un léger espacement entre les lettres. Il se répartit automatiquement sur
+3 lignes au maximum, dans une zone limitée à 83 % de la largeur du visuel ;
+l’interligne reste proportionnel au format. Les cartes de modèles ne laissent
+pas de gouttière autour du visuel et leur hauteur diminue sur petits écrans.
 Les flyers Poké ont une couleur secondaire blanche par défaut, un titre initial
 « GAGNEZ VOTRE / PIZZA » et une photo Pizza optimisée en WebP. La photo et les
 deux lignes de texte sont personnalisables ; le surlignage suit la longueur

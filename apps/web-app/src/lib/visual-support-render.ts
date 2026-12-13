@@ -220,7 +220,7 @@ function setHeadline(svg: string, settings: VisualSupportSettings, format: "port
   const baselines = autoWrapHeadline
     ? headlineLines.map((_line, index) => baseLineCenter + (index - (headlineLines.length - 1) / 2) * baseLineHeight)
     : positionsForLineCount(baselineValues, headlineLines.length);
-  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : VISUAL_SUPPORT_FORMATS[format].width * 0.79;
+  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : VISUAL_SUPPORT_FORMATS[format].width * 0.83;
   const verticalOffset = isPokeFlyer ? format === "portrait" ? -30 : -24 : 0;
 
   for (let index = 0; index < headlineIds.length; index += 1) {

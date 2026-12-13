@@ -14,9 +14,11 @@ débordement à 390×844. Les sauvegardes sont interceptées.
 La recette manuelle vérifie également l’image principale du flyer repas, son
 remplacement et son rétablissement, l’indépendance des images entre flyers, les
 couleurs par défaut #0401AD et blanche du flyer Poké, la police Impact de la PLV
-personnalisable, la largeur des trois cartes portrait et la hauteur accrue de
-l’aperçu. `poster-render.ts` et `poster-composition` restent couverts par la
-suite existante ; leur sortie A4/A5 n’est pas modifiée.
+personnalisable, les marges du titre, la largeur des trois cartes portrait sans
+padding, leur hauteur responsive et la hauteur accrue de l’aperçu. Vérifier aussi
+que les vignettes Pizza et repas sont servies en preview Vercel. `poster-render.ts`
+et `poster-composition` restent couverts par la suite existante ; leur sortie A4/A5
+n’est pas modifiée.
 
 ## Erreurs d’enregistrement du Wizard — #969
 

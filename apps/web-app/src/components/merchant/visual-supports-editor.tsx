@@ -438,11 +438,11 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
                     onClick={() => chooseTemplate(template.id)}
                     aria-label={`Sélectionner le modèle ${template.label}`}
                     aria-pressed={selected}
-                    className={`relative block w-full min-w-0 overflow-hidden rounded-xl border-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${selected ? "border-aubergine" : "border-transparent hover:border-[var(--okado-border-control)]"}`}
+                    className={`relative block w-full min-w-0 p-0 overflow-hidden rounded-xl border-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${selected ? "border-aubergine" : "border-transparent hover:border-[var(--okado-border-control)]"}`}
                   >
                     {selected ? <span className="absolute right-2 top-2 z-10 inline-flex size-8 items-center justify-center rounded-full bg-aubergine text-white shadow-sm"><Check size={17} aria-hidden="true" /></span> : null}
                     {modelPreviewSource ? (
-                      <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className="block h-auto w-full max-h-[min(34vh,280px)] object-contain" />
+                      <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className="block h-auto w-full max-h-[min(30vh,240px)] sm:max-h-[min(38vh,320px)] object-contain" />
                     ) : <span className="flex h-32 w-24 items-center justify-center text-xs text-ash" role={modelQr?.error || assetErrorMessage ? "alert" : "status"}>{modelQr?.error || assetErrorMessage ? "Modèle indisponible" : "Chargement…"}</span>}
                   </button>
                 );
