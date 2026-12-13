@@ -13,7 +13,10 @@ textes et la couleur principale sont personnalisables. Les flyers Poké
 permettent aussi de remplacer leur photo et de régler la couleur secondaire :
 la couleur principale s’applique au titre, au QR code et au fond inférieur ;
 la secondaire au surlignage du titre et au fond/contour du QR code. Leur couleur
-principale initiale est #FFF8E0. La PLV personnalisable utilise par défaut
+principale initiale est #69E151. Leur photo par défaut est optimisée en WebP et
+visible dans le champ « Image principale » ; le titre initial est « GAGNEZ
+VOTRE / PIZZA ». Chaque ligne accepte jusqu’à 16 caractères et la largeur du
+surlignage suit celle du titre. La PLV personnalisable utilise par défaut
 #0401AD, avec un fond de QR blanc et sans couleur secondaire. Le logo du jeu
 est placé automatiquement lorsqu’il est disponible. Le QR code renvoie toujours
 à la page de diffusion du jeu. Les réglages restent séparés pour chaque format

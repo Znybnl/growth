@@ -15,12 +15,14 @@ export type VisualSupportTemplate = {
   label: string;
   assetPath: string;
   maxHeadlineLines: number;
+  maxHeadlineCharacters: number;
   defaultHeadline: string;
   showPrizeLabels: boolean;
   defaultPrimaryColor: string;
   defaultSecondaryColor: string;
   usesSecondaryColor: boolean;
   supportsImageCustomization: boolean;
+  defaultImagePath?: string;
 };
 
 export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly VisualSupportTemplate[]> = {
@@ -30,6 +32,7 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       label: "PLV portrait personnalisable",
       assetPath: VISUAL_SUPPORT_FORMATS.portrait.assetPath,
       maxHeadlineLines: 3,
+      maxHeadlineCharacters: 12,
       defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
       showPrizeLabels: true,
       defaultPrimaryColor: "#0401AD",
@@ -42,18 +45,21 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       label: "Flyer Poké",
       assetPath: "/visual-supports/flyer-poke-graisse-700.svg",
       maxHeadlineLines: 2,
-      defaultHeadline: "GAGNEZ 1 AN\nDE POKÉS",
+      maxHeadlineCharacters: 16,
+      defaultHeadline: "GAGNEZ VOTRE\nPIZZA",
       showPrizeLabels: false,
-      defaultPrimaryColor: "#FFF8E0",
+      defaultPrimaryColor: "#69E151",
       defaultSecondaryColor: "#000000",
       usesSecondaryColor: true,
       supportsImageCustomization: true,
+      defaultImagePath: "/visual-supports/pizza-flyer.webp",
     },
     {
       id: "flyer-repas-okado-g700-assombri",
       label: "Flyer repas",
       assetPath: "/visual-supports/flyer-repas-okado-g700-assombri.svg",
       maxHeadlineLines: 2,
+      maxHeadlineCharacters: 12,
       defaultHeadline: "GAGNEZ DES\nCADEAUX",
       showPrizeLabels: false,
       defaultPrimaryColor: "#242424",
@@ -68,6 +74,7 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       label: "PLV carrée personnalisable",
       assetPath: VISUAL_SUPPORT_FORMATS.square.assetPath,
       maxHeadlineLines: 3,
+      maxHeadlineCharacters: 12,
       defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
       showPrizeLabels: true,
       defaultPrimaryColor: "#0401AD",
@@ -80,17 +87,19 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       label: "Flyer Poké carré",
       assetPath: "/visual-supports/flyer-poke-carre-v2.svg",
       maxHeadlineLines: 2,
-      defaultHeadline: "GAGNEZ 1 AN\nDE POKÉS",
+      maxHeadlineCharacters: 16,
+      defaultHeadline: "GAGNEZ VOTRE\nPIZZA",
       showPrizeLabels: false,
-      defaultPrimaryColor: "#FFF8E0",
+      defaultPrimaryColor: "#69E151",
       defaultSecondaryColor: "#000000",
       usesSecondaryColor: true,
       supportsImageCustomization: true,
+      defaultImagePath: "/visual-supports/pizza-flyer.webp",
     },
   ],
 };
 
-const MAX_HEADLINE_LINE_LENGTH = 12;
+const DEFAULT_MAX_HEADLINE_LINE_LENGTH = 12;
 const MAX_LABEL_LINES = 2;
 const MAX_LABEL_LINE_LENGTH = 14;
 const LEGACY_PLV_PRIMARY_COLOR = "#29628F";
@@ -151,7 +160,12 @@ export function normalizeVisualSupportSettings(
       return null;
     }
   };
-  const headline = normalizeTextLines(value.headline, template?.maxHeadlineLines ?? 0, MAX_HEADLINE_LINE_LENGTH, true);
+  const headline = normalizeTextLines(
+    value.headline,
+    template?.maxHeadlineLines ?? 0,
+    template?.maxHeadlineCharacters ?? DEFAULT_MAX_HEADLINE_LINE_LENGTH,
+    true,
+  );
   const secondaryColor = value.secondaryColor === undefined
     ? template?.defaultSecondaryColor ?? null
     : isColor(value.secondaryColor) ? value.secondaryColor.toUpperCase() : null;

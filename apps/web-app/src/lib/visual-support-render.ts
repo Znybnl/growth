@@ -94,6 +94,36 @@ function templateY(svg: string, id: string) {
   return y ? Number(y) : null;
 }
 
+function templateX(svg: string, id: string) {
+  const openingTag = svg.match(new RegExp(`(<text\\b[^>]*\\bid="${id}"[^>]*>)`))?.[1];
+  const x = openingTag?.match(/\bx="([\d.]+)"/)?.[1];
+  return x ? Number(x) : null;
+}
+
+function setPokeHighlight(
+  svg: string,
+  id: string,
+  line: string,
+  centerX: number,
+  fontSize: number,
+  maxTextWidth: number,
+  verticalOffset: number,
+) {
+  const pattern = new RegExp(`(<rect\\b[^>]*\\bid="${id}"[^>]*)(/?>)`);
+  return svg.replace(pattern, (_match, opening: string, closing: string) => {
+    let updated = opening.replace(/\s+display="none"/, "");
+    if (!line) return `${updated} display="none"${closing}`;
+
+    const originalY = Number(updated.match(/\by="([\d.]+)"/)?.[1] ?? 0);
+    const width = Math.min(960, textLength(line, fontSize, maxTextWidth) + 60);
+    const x = centerX - width / 2;
+    updated = updated.replace(/(\sx=")[^"]*"/, `$1${x}"`);
+    updated = updated.replace(/(\sy=")[^"]*"/, `$1${originalY + verticalOffset}"`);
+    updated = updated.replace(/(\swidth=")[^"]*"/, `$1${width}"`);
+    return `${updated}${closing}`;
+  });
+}
+
 function positionsForLineCount(baselines: number[], lineCount: number) {
   if (!lineCount) return [];
   if (lineCount >= baselines.length) return baselines;
@@ -167,22 +197,22 @@ function setHeadline(svg: string, settings: VisualSupportSettings, format: "port
   const baselineValues = headlineIds.map((id) => templateY(svg, id)).filter((value): value is number => value !== null);
   const baselines = positionsForLineCount(baselineValues, headlineLines.length);
   const fontSize = isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
-  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? format === "square" ? [750, 535] : [818, 570] : 740;
+  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : 740;
+  const verticalOffset = isPokeFlyer ? format === "portrait" ? -30 : -24 : 0;
 
   for (let index = 0; index < headlineIds.length; index += 1) {
     const line = headlineLines[index] ?? "";
     const originalBaseline = baselineValues[index] ?? 0;
-    const y = (isPokeFlyer || isMealFlyer) && headlineLines.length === 1
+    const baseline = (isPokeFlyer || isMealFlyer) && headlineLines.length === 1
       ? originalBaseline
       : baselines[index] ?? originalBaseline;
+    const y = baseline + verticalOffset;
     const lineMaxWidth = Array.isArray(maxWidth) ? maxWidth[index] ?? maxWidth[maxWidth.length - 1] ?? 740 : maxWidth;
     svg = replaceTextElement(svg, headlineIds[index], line, y, fontSize, lineMaxWidth);
     if (isPokeFlyer) {
       const highlightId = `highlight-${index + 1}`;
-      svg = svg.replace(new RegExp(`(<rect\\b[^>]*\\bid="${highlightId}"[^>]*)(>)`), (_match, opening: string, end: string) => {
-        const cleaned = opening.replace(/\s+display="none"/, "");
-        return line ? `${cleaned}${end}` : `${cleaned} display="none"${end}`;
-      });
+      const centerX = templateX(svg, headlineIds[index]) ?? VISUAL_SUPPORT_FORMATS[format].width / 2;
+      svg = setPokeHighlight(svg, highlightId, line, centerX, fontSize, lineMaxWidth, verticalOffset);
     }
   }
   return svg;

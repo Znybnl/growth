@@ -323,7 +323,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     if (!nextTemplate || selectedTemplate.id === templateId) return;
     const headline = settings.headline === selectedTemplate.defaultHeadline
       ? nextTemplate.defaultHeadline
-      : settings.headline.split("\n").slice(0, nextTemplate.maxHeadlineLines).map((line) => line.slice(0, 12)).join("\n");
+      : settings.headline.split("\n").slice(0, nextTemplate.maxHeadlineLines).map((line) => line.slice(0, nextTemplate.maxHeadlineCharacters)).join("\n");
     const templateColors = { ...settings.templateColors, [selectedTemplate.id]: settings.primaryColor };
     const primaryColor = templateColors[nextTemplate.id] ?? nextTemplate.defaultPrimaryColor;
     templateColors[nextTemplate.id] = primaryColor;
@@ -461,12 +461,12 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
               {selectedTemplate.supportsImageCustomization ? <div>
                 <p className="text-sm font-medium text-charcoal">Image principale</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--okado-border-control)] bg-white p-3">
-                  {customImageDataUrl ? (
-                    <Image src={customImageDataUrl} alt="Image principale personnalisée" width={160} height={96} unoptimized className="h-16 w-28 rounded-lg object-cover" />
+                  {customImageDataUrl || (!settings.backgroundImageUrl && selectedTemplate.defaultImagePath) ? (
+                    <Image src={customImageDataUrl ?? selectedTemplate.defaultImagePath!} alt={settings.backgroundImageUrl ? "Image principale personnalisée" : "Image principale du modèle"} width={160} height={96} unoptimized={Boolean(customImageDataUrl)} className="h-16 w-28 rounded-lg object-cover" />
                   ) : <span className="flex h-16 w-28 items-center justify-center rounded-lg bg-[var(--okado-surface-muted)] px-2 text-center text-xs text-ash">{settings.backgroundImageUrl ? "Chargement de l’image…" : "Image fournie avec le modèle"}</span>}
                   <label className={`${secondaryClass} cursor-pointer ${isUploadingImage ? "pointer-events-none opacity-60" : ""}`}>
                     {isUploadingImage ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <ImagePlus size={16} aria-hidden="true" />}
-                    {isUploadingImage ? "Import en cours…" : settings.backgroundImageUrl ? "Remplacer l’image" : "Choisir une image"}
+                    {isUploadingImage ? "Import en cours…" : settings.backgroundImageUrl || selectedTemplate.defaultImagePath ? "Remplacer l’image" : "Choisir une image"}
                     <input type="file" accept={MERCHANT_IMAGE_ACCEPT} onChange={(event) => void uploadFlyerImage(event)} disabled={isUploadingImage} className="sr-only" aria-label="Choisir une image pour le flyer" />
                   </label>
                   {settings.backgroundImageUrl ? <button type="button" className={secondaryClass} onClick={() => {
@@ -482,8 +482,8 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
 
               <label htmlFor="plv-headline" className="block text-sm font-medium text-charcoal">
                 <span className="inline-flex items-center gap-2"><Type size={16} className="text-aubergine" aria-hidden="true" /> Titre principal</span>
-                <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={selectedTemplate.maxHeadlineLines} maxLength={selectedTemplate.maxHeadlineLines * 13 - 1} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value })} aria-describedby="plv-headline-help" />
-                <span id="plv-headline-help" className="mt-1 block text-xs font-normal text-ash">{selectedTemplate.maxHeadlineLines} lignes maximum, 12 caractères par ligne.</span>
+                <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={selectedTemplate.maxHeadlineLines} maxLength={selectedTemplate.maxHeadlineLines * selectedTemplate.maxHeadlineCharacters + selectedTemplate.maxHeadlineLines - 1} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value })} aria-describedby="plv-headline-help" />
+                <span id="plv-headline-help" className="mt-1 block text-xs font-normal text-ash">{selectedTemplate.maxHeadlineLines} lignes maximum, {selectedTemplate.maxHeadlineCharacters} caractères par ligne.</span>
               </label>
 
               {selectedTemplate.showPrizeLabels ? <>
