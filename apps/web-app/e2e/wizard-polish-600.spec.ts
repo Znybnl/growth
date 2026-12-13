@@ -223,8 +223,11 @@ test("@visual-1280 : miniatures fidèles Éclat et Moderne, accroches courtes et
     const signatureWheel = signature.getByTestId("signature-thumbnail-wheel");
     await expect(signatureWheel).toBeVisible();
     await expect(signatureWheel.getByTestId("signature-thumbnail-outer-rim")).toHaveAttribute("r", "314");
+    await expect(signatureWheel.getByTestId("signature-thumbnail-outer-rim")).toHaveAttribute("stroke", "#ffffff");
+    await expect(signatureWheel.getByTestId("signature-thumbnail-outer-rim")).toHaveAttribute("stroke-width", "18");
+    await expect(signatureWheel.getByTestId("signature-thumbnail-outer-outline")).toHaveAttribute("stroke", "#3c05a0");
     await expect(signatureWheel.getByTestId("signature-thumbnail-segment")).toHaveCount(8);
-    await expect(signatureWheel.getByTestId("signature-thumbnail-label")).toHaveCount(8);
+    await expect(signatureWheel.getByTestId("signature-thumbnail-label")).toHaveCount(0);
     if (width === 1280) await signature.screenshot({ path: info.outputPath("miniature-signature-flat.png") });
     const eclat = grid.getByTestId("wheel-template-thumbnail-rose-institut");
     await expect(eclat).toHaveCSS("background-color", "rgb(255, 244, 247)");
@@ -238,7 +241,7 @@ test("@visual-1280 : miniatures fidèles Éclat et Moderne, accroches courtes et
     for (const thumbnail of [eclat, modern]) {
       await expect(thumbnail.getByTestId("template-sample-heading")).toHaveCSS("font-size", "20px");
       expect((await thumbnail.getByTestId("template-sample-heading").innerText()).length).toBeLessThan(20);
-      expect((await thumbnail.getByTestId("template-sample-subtitle").innerText()).length).toBeGreaterThan(55);
+      await expect(thumbnail.getByTestId("template-sample-subtitle")).toHaveText("De belles surprises pour votre prochaine visite");
       const copy = (await thumbnail.getByTestId("template-sample-subtitle").boundingBox())!;
       const wheelBox = (await (thumbnail === modern ? modern.getByTestId("modern-thumbnail-wheel") : wheel).boundingBox())!;
       expect(copy.y + copy.height).toBeLessThanOrEqual(wheelBox.y);

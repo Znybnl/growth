@@ -78,6 +78,11 @@ test("la miniature Sunset Drive agrandit ses textes et remonte la roue", async (
   await expect(art.getByTestId("template-sample-heading")).toHaveCSS("font-size", "20px");
   await expect(art.getByTestId("template-sample-heading")).toHaveCSS("margin-top", "0px");
   await expect(art.getByTestId("template-sample-heading")).toHaveText("JOUEZ & GAGNEZ");
+  const sunsetFont = await art.getByTestId("template-sample-heading").evaluate(element => getComputedStyle(element).fontFamily);
+  expect(sunsetFont).toContain("Inter");
+  expect(sunsetFont).not.toContain("DM Sans");
+  await expect(art.getByTestId("template-sample-heading")).toHaveCSS("font-style", "italic");
+  await expect(art.getByTestId("template-sample-heading")).toHaveCSS("font-weight", "900");
   await expect(art.getByTestId("template-sample-subtitle")).toHaveText("De belles surprises pour votre prochaine visite");
   await expect(art.getByTestId("template-sample-subtitle")).toHaveCSS("font-size", "10px");
   await expect(art.getByTestId("template-sample-subtitle")).toHaveCSS("margin-top", "8px");
@@ -108,8 +113,8 @@ test("toutes les miniatures de roue harmonisent le texte, son centrage et la gar
     await expect(subtitle).toHaveCSS("font-size", "10px");
     await expect(subtitle).toHaveCSS("margin-top", "8px");
     const isHoliday = await art.locator('[data-testid^="wheel-template-thumbnail-christmas-"], [data-testid="wheel-template-thumbnail-halloween-gold"]').count() > 0;
+    await expect(heading).toHaveText("JOUEZ & GAGNEZ");
     if (!isHoliday) {
-      await expect(heading).toHaveText("JOUEZ & GAGNEZ");
       await expect(subtitle).toHaveText("De belles surprises pour votre prochaine visite");
     }
     const wheel = art.locator('[data-gallery-art="wheel"]');
@@ -140,8 +145,8 @@ test("toutes les miniatures de ticket harmonisent la typographie et les espaceme
     const subtitleArt = art.getByTestId("template-sample-subtitle-art");
     const subtitle = art.getByTestId("template-sample-subtitle");
     const isHoliday = await art.locator('[data-testid^="scratch-template-thumbnail-scratch-christmas-"], [data-testid="scratch-template-thumbnail-scratch-halloween-gold"]').count() > 0;
+    await expect(heading).toHaveText("JOUEZ & GAGNEZ");
     if (!isHoliday) {
-      await expect(heading).toHaveText("JOUEZ & GAGNEZ");
       await expect(subtitle).toHaveText("De belles surprises pour votre prochaine visite");
     }
     if (await subtitleArt.count()) {

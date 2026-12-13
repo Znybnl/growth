@@ -18,7 +18,7 @@ export function SeasonalScratchThumbnail({ templateId, card = false }: { templat
       <div className="relative z-10 flex h-full min-h-0 w-full flex-col items-center" style={{ color: theme.text }}>
         <span data-testid="template-sample-brand" className={`font-cormorant ${card ? galleryMetrics.brand : "text-[6px]"}`} style={{ color: theme.logo }}>Votre établissement</span>
         <span data-testid="template-sample-copy" className={card ? "flex min-h-0 w-full flex-1 flex-col items-center justify-center" : "contents"}>
-          <span data-testid="template-sample-heading" className={`${theme.fontClass} max-w-full ${card ? galleryMetrics.ticketTitle : "mt-2 text-[13px] leading-[.96]"}`}>{theme.sampleHeadline}</span>
+          <span data-testid="template-sample-heading" className={`${theme.fontClass} max-w-full ${card ? galleryMetrics.ticketTitle : "mt-2 text-[13px] leading-[.96]"}`}>{card ? "JOUEZ & GAGNEZ" : theme.sampleHeadline}</span>
           {halloween ? <Image data-testid="template-sample-subtitle-art" src="/images/templates/halloween-gold/wordmark-v3.webp" alt="" width={900} height={196} className={`${card ? "mt-2" : "mt-1"} h-auto w-[74px]`} /> : <span data-testid="template-sample-subtitle" className={`max-w-full font-cormorant leading-tight ${card ? galleryMetrics.ticketSubtitle : "mt-1 text-[5px]"}`}>{theme.sampleSubline}</span>}
         </span>
         <span

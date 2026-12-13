@@ -77,40 +77,22 @@ function SignatureFlatThumbnailWheel({ card }: { card: boolean }) {
 
   return (
     <svg data-testid="signature-thumbnail-wheel" data-gallery-art={card ? "wheel" : undefined} viewBox="0 0 640 640" className={className} aria-hidden="true">
-      <circle data-testid="signature-thumbnail-outer-rim" cx={SIGNATURE_THUMBNAIL_CENTER} cy={SIGNATURE_THUMBNAIL_CENTER} r="314" fill="#fffdfa" stroke="#ffffff" strokeWidth="12" />
+      <circle data-testid="signature-thumbnail-outer-rim" cx={SIGNATURE_THUMBNAIL_CENTER} cy={SIGNATURE_THUMBNAIL_CENTER} r="314" fill="#fffdfa" stroke="#ffffff" strokeWidth="18" />
+      <circle data-testid="signature-thumbnail-outer-outline" cx={SIGNATURE_THUMBNAIL_CENTER} cy={SIGNATURE_THUMBNAIL_CENTER} r="319" fill="none" stroke={SIGNATURE_THUMBNAIL_PRIMARY} strokeOpacity="0.8" strokeWidth="2" />
       <circle cx={SIGNATURE_THUMBNAIL_CENTER} cy={SIGNATURE_THUMBNAIL_CENTER} r="308" fill="none" stroke={SIGNATURE_THUMBNAIL_PRIMARY} strokeOpacity="0.36" strokeWidth="2" />
       {Array.from({ length: 8 }, (_, index) => {
-        const labelAngle = index * 45 - 67.5;
-        const labelPoint = signatureThumbnailPoint(208, labelAngle);
-        const uprightAngle = ((labelAngle % 360) + 360) % 360;
-        const rotation = uprightAngle > 90 && uprightAngle < 270 ? labelAngle + 180 : labelAngle;
         const darkSegment = index % 2 === 0;
 
         return (
-          <g key={index}>
-            <path
-              data-testid="signature-thumbnail-segment"
-              d={signatureThumbnailSlice(index)}
-              fill={darkSegment ? SIGNATURE_THUMBNAIL_PRIMARY : "#fffdfa"}
-              stroke="#ffffff"
-              strokeWidth="5"
-              strokeLinejoin="round"
-            />
-            <text
-              data-testid="signature-thumbnail-label"
-              x={labelPoint.x}
-              y={labelPoint.y}
-              fill={darkSegment ? "#ffffff" : SIGNATURE_THUMBNAIL_PRIMARY}
-              fontFamily="Roboto, sans-serif"
-              fontSize="28"
-              fontWeight="800"
-              textAnchor="middle"
-              dominantBaseline="middle"
-              transform={`rotate(${rotation} ${labelPoint.x} ${labelPoint.y})`}
-            >
-              {darkSegment ? "CADEAU" : "PERDU"}
-            </text>
-          </g>
+          <path
+            key={index}
+            data-testid="signature-thumbnail-segment"
+            d={signatureThumbnailSlice(index)}
+            fill={darkSegment ? SIGNATURE_THUMBNAIL_PRIMARY : "#fffdfa"}
+            stroke="#ffffff"
+            strokeWidth="5"
+            strokeLinejoin="round"
+          />
         );
       })}
       <circle cx={SIGNATURE_THUMBNAIL_CENTER} cy={SIGNATURE_THUMBNAIL_CENTER} r="86" fill={SIGNATURE_THUMBNAIL_PRIMARY} stroke="#ffffff" strokeWidth="5" />
@@ -147,7 +129,7 @@ export function WheelTemplateThumbnail({ templateId, card = false }: { templateI
   if (isChristmasWheelTemplate(templateId)) return <ChristmasTemplateThumbnail templateId={templateId} card={card} />;
   if (templateId === "halloween-gold") return <div aria-hidden="true" data-testid="wheel-template-thumbnail-halloween-gold" className={`relative overflow-hidden bg-black ${card ? "flex h-full flex-col items-center px-3 pt-3 text-center" : "mb-3 flex h-28 items-center justify-center rounded-xl"}`}>
     <Image src={HALLOWEEN_WHEEL_BACKGROUND} alt="" fill sizes="220px" className="object-cover" />
-    {card ? <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col items-center text-center text-[#f8f6ef]"><div data-testid="template-sample-brand" className={`min-h-[18px] w-full font-semibold uppercase tracking-[0.06em] ${galleryMetrics.brand}`}>Votre établissement</div><div data-testid="template-sample-copy" className="flex min-h-0 w-full flex-1 flex-col items-center justify-center"><div data-testid="template-sample-heading" className={`font-cormorant text-[#ecac52] ${galleryMetrics.wheelTitle}`}>Tournez la roue</div><div data-testid="template-sample-subtitle" className={`font-serif text-[#ecac52] ${galleryMetrics.wheelSubtitle}`}>Une surprise exclusive vous attend — Spécial Halloween</div></div></div> : null}
+    {card ? <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col items-center text-center text-[#f8f6ef]"><div data-testid="template-sample-brand" className={`min-h-[18px] w-full font-semibold uppercase tracking-[0.06em] ${galleryMetrics.brand}`}>Votre établissement</div><div data-testid="template-sample-copy" className="flex min-h-0 w-full flex-1 flex-col items-center justify-center"><div data-testid="template-sample-heading" className={`font-cormorant text-[#ecac52] ${galleryMetrics.wheelTitle}`}>JOUEZ &amp; GAGNEZ</div><div data-testid="template-sample-subtitle" className={`font-serif text-[#ecac52] ${galleryMetrics.wheelSubtitle}`}>Une surprise exclusive vous attend — Spécial Halloween</div></div></div> : null}
     <div data-gallery-art={card ? "wheel" : undefined} data-testid={card ? "template-sample-wheel" : undefined} className={card ? `relative mt-auto w-[82%] max-w-[190px] ${galleryMetrics.wheelBottomGap}` : "relative w-[94px] pt-2"}><HalloweenWheelVisual segments={Array.from({ length: 6 }, (_, index) => ({ id: `thumbnail-${index}`, label: "Cadeau", tone: "win" as const }))} interactive={false} /></div>
   </div>;
   const style = THUMBNAIL_STYLES[templateId];
