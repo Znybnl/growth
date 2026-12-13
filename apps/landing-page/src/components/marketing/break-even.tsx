@@ -33,6 +33,13 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
   const monthlyCosts = monthlyPrice + costs;
   const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
   const purchases = Math.ceil(monthlyCosts / margin);
+  const purchaseCount = Number.isSafeInteger(purchases) ? purchases.toLocaleString("fr-FR") : "";
+  const purchaseUnit = purchases === 1 ? "Achat supplémentaire" : "Achats supplémentaires";
+  const resultError = !valid
+    ? "Vérifiez les valeurs saisies."
+    : margin <= 0
+      ? "La marge par achat doit être positive."
+      : "Le nombre d’achats dépasse la plage de calcul.";
 
   function updateValue(index: number, value: string) {
     setValues((current) => current.map((entry, position) => position === index ? value : entry));
@@ -103,9 +110,13 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
             <div className={styles.calcResult}>
               <p>Abonnement France · {monthlyPrice} € HT par mois.</p>
               {valid && <dl className={styles.calcFigures}><div><dt>Marge par achat supplémentaire</dt><dd>{euros.format(margin)}</dd></div><div><dt>Total des coûts mensuels</dt><dd>{euros.format(monthlyCosts)}</dd></div></dl>}
-              <p className={styles.calcResultLabel}>Votre seuil de rentabilité estimé</p>
-              <output className={styles.calcOutput} aria-live="off">
-                {!valid ? "Vérifiez les valeurs saisies." : margin <= 0 ? "La marge par achat doit être positive." : !Number.isSafeInteger(purchases) ? "Le nombre d’achats dépasse la plage de calcul." : `${purchases.toLocaleString("fr-FR")} achat${purchases > 1 ? "s" : ""} supplémentaire${purchases > 1 ? "s" : ""} par mois pour couvrir vos coûts.`}
+              <p id="calc-result-label" className={styles.calcResultLabel}>Votre seuil de rentabilité estimé</p>
+              <output className={styles.calcOutput} aria-labelledby="calc-result-label" aria-live="polite" aria-atomic="true">
+                {valid && margin > 0 && Number.isSafeInteger(purchases) ? <>
+                  <span className={styles.calcOutputValue} data-testid="break-even-value">{purchaseCount}</span>
+                  <span className={styles.calcOutputUnit} data-testid="break-even-unit">{purchaseUnit} par mois</span>
+                  <span className={styles.calcOutputDescription}>Pour couvrir vos coûts mensuels estimés.</span>
+                </> : <span className={styles.calcOutputError} data-testid="break-even-error">{resultError}</span>}
               </output>
               {valid && margin > 0 && Number.isSafeInteger(purchases) ? <p className={styles.calcContribution}>Chaque achat supplémentaire au-delà du seuil contribue à votre marge estimée de {euros.format(margin)}, cadeau déduit.</p> : null}
               <p className={styles.calcCaveat}>Cette simulation est indicative et ne constitue pas une garantie de résultat. Seuls les achats réellement supplémentaires doivent être comptabilisés. Intégrez également les coûts d’impression et les récompenses distribuées sans achat additionnel.</p>

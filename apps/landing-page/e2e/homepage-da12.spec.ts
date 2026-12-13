@@ -124,7 +124,7 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
     await expect(economics.getByRole("heading", { name: "Tous les outils pour lancer votre jeu." })).toHaveCSS("font-family", /manrope/i);
     await expect(economics.locator("input[type=number]")).toHaveCount(4);
     await expect(economics.locator("input[type=range]")).toHaveCount(4);
-    await expect(economics.locator("output")).toContainText("2 achats supplémentaires par mois");
+    await expect(economics.locator("output").getByTestId("break-even-value")).toHaveText("2");
 
     const finalCta = page.locator('section[aria-labelledby="final-cta-title"]');
     await expect(finalCta.getByText("À votre tour", { exact: true })).toBeVisible();

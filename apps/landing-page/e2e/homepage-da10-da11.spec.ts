@@ -135,7 +135,12 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await expect(economics.getByRole("heading", { level: 2 })).toHaveText("Une offre simple. Des coûts explicites.");
     await expect(economics.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
     const result = economics.locator("output");
-    await expect(result).toHaveText("2 achats supplémentaires par mois pour couvrir vos coûts.");
+    await expect(result).toHaveAccessibleName("Votre seuil de rentabilité estimé");
+    await expect(result).toHaveAttribute("aria-live", "polite");
+    await expect(result).toHaveAttribute("aria-atomic", "true");
+    await expect(result.getByTestId("break-even-value")).toHaveText("2");
+    await expect(result.getByTestId("break-even-unit")).toHaveText("Achats supplémentaires par mois");
+    await expect(result.getByText("Pour couvrir vos coûts mensuels estimés.")).toBeVisible();
     await expect(economics.getByRole("link", { name: /Essayer Okado gratuitement/ })).toHaveAttribute("href", "https://app.okado.app/inscription");
     await expect(economics.getByRole("link", { name: /Essayer gratuitement/ })).toHaveAttribute("href", "https://app.okado.app/inscription");
 
@@ -148,11 +153,13 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     const basketRange = economics.getByRole("slider", { name: "Ajuster visuellement panier moyen ht (€)" });
     await basket.fill("40");
     await expect(basketRange).toHaveValue("40");
-    await expect(result).toHaveText("1 achat supplémentaire par mois pour couvrir vos coûts.");
+    await expect(result.getByTestId("break-even-value")).toHaveText("1");
+    await expect(result.getByTestId("break-even-unit")).toHaveText("Achat supplémentaire par mois");
     await basketRange.focus();
     await page.keyboard.press("Home");
     await expect(basket).toHaveValue("0");
-    await expect(result).toContainText("doit être positive");
+    await expect(result.getByTestId("break-even-error")).toContainText("doit être positive");
+    expect(Number.parseFloat(await result.getByTestId("break-even-error").evaluate(element => getComputedStyle(element).fontSize))).toBeLessThan(24);
 
     await basket.fill("350");
     await expect(basket).toHaveValue("350");
@@ -160,14 +167,14 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await expect(basketRange).toHaveAttribute("aria-valuetext", /350.*plafonné à 300/);
     await basket.fill("35");
     await gift.fill("21");
-    await expect(result).toContainText("doit être positive");
+    await expect(result.getByTestId("break-even-error")).toContainText("doit être positive");
     await gift.fill("4");
     await rate.fill("");
-    await expect(result).toHaveText("Vérifiez les valeurs saisies.");
+    await expect(result.getByTestId("break-even-error")).toHaveText("Vérifiez les valeurs saisies.");
     await expect(rate).toHaveAttribute("aria-invalid", "true");
     await expect(economics.locator("#calc-rate-error")).toContainText("taux entre 0 et 100 %");
     await rate.fill("101");
-    await expect(result).toHaveText("Vérifiez les valeurs saisies.");
+    await expect(result.getByTestId("break-even-error")).toHaveText("Vérifiez les valeurs saisies.");
     await expect(rate).toHaveAttribute("aria-invalid", "true");
     await rate.fill("60");
     await costs.fill("1001");
@@ -198,6 +205,9 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(() => window.scrollTo(0, document.querySelector("#tarifs")!.getBoundingClientRect().top + window.scrollY));
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `débordement global à ${width}px`).toBeLessThanOrEqual(width);
+      const numberFontSize = Number.parseFloat(await result.getByTestId("break-even-value").evaluate(element => getComputedStyle(element).fontSize));
+      expect(numberFontSize, `taille du nombre calculé à ${width}px`).toBeGreaterThanOrEqual(width <= 600 ? 48 : 64);
+      expect(numberFontSize, `taille du nombre calculé à ${width}px`).toBeLessThanOrEqual(width <= 600 ? 64 : 96);
       await economics.screenshot({ path: testInfo.outputPath(`pricing-${width}.png`), animations: "disabled" });
     }
   });

@@ -163,19 +163,20 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   const basket = simulator.getByRole("spinbutton", { name: "Panier moyen HT (€)" });
   const rate = simulator.getByRole("spinbutton", { name: "Taux de marge (%)" });
   const gift = simulator.getByRole("spinbutton", { name: "Coût du cadeau par achat supplémentaire (€)" });
-  await expect(result).toHaveText("2 achats supplémentaires par mois pour couvrir vos coûts.");
-  for (const [input, value, expected, reset] of [
-    [gift, "21", /doit être positive/, "4"],
-    [gift, "22", /doit être positive/, "4"],
-    [basket, "0", /doit être positive/, "35"],
-    [basket, "-1", /Vérifiez/, "35"],
-    [basket, "", /Vérifiez/, "35"],
-    [rate, "101", /Vérifiez/, "60"],
-    [basket, "39.99", /2 achats/, "35"],
-    [basket, "40", /1 achat supplémentaire/, "35"],
+  await expect(result).toHaveAccessibleName("Votre seuil de rentabilité estimé");
+  await expect(result.getByTestId("break-even-value")).toHaveText("2");
+  for (const [input, value, expected, reset, resultKind] of [
+    [gift, "21", /doit être positive/, "4", "error"],
+    [gift, "22", /doit être positive/, "4", "error"],
+    [basket, "0", /doit être positive/, "35", "error"],
+    [basket, "-1", /Vérifiez/, "35", "error"],
+    [basket, "", /Vérifiez/, "35", "error"],
+    [rate, "101", /Vérifiez/, "60", "error"],
+    [basket, "39.99", /2/, "35", "value"],
+    [basket, "40", /1/, "35", "value"],
   ] as const) {
     await input.fill(value);
-    await expect(result).toHaveText(expected);
+    await expect(result.getByTestId(resultKind === "error" ? "break-even-error" : "break-even-value")).toHaveText(expected);
     await input.fill(reset);
   }
   await page.evaluate(async step => {
@@ -222,6 +223,6 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await expect(canadaSimulator.getByText("Abonnement France · 20 € HT par mois.")).toBeVisible();
   const canadaBasket = canadaSimulator.getByRole("spinbutton", { name: "Panier moyen HT (€)" });
   await canadaBasket.fill("40");
-  await expect(canadaSimulator.locator("output")).toHaveText("1 achat supplémentaire par mois pour couvrir vos coûts.");
+  await expect(canadaSimulator.locator("output").getByTestId("break-even-value")).toHaveText("1");
   await canadaPage.close();
 });
