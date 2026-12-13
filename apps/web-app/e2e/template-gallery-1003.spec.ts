@@ -20,15 +20,22 @@ test("la galerie s’ouvre à la création, reste repliée à la modification et
   await expect(gallery.getByTestId("game-template-card").first()).toBeVisible();
   await gallery.getByTestId("personalize-selected-template").click();
   await expect(gallery).not.toHaveAttribute("open", "");
+  await expect(gallery.getByTestId("template-summary-artwork")).toBeVisible();
+  await expect(gallery.getByText("Modifier le modèle", { exact: true })).toBeVisible();
   await expect(page.locator("#wizard-appearance-background-panel")).toBeInViewport();
+  await selectWizardStep(page, 1);
+  await selectWizardStep(page, 2);
+  await expect(page.locator("#wizard-appearance-templates")).not.toHaveAttribute("open", "");
 
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=beauty");
   await selectWizardStep(page, 2);
   await expect(page.locator("#wizard-appearance-templates")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#wizard-appearance-templates").getByTestId("template-summary-artwork")).toBeVisible();
+  await expect(page.locator("#wizard-appearance-templates").getByText("Modifier le modèle", { exact: true })).toBeVisible();
 });
 
 test("les cartes de modèle gardent leur format portrait et la grille s’adapte aux écrans", async ({ page }) => {
-  for (const [width, height, expectedColumns] of [[390, 844, 2], [768, 1024, 3], [1280, 720, 3]] as const) {
+  for (const [width, height, expectedColumns] of [[320, 740, 2], [390, 844, 2], [768, 1024, 3], [1280, 720, 3]] as const) {
     await page.setViewportSize({ width, height });
     await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=beauty-rose&business=beauty");
     await selectWizardStep(page, 2);
@@ -36,7 +43,7 @@ test("les cartes de modèle gardent leur format portrait et la grille s’adapte
     await gallery.locator("summary").click();
     const art = gallery.getByTestId("game-template-art").first();
     const card = art.locator("..");
-    await expect(gallery.locator('button[aria-pressed="true"]')).toHaveCount(1);
+    await expect(gallery.getByTestId("template-gallery-grid").locator('button[aria-pressed="true"]')).toHaveCount(1);
     const ratio = await art.evaluate(element => {
       const { width: artWidth, height: artHeight } = element.getBoundingClientRect();
       return artWidth / artHeight;
@@ -47,4 +54,89 @@ test("les cartes de modèle gardent leur format portrait et la grille s’adapte
     expect(gridColumns).toBe(expectedColumns);
     await assertNoPageOverflow(page);
   }
+});
+
+test("les filtres reflètent le catalogue sans modifier le modèle sélectionné", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=retail");
+  await selectWizardStep(page, 2);
+
+  const wheelGallery = page.locator("#wizard-appearance-templates");
+  await wheelGallery.locator("summary").click();
+  const filterGroup = wheelGallery.getByRole("group", { name: "Filtrer les modèles d’apparence" });
+  const filters = await filterGroup.getByRole("button").all();
+  expect(filters.length).toBeGreaterThan(1);
+  for (const filter of filters) {
+    const accessibleName = await filter.getAttribute("aria-label");
+    const count = Number(accessibleName?.match(/\((\d+)\)$/)?.[1]);
+    expect(count).toBeGreaterThan(0);
+  }
+  await expect(filterGroup.getByTestId("template-filter-beauty")).toHaveCount(0);
+  await expect(filterGroup.getByTestId("template-filter-thematic")).toBeVisible();
+
+  await filterGroup.getByTestId("template-filter-signature").click();
+  await expect(wheelGallery.getByText(/pensés pour intégrer l’identité de votre établissement/)).toBeVisible();
+  await expect(wheelGallery.getByRole("status")).toContainText("Dynamique");
+  await expect(wheelGallery.getByRole("status").getByRole("button", { name: "Afficher tous les modèles" })).toBeVisible();
+  await expect(wheelGallery.getByTestId("template-gallery-grid").locator('button[aria-pressed="true"]')).toHaveCount(0);
+  await wheelGallery.getByRole("status").getByRole("button", { name: "Afficher tous les modèles" }).click();
+  const selectedWheelModel = wheelGallery.getByTestId("template-gallery-grid").locator('button[aria-pressed="true"]');
+  await expect(selectedWheelModel).toHaveAccessibleName(/Dynamique/);
+
+  await filterGroup.getByTestId("template-filter-seasonal").click();
+  const seasonalModel = wheelGallery.getByTestId("template-gallery-grid").getByRole("button", { name: /Noël traditionnel/ });
+  await seasonalModel.focus();
+  await seasonalModel.press("Enter");
+  await expect(seasonalModel).toHaveAttribute("aria-pressed", "true");
+  await expect(wheelGallery).toHaveAttribute("open", "");
+  await expect(filterGroup.getByTestId("template-filter-seasonal")).toHaveAttribute("aria-pressed", "true");
+  await wheelGallery.locator("summary").click();
+  await expect(wheelGallery.getByTestId("template-summary-artwork")).toBeVisible();
+  await expect(wheelGallery.locator("summary").getByText("Noël traditionnel", { exact: true })).toBeVisible();
+
+  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=scratch-nude-classic&business=beauty");
+  await selectWizardStep(page, 2);
+  const scratchGallery = page.locator("#wizard-appearance-templates");
+  await scratchGallery.locator("summary").click();
+  const scratchFilters = scratchGallery.getByRole("group", { name: "Filtrer les modèles d’apparence" });
+  await expect(scratchFilters.getByTestId("template-filter-beauty")).toBeVisible();
+  await scratchFilters.getByTestId("template-filter-beauty").click();
+  await expect(scratchGallery.getByRole("status")).toContainText("Nude");
+  await scratchGallery.getByRole("status").getByRole("button", { name: "Afficher tous les modèles" }).click();
+  const selectedScratchModel = scratchGallery.getByTestId("template-gallery-grid").locator('button[aria-pressed="true"]');
+  await expect(selectedScratchModel).toHaveAccessibleName(/Nude/);
+  await scratchFilters.getByTestId("template-filter-thematic").click();
+  await expect(scratchGallery.getByTestId("template-gallery-grid").getByRole("button", { name: /Sunset Drive/ })).toBeVisible();
+});
+
+test("captures de recette du formulaire et de la galerie aux trois formats de référence", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=retail");
+  await selectWizardStep(page, 2);
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  const desktopGallery = page.locator("#wizard-appearance-templates");
+  await desktopGallery.locator("summary").click();
+  await desktopGallery.getByTestId("template-filter-signature").click();
+  await expect(desktopGallery.getByTestId("template-gallery-grid").getByRole("button")).toHaveCount(3);
+  await page.screenshot({ path: info.outputPath("desktop-signature-1440x960.png"), animations: "disabled" });
+
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=beauty-rose&business=beauty");
+  await selectWizardStep(page, 2);
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  const tabletGallery = page.locator("#wizard-appearance-templates");
+  await tabletGallery.locator("summary").click();
+  await tabletGallery.getByTestId("template-filter-beauty").click();
+  await expect(tabletGallery.getByTestId("template-gallery-grid").getByRole("button")).toHaveCount(6);
+  await page.screenshot({ path: info.outputPath("tablet-beaute-768x1024.png"), fullPage: true, animations: "disabled" });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=retail");
+  await selectWizardStep(page, 2);
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  const mobileGallery = page.locator("#wizard-appearance-templates");
+  await expect(mobileGallery).not.toHaveAttribute("open", "");
+  await page.screenshot({ path: info.outputPath("mobile-replie-390x844.png"), animations: "disabled" });
+  await mobileGallery.locator("summary").click();
+  await page.screenshot({ path: info.outputPath("mobile-ouverte-390x844.png"), animations: "disabled" });
 });

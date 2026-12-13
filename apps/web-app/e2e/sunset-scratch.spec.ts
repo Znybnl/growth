@@ -1,6 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { selectWizardStep } from "./helpers/wizard-step";
 test.beforeEach(async ({page}) => { await page.route("**/api/**", r => r.fulfill({json:{campaign:{actions:[]},items:[],assets:{}}})); });
+async function openWizardThematicTemplates(page: Page) {
+  const panel = page.locator("#wizard-appearance-templates");
+  if (!(await panel.getAttribute("open"))) await panel.locator("summary").click();
+  await panel.getByTestId("template-filter-thematic").click();
+  return panel.getByTestId("template-gallery-grid");
+}
 test("ticket Sunset Drive : rendu partagé et zone de grattage", async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   for (const mode of ["public", "game-preview"]) {
@@ -17,7 +23,8 @@ test("ticket Sunset Drive disponible aux commerces dans les deux éditeurs", asy
   for (const mode of ['wizard-responsive-edit','editor-prize-budget']) {
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=travel-scratch-elegant&business=retail`);
     if(mode.startsWith('wizard')) await selectWizardStep(page,2);
-    const card=page.getByTestId('classic-template-options').getByRole('button',{name:/Sunset Drive/});
+    const options = mode.startsWith("wizard") ? await openWizardThematicTemplates(page) : page.getByTestId('classic-template-options');
+    const card=options.getByRole('button',{name:/Sunset Drive/});
     await card.click(); await expect(card).toHaveAttribute('aria-pressed','true');
   }
 });

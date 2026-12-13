@@ -77,6 +77,32 @@ function EclatWheelThumbnail() {
   );
 }
 
+export function BeautyWheelTemplateArtwork({ templateId }: { templateId: BeautyTheme["id"] }) {
+  const theme = BEAUTY_WHEEL_THEMES.find((item) => item.id === templateId)!;
+  const nativeBackground = beautyWheelDefaultBackground(theme.id, { mode: "color", color: theme.background });
+  return (
+    <div className={`relative flex h-full flex-col items-center overflow-hidden px-3 pt-3 text-center ${theme.id === "beauty-rose" ? "okado-rose-powder-surface" : ""}`}
+      style={{ position: "relative", backgroundColor: theme.background, backgroundImage: nativeBackground ? "none" : beautyWheelBackground(theme.id, theme.background, theme.primary), color: theme.text }}>
+      {nativeBackground ? <Image src={nativeBackground} alt="" fill sizes="320px" data-template-art={theme.id} className="pointer-events-none object-cover" /> : <BeautyThumbnailDecor theme={theme} />}
+      <div data-testid="beauty-thumbnail-logo" className="relative z-10 min-h-[18px] w-full text-[8px] font-semibold uppercase leading-[1.15] tracking-[0.06em]" style={{ color: beautyWheelLogoColor(theme.id) }}>Votre établissement<BeautyLogoRule color={beautyWheelLogoColor(theme.id)} /></div>
+      <div data-testid="template-sample-heading" className="relative z-10 mt-2 text-[18px] font-bold leading-[1.08]" style={{ fontFamily: textFontFamily(theme.font) }}>Jouez &amp; gagnez</div>
+      <div data-testid="template-sample-subtitle" className="relative z-10 mx-auto mt-1 max-w-[92%] text-[8px] leading-[1.25] opacity-90" style={theme.id === "beauty-pop" ? { color: beautyWheelLogoColor(theme.id) } : undefined}>De belles surprises vous attendent lors de votre prochaine visite</div>
+      <BeautyWheelThumbnail theme={theme} />
+    </div>
+  );
+}
+
+export function SignatureEclatWheelArtwork() {
+  return (
+    <div data-testid="eclat-thumbnail" className="relative flex h-full flex-col items-center overflow-hidden px-3 pt-3 text-center" style={{ background: DEFAULT_ROSE_INSTITUT_BACKGROUND_COLOR, color: DEFAULT_ROSE_INSTITUT_TEXT_COLOR }}>
+      <div data-testid="beauty-thumbnail-logo" className="relative z-10 min-h-[18px] w-full text-[8px] font-semibold uppercase leading-[1.15] tracking-[0.06em]">Votre établissement<BeautyLogoRule color="#003cb4" /></div>
+      <div data-testid="template-sample-heading" className="relative z-10 mt-2 font-playfair text-[18px] font-bold leading-[1.08]">Jouez &amp; gagnez</div>
+      <div data-testid="template-sample-subtitle" className="relative z-10 mx-auto mt-1 max-w-[92%] text-[8px] leading-[1.25] opacity-90">De belles surprises vous attendent lors de votre prochaine visite</div>
+      <EclatWheelThumbnail />
+    </div>
+  );
+}
+
 export function BeautyWheelTemplateGallery({
   selectedTemplateId,
   onSelect,
@@ -91,17 +117,9 @@ export function BeautyWheelTemplateGallery({
       </div>
       <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
         {BEAUTY_WHEEL_THEMES.map((theme) => {
-          const nativeBackground = beautyWheelDefaultBackground(theme.id, { mode: "color", color: theme.background });
           return <GameTemplateCard key={theme.id} label={theme.name} description={theme.tagline}
             selected={selectedTemplateId === theme.id} onSelect={() => onSelect(theme.id)}>
-            <div className={`relative flex h-full flex-col items-center overflow-hidden px-3 pt-3 text-center ${theme.id === "beauty-rose" ? "okado-rose-powder-surface" : ""}`}
-              style={{ position: "relative", backgroundColor: theme.background, backgroundImage: nativeBackground ? "none" : beautyWheelBackground(theme.id, theme.background, theme.primary), color: theme.text }}>
-              {nativeBackground ? <Image src={nativeBackground} alt="" fill sizes="320px" data-template-art={theme.id} className="pointer-events-none object-cover" /> : <BeautyThumbnailDecor theme={theme} />}
-              <div data-testid="beauty-thumbnail-logo" className="relative z-10 min-h-[18px] w-full text-[8px] font-semibold uppercase leading-[1.15] tracking-[0.06em]" style={{ color: beautyWheelLogoColor(theme.id) }}>Votre établissement<BeautyLogoRule color={beautyWheelLogoColor(theme.id)} /></div>
-              <div data-testid="template-sample-heading" className="relative z-10 mt-2 text-[18px] font-bold leading-[1.08]" style={{ fontFamily: textFontFamily(theme.font) }}>Jouez &amp; gagnez</div>
-              <div data-testid="template-sample-subtitle" className="relative z-10 mx-auto mt-1 max-w-[92%] text-[8px] leading-[1.25] opacity-90" style={theme.id === "beauty-pop" ? { color: beautyWheelLogoColor(theme.id) } : undefined}>De belles surprises vous attendent lors de votre prochaine visite</div>
-              <BeautyWheelThumbnail theme={theme} />
-            </div>
+            <BeautyWheelTemplateArtwork templateId={theme.id} />
           </GameTemplateCard>;
         })}
         <GameTemplateCard label="Noël rose poudré" description="Boules roses et douceur nacrée"
@@ -110,12 +128,7 @@ export function BeautyWheelTemplateGallery({
         </GameTemplateCard>
         <GameTemplateCard label="Signature Éclat" description="Lumineux & personnalisable" selected={selectedTemplateId === "rose-institut"}
           onSelect={() => onSelect("rose-institut")}>
-          <div data-testid="eclat-thumbnail" className="relative flex h-full flex-col items-center overflow-hidden px-3 pt-3 text-center" style={{ background: DEFAULT_ROSE_INSTITUT_BACKGROUND_COLOR, color: DEFAULT_ROSE_INSTITUT_TEXT_COLOR }}>
-            <div data-testid="beauty-thumbnail-logo" className="relative z-10 min-h-[18px] w-full text-[8px] font-semibold uppercase leading-[1.15] tracking-[0.06em]">Votre établissement<BeautyLogoRule color="#003cb4" /></div>
-            <div data-testid="template-sample-heading" className="relative z-10 mt-2 font-playfair text-[18px] font-bold leading-[1.08]">Jouez &amp; gagnez</div>
-            <div data-testid="template-sample-subtitle" className="relative z-10 mx-auto mt-1 max-w-[92%] text-[8px] leading-[1.25] opacity-90">De belles surprises vous attendent lors de votre prochaine visite</div>
-            <EclatWheelThumbnail />
-          </div>
+          <SignatureEclatWheelArtwork />
         </GameTemplateCard>
       </div>
     </section>

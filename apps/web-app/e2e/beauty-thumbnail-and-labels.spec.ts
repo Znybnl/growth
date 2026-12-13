@@ -11,18 +11,22 @@ test("les miniatures Beauté et Éclat restent fidèles et les lots suivent leur
   await page.getByPlaceholder("Ex. La roue gourmande de juin").fill("Contrôle miniatures Beauté");
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
 
-  const gallery = page.locator('section[aria-labelledby="beauty-wheel-templates-title"]');
-  if (!(await gallery.count())) {
+  const gallery = page.locator("#wizard-appearance-templates");
+  if (!(await gallery.getByTestId("game-template-card").count())) {
     test.skip(true, "Le compte de test courant n'appartient pas au secteur Beauté.");
   }
   await expect(gallery).toBeVisible();
+  await gallery.getByTestId("template-filter-beauty").click();
   await expect(gallery.getByText("Sept styles de roue, personnalisables aux couleurs de votre établissement.", { exact: true })).toHaveCount(0);
   const christmasRose = gallery.getByRole("button", { name: /Noël rose poudré/ });
-  await expect(christmasRose).toBeVisible();
-  await expect(page.getByTestId("classic-template-options").getByRole("button", { name: /Noël rose poudré/ })).toHaveCount(0);
-  await christmasRose.click();
-  await expect(christmasRose).toHaveAttribute("aria-pressed", "true");
-  await expect(gallery.getByTestId("beauty-thumbnail-logo")).toHaveCount(7);
+  await expect(christmasRose).toHaveCount(0);
+  await gallery.getByTestId("template-filter-seasonal").click();
+  const seasonalChristmasRose = gallery.getByRole("button", { name: /Noël rose poudré/ });
+  await expect(seasonalChristmasRose).toBeVisible();
+  await seasonalChristmasRose.click();
+  await expect(seasonalChristmasRose).toHaveAttribute("aria-pressed", "true");
+  await gallery.getByTestId("template-filter-beauty").click();
+  await expect(gallery.getByTestId("beauty-thumbnail-logo")).toHaveCount(6);
   for (const logo of await gallery.getByTestId("beauty-thumbnail-logo").all()) {
     await expect(logo).toHaveText("Votre établissement");
     expect(await logo.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
@@ -56,6 +60,7 @@ test("les miniatures Beauté et Éclat restent fidèles et les lots suivent leur
     expect(rotations.map((transform) => Number(transform?.match(/^rotate\(([-\d.]+)/)?.[1]))).toEqual(expectedAngles);
   }
 
+  await gallery.getByTestId("template-filter-signature").click();
   await gallery.getByRole("button", { name: /^Signature Éclat/ }).click();
   await expect(page.locator('.okado-preview-surface[data-template-id="rose-institut"] .okado-eclat-play-label')).toHaveCSS("font-weight", "700");
   const eclatLabels = page.locator('.okado-preview-surface[data-template-id="rose-institut"] svg[viewBox="0 0 640 640"] text[transform]');
