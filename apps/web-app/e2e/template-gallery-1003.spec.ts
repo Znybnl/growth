@@ -109,6 +109,17 @@ test("les filtres reflètent le catalogue sans modifier le modèle sélectionné
   await expect(scratchGallery.getByTestId("template-gallery-grid").getByRole("button", { name: /Sunset Drive/ })).toBeVisible();
 });
 
+test("l’éditeur classique conserve ses miniatures portrait historiques", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/dev/template-rendering-proof?mode=editor-prize-budget&template=classic&business=beauty");
+
+  const beautyGallery = page.getByRole("region", { name: "Modèles Beauté" });
+  await expect(beautyGallery).toBeVisible();
+  const artwork = beautyGallery.getByTestId("game-template-art").first();
+  const bounds = await artwork.boundingBox();
+  expect(bounds?.height).toBeGreaterThanOrEqual(300);
+});
+
 test("captures de recette du formulaire et de la galerie aux trois formats de référence", async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=retail");
