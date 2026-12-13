@@ -1,0 +1,79 @@
+{
+  "measuredAt": "2026-12-13T17:23:47.124Z",
+  "runner": {
+    "name": "GitHub Actions 1000005677",
+    "image": "ubuntu24",
+    "platform": "linux 7.0.0-1020-azure",
+    "architecture": "x64",
+    "logicalCpus": 4,
+    "totalMemoryBytes": 16759279616,
+    "node": "v22.23.5",
+    "chrome": "Google Chrome for Testing 152.0.7977.82",
+    "lighthouse": "13.4.1",
+    "loadAverageBefore": [
+      2.88,
+      1.21,
+      0.47
+    ],
+    "freeMemoryBytesBefore": 15025131520,
+    "loadAverageAfter": [
+      1.49,
+      1.9,
+      1.28
+    ],
+    "freeMemoryBytesAfter": 14621884416,
+    "measurementCount": 39
+  },
+  "targets": {
+    "production": {
+      "sha": "849ef317189961bc68321503b4db3c70e6ee7975"
+    },
+    "pre-lot-c": {
+      "sha": "897a041c403b162772302bf577601df9116014af"
+    },
+    "candidate": {
+      "sha": "bf4c2a2d7b7af822a700bd345cbea942d45c3bcd"
+    }
+  },
+  "cache": {
+    "dependencies": "npm ci in isolated checkouts with separate fresh npm cache directories",
+    "nextBuild": "fresh .next directories; no build cache restored",
+    "browser": "Lighthouse launches headless Chrome with a dynamically assigned debugging port and a fresh isolated profile for each audit; storage reset is enabled; main series has no consent decision"
+  },
+  "analytics": {
+    "blockedHosts": [
+      "https://*.posthog.com/*",
+      "https://*.i.posthog.com/*",
+      "https://*.vercel.live/*"
+    ],
+    "mainSeries": "same PostHog and Vercel Live hosts blocked for every target; no consent cookie or decision",
+    "diagnosticSeries": "local synthetic rejected-consent cookie only; same blocked hosts; results kept separate"
+  },
+  "execution": {
+    "mainPassesPerTargetAndProfile": 5,
+    "order": "targets rotate per round within each profile; mobile/desktop pair order alternates each round",
+    "consentDiagnosticPassesPerTarget": 3,
+    "overlappingBuildTestOrCapture": false,
+    "consentProbe": [
+      {
+        "target": "production",
+        "rejectedCookieStored": true,
+        "consentUiHidden": true,
+        "analyticsRequestsBlocked": true
+      },
+      {
+        "target": "pre-lot-c",
+        "rejectedCookieStored": true,
+        "consentUiHidden": true,
+        "analyticsRequestsBlocked": true
+      },
+      {
+        "target": "candidate",
+        "rejectedCookieStored": true,
+        "consentUiHidden": true,
+        "analyticsRequestsBlocked": true
+      }
+    ]
+  },
+  "completedAt": "2026-12-13T17:32:31.253Z"
+}
