@@ -159,6 +159,9 @@ test("@visual-1280 Sunset Drive : couleurs fixes, police, taille et espacements 
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/dev/template-rendering-proof?mode=wizard-responsive-edit&template=travel-sunset-drive&business=travel&headline=JOUEZ%20%26%0AGAGNEZ&secondary=Tentez%20votre%20chance');
   await selectWizardStep(page, 2);
+  for (const section of ["logo", "text", "mechanics", "spacing"]) {
+    await page.locator(`#wizard-appearance-${section}-panel > summary`).click();
+  }
   const primary = page.getByLabel("Couleur principale de la roue").first();
   await expect(primary).toBeDisabled();
   await expect(primary).toHaveValue("#ee3949");

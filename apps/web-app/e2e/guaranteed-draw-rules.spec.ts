@@ -37,6 +37,7 @@ test("@visual-1280 sections d’apparence ordonnées, espacements en dernier et 
     await page.setViewportSize(size);
     await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=scratch-nude-classic");
     await selectWizardStep(page, 2);
+    await page.locator("#wizard-appearance-spacing-panel > summary").click();
 
     const sectionIds = ["background", "logo", "text", "mechanics", "spacing"]
       .map((name) => `wizard-appearance-${name}-panel`);
@@ -54,12 +55,14 @@ test("@visual-1280 sections d’apparence ordonnées, espacements en dernier et 
       return Boolean(next && (element.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING));
     })).toBe(true);
 
+    await page.locator("#wizard-appearance-logo-panel > summary").click();
     const logoSection = page.locator("#wizard-appearance-logo");
     await logoSection.getByRole("button", { name: "Image", exact: true }).click();
     await expect(page.getByText("Importer votre logo")).toBeVisible();
     const logoSize = page.getByRole("slider", { name: "Taille du logo" });
     await expect(logoSize).toHaveValue("100");
 
+    await page.locator("#wizard-appearance-background-panel > summary").click();
     await page.locator("#wizard-appearance-background").getByRole("button", { name: "Image", exact: true }).click();
     const backgroundChoices = page.locator("#wizard-appearance-background").getByRole("group", { name: "Choisir une image de fond" });
     await expect(backgroundChoices.getByRole("button", { name: "Importer une image", exact: true })).toBeVisible();

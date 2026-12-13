@@ -30,6 +30,7 @@ async function openAppearance(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height });
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit");
   await selectWizardStep(page, 2);
+  await page.locator("#wizard-appearance-background-panel > summary").click();
   return page.locator(".okado-workspace-shell main").first();
 }
 
@@ -113,6 +114,7 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
     expect(uploadedImages).toBe(uploadsBefore + 2);
     expect(await main.evaluate((element) => element.scrollTop)).toBe(backgroundScrollBefore);
 
+    await page.locator("#wizard-appearance-logo-panel > summary").click();
     const logoSection = page.locator("#wizard-appearance-logo");
     await logoSection.scrollIntoViewIfNeeded();
     await logoSection.getByRole("button", { name: "Image", exact: true }).click();
