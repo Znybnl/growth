@@ -280,19 +280,28 @@ function setLogo(svg: string, logoDataUrl?: string, logoText?: string, logoScale
   const circleId = hasText(svg, "headline-1") && /id="logo-background"/.test(svg) ? "logo-background" : "top-circle";
   const circlePattern = new RegExp(`(<circle\\b[^>]*\\bid="${circleId}"[^>]*\\/?>)`);
   const circleTag = svg.match(circlePattern)?.[1];
-  if (!circleTag) throw new Error("Le modèle PLV ne contient pas l’emplacement du logo.");
-  const circleAttributes = Object.fromEntries([...circleTag.matchAll(/([\w-]+)="([^"]*)"/g)].map((match) => [match[1], match[2]]));
-  const circleX = Number(circleAttributes.cx);
-  const circleY = Number(circleAttributes.cy);
-  const circleRadius = Number(circleAttributes.r);
+  const existingImagePattern = /<image\b[^>]*\bid="logo-image"[^>]*\/?\s*>/;
+  const existingImageTag = svg.match(existingImagePattern)?.[0];
+  const logoRegionTag = circleTag ?? existingImageTag;
+  if (!logoRegionTag) return svg;
+
+  const logoRegionAttributes = Object.fromEntries([...logoRegionTag.matchAll(/([\w-]+)="([^"]*)"/g)].map((match) => [match[1], match[2]]));
+  const regionWidth = Number(logoRegionAttributes.width);
+  const regionHeight = Number(logoRegionAttributes.height);
+  const circleX = circleTag ? Number(logoRegionAttributes.cx) : Number(logoRegionAttributes.x) + regionWidth / 2;
+  const circleY = circleTag ? Number(logoRegionAttributes.cy) : Number(logoRegionAttributes.y) + regionHeight / 2;
+  const circleRadius = circleTag ? Number(logoRegionAttributes.r) : Math.min(regionWidth, regionHeight) / 2;
   if (![circleX, circleY, circleRadius].every(Number.isFinite) || circleRadius <= 0) {
     throw new Error("Les dimensions de l’emplacement du logo sont invalides.");
   }
 
-  const existingImagePattern = /<image\b[^>]*\bid="logo-image"[^>]*\/?\s*>/;
   if (existingImagePattern.test(svg)) {
     svg = svg.replace(existingImagePattern, (imageTag) => {
-      if (!logoDataUrl) return imageTag.replace(/\s+visibility="[^"]*"/, ' visibility="hidden"');
+      if (!logoDataUrl) {
+        return /\s+visibility="[^"]*"/.test(imageTag)
+          ? imageTag.replace(/\s+visibility="[^"]*"/, ' visibility="hidden"')
+          : imageTag.replace(/\/?\s*>$/, ' visibility="hidden"/>');
+      }
       const hrefPattern = /\s+(?:xlink:)?href="[^"]*"/;
       let updated = hrefPattern.test(imageTag)
         ? imageTag.replace(hrefPattern, ` href="${escapeXml(logoDataUrl)}"`)
@@ -319,7 +328,8 @@ function setLogo(svg: string, logoDataUrl?: string, logoText?: string, logoScale
     const logoTextLines = splitLogoText(logoText);
     const logoFontSize = circleRadius * 0.28 * logoScale;
     const logoMarkup = `<text id="merchant-logo" x="${circleX}" y="${circleY + (logoTextLines.length === 1 ? logoFontSize * 0.35 : -logoFontSize * 0.15)}" text-anchor="middle" fill="currentColor" font-family="Anton, Impact, 'Arial Narrow', sans-serif" font-size="${logoFontSize}" font-weight="700">${logoTextLines.map((line, index) => `<tspan x="${circleX}" dy="${index === 0 ? 0 : logoFontSize * 1.15}" textLength="${textLength(line, logoFontSize, circleRadius * 1.7 * logoScale)}" lengthAdjust="spacingAndGlyphs">${escapeXml(line.toLocaleUpperCase("fr-FR"))}</tspan>`).join("")}</text>`;
-    if (!/id="merchant-logo"/.test(svg)) svg = svg.replace(circlePattern, (match) => `${match}${logoMarkup}`);
+    const insertionPattern = circleTag ? circlePattern : existingImagePattern;
+    if (!/id="merchant-logo"/.test(svg)) svg = svg.replace(insertionPattern, (match) => `${match}${logoMarkup}`);
   }
   return svg;
 }
