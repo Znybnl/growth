@@ -28,8 +28,8 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await expect(merchant.getByRole("heading", { level: 2 })).toHaveText("Toute votre opération, sous contrôle.");
   await expect(merchant).not.toContainText("INDICATEURS ILLUSTRATIFS");
   await expect(merchant.getByText("Indicateurs clés, évolution de l’activité et jeux récents.", { exact: true })).toBeVisible();
-  await expect(merchant.getByTestId("merchant-dashboard-illustration")).toHaveAttribute("href", "/images/homepage/creative-editorial/dashboard-editorial-premium.svg");
-  await expect(merchant.getByTestId("merchant-dashboard-illustration").locator("img")).toHaveAttribute("alt", "");
+  await expect(merchant.getByTestId("merchant-dashboard-illustration")).toHaveAttribute("src", "/images/homepage/creative-editorial/dashboard-editorial-premium.svg");
+  await expect(merchant.getByTestId("merchant-dashboard-illustration")).toHaveAttribute("alt", "");
   await expect(merchant.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /Manrope/i);
   await expect(merchant.locator("article h3")).toHaveText([
     "Vos jeux en un regard",
@@ -51,7 +51,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await expect(merchant.getByRole("img", { name: /Affiche Maison Sépia/ })).toBeVisible();
   await expect(merchant.getByRole("img", { name: /Roue de jeu Maison Sépia assortie à l’affiche/ })).toBeVisible();
   await expect(merchant).toContainText("Formats disponibles : A4, A5 et QR code seul.");
-  await expect(merchant.getByTestId("merchant-editor-preview").getByRole("img", { name: /Écran réel de l’éditeur Okado/ })).toBeVisible();
+  await expect(merchant.getByTestId("merchant-editor-preview").getByRole("img", { name: /Jeu personnalisé Maison Sépia/ })).toBeVisible();
   await expect(merchant.locator('[aria-label="Options d’apparence disponibles dans l’éditeur Okado"] li')).toHaveText([
     "Modèles",
     "Logo",
@@ -74,8 +74,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await expect(merchant.getByRole("group", { name: "États de consentement marketing" }).locator("img")).toHaveCount(0);
   await expect(merchant.getByRole("group", { name: "États de consentement marketing" })).toContainText("Accord enregistré");
   await expect(merchant.getByRole("group", { name: "États de consentement marketing" })).toContainText("Sans accord");
-  await expect(merchant.getByRole("img", { name: /E-mail de gain sur téléphone avec le QR individuel/ })).toBeVisible();
-  await expect(merchant.getByRole("img", { name: /Capture du suivi marchand avec un gain au statut Retiré/ })).toBeVisible();
+  await expect(merchant.getByTestId("merchant-gains").locator("svg[aria-hidden=true]").first()).toBeVisible();
   await expect(merchant.getByRole("img", { name: /Liste Okado des contacts et gains/ })).toBeVisible();
 
   await expect(gifts.getByRole("heading", { level: 2 })).toHaveText("Votre budget, vos règles.");
@@ -170,7 +169,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
       return visibleImages.map(image => ({ complete: image.complete, width: image.naturalWidth, src: image.currentSrc }));
     });
     expect(images.every(image => image.complete && image.width > 0), `image indisponible à ${width}px`).toBe(true);
-    const dashboardIllustration = await merchant.getByTestId("merchant-dashboard-illustration").locator("img").evaluate(element => {
+    const dashboardIllustration = await merchant.getByTestId("merchant-dashboard-illustration").evaluate(element => {
       const image = element as HTMLImageElement;
       return { naturalRatio: image.naturalWidth / image.naturalHeight, renderedRatio: image.getBoundingClientRect().width / image.getBoundingClientRect().height };
     });
@@ -180,7 +179,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
       expect(images.some(image => image.src.includes("-mobile")), "sources adaptées au mobile").toBe(true);
       const contactListSource = await merchant.getByRole("img", { name: /Liste Okado des contacts et gains/ }).evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
       expect(contactListSource, "la liste des contacts utilise sa capture mobile lisible").toContain("contacts-list-mobile.");
-      const dashboardSource = await merchant.getByTestId("merchant-dashboard-illustration").locator("img").evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
+      const dashboardSource = await merchant.getByTestId("merchant-dashboard-illustration").evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
       expect(dashboardSource, "l’illustration vectorielle est conservée à son ratio intégral sur mobile").toContain("dashboard-editorial-premium.svg");
       expect(await page.locator("#benefices picture source").getAttribute("srcset")).toContain("vis-11-mobile-optimized");
       await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" })).toHaveCSS("overflow-x", "visible");

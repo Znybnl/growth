@@ -1,14 +1,10 @@
 import Link from "next/link";
 import Image, { getImageProps } from "next/image";
 import { ArrowRight, Check, CreditCard, Gift, Handshake, LockKeyhole, MapPin, Minus, QrCode, ScanLine } from "lucide-react";
-import merchantEditor from "../../../public/images/homepage/da-08-09/merchant/editor-appearance.webp";
-import merchantEditorMobile from "../../../public/images/homepage/da-08-09/merchant/editor-appearance-mobile.webp";
 import merchantContactList from "../../../public/images/homepage/da-08-09/merchant/contacts-list.webp";
 import merchantContactListMobile from "../../../public/images/homepage/da-08-09/merchant/contacts-list-mobile.webp";
 import maisonSepiaPoster from "../../../public/images/homepage/hero/maison-sepia-poster-elegance.webp";
 import maisonSepiaGame from "../../../public/images/homepage/hero/maison-sepia-signature-glossy.webp";
-import merchantGainsResults from "../../../public/images/homepage/creative-editorial/merchant-redemption-confirmed.png";
-import merchantGainsResultsMobile from "../../../public/images/homepage/creative-editorial/merchant-redemption-confirmed-mobile.png";
 import vis10Desktop from "../../../public/images/homepage/da-04-05/vis-10-desktop.webp";
 import vis11Desktop from "../../../public/images/homepage/da-04-05/vis-11-desktop.webp";
 import vis11Mobile from "../../../public/images/homepage/da-04-05/vis-11-mobile-optimized.webp";
@@ -511,48 +507,22 @@ export function CompactTracking() {
                 <p className={styles.merchantDashboardDescription}>Indicateurs clés, évolution de l’activité et jeux récents.</p>
               </header>
               <figure className={styles.merchantDashboardFigure}>
-                <a
-                  href="/images/homepage/creative-editorial/dashboard-editorial-premium.svg"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Agrandir l’illustration du tableau de bord"
-                  data-testid="merchant-dashboard-illustration"
-                >
-                  <Image
-                    src="/images/homepage/creative-editorial/dashboard-editorial-premium.svg"
-                    alt=""
-                    width={760}
-                    height={480}
-                    sizes="(min-width: 1200px) 65vw, 100vw"
-                  />
-                </a>
+                <Image src="/images/homepage/creative-editorial/dashboard-editorial-premium.svg" alt="" width={760} height={480} sizes="(min-width: 1200px) 65vw, 100vw" data-testid="merchant-dashboard-illustration" />
               </figure>
             </div>
           </article>
 
           <article className={`${styles.merchantCard} ${styles.merchantEditorCard}`}>
-            <header className={styles.merchantCardHeader}>
-              <div><p>02 · Personnalisation</p><h3>Choisissez votre univers</h3></div>
-            </header>
-            <figure className={styles.merchantEditorComposition}>
-              <picture className={styles.merchantEditorPicture} data-testid="merchant-editor-preview">
-                <source media="(max-width: 600px)" srcSet={merchantEditorMobile.src} />
-                <Image
-                  src={merchantEditor}
-                  alt="Écran réel de l’éditeur Okado : modèles de jeux, réglages d’apparence et aperçu du jeu personnalisé."
-                  sizes="(min-width: 1200px) 1120px, (min-width: 768px) calc(100vw - 64px), calc(100vw - 40px)"
-                />
-              </picture>
-              <ul className={styles.merchantAppearanceList} aria-label="Options d’apparence disponibles dans l’éditeur Okado">
-                <li>Modèles</li>
-                <li>Logo</li>
-                <li>Couleurs</li>
-                <li>Texte</li>
-                <li>Fond</li>
-                <li>Autres réglages</li>
-              </ul>
-              <figcaption>Les réglages visuels s’appliquent à l’aperçu du jeu.</figcaption>
-            </figure>
+            <div className={styles.merchantEditorLayout}>
+              <figure className={styles.merchantEditorScene} data-testid="merchant-editor-preview" aria-label="Jeu Maison Sépia et illustration des réglages de personnalisation">
+                <div className={styles.merchantEditorPanel} aria-hidden="true"><i /><div><b /><b /><b /><b /><b /></div><i /><span /></div>
+                <div className={styles.merchantEditorPhone}><Image src={maisonSepiaGame} alt="Jeu personnalisé Maison Sépia sur téléphone." sizes="(min-width: 768px) 210px, 42vw" /></div>
+              </figure>
+              <div><header className={styles.merchantCardHeader}><div><p>02 · Personnalisation</p><h3>Choisissez votre univers</h3></div></header>
+                <p>Personnalisez votre jeu à l’image de votre commerce.</p>
+                <ul className={styles.merchantAppearanceList} aria-label="Options d’apparence disponibles dans l’éditeur Okado"><li>Modèles</li><li>Logo</li><li>Couleurs</li><li>Texte</li><li>Fond</li><li>Autres réglages</li></ul>
+              </div>
+            </div>
           </article>
 
           <article className={`${styles.merchantCard} ${styles.merchantOfferingsCard}`} data-testid="merchant-offerings">
@@ -607,21 +577,8 @@ export function CompactTracking() {
               <div><p>05 · Gains</p><h3>Scannez le QR du gagnant</h3></div>
             </header>
             <div className={styles.merchantGainsLayout}>
-              <div className={styles.merchantGainScene} role="group" aria-label="Écran du gagnant relié à une preuve réelle du suivi marchand">
-                <figure className={styles.merchantGainPlayer}>
-                  <Image src="/images/homepage/da-04-05/retail-gain-email.png" alt="E-mail de gain sur téléphone avec le QR individuel à présenter lors d’une visite." width={310} height={685} sizes="(min-width: 1200px) 220px, (min-width: 768px) 26vw, 62vw" />
-                  <figcaption>Côté gagnant</figcaption>
-                </figure>
-                <span className={styles.merchantGainHandoff} aria-hidden="true"><ArrowRight /></span>
-                <figure className={styles.merchantGainMerchant}>
-                  <a href={merchantGainsResults.src} target="_blank" rel="noreferrer" aria-label="Agrandir la capture du suivi des gains">
-                    <picture>
-                      <source media="(max-width: 600px)" srcSet={merchantGainsResultsMobile.src} />
-                      <Image src={merchantGainsResults} alt="Capture du suivi marchand avec un gain au statut Retiré, ainsi que des statuts À retirer, Expiré et Perdu." sizes="(min-width: 1200px) 42vw, (min-width: 768px) 44vw, calc(100vw - 64px)" />
-                    </picture>
-                  </a>
-                  <figcaption>Suivi marchand · statut du gain</figcaption>
-                </figure>
+              <div className={styles.merchantGainIllustration} aria-hidden="true">
+                <svg viewBox="0 0 680 350" xmlns="http://www.w3.org/2000/svg"><path d="M96 48 C235 -23 418 9 530 111 C622 196 562 324 405 336 C260 347 55 254 62 146Z" fill="#49128C"/><rect x="70" y="24" width="144" height="296" rx="25" fill="#100D13" stroke="#CBB5FA" strokeWidth="2"/><rect x="76" y="30" width="132" height="284" rx="20" fill="#FAF7F2"/><rect x="92" y="104" width="100" height="133" rx="12" fill="#fff"/><rect x="113" y="119" width="58" height="58" rx="6" fill="#F0E9FC"/><path d="M121 138 V127 H132 M152 127 H163 V138 M121 158 V169 H132 M152 169 H163 V158" stroke="#211326" strokeWidth="3" fill="none"/><path d="M116 149 H168" stroke="#6C00F6" strokeWidth="3"/><rect x="108" y="194" width="68" height="5" rx="2.5" fill="#211326"/><path d="M237 176 H314 M302 164 L314 176 L302 188" stroke="#DFFF65" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none"/><rect x="347" y="97" width="270" height="185" rx="18" fill="#120D14" opacity=".25"/><rect x="339" y="87" width="270" height="185" rx="18" fill="#fff"/><rect x="361" y="110" width="102" height="7" rx="3.5" fill="#211326"/><circle cx="474" cy="170" r="33" fill="#D9EF98"/><path d="M459 170 L470 181 L491 157" stroke="#52783A" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round"/><text x="474" y="226" fontFamily="sans-serif" fontWeight="bold" fontSize="17" fill="#211326" textAnchor="middle">Gain validé</text><rect x="418" y="239" width="112" height="5" rx="2.5" fill="#CBB5FA"/></svg>
               </div>
               <ol className={styles.merchantRedemptionFlow} aria-label="Étapes réelles du retrait d’un gain">
                 <li><span className={styles.merchantRedemptionIcon}><QrCode aria-hidden="true" /></span><span className={styles.merchantRedemptionNumber}>01 · Côté gagnant</span><strong>Le client présente son QR individuel</strong></li>

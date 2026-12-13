@@ -330,6 +330,9 @@
 .homeModelStage .homeModelControls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 3vw, 40px); margin-block: 0 1.125rem; }
 .homeModelStage .homeModelFilterGroup > span { color: #ded0e3; }
 .homeModelStage .homeModelFilters button { border-color: rgb(250 247 242 / .26); background: rgb(33 19 38 / .44); color: #faf7f2; }
+.homeModelStage .homeModelFilters { align-content: start; align-items: flex-start; }
+.homeModelStage .homeModelArt { background: transparent; }
+.homeModelStage .homeModelArt::before { content: none; }
 .homeModelStage .homeModelFilters button[aria-pressed="true"] { border-color: #dfff65; background: #dfff65; color: #211326; }
 .homeModelStage .homeModelFilterGroup select { display: none; }
 .homeModelStage .homeModelFilters button:focus-visible, .homeModelStage .homeModelNav button:focus-visible, .homeModelStage .homeModelOpen:focus-visible, .homeModelRail:focus-visible { outline: 3px solid #dfff65; outline-offset: 3px; }
@@ -640,7 +643,7 @@
 .merchantEditorPicture img { display: block; width: 100%; height: auto; }
 .merchantAppearanceList { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 14px; margin: 18px 0 0; padding: 0; border-top: 1px solid rgb(73 18 140 / .2); list-style: none; }
 .merchantAppearanceList li { min-width: 0; padding: 12px 4px 2px; color: #392647; font-size: 13px; font-weight: 650; line-height: 1.4; }
-.merchantPrizeComposition { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(12px, 2vw, 22px); }
+.merchantPrizeComposition { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: clamp(12px, 2vw, 22px); }
 .merchantPrizeIllustration { min-width: 0; margin: 0; overflow: hidden; border-radius: 16px; background: #e8defc; }
 .merchantPrizeIllustration img { display: block; width: 100%; height: auto; }
 .merchantPrizeDetails { display: grid; gap: 12px; min-width: 0; }
@@ -966,4 +969,25 @@
 
 @media (prefers-reduced-motion: reduce) {
   .finalSecondary { transition: none; }
+}
+.merchantEditorLayout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); gap:clamp(24px,4vw,60px); align-items:center; }
+.merchantEditorLayout > div > p { color:#594b60; line-height:1.6; }
+.merchantEditorScene { position:relative; isolation:isolate; display:grid; grid-template-columns: 1fr 1.3fr; align-items:center; min-height:340px; margin:0; padding:24px; }
+.merchantEditorScene::before { content:""; position:absolute; z-index:-1; inset:5% 12%; background:#cbb5fa; border-radius:48% 52% 43% 57%; transform:rotate(-8deg); }
+.merchantEditorPanel { grid-column:2; grid-row:1; display:grid; gap:22px; padding:clamp(18px,3vw,34px); border-radius:20px; background:#fff; box-shadow:0 18px 38px rgb(73 18 140 / .14); }
+.merchantEditorPanel > i { display:block; width:45%; height:7px; border-radius:99px; background:#211326; }
+.merchantEditorPanel > div { display:flex; gap:clamp(5px,1vw,12px); }
+.merchantEditorPanel b { width:clamp(15px,2.4vw,28px); aspect-ratio:1; border-radius:50%; background:#6c00f6; }
+.merchantEditorPanel b:nth-child(2) { background:#211326; }.merchantEditorPanel b:nth-child(3) { background:#eaa2cd; }.merchantEditorPanel b:nth-child(4) { background:#d9ef98; }.merchantEditorPanel b:nth-child(5) { background:#cbb5fa; }
+.merchantEditorPanel > span { display:block; width:100%; height:7px; border-radius:99px; background:linear-gradient(to right,#6c00f6 65%,#e4d9f0 65%); }
+.merchantEditorPhone { grid-column:1 / 3; grid-row:1; z-index:1; width:clamp(130px,35%,210px); margin-left:12%; overflow:hidden; padding:6px; border-radius:26px; background:#211326; box-shadow:0 18px 35px rgb(33 19 38 / .24); }
+.merchantEditorPhone img { display:block; width:100%; height:auto; border-radius:19px; }
+.merchantEditorLayout .merchantAppearanceList { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.merchantGainIllustration svg { display:block; width:100%; height:auto; }
+@media (max-width:767px) {
+ .merchantEditorLayout { grid-template-columns:minmax(0,1fr); gap:20px; }
+ .merchantEditorScene { min-height:0; padding:16px; }
+ .merchantEditorLayout > div { order:-1; }
+ .merchantContactsFigure picture { max-height:190px; overflow:hidden; }
+ .merchantContactsFigure img { object-position:top; }
 }
