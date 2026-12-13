@@ -371,7 +371,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   }
 
   return (
-    <div className="space-y-6" data-testid="visual-supports-editor">
+    <div className="okado-editor-page space-y-6" data-testid="visual-supports-editor">
       <PageHeader
         eyebrow="Supports visuels"
         title="Créez une PLV personnalisée"

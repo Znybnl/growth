@@ -149,9 +149,26 @@ function normalizeTextLines(
 }
 
 export function wrapVisualSupportHeadline(value: string, format: VisualSupportFormat) {
-  const fontSize = format === "square" ? 108 : 144;
-  const maxWidth = 740;
-  const estimatedWidth = (text: string) => text.length * fontSize * 0.49;
+  const fontSize = format === "square" ? 96 : 125;
+  const letterSpacing = -3;
+  const maxWidth = VISUAL_SUPPORT_FORMATS[format].width * 0.79;
+  const glyphWidths: Record<string, number> = {
+    A: 0.667, B: 0.667, C: 0.722, D: 0.722, E: 0.611, F: 0.556, G: 0.778,
+    H: 0.722, I: 0.278, J: 0.5, K: 0.667, L: 0.556, M: 0.833, N: 0.722,
+    O: 0.778, P: 0.611, Q: 0.778, R: 0.667, S: 0.556, T: 0.611, U: 0.722,
+    V: 0.667, W: 0.944, X: 0.667, Y: 0.667, Z: 0.611, " ": 0.278,
+    À: 0.667, Â: 0.667, Ä: 0.667, Ç: 0.667, È: 0.611, É: 0.611, Ê: 0.611,
+    Ë: 0.611, Î: 0.278, Ï: 0.278, Ô: 0.778, Ö: 0.778, Ù: 0.722, Û: 0.722,
+    Ü: 0.722, Ÿ: 0.667, "'": 0.278, "’": 0.278, "-": 0.333, ".": 0.278,
+    ",": 0.278, "!": 0.333, "?": 0.611, ":": 0.278, ";": 0.278,
+    "0": 0.556, "1": 0.556, "2": 0.556, "3": 0.556, "4": 0.556, "5": 0.556,
+    "6": 0.556, "7": 0.556, "8": 0.556, "9": 0.556,
+  };
+  const estimatedWidth = (text: string) => {
+    const characters = Array.from(text);
+    const glyphWidth = characters.reduce((width, character) => width + (glyphWidths[character] ?? 0.722), 0);
+    return glyphWidth * fontSize + Math.max(0, characters.length - 1) * letterSpacing;
+  };
   const wrapped: string[] = [];
 
   for (const paragraph of value.replaceAll("\r", "").split("\n")) {

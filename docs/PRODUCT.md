@@ -25,11 +25,14 @@ principale ; la modifier n’affecte ni les autres modèles ni l’ancien édite
 d’affiches A4/A5, qui reste accessible depuis la PLV. Celle-ci ne modifie pas la
 page du jeu. Chaque modèle mémorise également son propre titre. Les titres des
 PLV de base se répartissent automatiquement sur trois lignes au maximum, sans
-réduire ni varier la taille de police d’une ligne à l’autre ; leur QR de
-sélection garde un fond blanc. Les deux PLV de base utilisent un titre
-principal en graisse 900 ; les flyers Poké utilisent une graisse 700 et un QR
-avec bloc agrandi. Le logo du flyer Poké carré est réduit. L’aperçu reste
-visible pendant son recalcul, avec un indicateur de chargement en haut à droite.
+réduire ni varier la taille de police d’une ligne à l’autre ; le titre reste
+dans 80 % de la largeur avec 10 % de marge latérale. L’interligne carré suit
+celui du portrait à l’échelle de sa police, et le QR des vignettes de sélection
+garde un fond blanc. Les deux PLV de base utilisent un titre principal en
+graisse 900 ; les flyers Poké utilisent une graisse 700 et un QR avec bloc
+agrandi. Le logo du flyer Poké carré est réduit. Le parcours Supports visuels
+occupe toute la largeur disponible. L’aperçu reste visible pendant son recalcul,
+avec un indicateur de chargement en haut à droite.
 
 ## Rédaction de l’espace marchand
 
