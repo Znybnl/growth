@@ -25,6 +25,12 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     const images = cards.locator("img");
     await expect(images).toHaveCount(3);
     const rewardImages = page.locator("#fonctionnalites [role='region'][aria-label='Exemples de cadeaux selon votre activité'] img");
+    const giftSection = page.locator("#fonctionnalites");
+    const giftSelections = giftSection.getByTestId("gift-sector-selectors");
+    const giftSuggestions = giftSection.getByTestId("gift-suggestions-panel");
+    const giftNote = giftSection.getByTestId("gift-example-note");
+    const giftControls = giftSection.getByTestId("gift-control-panel");
+    const giftActions = giftSection.getByTestId("gift-actions");
     await expect(rewardImages).toHaveCount(3);
     for (const [index, alt] of [
       "Table de soin aménagée dans un institut de beauté.",
@@ -72,6 +78,28 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
         const mobileSources = await images.evaluateAll(nodes => nodes.map(node => (node as HTMLImageElement).currentSrc));
         expect(mobileSources.every(src => src.includes("vis-3")), `source mobile du secteur à ${width}px`).toBe(true);
         await expect(rewardImages.first()).toHaveCSS("object-position", "50% 78%");
+      }
+      if (width === 768) {
+        await expect(rewardImages.first()).toHaveCSS("object-position", "50% 78%");
+        await giftSection.screenshot({ path: testInfo.outputPath("gift-dessert-768.png"), animations: "disabled" });
+      }
+      if (width <= 900) {
+        const [selectorsBox, suggestionsBox, noteBox, controlsBox, actionsBox] = await Promise.all([
+          giftSelections.boundingBox(), giftSuggestions.boundingBox(), giftNote.boundingBox(), giftControls.boundingBox(), giftActions.boundingBox(),
+        ]);
+        expect([selectorsBox, suggestionsBox, noteBox, controlsBox, actionsBox].every(Boolean), `blocs de la bibliothèque visibles à ${width}px`).toBe(true);
+        expect(suggestionsBox!.y).toBeGreaterThanOrEqual(selectorsBox!.y + selectorsBox!.height - 1);
+        expect(noteBox!.y).toBeGreaterThanOrEqual(suggestionsBox!.y + suggestionsBox!.height - 1);
+        expect(controlsBox!.y).toBeGreaterThanOrEqual(noteBox!.y + noteBox!.height - 1);
+        expect(actionsBox!.y).toBeGreaterThanOrEqual(controlsBox!.y + controlsBox!.height - 1);
+      }
+      if (width <= 390) {
+        await giftSelections.getByRole("button", { name: "Restaurant" }).click();
+        const giftCopy = await giftSection.innerText();
+        expect(giftCopy).toContain("2,50\u00a0€");
+        expect(giftCopy).toContain("1,20\u00a0€");
+        expect(giftCopy).toContain("découverte\u202f:");
+        await giftSelections.getByRole("button", { name: "Beauté" }).click();
       }
       const localCopy = await localVisibility.getByTestId("local-visibility-copy").boundingBox();
       const localArt = await localVisibility.getByTestId("local-visibility-art").boundingBox();
@@ -152,8 +180,8 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
 
     await page.addScriptTag({ content: axe.source });
     const accessibility = await page.evaluate(async () => {
-      const roots = ["#cas-usage", "#tarifs"].map(selector => document.querySelector(selector)).filter((root): root is Element => root !== null);
-      if (roots.length !== 2) return ["missing DA-10/DA-11 regions"];
+      const roots = ["#fonctionnalites", "#cas-usage", "#tarifs"].map(selector => document.querySelector(selector)).filter((root): root is Element => root !== null);
+      if (roots.length !== 3) return ["missing DA-09/DA-10/DA-11 regions"];
       const result = await (window as unknown as { axe: { run: (context: Element[]) => Promise<{ violations: Array<{ id: string; impact: string | null; nodes: Array<{ target: string[] }> }> }> } }).axe.run(roots);
       return result.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(node => node.target) }));
     });

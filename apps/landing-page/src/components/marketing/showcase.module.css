@@ -968,17 +968,17 @@
 .giftRewardCopy > span { color: #6c00f6; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .75rem; font-weight: 800; letter-spacing: .12em; line-height: 1.4; text-transform: uppercase; }
 .giftRewardCopy h3 { margin: 7px 0 7px; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.2rem, 1.65vw, 1.45rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.2; }
 .giftRewardCopy p { max-width: 34ch; margin: 0; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .9375rem; line-height: 1.6; }
-.giftDecisionBand { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: stretch; gap: clamp(28px, 4vw, 56px); margin-top: clamp(54px, 7vw, 88px); padding: clamp(28px, 4.2vw, 54px); border: 0; border-radius: 26px; background: #cbb5fa; }
-.giftLibrary { min-width: 0; padding: 0; border: 0; background: transparent; }
-.giftLibraryHeading { display: block; margin: 0 0 22px; }
+.giftDecisionBand { display: block; margin-top: clamp(54px, 7vw, 88px); padding: clamp(28px, 4.2vw, 54px); border: 0; border-radius: 26px; background: #cbb5fa; }
+.giftLibrary { display: grid; min-width: 0; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: stretch; gap: clamp(20px, 2.4vw, 28px) clamp(28px, 4vw, 56px); padding: 0; border: 0; background: transparent; }
+.giftLibraryHeading { grid-column: 1; grid-row: 1; display: block; margin: 0; }
 .giftLibraryHeading h3 { max-width: 14ch; margin: 8px 0 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.75rem, 2.6vw, 2.35rem); font-weight: 800; letter-spacing: -.05em; line-height: 1.08; }
 .giftBandEyebrow { margin: 0; color: #49128c; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .75rem; font-weight: 800; letter-spacing: .11em; line-height: 1.45; text-transform: uppercase; }
-.giftChoices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 17px; }
+.giftChoices { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .giftChoices button { min-width: 0; min-height: 48px; padding: 9px 10px; border: 1px solid rgb(33 19 38 / .24); border-radius: 999px; background: #f0e9fc; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .875rem; font-weight: 700; line-height: 1.25; cursor: pointer; }
 .giftChoices button[aria-pressed="true"] { border-color: #211326; background: #211326; color: #faf7f2; }
 .giftChoices button:focus-visible { outline: 3px solid #6c00f6; outline-offset: 3px; }
-.giftLibrary .giftLibraryNote { max-width: 58ch; margin: 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .8125rem; line-height: 1.55; }
-.giftControlPanel { display: block; padding: 20px 0 0; border: 0; border-top: 1px solid rgb(33 19 38 / .2); border-radius: 0; margin-top: 22px; background: transparent; color: #211326; }
+.giftLibrary .giftLibraryNote { grid-column: 1; grid-row: 3; max-width: 58ch; margin: 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .8125rem; line-height: 1.55; }
+.giftControlPanel { grid-column: 1; grid-row: 4; display: block; padding: 20px 0 0; border: 0; border-top: 1px solid rgb(33 19 38 / .2); border-radius: 0; margin: 0; background: transparent; color: #211326; }
 .giftControlPanel .giftBandEyebrow { color: #49128c; }
 .giftControlPanel h4 { max-width: 24ch; margin: 7px 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.25rem, 1.7vw, 1.5rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.2; }
 .giftControlPanel > p:not(.giftBandEyebrow) { max-width: 53ch; margin: 0; color: #403347; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .875rem; line-height: 1.55; }
@@ -986,12 +986,12 @@
 .giftControlPanel li { display: flex; align-items: flex-start; gap: 7px; color: #34233d; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .8125rem; line-height: 1.45; }
 .giftControlPanel li svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 1px; color: #49128c; }
 .giftControlPanel li strong { color: #211326; }
-.giftActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 21px; }
+.giftActions { grid-column: 1; grid-row: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0; }
 .giftActions > a { min-height: 44px; }
 .giftActions > a[href^="#demo-"] { color: #49128c; background: transparent; }
 .giftActions > a[href^="#demo-"]:hover { color: #211326; background: #f0e9fc; }
 .giftGuide { color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .8125rem; font-weight: 650; }
-.giftSuggestionsPanel { min-width: 0; align-self: stretch; padding: clamp(22px, 3.2vw, 40px); border-radius: 19px; background: #f0e9fc; }
+.giftSuggestionsPanel { grid-column: 2; grid-row: 1 / span 5; min-width: 0; align-self: stretch; padding: clamp(22px, 3.2vw, 40px); border-radius: 19px; background: #f0e9fc; }
 .giftSuggestionsHeading { margin-bottom: 12px; }
 .giftSuggestionsHeading p { margin: 0 0 4px; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .75rem; font-weight: 700; letter-spacing: .08em; line-height: 1.4; text-transform: uppercase; }
 .giftSuggestionsHeading h4 { margin: 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.5rem, 2.3vw, 2rem); font-weight: 800; letter-spacing: -.05em; line-height: 1.15; }
@@ -1039,15 +1039,24 @@
   .giftExamples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
   .giftRewardCard:nth-child(3) { grid-column: 1 / -1; width: calc(50% - 10px); justify-self: center; }
   .giftRewardCard picture, .giftRewardCard picture img { aspect-ratio: 16 / 10; }
-  .giftDecisionBand { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 50px; }
-  .giftLibrary { max-width: 700px; }
-  .giftSuggestionsPanel { width: 100%; }
+  .giftDecisionBand { margin-top: 50px; }
+  .giftLibrary { max-width: none; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .giftLibraryHeading, .giftChoices, .giftLibrary .giftLibraryNote, .giftControlPanel, .giftActions { grid-column: 1; margin-block: 0; }
+  .giftLibraryHeading { grid-row: 1; margin-bottom: 0; }
+  .giftChoices { grid-row: 2; }
+  .giftSuggestionsPanel { grid-column: 1; grid-row: 3; width: 100%; }
+  .giftLibrary .giftLibraryNote { grid-row: 4; }
+  .giftControlPanel { grid-row: 5; }
+  .giftActions { grid-row: 6; }
   .sectorGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 22px; }
   .sectorCard:nth-child(3) { grid-column: 1 / -1; width: calc(50% - 11px); justify-self: center; }
   .sectorsHeading { max-width: 17ch; font-size: clamp(2.5rem, 6vw, 3.5rem); }
   .sectorsHeader .intro { max-width: 52ch; margin: 4px 0 0; }
   .localVisibilityContent { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 30px; }
   .sectorVisibilityCard h3 { font-size: clamp(2.25rem, 5vw, 3.4rem); }
+}
+@media (min-width: 768px) and (max-width: 900px) {
+  .giftRewardCard:first-child picture img { object-position: center 78%; }
 }
 @media (max-width: 767px) {
   .giftHeader { margin-bottom: 28px; }
@@ -1059,10 +1068,11 @@
   .giftRewardCard:first-child picture img { object-position: center 78%; }
   .giftRewardCopy { padding-top: 13px; }
   .giftRewardCopy h3 { font-size: 1.25rem; }
-  .giftDecisionBand { gap: 23px; margin-top: 42px; padding: 23px 20px; border-radius: 20px; }
-  .giftLibraryHeading { margin-bottom: 17px; }
+  .giftDecisionBand { margin-top: 42px; padding: 23px 20px; border-radius: 20px; }
+  .giftLibrary { gap: 18px; }
+  .giftLibraryHeading { margin-bottom: 0; }
   .giftLibraryHeading h3 { font-size: 1.85rem; }
-  .giftChoices { gap: 7px; }
+  .giftChoices { gap: 7px; margin-bottom: 0; }
   .giftChoices button { min-height: 46px; padding: 8px 7px; font-size: .8125rem; }
   .giftControlPanel ul { gap: 10px 8px; }
   .giftControlPanel li { font-size: .75rem; }

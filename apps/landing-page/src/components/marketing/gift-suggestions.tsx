@@ -23,9 +23,9 @@ const examples: Record<DemoSector, { title: string; note: string; guide?: string
     note: "Extraits de la bibliothèque Beauté. Coûts estimés et probabilités individuels, indicatifs et modifiables ; ils ne constituent pas un jeu complet.",
     guide: "/guides/lots-institut-beaute",
     suggestions: [
-      { name: "French offerte", probability: "15 %", cost: "3 €", condition: "Avec une pose payante." },
-      { name: "Nail art offert", probability: "15 %", cost: "2 €", condition: "Jusqu’à 2 ongles, avec une pose payante." },
-      { name: "Pose offerte", probability: "3 %", cost: "15 €", condition: "Pose semi-permanente mains, couleur unie." },
+      { name: "French offerte", probability: "15 %", cost: "3\u00a0€", condition: "Avec une pose payante." },
+      { name: "Nail art offert", probability: "15 %", cost: "2\u00a0€", condition: "Jusqu’à 2 ongles, avec une pose payante." },
+      { name: "Pose offerte", probability: "3 %", cost: "15\u00a0€", condition: "Pose semi-permanente mains, couleur unie." },
     ],
   },
   restaurant: {
@@ -33,18 +33,18 @@ const examples: Record<DemoSector, { title: string; note: string; guide?: string
     note: "Valeurs indicatives à adapter selon votre carte, vos coûts et vos stocks. Elles ne constituent pas une composition de jeu.",
     guide: "/guides/lots-restaurant",
     suggestions: [
-      { name: "Dessert offert", probability: "10 %", cost: "2,50 €", condition: "Avec un repas, lors d’une prochaine visite." },
-      { name: "Café offert", probability: "12 %", cost: "1,20 €", condition: "Un café de votre sélection, à la prochaine visite." },
-      { name: "10 % sur un prochain repas", probability: "5 %", cost: "5 €", condition: "Hors menus et offres en cours." },
+      { name: "Dessert offert", probability: "10 %", cost: "2,50\u00a0€", condition: "Avec un repas, lors d’une prochaine visite." },
+      { name: "Café offert", probability: "12 %", cost: "1,20\u00a0€", condition: "Un café de votre sélection, à la prochaine visite." },
+      { name: "10 % sur un prochain repas", probability: "5 %", cost: "5\u00a0€", condition: "Hors menus et offres en cours." },
     ],
   },
   retail: {
     title: "Boutiques & commerces",
     note: "Valeurs indicatives à adapter à vos produits, coûts et stocks. Elles ne constituent pas une composition de jeu.",
     suggestions: [
-      { name: "Produit découverte", probability: "10 %", cost: "3 €", condition: "Un produit de votre sélection, dans la limite du stock prévu." },
-      { name: "Petit cadeau avec un achat", probability: "10 %", cost: "2 €", condition: "Un accessoire offert lors d’un prochain achat." },
-      { name: "5 € sur une prochaine visite", probability: "5 %", cost: "5 €", condition: "À partir du minimum d’achat défini par votre boutique." },
+      { name: "Produit découverte", probability: "10 %", cost: "3\u00a0€", condition: "Un produit de votre sélection, dans la limite du stock prévu." },
+      { name: "Petit cadeau avec un achat", probability: "10 %", cost: "2\u00a0€", condition: "Un accessoire offert lors d’un prochain achat." },
+      { name: "5\u00a0€ sur une prochaine visite", probability: "5 %", cost: "5\u00a0€", condition: "À partir du minimum d’achat défini par votre boutique." },
     ],
   },
 };
@@ -91,7 +91,7 @@ export function GiftSuggestions() {
         <header className={styles.giftHeader}>
           <p className={styles.eyebrow}>Des lots adaptés à votre activité</p>
           <h2 id="gift-title" className={`${styles.heading} ${styles.dplusHeading}`}>Votre budget, vos règles.</h2>
-          <p className={styles.intro}>Un soin, un dessert ou un produit découverte : choisissez un cadeau qui a du sens pour vos clients et pour votre établissement.</p>
+          <p className={styles.intro}>Un soin, un dessert ou un produit découverte : choisissez un cadeau qui a du sens pour vos clients et pour votre établissement.</p>
         </header>
 
         <div className={styles.giftExamples} role="region" aria-label="Exemples de cadeaux selon votre activité" tabIndex={0}>
@@ -117,14 +117,28 @@ export function GiftSuggestions() {
             <div className={styles.giftLibraryHeading}>
               <div><p className={styles.giftBandEyebrow}>La bibliothèque de récompenses</p><h3>Quelques idées à adapter</h3></div>
             </div>
-            <div className={styles.giftChoices} role="group" aria-label="Activité des exemples de lots">
+            <div className={styles.giftChoices} data-testid="gift-sector-selectors" role="group" aria-label="Activité des exemples de lots">
               {demoSectors.map(item => <button key={item.id} type="button" aria-pressed={sector === item.id} onClick={() => {
                 setSector(item.id);
                 captureMarketingEvent("marketing_cta_clicked", { cta: "select_gift_sector", location: "gift_suggestions", variant: item.id, destination: "/" });
               }}>{item.id === "beauty" ? "Beauté" : item.id === "restaurant" ? "Restaurant" : "Commerce"}</button>)}
             </div>
-            <p className={`${styles.note} ${styles.giftLibraryNote}`}>{example.note}</p>
-            <aside className={styles.giftControlPanel} aria-labelledby="gift-control-title">
+            <div className={styles.giftSuggestionsPanel} data-testid="gift-suggestions-panel">
+              <div className={styles.giftSuggestionsHeading}>
+                <p>Exemples pour</p>
+                <h4>{example.title}</h4>
+              </div>
+              <div aria-live="polite" aria-atomic="true" aria-label={`Suggestions pour ${example.title}`}>
+                {example.suggestions.map(item => (
+                  <div key={item.name} className={styles.suggestion} data-testid="gift-suggestion">
+                    <div className={styles.suggestionHead}><strong>{item.name}</strong><span>{item.probability}</span></div>
+                    <p>{item.condition}<br />Coût estimé pour l’établissement : {item.cost}.</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <p data-testid="gift-example-note" className={`${styles.note} ${styles.giftLibraryNote}`}>{example.note}</p>
+            <aside data-testid="gift-control-panel" className={styles.giftControlPanel} aria-labelledby="gift-control-title">
               <p className={styles.giftBandEyebrow}>Vous gardez le dernier mot</p>
               <h4 id="gift-control-title">Des réglages adaptés à votre activité.</h4>
               <p>Les idées ne s’activent pas automatiquement. Dans votre jeu, vous définissez vos propres valeurs et conditions pour chaque lot.</p>
@@ -135,26 +149,12 @@ export function GiftSuggestions() {
                 <li><Check aria-hidden="true" /><span><strong>Conditions</strong> d’utilisation</span></li>
               </ul>
             </aside>
-            <div className={styles.giftActions}>
+            <div data-testid="gift-actions" className={styles.giftActions}>
               <PrimaryButton href={`#demo-${sector}`} trackingName="sector_demo" trackingLocation="gift_suggestions" trackingVariant={sector} appearance="text">Essayer cet univers</PrimaryButton>
               {example.guide ? <Link href={example.guide} className={styles.giftGuide}>Choisir les lots et leurs conditions <ArrowRight size={14} aria-hidden="true" /></Link> : null}
             </div>
           </div>
 
-          <div className={styles.giftSuggestionsPanel}>
-            <div className={styles.giftSuggestionsHeading}>
-              <p>Exemples pour</p>
-              <h4>{example.title}</h4>
-            </div>
-            <div aria-live="polite" aria-atomic="true" aria-label={`Suggestions pour ${example.title}`}>
-              {example.suggestions.map(item => (
-                <div key={item.name} className={styles.suggestion} data-testid="gift-suggestion">
-                  <div className={styles.suggestionHead}><strong>{item.name}</strong><span>{item.probability}</span></div>
-                  <p>{item.condition}<br />Coût estimé pour l’établissement : {item.cost}.</p>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </section>
