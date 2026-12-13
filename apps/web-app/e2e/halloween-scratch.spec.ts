@@ -52,6 +52,7 @@ test("sauvegarde du template Halloween avec les réglages existants", async ({ p
   await page.route("**/api/campaigns/setup", route => route.fulfill({ json: { campaign: { id: "fixture-halloween-saved" } } }));
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=scratch-nude-classic&business=retail");
   await selectWizardStep(page, 2);
+  await openAppearanceTemplateGallery(page);
   await page.getByRole("button", { name: /Halloween doré/ }).click();
   const save = page.waitForRequest(r => r.url().endsWith("/api/campaigns/setup") && r.method() === "POST");
   await page.getByTestId("wizard-save-toolbar").getByRole("button", { name: /Enregistrer/ }).click();
