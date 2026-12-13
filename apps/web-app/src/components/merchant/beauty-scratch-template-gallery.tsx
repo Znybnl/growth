@@ -8,9 +8,9 @@ export function BeautyScratchTemplateArtwork({ templateId }: { templateId: Beaut
       style={{ backgroundImage: `url("${template.background}")` }}>
       <div className="relative flex h-[84%] w-[66%] shrink-0 flex-col items-center overflow-hidden rounded-[11px] border border-white/80 bg-cover bg-center px-2 pb-2 pt-3 text-center shadow-[0_9px_22px_rgba(33,28,41,.2)]"
         style={{ backgroundImage: `url("${template.background}")`, color: template.text }}>
-        <span className={`${template.fontClass} max-w-full truncate text-[5px] font-semibold`}>Votre établissement</span>
-        <span className={`${template.fontClass} mt-2 max-w-full text-[12px] leading-[1.05]`}>Grattez &amp;<br />gagnez</span>
-        <span className="mt-1 max-w-full text-[4px] uppercase leading-tight tracking-[0.06em]">De belles surprises pour votre prochaine visite</span>
+        <span className={`${template.fontClass} max-w-full truncate text-[7px] font-semibold`}>Votre établissement</span>
+        <span className={`${template.fontClass} mt-4 max-w-full text-[14px] leading-[1.05]`}>Grattez &amp;<br />gagnez</span>
+        <span className="mt-2 max-w-full text-[6px] uppercase leading-tight tracking-[0.06em]">De belles surprises pour votre prochaine visite</span>
         <span className="mt-2 block aspect-square w-[67%] shrink-0 rounded-full border border-white/90 bg-cover bg-center shadow-sm"
           style={{ backgroundImage: `url("${template.scratch.texture}")` }} />
       </div>

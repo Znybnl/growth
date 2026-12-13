@@ -42,9 +42,9 @@ export function TravelScratchTemplateArtwork({ templateId }: { templateId: GameP
     <div aria-hidden="true" className="relative flex h-full items-center justify-center overflow-hidden bg-cover bg-center p-2" style={{ backgroundImage: `url("${theme.artwork}")` }}>
       <div className="absolute inset-0 bg-black/5" />
       <div className="relative flex h-[84%] w-[66%] shrink-0 flex-col items-center overflow-hidden rounded-[11px] border border-white/80 bg-cover bg-center px-2 pb-2 pt-3 text-center shadow-[0_9px_22px_rgba(33,28,41,.28)]" style={{ backgroundImage: `url("${theme.artwork}")`, color: theme.text }}>
-        <span className={`${theme.fontClass} max-w-full truncate text-[5px] font-semibold`}>Votre établissement</span>
-        <span className={`${theme.fontClass} mt-2 line-clamp-2 max-w-full text-[11px] font-semibold leading-[1.05]`}>{theme.sampleHeadline}</span>
-        <span className="mt-1 max-w-full line-clamp-2 text-[4px] leading-tight">{theme.sampleSubline}</span>
+        <span className={`${theme.fontClass} max-w-full truncate text-[7px] font-semibold`}>Votre établissement</span>
+        <span className={`${theme.fontClass} mt-4 line-clamp-2 max-w-full text-[13px] font-semibold leading-[1.05]`}>{theme.sampleHeadline}</span>
+        <span className="mt-2 max-w-full line-clamp-2 text-[6px] leading-tight">{theme.sampleSubline}</span>
         <span className="relative mt-auto flex h-[43px] w-[62px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border shadow-sm" style={{ background: `linear-gradient(135deg, ${theme.scratch.base}, ${theme.scratch.highlight} 48%, ${theme.scratch.base})`, borderColor: theme.scratch.edge }}>
           <Image src="/images/scratch-templates/beauty-foil-nude.webp" alt="" fill sizes="64px" className="object-cover opacity-25 mix-blend-soft-light" />
           <span className="relative z-10 px-1 text-[5px] font-semibold leading-tight text-white">À découvrir</span>

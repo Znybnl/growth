@@ -30,7 +30,15 @@ test("la galerie s’ouvre à la création, reste repliée à la modification et
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=beauty");
   await selectWizardStep(page, 2);
   await expect(page.locator("#wizard-appearance-templates")).not.toHaveAttribute("open", "");
-  await expect(page.locator("#wizard-appearance-templates").getByTestId("template-summary-artwork")).toBeVisible();
+  const summaryArtwork = page.locator("#wizard-appearance-templates").getByTestId("template-summary-artwork");
+  await expect(summaryArtwork).toBeVisible();
+  const selectedWheel = summaryArtwork.getByTestId("wheel-template-thumbnail-classic");
+  await expect(selectedWheel).toBeVisible();
+  const [frameBounds, wheelBounds] = await Promise.all([summaryArtwork.boundingBox(), selectedWheel.boundingBox()]);
+  expect(wheelBounds!.x).toBeGreaterThanOrEqual(frameBounds!.x - 3);
+  expect(wheelBounds!.y).toBeGreaterThanOrEqual(frameBounds!.y - 3);
+  expect(wheelBounds!.x + wheelBounds!.width).toBeLessThanOrEqual(frameBounds!.x + frameBounds!.width + 3);
+  expect(wheelBounds!.y + wheelBounds!.height).toBeLessThanOrEqual(frameBounds!.y + frameBounds!.height + 3);
   await expect(page.locator("#wizard-appearance-templates").getByText("Modifier le modèle", { exact: true })).toBeVisible();
 });
 

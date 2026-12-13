@@ -25,7 +25,7 @@ function BeautyWheelThumbnail({ theme }: { theme: BeautyTheme }) {
   return (
     <div
       aria-hidden="true"
-      className="absolute bottom-[5%] left-1/2 z-10 grid -translate-x-1/2 place-items-center rounded-full border-[3px] p-[3px]"
+      className="absolute bottom-[9%] left-1/2 z-10 grid -translate-x-1/2 place-items-center rounded-full border-[3px] p-[3px]"
       style={{ width: "76%", aspectRatio: "1", borderColor: ringColor, backgroundColor: theme.secondary, outline: theme.id === "beauty-pop" ? "none" : "2px solid white", boxShadow: `0 8px 22px color-mix(in srgb, ${theme.primary} 22%, transparent)` }}
     >
       <div
@@ -84,9 +84,9 @@ export function BeautyWheelTemplateArtwork({ templateId }: { templateId: BeautyT
     <div className={`relative flex h-full flex-col items-center overflow-hidden px-3 pt-3 text-center ${theme.id === "beauty-rose" ? "okado-rose-powder-surface" : ""}`}
       style={{ position: "relative", backgroundColor: theme.background, backgroundImage: nativeBackground ? "none" : beautyWheelBackground(theme.id, theme.background, theme.primary), color: theme.text }}>
       {nativeBackground ? <Image src={nativeBackground} alt="" fill sizes="320px" data-template-art={theme.id} className="pointer-events-none object-cover" /> : <BeautyThumbnailDecor theme={theme} />}
-      <div data-testid="beauty-thumbnail-logo" className="relative z-10 min-h-[18px] w-full text-[8px] font-semibold uppercase leading-[1.15] tracking-[0.06em]" style={{ color: beautyWheelLogoColor(theme.id) }}>Votre établissement<BeautyLogoRule color={beautyWheelLogoColor(theme.id)} /></div>
-      <div data-testid="template-sample-heading" className="relative z-10 mt-2 text-[18px] font-bold leading-[1.08]" style={{ fontFamily: textFontFamily(theme.font) }}>Jouez &amp; gagnez</div>
-      <div data-testid="template-sample-subtitle" className="relative z-10 mx-auto mt-1 max-w-[92%] text-[8px] leading-[1.25] opacity-90" style={theme.id === "beauty-pop" ? { color: beautyWheelLogoColor(theme.id) } : undefined}>De belles surprises vous attendent lors de votre prochaine visite</div>
+      <div data-testid="beauty-thumbnail-logo" className="relative z-10 min-h-[18px] w-full text-[9px] font-semibold uppercase leading-[1.15] tracking-[0.06em]" style={{ color: beautyWheelLogoColor(theme.id) }}>Votre établissement<BeautyLogoRule color={beautyWheelLogoColor(theme.id)} /></div>
+      <div data-testid="template-sample-heading" className="relative z-10 mt-4 text-[20px] font-bold leading-[1.05]" style={{ fontFamily: textFontFamily(theme.font) }}>Jouez &amp; gagnez</div>
+      <div data-testid="template-sample-subtitle" className="relative z-10 mx-auto mt-2 max-w-[92%] text-[10px] leading-[1.2] opacity-90" style={theme.id === "beauty-pop" ? { color: beautyWheelLogoColor(theme.id) } : undefined}>De belles surprises vous attendent lors de votre prochaine visite</div>
       <BeautyWheelThumbnail theme={theme} />
     </div>
   );
@@ -95,9 +95,9 @@ export function BeautyWheelTemplateArtwork({ templateId }: { templateId: BeautyT
 export function SignatureEclatWheelArtwork() {
   return (
     <div data-testid="eclat-thumbnail" className="relative flex h-full flex-col items-center overflow-hidden px-3 pt-3 text-center" style={{ background: DEFAULT_ROSE_INSTITUT_BACKGROUND_COLOR, color: DEFAULT_ROSE_INSTITUT_TEXT_COLOR }}>
-      <div data-testid="beauty-thumbnail-logo" className="relative z-10 min-h-[18px] w-full text-[8px] font-semibold uppercase leading-[1.15] tracking-[0.06em]">Votre établissement<BeautyLogoRule color="#003cb4" /></div>
-      <div data-testid="template-sample-heading" className="relative z-10 mt-2 font-playfair text-[18px] font-bold leading-[1.08]">Jouez &amp; gagnez</div>
-      <div data-testid="template-sample-subtitle" className="relative z-10 mx-auto mt-1 max-w-[92%] text-[8px] leading-[1.25] opacity-90">De belles surprises vous attendent lors de votre prochaine visite</div>
+      <div data-testid="beauty-thumbnail-logo" className="relative z-10 min-h-[18px] w-full text-[9px] font-semibold uppercase leading-[1.15] tracking-[0.06em]">Votre établissement<BeautyLogoRule color="#003cb4" /></div>
+      <div data-testid="template-sample-heading" className="relative z-10 mt-4 font-playfair text-[20px] font-bold leading-[1.05]">Jouez &amp; gagnez</div>
+      <div data-testid="template-sample-subtitle" className="relative z-10 mx-auto mt-2 max-w-[92%] text-[10px] leading-[1.2] opacity-90">De belles surprises vous attendent lors de votre prochaine visite</div>
       <EclatWheelThumbnail />
     </div>
   );

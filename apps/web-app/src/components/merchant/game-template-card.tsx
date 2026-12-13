@@ -12,7 +12,7 @@ export function GameTemplateCard({ label, description, selected, onSelect, child
         aria-pressed={selected}
         onClick={onSelect}
         data-testid="game-template-card"
-        className={`group flex w-full max-w-[13rem] min-w-0 justify-self-center flex-col overflow-hidden rounded-2xl border bg-white text-left transition hover:border-aubergine/60 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${selected ? "border-aubergine ring-2 ring-aubergine/20" : "border-border"}`}
+        className={`group flex w-full max-w-[12rem] min-w-0 justify-self-center flex-col overflow-hidden rounded-2xl border bg-white text-left transition hover:border-aubergine/60 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${selected ? "border-aubergine ring-2 ring-aubergine/20" : "border-border"}`}
       >
         <div data-testid="game-template-art" aria-hidden="true" className="relative aspect-[9/16] w-full shrink-0 overflow-hidden bg-[#f7f5f2]">
           {children}

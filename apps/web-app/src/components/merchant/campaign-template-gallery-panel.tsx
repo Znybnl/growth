@@ -22,9 +22,14 @@ export function CampaignTemplateGalleryPanel({
       <span
         aria-hidden="true"
         data-testid="template-summary-artwork"
-        className="relative h-12 w-[27px] shrink-0 overflow-hidden rounded-md border border-[#e2e8f0] bg-[#f7f5f2] shadow-sm"
+        className="relative h-[84px] w-12 shrink-0 overflow-hidden rounded-md border border-[#e2e8f0] bg-[#f7f5f2] shadow-sm"
       >
-        {summaryArtwork}
+        <span
+          className="absolute left-0 top-0 block h-[341px] w-[192px] origin-top-left"
+          style={{ transform: "scale(0.25)" }}
+        >
+          {summaryArtwork}
+        </span>
       </span>
       <span className="min-w-0">
         <span className="block truncate">{selectedTemplateName}</span>
