@@ -305,7 +305,10 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     try {
       const image = await uploadMerchantImageFile(file, "background", adminImageTarget);
       setLoadedFlyerImage(null);
-      updateSettings({ backgroundImageUrl: image.url });
+      updateSettings({
+        backgroundImageUrl: image.url,
+        templateImageUrls: { ...settings.templateImageUrls, [selectedTemplate.id]: image.url },
+      });
     } catch (error) {
       setImageUploadError(error instanceof Error ? error.message : "Import de l’image impossible.");
     } finally {
@@ -327,12 +330,21 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     const templateColors = { ...settings.templateColors, [selectedTemplate.id]: settings.primaryColor };
     const primaryColor = templateColors[nextTemplate.id] ?? nextTemplate.defaultPrimaryColor;
     templateColors[nextTemplate.id] = primaryColor;
+    const templateImageUrls = { ...settings.templateImageUrls };
+    if (selectedTemplate.supportsImageCustomization && settings.backgroundImageUrl) {
+      templateImageUrls[selectedTemplate.id] = settings.backgroundImageUrl;
+    }
+    const backgroundImageUrl = nextTemplate.supportsImageCustomization
+      ? templateImageUrls[nextTemplate.id] ?? ""
+      : "";
     updateSettings({
       templateId,
       headline,
       templateHeadlines,
       primaryColor,
       templateColors,
+      backgroundImageUrl,
+      templateImageUrls,
       secondaryColor: settings.secondaryColor === selectedTemplate.defaultSecondaryColor ? nextTemplate.defaultSecondaryColor : settings.secondaryColor,
     });
   }
@@ -415,7 +427,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
           </FormSection>
 
           <FormSection eyebrow="Étape 2" title="Modèle">
-            <div role="group" aria-label="Sélection du modèle" className="flex flex-wrap justify-start gap-4">
+            <div role="group" aria-label="Sélection du modèle" className={templates.length > 2 ? "grid w-full grid-cols-1 gap-3 sm:grid-cols-3" : "grid w-full grid-cols-1 gap-3 sm:grid-cols-2"}>
               {templates.map((template) => {
                 const modelPreviewSource = modelPreviewSources[template.id];
                 const selected = settings.templateId === template.id;
@@ -426,11 +438,11 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
                     onClick={() => chooseTemplate(template.id)}
                     aria-label={`Sélectionner le modèle ${template.label}`}
                     aria-pressed={selected}
-                    className={`relative block w-fit max-w-full overflow-hidden rounded-xl border-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${selected ? "border-aubergine" : "border-transparent hover:border-[var(--okado-border-control)]"}`}
+                    className={`relative block w-full min-w-0 overflow-hidden rounded-xl border-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine ${selected ? "border-aubergine" : "border-transparent hover:border-[var(--okado-border-control)]"}`}
                   >
                     {selected ? <span className="absolute right-2 top-2 z-10 inline-flex size-8 items-center justify-center rounded-full bg-aubergine text-white shadow-sm"><Check size={17} aria-hidden="true" /></span> : null}
                     {modelPreviewSource ? (
-                      <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className="block h-auto w-auto max-h-[min(34vh,280px)] max-w-full object-contain" />
+                      <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className="block h-auto w-full max-h-[min(34vh,280px)] object-contain" />
                     ) : <span className="flex h-32 w-24 items-center justify-center text-xs text-ash" role={modelQr?.error || assetErrorMessage ? "alert" : "status"}>{modelQr?.error || assetErrorMessage ? "Modèle indisponible" : "Chargement…"}</span>}
                   </button>
                 );
@@ -463,7 +475,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
                 <p className="text-sm font-medium text-charcoal">Image principale</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--okado-border-control)] bg-white p-3">
                   {customImageDataUrl || (!settings.backgroundImageUrl && selectedTemplate.defaultImagePath) ? (
-                    <Image src={customImageDataUrl ?? selectedTemplate.defaultImagePath!} alt={settings.backgroundImageUrl ? "Image principale personnalisée" : "Image principale du modèle"} width={160} height={96} unoptimized={Boolean(customImageDataUrl)} className="h-16 w-28 rounded-lg object-cover" />
+                    <Image src={customImageDataUrl ?? selectedTemplate.defaultImagePath!} alt={settings.backgroundImageUrl ? "Image principale personnalisée" : "Image principale du modèle"} width={160} height={96} unoptimized className="h-16 w-28 rounded-lg object-cover" />
                   ) : <span className="flex h-16 w-28 items-center justify-center rounded-lg bg-[var(--okado-surface-muted)] px-2 text-center text-xs text-ash">{settings.backgroundImageUrl ? "Chargement de l’image…" : "Image fournie avec le modèle"}</span>}
                   <label className={`${secondaryClass} cursor-pointer ${isUploadingImage ? "pointer-events-none opacity-60" : ""}`}>
                     {isUploadingImage ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <ImagePlus size={16} aria-hidden="true" />}
@@ -473,7 +485,10 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
                   {settings.backgroundImageUrl ? <button type="button" className={secondaryClass} onClick={() => {
                     setLoadedFlyerImage(null);
                     setImageUploadError(null);
-                    updateSettings({ backgroundImageUrl: "" });
+                    updateSettings({
+                      backgroundImageUrl: "",
+                      templateImageUrls: { ...settings.templateImageUrls, [selectedTemplate.id]: "" },
+                    });
                   }} disabled={isUploadingImage}><Trash2 size={16} aria-hidden="true" /> Rétablir l’image du modèle</button> : null}
                 </div>
                 <p className="mt-1 text-xs font-normal text-ash">PNG, JPEG ou WebP · 4 Mo maximum.</p>
@@ -529,7 +544,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
             </div>
           </div>
 
-          <div aria-busy={previewIsLoading} className="relative flex h-[min(54vh,500px)] min-h-[280px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--okado-border-subtle)] bg-[var(--okado-surface-muted)] p-3">
+          <div aria-busy={previewIsLoading} className="relative flex h-[min(64vh,560px)] min-h-[320px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--okado-border-subtle)] bg-[var(--okado-surface-muted)] p-3">
             {previewSource ? (
               <Image src={previewSource} alt={`Prévisualisation de la PLV ${dimensions.label.toLowerCase()}`} width={dimensions.width} height={dimensions.height} unoptimized className="h-auto w-auto max-h-full max-w-full rounded-md object-contain shadow-sm" data-testid="visual-support-preview" />
             ) : renderErrorMessage ? <div className="max-w-xs px-4 text-center text-sm text-ash" role="alert">{renderErrorMessage}</div> : null}

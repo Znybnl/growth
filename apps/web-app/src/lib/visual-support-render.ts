@@ -365,8 +365,8 @@ export function buildVisualSupportSvg(input: {
   );
   svg = setRootAttributes(svg, dimensions.width, dimensions.height, input.settings.primaryColor);
   svg = tintBackground(svg, input.settings.primaryColor, isPokeFlyer);
-  if (isPokeFlyer) {
-    svg = setPokeFlyerColors(svg, input.settings);
+  if (isPokeFlyer || isMealFlyer) {
+    if (isPokeFlyer) svg = setPokeFlyerColors(svg, input.settings);
     svg = setPhoto(svg, input.backgroundImageDataUrl);
   }
   svg = setHeadline(svg, input.settings, input.format);

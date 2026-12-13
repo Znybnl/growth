@@ -52,8 +52,8 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       maxHeadlineCharacters: 16,
       defaultHeadline: "GAGNEZ VOTRE\nPIZZA",
       showPrizeLabels: false,
-      defaultPrimaryColor: "#69E151",
-      defaultSecondaryColor: "#000000",
+      defaultPrimaryColor: "#0401AD",
+      defaultSecondaryColor: "#FFFFFF",
       usesSecondaryColor: true,
       supportsImageCustomization: true,
       defaultImagePath: "/visual-supports/pizza-flyer.webp",
@@ -66,10 +66,11 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       maxHeadlineCharacters: 12,
       defaultHeadline: "GAGNEZ DES\nCADEAUX",
       showPrizeLabels: false,
-      defaultPrimaryColor: "#242424",
+      defaultPrimaryColor: "#0401AD",
       defaultSecondaryColor: "#000000",
       usesSecondaryColor: false,
-      supportsImageCustomization: false,
+      supportsImageCustomization: true,
+      defaultImagePath: "/visual-supports/flyer-repas-okado-header.webp",
     },
   ],
   square: [
@@ -96,8 +97,8 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       maxHeadlineCharacters: 16,
       defaultHeadline: "GAGNEZ VOTRE\nPIZZA",
       showPrizeLabels: false,
-      defaultPrimaryColor: "#69E151",
-      defaultSecondaryColor: "#000000",
+      defaultPrimaryColor: "#0401AD",
+      defaultSecondaryColor: "#FFFFFF",
       usesSecondaryColor: true,
       supportsImageCustomization: true,
       defaultImagePath: "/visual-supports/pizza-flyer.webp",
@@ -120,7 +121,8 @@ export function createDefaultVisualSupportSettings(
     templateId: template.id,
     primaryColor: template.defaultPrimaryColor,
     templateColors: { [template.id]: template.defaultPrimaryColor },
-      templateHeadlines: { [template.id]: template.defaultHeadline },
+    templateHeadlines: { [template.id]: template.defaultHeadline },
+    templateImageUrls: {},
     secondaryColor: template.defaultSecondaryColor,
     backgroundImageUrl: "",
     headline: template.defaultHeadline,
@@ -254,7 +256,7 @@ export function normalizeVisualSupportSettings(
   const secondaryColor = value.secondaryColor === undefined
     ? template?.defaultSecondaryColor ?? null
     : isColor(value.secondaryColor) ? value.secondaryColor.toUpperCase() : null;
-  const backgroundImageUrl = normalizeImageUrl(value.backgroundImageUrl);
+  const legacyBackgroundImageUrl = normalizeImageUrl(value.backgroundImageUrl);
   const leftLabel = normalizeTextLines(value.leftLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
   const rightLabel = normalizeTextLines(value.rightLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
   const bottomLabel = normalizeTextLines(value.bottomLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
@@ -263,7 +265,7 @@ export function normalizeVisualSupportSettings(
     !template ||
     !isColor(value.primaryColor) ||
     secondaryColor === null ||
-    backgroundImageUrl === null ||
+    legacyBackgroundImageUrl === null ||
     headline === null ||
     leftLabel === null ||
     rightLabel === null ||
@@ -301,11 +303,31 @@ export function normalizeVisualSupportSettings(
   }
   templateHeadlines[template.id] = headline;
 
+  const templateImageUrls: Partial<Record<VisualSupportTemplateId, string>> = {};
+  if (isRecord(value.templateImageUrls)) {
+    for (const availableTemplate of VISUAL_SUPPORT_TEMPLATES[format]) {
+      const imageUrl = normalizeImageUrl(value.templateImageUrls[availableTemplate.id]);
+      if (imageUrl === null) return null;
+      if (imageUrl !== "") templateImageUrls[availableTemplate.id] = imageUrl;
+    }
+  }
+  const legacyImageTemplate = format === "portrait" ? "flyer-poke-graisse-700" : "flyer-poke-carre-v2";
+  if (legacyBackgroundImageUrl && !templateImageUrls[legacyImageTemplate]) {
+    templateImageUrls[legacyImageTemplate] = legacyBackgroundImageUrl;
+  }
+  const backgroundImageUrl = template.supportsImageCustomization
+    ? templateImageUrls[template.id] ?? ""
+    : "";
+  if (template.supportsImageCustomization && backgroundImageUrl) {
+    templateImageUrls[template.id] = backgroundImageUrl;
+  }
+
   return {
     templateId: template.id,
     primaryColor,
     templateColors,
     templateHeadlines,
+    templateImageUrls,
     secondaryColor,
     backgroundImageUrl,
     headline,

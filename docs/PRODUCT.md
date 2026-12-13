@@ -3,37 +3,30 @@
 ## Supports visuels — #990 (complément de #972)
 
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).
-Le format portrait propose le modèle PLV personnalisable, le flyer Poké et le
-flyer repas. Le flyer repas utilise par défaut la photo fournie avec le modèle
-et le titre « GAGNEZ DES CADEAUX ». Le format carré propose le modèle PLV
-personnalisable et le flyer Poké carré.
-L’aperçu reprend la composition du modèle sélectionné ; les étapes sont
-présentées sur une seule page avec l’aperçu fixe à droite sur grand écran. Les
-textes et la couleur principale sont personnalisables. Les flyers Poké
-permettent aussi de remplacer leur photo et de régler la couleur secondaire :
-la couleur principale s’applique au titre, au QR code et au fond inférieur ;
-la secondaire au surlignage du titre et au fond/contour du QR code. Leur couleur
-principale initiale est #69E151. Leur photo par défaut est optimisée en WebP et
-visible dans le champ « Image principale » ; le titre initial est « GAGNEZ
-VOTRE / PIZZA ». Chaque ligne accepte jusqu’à 16 caractères et la largeur du
-surlignage suit celle du titre. La PLV personnalisable utilise par défaut
-#0401AD, avec un fond de QR blanc et sans couleur secondaire. Le logo du jeu
-est placé automatiquement lorsqu’il est disponible. Le QR code renvoie toujours
-à la page de diffusion du jeu. Les réglages restent séparés pour chaque format
-et à côté des paramètres existants du jeu. Chaque modèle mémorise sa propre couleur
-principale ; la modifier n’affecte ni les autres modèles ni l’ancien éditeur
-d’affiches A4/A5, qui reste accessible depuis la PLV. Celle-ci ne modifie pas la
-page du jeu. Chaque modèle mémorise également son propre titre. Les titres des
-PLV de base se répartissent automatiquement sur trois lignes au maximum, sans
-réduire ni varier la taille de police d’une ligne à l’autre ; le titre reste
-dans 79 % de la largeur au maximum, pour garder au moins 10 % de marge de chaque
-côté. L’interligne carré suit celui du portrait à l’échelle de sa police, et
-le QR des vignettes de sélection garde un fond blanc. Les deux PLV de base
-utilisent un titre principal en graisse 900 ; les flyers Poké utilisent une
-graisse 700 et un QR avec bloc agrandi. Le logo du flyer Poké carré est réduit.
-Le parcours Supports visuels occupe toute la largeur disponible. L’aperçu reste
-visible pendant son recalcul,
-avec un indicateur de chargement en haut à droite.
+Le portrait propose la PLV personnalisable, le flyer Poké et le flyer repas ;
+le carré propose la PLV personnalisable et le flyer Poké carré. Les étapes sont
+sur une seule page, les cartes de modèles occupent la largeur de leur bloc et
+l’aperçu reste fixe à droite sur grand écran, visible pendant son recalcul.
+
+La couleur principale et le texte sont indépendants pour chaque modèle.
+La couleur principale est #0401AD par défaut sur les trois modèles portrait et
+les deux modèles carrés. La PLV personnalisable conserve un QR à fond blanc et
+n’utilise pas de couleur secondaire ; son titre utilise la police Impact.
+Les flyers Poké ont une couleur secondaire blanche par défaut, un titre initial
+« GAGNEZ VOTRE / PIZZA » et une photo Pizza optimisée en WebP. La photo et les
+deux lignes de texte sont personnalisables ; le surlignage suit la longueur
+de chaque ligne. La photo reste propre à chaque modèle.
+
+Le flyer repas portrait affiche par défaut « GAGNEZ DES / CADEAUX » sur la
+photo fournie optimisée en WebP. Le marchand peut remplacer cette image dans
+« Image principale » ; son image et son titre restent indépendants des autres
+modèles. Son QR code et la couleur secondaire restent inchangés.
+Le logo du jeu est placé automatiquement lorsqu’il est disponible. Le QR code
+renvoie toujours à la page de diffusion du jeu. Les réglages restent séparés
+par format et à côté des paramètres existants du jeu. Modifier la couleur ou
+l’image d’un modèle n’affecte ni les autres modèles ni l’ancien éditeur
+d’affiches A4/A5, qui reste accessible depuis la PLV. La PLV ne modifie pas la
+page du jeu.
 
 ## Rédaction de l’espace marchand
 

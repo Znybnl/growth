@@ -9,9 +9,14 @@ vérifie dans le vrai shell les trois sections visibles sur une seule page, la
 position sticky de l’aperçu à 1280 px, la sélection des deux formats,
 l’enregistrement indépendant, la personnalisation du texte/de la couleur,
 l’export PNG aux bonnes dimensions à 1280×720 et 1280×600, et l’absence de
-débordement à 390×844. Les sauvegardes sont interceptées. `poster-render.ts`
-et `poster-composition` restent couverts par la suite existante ; leur sortie
-A4/A5 n’est pas modifiée.
+débordement à 390×844. Les sauvegardes sont interceptées.
+
+La recette manuelle vérifie également l’image principale du flyer repas, son
+remplacement et son rétablissement, l’indépendance des images entre flyers, les
+couleurs par défaut #0401AD et blanche du flyer Poké, la police Impact de la PLV
+personnalisable, la largeur des trois cartes portrait et la hauteur accrue de
+l’aperçu. `poster-render.ts` et `poster-composition` restent couverts par la
+suite existante ; leur sortie A4/A5 n’est pas modifiée.
 
 ## Erreurs d’enregistrement du Wizard — #969
 
