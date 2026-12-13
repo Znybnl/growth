@@ -12,7 +12,7 @@ export function ChristmasCampaignPreview({ preview, publicPage = false }: { prev
   if (!isChristmasWheelTemplate(preview.gamePageTemplateId)) return null;
   return <div className={`okado-preview-surface ${styles.surface}`} data-template-id={preview.gamePageTemplateId} data-replay-visible>
     <ChristmasWheelScene templateId={preview.gamePageTemplateId}
-      background={{ color: preview.backgroundStyle.backgroundColor, imageUrl: preview.selectedBackgroundImageUrl }}
+      background={{ color: preview.backgroundStyle.backgroundColor, imageUrl: preview.selectedBackgroundImageUrl, gradient: preview.selectedBackgroundGradient }}
       logoMode={preview.logoMode} logoText={preview.logoText} logoUrl={preview.logoUrl} logoWidthPx={preview.logoWidthPx}
       logoTextSizePx={preview.logoTextSizePx} logoTextColor={preview.logoTextColor}
       logoAlign={preview.logoAlignmentClass === "justify-start" ? "left" : preview.logoAlignmentClass === "justify-end" ? "right" : "center"}

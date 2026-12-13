@@ -92,14 +92,18 @@ test("sélectionner Halloween conserve la promesse principale par défaut", asyn
   const initialPromise = "Grattez le ticket pour jouer !";
   for (const mode of ["wizard-responsive-edit", "editor-prize-budget"]) {
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=scratch-nude-classic&business=retail&headline=${encodeURIComponent(initialPromise)}`);
-    const promise = mode.startsWith("wizard")
-      ? page.getByLabel(/Promesse affichée au client/)
-      : page.getByLabel("Phrase affichée sur la page de jeu");
+    const isWizard = mode.startsWith("wizard");
     if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
     const card = page.getByRole("button", { name: /Halloween doré/ });
     await card.scrollIntoViewIfNeeded();
     await card.click();
-    if (mode.startsWith("wizard")) await selectWizardStep(page, 1);
-    await expect(promise).toHaveValue(initialPromise);
+    if (isWizard) {
+      await selectWizardStep(page, 1);
+      await expect(page.getByLabel(/Promesse affichée au client/)).toHaveValue(initialPromise);
+    } else {
+      // The focused prize-budget editor does not render the text form. Its live
+      // game preview is the user-visible source of truth for the preserved copy.
+      await expect(page.getByRole("heading", { name: initialPromise, exact: true })).toBeVisible();
+    }
   }
 });

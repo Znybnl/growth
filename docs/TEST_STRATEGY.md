@@ -1,5 +1,36 @@
 # Stratégie de test — Okado
 
+## Dégradé du fond de jeu — #992
+
+`campaign-background.test.mjs` vérifie les quatre orientations, les deux couleurs et la normalisation des valeurs non valides. `campaign-background-gradient.spec.ts` vérifie l’ordre Fond/Logo dans le Wizard, les contrôles côte à côte et le rendu public du dégradé sur une roue et un ticket à gratter. Les parcours existants couvrent la sauvegarde des réglages de campagne ; aucune migration de schéma n’est nécessaire.
+
+## Personnalisation visuelle du Wizard — #998, #999, #1000 et #1001
+
+Les contrôles de couleur du Wizard et de l’éditeur classique passent par le
+composant partagé `CampaignColorControl`, avec validation HEX et prise en compte
+des palettes verrouillées des templates. `CampaignAdjustmentControl` regroupe le
+curseur, la saisie numérique bornée, l’unité et la réinitialisation pour les
+tailles, l’assombrissement et les espacements. Les anciens réglages enregistrés
+gardent leur forme et leurs valeurs par défaut ; aucune migration n’est requise.
+
+L’étape Apparence du Wizard présente, dans l’ordre, Fond, Logo, Textes et
+typographie, Roue ou Ticket à gratter, Espacements. Chaque panneau a un résumé
+issu des réglages actuels, se replie indépendamment par souris ou clavier, et ne
+masque que son contenu d’édition. Les sections et commandes non applicables au
+jeu ou au template sont absentes ou verrouillées comme auparavant.
+
+`campaign-background-gradient.spec.ts` vérifie aussi le clavier, les bornes et
+la remise à zéro des tailles, les trois modes de fond, les modes texte/image du
+logo, roue/ticket, palette verrouillée, l’ordre et les résumés. Il produit les
+captures plein écran et par section à 1440×960, 768×1024 et 390×844. Les tests
+`guaranteed-draw-rules.spec.ts`, `sunset-drive.spec.ts`,
+`wizard-background-upload-scroll.spec.ts` et `wizard-mobile-navigation.spec.ts`
+vérifient respectivement les sélecteurs de panneaux et d’espacements, la police,
+les imports et le défilement, et les ancres compactes sans débordement.
+Le visuel des configurations artificielles ne valide pas les campagnes réelles
+ni les opérations de sauvegarde en production ; celles-ci restent couvertes par
+les tests existants du Wizard.
+
 ## Erreurs d’enregistrement du Wizard — #969
 
 `campaign-setup-errors.test.mjs` vérifie les messages contrôlés des catégories

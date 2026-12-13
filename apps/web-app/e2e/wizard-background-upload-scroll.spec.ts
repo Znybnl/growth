@@ -30,6 +30,7 @@ async function openAppearance(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height });
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit");
   await selectWizardStep(page, 2);
+  await page.locator("#wizard-appearance-background-panel > summary").click();
   return page.locator(".okado-workspace-shell main").first();
 }
 
@@ -74,12 +75,14 @@ async function cancelReplacementImage(page: Page, trigger: Locator) {
 }
 
 test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond sans déplacer le défilement", async ({ page }, info) => {
+  test.setTimeout(120_000);
   for (const [width, height] of [[1280, 720], [1280, 600], [390, 844]]) {
     const uploadsBefore = uploadedImages;
     const main = await openAppearance(page, width, height);
 
-    await page.getByRole("button", { name: "Image", exact: true }).last().click();
-    const backgroundButton = page.getByRole("button", { name: "Importer une image", exact: true });
+    const backgroundSection = page.locator("#wizard-appearance-background");
+    await backgroundSection.getByRole("button", { name: "Image", exact: true }).click();
+    const backgroundButton = backgroundSection.getByRole("button", { name: "Importer une image", exact: true });
     await backgroundButton.scrollIntoViewIfNeeded();
     await expect(backgroundButton).toBeInViewport({ ratio: 1 });
     await backgroundButton.focus();
@@ -111,6 +114,7 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
     expect(uploadedImages).toBe(uploadsBefore + 2);
     expect(await main.evaluate((element) => element.scrollTop)).toBe(backgroundScrollBefore);
 
+    await page.locator("#wizard-appearance-logo-panel > summary").click();
     const logoSection = page.locator("#wizard-appearance-logo");
     await logoSection.scrollIntoViewIfNeeded();
     await logoSection.getByRole("button", { name: "Image", exact: true }).click();
@@ -152,8 +156,9 @@ test("@visual-1280 Wizard : ouvrir, annuler, sélectionner et remplacer le fond 
 
 test("@visual-1280 Wizard : régler l’assombrissement du fond sans perdre la valeur en changeant de mode", async ({ page }, info) => {
   await openAppearance(page, 1280, 720);
-  await page.getByRole("button", { name: "Image", exact: true }).last().click();
-  await chooseImage(page, page.getByRole("button", { name: "Importer une image" }), imageFile, page.getByRole("button", { name: "Remplacer l’image de fond" }));
+  const backgroundSection = page.locator("#wizard-appearance-background");
+  await backgroundSection.getByRole("button", { name: "Image", exact: true }).click();
+  await chooseImage(page, backgroundSection.getByRole("button", { name: "Importer une image" }), imageFile, page.getByRole("button", { name: "Remplacer l’image de fond" }));
 
   const darkenSlider = page.getByRole("slider", { name: "Assombrissement du fond" });
   await expect(darkenSlider).toHaveValue("0");
@@ -166,9 +171,9 @@ test("@visual-1280 Wizard : régler l’assombrissement du fond sans perdre la v
   await darkenSlider.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath("issue-994-assombrissement-35.png"), fullPage: false });
 
-  await page.getByRole("button", { name: "Couleur", exact: true }).click();
+  await page.locator("#wizard-appearance-background").getByRole("button", { name: "Couleur", exact: true }).click();
   await expect(darkenSlider).toHaveCount(0);
-  await page.getByRole("button", { name: "Image", exact: true }).last().click();
+  await page.locator("#wizard-appearance-background").getByRole("button", { name: "Image", exact: true }).click();
   await expect(darkenSlider).toHaveValue("35");
 
   await darkenInput.fill("100");

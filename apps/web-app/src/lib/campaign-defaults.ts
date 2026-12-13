@@ -581,8 +581,9 @@ export function defaultScratchTemplateFont(templateId?: GamePageTemplateId) {
 
 export function scratchTemplateDefaultBackground(
   templateId: GamePageTemplateId,
-  background: { mode: "color" | "image"; imageUrl?: string | null; color?: string },
+  background: { mode: "color" | "image" | "gradient"; imageUrl?: string | null; color?: string },
 ): string | undefined {
+  if (background.mode === "gradient") return undefined;
   const halloween = halloweenScratchTemplate(templateId);
   if (halloween) return halloween.background;
   const christmas = christmasScratchTemplate(templateId);
@@ -765,7 +766,7 @@ export function snapshotCampaignTemplateStyle(campaign: { presentation: Campaign
   const { presentation: p, accent } = campaign;
   return {
     wheel: { ...p.wheel }, backgroundColor: p.background.color,
-    backgroundMode: p.background.mode, backgroundImageUrl: p.background.imageUrl ?? "",
+    backgroundMode: p.background.mode === "image" ? "image" : "color", backgroundImageUrl: p.background.imageUrl ?? "",
     scratchSignal: accent.signal, scratchTextColor: accent.ink,
     headingTextColor: p.heading.textColor, logoTextColor: p.logo.textColor ?? p.heading.textColor,
     headingFontFamily: p.heading.fontFamily, headingAlign: p.heading.align, logoAlign: p.logo.align,

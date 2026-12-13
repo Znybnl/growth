@@ -3,6 +3,8 @@ import test from "node:test";
 
 import {
   clampBackgroundDarkenPercent,
+  normalizeBackgroundGradient,
+  userBackgroundGradientStyle,
   userBackgroundImageFilter,
   userBackgroundImageStyle,
 } from "./campaign-background.ts";
@@ -18,6 +20,26 @@ test("l’assombrissement est borné entre 0 et 100 et les anciennes valeurs res
 test("aucun voile n’est ajouté par défaut", () => {
   assert.equal(userBackgroundImageStyle("https://assets.example.test/background.webp"), "url(\"https://assets.example.test/background.webp\")");
   assert.equal(userBackgroundImageStyle("https://assets.example.test/background.webp", 0), "url(\"https://assets.example.test/background.webp\")");
+});
+
+test("le dégradé utilise deux couleurs validées et une orientation maîtrisée", () => {
+  assert.equal(
+    userBackgroundGradientStyle({ primaryColor: "#123456", secondaryColor: "#abcdef", direction: "horizontal" }),
+    "linear-gradient(to right, #123456 0%, #abcdef 100%)",
+  );
+  assert.equal(
+    userBackgroundGradientStyle({ primaryColor: "#112233", secondaryColor: "#445566", direction: "diagonal-up" }),
+    "linear-gradient(to top right, #112233 0%, #445566 100%)",
+  );
+  assert.deepEqual(normalizeBackgroundGradient({
+    primaryColor: "url(javascript:alert(1))",
+    secondaryColor: "#AABBCC",
+    direction: "unknown",
+  }), {
+    primaryColor: "#f4e9ff",
+    secondaryColor: "#aabbcc",
+    direction: "diagonal-down",
+  });
 });
 
 test("l’image publique reçoit un filtre limité à sa couche de fond", () => {
