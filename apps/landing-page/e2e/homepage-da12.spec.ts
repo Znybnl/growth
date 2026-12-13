@@ -6,7 +6,17 @@ import {
   ANALYTICS_CONSENT_VERSION,
 } from "../src/lib/analytics-consent";
 
-const responsiveWidths = [1920, 1440, 1280, 1024, 768, 390, 320] as const;
+const responsiveViewports = [
+  { width: 1920, height: 1080 },
+  { width: 1440, height: 900 },
+  { width: 1280, height: 720 },
+  { width: 1280, height: 600 },
+  { width: 1152, height: 900 },
+  { width: 1024, height: 900 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
+  { width: 320, height: 844 },
+] as const;
 const affectedRoutes = [
   "/",
   "/restaurants",
@@ -57,21 +67,23 @@ async function setRejectedConsent(
 }
 
 test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ page, context, baseURL }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "La matrice couvre explicitement les sept largeurs dans un seul projet.");
+  test.skip(testInfo.project.name !== "desktop", "La matrice couvre explicitement les neuf dimensions dans un seul projet.");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await setRejectedConsent(context, baseURL!);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
 
-  for (const width of responsiveWidths) {
-    await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+  for (const { width, height } of responsiveViewports) {
+    await page.setViewportSize({ width, height });
     const response = await page.goto("/", { waitUntil: "load" });
     expect(response?.status()).toBe(200);
+    await page.evaluate(() => document.fonts.ready);
     await page.addScriptTag({ content: axe.source });
 
     const faq = page.locator("#faq");
     const summaries = faq.locator("summary");
     await expect(faq.getByRole("heading", { level: 2 })).toHaveText("Tout savoir avant de vous lancer.");
+    await expect(faq.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
     await expect(faq.getByText("Les repères utiles avant de créer votre première animation.")).toBeVisible();
     await expect(summaries).toHaveCount(10);
     await expect(faq.getByRole("link", { name: "Confidentialité" })).toHaveAttribute("href", "/confidentialite");
@@ -102,15 +114,48 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
     expect(schema[0].mainEntity.map((item: { name: string }) => item.name)).toEqual(
       await summaries.allTextContents().then(text => text.map(value => value.trim())),
     );
+    expect(schema[0].mainEntity.map((item: { acceptedAnswer: { text: string } }) => item.acceptedAnswer.text)).toEqual(
+      await faq.locator("details > p").allTextContents().then(answers => answers.map(answer => answer.trim())),
+    );
+    await expect(faq.locator("details").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+    const economics = page.locator("#tarifs");
+    await expect(economics.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
+    await expect(economics.getByRole("heading", { name: "Tous les outils pour lancer votre jeu." })).toHaveCSS("font-family", /manrope/i);
+    await expect(economics.locator("input[type=number]")).toHaveCount(4);
+    await expect(economics.locator("input[type=range]")).toHaveCount(4);
+    await expect(economics.locator("output")).toContainText("2 achats supplémentaires par mois");
 
     const finalCta = page.locator('section[aria-labelledby="final-cta-title"]');
     await expect(finalCta.getByText("À votre tour", { exact: true })).toBeVisible();
     await expect(finalCta.getByRole("heading", { name: "Quel jeu allez-vous proposer à vos clients ?" })).toBeVisible();
+    await expect(finalCta.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
+    await expect(finalCta).toHaveCSS("background-color", "rgb(73, 18, 140)");
+    await expect(finalCta).toHaveCSS("background-image", "none");
+    const decoration = finalCta.getByTestId("final-cta-decoration");
+    await expect(decoration).toHaveAttribute("aria-hidden", "true");
+    await expect(decoration).toHaveCSS("background-image", /final-cta-editorial\.svg/);
     const createGame = finalCta.getByRole("link", { name: "Créer mon premier jeu" });
     await expect(createGame).toHaveAttribute("href", `${APP_URL}/inscription`);
+    await expect(createGame).toHaveCSS("background-color", "rgb(223, 255, 101)");
+    await expect(createGame).toHaveCSS("color", "rgb(33, 19, 38)");
     await expect(finalCta.getByText("30 jours gratuits · Sans carte bancaire")).toBeVisible();
+    await expect(page.locator("footer")).toHaveCSS("background-color", "rgb(250, 247, 242)");
+    await expect(page.locator("footer")).toHaveCSS("font-family", /manrope/i);
     await finalCta.getByRole("link", { name: "Tester un jeu" }).click();
     await expect(page).toHaveURL(/#demo$/);
+
+    const economicsBoxes = await economics.locator(":scope > div > div > section").evaluateAll(sections => sections.map(section => {
+      const { x, y, width: boxWidth, height: boxHeight } = section.getBoundingClientRect();
+      return { x, y, width: boxWidth, height: boxHeight };
+    }));
+    expect(economicsBoxes).toHaveLength(2);
+    if (width > 960) {
+      expect(economicsBoxes[0].x + economicsBoxes[0].width).toBeLessThanOrEqual(economicsBoxes[1].x + 1);
+      expect(Math.abs(economicsBoxes[0].y - economicsBoxes[1].y)).toBeLessThanOrEqual(1);
+    } else {
+      expect(economicsBoxes[1].y).toBeGreaterThan(economicsBoxes[0].y + economicsBoxes[0].height - 1);
+    }
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const violations = await page.evaluate(async () => {
@@ -143,6 +188,7 @@ test("DA-12 : inventaire du footer conservé sur les routes marketing partagées
     await expect(footer.getByRole("link")).toHaveCount(footerHrefs.length);
     expect(await footer.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href")))).toEqual(footerHrefs);
     await expect(footer.getByText(/Édité par BRUNELLE PEROLS INVESTISSEMENT/)).toBeVisible();
+    await expect(footer).toHaveCSS("background-color", route === "/" ? "rgb(250, 247, 242)" : "rgb(255, 255, 255)");
     const cookieLauncher = page.getByRole("button", { name: "Gérer les cookies" });
     if (await cookieLauncher.count()) await expect(cookieLauncher).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

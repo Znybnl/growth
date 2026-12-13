@@ -133,7 +133,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await page.goto("/#tarifs");
     const economics = page.locator("#tarifs");
     await expect(economics.getByRole("heading", { level: 2 })).toHaveText("Une offre simple. Des coûts explicites.");
-    await expect(economics.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfairDisplay/i);
+    await expect(economics.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
     const result = economics.locator("output");
     await expect(result).toHaveText("2 achats supplémentaires par mois pour couvrir vos coûts.");
     await expect(economics.getByRole("link", { name: /Essayer Okado gratuitement/ })).toHaveAttribute("href", "https://app.okado.app/inscription");
@@ -143,6 +143,8 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     const rate = economics.getByRole("spinbutton", { name: "Taux de marge (%)" });
     const gift = economics.getByRole("spinbutton", { name: "Coût du cadeau par achat supplémentaire (€)" });
     const costs = economics.getByRole("spinbutton", { name: "Autres coûts mensuels (€)" });
+    await expect(economics.getByRole("spinbutton")).toHaveCount(4);
+    await expect(economics.getByRole("slider")).toHaveCount(4);
     const basketRange = economics.getByRole("slider", { name: "Ajuster visuellement panier moyen ht (€)" });
     await basket.fill("40");
     await expect(basketRange).toHaveValue("40");
@@ -162,8 +164,11 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await gift.fill("4");
     await rate.fill("");
     await expect(result).toHaveText("Vérifiez les valeurs saisies.");
+    await expect(rate).toHaveAttribute("aria-invalid", "true");
+    await expect(economics.locator("#calc-rate-error")).toContainText("taux entre 0 et 100 %");
     await rate.fill("101");
     await expect(result).toHaveText("Vérifiez les valeurs saisies.");
+    await expect(rate).toHaveAttribute("aria-invalid", "true");
     await rate.fill("60");
     await costs.fill("1001");
     await expect(costs).toHaveValue("1001");

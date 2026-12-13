@@ -38,6 +38,12 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
     setValues((current) => current.map((entry, position) => position === index ? value : entry));
   }
 
+  function fieldHasError(index: number) {
+    const value = values[index];
+    const parsed = Number(value);
+    return value === "" || !Number.isFinite(parsed) || parsed < 0 || (fields[index].name === "rate" && parsed > 100);
+  }
+
   return (
     <section id="tarifs" className={`${styles.section} ${styles.economicsSection}`} aria-labelledby="pricing-title">
       <div className={styles.container}>
@@ -58,7 +64,7 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
                   ? Math.min(field.max, Math.max(0, parsed))
                   : fallback;
                 return (
-                  <div key={field.name} className={styles.calculatorField}>
+                <div key={field.name} className={styles.calculatorField}>
                     <label htmlFor={`calc-${field.name}`}>{field.label}</label>
                     <div className={styles.calculatorControl}>
                       <input
@@ -71,17 +77,25 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
                         aria-valuetext={displayRangeValue(values[index], field, fallback)}
                         onChange={(event) => updateValue(index, event.currentTarget.value)}
                       />
-                      <input
-                        id={`calc-${field.name}`}
-                        type="number"
-                        min={0}
-                        max={field.name === "rate" ? field.max : undefined}
-                        step="any"
-                        value={values[index]}
-                        onChange={(event) => updateValue(index, event.currentTarget.value)}
-                        className={styles.calculatorNumber}
-                      />
+                      <div className={styles.calcNumberField}>
+                        <input
+                          id={`calc-${field.name}`}
+                          type="number"
+                          min={0}
+                          max={field.name === "rate" ? field.max : undefined}
+                          step="any"
+                          value={values[index]}
+                          onChange={(event) => updateValue(index, event.currentTarget.value)}
+                          className={styles.calculatorNumber}
+                          aria-invalid={fieldHasError(index) ? true : undefined}
+                          aria-describedby={fieldHasError(index) ? `calc-${field.name}-error` : undefined}
+                        />
+                        <span aria-hidden="true">{field.unit}</span>
+                      </div>
                     </div>
+                    <p id={`calc-${field.name}-error`} className={styles.calcFieldError} hidden={!fieldHasError(index)}>
+                      {field.name === "rate" ? "Saisissez un taux entre 0 et 100 %." : "Saisissez une valeur numérique supérieure ou égale à zéro."}
+                    </p>
                   </div>
                 );
               })}
@@ -99,11 +113,11 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
             </div>
           </section>
 
-          <section className={styles.priceCard} aria-labelledby="price-title">
+          <section className={styles.priceCard} data-testid="localized-offer" aria-labelledby="price-title">
             <p className={styles.priceEyebrow}>Okado Pro</p>
             <h3 id="price-title">Tous les outils pour lancer votre jeu.</h3>
             <LocalizedPrice inverse />
-            <div className={styles.priceAction}><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="pricing">Essayer gratuitement</PrimaryButton></div>
+            <div className={styles.priceAction}><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="pricing" className={styles.pricePrimary}>Essayer gratuitement</PrimaryButton></div>
             <Link href="/tarifs" className={styles.priceDetails}>Voir tous les tarifs et conditions</Link>
             <ul className={styles.includedList}>{["Roue et ticket à gratter personnalisables", "Jeux et participations illimités, affiches A4/A5 et QR", "E-mails de gain, suivi des retraits et export CSV", "30 jours sans carte, puis sans engagement", "Les lots et l’impression de vos supports restent à votre charge."].map(item => <li key={item}>{item}</li>)}</ul>
           </section>

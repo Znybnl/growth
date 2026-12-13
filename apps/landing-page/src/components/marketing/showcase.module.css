@@ -953,6 +953,645 @@
   .finalSecondary { transition: none; }
 }
 
+/* Creative Editorial — lot D : rentabilité, FAQ et dernier temps fort. */
+.economicsSection {
+  padding-block: clamp(4.5rem, 8vw, 7rem);
+  border: 0;
+  background: #faf7f2;
+}
+
+.economicsHeader {
+  max-width: 1160px;
+  margin: 0 auto clamp(2rem, 4vw, 3.25rem);
+  text-align: left;
+}
+
+.economicsHeader > .eyebrow {
+  margin: 0;
+  color: #6c00f6;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+}
+
+.economicsHeader .heading {
+  max-width: 18ch;
+  margin: .6rem 0 0;
+  color: #211326;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -.065em;
+  line-height: 1.02;
+  text-align: left;
+}
+
+.economicsGrid {
+  grid-template-columns: minmax(0, 1.32fr) minmax(320px, .96fr);
+  align-items: start;
+  gap: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+.calculatorCard {
+  padding: clamp(1.25rem, 3vw, 2.125rem);
+  border: 1px solid #e6dfea;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(33 19 38 / .045);
+}
+
+.calculatorCard > .eyebrow {
+  margin: 0;
+  color: #6c00f6;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+}
+
+.calculatorCard > h3 {
+  max-width: 33rem;
+  margin: .7rem 0 1.75rem;
+  color: #211326;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+}
+
+.calculatorFields {
+  gap: 1.25rem 1rem;
+}
+
+.calculatorField > label {
+  min-height: 2.8em;
+  margin-bottom: .35rem;
+  color: #34263a;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.calculatorControl {
+  grid-template-columns: minmax(0, 1fr) 108px;
+  gap: .75rem;
+}
+
+.calculatorControl input[type="range"] {
+  accent-color: #6c00f6;
+}
+
+.calcNumberField {
+  position: relative;
+  min-width: 0;
+}
+
+.calculatorNumber {
+  min-height: 46px;
+  padding: .625rem 2rem .625rem .75rem;
+  border: 1px solid #ded5e4;
+  border-radius: 10px;
+  background: #faf7f2;
+  color: #211326;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.calculatorNumber[aria-invalid="true"] {
+  border-color: #a32149;
+  background: #fff8f8;
+}
+
+.calculatorNumber[aria-invalid="true"]:focus-visible {
+  outline-color: #a32149;
+}
+
+.calcNumberField > span {
+  position: absolute;
+  top: 50%;
+  right: .65rem;
+  color: #64566b;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .8125rem;
+  font-weight: 700;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.calcFieldError {
+  margin: .35rem 0 0;
+  color: #8d173b;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .75rem;
+  line-height: 1.45;
+}
+
+.calcFieldError[hidden] {
+  display: none;
+}
+
+.calcResult {
+  gap: .9rem;
+  margin-top: 1.75rem;
+  padding: clamp(1.25rem, 2.7vw, 2rem);
+  border-radius: 16px;
+  background: #f0e9fc;
+  color: #211326;
+}
+
+.calcResult > p:first-child {
+  margin: 0;
+  color: #514457;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .8125rem;
+  font-weight: 650;
+}
+
+.calcFigures > div {
+  border-color: rgb(33 19 38 / .16);
+  color: #211326;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+}
+
+.calcFigures dt {
+  color: #514457;
+}
+
+.calcFigures dd {
+  white-space: nowrap;
+}
+
+.calcResultLabel {
+  margin-top: .5rem;
+  color: #49128c;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .75rem;
+  letter-spacing: .11em;
+}
+
+.calcOutput {
+  color: #211326;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -.055em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.calcContribution {
+  margin: 0;
+  color: #34263a;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+.calcCaveat {
+  margin: 0;
+  color: #64566b;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .75rem;
+  line-height: 1.6;
+}
+
+.calcResult > a {
+  justify-self: start;
+  margin-top: .25rem;
+  border-radius: 999px;
+  background: #6c00f6;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+}
+
+.priceCard {
+  align-self: start;
+  padding: clamp(1.5rem, 3.2vw, 2.375rem);
+  border: 0;
+  border-radius: 20px;
+  background: #211326;
+  box-shadow: none;
+  color: #faf7f2;
+}
+
+.priceEyebrow {
+  margin: 0;
+  color: #cbb5fa;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+}
+
+.priceCard > h3 {
+  max-width: 20ch;
+  margin: .65rem 0 0;
+  color: #faf7f2;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -.055em;
+  line-height: 1.08;
+}
+
+.priceCard > div:first-of-type {
+  margin-top: 1.25rem;
+}
+
+.priceCard > div:first-of-type > span:first-child {
+  color: #dfff65;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: clamp(3.25rem, 5.2vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -.075em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.priceCard > div:first-of-type > span:nth-child(2) {
+  padding-bottom: .4rem;
+  color: #e8def0;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .875rem;
+  white-space: nowrap;
+}
+
+.priceCard > p:nth-of-type(2) {
+  margin: .85rem 0 0;
+  color: #ded3e4;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .8125rem;
+  line-height: 1.6;
+}
+
+.priceCard .priceAction {
+  margin-top: 1.25rem;
+}
+
+.priceCard .priceAction .pricePrimary {
+  min-height: 50px;
+  border-radius: 999px;
+  background: #dfff65;
+  color: #211326;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.priceCard .priceAction .pricePrimary:hover {
+  background: #edffb1;
+}
+
+.priceCard .priceAction .pricePrimary:focus-visible {
+  outline-color: #dfff65;
+}
+
+.priceCard .priceDetails {
+  min-height: 42px;
+  margin-top: .25rem;
+  color: #e3d5eb;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+}
+
+.includedList {
+  gap: .75rem;
+  margin-top: 1.35rem;
+  padding-top: 1.25rem;
+  border-color: rgb(203 181 250 / .34);
+  color: #f1eaf5;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .8125rem;
+  line-height: 1.55;
+}
+
+.includedList li {
+  padding-left: 1.6rem;
+  background: transparent;
+}
+
+.includedList li::before {
+  color: #dfff65;
+}
+
+.faq {
+  scroll-margin-top: 6rem;
+  padding-block: clamp(4.5rem, 8vw, 7rem);
+  background: #faf7f2;
+}
+
+.faqInner {
+  width: min(100%, 1200px);
+  grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+  gap: clamp(2rem, 6vw, 6rem);
+}
+
+.faqHeading {
+  top: 7rem;
+}
+
+.faqEyebrow {
+  margin-bottom: 1rem;
+  color: #6c00f6;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+}
+
+.faqTitle {
+  max-width: 12ch;
+  color: #211326;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: clamp(2.75rem, 4.6vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -.065em;
+  line-height: 1.02;
+}
+
+.faqIntro {
+  max-width: 26rem;
+  margin-top: 1.125rem;
+  color: #514457;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.faqList {
+  border-top: 1px solid #dcd3df;
+}
+
+.faqItem {
+  border-color: #dcd3df;
+}
+
+.faqSummary {
+  min-height: 68px;
+  padding-block: 1rem;
+  color: #211326;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .9375rem;
+  font-weight: 700;
+}
+
+.faqSummary:focus-visible {
+  outline-color: #6c00f6;
+  outline-offset: 3px;
+}
+
+.faqIcon {
+  color: #6c00f6;
+}
+
+.faqAnswer {
+  padding: 0 2.5rem 1.25rem 0;
+  color: #514457;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: .875rem;
+  line-height: 1.7;
+}
+
+.faqLegal {
+  gap: .65rem;
+  margin-top: 1.5rem;
+  color: #64566b;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+}
+
+.faqLegal a:hover {
+  color: #6c00f6;
+}
+
+.finalCta {
+  min-height: 320px;
+  padding: clamp(3rem, 6vw, 5rem) 20px;
+  background: #49128c;
+  color: #faf7f2;
+}
+
+.finalDecor {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: url("/images/homepage/creative-editorial/final-cta-editorial.svg") center / cover no-repeat;
+  pointer-events: none;
+}
+
+.finalInner {
+  position: relative;
+  z-index: 1;
+  grid-template-columns: minmax(0, 1.35fr) minmax(250px, .65fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.finalCopy,
+.finalActions {
+  position: relative;
+  z-index: 1;
+}
+
+.finalEyebrow {
+  margin-bottom: .85rem;
+  color: #dfff65;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+}
+
+.finalTitle {
+  max-width: 15ch;
+  color: #fff;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: clamp(2.75rem, 5.1vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -.065em;
+  line-height: 1.01;
+}
+
+.finalDescription {
+  max-width: 37rem;
+  margin-top: 1rem;
+  color: #f0e6fb;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.finalActions {
+  width: min(100%, 23rem);
+  gap: .75rem;
+  margin-left: auto;
+}
+
+.finalCta .finalActions .finalPrimary {
+  min-height: 54px;
+  border-radius: 999px;
+  background: #dfff65;
+  color: #211326;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.finalCta .finalActions .finalPrimary:hover {
+  background: #edffb1;
+}
+
+.finalCta .finalActions .finalPrimary:focus-visible,
+.finalSecondary:focus-visible {
+  outline-color: #dfff65;
+}
+
+.finalPrimary svg {
+  display: block;
+}
+
+.finalSecondary {
+  min-height: 54px;
+  border-color: rgb(255 255 255 / .72);
+  border-radius: 999px;
+  color: #fff;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+}
+
+.finalSecondary:hover {
+  background: rgb(255 255 255 / .12);
+}
+
+.finalReassurance {
+  color: #f0e6fb;
+  font-family: var(--font-hero-manrope), "Manrope", sans-serif;
+}
+
+@media (max-width: 960px) {
+  .economicsGrid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .priceCard {
+    display: flex;
+  }
+
+  .includedList {
+    margin-top: 1.25rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid rgb(203 181 250 / .34);
+  }
+
+  .faqInner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .faqHeading {
+    position: static;
+  }
+
+  .faqTitle {
+    max-width: 16ch;
+  }
+
+  .finalInner {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, .7fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .economicsSection {
+    padding-block: 3.75rem;
+  }
+
+  .economicsHeader {
+    margin-bottom: 1.75rem;
+  }
+
+  .economicsHeader .heading {
+    max-width: 15ch;
+    font-size: clamp(2.35rem, 10vw, 3.25rem);
+  }
+
+  .calculatorFields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .calculatorField > label {
+    min-height: 0;
+  }
+
+  .calculatorControl {
+    grid-template-columns: minmax(0, 1fr) 108px;
+  }
+
+  .calcResult {
+    margin-top: 1.4rem;
+  }
+
+  .faq {
+    padding-block: 3.75rem;
+  }
+
+  .faqTitle {
+    max-width: 13ch;
+    font-size: clamp(2.35rem, 10vw, 3rem);
+  }
+
+  .faqSummary {
+    min-height: 66px;
+    font-size: .9rem;
+  }
+
+  .faqAnswer {
+    padding-right: 1.75rem;
+  }
+
+  .finalCta {
+    min-height: 0;
+    padding: 3.5rem 20px;
+  }
+
+  .finalDecor {
+    background-position: 54% center;
+    background-size: auto 100%;
+    opacity: .46;
+  }
+
+  .finalInner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .finalTitle {
+    max-width: 13ch;
+    font-size: clamp(2.5rem, 11vw, 3.25rem);
+  }
+
+  .finalActions {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 359px) {
+  .calculatorCard {
+    padding: 1rem;
+  }
+
+  .calculatorControl {
+    grid-template-columns: minmax(0, 1fr) 100px;
+    gap: .5rem;
+  }
+
+  .faqSummary {
+    font-size: .875rem;
+  }
+
+  .finalCta {
+    padding-inline: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .priceCard .priceAction .pricePrimary,
+  .finalCta .finalActions .finalPrimary,
+  .finalSecondary {
+    transition: none;
+  }
+}
+
 /* Creative Editorial — lot C : photos de récompenses, secteurs et visibilité locale. */
 .gifts { background: transparent; border: 0; }
 .giftHeader { display: grid; max-width: 1120px; grid-template-columns: minmax(0, 1fr) minmax(280px, .7fr); align-items: end; gap: 8px clamp(36px, 7vw, 100px); margin: 0 auto clamp(34px, 5vw, 58px); text-align: left; }

@@ -98,7 +98,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
     await expect(gifts.getByTestId("gift-suggestion")).toHaveCount(3);
     for (const suggestion of await gifts.getByTestId("gift-suggestion").all()) {
       await expect(suggestion).toContainText(/\d+ %/);
-      await expect(suggestion).toContainText(/Coût estimé pour l’établissement : \d+(?:,\d{2})? €/);
+      await expect(suggestion).toContainText(/Coût estimé pour l’établissement : \d+(?:,\d{2})?\s€/);
       await expect(suggestion.locator("p")).not.toBeEmpty();
     }
   }

@@ -87,6 +87,46 @@
   line-height: 1.6;
 }
 
+/* Homepage-only Creative Editorial treatment; shared marketing routes retain the base footer. */
+:global(body:has(main[data-homepage])) .footer {
+  border-top: 1px solid #e8dfd7;
+  background: #faf7f2;
+  padding: clamp(2.75rem, 5vw, 4rem) 1.25rem 1.25rem;
+  color: #211326;
+  font-family: "Manrope", var(--font-inter), sans-serif;
+}
+
+:global(body:has(main[data-homepage])) .description,
+:global(body:has(main[data-homepage])) .contact,
+:global(body:has(main[data-homepage])) .links a {
+  color: #514457;
+  font-family: "Manrope", var(--font-inter), sans-serif;
+}
+
+:global(body:has(main[data-homepage])) .groupTitle {
+  color: #211326;
+  font-family: "Manrope", var(--font-inter), sans-serif;
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+:global(body:has(main[data-homepage])) .links a:hover {
+  color: #6c00f6;
+}
+
+:global(body:has(main[data-homepage])) .legal {
+  border-color: #e8dfd7;
+  color: #64566b;
+  font-family: "Manrope", var(--font-inter), sans-serif;
+}
+
+:global(body:has(main[data-homepage])) .contact:focus-visible,
+:global(body:has(main[data-homepage])) .links a:focus-visible {
+  outline-color: #6c00f6;
+}
+
 @media (max-width: 63.999rem) {
   .inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));

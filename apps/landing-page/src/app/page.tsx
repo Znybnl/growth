@@ -49,7 +49,7 @@ const faqs = [
 ];
 
 export default function IndexPage() {
-  return <main id="contenu" className={`${styles.home} okado-dplus ${playfairDisplay.variable} ${manrope.variable}`}>
+  return <main id="contenu" data-homepage className={`${styles.home} okado-dplus ${playfairDisplay.variable} ${manrope.variable}`}>
     <PageSchema path="/" name="Okado — jeux par QR code" faqs={faqs} />
     <HomeHero />
     <section id="demo" aria-label="Démonstration interactive" className={`${styles.demo} ${styles.homeDemoSection}`}>
@@ -93,7 +93,7 @@ export default function IndexPage() {
       </div>
     </section>
     <section className={styles.finalCta} aria-labelledby="final-cta-title">
-      <span className={styles.finalOrbit} aria-hidden="true" />
+      <span className={styles.finalDecor} data-testid="final-cta-decoration" aria-hidden="true" />
       <div className={styles.finalInner}>
         <div className={styles.finalCopy}>
           <p className={styles.finalEyebrow}>À votre tour</p>

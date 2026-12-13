@@ -23,12 +23,19 @@ for (const route of ["/", "/restaurants", "/instituts-beaute", "/agences-voyages
     await expect(headerCta).toHaveCSS("color", "rgb(255, 255, 255)");
     expect(await headerCta.getAttribute("href")).toMatch(/^https:\/\/app\.okado\.app\/inscription$/);
 
-    // Check every CTA (including the one on the dark Beauty section), not just the header.
-    for (const cta of await page.locator('a[href$="/inscription"][class*="bg-"]').all()) {
+    // Standard signup CTAs use white on Okado violet. The homepage's inverse
+    // pricing card deliberately uses prune text on the acid CTA background.
+    const standardCtas = page.locator('a[href$="/inscription"][class*="bg-"]:not([class*="pricePrimary"]):not([class*="finalPrimary"])');
+    for (const cta of await standardCtas.all()) {
       await expect(cta).toHaveCSS("color", "rgb(255, 255, 255)");
       if (route === "/instituts-beaute") {
         await expect(cta).toHaveCSS("background-color", "rgb(108, 0, 246)");
       }
+    }
+    const inverseCtas = page.locator('a[href$="/inscription"][class*="pricePrimary"], a[href$="/inscription"][class*="finalPrimary"]');
+    for (const cta of await inverseCtas.all()) {
+      await expect(cta).toHaveCSS("background-color", "rgb(223, 255, 101)");
+      await expect(cta).toHaveCSS("color", "rgb(33, 19, 38)");
     }
     if (route === "/instituts-beaute") {
       await expect(page.locator("footer svg.lucide-star")).toBeVisible();
