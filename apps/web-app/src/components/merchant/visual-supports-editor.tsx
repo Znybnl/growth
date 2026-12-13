@@ -322,10 +322,14 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     const headline = settings.headline === selectedTemplate.defaultHeadline
       ? nextTemplate.defaultHeadline
       : settings.headline.split("\n").slice(0, nextTemplate.maxHeadlineLines).map((line) => line.slice(0, 12)).join("\n");
+    const templateColors = { ...settings.templateColors, [selectedTemplate.id]: settings.primaryColor };
+    const primaryColor = templateColors[nextTemplate.id] ?? nextTemplate.defaultPrimaryColor;
+    templateColors[nextTemplate.id] = primaryColor;
     updateSettings({
       templateId,
       headline,
-      primaryColor: settings.primaryColor === selectedTemplate.defaultPrimaryColor ? nextTemplate.defaultPrimaryColor : settings.primaryColor,
+      primaryColor,
+      templateColors,
       secondaryColor: settings.secondaryColor === selectedTemplate.defaultSecondaryColor ? nextTemplate.defaultSecondaryColor : settings.secondaryColor,
     });
   }
@@ -436,7 +440,10 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
               <label htmlFor="plv-primary-color" className="block text-sm font-medium text-charcoal">
                 <span className="inline-flex items-center gap-2"><Palette size={16} className="text-aubergine" aria-hidden="true" /> Couleur principale</span>
                 <span className="mt-1.5 flex h-11 items-center gap-3 rounded-xl border border-[var(--okado-border-control)] bg-white px-2.5">
-                  <input id="plv-primary-color" type="color" aria-label="Couleur principale" value={settings.primaryColor} onChange={(event) => updateSettings({ primaryColor: event.target.value.toUpperCase() })} className="size-8 cursor-pointer rounded border-0 bg-transparent p-0" />
+                  <input id="plv-primary-color" type="color" aria-label="Couleur principale" value={settings.primaryColor} onChange={(event) => {
+                    const primaryColor = event.target.value.toUpperCase();
+                    updateSettings({ primaryColor, templateColors: { ...settings.templateColors, [selectedTemplate.id]: primaryColor } });
+                  }} className="size-8 cursor-pointer rounded border-0 bg-transparent p-0" />
                   <span className="font-mono text-xs uppercase text-ash">{settings.primaryColor}</span>
                 </span>
               </label>

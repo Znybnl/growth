@@ -14,8 +14,10 @@ la secondaire au surlignage du titre et au fond/contour du QR code. Leur couleur
 principale initiale est #FFF8E0. Le logo du jeu est placé
 automatiquement lorsqu’il est disponible et le QR code renvoie toujours à la
 page de diffusion du jeu. Les réglages restent séparés pour chaque format et à
-côté des paramètres existants du jeu. L’ancien éditeur d’affiches A4/A5 reste
-accessible depuis la PLV ; celle-ci ne modifie pas la page du jeu.
+côté des paramètres existants du jeu. Chaque modèle mémorise sa propre couleur
+principale ; la modifier n’affecte ni les autres modèles ni l’ancien éditeur
+d’affiches A4/A5, qui reste accessible depuis la PLV. Celle-ci ne modifie pas la
+page du jeu.
 
 ## Rédaction de l’espace marchand
 

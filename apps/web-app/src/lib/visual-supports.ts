@@ -91,6 +91,7 @@ export function createDefaultVisualSupportSettings(
   return {
     templateId: template.id,
     primaryColor: template.defaultPrimaryColor,
+    templateColors: { [template.id]: template.defaultPrimaryColor },
     secondaryColor: template.defaultSecondaryColor,
     backgroundImageUrl: "",
     headline: template.defaultHeadline,
@@ -159,9 +160,22 @@ export function normalizeVisualSupportSettings(
     return null;
   }
 
+  const primaryColor = value.primaryColor.toUpperCase();
+  const templateColors: Partial<Record<VisualSupportTemplateId, string>> = {};
+  if (isRecord(value.templateColors)) {
+    for (const availableTemplate of VISUAL_SUPPORT_TEMPLATES[format]) {
+      const color = value.templateColors[availableTemplate.id];
+      if (isColor(color)) templateColors[availableTemplate.id] = color.toUpperCase();
+    }
+  }
+  // The active color is authoritative for older saved settings and keeps this
+  // template's color independent from the other templates in the same format.
+  templateColors[template.id] = primaryColor;
+
   return {
     templateId: template.id,
-    primaryColor: value.primaryColor.toUpperCase(),
+    primaryColor,
+    templateColors,
     secondaryColor,
     backgroundImageUrl,
     headline,
