@@ -108,6 +108,9 @@ test("@visual-1280 captures la page complète et chaque section d’apparence au
     await page.screenshot({ path: info.outputPath(`appearance-interface-${viewport}.png`) });
 
     const panels = sections.map(([, id]) => page.locator(`#${id}`));
+    for (const panel of panels) await expect(panel).not.toHaveAttribute("open", "");
+    await expect(panels[0].locator("summary > span > span:nth-child(2)")).toBeVisible();
+    for (const panel of panels) await panel.locator("summary").click();
     for (const panel of panels) await expect(panel).toHaveAttribute("open", "");
     await expect(panels[0].locator("summary > span > span:nth-child(2)")).toBeHidden();
     await expect(panels[1].locator("summary")).toContainText("Texte · 100%");
