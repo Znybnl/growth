@@ -1,8 +1,9 @@
+import { AssignedPrizeRemoval, PrizeStockConflict } from "@/lib/campaign-setup-errors";
 import { cache } from "react";
 import { measureServerStage } from "@/lib/server-performance";
 import { readAllRows } from "@/lib/paginated-read";
 import { preparePrizeReuseSettings } from "@/lib/reusable-prize-repository";
-import { conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
+import { countedMarketingClicks, countedScans, conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
 import { participationDates } from "@/lib/participation-metrics";
 import { normalizeInstagramAccountInput } from "@/lib/marketing-action-library";
 import {
@@ -39,9 +40,11 @@ import {
   PublicRedemptionContext,
   RewardEmailDelivery,
   RewardEmailEvent,
+  StaticBackgroundMode,
 } from "@/lib/types";
 import { toPublicCampaignPresentation } from "@/lib/public-campaign";
 import { assertMerchantBillingAccess } from "@/lib/billing";
+import { getBillingDatesForEstablishment } from "@/lib/merchant-user-billing";
 import {
   getCampaignLocalSettings,
   setCampaignLocalSettings,
@@ -89,7 +92,7 @@ type CampaignRow = {
   logo_size_percent: number;
   logo_margin_bottom_px: number;
   logo_align: Campaign["presentation"]["logo"]["align"];
-  background_mode: Campaign["presentation"]["background"]["mode"];
+  background_mode: StaticBackgroundMode;
   background_color: string;
   background_image_url: string | null;
   heading_text_color: string;
@@ -119,19 +122,24 @@ type MerchantWorkspaceBillingRow = {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   stripe_subscription_status: Merchant["stripeSubscriptionStatus"] | null;
-  subscription_current_period_end: string | null;
   subscription_cancel_at_period_end: boolean | null;
 };
 
 async function getEffectiveBillingMerchant(merchant: Merchant): Promise<Merchant> {
+  const billingDates = await getBillingDatesForEstablishment(merchant.id);
   if (!merchant.workspaceId) {
-    return merchant;
+    return {
+      ...merchant,
+      trialStartDate: billingDates?.trial_start_date ?? undefined,
+      trialEndDate: billingDates?.trial_end_date ?? undefined,
+      subscriptionCurrentPeriodEnd: billingDates?.subscription_current_period_end ?? undefined,
+    };
   }
 
   const { data, error } = await getSupabaseAdmin()
     .from("merchant_workspaces")
     .select(
-      "stripe_customer_id,stripe_subscription_id,stripe_subscription_status,subscription_current_period_end,subscription_cancel_at_period_end",
+      "stripe_customer_id,stripe_subscription_id,stripe_subscription_status,subscription_cancel_at_period_end",
     )
     .eq("id", merchant.workspaceId)
     .maybeSingle<MerchantWorkspaceBillingRow>();
@@ -144,12 +152,14 @@ async function getEffectiveBillingMerchant(merchant: Merchant): Promise<Merchant
 
   return {
     ...merchant,
+    trialStartDate: billingDates?.trial_start_date ?? undefined,
+    trialEndDate: billingDates?.trial_end_date ?? undefined,
     stripeCustomerId: data.stripe_customer_id ?? merchant.stripeCustomerId,
     stripeSubscriptionId: data.stripe_subscription_id ?? merchant.stripeSubscriptionId,
     stripeSubscriptionStatus:
       data.stripe_subscription_status ?? merchant.stripeSubscriptionStatus,
     subscriptionCurrentPeriodEnd:
-      data.subscription_current_period_end ?? merchant.subscriptionCurrentPeriodEnd,
+      billingDates?.subscription_current_period_end ?? undefined,
     subscriptionCancelAtPeriodEnd:
       data.subscription_cancel_at_period_end ?? merchant.subscriptionCancelAtPeriodEnd,
   };
@@ -185,6 +195,7 @@ type PrizeRow = {
 };
 
 type LeadRow = {
+  contact_pending?: boolean;
   id: string;
   campaign_id: string;
   first_name: string;
@@ -398,9 +409,6 @@ type MerchantRow = {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   stripe_subscription_status: Merchant["stripeSubscriptionStatus"] | null;
-  trial_start_date: string | null;
-  trial_end_date: string | null;
-  subscription_current_period_end: string | null;
   subscription_cancel_at_period_end: boolean | null;
   created_at: string;
 };
@@ -505,9 +513,6 @@ function toMerchant(row: MerchantRow): Merchant {
     stripeCustomerId: row.stripe_customer_id ?? undefined,
     stripeSubscriptionId: row.stripe_subscription_id ?? undefined,
     stripeSubscriptionStatus: row.stripe_subscription_status ?? undefined,
-    trialStartDate: row.trial_start_date ?? undefined,
-    trialEndDate: row.trial_end_date ?? undefined,
-    subscriptionCurrentPeriodEnd: row.subscription_current_period_end ?? undefined,
     subscriptionCancelAtPeriodEnd: row.subscription_cancel_at_period_end ?? false,
     createdAt: row.created_at,
   };
@@ -606,9 +611,13 @@ function toCampaign(
         textColor: localSettings.logoTextColor ?? row.heading_text_color ?? "#1f2937",
       },
       background: {
-        mode: row.background_mode,
+        mode: localSettings.backgroundGradient && row.background_mode === "color"
+          ? "gradient"
+          : row.background_mode,
         color: row.background_color,
         imageUrl: row.background_image_url ?? "",
+        darkenPercent: localSettings.backgroundDarkenPercent ?? 0,
+        gradient: localSettings.backgroundGradient ?? undefined,
       },
       heading: {
         textColor: row.heading_text_color,
@@ -704,6 +713,7 @@ function toPrize(row: PrizeRow): Prize {
 
 function toLead(row: LeadRow): Lead {
   return {
+    contactPending: row.contact_pending,
     id: row.id,
     campaignId: row.campaign_id,
     firstName: row.first_name,
@@ -868,8 +878,8 @@ export function toPublicCampaignFromPerformance(
 }
 
 function computeKpis(campaign: Campaign, prizes: Prize[], leads: Lead[], events: CampaignEvent[]): CampaignKpi {
-  const scans = events.filter((event) => event.eventType === "scan").length;
-  const actions = events.filter((event) => isMarketingClick(event.eventType)).length;
+  const scans = countedScans(events).length;
+  const actions = countedMarketingClicks(events).length;
   const games = participationDates(leads, events).length;
   const wins = leads.filter((lead) => Boolean(lead.prizeId)).length;
   const redeemed = leads.filter((lead) => lead.status === "redeemed").length;
@@ -1200,7 +1210,8 @@ export async function getSupabaseCampaignSetupPerformance(
       .eq("campaign_id", campaignId).order("id").range(offset,end)),
     readAllRows((offset,end) => supabase
       .from("prizes")
-      .select("id,campaign_id,label,total_quantity,remaining_quantity,probability,estimated_unit_cost,purchase_required,created_at", { count: "exact" })
+      .select("id,campaign_id,label,total_quantity,remaining_quantity,probability,estimated_unit_cost,purchase_required,created_at,assignments:leads!leads_prize_id_fkey(prize_id)", { count: "exact" })
+      .limit(1, { referencedTable: "assignments" })
       .eq("campaign_id", campaignId).order("id").range(offset,end)),
     getCampaignLocalSettings(campaignId),
   ]);
@@ -1210,7 +1221,7 @@ export async function getSupabaseCampaignSetupPerformance(
   const actionsData = unwrapSupabaseResult(actionsResult, "Lecture des actions impossible");
   const prizesData = unwrapSupabaseResult(prizesResult, "Lecture des lots impossible");
 
-  return buildPerformanceBundle(
+  const performance = buildPerformanceBundle(
     merchant,
     [row],
     (actionsData as ActionRow[] | null) ?? [],
@@ -1218,7 +1229,11 @@ export async function getSupabaseCampaignSetupPerformance(
     [],
     [],
     { [campaignId]: localSettings },
-  )[0] ?? null;
+  )[0];
+  if (!performance) return null;
+
+  const prizes = (prizesData ?? []) as (PrizeRow & { assignments: { prize_id: string }[] })[];
+  return { ...performance, assignedPrizeIds: prizes.filter((prize) => prize.assignments?.length).map((prize) => prize.id) };
 }
 
 export async function getSupabasePublicCampaign(
@@ -1263,6 +1278,7 @@ export async function getSupabasePublicCampaign(
         .from("leads")
         .select("id", { count: "exact", head: true })
         .eq("campaign_id", campaignId)
+        .eq("contact_pending", false)
         .ilike("email", identity.email);
       const nextAction = marketingActions[count ?? 0];
       actions = nextAction ? [nextAction] : [];
@@ -1637,6 +1653,7 @@ async function readCampaignResultsContacts(
 
   const dataLeadColumns = [
     "id",
+    "contact_pending",
     "campaign_id",
     "first_name",
     "email",
@@ -1918,7 +1935,11 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
     logo_size_percent: input.presentation.logo.sizePercent,
     logo_margin_bottom_px: input.presentation.logo.marginBottomPx,
     logo_align: input.presentation.logo.align,
-    background_mode: input.presentation.background.mode,
+    // Keep the historical database constraint (color/image); the gradient
+    // configuration itself lives in campaign_local_settings.
+    background_mode: input.presentation.background.mode === "gradient"
+      ? "color"
+      : input.presentation.background.mode,
     background_color: input.presentation.background.color,
     background_image_url: input.presentation.background.imageUrl || null,
     heading_text_color: input.presentation.heading.textColor,
@@ -1995,12 +2016,8 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
       campaign_id: campaignId,
       label: prize.label,
       total_quantity: prize.totalQuantity ?? null,
-      remaining_quantity:
-        prize.totalQuantity === null
-          ? null
-          : remaining !== undefined
-            ? remaining
-            : prize.totalQuantity ?? null,
+      remaining_quantity: remaining ?? null,
+      expected_remaining_quantity: prize.expectedRemainingQuantity,
       probability: prize.probability,
       estimated_unit_cost: prize.estimatedUnitCost,
       purchase_required: Boolean(prize.purchaseRequired),
@@ -2031,6 +2048,10 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
     googleClickRequired: input.googleClickRequired ?? existingCampaignQuery?.data?.campaign_local_settings?.googleClickRequired ?? false,
     googleClickAcceptanceId: input.googleClickAcceptanceId ?? existingCampaignQuery?.data?.campaign_local_settings?.googleClickAcceptanceId,
     emailCaptureEnabled: input.emailCaptureEnabled,
+    backgroundDarkenPercent: input.presentation.background.darkenPercent ?? 0,
+    backgroundGradient: input.presentation.background.mode === "gradient"
+      ? input.presentation.background.gradient
+      : null,
     buttonTextSizePx: input.presentation.button.textSizePx,
     buttonIsBold: input.presentation.button.isBold,
     blockSpacingPx: input.presentation.layout.blockSpacingPx,
@@ -2100,7 +2121,16 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
     return campaignId;
   }
 
-  if (!isMissingAtomicCampaignSaveRpc(atomicSave.error)) {
+  if (atomicSave.error.code === "P0978") {
+    throw new AssignedPrizeRemoval(JSON.parse(atomicSave.error.details));
+  }
+  if (atomicSave.error.code === "P0975") {
+    const conflict = JSON.parse(atomicSave.error.details);
+    throw new PrizeStockConflict(conflict.id, conflict.current);
+  }
+  if ((!isNewCampaign && input.creationMode === "wizard") ||
+      input.prizes.some((prize) => prize.expectedRemainingQuantity !== undefined) ||
+      !isMissingAtomicCampaignSaveRpc(atomicSave.error)) {
     throw new Error(`La campagne n'a pas pu être enregistrée: ${atomicSave.error.message}`);
   }
 
@@ -2394,9 +2424,11 @@ export async function recordEventInSupabase(
     created_at: new Date().toISOString(),
   };
   if (isMarketingClick(eventType) && typeof metadata?.actionId === "string" && typeof metadata?.eventId === "string") {
-    const result = await supabase.rpc("record_marketing_click", {
+    const visitId = typeof metadata.visitId === "string" ? metadata.visitId : undefined;
+    const result = await supabase.rpc(visitId ? "record_marketing_click_with_visit" : "record_marketing_click", {
       p_campaign_id: campaignId, p_event_type: eventType, p_action_id: metadata.actionId,
       p_event_id: metadata.eventId, p_session_id: typeof metadata.sessionId === "string" ? metadata.sessionId : "",
+      ...(visitId ? { p_visit_id: visitId } : {}),
     });
     if (result.error || !result.data) {
       throw Object.assign(new Error("Enregistrement du clic indisponible."), {
@@ -2435,11 +2467,12 @@ export async function createDrawSessionInSupabase(
   const sessionId = generateId("session");
   const sessionRpcStartedAt = globalThis.performance.now();
   const { data, error } = await supabase
-    .rpc("create_draw_session_with_marketing", {
+    .rpc(input.visitId ? "create_draw_session_with_visit" : "create_draw_session_with_marketing", {
       p_campaign_id: campaign.id,
       p_session_id: sessionId,
       p_click_event_id: input.marketingClickEventId ?? null,
       p_proposed_action_id: input.proposedActionId ?? null,
+      ...(input.visitId ? { p_visit_id: input.visitId } : {}),
     })
     .single<CreateDrawSessionRpcRow>();
   const sessionRpcMs = Math.round(globalThis.performance.now() - sessionRpcStartedAt);
@@ -2557,6 +2590,7 @@ export async function finalizeDrawSessionInSupabase(
     lead,
     prize,
     rewardEmailAppointmentUrl: campaignMerchant.appointmentUrl,
+    rewardEmailMerchantId: campaignMerchant.id,
     campaign: toPublicCampaign(
       campaign,
       campaignMerchant,
@@ -2617,6 +2651,7 @@ export async function drawForLeadInSupabase(
     lead,
     prize,
     rewardEmailAppointmentUrl: performance.merchant.appointmentUrl,
+    rewardEmailMerchantId: performance.merchant.id,
     campaign: toPublicCampaign(campaign, merchant, prizes, actionForVisit ? [actionForVisit] : []),
   };
 }

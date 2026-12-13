@@ -1,3 +1,4 @@
+import { publicVisitId } from "@/lib/public-visit";
 import { NextRequest, NextResponse } from "next/server";
 
 import {
@@ -156,7 +157,7 @@ async function prepareDrawSession(request: NextRequest, timing: PreparationTimin
     dailyLockClaimed = true;
     const sessionStartedAt = performance.now();
     const result = (await measure(timing, "sessionCreation", () => createDrawSession({ campaignId, marketingClickEventId: validClick ? click.eventId : undefined,
-      proposedActionId: proposedAction?.id }))) as CreateDrawSessionResult;
+      proposedActionId: proposedAction?.id, visitId: publicVisitId(request, campaignId) }))) as CreateDrawSessionResult;
     const sessionCreationMs = Math.round(performance.now() - sessionStartedAt);
     const preparationMs = Math.round(performance.now() - preparationStartedAt);
     logSupportEvent("info", "draw_started", {

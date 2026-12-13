@@ -42,11 +42,13 @@ test("mobile : la progression est compacte et le contexte de campagne reste visi
     const shortcuts = page.getByRole("navigation", { name: "Accès rapide aux réglages d’apparence" });
     await page.locator(".okado-workspace-shell > div > main").evaluate(node => { node.scrollTop = 0; });
     await page.screenshot({ path: info.outputPath(`wizard-mobile-navigation-${width}.png`), animations: "disabled" });
-    await expect(shortcuts.getByRole("link")).toHaveCount(4);
+    await expect(shortcuts.getByRole("link")).toHaveCount(6);
     await expect(shortcuts.getByRole("link", { name: "Modèles" })).toHaveAttribute("href", "#wizard-appearance-templates");
-    await expect(shortcuts.getByRole("link", { name: "Couleurs et texte" })).toHaveAttribute("href", "#wizard-appearance-colors");
+    await expect(shortcuts.getByRole("link", { name: "Textes et typographie" })).toHaveAttribute("href", "#wizard-appearance-text-panel");
+    await expect(shortcuts.getByRole("link", { name: "Roue ou ticket" })).toHaveAttribute("href", "#wizard-appearance-mechanics-panel");
     await expect(shortcuts.getByRole("link", { name: "Logo" })).toHaveAttribute("href", "#wizard-appearance-logo");
-    await expect(shortcuts.getByRole("link", { name: "Fond et autres réglages" })).toHaveAttribute("href", "#wizard-appearance-advanced");
+    await expect(shortcuts.getByRole("link", { name: "Fond" })).toHaveAttribute("href", "#wizard-appearance-background");
+    await expect(shortcuts.getByRole("link", { name: "Espacements" })).toHaveAttribute("href", "#wizard-appearance-spacing-panel");
     await shortcuts.getByRole("link", { name: "Logo" }).click();
     await expect(page).toHaveURL(/#wizard-appearance-logo$/);
     await expect(page.locator("#wizard-appearance-logo")).toBeInViewport();
@@ -68,7 +70,7 @@ test("@visual-1280 : étapes et accès Apparence restent cohérents sur ordinate
     await expect(page.getByRole("heading", { name: "Créer un jeu", level: 1 })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Étapes de création" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Accès rapide aux réglages d’apparence" })).toBeHidden();
-    await expect(page.locator("#wizard-appearance-advanced")).toBeVisible();
+    await expect(page.locator("#wizard-appearance-mechanics-panel")).toBeVisible();
     await captureVisualAt1280(page, info, `wizard-apparence-navigation-${height}`, height);
   }
 });

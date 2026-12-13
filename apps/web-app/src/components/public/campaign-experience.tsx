@@ -40,7 +40,7 @@ import { scratchVisualTheme, isImmersiveScratchTemplate as isImmersiveScratchPag
 import { RosePowderDecor } from "@/components/public/rose-powder-decor";
 import { fluidType } from "@/lib/responsive";
 import { textFontClass, textFontFamily, wheelSubtitleFontFamily } from "@/lib/format";
-import { userBackgroundImageStyle } from "@/lib/campaign-background";
+import { userBackgroundGradientStyle, userBackgroundImageFilter, userBackgroundImageStyle } from "@/lib/campaign-background";
 import { isMerchantOptimizedImageUrl } from "@/lib/merchant-image-upload";
 import {
   campaignLogoTextSizePx,
@@ -488,6 +488,8 @@ export function CampaignExperience({
     "Une seule participation est possible par jour. Revenez demain pour tenter votre chance à nouveau.",
   );
   const [drawSession, setDrawSession] = useState<DrawSession | null>(null);
+  const openingRequest = useRef<{ url: string; promise: Promise<void> } | null>(null);
+  const submittingContact = useRef(false);
   const marketingVisitId = useRef<string | null>(null);
   const marketingClickToken = useRef<string | null>(null);
   const marketingClickRequest = useRef<Promise<void> | null>(null);
@@ -624,13 +626,14 @@ export function CampaignExperience({
   const isPreGameLeadCapture = requiresContactCapture && !drawSession;
 
   useEffect(() => {
+    const previewQuery = isPreview
+      ? "?preview=1" + (previewToken ? "&previewToken=" + encodeURIComponent(previewToken) : "")
+      : "";
+    const url = "/api/public/campaign/" + campaignId + previewQuery;
+    if (openingRequest.current?.url === url) return;
+
     async function loadCampaign() {
-      const previewQuery = isPreview
-        ? `?preview=1${previewToken ? `&previewToken=${encodeURIComponent(previewToken)}` : ""}`
-        : "";
-      const response = await fetch(
-        `/api/public/campaign/${campaignId}${previewQuery}`,
-      );
+      const response = await fetch(url);
 
       if (!response.ok) {
         return;
@@ -645,7 +648,7 @@ export function CampaignExperience({
       }));
     }
 
-    void loadCampaign();
+    openingRequest.current = { url, promise: loadCampaign().catch(() => undefined) };
   }, [campaignId, isPreview, previewToken]);
 
   useEffect(() => () => {
@@ -692,6 +695,7 @@ export function CampaignExperience({
     metadata?: Record<string, string | number | boolean | null>,
   ) {
     if (isPreview) return;
+    await openingRequest.current?.promise;
     await fetch("/api/public/event", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -716,6 +720,7 @@ export function CampaignExperience({
     marketingVisitId.current ??= crypto.randomUUID();
     marketingClickRequest.current = (async () => {
       try {
+        await openingRequest.current?.promise;
         const response = await fetch("/api/public/event", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ campaignId, eventType: currentAction.kind === "google" ? "review_clicked" : "social_clicked",
@@ -746,6 +751,7 @@ export function CampaignExperience({
 
 
     try {
+      await openingRequest.current?.promise;
       const activePreviewToken = await ensurePreviewToken();
       const response = await fetch("/api/public/draw/session", {
         method: "POST",
@@ -884,6 +890,29 @@ export function CampaignExperience({
 
     if (!drawSession && requiresContactCapture) {
       setError(null);
+      if (!isPreview) {
+        if (submittingContact.current) return;
+        submittingContact.current = true;
+        setIsLoading(true);
+        try {
+          await openingRequest.current?.promise;
+          const response = await fetch("/api/public/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ campaignId, firstName, email, marketingConsent }),
+          });
+          if (!response.ok) {
+            const failure = await response.json().catch(() => null);
+            throw new Error(failure?.error ?? "Impossible d’enregistrer vos coordonnées.");
+          }
+        } catch (failure) {
+          setError(failure instanceof Error ? failure.message : "Impossible d’enregistrer vos coordonnées.");
+          return;
+        } finally {
+          submittingContact.current = false;
+          setIsLoading(false);
+        }
+      }
       setContactCaptured(true);
 
       if (currentAction) {
@@ -938,8 +967,9 @@ export function CampaignExperience({
     isMerchantOptimizedImageUrl(campaign.presentation.background.imageUrl)
     ? campaign.presentation.background.imageUrl
     : null;
-  const hasCustomSelectedBackground = campaign.presentation.background.mode === "image" && Boolean(campaign.presentation.background.imageUrl);
-  const nativeWheelBackgroundUrl = campaign.gameType === "wheel"
+  const hasCustomSelectedBackground = campaign.presentation.background.mode === "gradient" || (campaign.presentation.background.mode === "image" && Boolean(campaign.presentation.background.imageUrl));
+  const hasCustomGradient = campaign.presentation.background.mode === "gradient";
+  const nativeWheelBackgroundUrl = !hasCustomGradient && campaign.gameType === "wheel"
     ? isChristmasWheelTemplate(pageTemplate)
       ? christmasWheelDefaultBackground(pageTemplate, {
           color: campaign.presentation.background.color,
@@ -947,19 +977,24 @@ export function CampaignExperience({
         }) ?? undefined
       : beautyWheelDefaultBackground(pageTemplate, campaign.presentation.background)
     : null;
-  const templateDefaultBackground = scratchTemplateDefaultBackground(pageTemplate, campaign.presentation.background);
-  const nativeChristmasScratchBackground = campaign.gameType === "scratch" && (christmasScratchTemplate(pageTemplate) || halloweenScratchTemplate(pageTemplate)) ? templateDefaultBackground : undefined;
+  const templateDefaultBackground = hasCustomGradient ? undefined : scratchTemplateDefaultBackground(pageTemplate, campaign.presentation.background);
+  const nativeChristmasScratchBackground = !hasCustomGradient && campaign.gameType === "scratch" && (christmasScratchTemplate(pageTemplate) || halloweenScratchTemplate(pageTemplate)) ? templateDefaultBackground : undefined;
   const nativeTemplateScratchBackground = templateScratchTheme && !christmasScratchTemplate(pageTemplate) && !halloweenScratchTemplate(pageTemplate) && !hasCustomSelectedBackground
     ? templateScratchTheme.background
     : undefined;
   const backgroundStyle =
-    nativeTemplateScratchBackground || nativeWheelBackgroundUrl || nativeChristmasScratchBackground
+    hasCustomGradient
+      ? userBackgroundGradientStyle(campaign.presentation.background.gradient)
+      : nativeTemplateScratchBackground || nativeWheelBackgroundUrl || nativeChristmasScratchBackground
       ? "none"
       : managedBackgroundUrl
         ? "none"
       : campaign.presentation.background.mode === "image" &&
     campaign.presentation.background.imageUrl
-      ? userBackgroundImageStyle(campaign.presentation.background.imageUrl)
+      ? userBackgroundImageStyle(
+          campaign.presentation.background.imageUrl,
+          campaign.presentation.background.darkenPercent,
+        )
       : templateDefaultBackground
         ? `url("${templateDefaultBackground}")`
       : christmasScratchTemplate(pageTemplate) || isChristmasWheelTemplate(pageTemplate) ? "none"
@@ -1034,6 +1069,9 @@ export function CampaignExperience({
           sizes="100vw"
           priority
           className="pointer-events-none absolute inset-0 z-0 object-cover"
+          style={{
+            filter: userBackgroundImageFilter(campaign.presentation.background.darkenPercent),
+          }}
         />
       ) : null}
       {nativeTemplateScratchBackground || nativeWheelBackgroundUrl || nativeChristmasScratchBackground ? (
@@ -1081,7 +1119,7 @@ export function CampaignExperience({
         </div>
       ) : null}
       {campaign.gameType === "wheel" && isChristmasWheelTemplate(pageTemplate) ? <ChristmasWheelScene templateId={pageTemplate}
-        background={{ color: campaign.presentation.background.color, imageUrl: campaign.presentation.background.mode === "image" ? campaign.presentation.background.imageUrl : undefined }}
+        background={{ color: campaign.presentation.background.color, imageUrl: campaign.presentation.background.mode === "image" ? campaign.presentation.background.imageUrl : undefined, gradient: campaign.presentation.background.mode === "gradient" ? campaign.presentation.background.gradient : undefined }}
         logoMode={campaign.logoMode} logoText={campaign.logoText ?? campaign.merchantLogoText} logoUrl={campaign.logoUrl}
         logoWidthPx={logoWidthPx} logoTextSizePx={logoTextSizePx} logoTextColor={logoTextColor} logoAlign={campaign.presentation.logo.align} logoBottomSpacingPx={clampCampaignSpacingPx(campaign.presentation.logo.marginBottomPx)}
         title={safeSubtitle} titleColor={headingTextColor} titleFontSizePx={campaign.presentation.heading.fontSizePx} titleFontFamily={textFontFamily(campaign.presentation.heading.fontFamily)} titleFontWeight={campaign.presentation.heading.fontWeight ?? 500} titleAlign={campaign.presentation.heading.align}

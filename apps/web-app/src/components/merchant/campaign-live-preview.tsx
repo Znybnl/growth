@@ -19,7 +19,7 @@ import { RosePowderDecor } from "@/components/public/rose-powder-decor";
 import { CocoricoPromoText } from "@/components/public/cocorico-promo-text";
 import { ImmersiveScratchTicket } from "@/components/public/immersive-scratch-ticket";
 import { fluidType } from "@/lib/responsive";
-import { userBackgroundImageStyle } from "@/lib/campaign-background";
+import { userBackgroundGradientStyle, userBackgroundImageStyle } from "@/lib/campaign-background";
 import { textFontClass, textFontFamily, wheelSubtitleFontFamily } from "@/lib/format";
 import {
   campaignLogoTextSizePx,
@@ -83,6 +83,8 @@ export type CampaignEditorPreviewModel = {
   };
   hasCustomBackgroundImage: boolean;
   selectedBackgroundImageUrl?: string;
+  selectedBackgroundGradient?: CampaignSetupInput["presentation"]["background"]["gradient"];
+  backgroundDarkenPercent: number;
   nativeWheelBackgroundUrl?: string | null;
   logoMode: CampaignSetupInput["logoMode"];
   logoAlignmentClass: string;
@@ -160,10 +162,16 @@ function previewBackgroundImage(
   templateId: GamePageTemplateId,
   accent: CampaignSetupInput["accent"],
 ) {
+  if (form.presentation.background.mode === "gradient") {
+    return userBackgroundGradientStyle(form.presentation.background.gradient);
+  }
   const christmasBackground = christmasScratchBackgroundImage(templateId, form.presentation.background);
   if (christmasBackground !== undefined) return christmasBackground;
   if (form.presentation.background.mode === "image" && form.presentation.background.imageUrl) {
-    return userBackgroundImageStyle(form.presentation.background.imageUrl);
+    return userBackgroundImageStyle(
+      form.presentation.background.imageUrl,
+      form.presentation.background.darkenPercent,
+    );
   }
   if (form.gameType === "wheel" && beautyWheelDefaultBackground(templateId, form.presentation.background)) return "none";
   const templateBackground = scratchTemplateDefaultBackground(templateId, form.presentation.background);
@@ -238,6 +246,8 @@ export function buildCampaignLivePreviewModel(form: CampaignSetupInput, merchant
     },
     hasCustomBackgroundImage: form.presentation.background.mode === "image" && Boolean(form.presentation.background.imageUrl),
     selectedBackgroundImageUrl: form.presentation.background.mode === "image" ? form.presentation.background.imageUrl : undefined,
+    selectedBackgroundGradient: form.presentation.background.mode === "gradient" ? form.presentation.background.gradient : undefined,
+    backgroundDarkenPercent: form.presentation.background.darkenPercent ?? 0,
     nativeWheelBackgroundUrl: form.gameType === "wheel" ? beautyWheelDefaultBackground(templateId, form.presentation.background) : null,
     logoMode: form.logoMode,
     logoAlignmentClass,
@@ -317,7 +327,7 @@ export const CampaignLivePreview = memo(function CampaignLivePreview({
   const isImmersiveTemplate = isCosmicTemplate || preview.gamePageTemplateId === "sunburst-festival";
   const isImmersiveScratchTemplate = isImmersiveScratchPageTemplate(preview.gamePageTemplateId);
   const beautyScratchTheme = beautyScratchTemplate(preview.gamePageTemplateId);
-  const useBeautyScratchThemeBackground = Boolean(beautyScratchTheme && !preview.hasCustomBackgroundImage);
+  const useBeautyScratchThemeBackground = Boolean(beautyScratchTheme && !preview.hasCustomBackgroundImage && !preview.selectedBackgroundGradient);
   const nativeBackgroundImageUrl = useBeautyScratchThemeBackground
     ? beautyScratchTheme?.background
     : preview.nativeWheelBackgroundUrl;

@@ -106,6 +106,7 @@ export async function POST(request: NextRequest) {
           appointmentUrl: result.rewardEmailAppointmentUrl,
           emailSettings: result.campaign.presentation.email,
           logoUrl: result.campaign.logoUrl,
+          merchantId: result.rewardEmailMerchantId,
         });
       } catch (emailError) {
         logSupportEvent("error", "reward_email_failed", {

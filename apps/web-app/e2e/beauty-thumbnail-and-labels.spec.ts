@@ -56,7 +56,7 @@ test("les miniatures Beauté et Éclat restent fidèles et les lots suivent leur
     expect(rotations.map((transform) => Number(transform?.match(/^rotate\(([-\d.]+)/)?.[1]))).toEqual(expectedAngles);
   }
 
-  await gallery.getByRole("button", { name: /^Éclat/ }).click();
+  await gallery.getByRole("button", { name: /^Signature Éclat/ }).click();
   await expect(page.locator('.okado-preview-surface[data-template-id="rose-institut"] .okado-eclat-play-label')).toHaveCSS("font-weight", "700");
   const eclatLabels = page.locator('.okado-preview-surface[data-template-id="rose-institut"] svg[viewBox="0 0 640 640"] text[transform]');
   await expect(eclatLabels.first()).toBeVisible();

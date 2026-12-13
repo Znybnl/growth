@@ -74,6 +74,7 @@ export const OPERATIONAL_API_ROUTES = [
   "/api/onboarding",
   "/api/prize-suggestions",
   "/api/public/campaign/[id]",
+  "/api/public/contact",
   "/api/public/draw",
   "/api/public/draw/finalize",
   "/api/public/draw/played",

@@ -20,6 +20,7 @@ import {
   ChevronDown,
   ChevronUp,
   Eye,
+  ImageIcon,
   QrCode,
   SquareArrowOutUpRight,
   Trash2,
@@ -43,7 +44,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { HalloweenCampaignPreview } from "./halloween-campaign-preview";
 import { ChristmasCampaignPreview } from "./christmas-campaign-preview";
 import { SeasonalScratchPreview } from "./seasonal-scratch-preview";
-import { CHRISTMAS_WHEEL_THEMES, christmasWheelTheme, isChristmasWheelTemplate } from "@/lib/christmas-wheel-themes";
+import { CHRISTMAS_WHEEL_THEMES, christmasWheelTheme, isChristmasWheelTemplate, isChristmasWheelPaletteTemplate } from "@/lib/christmas-wheel-themes";
 import { TRAVEL_WHEEL_THEMES } from "@/lib/travel-wheel-themes";
 import { CHRISTMAS_SCRATCH_TEMPLATES, christmasScratchTemplate, christmasScratchBackgroundImage } from "@/lib/christmas-scratch-templates";
 import { HALLOWEEN_SCRATCH_TEMPLATE, halloweenScratchTemplate, isHalloweenFixedPalette } from "@/lib/halloween-scratch-template";
@@ -55,6 +56,10 @@ import { CampaignPreviewDialog, openCampaignPreview } from "@/components/merchan
 import { reserveCampaignPreviewWindow } from "@/lib/game-preview-viewport";
 import { CampaignLivePreview as SharedCampaignLivePreview } from "@/components/merchant/campaign-live-preview";
 import { CampaignSpacingControls } from "@/components/merchant/campaign-spacing-controls";
+import { CampaignImageControl, type CampaignImageMetadata } from "@/components/merchant/campaign-image-control";
+import { BackgroundGradientControls } from "@/components/merchant/background-gradient-controls";
+import { CampaignColorControl } from "@/components/merchant/campaign-color-control";
+import { CampaignAdjustmentControl } from "@/components/merchant/campaign-adjustment-control";
 import { GameTypeChoice } from "@/components/merchant/game-type-choice";
 import { BeautyWheelTemplateGallery } from "@/components/merchant/beauty-wheel-template-gallery";
 import { BeautyScratchTemplateGallery } from "@/components/merchant/beauty-scratch-template-gallery";
@@ -146,6 +151,7 @@ import {
   wheelBackgroundAfterPrimaryColorChange,
   resolveScratchTemplateTextColor,
   wheelBackgroundForTemplateSelection,
+  restoreCampaignTemplateBackground,
   snapshotCampaignTemplateStyle,
   wheelHeadingColorForTemplateSelection,
   wheelHeadingFontForTemplateSelection,
@@ -156,7 +162,7 @@ import {
   wheelPaletteForTemplate,
 } from "@/lib/campaign-defaults";
 import { fluidType } from "@/lib/responsive";
-import { userBackgroundImageStyle } from "@/lib/campaign-background";
+import { DEFAULT_BACKGROUND_GRADIENT, clampBackgroundDarkenPercent, userBackgroundGradientStyle, userBackgroundImageStyle } from "@/lib/campaign-background";
 import { getPrizeValidationMessages } from "@/lib/prize-validation";
 import { buildWheelVisualSegments, WheelVisualSegment } from "@/lib/wheel-segments";
 import { isRestaurantIndustry } from "@/lib/merchant-options";
@@ -292,6 +298,8 @@ export type CampaignEditorPreviewModel = {
   };
   hasCustomBackgroundImage: boolean;
   selectedBackgroundImageUrl?: string;
+  selectedBackgroundGradient?: CampaignSetupInput["presentation"]["background"]["gradient"];
+  backgroundDarkenPercent: number;
   logoMode: EditorState["logoMode"];
   logoAlignmentClass: string;
   logoBottomSpacingPx: number;
@@ -390,7 +398,7 @@ const wheelPageTemplateOptions: Array<{
   },
   {
     value: "rose-institut",
-    title: "Éclat",
+    title: "Signature Éclat",
     description: "Une roue lumineuse et élégante, entièrement personnalisable avec vos couleurs.",
   },
   {
@@ -406,7 +414,7 @@ const wheelPageTemplateOptions: Array<{
   {
     value: "signature-glossy",
     title: "Signature Glossy",
-    description: "La finition lumineuse et en relief du modèle Glossy V2.",
+    description: "La finition lumineuse et en relief du modèle Glossy.",
   },
   {
     value: "cosmic-orbit",
@@ -669,7 +677,7 @@ function BackgroundLibraryDialog({
   isLoading: boolean;
   error: string | null;
   selectedImageUrl: string;
-  onSelect: (imageUrl: string) => void;
+  onSelect: (asset: BackgroundLibraryAsset) => void;
 }) {
   if (!open) {
     return null;
@@ -720,7 +728,7 @@ function BackgroundLibraryDialog({
                   key={asset.id}
                   type="button"
                   onClick={() => {
-                    onSelect(asset.imageUrl);
+                    onSelect(asset);
                     onClose();
                   }}
                   className={`overflow-hidden rounded-[var(--okado-radius-control)] border text-left transition ${
@@ -1610,7 +1618,7 @@ function toEditorState(merchant: Merchant, campaign: CampaignPerformance | null)
           logoUrl: undefined,
           logoSizePercent: campaign.campaign.presentation.logo.sizePercent,
           logoBottomMarginPx: campaign.campaign.presentation.poster?.logoBottomMarginPx ?? 10,
-          backgroundMode: campaign.campaign.presentation.background.mode,
+          backgroundMode: campaign.campaign.presentation.background.mode === "image" ? "image" : "color",
           backgroundColor: campaign.campaign.presentation.background.color,
           backgroundImageUrl: "",
           headline: campaign.campaign.subtitle,
@@ -1693,11 +1701,13 @@ export function buildCampaignLivePreviewModel(
     ? wheelBackgroundForTemplate(templateId, form.presentation.background.color, form.presentation.wheel.loseColor)
     : form.presentation.background.color;
   const backgroundImage =
-    christmasScratchBackgroundImage(templateId, form.presentation.background) ??
+    (form.presentation.background.mode === "gradient"
+      ? userBackgroundGradientStyle(form.presentation.background.gradient)
+      : christmasScratchBackgroundImage(templateId, form.presentation.background)) ??
     (beautyScratchTemplate(templateId)
       ? `url("${beautyScratchTemplate(templateId)!.background}")`
       : form.presentation.background.mode === "image" && form.presentation.background.imageUrl
-      ? userBackgroundImageStyle(form.presentation.background.imageUrl)
+      ? userBackgroundImageStyle(form.presentation.background.imageUrl, form.presentation.background.darkenPercent)
       : templateId === "restaurant-pop" || templateId === "signature-glossy"
         ? restaurantPopBackground(form.presentation.background.color, form.presentation.wheel.loseColor)
         : templateId === "classic"
@@ -1737,6 +1747,8 @@ export function buildCampaignLivePreviewModel(
     },
     hasCustomBackgroundImage: form.presentation.background.mode === "image" && Boolean(form.presentation.background.imageUrl),
     selectedBackgroundImageUrl: form.presentation.background.mode === "image" ? form.presentation.background.imageUrl : undefined,
+    selectedBackgroundGradient: form.presentation.background.mode === "gradient" ? form.presentation.background.gradient : undefined,
+    backgroundDarkenPercent: form.presentation.background.darkenPercent ?? 0,
     logoMode: form.logoMode,
     logoAlignmentClass,
     logoBottomSpacingPx: clampCampaignSpacingPx(form.presentation.logo.marginBottomPx),
@@ -1835,7 +1847,7 @@ type ImageUploadField = "campaign-logo" | "background" | "poster-logo" | "poster
 
 function uploadUserImage(
   event: ChangeEvent<HTMLInputElement>,
-  onLoaded: (value: string) => void,
+  onLoaded: (value: string, metadata: CampaignImageMetadata) => void,
   onError: ((message: string) => void) | undefined,
   field: ImageUploadField,
   onUploadStateChange: (isUploading: boolean) => void,
@@ -1847,10 +1859,27 @@ function uploadUserImage(
   }
 
   event.target.value = "";
+  uploadCampaignImageFile(file, onLoaded, onError, field, onUploadStateChange);
+}
+
+function uploadCampaignImageFile(
+  file: File,
+  onLoaded: (value: string, metadata: CampaignImageMetadata) => void,
+  onError: ((message: string) => void) | undefined,
+  field: ImageUploadField,
+  onUploadStateChange: (isUploading: boolean) => void,
+) {
   const kind = field === "background" || field === "poster-background" ? "background" : "logo";
   onUploadStateChange(true);
   void uploadMerchantImageFile(file, kind)
-    .then(({ url }) => onLoaded(url))
+    .then(({ url, width, height }) => onLoaded(url, {
+      imageUrl: url,
+      name: file.name,
+      width,
+      height,
+      sizeBytes: file.size,
+      source: "Import personnel",
+    }))
     .catch((error: unknown) => onError?.(error instanceof Error ? error.message : "Import de l’image impossible."))
     .finally(() => onUploadStateChange(false));
 }
@@ -1879,23 +1908,14 @@ export function CampaignEditor({
       setForm((current) => {
         const previousId = current.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
         if (previousId === templateId) return current;
-        wheelTemplateState.current[previousId] = {
-          wheel: current.presentation.wheel, backgroundColor: current.presentation.background.color,
-          scratchSignal: current.accent.signal, scratchTextColor: current.accent.ink,
-          headingTextColor: current.presentation.heading.textColor,
-          logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-          headingFontFamily: current.presentation.heading.fontFamily, headingAlign: current.presentation.heading.align,
-          logoAlign: current.presentation.logo.align, logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-          buttonBackgroundColor: current.presentation.button.backgroundColor,
-          blockSpacingPx: current.presentation.layout.blockSpacingPx, subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-        };
+        wheelTemplateState.current[previousId] = snapshotCampaignTemplateStyle(current);
         const remembered = wheelTemplateState.current[templateId];
         return {
           ...current,
           presentation: {
             ...current.presentation,
             layout: { ...current.presentation.layout, templateId, wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [previousId]: wheelTemplateState.current[previousId] }, blockSpacingPx: remembered?.blockSpacingPx ?? defaultWheelBlockSpacingForTemplate(templateId), subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(templateId) },
-            background: { ...current.presentation.background, color: remembered?.backgroundColor ?? seasonalTheme.background },
+            background: restoreCampaignTemplateBackground(current.presentation.background, remembered, seasonalTheme.background),
             wheel: remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings()),
             heading: { ...current.presentation.heading, fontFamily: remembered?.headingFontFamily ?? wheelHeadingFontForTemplateSelection(templateId, current.presentation.heading.fontFamily), textColor: remembered?.headingTextColor ?? wheelHeadingColorForTemplateSelection(templateId, current.presentation.heading.textColor), align: remembered?.headingAlign ?? "center" },
             logo: { ...current.presentation.logo, textColor: remembered?.logoTextColor ?? wheelLogoColorForTemplateSelection(templateId, current.presentation.logo.textColor ?? current.presentation.heading.textColor), marginBottomPx: wheelLogoGapForTemplateSelection(templateId, previousId, current.presentation.logo.marginBottomPx, remembered?.logoBottomSpacingPx), align: remembered?.logoAlign ?? "center" },
@@ -1914,20 +1934,7 @@ export function CampaignEditor({
       setForm((current) => {
         const previousId = current.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
         if (previousId === templateId) return current;
-        wheelTemplateState.current[previousId] = {
-          wheel: current.presentation.wheel,
-          backgroundColor: current.presentation.background.color,
-          scratchSignal: current.accent.signal,
-          scratchTextColor: current.accent.ink,
-          headingTextColor: current.presentation.heading.textColor,
-          logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-          headingFontFamily: current.presentation.heading.fontFamily,
-          headingAlign: current.presentation.heading.align,
-          logoAlign: current.presentation.logo.align,
-          logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-          buttonBackgroundColor: current.presentation.button.backgroundColor,
-          subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-        };
+        wheelTemplateState.current[previousId] = snapshotCampaignTemplateStyle(current);
         const remembered = wheelTemplateState.current[templateId];
         const wheel = remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings());
         return {
@@ -1940,10 +1947,7 @@ export function CampaignEditor({
               wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [previousId]: wheelTemplateState.current[previousId] },
               subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(templateId),
             },
-            background: {
-              ...current.presentation.background,
-              color: remembered?.backgroundColor ?? wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color),
-            },
+            background: restoreCampaignTemplateBackground(current.presentation.background, remembered, wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color)),
             wheel,
             heading: {
               ...current.presentation.heading,
@@ -1978,28 +1982,14 @@ export function CampaignEditor({
     setForm((current) => {
       const previousId = current.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
       if (previousId === templateId) return current;
-      wheelTemplateState.current[previousId] = {
-        wheel: current.presentation.wheel,
-        backgroundColor: current.presentation.background.color,
-        scratchSignal: current.accent.signal,
-        scratchTextColor: current.accent.ink,
-        headingTextColor: current.presentation.heading.textColor,
-        logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-        headingFontFamily: current.presentation.heading.fontFamily,
-        headingAlign: current.presentation.heading.align,
-        logoAlign: current.presentation.logo.align,
-        logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-        buttonBackgroundColor: current.presentation.button.backgroundColor,
-        blockSpacingPx: current.presentation.layout.blockSpacingPx,
-        subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-      };
+      wheelTemplateState.current[previousId] = snapshotCampaignTemplateStyle(current);
       const remembered = wheelTemplateState.current[templateId];
       return {
         ...current,
         presentation: {
           ...current.presentation,
           layout: { ...current.presentation.layout, templateId, blockSpacingPx: remembered?.blockSpacingPx ?? defaultWheelBlockSpacingForTemplate(templateId), subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(templateId), wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [previousId]: wheelTemplateState.current[previousId] } },
-          background: { ...current.presentation.background, color: remembered?.backgroundColor ?? theme.background },
+          background: restoreCampaignTemplateBackground(current.presentation.background, remembered, theme.background),
           wheel: remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings()),
           heading: { ...current.presentation.heading, fontFamily: remembered?.headingFontFamily ?? theme.font, textColor: remembered?.headingTextColor ?? theme.text, align: remembered?.headingAlign ?? "center" },
           logo: { ...current.presentation.logo, marginBottomPx: wheelLogoGapForTemplateSelection(templateId, previousId, current.presentation.logo.marginBottomPx, remembered?.logoBottomSpacingPx), textColor: remembered?.logoTextColor ?? beautyWheelLogoColor(theme.id), align: remembered?.logoAlign ?? "center" },
@@ -2019,21 +2009,7 @@ export function CampaignEditor({
     setForm((current) => {
       if (current.presentation.layout.templateId === templateId) return current;
       const previousId = current.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
-      wheelTemplateState.current[previousId] = {
-        wheel: current.presentation.wheel,
-        backgroundColor: current.presentation.background.color,
-        scratchSignal: current.accent.signal,
-        scratchTextColor: current.accent.ink,
-        headingTextColor: current.presentation.heading.textColor,
-        logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-        headingFontFamily: current.presentation.heading.fontFamily,
-        headingAlign: current.presentation.heading.align,
-        logoAlign: current.presentation.logo.align,
-        logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-        buttonBackgroundColor: current.presentation.button.backgroundColor,
-        blockSpacingPx: current.presentation.layout.blockSpacingPx,
-        subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-      };
+      wheelTemplateState.current[previousId] = snapshotCampaignTemplateStyle(current);
       const remembered = wheelTemplateState.current[templateId];
       return {
         ...current,
@@ -2047,10 +2023,7 @@ export function CampaignEditor({
               [previousId]: wheelTemplateState.current[previousId],
             },
           },
-          background: {
-            ...current.presentation.background,
-            color: remembered?.backgroundColor ?? wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color, current.presentation.wheel.loseColor),
-          },
+          background: restoreCampaignTemplateBackground(current.presentation.background, remembered, wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color, current.presentation.wheel.loseColor)),
           heading: {
             ...current.presentation.heading,
             fontFamily: remembered?.headingFontFamily ?? theme.font,
@@ -2103,6 +2076,8 @@ export function CampaignEditor({
     Partial<Record<ImageUploadField, string>>
   >({});
   const [imageUploads, setImageUploads] = useState<Partial<Record<ImageUploadField, boolean>>>({});
+  const [campaignLogoMetadata, setCampaignLogoMetadata] = useState<CampaignImageMetadata>();
+  const [campaignBackgroundMetadata, setCampaignBackgroundMetadata] = useState<CampaignImageMetadata>();
 
 
   const previewSegments = useMemo(() => buildPreviewSegments(form.prizes), [form.prizes]);
@@ -2168,15 +2143,19 @@ export function CampaignEditor({
       backgroundStyle: {
         backgroundColor: pageBackgroundColor,
         backgroundImage:
-          christmasScratchBackgroundImage(currentTemplateId, {
+          (form.presentation.background.mode === "gradient"
+            ? userBackgroundGradientStyle(form.presentation.background.gradient)
+            : christmasScratchBackgroundImage(currentTemplateId, {
             mode: form.presentation.background.mode,
             color: form.presentation.background.color,
             imageUrl: form.presentation.background.imageUrl,
-          }) ??
+            darkenPercent: form.presentation.background.darkenPercent,
+            gradient: form.presentation.background.gradient,
+          })) ??
           (beautyScratchTemplate(form.presentation.layout.templateId)
             ? `url("${beautyScratchTemplate(form.presentation.layout.templateId)!.background}")`
             : form.presentation.background.mode === "image" && form.presentation.background.imageUrl
-            ? userBackgroundImageStyle(form.presentation.background.imageUrl)
+            ? userBackgroundImageStyle(form.presentation.background.imageUrl, form.presentation.background.darkenPercent)
             : ["restaurant-pop", "signature-glossy"].includes(form.presentation.layout.templateId ?? "classic")
               ? restaurantPopBackground(form.presentation.background.color, form.presentation.wheel.loseColor)
             : (form.presentation.layout.templateId ?? "classic") === "classic"
@@ -2210,6 +2189,8 @@ export function CampaignEditor({
       },
       hasCustomBackgroundImage: form.presentation.background.mode === "image" && Boolean(form.presentation.background.imageUrl),
       selectedBackgroundImageUrl: form.presentation.background.mode === "image" ? form.presentation.background.imageUrl : undefined,
+      selectedBackgroundGradient: form.presentation.background.mode === "gradient" ? form.presentation.background.gradient : undefined,
+      backgroundDarkenPercent: form.presentation.background.darkenPercent ?? 0,
       logoMode: form.logoMode,
       logoAlignmentClass,
       logoBottomSpacingPx: clampCampaignSpacingPx(form.presentation.logo.marginBottomPx),
@@ -2276,6 +2257,8 @@ export function CampaignEditor({
     form.logoText,
     form.logoUrl,
     form.presentation.background.color,
+    form.presentation.background.darkenPercent,
+    form.presentation.background.gradient,
     form.presentation.background.imageUrl,
     form.presentation.background.mode,
     form.presentation.button.backgroundColor,
@@ -2476,7 +2459,7 @@ export function CampaignEditor({
         gameType,
         presentation: {
           ...current.presentation,
-          background: { ...current.presentation.background, color: targetStyle?.backgroundColor ?? wheelBackgroundForTemplateSelection(targetTemplateId, current.presentation.background.color, nextPrimaryColor) },
+          background: restoreCampaignTemplateBackground(current.presentation.background, targetStyle, wheelBackgroundForTemplateSelection(targetTemplateId, current.presentation.background.color, nextPrimaryColor)),
           heading: {
             ...current.presentation.heading,
             textColor:
@@ -3187,24 +3170,10 @@ export function CampaignEditor({
                           }
 
                           const currentTemplateId = current.presentation.layout.templateId ?? "classic";
-                          wheelTemplateState.current[currentTemplateId] = {
-                            wheel: current.presentation.wheel,
-                            backgroundColor: current.presentation.background.color,
-                            scratchSignal: current.accent.signal,
-                            scratchTextColor: current.accent.ink,
-                            headingTextColor: current.presentation.heading.textColor,
-                            logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-                            headingFontFamily: current.presentation.heading.fontFamily,
-                            headingAlign: current.presentation.heading.align,
-                            logoAlign: current.presentation.logo.align,
-                            logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-                            buttonBackgroundColor: current.presentation.button.backgroundColor,
-                            blockSpacingPx: current.presentation.layout.blockSpacingPx,
-                            subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-                          };
+                          wheelTemplateState.current[currentTemplateId] = snapshotCampaignTemplateStyle(current);
                           const remembered = wheelTemplateState.current[template.value];
                           const wheel = remembered?.wheel ?? wheelPaletteForTemplate(template.value, createDefaultWheelSettings());
-                          const backgroundColor = remembered?.backgroundColor ?? wheelBackgroundForTemplateSelection(template.value, current.presentation.background.color, wheel.loseColor);
+                          const background = restoreCampaignTemplateBackground(current.presentation.background, remembered, wheelBackgroundForTemplateSelection(template.value, current.presentation.background.color, wheel.loseColor));
                           const headingTextColor = remembered?.headingTextColor ?? (current.gameType === "scratch" ? defaultScratchTextColor(template.value) : template.value === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheelHeadingColorForTemplateSelection(template.value, isBeautyWheelTemplate(currentTemplateId) ? "#1b2842" : current.presentation.heading.textColor));
                           const logoTextColor = remembered?.logoTextColor ?? (current.gameType === "scratch" ? defaultScratchLogoColor(template.value) : template.value === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheelLogoColorForTemplateSelection(template.value, wheelHeadingColorForTemplateSelection(template.value, isBeautyWheelTemplate(currentTemplateId) ? "#1b2842" : current.presentation.logo.textColor ?? current.presentation.heading.textColor)));
                           const firstSelectionHeadingFont = wheelHeadingFontForTemplateSelection(template.value, current.presentation.heading.fontFamily);
@@ -3217,10 +3186,7 @@ export function CampaignEditor({
                             ...current,
                             presentation: {
                               ...current.presentation,
-                              background: {
-                                ...current.presentation.background,
-                                color: backgroundColor,
-                              },
+                              background,
                               layout: {
                                 ...current.presentation.layout,
                                 templateId: template.value,
@@ -3297,15 +3263,15 @@ export function CampaignEditor({
             </div>
             {isHalloweenTemplate ? <p className="mt-5 text-sm leading-6 text-[#616b7c]">Décor Halloween et palette fixes. Le logo, les textes, leurs tailles et espacements restent personnalisables.</p> : null}
             {form.gameType === "scratch" && currentTemplateId !== CLASSIC_NUDE_SCRATCH_TEMPLATE_ID ? (
-              <label className="mt-6 block max-w-md text-sm">
-                <span className="mb-1 block font-semibold text-[#111827]">
-                  Couleur principale du ticket
-                </span>
+              <div className="mt-6 block max-w-md text-sm">
                 <span className="mb-3 block text-xs leading-5 text-[#69758a]">
                   {currentTemplateId === "travel-scratch-sunset-drive" ? "Palette fixe du template." : "Elle définit la teinte de la zone à gratter et reste personnalisable."}
                 </span>
-                <input
-                  type="color" disabled={currentTemplateId === "travel-scratch-sunset-drive"}
+                <CampaignColorControl
+                  id="editor-scratch-primary-color"
+                  label="Couleur principale du ticket"
+                  pickerLabel="Couleur principale du ticket"
+                   disabled={currentTemplateId === "travel-scratch-sunset-drive"}
                   value={form.accent.signal}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -3315,51 +3281,74 @@ export function CampaignEditor({
                   }
                   className="h-14 w-full rounded-[20px] border border-[#d7e0ed] bg-[#f7f9fc] px-2 py-2 outline-none"
                 />
-              </label>
+              </div>
             ) : null}
           </section>
 
+          {isExpertMode && !isHalloweenTemplate ? (
+            <section className="okado-card p-6">
+              <p className="text-xs uppercase tracking-[0.28em] text-[#7b8496]">Fond</p>
+              <h2 className="mt-2 text-2xl font-semibold text-[#111827]">
+                Couleur ou image de fond
+              </h2>
+              <p className="mt-3 max-w-3xl text-sm leading-7 text-[#5c6577]">
+                Gardez une couleur unie ou piochez un visuel dans votre bibliothèque pour habiller
+                la page de jeu sans casser le parcours de configuration.
+              </p>
+
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                <div className="text-sm md:col-span-2">
+                  <span className="mb-3 block text-[#616b7c]">Type de fond</span>
+                <div className="inline-flex w-full rounded-xl border border-[#d7e0ed] bg-[#f7f9fc] p-1 md:w-auto" role="group" aria-label="Type de fond">
+                    {[
+                      { value: "color", label: "Couleur de fond" },
+                      { value: "image", label: "Image de fond" },
+                      { value: "gradient", label: "Dégradé" },
+                    ].filter((mode) => showBackgroundColor || mode.value !== "color").map((mode) => {
+                      const active = form.presentation.background.mode === mode.value;
+
+                      return (
+                        <button
+                          key={mode.value}
+                          type="button"
+                          onClick={() =>
+                            setForm((current) => ({
+                              ...current,
+                              presentation: {
+                                ...current.presentation,
+                                background: {
+                                  ...current.presentation.background,
+                                  mode: mode.value as "color" | "image" | "gradient",
+                                  ...(mode.value === "gradient" ? { gradient: current.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT } : {}),
+                                },
+                              },
+                            }))
+                          }
+                          aria-pressed={active}
+                          className={`min-h-11 flex-1 rounded-lg px-5 py-2 text-sm font-semibold transition md:flex-none ${active ? "bg-[#2f6df6] text-white shadow-sm" : "text-[#182033] hover:bg-white"}`}
+                        >
+                          {mode.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {showBackgroundColor && form.presentation.background.mode === "color" ? <CampaignColorControl id="editor-background-color" label="Couleur de fond" accent="blue" value={form.presentation.background.color} onValueChange={(color) => setForm((current) => ({ ...current, presentation: { ...current.presentation, background: { ...current.presentation.background, color } } }))} /> : null}
           <section className="okado-card p-6">
             <p className="text-xs uppercase tracking-[0.28em] text-[#7b8496]">Logo</p>
             <h2 className="mt-2 text-2xl font-semibold text-[#111827]">
               Personnalisation du logo
             </h2>
+            <p className="mt-2 text-sm leading-6 text-[#64748b]">Personnalisez l’identité visuelle de votre jeu.</p>
 
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div className="text-sm md:col-span-2">
                 <span className="mb-3 block text-[#616b7c]">Type de logo</span>
-                <div className="grid gap-3 md:grid-cols-3">
-                  {[
-                    { value: "text", label: "Texte" },
-                    { value: "image", label: "Image" },
-                    { value: "none", label: "Aucun" },
-                  ].map((mode) => {
-                    const active = form.logoMode === mode.value;
-
-                    return (
-                      <button
-                        key={mode.value}
-                        type="button"
-                        onClick={() =>
-                          setForm((current) => ({
-                            ...current,
-                            logoMode: mode.value as EditorState["logoMode"],
-                            logoText:
-                              mode.value === "text"
-                                ? current.logoText?.trim() || merchant.companyName
-                                : current.logoText,
-                          }))
-                        }
-                        className={`rounded-[20px] border px-4 py-3 text-sm font-semibold ${
-                          active
-                             ? "border-[#2f6df6] bg-[#eff4ff] text-[#214ccf]"
-                            : "border-[#d7e0ed] bg-[#f7f9fc] text-[#182033]"
-                        }`}
-                      >
-                        {mode.label}
-                      </button>
-                    );
-                  })}
+                <div className="inline-flex w-full rounded-xl border border-[#d7e0ed] bg-[#f7f9fc] p-1 md:w-auto" role="group" aria-label="Type de logo">
+                  {([{ value: "text", label: "Texte" }, { value: "image", label: "Image" }] as const).map((mode) => (
+                    <button key={mode.value} type="button" aria-pressed={form.logoMode === mode.value} onClick={() => setForm((current) => ({ ...current, logoMode: mode.value, logoText: mode.value === "text" ? current.logoText?.trim() || merchant.companyName : current.logoText }))} className={`min-h-11 flex-1 rounded-lg px-5 py-2 text-sm font-semibold transition md:flex-none ${form.logoMode === mode.value ? "bg-[#2f6df6] text-white shadow-sm" : "text-[#182033] hover:bg-white"}`}>{mode.label}</button>
+                  ))}
                 </div>
               </div>
 
@@ -3374,114 +3363,41 @@ export function CampaignEditor({
                 </label>
               ) : null}
 
-              {form.logoMode === "image" ? (
-              <div className="md:col-span-2">
-              <label className="group relative flex min-h-[132px] cursor-pointer flex-col justify-between rounded-[24px] border border-dashed border-[#cfd9ea] bg-[#f7f9fc] p-4 text-sm transition hover:border-[#2f6df6] hover:bg-[#eef4ff]">
-                <div>
-                  <span className="mb-2 block text-[#616b7c]">Importer un logo</span>
-                  <p className="max-w-md text-sm leading-6 text-[#516073]">
-                    Déposez un fichier PNG, JPEG ou WebP pour remplacer le logo affiché sur la
-                    page de jeu.
-                  </p>
+      {form.logoMode === "image" ? (
+                <div className="md:col-span-2">
+                  <CampaignImageControl
+                    kind="logo"
+                    accent="blue"
+                    imageUrl={form.logoUrl}
+                    metadata={campaignLogoMetadata}
+                    uploading={imageUploads["campaign-logo"]}
+                    error={imageUploadErrors["campaign-logo"]}
+                    onFileSelect={(file) => uploadCampaignImageFile(file, (url, metadata) => { setCampaignLogoMetadata(metadata); setImageUploadErrors((current) => ({ ...current, "campaign-logo": undefined })); setForm((current) => ({ ...current, logoUrl: url, logoMode: "image" })); }, (error) => setImageUploadErrors((current) => ({ ...current, "campaign-logo": error })), "campaign-logo", (isUploading) => setImageUploads((current) => ({ ...current, "campaign-logo": isUploading })))}
+                    onRemove={() => { setCampaignLogoMetadata(undefined); setImageUploadErrors((current) => ({ ...current, "campaign-logo": undefined })); setForm((current) => ({ ...current, logoUrl: undefined, logoMode: "image" })); }}
+                  />
                 </div>
-                <div className="mt-4 grid gap-4 md:grid-cols-[auto_1fr] md:items-center">
-                  <div
-                    className="flex min-h-[132px] items-center justify-center overflow-hidden rounded-[20px] border border-white/20 p-4"
-                    style={{
-                      backgroundColor: form.presentation.background.color,
-                      backgroundImage:
-                        form.presentation.background.mode === "image" &&
-                        form.presentation.background.imageUrl
-                          ? userBackgroundImageStyle(form.presentation.background.imageUrl)
-                          : undefined,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                    }}
-                  >
-                    {form.logoUrl ? (
-                      <Image
-                        src={form.logoUrl}
-                        alt="Aperçu du logo"
-                        width={240}
-                        height={140}
-                        className="max-h-[110px] max-w-[180px] object-contain"
-                      />
-                    ) : (
-                      <span className="text-sm font-medium text-white/72">Aucun logo affiché</span>
-                    )}
-                  </div>
-                  <div className="space-y-3">
-                    <span className="inline-flex rounded-full bg-white px-3 py-2 text-xs font-semibold text-[#214ccf] shadow-sm">
-                      {form.logoUrl ? "Logo chargé" : "Déposer un logo"}
-                    </span>
-                    <span aria-live="polite" className="flex items-center justify-center gap-2 rounded-[16px] bg-[#2f6df6] px-4 py-2 text-center text-xs font-semibold text-white shadow-[0_10px_18px_rgba(47,109,246,0.2)]">
-                      {imageUploads["campaign-logo"] ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> Import et optimisation…</> : "Choisir un fichier"}
-                    </span>
-                    <p className="text-xs leading-5 text-[#64748b]">
-                      L&apos;aperçu reprend le fond actuellement sélectionné pour la page de jeu.
-                      Formats PNG, JPEG ou WebP, 4 Mo maximum. L’image est optimisée avant stockage.
-                    </p>
-                  </div>
-                </div>
-                <input
-                  type="file"
-                  accept={MERCHANT_IMAGE_ACCEPT}
-                  onChange={(event) =>
-                    uploadUserImage(
-                      event,
-                      (value) => {
-                        setImageUploadErrors((current) => ({ ...current, "campaign-logo": undefined }));
-                        setForm((current) => ({ ...current, logoUrl: value, logoMode: "image" }));
-                      },
-                      (error) => {
-                        setImageUploadErrors((current) => ({ ...current, "campaign-logo": error }));
-                      },
-                      "campaign-logo",
-                      (isUploading) => setImageUploads((current) => ({ ...current, "campaign-logo": isUploading })),
-                    )
-                  }
-                  disabled={imageUploads["campaign-logo"]}
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                />
-              </label>
-              {imageUploadErrors["campaign-logo"] ? (
-                <p role="alert" className="mt-2 text-sm font-medium text-[#b42318]">
-                  {imageUploadErrors["campaign-logo"]}
-                </p>
-              ) : null}
-              </div>
               ) : null}
 
+              {form.logoMode === "none" ? <p className="rounded-xl bg-[#f7f9fc] px-4 py-3 text-sm leading-6 text-[#64748b] md:col-span-2">Aucun logo n’est affiché actuellement. Choisissez Texte ou Image pour en ajouter un.</p> : null}
+
               {form.logoMode !== "none" ? (
-              <label className="text-sm">
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <span className="text-[#616b7c]">Taille du logo</span>
-                  <output className="font-semibold text-[#182033]">
-                    {clampCampaignLogoSizePercent(form.presentation.logo.sizePercent)}%
-                  </output>
-                </div>
-                <input
-                  type="range"
+                <CampaignAdjustmentControl
+                  id="editor-logo-size"
+                  label="Taille du logo"
+                  help="Ajustez la taille du logo affiché dans le jeu, entre 0 et 200 %."
+                  value={clampCampaignLogoSizePercent(form.presentation.logo.sizePercent)}
                   min={0}
                   max={200}
-                  step={1}
-                  value={clampCampaignLogoSizePercent(form.presentation.logo.sizePercent)}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      presentation: {
-                        ...current.presentation,
-                        logo: {
-                          ...current.presentation.logo,
-                          sizePercent: Number(event.target.value),
-                        },
-                      },
-                    }))
-                  }
-                  className="w-full cursor-pointer accent-[#2f6df6]"
-                  aria-label="Taille du logo"
+                  defaultValue={100}
+                  accent="blue"
+                  onChange={(sizePercent) => setForm((current) => ({
+                    ...current,
+                    presentation: {
+                      ...current.presentation,
+                      logo: { ...current.presentation.logo, sizePercent },
+                    },
+                  }))}
                 />
-              </label>
               ) : null}
 
             </div>
@@ -3635,10 +3551,12 @@ export function CampaignEditor({
               {isExpertMode ? (
                 <>
                   <div className="grid gap-4 md:col-span-2 md:grid-cols-2">
-                    <label className="text-sm" hidden={isHalloweenTemplate}>
-                      <span className="mb-2 block text-[#616b7c]">Couleur du texte principal</span>
-                      <input
-                        type="color" disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive")}
+                    <div className="text-sm" hidden={isHalloweenTemplate}>
+                      <CampaignColorControl
+                        id="editor-heading-color"
+                        label="Couleur du texte principal"
+                        pickerLabel="Couleur du texte principal"
+                         disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive")}
                         value={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "#fff0d6" : form.presentation.heading.textColor}
                         onChange={(event) =>
                           setForm((current) => ({
@@ -3654,11 +3572,13 @@ export function CampaignEditor({
                         }
                         className="h-14 w-full rounded-[20px] border border-[#d7e0ed] bg-[#f7f9fc] px-2 py-2 outline-none disabled:cursor-not-allowed disabled:opacity-55"
                       />
-                    </label>
-                    <label className="text-sm">
-                      <span className="mb-2 block text-[#616b7c]">{(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}</span>
-                      <input
-                        type="color" disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive")}
+                    </div>
+                    <div className="text-sm">
+                      <CampaignColorControl
+                         id="editor-logo-color"
+                         label={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}
+                         pickerLabel={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}
+                         disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive")}
                         value={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "#fff0d6" : form.presentation.logo.textColor ?? form.presentation.heading.textColor}
                         onChange={(event) =>
                           setForm((current) => ({
@@ -3676,31 +3596,10 @@ export function CampaignEditor({
                         aria-label={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}
                       />
                       {(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? <span className="mt-2 block text-xs text-[#526078]">Logo texte, titre et sous-titre : ivoire fixe du template.</span> : null}
-                    </label>
+                    </div>
                   </div>
 
-                  <label className="text-sm">
-                    <span className="mb-2 block text-[#616b7c]">Taille du texte (px)</span>
-                    <input
-                      type="number"
-                      min={18}
-                      max={72}
-                      value={form.presentation.heading.fontSizePx} onInput={() => { headingSizeManuallyEdited.current = true; }}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          presentation: {
-                            ...current.presentation,
-                            heading: {
-                              ...current.presentation.heading,
-                              fontSizePx: Number(event.target.value || 40),
-                            },
-                          },
-                        }))
-                      }
-                      className="w-full rounded-[20px] border border-[#d7e0ed] bg-white px-4 py-3 outline-none"
-                    />
-                  </label>
+                  <CampaignAdjustmentControl id="editor-heading-size" label="Taille du texte (px)" help="Ajustez la taille du titre en pixels." value={form.presentation.heading.fontSizePx} min={18} max={72} defaultValue={40} unit="px" accent="blue" onChange={(fontSizePx) => { headingSizeManuallyEdited.current = true; setForm((current) => ({ ...current, presentation: { ...current.presentation, heading: { ...current.presentation.heading, fontSizePx } } })); }} />
 
                   <div className="text-sm">
                     <span className="mb-3 block text-[#616b7c]">Police du texte</span>
@@ -3740,192 +3639,82 @@ export function CampaignEditor({
                 </>
               ) : null}
               {!isExpertMode && isCocoricoWheelTemplate(currentTemplateId) ? (
-                <label className="text-sm">
-                  <span className="mb-2 flex items-center justify-between gap-3 text-[#616b7c]">
-                    <span>Taille du texte (px)</span>
-                    <output className="font-semibold text-aubergine">{form.presentation.heading.fontSizePx} px</output>
-                  </span>
-                  <input
-                    type="number"
-                    min={18}
-                    max={72}
-                    value={form.presentation.heading.fontSizePx} onInput={() => { headingSizeManuallyEdited.current = true; }}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        presentation: {
-                          ...current.presentation,
-                          heading: {
-                            ...current.presentation.heading,
-                            fontSizePx: Number(event.target.value || 40),
-                          },
-                        },
-                      }))
-                    }
-                    className="w-full rounded-[12px] border border-[#d7e0ed] bg-white px-4 py-3 outline-none"
-                    aria-label="Taille du texte Moderne (px)"
-                  />
-                </label>
+                <CampaignAdjustmentControl
+                  id="editor-heading-size-cocorico"
+                  label="Taille du texte Moderne (px)"
+                  help="Ajustez la taille du titre en pixels."
+                  value={form.presentation.heading.fontSizePx}
+                  min={18}
+                  max={72}
+                  defaultValue={40}
+                  unit="px"
+                  accent="blue"
+                  onChange={(fontSizePx) => {
+                    headingSizeManuallyEdited.current = true;
+                    setForm((current) => ({
+                      ...current,
+                      presentation: {
+                        ...current.presentation,
+                        heading: { ...current.presentation.heading, fontSizePx },
+                      },
+                    }));
+                  }}
+                />
               ) : null}
             </div>
           </section>
 
-          {isExpertMode && !isHalloweenTemplate ? (
-            <section className="okado-card p-6">
-              <p className="text-xs uppercase tracking-[0.28em] text-[#7b8496]">Fond</p>
-              <h2 className="mt-2 text-2xl font-semibold text-[#111827]">
-                Couleur ou image de fond
-              </h2>
-              <p className="mt-3 max-w-3xl text-sm leading-7 text-[#5c6577]">
-                Gardez une couleur unie ou piochez un visuel dans votre bibliothèque pour habiller
-                la page de jeu sans casser le parcours de configuration.
-              </p>
 
-              <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <div className="text-sm md:col-span-2">
-                  <span className="mb-3 block text-[#616b7c]">Type de fond</span>
-                  <div className="grid gap-3 md:grid-cols-2">
-                    {[
-                      { value: "color", label: "Couleur de fond" },
-                      { value: "image", label: "Image de fond" },
-                    ].filter((mode) => showBackgroundColor || mode.value === "image").map((mode) => {
-                      const active = form.presentation.background.mode === mode.value;
 
-                      return (
-                        <button
-                          key={mode.value}
-                          type="button"
-                          onClick={() =>
-                            setForm((current) => ({
-                              ...current,
-                              presentation: {
-                                ...current.presentation,
-                                background: {
-                                  ...current.presentation.background,
-                                  mode: mode.value as "color" | "image",
-                                },
-                              },
-                            }))
-                          }
-                          className={`rounded-[20px] border px-4 py-3 text-sm font-semibold ${
-                            active
-                               ? "border-[#2f6df6] bg-[#eff4ff] text-[#214ccf]"
-                              : "border-[#d7e0ed] bg-[#f7f9fc] text-[#182033]"
-                          }`}
-                        >
-                          {mode.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {showBackgroundColor && form.presentation.background.mode === "color" ? (
-                  <label className="text-sm">
-                    <span className="mb-2 block text-[#616b7c]">Couleur de fond</span>
-                    <input
-                      type="color"
-                      value={form.presentation.background.color}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          presentation: {
-                            ...current.presentation,
-                            background: {
-                              ...current.presentation.background,
-                              color: event.target.value,
-                            },
-                          },
-                        }))
-                      }
-                      className="h-14 w-full rounded-[20px] border border-[#d7e0ed] bg-[#f7f9fc] px-2 py-2 outline-none"
+                {form.presentation.background.mode === "gradient" ? (
+                  <div className="md:col-span-2">
+                    <BackgroundGradientControls
+                      accent="blue"
+                      background={form.presentation.background}
+                      onChange={(background) => setForm((current) => ({
+                        ...current,
+                        presentation: {
+                          ...current.presentation,
+                          background: { ...background, mode: "gradient" },
+                        },
+                      }))}
                     />
-                  </label>
+                  </div>
                 ) : null}
 
                 {form.presentation.background.mode === "image" ? (
                   <div className="rounded-[24px] border border-[#e1e8f2] bg-[#f8fafc] p-4 md:col-span-2">
-                    <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-                      <div className="rounded-[24px] border border-[#e1e8f2] bg-white p-5">
-                        <span className="block text-sm font-semibold text-[#182033]">
-                          Image de fond
-                        </span>
-                        <p className="mt-2 text-sm leading-6 text-[#64748b]">
-                          Chargez votre propre image ou sélectionnez un visuel existant dans la bibliothèque publique.
-                          Formats PNG, JPEG ou WebP, 4 Mo maximum. L’image est optimisée avant stockage.
-                        </p>
-                        <div className="mt-4 flex flex-wrap items-center gap-3">
-                          <div className="flex flex-col items-start">
-                          <label aria-live="polite" className={`inline-flex items-center gap-2 rounded-[18px] border border-[#d7e0ed] bg-white px-4 py-3 text-sm font-semibold text-[#182033] ${imageUploads.background ? "cursor-wait opacity-75" : "cursor-pointer"}`}>
-                            {imageUploads.background ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> Import et optimisation…</> : "Importer une image"}
-                            <input
-                              type="file"
-                              accept={MERCHANT_IMAGE_ACCEPT}
-                              disabled={imageUploads.background}
-                              onChange={(event) =>
-                                uploadUserImage(
-                                  event,
-                                   (value) => {
-                                     setImageUploadErrors((current) => ({ ...current, background: undefined }));
-                                     setForm((current) => ({
-                                       ...current,
-                                       presentation: {
-                                         ...current.presentation,
-                                         background: {
-                                           ...current.presentation.background,
-                                           mode: "image",
-                                           imageUrl: value,
-                                         },
-                                       },
-                                     }));
-                                   },
-                                   (error) => {
-                                     setImageUploadErrors((current) => ({ ...current, background: error }));
-                                   },
-                                   "background",
-                                   (isUploading) => setImageUploads((current) => ({ ...current, background: isUploading })),
-                                 )
-                              }
-                              className="hidden"
-                            />
-                           </label>
-                           {imageUploadErrors.background ? (
-                             <p role="alert" className="mt-2 text-sm font-medium text-[#b42318]">
-                               {imageUploadErrors.background}
-                             </p>
-                            ) : null}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setBackgroundLibraryDialogOpen(true)}
-                            className="rounded-[18px] border border-[#111827] bg-[#111827] px-4 py-3 text-sm font-semibold text-white"
-                          >
-                            Ouvrir la biblioth&egrave;que
-                          </button>
-                          <span className="inline-flex rounded-full bg-[#eef4ff] px-3 py-2 text-xs font-semibold text-[#214ccf] shadow-sm">
-                        {form.presentation.background.imageUrl ? "Image sélectionnée" : "Aucune image"}
-                          </span>
-                        </div>
-                        {libraryMessage ? (
-                          <div className="mt-4 rounded-[18px] border border-[#f3d4d4] bg-[#fff4f4] px-4 py-3 text-sm text-[#9d3131]">
-                            {libraryMessage}
-                          </div>
-                        ) : null}
-                      </div>
-
-                      <div className="rounded-[24px] border border-[#e1e8f2] bg-white p-4">
-                        <span className="mb-3 block text-sm text-[#616b7c]">Aperçu du fond</span>
-                        <div
-                          className="min-h-[220px] rounded-[20px] border border-white bg-cover bg-center shadow-inner"
-                          style={{
-                            backgroundColor: form.presentation.background.color,
-                            backgroundImage: form.presentation.background.imageUrl
-                              ? `url("${form.presentation.background.imageUrl}")`
-                              : undefined,
-                          }}
-                        />
-                      </div>
-                    </div>
+                    <CampaignImageControl
+                      kind="background"
+                      accent="blue"
+                      imageUrl={form.presentation.background.imageUrl}
+                      metadata={campaignBackgroundMetadata}
+                      uploading={imageUploads.background}
+                      error={imageUploadErrors.background}
+                      onFileSelect={(file) => uploadCampaignImageFile(file, (url, metadata) => { setCampaignBackgroundMetadata(metadata); setImageUploadErrors((current) => ({ ...current, background: undefined })); setForm((current) => ({ ...current, presentation: { ...current.presentation, background: { ...current.presentation.background, mode: "image", imageUrl: url } } })); }, (error) => setImageUploadErrors((current) => ({ ...current, background: error })), "background", (isUploading) => setImageUploads((current) => ({ ...current, background: isUploading })))}
+                      onOpenLibrary={() => setBackgroundLibraryDialogOpen(true)}
+                      onRemove={() => { setCampaignBackgroundMetadata(undefined); setImageUploadErrors((current) => ({ ...current, background: undefined })); setForm((current) => ({ ...current, presentation: { ...current.presentation, background: { ...current.presentation.background, imageUrl: undefined } } })); }}
+                    />
+                    {form.presentation.background.imageUrl ? (
+                      <CampaignAdjustmentControl
+                        id="editor-background-darken"
+                        label="Assombrissement du fond"
+                        compactLabel="Assombrissement"
+                        help="Assombrissez uniquement l’image de fond pour améliorer la lisibilité. Réglage de 0 à 100 %."
+                        value={clampBackgroundDarkenPercent(form.presentation.background.darkenPercent)}
+                        min={0}
+                        max={100}
+                        defaultValue={0}
+                        accent="blue"
+                        onChange={(darkenPercent) => setForm((current) => ({
+                          ...current,
+                          presentation: {
+                            ...current.presentation,
+                            background: { ...current.presentation.background, darkenPercent },
+                          },
+                        }))}
+                      />
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -4144,8 +3933,8 @@ export function CampaignEditor({
 
               <label className="text-sm">
                 <span className="mb-2 block text-[#616b7c]">Couleur du texte</span>
-                <input
-                  type="color"
+                <CampaignColorControl
+
                   value={form.presentation.poster.headlineTextColor}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -4223,8 +4012,8 @@ export function CampaignEditor({
 
               <label className="text-sm">
                 <span className="mb-2 block text-[#616b7c]">Couleur du bandeau inférieur</span>
-                <input
-                  type="color"
+                <CampaignColorControl
+
                   value={form.presentation.poster.footerBackgroundColor}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -4254,8 +4043,8 @@ export function CampaignEditor({
                   ].map(([key, label]) => (
                     <label key={key} className="text-sm">
                       <span className="mb-2 block text-[#616b7c]">{label}</span>
-                      <input
-                        type="color"
+                      <CampaignColorControl
+
                         value={
                           form.presentation.poster.wheel[
                             key as keyof typeof form.presentation.poster.wheel
@@ -4307,8 +4096,8 @@ export function CampaignEditor({
 
               <label className="text-sm">
                 <span className="mb-2 block text-[#616b7c]">Couleur du texte</span>
-                <input
-                  type="color"
+                <CampaignColorControl
+
                   value={form.presentation.heading.textColor}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -4396,41 +4185,10 @@ export function CampaignEditor({
               </h2>
 
               <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <label className="text-sm">
-                  <span className="mb-2 block text-[#616b7c]">Couleur principale</span>
-                  <input
-                    type="color" disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive")}
-                    value={
-                      (currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "#ee3949" : currentTemplateId === "cocorico-wheel"
-                        ? resolveCocoricoPrimaryColor(form.presentation.wheel.loseColor)
-                        : form.presentation.wheel.loseColor
-                    }
-                    onChange={(event) => updatePrimaryWheelColor(event.target.value)}
-                    className="h-14 w-full rounded-[20px] border border-[#d7e0ed] bg-[#f7f9fc] px-2 py-2 outline-none disabled:cursor-not-allowed disabled:opacity-55"
-                  />
-                </label>
+                <CampaignColorControl id="editor-wheel-primary" label="Couleur principale" pickerLabel="Couleur principale" accent="blue" disabled={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive" || isChristmasWheelPaletteTemplate(currentTemplateId))} value={(currentTemplateId === "travel-sunset-drive" || currentTemplateId === "travel-scratch-sunset-drive") ? "#ee3949" : currentTemplateId === "cocorico-wheel" ? resolveCocoricoPrimaryColor(form.presentation.wheel.loseColor) : form.presentation.wheel.loseColor} onValueChange={updatePrimaryWheelColor} />
 
                 {currentTemplateId === "classic" || currentTemplateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(currentTemplateId) ? (
-                  <label className="text-sm">
-                    <span className="mb-2 block text-[#616b7c]">Couleur secondaire</span>
-                    <input
-                      type="color"
-                      value={form.presentation.wheel.alternateLoseColor}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          presentation: {
-                            ...current.presentation,
-                            wheel: {
-                              ...current.presentation.wheel,
-                              alternateLoseColor: event.target.value,
-                            },
-                          },
-                        }))
-                      }
-                      className="h-14 w-full rounded-[20px] border border-[#d7e0ed] bg-[#f7f9fc] px-2 py-2 outline-none"
-                    />
-                  </label>
+                  <CampaignColorControl id="editor-wheel-secondary" label="Couleur secondaire" accent="blue" value={form.presentation.wheel.alternateLoseColor} onValueChange={(color) => setForm((current) => ({ ...current, presentation: { ...current.presentation, wheel: { ...current.presentation.wheel, alternateLoseColor: color } } }))} />
                 ) : null}
 
               </div>
@@ -4445,8 +4203,8 @@ export function CampaignEditor({
               <div className="mt-6 grid gap-4 md:grid-cols-2">
                 <label className="text-sm">
                   <span className="mb-2 block text-[#616b7c]">Couleur du fond du ticket</span>
-                  <input
-                    type="color"
+                      <CampaignColorControl
+
                     value={form.accent.paper}
                     onChange={(event) =>
                       setForm((current) => ({
@@ -4465,8 +4223,8 @@ export function CampaignEditor({
                   <span className="mb-2 block text-[#616b7c]">
                     {currentTemplateId === "scratch-lilac" ? "Couleur principale du ticket" : "Couleur de révélation"}
                   </span>
-                  <input
-                    type="color"
+                  <CampaignColorControl
+
                     value={form.accent.signal}
                     onChange={(event) =>
                       setForm((current) => ({
@@ -4488,8 +4246,8 @@ export function CampaignEditor({
                       ? "Ce modèle utilise sa propre palette ; la couleur sélectionnée ici n’est pas utilisée."
                       : "Utilisée pour le logo, le titre et les consignes. Elle est ajustée automatiquement pour rester lisible selon le modèle."}
                   </span>
-                  <input
-                    type="color"
+                  <CampaignColorControl
+
                     value={form.accent.ink}
                     onChange={(event) =>
                       setForm((current) => ({
@@ -4518,8 +4276,8 @@ export function CampaignEditor({
                 <span className="mb-2 block text-[#616b7c]">
                   {form.gameType === "wheel" ? "Couleur du bouton JOUER" : "Couleur du fond"}
                 </span>
-                <input
-                  type="color"
+                <CampaignColorControl
+
                   value={
                     form.gameType === "wheel"
                       ? form.presentation.button.backgroundColor
@@ -4543,8 +4301,8 @@ export function CampaignEditor({
 
               <label className="text-sm">
                 <span className="mb-2 block text-[#616b7c]">Couleur du texte</span>
-                <input
-                  type="color"
+                <CampaignColorControl
+
                   value={form.presentation.button.textColor}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -4564,8 +4322,8 @@ export function CampaignEditor({
 
               <label className="text-sm">
                 <span className="mb-2 block text-[#616b7c]">Couleur de bordure</span>
-                <input
-                  type="color"
+                <CampaignColorControl
+
                   value={form.presentation.button.borderColor}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -4927,9 +4685,9 @@ export function CampaignEditor({
                   <Link
                     href={`/campaigns/${form.id}/poster`}
                     prefetch={false}
-                    className="okado-secondary-action px-4"
+                    className="okado-secondary-action gap-2 px-4"
                   >
-                    Affiche
+                    <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
                   </Link>
                   <button
                     type="button"
@@ -5022,7 +4780,11 @@ export function CampaignEditor({
         isLoading={isLibraryLoading}
         error={libraryMessage}
         selectedImageUrl={form.presentation.background.imageUrl ?? ""}
-        onSelect={selectBackgroundImage}
+        onSelect={(asset) => {
+          setCampaignBackgroundMetadata({ imageUrl: asset.imageUrl, name: asset.label, width: asset.width, height: asset.height, source: "Bibliothèque Okado" });
+          setImageUploadErrors((current) => ({ ...current, background: undefined }));
+          selectBackgroundImage(asset.imageUrl);
+        }}
       />
       <ValidationDialog
         open={saveDialogOpen}

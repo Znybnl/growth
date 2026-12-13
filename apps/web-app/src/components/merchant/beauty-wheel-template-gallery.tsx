@@ -108,7 +108,7 @@ export function BeautyWheelTemplateGallery({
           selected={selectedTemplateId === "christmas-rose"} onSelect={() => onSelect("christmas-rose")}>
           <ChristmasTemplateThumbnail templateId="christmas-rose" card />
         </GameTemplateCard>
-        <GameTemplateCard label="Éclat" description="Lumineux & personnalisable" selected={selectedTemplateId === "rose-institut"}
+        <GameTemplateCard label="Signature Éclat" description="Lumineux & personnalisable" selected={selectedTemplateId === "rose-institut"}
           onSelect={() => onSelect("rose-institut")}>
           <div data-testid="eclat-thumbnail" className="relative h-full overflow-hidden px-4 pt-3" style={{ background: DEFAULT_ROSE_INSTITUT_BACKGROUND_COLOR, color: DEFAULT_ROSE_INSTITUT_TEXT_COLOR }}>
             <div data-testid="beauty-thumbnail-logo" className="relative z-10 min-h-[20px] max-w-[56%] text-[8px] font-semibold uppercase leading-[1.15] tracking-[0.06em]">Votre établissement<BeautyLogoRule color="#003cb4" /></div>

@@ -18,6 +18,7 @@ test("vrai handler : refus sans session/événement/cookie et verrou quotidien l
   const state={sessions:0,events:0,claimed:0,released:0};
   const api=load("./public-api.ts");
   const route=load("../app/api/public/draw/session/route.ts",{
+    "@/lib/public-visit": { publicVisitId: () => undefined },
     "next/server":{NextResponse:{json:Response.json.bind(Response)}},
     "@/lib/public-api":api,
     "@/lib/store":{

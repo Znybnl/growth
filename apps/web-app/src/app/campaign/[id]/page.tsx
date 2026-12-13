@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { CampaignExperience } from "@/components/public/campaign-experience";
+import { BillingLockedCampaignNotice } from "@/components/public/billing-locked-campaign-notice";
 import { getAuthenticatedSession } from "@/lib/auth";
+import { CAMPAIGN_PUBLIC_BILLING_LOCKED_MESSAGE } from "@/lib/billing";
 import { APP_DESCRIPTION, APP_NAME_CAPITALIZED } from "@/lib/branding";
 import { getCampaignSocialMetadata } from "@/lib/campaign-social-metadata";
 import { issuePreviewAccessToken, verifyPreviewAccessToken } from "@/lib/preview-token";
@@ -161,11 +163,11 @@ export default async function CampaignPage({ params, searchParams }: CampaignPag
   } catch (error) {
     const message = error instanceof Error ? error.message : "Cette campagne est indisponible.";
 
-    if (
-      message.toLowerCase().includes("abonnement") ||
-      message.toLowerCase().includes("essai") ||
-      message.toLowerCase().includes("indisponible")
-    ) {
+    if (error instanceof Error && message === CAMPAIGN_PUBLIC_BILLING_LOCKED_MESSAGE) {
+      return <BillingLockedCampaignNotice />;
+    }
+
+    if (message.toLowerCase().includes("indisponible")) {
       return <SuspendedCampaignNotice message={message} />;
     }
 

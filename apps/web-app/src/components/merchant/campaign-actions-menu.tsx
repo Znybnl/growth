@@ -2,6 +2,8 @@
 
 import {
   BarChart3,
+  Check,
+  Copy,
   CopyPlus,
   Download,
   Eye,
@@ -58,7 +60,17 @@ export function CampaignActionsMenu({
   const [isAdminDuplicateOpen, setIsAdminDuplicateOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
+  const [copyLinkStatus, setCopyLinkStatus] = useState<"idle" | "copied" | "failed">("idle");
   const posterTask = useDownloadTask();
+  const copyCampaignLink = async () => {
+    try {
+      const url = new URL(`/campaign/${encodeURIComponent(campaignId)}`, window.location.origin).toString();
+      await navigator.clipboard.writeText(url);
+      setCopyLinkStatus("copied");
+    } catch {
+      setCopyLinkStatus("failed");
+    }
+  };
   const downloadPoster = () => void posterTask.start(async (signal) => {
     const id = encodeURIComponent(campaignId);
     const blob = await fetchDownload(`/api/campaigns/${id}/poster`, signal, "image/png");
@@ -78,7 +90,7 @@ export function CampaignActionsMenu({
         <span>QR code</span>
       </button>
       {children}
-      <DropdownMenu>
+      <DropdownMenu onOpenChange={(open) => { if (open) setCopyLinkStatus("idle"); }}>
         <DropdownMenuTrigger asChild>
           <Button
             type="button"
@@ -115,9 +127,31 @@ export function CampaignActionsMenu({
               <QrCode className="h-4 w-4" />
               QR Code
           </DropdownMenuItem>
+          {isActive ? (
+            <DropdownMenuItem
+              className={itemClass}
+              onSelect={(event) => {
+                event.preventDefault();
+                void copyCampaignLink();
+              }}
+            >
+              {copyLinkStatus === "copied" ? (
+                <Check className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Copy className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span aria-live="polite">
+                {copyLinkStatus === "copied"
+                  ? "Lien copié"
+                  : copyLinkStatus === "failed"
+                    ? "Copie impossible"
+                    : "Copier le lien"}
+              </span>
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem className={itemClass} asChild>
             <a href={`/campaigns/${campaignId}/poster`}>
-              <ImageIcon className="h-4 w-4" />
+              <ImageIcon className="h-4 w-4" aria-hidden="true" />
               Affiche
             </a>
           </DropdownMenuItem>
@@ -127,7 +161,7 @@ export function CampaignActionsMenu({
           </DropdownMenuItem>
           <DropdownMenuItem className={itemClass} asChild>
             <a href={`/campaigns/${campaignId}/email`}>
-              <Mail className="h-4 w-4" />
+              <Mail className="h-4 w-4" aria-hidden="true" />
               Email de gain
             </a>
           </DropdownMenuItem>

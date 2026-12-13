@@ -740,6 +740,16 @@ select {
   background: var(--color-deep-plum);
 }
 
+/* Concentric radii: outer radius minus the 1px border and 4px inset. */
+.okado-workspace-shell .okado-wizard .okado-segmented-control {
+  border-radius: var(--okado-radius-control);
+  --okado-segmented-inset: calc(1px + 0.25rem);
+}
+
+.okado-workspace-shell .okado-wizard .okado-segmented-control > button:not(.okado-preview-surface button):not(.okado-preview-surface [role="button"]) {
+  border-radius: calc(var(--okado-radius-control) - var(--okado-segmented-inset)) !important;
+}
+
 .okado-sidebar-link {
   display: flex;
   min-height: 38px;

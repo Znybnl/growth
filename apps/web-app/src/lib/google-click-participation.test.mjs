@@ -182,3 +182,47 @@ test('rollback : ancienne RPC disponible, journal et snapshots conservés',async
     assert.equal((await db.query("select * from create_draw_session('wheel','after-rollback')")).rows.length,1);
   } finally { await db.close(); }
 });
+
+test('wizard #975 : relecture, gain entre ouverture et sauvegarde, conflit puis confirmation', async () => {
+  const db = await database();
+  try {
+    await db.exec('alter table prizes add column purchase_required boolean default false');
+    await db.exec(source('20261211010000_wizard_stock_975.sql'));
+    for (const role of ['anon', 'authenticated', 'service_role']) {
+      const grant = await db.query("select has_function_privilege($1, 'save_campaign_setup(jsonb,jsonb,jsonb,jsonb)', 'execute') allowed", [role]);
+      assert.equal(grant.rows[0].allowed, role === 'service_role');
+    }
+    const campaign = (await db.query("select to_jsonb(c) payload from campaigns c where id='wheel'")).rows[0].payload;
+    const prize = { id: 'lot', label: 'Soin', total_quantity: 20, remaining_quantity: 7, probability: 100, estimated_unit_cost: 0 };
+    const save = (edit, title = 'Jeu') => db.query(
+      "select save_campaign_setup($1, '[]', $2, '{}')",
+      [JSON.stringify({ ...campaign, title }), JSON.stringify([{ ...prize, ...edit }])],
+    );
+    const read = async () => (await db.query("select remaining_quantity, total_quantity from prizes where id='lot'")).rows[0];
+    await save({});
+    await save({ expected_remaining_quantity: 7, remaining_quantity: 12 });
+    assert.deepEqual(await read(), { total_quantity: 20, remaining_quantity: 12 });
+    // The draw commits after the editor has loaded the stock of 12.
+    await db.query("select * from create_draw_session('wheel','gain-concurrent')");
+    await save({ remaining_quantity: 12 }, 'Titre conservé');
+    assert.equal((await read()).remaining_quantity, 11);
+    await assert.rejects(save({ expected_remaining_quantity: 12, remaining_quantity: 0 }, 'Titre refusé'), error =>
+      error.code === 'P0975' && JSON.parse(error.detail).current === 11);
+    assert.equal((await db.query("select title from campaigns where id='wheel'")).rows[0].title, 'Titre conservé');
+    await save({ expected_remaining_quantity: 11, remaining_quantity: 0 });
+    assert.equal((await read()).remaining_quantity, 0);
+    await save({ expected_remaining_quantity: 0, remaining_quantity: null });
+    assert.deepEqual(await read(), { total_quantity: 20, remaining_quantity: null });
+    await save({ expected_remaining_quantity: null, remaining_quantity: 4 });
+    assert.equal((await read()).remaining_quantity, 4);
+    await db.exec("insert into leads(id,campaign_id,first_name,email,prize_id,status) values ('win','wheel','Test','test@example.test','lot','claimed')");
+    await assert.rejects(
+      db.query("select save_campaign_setup($1, '[]', '[]', '{}')", [JSON.stringify(campaign)]),
+      error => error.code === 'P0978' && JSON.parse(error.detail)[0] === 'lot',
+    );
+    await save({ probability: 0 });
+    assert.deepEqual(await read(), { total_quantity: 20, remaining_quantity: 4 });
+    assert.equal((await db.query("select prize_id from leads where id='win'")).rows[0].prize_id, 'lot');
+
+  } finally { await db.close(); }
+});

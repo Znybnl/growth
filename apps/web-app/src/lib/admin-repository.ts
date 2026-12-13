@@ -5,6 +5,7 @@ import { activeSubscriptionOrTrial } from "@/lib/metric-rules";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { updateMerchantBillingFromStripeSubscriptionInSupabase } from "@/lib/merchant-account-repository";
 import { getStripeClient } from "@/lib/stripe";
+import { getBillingDatesForEstablishment } from "@/lib/merchant-user-billing";
 import { logSupportEvent } from "@/lib/support-log";
 import {
   canExtendMerchantTrial,
@@ -15,13 +16,12 @@ import {
 type MerchantRow = {
   id: string;
   workspace_id: string;
+  billing_user_id?: string | null;
   company_name: string;
   location_status?: string | null;
   onboarding_completed: boolean;
   stripe_subscription_status: string | null;
   stripe_subscription_id: string | null;
-  trial_end_date: string | null;
-  subscription_current_period_end: string | null;
   subscription_cancel_at_period_end: boolean;
   created_at: string;
 };
@@ -41,7 +41,6 @@ type WorkspaceRow = {
   created_at: string;
   stripe_subscription_id?: string | null;
   stripe_subscription_status?: string | null;
-  subscription_current_period_end?: string | null;
   subscription_cancel_at_period_end?: boolean | null;
 };
 type MembershipRow = { workspace_id: string; merchant_user_id: string; role: string; status: string };
@@ -95,15 +94,16 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
   const lastSignInRead = userRead.then((result) => result.error
     ? new Map<string, AdminLastSignIn>()
     : readAdminLastSignIns(supabase, (result.data as MerchantUserRow[] ?? []).map((user) => user.id)));
-  const [merchantResult, userResult, campaignResult, metricResult, lastSignIns, membershipResult, workspaceResult] =
+  const [merchantResult, userResult, campaignResult, metricResult, lastSignIns, membershipResult, workspaceResult, billingResult] =
     await Promise.all([
-      readAllRows((offset,end) => supabase.from("merchants").select("id, workspace_id, company_name, location_status, onboarding_completed, stripe_subscription_status, stripe_subscription_id, trial_end_date, subscription_current_period_end, subscription_cancel_at_period_end, created_at", { count: "exact" }).order("id").range(offset,end)),
+      readAllRows((offset,end) => supabase.from("merchants").select("id, workspace_id, billing_user_id, company_name, location_status, onboarding_completed, stripe_subscription_status, stripe_subscription_id, subscription_cancel_at_period_end, created_at", { count: "exact" }).order("id").range(offset,end)),
       userRead,
       readAllRows((offset,end) => supabase.from("campaigns").select("id, merchant_id, is_active", { count: "exact" }).order("id").range(offset,end)),
       readAllRows((offset,end) => supabase.rpc("get_platform_operational_metrics", {}, { count: "exact" }).order("merchant_id").range(offset,end)),
       lastSignInRead,
       readAllRows((offset,end) => supabase.from("merchant_workspace_memberships").select("id, workspace_id, merchant_user_id, role, status", { count: "exact" }).order("id").range(offset,end)),
-      readAllRows((offset,end) => supabase.from("merchant_workspaces").select("id, name, created_at, stripe_subscription_id, stripe_subscription_status, subscription_current_period_end, subscription_cancel_at_period_end", { count: "exact" }).order("id").range(offset,end)),
+      readAllRows((offset,end) => supabase.from("merchant_workspaces").select("id, name, created_at, stripe_subscription_id, stripe_subscription_status, subscription_cancel_at_period_end", { count: "exact" }).order("id").range(offset,end)),
+      readAllRows((offset,end) => supabase.from("merchant_user_billing").select("user_id,trial_end_date,subscription_current_period_end", { count: "exact" }).order("user_id").range(offset,end)),
     ]);
 
   const error = [
@@ -113,6 +113,7 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
     metricResult.error,
     membershipResult.error,
     workspaceResult.error,
+    billingResult.error,
   ].find(Boolean);
   if (error) throw new Error("Lecture du pilotage impossible.");
 
@@ -121,6 +122,7 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
   const accounts = buildAffiliateAccountDirectory(merchants, users,
     (membershipResult.data ?? []) as MembershipRow[], (workspaceResult.data ?? []) as WorkspaceRow[]);
   const workspaceById = new Map(((workspaceResult.data ?? []) as WorkspaceRow[]).map((workspace) => [workspace.id, workspace]));
+  const billingByUserId = new Map(((billingResult.data ?? []) as Array<{ user_id: string; trial_end_date: string | null; subscription_current_period_end: string | null }>).map((billing) => [billing.user_id, billing]));
   const accountByWorkspace = new Map(accounts.map((account) => [account.workspaceId, account]));
   const campaigns = campaignResult.data ?? [];
   const metrics = (metricResult.data ?? []) as Array<{ merchant_id: string; contacts: number; pending_rewards: number; low_stock: number; exhausted_stock: number; failed_emails: number }>;
@@ -178,8 +180,8 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
         onboardingCompleted: merchant?.onboarding_completed ?? false,
         subscriptionStatus: workspace?.stripe_subscription_status ?? billingMerchant?.stripe_subscription_status ?? null,
         stripeSubscriptionId: workspace?.stripe_subscription_id ?? billingMerchant?.stripe_subscription_id ?? null,
-        trialEndDate: billingMerchant?.trial_end_date ?? null,
-        subscriptionCurrentPeriodEnd: workspace?.subscription_current_period_end ?? billingMerchant?.subscription_current_period_end ?? null,
+        trialEndDate: billingByUserId.get(billingMerchant?.billing_user_id ?? "")?.trial_end_date ?? null,
+        subscriptionCurrentPeriodEnd: billingByUserId.get(billingMerchant?.billing_user_id ?? "")?.subscription_current_period_end ?? null,
         subscriptionCancelAtPeriodEnd: workspace?.subscription_cancel_at_period_end ?? billingMerchant?.subscription_cancel_at_period_end ?? false,
         campaignCount: merchantCampaigns.length,
         leadCount: leadCounts.get(user.merchant_id) ?? 0,
@@ -206,7 +208,7 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
         const accountMerchant = merchantsById.get(account.merchantId);
         return activeSubscriptionOrTrial(
           workspace?.stripe_subscription_status ?? accountMerchant?.stripe_subscription_status ?? null,
-          accountMerchant?.trial_end_date ?? null,
+          billingByUserId.get(accountMerchant?.billing_user_id ?? "")?.trial_end_date ?? null,
         );
       }).length,
       activeCampaigns: campaigns.filter((campaign) => campaign.is_active).length,
@@ -245,15 +247,20 @@ export async function extendMerchantTrial(
   const supabase = getSupabaseAdmin();
   const { data: merchant, error: readError } = await supabase
     .from("merchants")
-    .select("id, trial_end_date, stripe_subscription_status, stripe_subscription_id, subscription_cancel_at_period_end")
+    .select("id, billing_user_id, stripe_subscription_status, stripe_subscription_id, subscription_cancel_at_period_end")
     .eq("id", merchantId)
     .maybeSingle();
 
   if (readError) throw new Error("Lecture de la période d’essai impossible.");
   if (!merchant) throw new AdminTrialExtensionError("Compte marchand introuvable.", 404);
+  if (!merchant.billing_user_id) {
+    throw new AdminTrialExtensionError("Titulaire de facturation introuvable.", 409);
+  }
+  const billingDates = await getBillingDatesForEstablishment(merchantId);
+  const currentTrialEnd = billingDates?.trial_end_date ?? null;
   if (!canExtendMerchantTrial(
     merchant.stripe_subscription_status,
-    merchant.trial_end_date,
+    currentTrialEnd,
     merchant.subscription_cancel_at_period_end ?? false,
     merchant.stripe_subscription_id,
     now,
@@ -264,7 +271,10 @@ export async function extendMerchantTrial(
     );
   }
 
-  const previousTrialEnd = merchant.trial_end_date;
+  const previousTrialEnd = currentTrialEnd;
+  if (!previousTrialEnd) {
+    throw new AdminTrialExtensionError("Date de fin d’essai introuvable.", 409);
+  }
   const nextTrialEnd = getTrialExtensionDate(previousTrialEnd, daysToAdd, now);
 
   if (merchant.stripe_subscription_id) {
@@ -323,34 +333,22 @@ export async function extendMerchantTrial(
     );
   }
 
-  let update = supabase
-    .from("merchants")
+  const { data: updatedBilling, error: updateError } = await supabase
+    .from("merchant_user_billing")
     .update({ trial_end_date: nextTrialEnd })
-    .eq("id", merchantId)
-    .eq("trial_end_date", previousTrialEnd);
-
-  update = merchant.stripe_subscription_status === null
-    ? update.is("stripe_subscription_status", null)
-    : update.eq("stripe_subscription_status", merchant.stripe_subscription_status);
-  update = merchant.stripe_subscription_id === null
-    ? update.is("stripe_subscription_id", null)
-    : update.eq("stripe_subscription_id", merchant.stripe_subscription_id);
-
-  const { data: updatedMerchant, error: updateError } = await update
-    .select("id, trial_end_date")
+    .eq("user_id", merchant.billing_user_id)
+    .eq("trial_end_date", previousTrialEnd)
+    .select("user_id,trial_end_date")
     .maybeSingle();
 
   if (updateError) throw new Error("La période d’essai n’a pas pu être prolongée.");
-  if (!updatedMerchant) {
-    throw new AdminTrialExtensionError(
-      "Le statut d’abonnement a changé pendant l’opération. Rechargez la page avant de réessayer.",
-      409,
-    );
+  if (!updatedBilling) {
+    throw new AdminTrialExtensionError("Le statut d’abonnement a changé pendant l’opération. Rechargez la page avant de réessayer.", 409);
   }
 
   return {
-    merchantId: updatedMerchant.id,
+    merchantId,
     previousTrialEnd,
-    trialEndDate: updatedMerchant.trial_end_date,
+    trialEndDate: updatedBilling.trial_end_date,
   };
 }

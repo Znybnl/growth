@@ -26,6 +26,10 @@ locales au navigateur ne sont pas couverts. Voir [configuration et limites](OBSE
 
 Ce document décrit l'architecture utile à la maintenance du produit. Il privilégie une compréhension simple plutôt qu'une description exhaustive du code.
 
+### Dégradé du fond de jeu — #992
+
+Les campagnes conservent leurs colonnes de fond historiques (`background_mode`, `background_color`, `background_image_url`) pour rester compatibles avec le schéma et les lecteurs existants. Un dégradé utilisateur (deux couleurs et une direction validées) est enregistré dans `campaign_local_settings.backgroundGradient` ; la lecture ne l'active que si le mode historique vaut `color`. Les éditeurs, aperçus et pages publiques utilisent un rendu CSS linéaire partagé, sans fichier image généré ni migration. Les valeurs sont normalisées côté serveur avant persistance.
+
 ## Vue d'ensemble
 
 ```text
@@ -108,6 +112,12 @@ Contrat, limites, migration et retour arrière : [livraison #498](releases/consi
 ### Comptage des participations — #496
 
 Complément #638 : le clic existant reçoit une capacité HMAC courte, qui permet à la route de préparation de rattacher l’événement enregistré à la session exacte. La RPC privée `create_draw_session_with_marketing` enveloppe la transaction de tirage existante ; le contexte est figé sur les événements métier, puis lu par la vue privée `campaign_participation_marketing` sans modifier les compteurs canoniques. Le réglage de campagne référence une acceptation versionnée dans `google_click_warning_acceptances`, validée par trigger. [Migration, contrôles et rollback](releases/2026-10-23-google-click-638.md).
+
+Complément [#981](https://github.com/Znybnl/growth/issues/981). Le cookie de comptage de la campagne transporte un UUID signé, HttpOnly et valable six heures. L’UUID est copié dans les métadonnées des événements et dans la session de jeu. La validation appelle une RPC réservée à service_role qui crée la fiche et l’événement dans la même transaction, une seule fois par campagne et visite. Une fiche en attente est visible parmi les contacts et exclue des participations. La finalisation reprend la fiche et la preuve du formulaire. Le cycle de conservation et l’effacement restent ceux de la table des contacts. Les indicateurs lisent la vue privée de clics comptabilisés qui dédoublonne les clics Google par campagne, bouton et visite. Le journal garde chaque clic et sa preuve de jeu.
+
+La migration corrective #981 utilise aussi le `sessionId` conservé sur les anciens clics Google pour recalculer leur total par campagne et bouton. Les ouvertures récentes sont dédoublonnées par `visitId`. Les anciennes ouvertures ont déjà été limitées par le cookie de six heures. L’export fourni ne donne pas de moyen d’identifier plusieurs ouvertures historiques enregistrées depuis des navigateurs ou appareils différents.
+
+Appliquer la migration avant le code. En cas de retour arrière applicatif, conserver le schéma étendu, les fiches et les événements. L’ancienne application reste compatible avec les signatures historiques et reprend son parcours de collecte lors de la finalisation. Vérifier la migration avec les tests PostgreSQL isolés, puis contrôler la cible autorisée conformément au runbook avant tout déploiement.
 
 La vue privée `campaign_participations` (security_invoker, SELECT service_role uniquement) dédoublonne les événements `game_played` et les contacts historiques finalisés par identité de session, puis de lead quand le lien manque. La date retenue est la première preuve de jeu, pas la date ultérieure du formulaire. Il n'y a ni nouvelle collecte de données personnelles ni réécriture historique. Les archives et durées de conservation existantes sont inchangées.
 

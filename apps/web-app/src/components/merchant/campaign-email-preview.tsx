@@ -87,8 +87,8 @@ export function CampaignEmailPreview({ merchant, form }: CampaignEmailPreviewPro
             <p className="mt-1 text-xs text-ash">{preheader}</p>
           </div>
           {form.id ? (
-            <Link href={`/campaigns/${form.id}/email`} prefetch={false} className="okado-secondary-action shrink-0 px-3 text-xs">
-              Personnaliser l&apos;e-mail
+            <Link href={`/campaigns/${form.id}/email`} prefetch={false} className="okado-secondary-action shrink-0 gap-2 px-3 text-xs">
+              <Mail className="h-4 w-4" aria-hidden="true" /> Personnaliser l&apos;e-mail
             </Link>
           ) : null}
         </div>

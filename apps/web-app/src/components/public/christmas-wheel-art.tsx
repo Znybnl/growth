@@ -7,6 +7,7 @@ import { SUNSET_DRIVE } from "@/lib/sunset-drive-theme";
 import { legibleSegmentTextColor } from "@/lib/color-contrast";
 import { textFontFamily } from "@/lib/format";
 import { christmasWheelDefaultBackground, christmasWheelSegmentColors, christmasWheelTheme, type ChristmasWheelTemplateId } from "@/lib/christmas-wheel-themes";
+import { userBackgroundGradientStyle } from "@/lib/campaign-background";
 import type { CampaignWheelSettings, LogoMode, TextAlign } from "@/lib/types";
 import type { WheelVisualSegment } from "@/lib/wheel-segments";
 import styles from "./christmas-wheel.module.css";
@@ -80,17 +81,18 @@ export function ChristmasWheelScene({ templateId, background, logoMode = "text",
   logoWidthPx, logoTextSizePx, logoTextColor, logoAlign, logoBottomSpacingPx, title,
   titleColor, titleFontSizePx, titleFontFamily, titleFontWeight, titleAlign, secondaryText,
   subtitleSpacingPx, blockSpacingPx, publicPage = false, renderBackgroundArt = true, children }: {
-  templateId: ChristmasWheelTemplateId; background: { color: string; imageUrl?: string };
+  templateId: ChristmasWheelTemplateId; background: { color: string; imageUrl?: string; gradient?: { primaryColor: string; secondaryColor: string; direction: "horizontal" | "vertical" | "diagonal-up" | "diagonal-down" } };
   logoMode?: LogoMode; logoText: string; logoUrl?: string; logoWidthPx: number; logoTextSizePx: number;
   logoTextColor: string; logoAlign: TextAlign; logoBottomSpacingPx: number;
   title: string; titleColor: string; titleFontSizePx: number; titleFontFamily: string;
   titleFontWeight: number; titleAlign: TextAlign; secondaryText: string;
   subtitleSpacingPx: number; blockSpacingPx: number; publicPage?: boolean; renderBackgroundArt?: boolean; children: ReactNode;
 }) {
-  const artwork = renderBackgroundArt ? background.imageUrl || christmasWheelDefaultBackground(templateId, background) : null;
+  const hasGradient = Boolean(background.gradient);
+  const artwork = renderBackgroundArt && !hasGradient ? background.imageUrl || christmasWheelDefaultBackground(templateId, background) : null;
   const isSunset = templateId === "travel-sunset-drive";
   const gildedTitle = templateId === "christmas-traditional" && titleColor.toLowerCase() === christmasWheelTheme(templateId)!.text;
-  return <section className={`${styles.scene} ${publicPage ? styles.public : ""} ${templateId === "christmas-traditional" ? styles.traditional : ""}`} data-testid="christmas-wheel-scene" data-travel-template={templateId.startsWith("travel-") ? templateId : undefined} style={{ position: "relative", backgroundColor: renderBackgroundArt ? background.color : "transparent", color: logoTextColor }}>
+  return <section className={`${styles.scene} ${publicPage ? styles.public : ""} ${templateId === "christmas-traditional" ? styles.traditional : ""}`} data-testid="christmas-wheel-scene" data-travel-template={templateId.startsWith("travel-") ? templateId : undefined} style={{ position: "relative", backgroundColor: renderBackgroundArt ? background.color : "transparent", ...(hasGradient ? { backgroundImage: userBackgroundGradientStyle(background.gradient) } : {}), color: logoTextColor }}>
     {artwork ? <Image src={artwork} alt="" fill sizes="(max-width: 600px) 100vw, 600px" loading="eager" className={styles.art} data-template-art={background.imageUrl ? undefined : templateId} unoptimized={Boolean(background.imageUrl)} /> : null}
     <div className={styles.content}>
       {isSunset ? <SunsetGameHeader {...{ logoMode, logoText, logoUrl, logoWidthPx, logoTextSizePx, logoAlign, logoBottomSpacingPx, title, titleFontSizePx, titleFontFamily, titleAlign, secondaryText, subtitleSpacingPx }} /> : templateId.startsWith("travel-") ? <TravelGameHeader {...{ logoMode, logoText, logoUrl, logoWidthPx, logoTextSizePx, logoTextColor, logoAlign, logoBottomSpacingPx, title, titleColor, titleFontSizePx, titleFontFamily, titleFontWeight, titleAlign, secondaryText, subtitleSpacingPx }} /> : <>

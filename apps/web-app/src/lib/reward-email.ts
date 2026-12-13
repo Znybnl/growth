@@ -17,6 +17,7 @@ import { captureProductEvent } from "@/lib/product-analytics";
 import { logSupportEvent } from "@/lib/support-log";
 import { allowLocalTlsBypass } from "@/lib/supabase";
 import { CampaignEmailSettings } from "@/lib/types";
+import { prepareRewardEmailLogo } from "@/lib/reward-email-logo";
 
 export type SendRewardEmailInput = {
   origin: string;
@@ -36,6 +37,7 @@ export type SendRewardEmailInput = {
   appointmentUrl?: string;
   emailSettings: CampaignEmailSettings;
   logoUrl?: string;
+  merchantId?: string;
   preview?: boolean;
 };
 
@@ -67,32 +69,6 @@ function classifyRewardEmailFailure(error: unknown): "timeout" | "provider_error
     return "timeout";
   }
   return "provider_error";
-}
-
-function prepareEmailLogo(logoUrl: string | undefined, origin: string) {
-  if (!logoUrl) return { src: undefined, attachment: undefined };
-
-  const dataUrlMatch = logoUrl.match(/^data:([^;,]+);base64,(.+)$/);
-  if (dataUrlMatch) {
-    return {
-      src: "cid:campaign-logo",
-      attachment: {
-        filename: "campaign-logo",
-        content: Buffer.from(dataUrlMatch[2], "base64"),
-        contentType: dataUrlMatch[1],
-        contentId: "campaign-logo",
-      },
-    };
-  }
-
-  try {
-    return {
-      src: new URL(logoUrl, origin).toString(),
-      attachment: undefined,
-    };
-  } catch {
-    return { src: undefined, attachment: undefined };
-  }
 }
 
 export async function sendRewardEmail(input: SendRewardEmailInput) {
@@ -138,7 +114,7 @@ export async function sendRewardEmail(input: SendRewardEmailInput) {
     emailSettings.senderName || "{{merchantName}}",
     variables,
   );
-  const emailLogo = prepareEmailLogo(input.logoUrl, input.origin);
+  const emailLogo = await prepareRewardEmailLogo(input.logoUrl, input.origin, input.merchantId);
   const renderedSubject = renderEmailTemplate(emailSettings.subject, variables);
   const subject = input.preview
     ? `[TEST] [Pr\u00e9visualisation] ${renderedSubject}`

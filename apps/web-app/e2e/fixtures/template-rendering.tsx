@@ -69,8 +69,8 @@ function AnalyticsIdentityProof() {
 }
 
 /** Synthetic rendering only: tests intercept every API request, no session bypass. */
-export function TemplateRenderingProof({ mode = "preview", templateId = "classic", background = "#ffffff", ink, font, secondary, wheelPrimary, wheelSecondary, business, brand, button, buttonText, prizeCase, headline, headingSize, savedStyles, logo }: {
-  mode?: string; templateId?: GamePageTemplateId; background?: string; ink?: string; font?: TextFont; secondary?: string; wheelPrimary?: string; wheelSecondary?: string; business?: string; brand?: string; button?: string; buttonText?: string; prizeCase?: string; headline?: string; headingSize?: string; savedStyles?: string; logo?: string;
+export function TemplateRenderingProof({ mode = "preview", templateId = "classic", background = "#ffffff", darkenPercent = 0, ink, font, secondary, wheelPrimary, wheelSecondary, business, brand, button, buttonText, prizeCase, headline, headingSize, savedStyles, logo }: {
+  mode?: string; templateId?: GamePageTemplateId; background?: string; darkenPercent?: number; ink?: string; font?: TextFont; secondary?: string; wheelPrimary?: string; wheelSecondary?: string; business?: string; brand?: string; button?: string; buttonText?: string; prizeCase?: string; headline?: string; headingSize?: string; savedStyles?: string; logo?: string;
 }) {
   if (mode === "image-export-alpha-proof") return <TransparentLogoExportProof />;
   if (mode === "analytics-identity") return <AnalyticsIdentityProof />;
@@ -116,9 +116,10 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
         ...(button ? { backgroundColor: button } : beautyTheme ? { backgroundColor: beautyTheme.primary } : roseInstitutButton ? { backgroundColor: "#a13e68" } : {}),
         ...(buttonText ? { textColor: buttonText } : beautyButtonText ? { textColor: beautyButtonText } : roseInstitutButton ? { textColor: "#ffffff" } : {}),
       },
-      background: { mode: backgroundImage ? "image" as const : "color" as const,
-        color: backgroundImage ? "#ffffff" : background,
-        imageUrl: backgroundImage },
+      background: { mode: backgroundImage ? "image" as const : background === "gradient" ? "gradient" as const : "color" as const,
+        color: backgroundImage || background === "gradient" ? "#ffffff" : background,
+        imageUrl: backgroundImage, darkenPercent,
+        ...(background === "gradient" ? { gradient: { primaryColor: "#123456", secondaryColor: "#abcdef", direction: "horizontal" as const } } : {}) },
       logo: { ...halloweenFixture.presentation.logo, textColor: logoColor, marginBottomPx: business ? 64 : 20 },
       heading: { ...halloweenFixture.presentation.heading, textColor: color, fontSizePx: headingSize ? Number(headingSize) : business === "retail" ? 34 : 40, fontFamily: font ?? beautyTheme?.font ?? "poppins" as const },
       wheel: {

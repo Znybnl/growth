@@ -32,35 +32,44 @@ test("@visual-1280 règles 100 % : case sans répartition automatique, aide lisi
     await checkbox.uncheck();
   }
 });
-test("@visual-1280 réglages avancés ouverts, espacements en dernier et import du fond sous forme de bouton", async ({ page }, info) => {
+test("@visual-1280 sections d’apparence ordonnées, espacements en dernier et import du fond sous forme de bouton", async ({ page }, info) => {
   for (const size of [{ width: 1280, height: 720 }, { width: 390, height: 740 }]) {
     await page.setViewportSize(size);
     await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=scratch-nude-classic");
     await selectWizardStep(page, 2);
+    await page.locator("#wizard-appearance-spacing-panel > summary").click();
 
-    const advanced = page.getByRole("region", { name: "Paramètres avancés" });
-    await expect(advanced).toBeVisible();
-    const subtitleSpacing = page.getByRole("slider", { name: "Espacement entre le titre et le sous-titre du ticket (px)" });
-    const scratchSpacing = page.getByRole("slider", { name: "Espacement entre le texte et la zone à gratter (px)" });
+    const sectionIds = ["background", "logo", "text", "mechanics", "spacing"]
+      .map((name) => `wizard-appearance-${name}-panel`);
+    const sectionPositions = await Promise.all(sectionIds.map(async (id) =>
+      page.locator(`#${id}`).evaluate((element) => element.getBoundingClientRect().top + window.scrollY)));
+    expect(sectionPositions).toEqual([...sectionPositions].sort((a, b) => a - b));
+    await expect(page.locator("#wizard-appearance-mechanics-panel")).toBeVisible();
+    await expect(page.locator("#wizard-appearance-spacing-panel")).toBeVisible();
+    const subtitleSpacing = page.getByRole("slider", { name: "Espacement entre le titre et le sous-titre du ticket" });
+    const scratchSpacing = page.getByRole("slider", { name: "Espacement entre le texte et la zone à gratter" });
     await expect(subtitleSpacing).toBeVisible();
     await expect(scratchSpacing).toBeVisible();
     expect(await subtitleSpacing.evaluate((element) => {
-      const next = document.querySelector('[aria-label="Espacement entre le texte et la zone à gratter (px)"]');
+      const next = document.querySelector('[aria-label="Espacement entre le texte et la zone à gratter"]');
       return Boolean(next && (element.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING));
     })).toBe(true);
 
-    const logoSection = page.locator("section").filter({ has: page.getByText("Logo", { exact: true }) }).first();
+    await page.locator("#wizard-appearance-logo-panel > summary").click();
+    const logoSection = page.locator("#wizard-appearance-logo");
     await logoSection.getByRole("button", { name: "Image", exact: true }).click();
     await expect(page.getByText("Importer votre logo")).toBeVisible();
     const logoSize = page.getByRole("slider", { name: "Taille du logo" });
     await expect(logoSize).toHaveValue("100");
 
-    await advanced.getByRole("button", { name: "Image", exact: true }).click();
-    await expect(advanced.getByRole("group", { name: "Choisir une image de fond" }).getByText("Importer une image de fond")).toBeVisible();
-    await expect(advanced.getByRole("button", { name: "Choisir dans la bibliothèque" })).toBeVisible();
+    await page.locator("#wizard-appearance-background-panel > summary").click();
+    await page.locator("#wizard-appearance-background").getByRole("button", { name: "Image", exact: true }).click();
+    const backgroundChoices = page.locator("#wizard-appearance-background").getByRole("group", { name: "Choisir une image de fond" });
+    await expect(backgroundChoices.getByRole("button", { name: "Importer une image", exact: true })).toBeVisible();
+    await expect(backgroundChoices.getByRole("button", { name: "Bibliothèque Okado", exact: true })).toBeVisible();
     await assertNoPageOverflow(page);
-    if (size.width === 1280) await captureVisualAt1280(page, info, "wizard-advanced-scratch-spacing");
-    else await page.screenshot({ path: info.outputPath("wizard-advanced-mobile.png"), fullPage: true });
+    if (size.width === 1280) await captureVisualAt1280(page, info, "wizard-appearance-scratch-spacing");
+    else await page.screenshot({ path: info.outputPath("wizard-appearance-mobile.png"), fullPage: true });
   }
 });
 test("@visual-1280 explication présente aussi dans l’éditeur classique", async ({ page }, info) => {
