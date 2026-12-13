@@ -1,0 +1,36 @@
+.brand {
+  font-size: 9px;
+  line-height: 1.25;
+}
+
+.wheelTitle {
+  margin-top: 16px;
+  font-size: 20px;
+  line-height: 1.05;
+}
+
+.wheelSubtitle {
+  margin-top: 8px;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.ticketTitle {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.05;
+}
+
+.ticketSubtitle {
+  margin-top: 8px;
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.wheelBottomGap {
+  margin-bottom: 12px;
+}
+
+.wheelBottomInset {
+  bottom: 12px;
+}

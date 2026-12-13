@@ -71,7 +71,7 @@ export function CampaignTemplateGallery({
         </div>
       ) : null}
 
-      <div id="template-gallery-grid" className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3" data-testid="template-gallery-grid">
+      <div id="template-gallery-grid" className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4" data-testid="template-gallery-grid">
         {visibleOptions.map((option) => (
           <GameTemplateCard
             key={option.id}

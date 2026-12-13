@@ -3,6 +3,7 @@ import Image from "next/image";
 import { TRAVEL_SCRATCH_THEMES } from "@/lib/travel-scratch-themes";
 import type { GamePageTemplateId } from "@/lib/types";
 import { GameTemplateCard } from "./game-template-card";
+import galleryMetrics from "./template-gallery-thumbnail-metrics.module.css";
 
 export function TravelScratchTemplateGallery({
   selectedTemplateId,
@@ -35,19 +36,19 @@ export function TravelScratchTemplateCard({ theme, selectedTemplateId, onSelect 
           </GameTemplateCard>;
 }
 
-export function TravelScratchTemplateArtwork({ templateId }: { templateId: GamePageTemplateId }) {
+export function TravelScratchTemplateArtwork({ templateId, card = false }: { templateId: GamePageTemplateId; card?: boolean }) {
   const theme = TRAVEL_SCRATCH_THEMES.find((item) => item.id === templateId);
   if (!theme) return null;
   return (
     <div aria-hidden="true" className="relative flex h-full items-center justify-center overflow-hidden bg-cover bg-center p-2" style={{ backgroundImage: `url("${theme.artwork}")` }}>
       <div className="absolute inset-0 bg-black/5" />
       <div className="relative flex h-[84%] w-[66%] shrink-0 flex-col items-center overflow-hidden rounded-[11px] border border-white/80 bg-cover bg-center px-2 pb-2 pt-3 text-center shadow-[0_9px_22px_rgba(33,28,41,.28)]" style={{ backgroundImage: `url("${theme.artwork}")`, color: theme.text }}>
-        <span className={`${theme.fontClass} max-w-full truncate text-[7px] font-semibold`}>Votre établissement</span>
-        <span className={`${theme.fontClass} mt-4 line-clamp-2 max-w-full text-[13px] font-semibold leading-[1.05]`}>{theme.sampleHeadline}</span>
-        <span className="mt-2 max-w-full line-clamp-2 text-[6px] leading-tight">{theme.sampleSubline}</span>
-        <span className="relative mt-auto flex h-[43px] w-[62px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border shadow-sm" style={{ background: `linear-gradient(135deg, ${theme.scratch.base}, ${theme.scratch.highlight} 48%, ${theme.scratch.base})`, borderColor: theme.scratch.edge }}>
+        <span data-testid="template-sample-brand" className={`${theme.fontClass} max-w-full truncate font-semibold ${card ? galleryMetrics.brand : "text-[5px]"}`}>Votre établissement</span>
+        <span data-testid="template-sample-heading" className={`${theme.fontClass} line-clamp-2 max-w-full font-semibold ${card ? galleryMetrics.ticketTitle : "mt-2 text-[11px] leading-[1.05]"}`}>{theme.sampleHeadline}</span>
+        <span data-testid="template-sample-subtitle" className={`line-clamp-2 max-w-full leading-tight ${card ? galleryMetrics.ticketSubtitle : "mt-1 text-[4px]"}`}>{theme.sampleSubline}</span>
+        <span data-testid={card ? "template-sample-ticket" : undefined} className={`relative mt-auto flex h-[43px] w-[62px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border shadow-sm ${card ? "mb-3" : ""}`} style={{ background: `linear-gradient(135deg, ${theme.scratch.base}, ${theme.scratch.highlight} 48%, ${theme.scratch.base})`, borderColor: theme.scratch.edge }}>
           <Image src="/images/scratch-templates/beauty-foil-nude.webp" alt="" fill sizes="64px" className="object-cover opacity-25 mix-blend-soft-light" />
-          <span className="relative z-10 px-1 text-[5px] font-semibold leading-tight text-white">À découvrir</span>
+          <span className={`relative z-10 px-1 font-semibold leading-tight text-white ${card ? "text-[7px]" : "text-[5px]"}`}>À découvrir</span>
         </span>
       </div>
     </div>

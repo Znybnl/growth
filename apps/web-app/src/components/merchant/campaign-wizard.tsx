@@ -335,12 +335,12 @@ function campaignTemplateGalleryLabel(templateId: GamePageTemplateId | undefined
 
 function CampaignTemplateArtwork({ gameType, industry, templateId }: { gameType: GameType; industry?: string | null; templateId: GamePageTemplateId }) {
   if (gameType === "wheel") {
-    if (isBeautyWheelTemplate(templateId)) return <BeautyWheelTemplateArtwork templateId={templateId} />;
-    if (templateId === "rose-institut" && isBeautyIndustry(industry)) return <SignatureEclatWheelArtwork />;
+    if (isBeautyWheelTemplate(templateId)) return <BeautyWheelTemplateArtwork templateId={templateId} card />;
+    if (templateId === "rose-institut" && isBeautyIndustry(industry)) return <SignatureEclatWheelArtwork card />;
     return <WheelTemplateThumbnail templateId={templateId} card />;
   }
-  if (isBeautyScratchTemplate(templateId)) return <BeautyScratchTemplateArtwork templateId={templateId} />;
-  if (travelScratchTheme(templateId)) return <TravelScratchTemplateArtwork templateId={templateId} />;
+  if (isBeautyScratchTemplate(templateId)) return <BeautyScratchTemplateArtwork templateId={templateId} card />;
+  if (travelScratchTheme(templateId)) return <TravelScratchTemplateArtwork templateId={templateId} card />;
   return <ScratchTemplateThumbnail templateId={templateId} card />;
 }
 

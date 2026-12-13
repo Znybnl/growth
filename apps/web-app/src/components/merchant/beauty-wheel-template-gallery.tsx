@@ -10,10 +10,11 @@ import { wheelButtonBackgroundForWhiteText } from "@/lib/wheel-button-contrast";
 import { textFontFamily } from "@/lib/format";
 import type { GamePageTemplateId } from "@/lib/types";
 import { DEFAULT_ROSE_INSTITUT_BACKGROUND_COLOR, DEFAULT_ROSE_INSTITUT_PRIMARY_COLOR, DEFAULT_ROSE_INSTITUT_SECONDARY_COLOR, DEFAULT_ROSE_INSTITUT_TEXT_COLOR } from "@/lib/campaign-defaults";
+import galleryMetrics from "./template-gallery-thumbnail-metrics.module.css";
 
 type BeautyTheme = (typeof BEAUTY_WHEEL_THEMES)[number];
 
-function BeautyWheelThumbnail({ theme }: { theme: BeautyTheme }) {
+function BeautyWheelThumbnail({ theme, card }: { theme: BeautyTheme; card: boolean }) {
   const colors = buildBeautyWheelSegmentColors(theme.id, 8, theme.primary, theme.secondary);
   const wedgeStops = colors
     .map((color, index) => `${color} ${index * 45}deg ${(index + 1) * 45}deg`)
@@ -25,7 +26,8 @@ function BeautyWheelThumbnail({ theme }: { theme: BeautyTheme }) {
   return (
     <div
       aria-hidden="true"
-      className="absolute bottom-[9%] left-1/2 z-10 grid -translate-x-1/2 place-items-center rounded-full border-[3px] p-[3px]"
+      data-gallery-art={card ? "wheel" : undefined}
+      className={`absolute ${card ? galleryMetrics.wheelBottomInset : "bottom-[5%]"} left-1/2 z-10 grid -translate-x-1/2 place-items-center rounded-full border-[3px] p-[3px]`}
       style={{ width: "76%", aspectRatio: "1", borderColor: ringColor, backgroundColor: theme.secondary, outline: theme.id === "beauty-pop" ? "none" : "2px solid white", boxShadow: `0 8px 22px color-mix(in srgb, ${theme.primary} 22%, transparent)` }}
     >
       <div
@@ -59,12 +61,13 @@ function BeautyThumbnailDecor({ theme }: { theme: BeautyTheme }) {
   );
 }
 
-function EclatWheelThumbnail() {
+function EclatWheelThumbnail({ card }: { card: boolean }) {
   return (
     <div
       aria-hidden="true"
       data-testid="eclat-thumbnail-wheel"
-      className="absolute bottom-[5%] left-1/2 z-10 grid -translate-x-1/2 place-items-center rounded-full border-[5px] border-white p-1 shadow-[0_9px_24px_rgba(222,103,151,0.18)]"
+      data-gallery-art={card ? "wheel" : undefined}
+      className={`absolute ${card ? galleryMetrics.wheelBottomInset : "bottom-[5%]"} left-1/2 z-10 grid -translate-x-1/2 place-items-center rounded-full border-[5px] border-white p-1 shadow-[0_9px_24px_rgba(222,103,151,0.18)]`}
       style={{ width: "76%", aspectRatio: "1", backgroundImage: `repeating-conic-gradient(from -22.5deg, ${DEFAULT_ROSE_INSTITUT_PRIMARY_COLOR} 0deg 45deg, ${DEFAULT_ROSE_INSTITUT_SECONDARY_COLOR} 45deg 90deg)` }}
     >
       <div className="relative size-full rounded-full border-2 border-[#e78ab0]/50">
@@ -77,28 +80,28 @@ function EclatWheelThumbnail() {
   );
 }
 
-export function BeautyWheelTemplateArtwork({ templateId }: { templateId: BeautyTheme["id"] }) {
+export function BeautyWheelTemplateArtwork({ templateId, card = false }: { templateId: BeautyTheme["id"]; card?: boolean }) {
   const theme = BEAUTY_WHEEL_THEMES.find((item) => item.id === templateId)!;
   const nativeBackground = beautyWheelDefaultBackground(theme.id, { mode: "color", color: theme.background });
   return (
     <div className={`relative flex h-full flex-col items-center overflow-hidden px-3 pt-3 text-center ${theme.id === "beauty-rose" ? "okado-rose-powder-surface" : ""}`}
       style={{ position: "relative", backgroundColor: theme.background, backgroundImage: nativeBackground ? "none" : beautyWheelBackground(theme.id, theme.background, theme.primary), color: theme.text }}>
       {nativeBackground ? <Image src={nativeBackground} alt="" fill sizes="320px" data-template-art={theme.id} className="pointer-events-none object-cover" /> : <BeautyThumbnailDecor theme={theme} />}
-      <div data-testid="beauty-thumbnail-logo" className="relative z-10 min-h-[18px] w-full text-[9px] font-semibold uppercase leading-[1.15] tracking-[0.06em]" style={{ color: beautyWheelLogoColor(theme.id) }}>Votre établissement<BeautyLogoRule color={beautyWheelLogoColor(theme.id)} /></div>
-      <div data-testid="template-sample-heading" className="relative z-10 mt-4 text-[20px] font-bold leading-[1.05]" style={{ fontFamily: textFontFamily(theme.font) }}>Jouez &amp; gagnez</div>
-      <div data-testid="template-sample-subtitle" className="relative z-10 mx-auto mt-2 max-w-[92%] text-[10px] leading-[1.2] opacity-90" style={theme.id === "beauty-pop" ? { color: beautyWheelLogoColor(theme.id) } : undefined}>De belles surprises vous attendent lors de votre prochaine visite</div>
-      <BeautyWheelThumbnail theme={theme} />
+      <div data-testid="template-sample-brand" className={`relative z-10 min-h-[18px] w-full font-semibold uppercase tracking-[0.06em] ${card ? galleryMetrics.brand : "text-[8px] leading-[1.15]"}`} style={{ color: beautyWheelLogoColor(theme.id) }}>Votre établissement<BeautyLogoRule color={beautyWheelLogoColor(theme.id)} /></div>
+      <div data-testid="template-sample-heading" className={`relative z-10 font-bold ${card ? galleryMetrics.wheelTitle : "mt-2 text-[18px] leading-[1.08]"}`} style={{ fontFamily: textFontFamily(theme.font) }}>Jouez &amp; gagnez</div>
+      <div data-testid="template-sample-subtitle" className={`relative z-10 mx-auto max-w-[92%] opacity-90 ${card ? galleryMetrics.wheelSubtitle : "mt-1 text-[8px] leading-[1.25]"}`} style={theme.id === "beauty-pop" ? { color: beautyWheelLogoColor(theme.id) } : undefined}>De belles surprises vous attendent lors de votre prochaine visite</div>
+      <BeautyWheelThumbnail theme={theme} card={card} />
     </div>
   );
 }
 
-export function SignatureEclatWheelArtwork() {
+export function SignatureEclatWheelArtwork({ card = false }: { card?: boolean }) {
   return (
     <div data-testid="eclat-thumbnail" className="relative flex h-full flex-col items-center overflow-hidden px-3 pt-3 text-center" style={{ background: DEFAULT_ROSE_INSTITUT_BACKGROUND_COLOR, color: DEFAULT_ROSE_INSTITUT_TEXT_COLOR }}>
-      <div data-testid="beauty-thumbnail-logo" className="relative z-10 min-h-[18px] w-full text-[9px] font-semibold uppercase leading-[1.15] tracking-[0.06em]">Votre établissement<BeautyLogoRule color="#003cb4" /></div>
-      <div data-testid="template-sample-heading" className="relative z-10 mt-4 font-playfair text-[20px] font-bold leading-[1.05]">Jouez &amp; gagnez</div>
-      <div data-testid="template-sample-subtitle" className="relative z-10 mx-auto mt-2 max-w-[92%] text-[10px] leading-[1.2] opacity-90">De belles surprises vous attendent lors de votre prochaine visite</div>
-      <EclatWheelThumbnail />
+      <div data-testid="template-sample-brand" className={`relative z-10 min-h-[18px] w-full font-semibold uppercase tracking-[0.06em] ${card ? galleryMetrics.brand : "text-[8px] leading-[1.15]"}`}>Votre établissement<BeautyLogoRule color="#003cb4" /></div>
+      <div data-testid="template-sample-heading" className={`relative z-10 font-playfair font-bold ${card ? galleryMetrics.wheelTitle : "mt-2 text-[18px] leading-[1.08]"}`}>Jouez &amp; gagnez</div>
+      <div data-testid="template-sample-subtitle" className={`relative z-10 mx-auto max-w-[92%] opacity-90 ${card ? galleryMetrics.wheelSubtitle : "mt-1 text-[8px] leading-[1.25]"}`}>De belles surprises vous attendent lors de votre prochaine visite</div>
+      <EclatWheelThumbnail card={card} />
     </div>
   );
 }

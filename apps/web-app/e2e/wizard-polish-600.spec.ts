@@ -236,7 +236,7 @@ test("@visual-1280 : miniatures fidèles Éclat et Moderne, accroches courtes et
     await expect(modern.getByTestId("modern-thumbnail-wheel").locator(".lucide-gift")).toHaveCount(8);
     await expect(modern.getByTestId("modern-thumbnail-wheel").locator(".lucide-pointer")).toHaveCount(1);
     for (const thumbnail of [eclat, modern]) {
-      await expect(thumbnail.getByTestId("template-sample-heading")).toHaveCSS("font-size", "18px");
+      await expect(thumbnail.getByTestId("template-sample-heading")).toHaveCSS("font-size", "20px");
       expect((await thumbnail.getByTestId("template-sample-heading").innerText()).length).toBeLessThan(20);
       expect((await thumbnail.getByTestId("template-sample-subtitle").innerText()).length).toBeGreaterThan(55);
       const copy = (await thumbnail.getByTestId("template-sample-subtitle").boundingBox())!;

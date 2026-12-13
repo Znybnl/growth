@@ -1,17 +1,18 @@
 import { BEAUTY_SCRATCH_TEMPLATES, type BeautyScratchTemplateId } from "@/lib/beauty-scratch-templates";
 import { GameTemplateCard } from "./game-template-card";
+import galleryMetrics from "./template-gallery-thumbnail-metrics.module.css";
 
-export function BeautyScratchTemplateArtwork({ templateId }: { templateId: BeautyScratchTemplateId }) {
+export function BeautyScratchTemplateArtwork({ templateId, card = false }: { templateId: BeautyScratchTemplateId; card?: boolean }) {
   const template = BEAUTY_SCRATCH_TEMPLATES.find((item) => item.id === templateId)!;
   return (
     <div aria-hidden="true" className="relative flex h-full items-center justify-center overflow-hidden bg-cover bg-center p-2"
       style={{ backgroundImage: `url("${template.background}")` }}>
       <div className="relative flex h-[84%] w-[66%] shrink-0 flex-col items-center overflow-hidden rounded-[11px] border border-white/80 bg-cover bg-center px-2 pb-2 pt-3 text-center shadow-[0_9px_22px_rgba(33,28,41,.2)]"
         style={{ backgroundImage: `url("${template.background}")`, color: template.text }}>
-        <span className={`${template.fontClass} max-w-full truncate text-[7px] font-semibold`}>Votre établissement</span>
-        <span className={`${template.fontClass} mt-4 max-w-full text-[14px] leading-[1.05]`}>Grattez &amp;<br />gagnez</span>
-        <span className="mt-2 max-w-full text-[6px] uppercase leading-tight tracking-[0.06em]">De belles surprises pour votre prochaine visite</span>
-        <span className="mt-2 block aspect-square w-[67%] shrink-0 rounded-full border border-white/90 bg-cover bg-center shadow-sm"
+        <span data-testid="template-sample-brand" className={`${template.fontClass} max-w-full truncate font-semibold ${card ? galleryMetrics.brand : "text-[5px]"}`}>Votre établissement</span>
+        <span data-testid="template-sample-heading" className={`${template.fontClass} max-w-full ${card ? galleryMetrics.ticketTitle : "mt-2 text-[12px] leading-[1.05]"}`}>Grattez &amp;<br />gagnez</span>
+        <span data-testid="template-sample-subtitle" className={`max-w-full uppercase tracking-[0.06em] leading-tight ${card ? galleryMetrics.ticketSubtitle : "mt-1 text-[4px]"}`}>De belles surprises pour votre prochaine visite</span>
+        <span data-testid={card ? "template-sample-ticket" : undefined} className={`${card ? "mt-auto mb-2" : "mt-2"} block aspect-square w-[67%] shrink-0 rounded-full border border-white/90 bg-cover bg-center shadow-sm`}
           style={{ backgroundImage: `url("${template.scratch.texture}")` }} />
       </div>
     </div>

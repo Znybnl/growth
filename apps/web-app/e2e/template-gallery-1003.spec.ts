@@ -43,7 +43,7 @@ test("la galerie s’ouvre à la création, reste repliée à la modification et
 });
 
 test("les cartes de modèle gardent leur format portrait et la grille s’adapte aux écrans", async ({ page }) => {
-  for (const [width, height, expectedColumns] of [[320, 740, 2], [390, 844, 2], [768, 1024, 3], [1280, 720, 3]] as const) {
+  for (const [width, height, expectedColumns] of [[320, 740, 2], [390, 844, 2], [768, 1024, 3], [1280, 720, 3], [1920, 1080, 4]] as const) {
     await page.setViewportSize({ width, height });
     await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=beauty-rose&business=beauty");
     await selectWizardStep(page, 2);
@@ -61,6 +61,77 @@ test("les cartes de modèle gardent leur format portrait et la grille s’adapte
     const gridColumns = await card.locator("..").evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length);
     expect(gridColumns).toBe(expectedColumns);
     await assertNoPageOverflow(page);
+  }
+});
+
+test("la miniature Sunset Drive agrandit ses textes et remonte la roue", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=retail");
+  await selectWizardStep(page, 2);
+
+  const gallery = page.locator("#wizard-appearance-templates");
+  await gallery.locator("summary").click();
+  await gallery.getByTestId("template-filter-thematic").click();
+  const card = gallery.getByRole("button", { name: /Sunset Drive/ });
+  const art = card.getByTestId("wheel-template-thumbnail-travel-sunset-drive");
+  await expect(art.getByTestId("template-sample-brand")).toHaveCSS("font-size", "9px");
+  await expect(art.getByTestId("template-sample-heading")).toHaveCSS("font-size", "20px");
+  await expect(art.getByTestId("template-sample-heading")).toHaveCSS("margin-top", "16px");
+  await expect(art.getByTestId("template-sample-subtitle")).toHaveCSS("font-size", "10px");
+  await expect(art.getByTestId("template-sample-subtitle")).toHaveCSS("margin-top", "8px");
+  await expect(art.locator('[data-gallery-art="wheel"]')).toHaveCSS("margin-bottom", "12px");
+});
+
+test("toutes les miniatures de roue harmonisent la typographie, les espacements et la garde basse", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=beauty");
+  await selectWizardStep(page, 2);
+
+  const gallery = page.locator("#wizard-appearance-templates");
+  await gallery.locator("summary").click();
+  const grid = gallery.getByTestId("template-gallery-grid");
+  const columns = await grid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
+  expect(columns).toBe(4);
+  await page.screenshot({ path: info.outputPath("roues-quatre-colonnes-1920x1080.png"), animations: "disabled" });
+
+  const cards = await grid.getByTestId("game-template-card").all();
+  expect(cards.length).toBeGreaterThan(10);
+  for (const card of cards) {
+    const art = card.getByTestId("game-template-art");
+    await expect(art.getByTestId("template-sample-brand")).toHaveCSS("font-size", "9px");
+    const heading = art.getByTestId("template-sample-heading");
+    await expect(heading).toHaveCSS("font-size", "20px");
+    await expect(heading).toHaveCSS("margin-top", "16px");
+    const subtitle = art.getByTestId("template-sample-subtitle");
+    await expect(subtitle).toHaveCSS("font-size", "10px");
+    await expect(subtitle).toHaveCSS("margin-top", "8px");
+    const wheel = art.locator('[data-gallery-art="wheel"]');
+    await expect(wheel).toBeVisible();
+    const [artBounds, wheelBounds] = await Promise.all([art.boundingBox(), wheel.boundingBox()]);
+    expect(Math.abs(artBounds!.y + artBounds!.height - wheelBounds!.y - wheelBounds!.height - 12)).toBeLessThanOrEqual(1);
+  }
+});
+
+test("toutes les miniatures de ticket harmonisent la typographie et les espacements", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=scratch-nude-classic&business=beauty");
+  await selectWizardStep(page, 2);
+
+  const gallery = page.locator("#wizard-appearance-templates");
+  await gallery.locator("summary").click();
+  const cards = await gallery.getByTestId("template-gallery-grid").getByTestId("game-template-card").all();
+  expect(cards.length).toBeGreaterThan(10);
+  for (const card of cards) {
+    const art = card.getByTestId("game-template-art");
+    await expect(art.getByTestId("template-sample-brand")).toHaveCSS("font-size", "9px");
+    const heading = art.getByTestId("template-sample-heading");
+    await expect(heading).toHaveCSS("font-size", "18px");
+    await expect(heading).toHaveCSS("margin-top", "16px");
+    const subtitleArt = art.getByTestId("template-sample-subtitle-art");
+    if (await subtitleArt.count()) continue;
+    const subtitle = art.getByTestId("template-sample-subtitle");
+    await expect(subtitle).toHaveCSS("font-size", "9px");
+    await expect(subtitle).toHaveCSS("margin-top", "8px");
   }
 });
 

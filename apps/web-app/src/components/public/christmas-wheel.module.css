@@ -107,13 +107,12 @@
 @media (prefers-reduced-motion: reduce) { .rotor { transition-duration: .1s; } }
 .thumbnailCard {
   position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center;
-  height: 100%; overflow: hidden; padding: 14px 12px 10px; text-align: center;
+  height: 100%; overflow: hidden; padding: 14px 12px 0; text-align: center;
 }
 .thumbnailCopy { position: relative; width: 100%; min-width: 0; z-index: 1; }
-.thumbnailBrand { font-size: 7px; line-height: 1.25; letter-spacing: .025em; opacity: .9; }
-.thumbnailTitle { margin-top: 9px; font-family: var(--font-bodoni), Georgia, serif; font-size: 19px; line-height: 1.03; }
-.thumbnailSubtitle { margin-top: 8px; font-family: var(--font-cormorant-garamond), Georgia, serif; font-size: 9px; font-weight: 600; line-height: 1.25; text-wrap: balance; }
-.thumbnailWheel { position: relative; width: min(80%, 190px); margin-top: auto; margin-bottom: 4px; z-index: 1; }
+.thumbnailTitle { font-family: var(--font-bodoni), Georgia, serif; }
+.thumbnailSubtitle { font-family: var(--font-cormorant-garamond), Georgia, serif; font-weight: 600; text-wrap: balance; }
+.thumbnailWheel { position: relative; width: min(80%, 190px); margin-top: auto; z-index: 1; }
 
 .sunsetTitle {
   width: 100%; margin: 0; padding: 0 12px;
