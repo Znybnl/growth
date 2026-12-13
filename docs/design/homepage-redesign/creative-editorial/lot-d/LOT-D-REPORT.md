@@ -9,7 +9,7 @@ Le lot D met en œuvre DA-11 (rentabilité et tarification) et DA-12 (FAQ, CTA f
 - **Production de référence :** `849ef317189961bc68321503b4db3c70e6ee7975`
 - **PR :** [#909 — refonte de la landing](https://github.com/Znybnl/growth/pull/909)
 
-Le SHA final de PR sera le commit de documentation qui accompagne ce rapport. Les captures applicatives ci-dessous correspondent au SHA applicatif testé, pas à une version intermédiaire.
+Le rapport et les preuves sont ajoutés à la branche de la PR après le commit applicatif. Les captures applicatives ci-dessous correspondent au SHA applicatif testé, pas à une version intermédiaire ; les commits documentaires ne changent pas ce code.
 
 ## Réalisations
 
@@ -96,7 +96,7 @@ Le benchmark a dû être relancé après un premier échec de démarrage (`spawn
 - La PR reste ouverte et non fusionnée. Elle n'est pas fusionnable actuellement à cause de conflits avec `main`; l'issue [#1002](https://github.com/Znybnl/growth/issues/1002) suit ce sujet.
 - Les issues de suivi restent ouvertes. Aucun auto-merge, clôture d'issue ou déploiement de production n'a été effectué.
 
-La préversion correspondant au SHA applicatif testé est `https://okado-index-f2wtzhdbl-pierrehbrunelle-8100s-projects.vercel.app/`. Le commit de documentation peut déclencher une nouvelle construction automatique ; le SHA de cette livraison et l'état de cette nouvelle préversion sont à confirmer après le push.
+La préversion vérifiée du code applicatif testé est `https://okado-index-f2wtzhdbl-pierrehbrunelle-8100s-projects.vercel.app/` : état READY, contenu du SHA `487ed67` et en-tête `X-Robots-Tag: noindex`. Le commit de preuves `c6c707c` n'a changé que les documents et captures. Sur ce HEAD, les deux checks Vercel (`growth` et `okado-index`) sont verts. L'API Vercel a refusé la lecture de la liste des déploiements (403) et le CLI n'est pas installé dans cet environnement ; le lien fourni ci-dessus est donc celui du déploiement applicatif READY effectivement vérifié, et non une URL devinée à partir du check.
 
 ## Écarts et feuille de route proposée pour la recette globale
 
