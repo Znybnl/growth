@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image, { getImageProps } from "next/image";
-import { ArrowRight, Check, CreditCard, Gift, Handshake, LockKeyhole, MapPin, Minus, QrCode, ScanLine } from "lucide-react";
+import { ArrowRight, Check, CreditCard, Gift, Handshake, LockKeyhole, Minus, QrCode, ScanLine } from "lucide-react";
 import merchantContactList from "../../../public/images/homepage/da-08-09/merchant/contacts-list.webp";
 import merchantContactListMobile from "../../../public/images/homepage/da-08-09/merchant/contacts-list-mobile.webp";
 import maisonSepiaPoster from "../../../public/images/homepage/hero/maison-sepia-poster-elegance.webp";
@@ -25,9 +25,9 @@ import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
 
 const vis11MobileImageProps = getImageProps({ src: vis11Mobile, alt: "", sizes: "calc(100vw - 40px)", quality: 82 }).props;
-const beautySectorMobileImageProps = getImageProps({ src: beautySectorMobile, alt: "", sizes: "35vw", quality: 82 }).props;
-const restaurantSectorMobileImageProps = getImageProps({ src: restaurantSectorMobile, alt: "", sizes: "35vw", quality: 82 }).props;
-const retailSectorMobileImageProps = getImageProps({ src: retailSectorMobile, alt: "", sizes: "35vw", quality: 82 }).props;
+const beautySectorMobileImageProps = getImageProps({ src: beautySectorMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
+const restaurantSectorMobileImageProps = getImageProps({ src: restaurantSectorMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
+const retailSectorMobileImageProps = getImageProps({ src: retailSectorMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
 
 export function HomeHero() {
   return (
@@ -390,7 +390,7 @@ export function SectorExamples() {
       action: "Explorer la beauté",
       image: beautySectorDesktop,
       mobileImageProps: beautySectorMobileImageProps,
-      alt: "Intérieur illustratif d’un institut de beauté avec table de soin et serviettes.",
+      alt: "Table de soin aménagée dans un institut de beauté.",
       variant: "beauty",
     },
     {
@@ -400,7 +400,7 @@ export function SectorExamples() {
       action: "Explorer la restauration",
       image: restaurantSectorDesktop,
       mobileImageProps: restaurantSectorMobileImageProps,
-      alt: "Intérieur illustratif d’un café lumineux avec tables, chaises et comptoir.",
+      alt: "Salle lumineuse avec tables dressées dans un café.",
       variant: "restaurant",
     },
     {
@@ -410,7 +410,7 @@ export function SectorExamples() {
       action: "Essayer le ticket boutique",
       image: retailSectorDesktop,
       mobileImageProps: retailSectorMobileImageProps,
-      alt: "Intérieur illustratif d’une boutique de prêt-à-porter.",
+      alt: "Allée et présentoirs d’une boutique indépendante.",
       variant: "retail",
     },
   ];
@@ -419,55 +419,68 @@ export function SectorExamples() {
     <section
       id="cas-usage"
       aria-labelledby="sectors-title"
-      className={styles.section + " " + styles.container}
+      className={`${styles.section} ${styles.sectorsSection}`}
     >
-      <header className={styles.sectorsHeader}>
-        <div>
-          <p className={styles.eyebrow}>Pour les commerces locaux</p>
-          <h2 id="sectors-title" className={`${styles.heading} ${styles.sectorsHeading}`}>
-            Pensé pour votre activité.
-          </h2>
+      <div className={styles.container}>
+        <header className={styles.sectorsHeader}>
+          <div>
+            <p className={styles.eyebrow}>Pour les commerces locaux</p>
+            <h2 id="sectors-title" className={`${styles.heading} ${styles.sectorsHeading}`}>
+              Pensé pour votre activité.
+            </h2>
+          </div>
+          <p className={styles.intro}>
+            Des animations et des récompenses à adapter à chaque établissement.
+          </p>
+        </header>
+        <div className={styles.sectorGrid}>
+          {sectors.map((sector) => (
+            <article key={sector.title} className={styles.sectorCard}>
+              <div className={styles.sectorArt}>
+                <picture>
+                  <source media="(max-width: 900px)" srcSet={sector.mobileImageProps.srcSet} sizes={sector.mobileImageProps.sizes} />
+                  <Image src={sector.image} alt={sector.alt} sizes="(min-width: 1200px) 370px, (min-width: 901px) 30vw, calc(100vw - 40px)" />
+                </picture>
+              </div>
+              <div className={styles.sectorCopy}>
+                <h3>{sector.title}</h3>
+                <p>{sector.text}</p>
+                <PrimaryButton
+                  href={sector.href}
+                  trackingName="explore_sector"
+                  trackingLocation="sectors"
+                  appearance="text"
+                  trackingVariant={sector.variant}
+                >
+                  {sector.action}
+                </PrimaryButton>
+              </div>
+            </article>
+          ))}
         </div>
-        <p className={styles.intro}>
-          Des animations et des récompenses à adapter à chaque établissement.
-        </p>
-      </header>
-      <div className={styles.sectorGrid}>
-        {sectors.map((sector) => (
-          <article key={sector.title} className={styles.sectorCard}>
-            <div className={styles.sectorArt}>
-              <picture>
-                <source media="(max-width: 700px)" srcSet={sector.mobileImageProps.srcSet} sizes={sector.mobileImageProps.sizes} />
-                <Image src={sector.image} alt={sector.alt} sizes="(min-width: 1200px) 370px, (min-width: 768px) 33vw, 36vw" />
-              </picture>
-            </div>
-            <div className={styles.sectorCopy}>
-              <h3>{sector.title}</h3>
-              <p>{sector.text}</p>
-              <PrimaryButton
-                href={sector.href}
-                trackingName="explore_sector"
-                trackingLocation="sectors"
-                appearance="text"
-                trackingVariant={sector.variant}
-              >
-                {sector.action}
-              </PrimaryButton>
-            </div>
-          </article>
-        ))}
       </div>
       <aside className={styles.sectorVisibilityCard} aria-labelledby="local-visibility-title">
-        <span className={styles.sectorVisibilityIcon} aria-hidden="true"><MapPin /><span><Check /></span></span>
-        <div>
-          <p className={styles.sectorVisibilityEyebrow}>Visibilité locale</p>
-          <h3 id="local-visibility-title">Renforcez votre visibilité locale sur Google.</h3>
-          <p className={styles.sectorVisibilityCopy}>
-            Proposez un lien vers votre fiche Google pour aider vos clients à
-            retrouver votre établissement et à partager librement leur
-            expérience. Les avis peuvent soutenir votre visibilité locale.
-          </p>
-          <p className={styles.sectorVisibilityNote}>
+        <div className={styles.localVisibilityContent}>
+          <div className={styles.localVisibilityCopy} data-testid="local-visibility-copy">
+            <p className={styles.sectorVisibilityEyebrow}>Visibilité locale</p>
+            <h3 id="local-visibility-title">Renforcez votre visibilité locale sur Google.</h3>
+            <p className={styles.sectorVisibilityCopy}>
+              Proposez un lien vers votre fiche Google pour aider vos clients à
+              retrouver votre établissement et à partager librement leur
+              expérience. Les avis peuvent soutenir votre visibilité locale.
+            </p>
+          </div>
+          <figure className={styles.localVisibilityIllustration} aria-hidden="true" data-testid="local-visibility-art">
+            <Image
+              src="/images/homepage/creative-editorial/local-visibility-editorial.svg"
+              alt=""
+              width={820}
+              height={600}
+              sizes="(min-width: 1200px) 520px, (min-width: 768px) 45vw, calc(100vw - 40px)"
+              data-testid="local-visibility-illustration"
+            />
+          </figure>
+          <p className={styles.sectorVisibilityNote} data-testid="local-visibility-note">
             Les avis restent facultatifs. Ils ne conditionnent ni la participation
             au jeu ni l’obtention d’un cadeau.
           </p>

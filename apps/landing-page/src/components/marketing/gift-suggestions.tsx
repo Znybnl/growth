@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { demoSectors, type DemoSector } from "@/lib/demo-examples";
 import { captureMarketingEvent } from "@/lib/marketing-analytics";
 import { PrimaryButton } from "./primary-button";
@@ -50,9 +50,9 @@ const examples: Record<DemoSector, { title: string; note: string; guide?: string
 };
 
 const rewardMobileImageProps = {
-  restaurant: getImageProps({ src: cafeRewardMobile, alt: "", sizes: "35vw", quality: 82 }).props,
-  beauty: getImageProps({ src: beautyRewardMobile, alt: "", sizes: "35vw", quality: 82 }).props,
-  boutique: getImageProps({ src: boutiqueRewardMobile, alt: "", sizes: "35vw", quality: 82 }).props,
+  restaurant: getImageProps({ src: cafeRewardMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
+  beauty: getImageProps({ src: beautyRewardMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
+  boutique: getImageProps({ src: boutiqueRewardMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
 };
 
 export function GiftSuggestions() {
@@ -63,7 +63,7 @@ export function GiftSuggestions() {
       label: "Restauration",
       title: "Dessert offert",
       copy: "Un cadeau pour une prochaine visite, selon les conditions de votre établissement.",
-      alt: "Cappuccino et tartelette servis sur une table de café.",
+      alt: "Cappuccino et tartelette servis dans un café.",
       desktop: cafeReward,
       mobileProps: rewardMobileImageProps.restaurant,
     },
@@ -71,7 +71,7 @@ export function GiftSuggestions() {
       label: "Beauté",
       title: "Un produit de soin offert",
       copy: "Un produit découverte sélectionné par l’institut, selon le stock disponible et les conditions choisies.",
-      alt: "Coffret de soins avec sérum et crème présenté à la cliente.",
+      alt: "Coffret contenant un sérum et une crème de soin.",
       desktop: beautyReward,
       mobileProps: rewardMobileImageProps.beauty,
     },
@@ -79,7 +79,7 @@ export function GiftSuggestions() {
       label: "Boutique",
       title: "Un produit découverte",
       copy: "Un petit cadeau pour accompagner un prochain achat, dans la limite du stock prévu.",
-      alt: "Une commerçante remet un paquet cadeau à une cliente dans sa boutique.",
+      alt: "Un paquet cadeau remis à une cliente dans une boutique.",
       desktop: boutiqueReward,
       mobileProps: rewardMobileImageProps.boutique,
     },
@@ -99,8 +99,8 @@ export function GiftSuggestions() {
             <article key={reward.label} className={styles.giftRewardCard}>
               <figure>
                 <picture>
-                  <source media="(max-width: 600px)" srcSet={reward.mobileProps.srcSet} sizes={reward.mobileProps.sizes} />
-                  <Image src={reward.desktop} alt={reward.alt} sizes="(min-width: 1200px) 350px, (min-width: 768px) 30vw, 82vw" />
+                  <source media="(max-width: 900px)" srcSet={reward.mobileProps.srcSet} sizes={reward.mobileProps.sizes} />
+                  <Image src={reward.desktop} alt={reward.alt} sizes="(min-width: 1200px) 360px, (min-width: 901px) 31vw, calc(100vw - 40px)" />
                 </picture>
                 <figcaption className={styles.giftRewardCopy}>
                   <span>{reward.label}</span>
@@ -116,7 +116,6 @@ export function GiftSuggestions() {
           <div className={styles.giftLibrary}>
             <div className={styles.giftLibraryHeading}>
               <div><p className={styles.giftBandEyebrow}>La bibliothèque de récompenses</p><h3>Quelques idées à adapter</h3></div>
-              <span>{example.title}</span>
             </div>
             <div className={styles.giftChoices} role="group" aria-label="Activité des exemples de lots">
               {demoSectors.map(item => <button key={item.id} type="button" aria-pressed={sector === item.id} onClick={() => {
@@ -124,33 +123,38 @@ export function GiftSuggestions() {
                 captureMarketingEvent("marketing_cta_clicked", { cta: "select_gift_sector", location: "gift_suggestions", variant: item.id, destination: "/" });
               }}>{item.id === "beauty" ? "Beauté" : item.id === "restaurant" ? "Restaurant" : "Commerce"}</button>)}
             </div>
-            <div aria-live="polite" aria-atomic="true">
-              {example.suggestions.map(item => (
-                <div key={item.name} className={styles.suggestion} data-testid="gift-suggestion">
-                  <div className={styles.suggestionHead}><strong>{item.name}</strong>{item.probability ? <span>{item.probability}</span> : null}</div>
-                  <p>{item.condition}{item.cost ? <><br />Coût estimé pour l’établissement : {item.cost}.</> : null}</p>
-                </div>
-              ))}
-              <p className={`${styles.note} mt-4`}>{example.note}</p>
-            </div>
+            <p className={`${styles.note} ${styles.giftLibraryNote}`}>{example.note}</p>
+            <aside className={styles.giftControlPanel} aria-labelledby="gift-control-title">
+              <p className={styles.giftBandEyebrow}>Vous gardez le dernier mot</p>
+              <h4 id="gift-control-title">Des réglages adaptés à votre activité.</h4>
+              <p>Les idées ne s’activent pas automatiquement. Dans votre jeu, vous définissez vos propres valeurs et conditions pour chaque lot.</p>
+              <ul>
+                <li><Check aria-hidden="true" /><span><strong>Coût estimé</strong> par récompense</span></li>
+                <li><Check aria-hidden="true" /><span><strong>Probabilité</strong> d’attribution</span></li>
+                <li><Check aria-hidden="true" /><span><strong>Stock</strong> disponible</span></li>
+                <li><Check aria-hidden="true" /><span><strong>Conditions</strong> d’utilisation</span></li>
+              </ul>
+            </aside>
             <div className={styles.giftActions}>
               <PrimaryButton href={`#demo-${sector}`} trackingName="sector_demo" trackingLocation="gift_suggestions" trackingVariant={sector} appearance="text">Essayer cet univers</PrimaryButton>
               {example.guide ? <Link href={example.guide} className={styles.giftGuide}>Choisir les lots et leurs conditions <ArrowRight size={14} aria-hidden="true" /></Link> : null}
             </div>
           </div>
 
-          <aside className={styles.giftControlPanel} aria-labelledby="gift-control-title">
-            <span className={styles.giftControlIcon}><SlidersHorizontal aria-hidden="true" /></span>
-            <p className={styles.giftBandEyebrow}>Vous gardez le dernier mot</p>
-            <h3 id="gift-control-title">Des réglages adaptés à votre activité.</h3>
-            <p>Les idées ne s’activent pas automatiquement. Dans votre jeu, vous définissez vos propres valeurs et conditions pour chaque lot.</p>
-            <ul>
-              <li><Check aria-hidden="true" /><span><strong>Coût estimé</strong> par récompense</span></li>
-              <li><Check aria-hidden="true" /><span><strong>Probabilité</strong> d’attribution</span></li>
-              <li><Check aria-hidden="true" /><span><strong>Stock</strong> disponible</span></li>
-              <li><Check aria-hidden="true" /><span><strong>Conditions</strong> d’utilisation</span></li>
-            </ul>
-          </aside>
+          <div className={styles.giftSuggestionsPanel}>
+            <div className={styles.giftSuggestionsHeading}>
+              <p>Exemples pour</p>
+              <h4>{example.title}</h4>
+            </div>
+            <div aria-live="polite" aria-atomic="true" aria-label={`Suggestions pour ${example.title}`}>
+              {example.suggestions.map(item => (
+                <div key={item.name} className={styles.suggestion} data-testid="gift-suggestion">
+                  <div className={styles.suggestionHead}><strong>{item.name}</strong><span>{item.probability}</span></div>
+                  <p>{item.condition}<br />Coût estimé pour l’établissement : {item.cost}.</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

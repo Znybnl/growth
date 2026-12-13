@@ -952,6 +952,151 @@
 @media (prefers-reduced-motion: reduce) {
   .finalSecondary { transition: none; }
 }
+
+/* Creative Editorial — lot C : photos de récompenses, secteurs et visibilité locale. */
+.gifts { background: transparent; border: 0; }
+.giftHeader { display: grid; max-width: 1120px; grid-template-columns: minmax(0, 1fr) minmax(280px, .7fr); align-items: end; gap: 8px clamp(36px, 7vw, 100px); margin: 0 auto clamp(34px, 5vw, 58px); text-align: left; }
+.giftHeader > .eyebrow { grid-column: 1; grid-row: 1; }
+.giftHeader .heading { grid-column: 1; grid-row: 2; max-width: 14ch; margin: 8px 0 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(2.625rem, 5vw, 4.25rem); font-weight: 800; letter-spacing: -.065em; line-height: 1.02; text-align: left; }
+.giftHeader .intro { grid-column: 2; grid-row: 1 / span 2; max-width: 35ch; margin: 0 0 4px; color: #514457; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.0625rem, 1.45vw, 1.25rem); line-height: 1.65; }
+.giftExamples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: clamp(20px, 2.4vw, 34px); }
+.giftRewardCard { min-width: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.giftRewardCard figure { display: flex; min-height: 100%; flex-direction: column; margin: 0; }
+.giftRewardCard picture { display: block; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 13px; background: #e9e1eb; }
+.giftRewardCard picture img { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; border-radius: inherit; object-fit: cover; object-position: center; }
+.giftRewardCopy { flex: 1; padding: 17px 0 0; }
+.giftRewardCopy > span { color: #6c00f6; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .75rem; font-weight: 800; letter-spacing: .12em; line-height: 1.4; text-transform: uppercase; }
+.giftRewardCopy h3 { margin: 7px 0 7px; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.2rem, 1.65vw, 1.45rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.2; }
+.giftRewardCopy p { max-width: 34ch; margin: 0; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .9375rem; line-height: 1.6; }
+.giftDecisionBand { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: stretch; gap: clamp(28px, 4vw, 56px); margin-top: clamp(54px, 7vw, 88px); padding: clamp(28px, 4.2vw, 54px); border: 0; border-radius: 26px; background: #cbb5fa; }
+.giftLibrary { min-width: 0; padding: 0; border: 0; background: transparent; }
+.giftLibraryHeading { display: block; margin: 0 0 22px; }
+.giftLibraryHeading h3 { max-width: 14ch; margin: 8px 0 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.75rem, 2.6vw, 2.35rem); font-weight: 800; letter-spacing: -.05em; line-height: 1.08; }
+.giftBandEyebrow { margin: 0; color: #49128c; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .75rem; font-weight: 800; letter-spacing: .11em; line-height: 1.45; text-transform: uppercase; }
+.giftChoices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 17px; }
+.giftChoices button { min-width: 0; min-height: 48px; padding: 9px 10px; border: 1px solid rgb(33 19 38 / .24); border-radius: 999px; background: #f0e9fc; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .875rem; font-weight: 700; line-height: 1.25; cursor: pointer; }
+.giftChoices button[aria-pressed="true"] { border-color: #211326; background: #211326; color: #faf7f2; }
+.giftChoices button:focus-visible { outline: 3px solid #6c00f6; outline-offset: 3px; }
+.giftLibrary .giftLibraryNote { max-width: 58ch; margin: 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .8125rem; line-height: 1.55; }
+.giftControlPanel { display: block; padding: 20px 0 0; border: 0; border-top: 1px solid rgb(33 19 38 / .2); border-radius: 0; margin-top: 22px; background: transparent; color: #211326; }
+.giftControlPanel .giftBandEyebrow { color: #49128c; }
+.giftControlPanel h4 { max-width: 24ch; margin: 7px 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.25rem, 1.7vw, 1.5rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.2; }
+.giftControlPanel > p:not(.giftBandEyebrow) { max-width: 53ch; margin: 0; color: #403347; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .875rem; line-height: 1.55; }
+.giftControlPanel ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 14px; margin: 17px 0 0; padding: 0; list-style: none; }
+.giftControlPanel li { display: flex; align-items: flex-start; gap: 7px; color: #34233d; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .8125rem; line-height: 1.45; }
+.giftControlPanel li svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 1px; color: #49128c; }
+.giftControlPanel li strong { color: #211326; }
+.giftActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 21px; }
+.giftActions > a { min-height: 44px; }
+.giftActions > a[href^="#demo-"] { color: #49128c; background: transparent; }
+.giftActions > a[href^="#demo-"]:hover { color: #211326; background: #f0e9fc; }
+.giftGuide { color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .8125rem; font-weight: 650; }
+.giftSuggestionsPanel { min-width: 0; align-self: stretch; padding: clamp(22px, 3.2vw, 40px); border-radius: 19px; background: #f0e9fc; }
+.giftSuggestionsHeading { margin-bottom: 12px; }
+.giftSuggestionsHeading p { margin: 0 0 4px; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .75rem; font-weight: 700; letter-spacing: .08em; line-height: 1.4; text-transform: uppercase; }
+.giftSuggestionsHeading h4 { margin: 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.5rem, 2.3vw, 2rem); font-weight: 800; letter-spacing: -.05em; line-height: 1.15; }
+.suggestion { display: block; padding: 18px 0; border: 0; border-bottom: 1px solid rgb(33 19 38 / .16); }
+.suggestion:last-child { padding-bottom: 0; border-bottom: 0; }
+.suggestionHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.suggestionHead strong { color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: 1.0625rem; font-weight: 800; line-height: 1.35; }
+.suggestionHead span { flex: 0 0 auto; padding: 4px 9px; border-radius: 999px; background: #6c00f6; color: #fff; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .8125rem; font-weight: 750; line-height: 1.35; white-space: nowrap; }
+.suggestion p { margin: 7px 0 0; color: #514457; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .875rem; line-height: 1.55; }
+
+.sectorsSection { padding-bottom: 0; }
+.sectorsHeader { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .72fr); align-items: end; gap: clamp(38px, 7vw, 100px); margin-bottom: clamp(28px, 4vw, 42px); }
+.sectorsHeading { max-width: 14ch; margin: 9px 0 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(2.5rem, 4.8vw, 4rem); font-weight: 800; letter-spacing: -.065em; line-height: 1.02; }
+.sectorsHeader .intro { max-width: 34ch; margin: 0 0 4px; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.0625rem, 1.45vw, 1.25rem); line-height: 1.65; }
+.sectorGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: clamp(20px, 2.4vw, 34px); margin-top: 0; }
+.sectorCard { display: flex; min-width: 0; flex-direction: column; gap: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; }
+.sectorArt { display: block; min-width: 0; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 13px; background: transparent; }
+.sectorArt picture { display: block; width: 100%; height: 100%; }
+.sectorArt img { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.sectorCopy { display: flex; flex: 1; flex-direction: column; padding: 17px 0 0; }
+.sectorCopy h3 { margin: 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.2rem, 1.65vw, 1.45rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.22; }
+.sectorCopy p { margin: 8px 0 0; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .9375rem; line-height: 1.6; }
+.sectorCopy > a { align-self: flex-start; min-height: 44px; margin-top: 8px; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .875rem; }
+
+.sectorVisibilityCard { display: block; width: 100%; margin: clamp(72px, 9vw, 116px) 0 0; padding: clamp(42px, 7vw, 90px) 20px; border: 0; border-radius: 0; background: #d9ef98; box-shadow: none; }
+.localVisibilityContent { display: grid; width: min(100%, 1160px); grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-areas: "copy art" "note art"; align-items: center; gap: 0 clamp(30px, 6vw, 84px); margin-inline: auto; }
+.localVisibilityCopy { grid-area: copy; max-width: 510px; }
+.sectorVisibilityEyebrow { margin: 0 0 12px; color: #49128c; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .75rem; font-weight: 800; letter-spacing: .13em; line-height: 1.4; text-transform: uppercase; }
+.sectorVisibilityCard h3 { margin: 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(2.45rem, 4.4vw, 4.1rem); font-weight: 800; letter-spacing: -.065em; line-height: 1.02; text-wrap: balance; }
+.sectorVisibilityCopy { max-width: 42ch; margin: 17px 0 0; color: #39412b; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1rem, 1.35vw, 1.125rem); line-height: 1.65; }
+.localVisibilityIllustration { grid-area: art; min-width: 0; margin: 0; }
+.localVisibilityIllustration img { display: block; width: 100%; height: auto; }
+.sectorVisibilityNote { grid-area: note; max-width: 43rem; margin: 23px 0 0; padding: 4px 0 4px 15px; border: 0; border-left: 3px solid #49128c; color: #303b23; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .9375rem; font-weight: 700; line-height: 1.55; }
+
+@media (max-width: 1023px) {
+  .giftDecisionBand { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+}
+@media (max-width: 900px) {
+  .giftHeader, .sectorsHeader { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .giftHeader > .eyebrow, .giftHeader .heading, .giftHeader .intro { grid-column: 1; }
+  .giftHeader > .eyebrow { grid-row: 1; }
+  .giftHeader .heading { grid-row: 2; }
+  .giftHeader .intro { grid-row: 3; max-width: 52ch; margin: 7px 0 0; }
+  .giftExamples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
+  .giftRewardCard:nth-child(3) { grid-column: 1 / -1; width: calc(50% - 10px); justify-self: center; }
+  .giftRewardCard picture, .giftRewardCard picture img { aspect-ratio: 16 / 10; }
+  .giftDecisionBand { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 50px; }
+  .giftLibrary { max-width: 700px; }
+  .giftSuggestionsPanel { width: 100%; }
+  .sectorGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 22px; }
+  .sectorCard:nth-child(3) { grid-column: 1 / -1; width: calc(50% - 11px); justify-self: center; }
+  .sectorsHeading { max-width: 17ch; font-size: clamp(2.5rem, 6vw, 3.5rem); }
+  .sectorsHeader .intro { max-width: 52ch; margin: 4px 0 0; }
+  .localVisibilityContent { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 30px; }
+  .sectorVisibilityCard h3 { font-size: clamp(2.25rem, 5vw, 3.4rem); }
+}
+@media (max-width: 767px) {
+  .giftHeader { margin-bottom: 28px; }
+  .giftHeader .heading { max-width: 12ch; font-size: clamp(2.35rem, 9vw, 3.3rem); }
+  .giftHeader .intro { font-size: 1rem; }
+  .giftExamples { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .giftRewardCard:nth-child(3) { grid-column: auto; width: auto; }
+  .giftRewardCard picture, .giftRewardCard picture img { aspect-ratio: 16 / 10; }
+  .giftRewardCard:first-child picture img { object-position: center 78%; }
+  .giftRewardCopy { padding-top: 13px; }
+  .giftRewardCopy h3 { font-size: 1.25rem; }
+  .giftDecisionBand { gap: 23px; margin-top: 42px; padding: 23px 20px; border-radius: 20px; }
+  .giftLibraryHeading { margin-bottom: 17px; }
+  .giftLibraryHeading h3 { font-size: 1.85rem; }
+  .giftChoices { gap: 7px; }
+  .giftChoices button { min-height: 46px; padding: 8px 7px; font-size: .8125rem; }
+  .giftControlPanel ul { gap: 10px 8px; }
+  .giftControlPanel li { font-size: .75rem; }
+  .giftActions { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .giftActions > a { min-height: 44px; }
+  .giftSuggestionsPanel { padding: 21px 18px; border-radius: 16px; }
+  .suggestion { padding-block: 16px; }
+  .suggestionHead strong { font-size: 1rem; }
+  .suggestion p { font-size: .8125rem; }
+  .sectorsSection { padding-top: 60px; }
+  .sectorsHeading { font-size: clamp(2.2rem, 9vw, 3.25rem); }
+  .sectorsHeader .intro { font-size: 1rem; }
+  .sectorGrid { grid-template-columns: minmax(0, 1fr); gap: 31px; }
+  .sectorCard:nth-child(3) { grid-column: auto; width: auto; }
+  .sectorArt { aspect-ratio: 16 / 10; border-radius: 11px; }
+  .sectorCopy { padding-top: 13px; }
+  .sectorCopy h3 { font-size: 1.25rem; }
+  .sectorCopy p { margin-top: 6px; font-size: .875rem; }
+  .sectorCopy > a { margin-top: 5px; }
+  .sectorVisibilityCard { margin-top: 62px; padding: 38px 20px; }
+  .localVisibilityContent { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "art" "note"; gap: 0; }
+  .sectorVisibilityCard h3 { max-width: 15ch; font-size: clamp(2.2rem, 9vw, 3.2rem); }
+  .sectorVisibilityCopy { margin-top: 12px; font-size: 1rem; }
+  .localVisibilityIllustration { width: min(100%, 520px); justify-self: center; margin-top: 18px; }
+  .sectorVisibilityNote { margin-top: 12px; padding-left: 12px; font-size: .875rem; }
+}
+@media (max-width: 359px) {
+  .giftDecisionBand { padding: 20px 16px; }
+  .giftChoices { grid-template-columns: minmax(0, 1fr); }
+  .giftChoices button { width: 100%; min-height: 46px; padding-inline: 12px; font-size: .875rem; }
+  .giftControlPanel ul { grid-template-columns: minmax(0, 1fr); }
+  .giftSuggestionsPanel { padding-inline: 15px; }
+  .suggestionHead { flex-wrap: wrap; }
+  .sectorVisibilityCard { padding-inline: 16px; }
+}
 .merchantEditorLayout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); gap:clamp(24px,4vw,60px); align-items:center; }
 .merchantEditorLayout > div > p { color:#594b60; line-height:1.6; }
 .merchantEditorScene { position:relative; isolation:isolate; display:grid; grid-template-columns: 1fr 1.3fr; align-items:center; min-height:340px; margin:0; padding:24px; }

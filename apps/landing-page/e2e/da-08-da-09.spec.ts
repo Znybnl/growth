@@ -78,7 +78,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await expect(merchant.getByRole("img", { name: /Liste Okado des contacts et gains/ })).toBeVisible();
 
   await expect(gifts.getByRole("heading", { level: 2 })).toHaveText("Votre budget, vos règles.");
-  await expect(gifts.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /playfairDisplay/i);
+  await expect(gifts.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /Manrope/i);
   await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" }).locator("article")).toHaveCount(3);
   await expect(gifts.locator("article h3")).toHaveText(["Dessert offert", "Un produit de soin offert", "Un produit découverte"]);
   await expect(gifts.getByRole("heading", { name: "Des réglages adaptés à votre activité." })).toBeVisible();

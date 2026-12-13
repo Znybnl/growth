@@ -24,10 +24,12 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     const cards = sectors.locator("article");
     const images = cards.locator("img");
     await expect(images).toHaveCount(3);
+    const rewardImages = page.locator("#fonctionnalites [role='region'][aria-label='Exemples de cadeaux selon votre activité'] img");
+    await expect(rewardImages).toHaveCount(3);
     for (const [index, alt] of [
-      "Intérieur illustratif d’un institut de beauté avec table de soin et serviettes.",
-      "Intérieur illustratif d’un café lumineux avec tables, chaises et comptoir.",
-      "Intérieur illustratif d’une boutique de prêt-à-porter.",
+      "Table de soin aménagée dans un institut de beauté.",
+      "Salle lumineuse avec tables dressées dans un café.",
+      "Allée et présentoirs d’une boutique indépendante.",
     ].entries()) {
       const image = images.nth(index);
       await expect(image).toHaveAttribute("alt", alt);
@@ -39,6 +41,13 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await expect(sectors.getByRole("link", { name: /Essayer le ticket boutique/ })).toHaveAttribute("href", "#demo-retail");
     await expect(sectors).toContainText("visibilité locale");
     await expect(sectors).toContainText("Les avis restent facultatifs. Ils ne conditionnent ni la participation au jeu ni l’obtention d’un cadeau.");
+    const localVisibility = sectors.locator("[aria-labelledby='local-visibility-title']");
+    await expect(localVisibility.getByRole("heading", { level: 3 })).toHaveText("Renforcez votre visibilité locale sur Google.");
+    await expect(localVisibility).toContainText("Proposez un lien vers votre fiche Google pour aider vos clients à retrouver votre établissement et à partager librement leur expérience. Les avis peuvent soutenir votre visibilité locale.");
+    await expect(localVisibility).not.toContainText(/\d+\s*(?:avis|étoiles?)|[★☆]/i);
+    await expect(localVisibility.getByTestId("local-visibility-illustration")).toHaveAttribute("src", "/images/homepage/creative-editorial/local-visibility-editorial.svg");
+    await expect(localVisibility.getByTestId("local-visibility-illustration")).toHaveAttribute("alt", "");
+    await expect(localVisibility.getByRole("heading", { level: 3 })).toHaveCSS("font-family", /Manrope/i);
 
     await page.goto("/#demo-beauty");
     const demo = page.locator("#demo");
@@ -62,6 +71,20 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
       if (width <= 600) {
         const mobileSources = await images.evaluateAll(nodes => nodes.map(node => (node as HTMLImageElement).currentSrc));
         expect(mobileSources.every(src => src.includes("vis-3")), `source mobile du secteur à ${width}px`).toBe(true);
+        await expect(rewardImages.first()).toHaveCSS("object-position", "50% 78%");
+      }
+      const localCopy = await localVisibility.getByTestId("local-visibility-copy").boundingBox();
+      const localArt = await localVisibility.getByTestId("local-visibility-art").boundingBox();
+      const localNote = await localVisibility.getByTestId("local-visibility-note").boundingBox();
+      expect(localCopy).not.toBeNull();
+      expect(localArt).not.toBeNull();
+      expect(localNote).not.toBeNull();
+      if (width <= 600) {
+        expect(localArt!.y).toBeGreaterThanOrEqual(localCopy!.y + localCopy!.height);
+        expect(localNote!.y).toBeGreaterThanOrEqual(localArt!.y + localArt!.height - 1);
+      } else {
+        expect(localArt!.x).toBeGreaterThan(localCopy!.x);
+        expect(localArt!.width).toBeGreaterThan(300);
       }
       if ([1440, 768, 390, 320].includes(width)) {
         await sectors.screenshot({ path: testInfo.outputPath(`sectors-${width}.png`), animations: "disabled" });
