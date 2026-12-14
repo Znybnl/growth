@@ -39,7 +39,7 @@ for (const admin of [false, true]) for (const active of [false, true]) {
     await expect(dialog.getByRole("button")).toHaveCount(3); // two actions + close
     await expect(dialog.getByText("QR de test", { exact: true })).toHaveCount(0);
     await expect(dialog).not.toContainText("Testez le parcours");
-    await expect(dialog.getByRole("link", { name: "Personnaliser l’affiche", exact: true })).toHaveAttribute("href", `/${admin ? "admin/" : ""}campaigns/${id}/poster`);
+    await expect(dialog.getByRole("link", { name: "Créer des supports visuels", exact: true })).toHaveAttribute("href", `/${admin ? "admin/" : ""}campaigns/${id}/visuals`);
     expect(requests).toHaveLength(1);
     expect(new URL(requests[0]).search).toBe("?inline=1");
     expect(downloads).toBe(0);
