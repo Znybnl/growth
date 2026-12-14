@@ -47,6 +47,8 @@ test("les SVG portrait et carré conservent leurs dimensions et reçoivent le QR
     assert.match(svg, /<text id="label-right-1"[^>]*>BATTERIE<\/text>/);
     assert.match(svg, /<text id="label-bottom-2"[^>]*>SURPRISES<\/text>/);
     assert.match(svg, /<image id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
+    assert.match(templates[format], /\.plv-headline[^}]*font-weight: 600; letter-spacing: 0px;/);
+    assert.match(svg, new RegExp(`<text id="headline-1"[^>]*textLength="${Math.round(dimensions.width * 0.95)}" lengthAdjust="spacingAndGlyphs">`));
     assert.match(svg, /MAISON/);
     assert.match(svg, /&amp; FILS/);
     assert.doesNotMatch(svg, /example\.com|qr-modules/);
@@ -87,6 +89,8 @@ test("l’affiche cadeau utilise la zone image du SVG comme emplacement du logo"
   });
 
   assert.match(svg, /<image id="logo-image"[^>]*visibility="hidden"/);
+  assert.match(svg, /<rect id="background"[^>]*fill="#F8F5EC"/);
+  assert.match(svg, /<image id="photo"[^>]*opacity="0\.65"/);
   assert.match(svg, /<text id="merchant-logo"[^>]*x="397"[^>]*>[\s\S]*>VOTRE<\/tspan><tspan[^>]*>ENSEIGNE<\/tspan><\/text>/);
   assert.match(svg, /<image id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
 });

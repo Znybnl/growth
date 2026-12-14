@@ -6,7 +6,7 @@
       .plv-text { fill: currentColor; text-anchor: middle;
         font-family: Anton, Impact, 'Noto Sans Display', 'DejaVu Sans', 'Arial Narrow', sans-serif;
         font-weight: 900; }
-      .plv-headline { font-family: Impact, "Arial Narrow", Arial, sans-serif; font-size: 96px; font-weight: 700; letter-spacing: 0px; }
+      .plv-headline { font-family: Impact, "Arial Narrow", Arial, sans-serif; font-size: 96px; font-weight: 600; letter-spacing: 0px; }
       .plv-label { font-family: Impact, "Arial Narrow", Arial, sans-serif; font-size: 40px; }
       .plv-arrow { fill: none; stroke: currentColor; stroke-width: 5;
         stroke-linecap: round; stroke-linejoin: round; }

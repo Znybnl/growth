@@ -62,7 +62,7 @@ function replaceTextElement(svg: string, id: string, value: string, y: number, f
   return svg.replace(pattern, () => `${openingTag}${content}${match[2]}`);
 }
 
-function replaceAutoWrappedTextElement(svg: string, id: string, value: string, y: number, fontSize?: number, maxWidth?: number) {
+function replaceAutoWrappedTextElement(svg: string, id: string, value: string, y: number, fontSize?: number, maxWidth?: number, targetWidth?: number) {
   const pattern = textPattern(id);
   const match = svg.match(pattern);
   if (!match) return svg;
@@ -73,7 +73,9 @@ function replaceAutoWrappedTextElement(svg: string, id: string, value: string, y
   openingTag = openingTag.replace(/\s+y="[\d.]+"/, ` y="${y}"`);
   openingTag = openingTag.replace(/\s+display="none"/, "");
   if (!value) openingTag = openingTag.replace(">", ' display="none">');
-  if (value && fontSize && maxWidth) {
+  if (value && targetWidth) {
+    openingTag = openingTag.replace(">", ` textLength="${Math.round(targetWidth)}" lengthAdjust="spacingAndGlyphs">`);
+  } else if (value && fontSize && maxWidth) {
     openingTag = openingTag.replace(">", ` textLength="${textLength(value, fontSize, maxWidth)}" lengthAdjust="spacingAndGlyphs">`);
   }
   return svg.replace(pattern, () => `${openingTag}${escapeXml(value.toLocaleUpperCase("fr-FR"))}${match[2]}`);
@@ -170,6 +172,16 @@ function tintBackground(svg: string, color: string, useExactColor: boolean, tint
   });
 }
 
+function setElementOpacity(svg: string, id: string, opacity: number) {
+  const pattern = new RegExp(`(<(?:image|rect)\\b[^>]*\\bid="${id}"[^>]*)(/?>)`);
+  return svg.replace(pattern, (_match, opening: string, closing: string) => {
+    const updated = /\sopacity="[^"]*"/.test(opening)
+      ? opening.replace(/\sopacity="[^"]*"/, ` opacity="${opacity}"`)
+      : `${opening} opacity="${opacity}"`;
+    return `${updated}${closing}`;
+  });
+}
+
 function setElementFill(svg: string, id: string, color: string, attributes = ["fill"]) {
   const pattern = new RegExp(`(<(?:g|rect)\\b[^>]*\\bid="${id}"[^>]*>)`);
   return svg.replace(pattern, (tag) => attributes.reduce((updated, attribute) => {
@@ -224,7 +236,7 @@ function setHeadline(svg: string, settings: VisualSupportSettings, format: "port
   const baselines = autoWrapHeadline
     ? headlineLines.map((_line, index) => baseLineCenter + (index - (headlineLines.length - 1) / 2) * baseLineHeight)
     : positionsForLineCount(baselineValues, headlineLines.length);
-  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.915;
+  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.95;
   const verticalOffset = isPokeFlyer ? format === "portrait" ? -30 : -24 : 0;
 
   for (let index = 0; index < headlineIds.length; index += 1) {
@@ -236,7 +248,15 @@ function setHeadline(svg: string, settings: VisualSupportSettings, format: "port
     const y = baseline + verticalOffset;
     const lineMaxWidth = Array.isArray(maxWidth) ? maxWidth[index] ?? maxWidth[maxWidth.length - 1] ?? 740 : maxWidth;
     svg = autoWrapHeadline
-      ? replaceAutoWrappedTextElement(svg, headlineIds[index], line, y, isGiftPoster ? fontSize : undefined, isGiftPoster ? lineMaxWidth : undefined)
+      ? replaceAutoWrappedTextElement(
+        svg,
+        headlineIds[index],
+        line,
+        y,
+        isGiftPoster ? fontSize : undefined,
+        isGiftPoster ? lineMaxWidth : undefined,
+        settings.templateId === "plv-personnalisable" ? lineMaxWidth : undefined,
+      )
       : replaceTextElement(svg, headlineIds[index], line, y, fontSize, lineMaxWidth);
     if (isPokeFlyer) {
       const highlightId = `highlight-${index + 1}`;
@@ -379,7 +399,11 @@ export function buildVisualSupportSvg(input: {
     (_match, opening: string, closing: string) => `${opening}${escapeXml(headlineLines.join(" ").toLocaleUpperCase("fr-FR"))}${closing}`,
   );
   svg = setRootAttributes(svg, dimensions.width, dimensions.height, input.settings.primaryColor);
-  svg = tintBackground(svg, input.settings.primaryColor, isPokeFlyer, isGiftPoster ? 0.015 : 0.06);
+  if (isGiftPoster) {
+    svg = setElementOpacity(svg, "photo", 0.65);
+  } else {
+    svg = tintBackground(svg, input.settings.primaryColor, isPokeFlyer);
+  }
   if (isPokeFlyer || isMealFlyer) {
     if (isPokeFlyer) svg = setPokeFlyerColors(svg, input.settings);
     svg = setPhoto(svg, input.backgroundImageDataUrl);

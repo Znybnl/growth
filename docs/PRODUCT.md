@@ -15,11 +15,11 @@ La couleur principale et le texte sont indépendants pour chaque modèle.
 La couleur principale est #0401AD par défaut sur les trois premiers modèles
 portrait et les deux modèles carrés. L’affiche cadeau conserve sa couleur
 principale vert foncé #143F3C, issue du SVG. La PLV personnalisable conserve un QR à fond blanc et
-n’utilise pas de couleur secondaire ; son titre utilise Impact en graisse 700,
+n’utilise pas de couleur secondaire ; son titre utilise Impact en graisse 600,
 sans espacement ajouté entre les lettres. Les libellés des lots utilisent aussi
-Impact. Le titre se répartit automatiquement sur 3 lignes au maximum, avec une
-limite de retour à la ligne de 91,5 % de la largeur du visuel. Il reste centré,
-sans marge CSS supplémentaire ; la marge visible varie selon le texte.
+Impact. Le titre se répartit automatiquement sur 3 lignes au maximum ; chaque
+ligne utilise 95 % de la largeur du visuel, avec une marge de 2,5 % par côté.
+Il reste centré et sans marge CSS supplémentaire.
 L’interligne reste proportionnel au format. Les cartes de modèles ne laissent
 pas de gouttière autour du visuel et leur hauteur diminue sur petits écrans.
 Les flyers Poké ont une couleur secondaire blanche par défaut, un titre initial
@@ -31,7 +31,7 @@ Le flyer repas portrait affiche par défaut « GAGNEZ DES / CADEAUX » sur la
 photo fournie optimisée en WebP. L’affiche cadeau reprend le visuel fourni, sa
 miniature conserve son vert foncé #143F3C et son titre initial « SCANNEZ, JOUEZ,
 RÉCUPÉREZ VOTRE CADEAU ! » se répartit automatiquement sur trois lignes au
-maximum. Le fond est teinté à 1,5 % par sa couleur principale. Le titre reste
+maximum. L’image de fond du modèle est affichée à 65 % d’opacité. Le titre reste
 modifiable dans le formulaire. Le marchand peut remplacer
 l’image du flyer repas dans « Image principale » ; son image et son titre restent
 indépendants des autres modèles. Son QR code et la couleur secondaire restent
