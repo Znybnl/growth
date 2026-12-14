@@ -2,7 +2,7 @@
 
 ## Décision de publication — candidat du 14 décembre 2026
 
-> Cette section remplace les états précédents du rapport. Le code de la landing et de ses parcours a été vérifié sur `27eb060bb0cc17ef283893dda36d14f450af0777`. Les captures et les mesures Lighthouse ci-dessous sont rattachées à ce SHA. Le commit final de ce compte rendu sera ajouté après son enregistrement; il ne modifiera que la documentation et les preuves.
+> Cette section remplace les états précédents du rapport. Le code de la landing et de ses parcours a été vérifié sur `27eb060bb0cc17ef283893dda36d14f450af0777`. Les captures et les mesures Lighthouse ci-dessous sont rattachées à ce SHA. Le rapport et les preuves ont été ajoutés au [commit de réception `11ca802`](https://github.com/Znybnl/growth/commit/11ca802b4e37482dda7e2d3a59660047f2636055); le commit documentaire qui suit corrige cette référence sans modifier le code applicatif ni les captures.
 
 ### Décision
 
