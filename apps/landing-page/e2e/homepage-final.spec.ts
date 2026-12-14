@@ -153,7 +153,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
 
   await page.addScriptTag({ content: axe.source });
   const audit = await page.evaluate(async () => {
-    const roots = [document.querySelector("#hero"), document.querySelector("#demo"), document.querySelector("#modeles")].filter((root): root is Element => root !== null);
+    const roots = [document.querySelector("#hero"), document.querySelector("#demo"), document.querySelector("#modeles"), document.querySelector("#tarifs")].filter((root): root is Element => root !== null);
     const result = await (window as unknown as { axe: { run: (context: Element[]) => Promise<{ violations: Array<{ id: string; impact: string | null; nodes: Array<{ target: string[] }> }> }> } }).axe.run(roots);
     return { violations: result.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(node => node.target) })) };
   });
@@ -168,6 +168,14 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
 
   const simulator = page.getByRole("region", { name: /rentable pour vous/ });
   const result = simulator.locator("output");
+  const includedOffer = page.locator('#tarifs [data-testid="localized-offer"]');
+  const includedOfferContrast = await includedOffer.evaluate(card => {
+    const cardBackground = getComputedStyle(card).backgroundColor;
+    const itemBackgrounds = Array.from(card.querySelectorAll('[class*="includedList"] li'), item => getComputedStyle(item).backgroundColor);
+    return { cardBackground, itemBackgrounds };
+  });
+  expect(includedOfferContrast.itemBackgrounds).toHaveLength(5);
+  expect(includedOfferContrast.itemBackgrounds.every(background => background === includedOfferContrast.cardBackground)).toBe(true);
   const basket = simulator.getByRole("spinbutton", { name: "Panier moyen HT (€)" });
   const rate = simulator.getByRole("spinbutton", { name: "Taux de marge (%)" });
   const gift = simulator.getByRole("spinbutton", { name: "Coût du cadeau par achat supplémentaire (€)" });

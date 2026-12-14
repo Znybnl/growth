@@ -1279,7 +1279,6 @@
   margin-top: 1.35rem;
   padding-top: 1.25rem;
   border-color: rgb(203 181 250 / .34);
-  background-color: #211326;
   color: #f1eaf5;
   font-family: var(--font-hero-manrope), "Manrope", sans-serif;
   font-size: .8125rem;
@@ -1288,7 +1287,7 @@
 
 .includedList li {
   padding-left: 1.6rem;
-  background: transparent;
+  background-color: #211326;
 }
 
 .includedList li::before {
