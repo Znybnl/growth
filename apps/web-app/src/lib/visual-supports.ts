@@ -172,7 +172,7 @@ export function wrapVisualSupportHeadline(
 ) {
   const isGiftPoster = templateId === "affiche-cadeau-v9";
   const fontSize = isGiftPoster ? 92 : format === "square" ? 96 : 125;
-  const letterSpacing = -2;
+  const letterSpacing = templateId === "plv-personnalisable" ? -1 : -2;
   const maxWidth = isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.83;
   const glyphWidths: Record<string, number> = {
     A: 0.667, B: 0.667, C: 0.722, D: 0.722, E: 0.611, F: 0.556, G: 0.778,

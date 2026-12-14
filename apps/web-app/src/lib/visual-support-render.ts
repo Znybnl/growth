@@ -162,8 +162,8 @@ function mixColors(background: string, foreground: string, amount: number) {
   return `#${backgroundRgb.map((channel, index) => Math.round(channel * (1 - amount) + (foregroundRgb[index] ?? 0) * amount).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
-function tintBackground(svg: string, color: string, useExactColor: boolean) {
-  const fill = useExactColor ? color : mixColors("#FFFFFF", color, 0.06);
+function tintBackground(svg: string, color: string, useExactColor: boolean, tintAmount = 0.06) {
+  const fill = useExactColor ? color : mixColors("#FFFFFF", color, tintAmount);
   return svg.replace(/(<rect\b[^>]*\bid="background"[^>]*\bfill=")(#[\da-f]{6})("[^>]*\/?\s*>)/i, (_match, before: string, base: string, after: string) => {
     void base;
     return `${before}${fill}${after}`;
@@ -370,6 +370,7 @@ export function buildVisualSupportSvg(input: {
   const dimensions = VISUAL_SUPPORT_FORMATS[input.format];
   const isPokeFlyer = input.settings.templateId.startsWith("flyer-poke-");
   const isMealFlyer = input.settings.templateId === "flyer-repas-okado-g700-assombri";
+  const isGiftPoster = input.settings.templateId === "affiche-cadeau-v9";
   const headlineLines = input.settings.templateId === "plv-personnalisable" || input.settings.templateId === "affiche-cadeau-v9"
     ? wrapVisualSupportHeadline(input.settings.headline, input.format, input.settings.templateId).slice(0, 3)
     : lines(input.settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
@@ -378,7 +379,7 @@ export function buildVisualSupportSvg(input: {
     (_match, opening: string, closing: string) => `${opening}${escapeXml(headlineLines.join(" ").toLocaleUpperCase("fr-FR"))}${closing}`,
   );
   svg = setRootAttributes(svg, dimensions.width, dimensions.height, input.settings.primaryColor);
-  svg = tintBackground(svg, input.settings.primaryColor, isPokeFlyer);
+  svg = tintBackground(svg, input.settings.primaryColor, isPokeFlyer, isGiftPoster ? 0.03 : 0.06);
   if (isPokeFlyer || isMealFlyer) {
     if (isPokeFlyer) svg = setPokeFlyerColors(svg, input.settings);
     svg = setPhoto(svg, input.backgroundImageDataUrl);

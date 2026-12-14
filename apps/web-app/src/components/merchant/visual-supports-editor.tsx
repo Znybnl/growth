@@ -102,10 +102,13 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const templates = VISUAL_SUPPORT_TEMPLATES[format];
   const selectedTemplate = templates.find((template) => template.id === settings.templateId) ?? templates[0]!;
   const selectedTemplateIndex = templates.findIndex((template) => template.id === selectedTemplate.id);
-  const visibleModelCount = Math.min(3, templates.length);
-  const lastModelWindowStart = Math.max(0, templates.length - visibleModelCount);
-  const modelWindowStart = Math.min(Math.max(0, selectedTemplateIndex - visibleModelCount + 1), lastModelWindowStart);
-  const visiblePortraitTemplates = templates.slice(modelWindowStart, modelWindowStart + visibleModelCount);
+  const portraitModelsPerPage = 3;
+  const portraitPageCount = Math.ceil(templates.length / portraitModelsPerPage);
+  const currentPortraitPage = Math.floor(selectedTemplateIndex / portraitModelsPerPage);
+  const visiblePortraitTemplates = templates.slice(
+    currentPortraitPage * portraitModelsPerPage,
+    (currentPortraitPage + 1) * portraitModelsPerPage,
+  );
   const templateSvg = loadedAssets[format]?.[selectedTemplate.id] ?? null;
   const qrDataUrl = loadedQr?.templateId === settings.templateId && loadedQr.primaryColor === settings.primaryColor && loadedQr.secondaryColor === settings.secondaryColor
     ? loadedQr.dataUrl
@@ -394,9 +397,13 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   }
 
   function moveSelectedTemplate(direction: -1 | 1) {
-    const currentIndex = templates.findIndex((template) => template.id === selectedTemplate.id);
-    const nextTemplate = templates[(currentIndex + direction + templates.length) % templates.length];
-    if (nextTemplate) chooseTemplate(nextTemplate.id);
+    const nextPage = (currentPortraitPage + direction + portraitPageCount) % portraitPageCount;
+    choosePortraitPage(nextPage);
+  }
+
+  function choosePortraitPage(page: number) {
+    const firstTemplate = templates[page * portraitModelsPerPage];
+    if (firstTemplate) chooseTemplate(firstTemplate.id);
   }
 
   function renderModelCard(template: (typeof templates)[number]) {
@@ -481,10 +488,12 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
                   <ChevronRight size={18} aria-hidden="true" />
                 </button>
               </div>
-              <div role="group" aria-label="Choisir un modèle portrait" className="flex items-center justify-center gap-1">
-                {templates.map((template, index) => {
-                  const current = settings.templateId === template.id;
-                  return <button key={template.id} type="button" onClick={() => chooseTemplate(template.id)} aria-label={"Modèle " + (index + 1) + " sur " + templates.length + " : " + template.label} aria-pressed={current} className="group flex size-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine">
+              <div role="group" aria-label="Pages des modèles portrait" className="flex items-center justify-center gap-1">
+                {Array.from({ length: portraitPageCount }, (_unused, page) => {
+                  const current = currentPortraitPage === page;
+                  const firstModel = page * portraitModelsPerPage + 1;
+                  const lastModel = Math.min(firstModel + portraitModelsPerPage - 1, templates.length);
+                  return <button key={page} type="button" onClick={() => choosePortraitPage(page)} aria-label={`Page ${page + 1} : modèles ${firstModel} à ${lastModel}`} aria-pressed={current} className="group flex size-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine">
                     <span className={current ? "h-2.5 w-6 rounded-full bg-aubergine transition-all duration-200" : "h-2.5 w-2.5 rounded-full bg-[#d6d3dc] transition-all duration-200 group-hover:bg-[#a879b3]"} />
                   </button>;
                 })}

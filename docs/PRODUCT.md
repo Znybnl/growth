@@ -5,10 +5,11 @@
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).
 Le portrait propose la PLV personnalisable, le flyer Poké, le flyer repas et
 l’affiche cadeau ; le carré propose la PLV personnalisable et le flyer Poké carré.
-Les quatre modèles portrait se parcourent trois par trois dans un carrousel avec
-des points de sélection. Les miniatures gardent le dimensionnement de la grille
-précédente et s’adaptent à l’espace disponible. Les étapes restent sur une seule
-page et l’aperçu fixe reste à droite sur grand écran, visible pendant son recalcul.
+Les modèles portrait se parcourent par pages de trois dans un carrousel ; les
+points permettent de passer d’une page à l’autre. Les miniatures gardent le
+dimensionnement de la grille précédente et s’adaptent à l’espace disponible.
+Les étapes restent sur une seule page et l’aperçu fixe reste à droite sur grand
+écran, visible pendant son recalcul.
 
 La couleur principale et le texte sont indépendants pour chaque modèle.
 La couleur principale est #0401AD par défaut sur les trois premiers modèles
