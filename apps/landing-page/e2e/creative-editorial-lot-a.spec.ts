@@ -47,11 +47,17 @@ test("Creative Editorial lot A : ordre, démonstration et responsive sans régre
       await Promise.all(localImages.map(image => image.decode().catch(() => undefined)));
       return {
         brokenImages: localImages.filter(image => !image.complete || image.naturalWidth === 0).map(image => image.currentSrc),
-        failedFonts: [...document.fonts].filter(font => font.status === "error").map(font => font.family),
+        failedFonts: [...document.fonts]
+          .filter(font => font.status === "error" && !/\s+fallback$/i.test(font.family))
+          .map(font => font.family),
+        loadedFonts: [...document.fonts]
+          .filter(font => font.status === "loaded" && !/\s+fallback$/i.test(font.family))
+          .map(font => font.family),
       };
     });
     expect(assets.brokenImages, `images chargées à ${width}px`).toEqual([]);
     expect(assets.failedFonts, `polices chargées à ${width}px`).toEqual([]);
+    expect(assets.loadedFonts, `polices principales chargées à ${width}px`).toEqual(expect.arrayContaining(["Inter", "manrope"]));
 
     const order = await page.evaluate(() => {
       const ids = ["hero", "demo", "benefices", "fonctionnement"];
