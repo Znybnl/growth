@@ -1,0 +1,5678 @@
+[
+  {
+    "order": 1,
+    "series": "first-visit",
+    "round": 1,
+    "target": "production",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:35:55.136Z",
+    "reportPath": "reports/first-visit/mobile/01-production-round-1.report.json",
+    "performance": 95,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1068.78,
+    "lcpMs": 2829.78,
+    "tbtMs": 92.5,
+    "cls": 0,
+    "transferBytes": 382324,
+    "requests": 18,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 278196,
+    "fonts": 48560,
+    "images": 0,
+    "other": 12173,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 459,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 2370.78
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 391.45600000000104
+      },
+      {
+        "group": "other",
+        "durationMs": 230.4480000000014
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 209.18800000000002
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 65.76399999999998
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 23.132
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 22.856
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 10.367999999999991
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 113,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 111,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/3xiv8yggpl-lb.js"
+      },
+      {
+        "durationMs": 109,
+        "url": "http://127.0.0.1:4101/"
+      },
+      {
+        "durationMs": 51,
+        "url": "Unattributable"
+      }
+    ],
+    "loadAverageBefore": [
+      1.89,
+      2.16,
+      1.65
+    ],
+    "loadAverageAfter": [
+      1.67,
+      2.1,
+      1.64
+    ],
+    "freeMemoryBytesBefore": 14353846272,
+    "freeMemoryBytesAfter": 14525689856,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 2,
+    "series": "first-visit",
+    "round": 1,
+    "target": "before-optimization",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:36:06.515Z",
+    "reportPath": "reports/first-visit/mobile/02-before-optimization-round-1.report.json",
+    "performance": 86,
+    "accessibility": 97,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1518.2,
+    "lcpMs": 3998.3,
+    "tbtMs": 126.5,
+    "cls": 0,
+    "transferBytes": 564260,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 65684,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 459,
+      "resourceLoadDelayMs": 1307,
+      "resourceLoadDurationMs": 1779,
+      "elementRenderDelayMs": 453.3
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 472.996000000003
+      },
+      {
+        "group": "other",
+        "durationMs": 318.9320000000023
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 234.632
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 78.308
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 47.508
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 16.48399999999999
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 14.007999999999992
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 146,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 101,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 96,
+        "url": "http://127.0.0.1:4102/"
+      },
+      {
+        "durationMs": 74,
+        "url": "Unattributable"
+      },
+      {
+        "durationMs": 55,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/3sz39ibl7o8yu.js"
+      }
+    ],
+    "loadAverageBefore": [
+      1.67,
+      2.1,
+      1.64
+    ],
+    "loadAverageAfter": [
+      2.23,
+      2.2,
+      1.68
+    ],
+    "freeMemoryBytesBefore": 14525689856,
+    "freeMemoryBytesAfter": 14133633024,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 3,
+    "series": "first-visit",
+    "round": 1,
+    "target": "candidate",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:36:19.664Z",
+    "reportPath": "reports/first-visit/mobile/03-candidate-round-1.report.json",
+    "performance": 93,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1367,
+    "lcpMs": 3025.5,
+    "tbtMs": 118,
+    "cls": 0,
+    "transferBytes": 510751,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 40535,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 458,
+      "resourceLoadDelayMs": 1100,
+      "resourceLoadDurationMs": 1488,
+      "elementRenderDelayMs": null
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 476.96000000000294
+      },
+      {
+        "group": "other",
+        "durationMs": 362.66800000000126
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 246.384
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 71.88
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 57.2
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 27.32
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 18.539999999999996
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 143,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 105,
+        "url": "Unattributable"
+      },
+      {
+        "durationMs": 100,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 83,
+        "url": "http://127.0.0.1:4103/"
+      }
+    ],
+    "loadAverageBefore": [
+      2.23,
+      2.2,
+      1.68
+    ],
+    "loadAverageAfter": [
+      1.87,
+      2.12,
+      1.66
+    ],
+    "freeMemoryBytesBefore": 14133633024,
+    "freeMemoryBytesAfter": 14013513728,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 4,
+    "series": "first-visit",
+    "round": 1,
+    "target": "production",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:36:32.828Z",
+    "reportPath": "reports/first-visit/desktop/04-production-round-1.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 297.04,
+    "lcpMs": 620.04,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 485995,
+    "requests": 37,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 313228,
+    "fonts": 48560,
+    "images": 39878,
+    "other": 40934,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 129,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 491.04
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 137.72900000000115
+      },
+      {
+        "group": "other",
+        "durationMs": 68.09399999999991
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 52.42999999999999
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 22.17300000000001
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 10.721
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 6.5969999999999995
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 2.7149999999999985
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      1.87,
+      2.12,
+      1.66
+    ],
+    "loadAverageAfter": [
+      1.59,
+      2.05,
+      1.64
+    ],
+    "freeMemoryBytesBefore": 14013513728,
+    "freeMemoryBytesAfter": 14234136576,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 5,
+    "series": "first-visit",
+    "round": 1,
+    "target": "before-optimization",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:36:44.229Z",
+    "reportPath": "reports/first-visit/desktop/05-before-optimization-round-1.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 376.55,
+    "lcpMs": 789.1,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 549712,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 51136,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 128,
+      "resourceLoadDelayMs": 193,
+      "resourceLoadDurationMs": 559,
+      "elementRenderDelayMs": null
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 124.25000000000068
+      },
+      {
+        "group": "other",
+        "durationMs": 98.82899999999951
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 79.165
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 22.612000000000002
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 12.64
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 5.304999999999999
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 5.093999999999998
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      1.59,
+      2.05,
+      1.64
+    ],
+    "loadAverageAfter": [
+      1.53,
+      2.02,
+      1.64
+    ],
+    "freeMemoryBytesBefore": 14234095616,
+    "freeMemoryBytesAfter": 14042812416,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 6,
+    "series": "first-visit",
+    "round": 1,
+    "target": "candidate",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:36:57.132Z",
+    "reportPath": "reports/first-visit/desktop/06-candidate-round-1.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 336.49,
+    "lcpMs": 632.98,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 518211,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 47995,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 128,
+      "resourceLoadDelayMs": 128,
+      "resourceLoadDurationMs": 186,
+      "elementRenderDelayMs": 190.98
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 115.8930000000011
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 84.519
+      },
+      {
+        "group": "other",
+        "durationMs": 58.245000000000104
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 18.876000000000005
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 14.078999999999999
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 4.251
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 4.241
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      1.53,
+      2.02,
+      1.64
+    ],
+    "loadAverageAfter": [
+      1.3,
+      1.95,
+      1.62
+    ],
+    "freeMemoryBytesBefore": 14042812416,
+    "freeMemoryBytesAfter": 14067187712,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 7,
+    "series": "first-visit",
+    "round": 2,
+    "target": "before-optimization",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:37:10.013Z",
+    "reportPath": "reports/first-visit/desktop/07-before-optimization-round-2.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 374.48,
+    "lcpMs": 788.95,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 549711,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 51135,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 127,
+      "resourceLoadDelayMs": 127,
+      "resourceLoadDurationMs": 231,
+      "elementRenderDelayMs": 303.95
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 114.71300000000116
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 70.516
+      },
+      {
+        "group": "other",
+        "durationMs": 57.207000000000555
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 21.195
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 16.665
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 4.031999999999999
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 3.5039999999999982
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      1.3,
+      1.95,
+      1.62
+    ],
+    "loadAverageAfter": [
+      1.15,
+      1.89,
+      1.6
+    ],
+    "freeMemoryBytesBefore": 14067187712,
+    "freeMemoryBytesAfter": 14202535936,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 8,
+    "series": "first-visit",
+    "round": 2,
+    "target": "candidate",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:37:22.869Z",
+    "reportPath": "reports/first-visit/desktop/08-candidate-round-2.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 333.97,
+    "lcpMs": 766.95,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 518211,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 47995,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 127,
+      "resourceLoadDelayMs": 235,
+      "resourceLoadDurationMs": 303,
+      "elementRenderDelayMs": 101.95
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 128.3040000000011
+      },
+      {
+        "group": "other",
+        "durationMs": 90.56599999999955
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 64.741
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 20.768000000000008
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 11.728999999999997
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 5.670999999999999
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 3.5689999999999977
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      1.15,
+      1.89,
+      1.6
+    ],
+    "loadAverageAfter": [
+      1.05,
+      1.84,
+      1.59
+    ],
+    "freeMemoryBytesBefore": 14202535936,
+    "freeMemoryBytesAfter": 14165274624,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 9,
+    "series": "first-visit",
+    "round": 2,
+    "target": "production",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:37:35.828Z",
+    "reportPath": "reports/first-visit/desktop/09-production-round-2.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 291.99,
+    "lcpMs": 642.99,
+    "tbtMs": 0.5,
+    "cls": 0,
+    "transferBytes": 485989,
+    "requests": 37,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 313228,
+    "fonts": 48560,
+    "images": 39872,
+    "other": 40934,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 126,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 516.99
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 127.01000000000104
+      },
+      {
+        "group": "other",
+        "durationMs": 80.27600000000079
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 49.812000000000005
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 21.542
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 6.145999999999999
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 6.034999999999999
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 2.739999999999999
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 51,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/3sz39ibl7o8yu.js"
+      }
+    ],
+    "loadAverageBefore": [
+      1.05,
+      1.84,
+      1.59
+    ],
+    "loadAverageAfter": [
+      0.96,
+      1.78,
+      1.58
+    ],
+    "freeMemoryBytesBefore": 14165274624,
+    "freeMemoryBytesAfter": 14095851520,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 10,
+    "series": "first-visit",
+    "round": 2,
+    "target": "before-optimization",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:37:47.223Z",
+    "reportPath": "reports/first-visit/mobile/10-before-optimization-round-2.report.json",
+    "performance": 91,
+    "accessibility": 97,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1512.64,
+    "lcpMs": 3318.96,
+    "tbtMs": 110.5,
+    "cls": 0,
+    "transferBytes": 564260,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 65684,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 456,
+      "resourceLoadDelayMs": 1305,
+      "resourceLoadDurationMs": 1584,
+      "elementRenderDelayMs": null
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 448.0320000000024
+      },
+      {
+        "group": "other",
+        "durationMs": 436.0479999999969
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 221.92399999999998
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 90.83199999999998
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 53.58
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 24.795999999999985
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 17.12799999999999
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 154.0000000000001,
+        "url": "Unattributable"
+      },
+      {
+        "durationMs": 136,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 99,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 77,
+        "url": "http://127.0.0.1:4102/"
+      }
+    ],
+    "loadAverageBefore": [
+      0.96,
+      1.78,
+      1.58
+    ],
+    "loadAverageAfter": [
+      0.97,
+      1.76,
+      1.57
+    ],
+    "freeMemoryBytesBefore": 14095851520,
+    "freeMemoryBytesAfter": 14070804480,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 11,
+    "series": "first-visit",
+    "round": 2,
+    "target": "candidate",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:38:00.268Z",
+    "reportPath": "reports/first-visit/mobile/11-candidate-round-2.report.json",
+    "performance": 89,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1360.77,
+    "lcpMs": 3602.16,
+    "tbtMs": 111.5,
+    "cls": 0,
+    "transferBytes": 510751,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 40535,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 455,
+      "resourceLoadDelayMs": 639,
+      "resourceLoadDurationMs": 985,
+      "elementRenderDelayMs": 1523.16
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 459.75200000000314
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 242.98799999999997
+      },
+      {
+        "group": "other",
+        "durationMs": 206.2560000000002
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 71.02000000000001
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 62.775999999999996
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 14.547999999999996
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 14.067999999999989
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 136,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 112.99999999999989,
+        "url": "http://127.0.0.1:4103/"
+      },
+      {
+        "durationMs": 97,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 54,
+        "url": "http://127.0.0.1:4103/"
+      },
+      {
+        "durationMs": 52,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/3sz39ibl7o8yu.js"
+      }
+    ],
+    "loadAverageBefore": [
+      0.97,
+      1.76,
+      1.57
+    ],
+    "loadAverageAfter": [
+      0.89,
+      1.7,
+      1.55
+    ],
+    "freeMemoryBytesBefore": 14070804480,
+    "freeMemoryBytesAfter": 14133108736,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 12,
+    "series": "first-visit",
+    "round": 2,
+    "target": "production",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:38:13.203Z",
+    "reportPath": "reports/first-visit/mobile/12-production-round-2.report.json",
+    "performance": 95,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1063.57,
+    "lcpMs": 2829.57,
+    "tbtMs": 87.5,
+    "cls": 0,
+    "transferBytes": 382324,
+    "requests": 18,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 278196,
+    "fonts": 48560,
+    "images": 0,
+    "other": 12173,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 457,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 2372.57
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 357.5040000000014
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 189.27599999999998
+      },
+      {
+        "group": "other",
+        "durationMs": 176.09999999999934
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 59.02000000000001
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 33.132000000000005
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 20.463999999999995
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 11.987999999999984
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 116,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/3xiv8yggpl-lb.js"
+      },
+      {
+        "durationMs": 98,
+        "url": "http://127.0.0.1:4101/"
+      },
+      {
+        "durationMs": 93,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/30zz40uakggps.js"
+      }
+    ],
+    "loadAverageBefore": [
+      0.89,
+      1.7,
+      1.55
+    ],
+    "loadAverageAfter": [
+      0.76,
+      1.64,
+      1.54
+    ],
+    "freeMemoryBytesBefore": 14133108736,
+    "freeMemoryBytesAfter": 14364819456,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 13,
+    "series": "first-visit",
+    "round": 3,
+    "target": "candidate",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:38:24.423Z",
+    "reportPath": "reports/first-visit/mobile/13-candidate-round-3.report.json",
+    "performance": 93,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1361.85,
+    "lcpMs": 3017.77,
+    "tbtMs": 117,
+    "cls": 0,
+    "transferBytes": 510751,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 40535,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 456,
+      "resourceLoadDelayMs": 640,
+      "resourceLoadDurationMs": 943,
+      "elementRenderDelayMs": 978.77
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 469.8200000000027
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 243.31999999999996
+      },
+      {
+        "group": "other",
+        "durationMs": 198.032
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 64.008
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 63.564
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 26.511999999999983
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 14.063999999999993
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 141,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 102,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 85,
+        "url": "http://127.0.0.1:4103/"
+      }
+    ],
+    "loadAverageBefore": [
+      0.76,
+      1.64,
+      1.54
+    ],
+    "loadAverageAfter": [
+      1.03,
+      1.66,
+      1.54
+    ],
+    "freeMemoryBytesBefore": 14364819456,
+    "freeMemoryBytesAfter": 13973790720,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 14,
+    "series": "first-visit",
+    "round": 3,
+    "target": "production",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:38:37.395Z",
+    "reportPath": "reports/first-visit/mobile/14-production-round-3.report.json",
+    "performance": 95,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1060.41,
+    "lcpMs": 2825.41,
+    "tbtMs": 88.5,
+    "cls": 0,
+    "transferBytes": 382324,
+    "requests": 18,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 278196,
+    "fonts": 48560,
+    "images": 0,
+    "other": 12173,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 455,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 2370.41
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 382.63200000000194
+      },
+      {
+        "group": "other",
+        "durationMs": 209.06399999999968
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 180.37600000000003
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 73.956
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 22.859999999999996
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 20.33999999999999
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 11.035999999999994
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 115,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 97,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 69,
+        "url": "http://127.0.0.1:4101/"
+      }
+    ],
+    "loadAverageBefore": [
+      1.03,
+      1.66,
+      1.54
+    ],
+    "loadAverageAfter": [
+      0.94,
+      1.62,
+      1.53
+    ],
+    "freeMemoryBytesBefore": 13973790720,
+    "freeMemoryBytesAfter": 14284836864,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 15,
+    "series": "first-visit",
+    "round": 3,
+    "target": "before-optimization",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:38:48.603Z",
+    "reportPath": "reports/first-visit/mobile/15-before-optimization-round-3.report.json",
+    "performance": 86,
+    "accessibility": 97,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1512.63,
+    "lcpMs": 4002.95,
+    "tbtMs": 133,
+    "cls": 0,
+    "transferBytes": 564260,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 65684,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 456,
+      "resourceLoadDelayMs": 971,
+      "resourceLoadDurationMs": 1315,
+      "elementRenderDelayMs": 1260.95
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 464.77200000000306
+      },
+      {
+        "group": "other",
+        "durationMs": 306.732000000003
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 215.176
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 75.56
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 63.992000000000004
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 16.071999999999992
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 13.887999999999991
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 159,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 98,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 84,
+        "url": "http://127.0.0.1:4102/"
+      }
+    ],
+    "loadAverageBefore": [
+      0.94,
+      1.62,
+      1.53
+    ],
+    "loadAverageAfter": [
+      0.8,
+      1.57,
+      1.52
+    ],
+    "freeMemoryBytesBefore": 14284836864,
+    "freeMemoryBytesAfter": 14059442176,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 16,
+    "series": "first-visit",
+    "round": 3,
+    "target": "candidate",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:39:01.540Z",
+    "reportPath": "reports/first-visit/desktop/16-candidate-round-3.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 335.53,
+    "lcpMs": 759.29,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 518211,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 47995,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 128,
+      "resourceLoadDelayMs": 275,
+      "resourceLoadDurationMs": 335,
+      "elementRenderDelayMs": 21.29
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 116.74700000000072
+      },
+      {
+        "group": "other",
+        "durationMs": 96.01399999999951
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 71.98
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 18.391000000000002
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 12.502
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 4.7829999999999995
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 3.570999999999998
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      0.8,
+      1.57,
+      1.52
+    ],
+    "loadAverageAfter": [
+      1.92,
+      1.78,
+      1.59
+    ],
+    "freeMemoryBytesBefore": 14059442176,
+    "freeMemoryBytesAfter": 14076035072,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 17,
+    "series": "first-visit",
+    "round": 3,
+    "target": "production",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:39:14.487Z",
+    "reportPath": "reports/first-visit/desktop/17-production-round-3.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 291.22,
+    "lcpMs": 636.22,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 485989,
+    "requests": 37,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 313228,
+    "fonts": 48560,
+    "images": 39872,
+    "other": 40934,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 126,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 510.22
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 121.23600000000084
+      },
+      {
+        "group": "other",
+        "durationMs": 77.92900000000078
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 50.276
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 20.174000000000003
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 5.8340000000000005
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 5.455
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 2.780999999999998
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      1.92,
+      1.78,
+      1.59
+    ],
+    "loadAverageAfter": [
+      2.37,
+      1.89,
+      1.62
+    ],
+    "freeMemoryBytesBefore": 14076035072,
+    "freeMemoryBytesAfter": 14191382528,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 18,
+    "series": "first-visit",
+    "round": 3,
+    "target": "before-optimization",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:39:25.859Z",
+    "reportPath": "reports/first-visit/desktop/18-before-optimization-round-3.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 375.57,
+    "lcpMs": 780.14,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 549711,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 51135,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 128,
+      "resourceLoadDelayMs": 240,
+      "resourceLoadDurationMs": 350,
+      "elementRenderDelayMs": 62.14
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 118.90800000000084
+      },
+      {
+        "group": "other",
+        "durationMs": 87.70300000000015
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 70.20400000000001
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 22.070000000000004
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 12.942
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 4.3809999999999985
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 4.293
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      2.37,
+      1.89,
+      1.62
+    ],
+    "loadAverageAfter": [
+      2.26,
+      1.89,
+      1.63
+    ],
+    "freeMemoryBytesBefore": 14191353856,
+    "freeMemoryBytesAfter": 14099795968,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 19,
+    "series": "first-visit",
+    "round": 4,
+    "target": "production",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:39:38.703Z",
+    "reportPath": "reports/first-visit/desktop/19-production-round-4.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 292.7,
+    "lcpMs": 636.7,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 485989,
+    "requests": 37,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 313228,
+    "fonts": 48560,
+    "images": 39872,
+    "other": 40934,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 126,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 510.7
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 124.64100000000117
+      },
+      {
+        "group": "other",
+        "durationMs": 86.55600000000061
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 54.07200000000001
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 20.453000000000007
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 6.207000000000001
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 5.628000000000001
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 2.783999999999998
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      2.26,
+      1.89,
+      1.63
+    ],
+    "loadAverageAfter": [
+      1.99,
+      1.85,
+      1.62
+    ],
+    "freeMemoryBytesBefore": 14099795968,
+    "freeMemoryBytesAfter": 14150803456,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 20,
+    "series": "first-visit",
+    "round": 4,
+    "target": "before-optimization",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:39:50.140Z",
+    "reportPath": "reports/first-visit/desktop/20-before-optimization-round-4.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 374.85,
+    "lcpMs": 784.7,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 549711,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 51135,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 127,
+      "resourceLoadDelayMs": 249,
+      "resourceLoadDurationMs": 330,
+      "elementRenderDelayMs": 78.7
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 114.49900000000088
+      },
+      {
+        "group": "other",
+        "durationMs": 107.65399999999944
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 87.89900000000002
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 16.911000000000005
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 12.539
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 5.962999999999996
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 4.459000000000001
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      1.99,
+      1.85,
+      1.62
+    ],
+    "loadAverageAfter": [
+      1.69,
+      1.79,
+      1.6
+    ],
+    "freeMemoryBytesBefore": 14150692864,
+    "freeMemoryBytesAfter": 13969096704,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 21,
+    "series": "first-visit",
+    "round": 4,
+    "target": "candidate",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:40:03.041Z",
+    "reportPath": "reports/first-visit/desktop/21-candidate-round-4.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 333.31,
+    "lcpMs": 781.97,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 518211,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 47995,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 127,
+      "resourceLoadDelayMs": 140,
+      "resourceLoadDurationMs": 218,
+      "elementRenderDelayMs": 296.97
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 116.12500000000108
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 65.77300000000001
+      },
+      {
+        "group": "other",
+        "durationMs": 57.3750000000004
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 21.800000000000008
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 13.882
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 4.038999999999999
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 3.311999999999999
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      1.69,
+      1.79,
+      1.6
+    ],
+    "loadAverageAfter": [
+      1.51,
+      1.75,
+      1.59
+    ],
+    "freeMemoryBytesBefore": 13969096704,
+    "freeMemoryBytesAfter": 13962981376,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 22,
+    "series": "first-visit",
+    "round": 4,
+    "target": "production",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:40:15.851Z",
+    "reportPath": "reports/first-visit/mobile/22-production-round-4.report.json",
+    "performance": 95,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1062.82,
+    "lcpMs": 2838.82,
+    "tbtMs": 105,
+    "cls": 0,
+    "transferBytes": 382324,
+    "requests": 18,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 278196,
+    "fonts": 48560,
+    "images": 0,
+    "other": 12173,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 456,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 2382.82
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 391.25200000000166
+      },
+      {
+        "group": "other",
+        "durationMs": 196.3479999999994
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 189.924
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 71.66000000000001
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 22.696
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 19.708
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 11.539999999999992
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 126,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 108,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 99,
+        "url": "http://127.0.0.1:4101/"
+      }
+    ],
+    "loadAverageBefore": [
+      1.51,
+      1.75,
+      1.59
+    ],
+    "loadAverageAfter": [
+      2.37,
+      1.92,
+      1.65
+    ],
+    "freeMemoryBytesBefore": 13962981376,
+    "freeMemoryBytesAfter": 14294556672,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 23,
+    "series": "first-visit",
+    "round": 4,
+    "target": "before-optimization",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:40:27.137Z",
+    "reportPath": "reports/first-visit/mobile/23-before-optimization-round-4.report.json",
+    "performance": 86,
+    "accessibility": 97,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1510.46,
+    "lcpMs": 3978.68,
+    "tbtMs": 111.5,
+    "cls": 0,
+    "transferBytes": 564260,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 65684,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 455,
+      "resourceLoadDelayMs": 767,
+      "resourceLoadDurationMs": 1128,
+      "elementRenderDelayMs": 1628.68
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 484.19200000000137
+      },
+      {
+        "group": "other",
+        "durationMs": 242.40400000000244
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 218.98800000000003
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 68.036
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 67.916
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 16.779999999999998
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 14.727999999999993
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 138,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/0gy1dczh8t-w0.js"
+      },
+      {
+        "durationMs": 99.00000000000011,
+        "url": "http://127.0.0.1:4102/"
+      },
+      {
+        "durationMs": 97,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 54,
+        "url": "http://127.0.0.1:4102/"
+      },
+      {
+        "durationMs": 50,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/3sz39ibl7o8yu.js"
+      }
+    ],
+    "loadAverageBefore": [
+      2.37,
+      1.92,
+      1.65
+    ],
+    "loadAverageAfter": [
+      3.03,
+      2.07,
+      1.7
+    ],
+    "freeMemoryBytesBefore": 14294556672,
+    "freeMemoryBytesAfter": 14037684224,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 24,
+    "series": "first-visit",
+    "round": 4,
+    "target": "candidate",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:40:40.065Z",
+    "reportPath": "reports/first-visit/mobile/24-candidate-round-4.report.json",
+    "performance": 93,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1361.64,
+    "lcpMs": 3167.47,
+    "tbtMs": 91,
+    "cls": 0,
+    "transferBytes": 510751,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 40535,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 456,
+      "resourceLoadDelayMs": 1265,
+      "resourceLoadDurationMs": 1513,
+      "elementRenderDelayMs": null
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 471.82400000000314
+      },
+      {
+        "group": "other",
+        "durationMs": 377.792000000002
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 272.18
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 75.88
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 60.608
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 19.384000000000004
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 15.991999999999996
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 111,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/0gy1dczh8t-w0.js"
+      },
+      {
+        "durationMs": 110,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 107,
+        "url": "Unattributable"
+      },
+      {
+        "durationMs": 89,
+        "url": "http://127.0.0.1:4103/"
+      }
+    ],
+    "loadAverageBefore": [
+      3.03,
+      2.07,
+      1.7
+    ],
+    "loadAverageAfter": [
+      2.5,
+      2,
+      1.68
+    ],
+    "freeMemoryBytesBefore": 14037684224,
+    "freeMemoryBytesAfter": 14058045440,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 25,
+    "series": "first-visit",
+    "round": 5,
+    "target": "before-optimization",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:40:53.133Z",
+    "reportPath": "reports/first-visit/mobile/25-before-optimization-round-5.report.json",
+    "performance": 86,
+    "accessibility": 97,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1511.5,
+    "lcpMs": 3986.25,
+    "tbtMs": 119,
+    "cls": 0,
+    "transferBytes": 564260,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 65684,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 456,
+      "resourceLoadDelayMs": 937,
+      "resourceLoadDurationMs": 1350,
+      "elementRenderDelayMs": 1243.25
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 472.4440000000026
+      },
+      {
+        "group": "other",
+        "durationMs": 252.73600000000113
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 219.944
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 71.75200000000001
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 47.027999999999984
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 15.547999999999998
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 13.687999999999994
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 144,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 100,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 87,
+        "url": "http://127.0.0.1:4102/"
+      }
+    ],
+    "loadAverageBefore": [
+      2.5,
+      2,
+      1.68
+    ],
+    "loadAverageAfter": [
+      2.12,
+      1.94,
+      1.67
+    ],
+    "freeMemoryBytesBefore": 14058045440,
+    "freeMemoryBytesAfter": 14062592000,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 26,
+    "series": "first-visit",
+    "round": 5,
+    "target": "candidate",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:41:06.060Z",
+    "reportPath": "reports/first-visit/mobile/26-candidate-round-5.report.json",
+    "performance": 93,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1361.58,
+    "lcpMs": 3017.37,
+    "tbtMs": 102.5,
+    "cls": 0,
+    "transferBytes": 510751,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 40535,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 456,
+      "resourceLoadDelayMs": 648,
+      "resourceLoadDurationMs": 838,
+      "elementRenderDelayMs": 1075.37
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 453.4800000000031
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 302.22799999999995
+      },
+      {
+        "group": "other",
+        "durationMs": 227.95600000000033
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 73.272
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 58.760000000000005
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 21.831999999999997
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 16.652
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 123,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 114.99999999999989,
+        "url": "http://127.0.0.1:4103/"
+      },
+      {
+        "durationMs": 109,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 50,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/3sz39ibl7o8yu.js"
+      }
+    ],
+    "loadAverageBefore": [
+      2.12,
+      1.94,
+      1.67
+    ],
+    "loadAverageAfter": [
+      2.19,
+      1.97,
+      1.68
+    ],
+    "freeMemoryBytesBefore": 14062592000,
+    "freeMemoryBytesAfter": 13981880320,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 27,
+    "series": "first-visit",
+    "round": 5,
+    "target": "production",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:41:18.979Z",
+    "reportPath": "reports/first-visit/mobile/27-production-round-5.report.json",
+    "performance": 95,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1063.33,
+    "lcpMs": 2826.33,
+    "tbtMs": 88.5,
+    "cls": 0,
+    "transferBytes": 382324,
+    "requests": 18,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 278196,
+    "fonts": 48560,
+    "images": 0,
+    "other": 12173,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 457,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 2369.33
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 387.5480000000022
+      },
+      {
+        "group": "other",
+        "durationMs": 225.9280000000005
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 168.148
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 70.84400000000001
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 23.703999999999997
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 19.3
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 10.22799999999999
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 113,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/turbopack-077hmtqrhcoji.js"
+      },
+      {
+        "durationMs": 101,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 70,
+        "url": "http://127.0.0.1:4101/"
+      },
+      {
+        "durationMs": 53,
+        "url": "Unattributable"
+      }
+    ],
+    "loadAverageBefore": [
+      2.19,
+      1.97,
+      1.68
+    ],
+    "loadAverageAfter": [
+      1.94,
+      1.92,
+      1.67
+    ],
+    "freeMemoryBytesBefore": 13981917184,
+    "freeMemoryBytesAfter": 14021840896,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 28,
+    "series": "first-visit",
+    "round": 5,
+    "target": "before-optimization",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:41:30.219Z",
+    "reportPath": "reports/first-visit/desktop/28-before-optimization-round-5.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 372.47,
+    "lcpMs": 782.95,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 549711,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 51135,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 126,
+      "resourceLoadDelayMs": 126,
+      "resourceLoadDurationMs": 223,
+      "elementRenderDelayMs": 307.95
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 117.15800000000128
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 73.08899999999997
+      },
+      {
+        "group": "other",
+        "durationMs": 61.05200000000047
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 18.009999999999994
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 13.633000000000001
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 5.503000000000002
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 4.292
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      1.94,
+      1.92,
+      1.67
+    ],
+    "loadAverageAfter": [
+      1.65,
+      1.86,
+      1.65
+    ],
+    "freeMemoryBytesBefore": 14021840896,
+    "freeMemoryBytesAfter": 14177099776,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 29,
+    "series": "first-visit",
+    "round": 5,
+    "target": "candidate",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:41:42.966Z",
+    "reportPath": "reports/first-visit/desktop/29-candidate-round-5.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 333.55,
+    "lcpMs": 779.33,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 518211,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 47995,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 127,
+      "resourceLoadDelayMs": 127,
+      "resourceLoadDurationMs": 205,
+      "elementRenderDelayMs": 320.33
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 117.90500000000081
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 67.445
+      },
+      {
+        "group": "other",
+        "durationMs": 57.829000000000555
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 21.022
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 14.611
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 3.857999999999997
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 3.7449999999999988
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      1.65,
+      1.86,
+      1.65
+    ],
+    "loadAverageAfter": [
+      1.55,
+      1.83,
+      1.64
+    ],
+    "freeMemoryBytesBefore": 14177099776,
+    "freeMemoryBytesAfter": 14100295680,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 30,
+    "series": "first-visit",
+    "round": 5,
+    "target": "production",
+    "profile": "desktop",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:41:55.816Z",
+    "reportPath": "reports/first-visit/desktop/30-production-round-5.report.json",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 291.19,
+    "lcpMs": 635.19,
+    "tbtMs": 0,
+    "cls": 0,
+    "transferBytes": 485974,
+    "requests": 37,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 313228,
+    "fonts": 48560,
+    "images": 39872,
+    "other": 40919,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 126,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 509.19
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 122.48600000000097
+      },
+      {
+        "group": "other",
+        "durationMs": 103.15699999999943
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 55.675000000000004
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 21.607999999999997
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 5.687000000000001
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 5.574
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 2.782999999999998
+      }
+    ],
+    "longTasks": [],
+    "loadAverageBefore": [
+      1.55,
+      1.83,
+      1.64
+    ],
+    "loadAverageAfter": [
+      1.35,
+      1.77,
+      1.63
+    ],
+    "freeMemoryBytesBefore": 14100295680,
+    "freeMemoryBytesAfter": 14316482560,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": null,
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 31,
+    "series": "consent-rejected-diagnostic",
+    "round": 1,
+    "target": "production",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:42:11.949Z",
+    "reportPath": "reports/consent-rejected-diagnostic/mobile/31-production-round-1.report.json",
+    "performance": 95,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1060.73,
+    "lcpMs": 2841.73,
+    "tbtMs": 104,
+    "cls": 0,
+    "transferBytes": 382324,
+    "requests": 18,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 278196,
+    "fonts": 48560,
+    "images": 0,
+    "other": 12173,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 455,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 2386.73
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 383.5720000000014
+      },
+      {
+        "group": "other",
+        "durationMs": 286.52800000000195
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 175.12400000000002
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 64.092
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 29.504
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 19.656
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 11.835999999999991
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 131,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/0gy1dczh8t-w0.js"
+      },
+      {
+        "durationMs": 96,
+        "url": "Unattributable"
+      },
+      {
+        "durationMs": 96,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 74,
+        "url": "http://127.0.0.1:4101/"
+      }
+    ],
+    "loadAverageBefore": [
+      1.35,
+      1.77,
+      1.63
+    ],
+    "loadAverageAfter": [
+      1.19,
+      1.72,
+      1.61
+    ],
+    "freeMemoryBytesBefore": 14293995520,
+    "freeMemoryBytesAfter": 14034055168,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": {
+        "Cookie": "okado_analytics_consent=%7B%22version%22%3A%222026-10-15%22%2C%22choice%22%3A%22rejected%22%2C%22decidedAt%22%3A1797262864847%7D"
+      },
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 32,
+    "series": "consent-rejected-diagnostic",
+    "round": 1,
+    "target": "before-optimization",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:42:23.278Z",
+    "reportPath": "reports/consent-rejected-diagnostic/mobile/32-before-optimization-round-1.report.json",
+    "performance": 85,
+    "accessibility": 97,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1513.02,
+    "lcpMs": 4005.53,
+    "tbtMs": 140,
+    "cls": 0,
+    "transferBytes": 564260,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 65684,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 457,
+      "resourceLoadDelayMs": 1654,
+      "resourceLoadDurationMs": 1903,
+      "elementRenderDelayMs": null
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 475.25200000000353
+      },
+      {
+        "group": "other",
+        "durationMs": 435.1679999999982
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 242.532
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 82.516
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 56.73999999999999
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 29.312000000000015
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 17.70799999999999
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 172.0000000000001,
+        "url": "Unattributable"
+      },
+      {
+        "durationMs": 161,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 108,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 97,
+        "url": "http://127.0.0.1:4102/"
+      }
+    ],
+    "loadAverageBefore": [
+      1.19,
+      1.72,
+      1.61
+    ],
+    "loadAverageAfter": [
+      1.01,
+      1.66,
+      1.59
+    ],
+    "freeMemoryBytesBefore": 14034055168,
+    "freeMemoryBytesAfter": 13933879296,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": {
+        "Cookie": "okado_analytics_consent=%7B%22version%22%3A%222026-10-15%22%2C%22choice%22%3A%22rejected%22%2C%22decidedAt%22%3A1797262864847%7D"
+      },
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 33,
+    "series": "consent-rejected-diagnostic",
+    "round": 1,
+    "target": "candidate",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:42:36.360Z",
+    "reportPath": "reports/consent-rejected-diagnostic/mobile/33-candidate-round-1.report.json",
+    "performance": 89,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1359.47,
+    "lcpMs": 3609.21,
+    "tbtMs": 118.5,
+    "cls": 0,
+    "transferBytes": 510751,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 40535,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 455,
+      "resourceLoadDelayMs": 1242,
+      "resourceLoadDurationMs": 1544,
+      "elementRenderDelayMs": 368.21
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 472.22400000000147
+      },
+      {
+        "group": "other",
+        "durationMs": 329.2600000000022
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 235.68000000000006
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 77.30000000000003
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 51.284
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 16.151999999999994
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 13.939999999999989
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 145,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 98,
+        "url": "http://127.0.0.1:4103/"
+      },
+      {
+        "durationMs": 97,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 91,
+        "url": "Unattributable"
+      }
+    ],
+    "loadAverageBefore": [
+      1.01,
+      1.66,
+      1.59
+    ],
+    "loadAverageAfter": [
+      1.39,
+      1.71,
+      1.61
+    ],
+    "freeMemoryBytesBefore": 13933879296,
+    "freeMemoryBytesAfter": 14050439168,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": {
+        "Cookie": "okado_analytics_consent=%7B%22version%22%3A%222026-10-15%22%2C%22choice%22%3A%22rejected%22%2C%22decidedAt%22%3A1797262864847%7D"
+      },
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 34,
+    "series": "consent-rejected-diagnostic",
+    "round": 2,
+    "target": "before-optimization",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:42:49.416Z",
+    "reportPath": "reports/consent-rejected-diagnostic/mobile/34-before-optimization-round-2.report.json",
+    "performance": 86,
+    "accessibility": 97,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1510.26,
+    "lcpMs": 3976.4,
+    "tbtMs": 114,
+    "cls": 0,
+    "transferBytes": 564260,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 65684,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 455,
+      "resourceLoadDelayMs": 848,
+      "resourceLoadDurationMs": 1212,
+      "elementRenderDelayMs": 1461.4
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 452.2400000000025
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 244.45599999999993
+      },
+      {
+        "group": "other",
+        "durationMs": 204.65199999999965
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 76.724
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 48.71999999999999
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 14.695999999999996
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 13.95599999999999
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 136,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 106,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 99,
+        "url": "http://127.0.0.1:4102/"
+      }
+    ],
+    "loadAverageBefore": [
+      1.39,
+      1.71,
+      1.61
+    ],
+    "loadAverageAfter": [
+      1.22,
+      1.66,
+      1.6
+    ],
+    "freeMemoryBytesBefore": 14050439168,
+    "freeMemoryBytesAfter": 14163628032,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": {
+        "Cookie": "okado_analytics_consent=%7B%22version%22%3A%222026-10-15%22%2C%22choice%22%3A%22rejected%22%2C%22decidedAt%22%3A1797262864847%7D"
+      },
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 35,
+    "series": "consent-rejected-diagnostic",
+    "round": 2,
+    "target": "candidate",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:43:02.315Z",
+    "reportPath": "reports/consent-rejected-diagnostic/mobile/35-candidate-round-2.report.json",
+    "performance": 89,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1364.58,
+    "lcpMs": 3612.86,
+    "tbtMs": 116.5,
+    "cls": 0,
+    "transferBytes": 510751,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 40535,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 457,
+      "resourceLoadDelayMs": 636,
+      "resourceLoadDurationMs": 1005,
+      "elementRenderDelayMs": 1514.86
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 458.90800000000274
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 289.46399999999994
+      },
+      {
+        "group": "other",
+        "durationMs": 223.93599999999947
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 64.76800000000001
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 49.815999999999995
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 15.799999999999992
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 14.799999999999999
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 141,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 110,
+        "url": "http://127.0.0.1:4103/"
+      },
+      {
+        "durationMs": 101,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/30zz40uakggps.js"
+      }
+    ],
+    "loadAverageBefore": [
+      1.22,
+      1.66,
+      1.6
+    ],
+    "loadAverageAfter": [
+      1.12,
+      1.62,
+      1.58
+    ],
+    "freeMemoryBytesBefore": 14163628032,
+    "freeMemoryBytesAfter": 14023417856,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": {
+        "Cookie": "okado_analytics_consent=%7B%22version%22%3A%222026-10-15%22%2C%22choice%22%3A%22rejected%22%2C%22decidedAt%22%3A1797262864847%7D"
+      },
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 36,
+    "series": "consent-rejected-diagnostic",
+    "round": 2,
+    "target": "production",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:43:15.221Z",
+    "reportPath": "reports/consent-rejected-diagnostic/mobile/36-production-round-2.report.json",
+    "performance": 95,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1064.8,
+    "lcpMs": 2839.8,
+    "tbtMs": 102,
+    "cls": 0,
+    "transferBytes": 382324,
+    "requests": 18,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 278196,
+    "fonts": 48560,
+    "images": 0,
+    "other": 12173,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 457,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 2382.8
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 388.1560000000014
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 249.10799999999998
+      },
+      {
+        "group": "other",
+        "durationMs": 171.3919999999992
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 57.76400000000001
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 29.040000000000003
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 19.255999999999993
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 11.551999999999992
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 127,
+        "url": "http://127.0.0.1:4101/"
+      },
+      {
+        "durationMs": 125,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 104,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/30zz40uakggps.js"
+      }
+    ],
+    "loadAverageBefore": [
+      1.12,
+      1.62,
+      1.58
+    ],
+    "loadAverageAfter": [
+      1.02,
+      1.58,
+      1.57
+    ],
+    "freeMemoryBytesBefore": 14023417856,
+    "freeMemoryBytesAfter": 14109507584,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": {
+        "Cookie": "okado_analytics_consent=%7B%22version%22%3A%222026-10-15%22%2C%22choice%22%3A%22rejected%22%2C%22decidedAt%22%3A1797262864847%7D"
+      },
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 37,
+    "series": "consent-rejected-diagnostic",
+    "round": 3,
+    "target": "candidate",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4103/",
+    "fetchTime": "2026-12-14T15:43:26.412Z",
+    "reportPath": "reports/consent-rejected-diagnostic/mobile/37-candidate-round-3.report.json",
+    "performance": 93,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1361.77,
+    "lcpMs": 3017.66,
+    "tbtMs": 92.5,
+    "cls": 0,
+    "transferBytes": 510751,
+    "requests": 23,
+    "html": 45061,
+    "css": 41509,
+    "javascript": 288914,
+    "fonts": 73392,
+    "images": 40535,
+    "other": 21340,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 456,
+      "resourceLoadDelayMs": 1089,
+      "resourceLoadDurationMs": 1330,
+      "elementRenderDelayMs": 142.66
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 442.7800000000013
+      },
+      {
+        "group": "other",
+        "durationMs": 309.08000000000175
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 250.692
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 64.78399999999998
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 47.7
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 15.427999999999992
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 14.671999999999995
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 121,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 93,
+        "url": "http://127.0.0.1:4103/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 92,
+        "url": "http://127.0.0.1:4103/"
+      },
+      {
+        "durationMs": 69,
+        "url": "Unattributable"
+      }
+    ],
+    "loadAverageBefore": [
+      1.02,
+      1.58,
+      1.57
+    ],
+    "loadAverageAfter": [
+      1.35,
+      1.63,
+      1.59
+    ],
+    "freeMemoryBytesBefore": 14109507584,
+    "freeMemoryBytesAfter": 14079315968,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": {
+        "Cookie": "okado_analytics_consent=%7B%22version%22%3A%222026-10-15%22%2C%22choice%22%3A%22rejected%22%2C%22decidedAt%22%3A1797262864847%7D"
+      },
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 38,
+    "series": "consent-rejected-diagnostic",
+    "round": 3,
+    "target": "production",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4101/",
+    "fetchTime": "2026-12-14T15:43:39.358Z",
+    "reportPath": "reports/consent-rejected-diagnostic/mobile/38-production-round-3.report.json",
+    "performance": 95,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1061.74,
+    "lcpMs": 2841.74,
+    "tbtMs": 107.5,
+    "cls": 0,
+    "transferBytes": 382324,
+    "requests": 18,
+    "html": 22080,
+    "css": 21315,
+    "javascript": 278196,
+    "fonts": 48560,
+    "images": 0,
+    "other": 12173,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 456,
+      "resourceLoadDelayMs": null,
+      "resourceLoadDurationMs": null,
+      "elementRenderDelayMs": 2385.74
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 380.7640000000017
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 166.55599999999998
+      },
+      {
+        "group": "other",
+        "durationMs": 165.67199999999914
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 74.4
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 34.19599999999999
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 19.783999999999995
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 11.723999999999988
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 130,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 105,
+        "url": "http://127.0.0.1:4101/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 64,
+        "url": "http://127.0.0.1:4101/"
+      },
+      {
+        "durationMs": 50,
+        "url": "http://127.0.0.1:4101/"
+      }
+    ],
+    "loadAverageBefore": [
+      1.35,
+      1.63,
+      1.59
+    ],
+    "loadAverageAfter": [
+      1.55,
+      1.66,
+      1.6
+    ],
+    "freeMemoryBytesBefore": 14079315968,
+    "freeMemoryBytesAfter": 14007562240,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": {
+        "Cookie": "okado_analytics_consent=%7B%22version%22%3A%222026-10-15%22%2C%22choice%22%3A%22rejected%22%2C%22decidedAt%22%3A1797262864847%7D"
+      },
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  },
+  {
+    "order": 39,
+    "series": "consent-rejected-diagnostic",
+    "round": 3,
+    "target": "before-optimization",
+    "profile": "mobile",
+    "requestedUrl": "http://127.0.0.1:4102/",
+    "fetchTime": "2026-12-14T15:43:50.584Z",
+    "reportPath": "reports/consent-rejected-diagnostic/mobile/39-before-optimization-round-3.report.json",
+    "performance": 86,
+    "accessibility": 97,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 1512.5,
+    "lcpMs": 3982.75,
+    "tbtMs": 116,
+    "cls": 0,
+    "transferBytes": 564260,
+    "requests": 25,
+    "html": 45771,
+    "css": 42264,
+    "javascript": 288754,
+    "fonts": 100172,
+    "images": 65684,
+    "other": 21615,
+    "lcpSelector": "",
+    "lcpSnippet": "",
+    "lcpBreakdown": {
+      "timeToFirstByteMs": 456,
+      "resourceLoadDelayMs": 1545,
+      "resourceLoadDurationMs": 1776,
+      "elementRenderDelayMs": 205.75
+    },
+    "mainThreadBreakdown": [
+      {
+        "group": "scriptEvaluation",
+        "durationMs": 457.6600000000025
+      },
+      {
+        "group": "other",
+        "durationMs": 424.21599999999836
+      },
+      {
+        "group": "styleLayout",
+        "durationMs": 230.62800000000001
+      },
+      {
+        "group": "scriptParseCompile",
+        "durationMs": 69.82000000000002
+      },
+      {
+        "group": "parseHTML",
+        "durationMs": 49.583999999999996
+      },
+      {
+        "group": "paintCompositeRender",
+        "durationMs": 17.332000000000004
+      },
+      {
+        "group": "garbageCollection",
+        "durationMs": 14.959999999999994
+      }
+    ],
+    "longTasks": [
+      {
+        "durationMs": 156,
+        "url": "Unattributable"
+      },
+      {
+        "durationMs": 139,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/3sz39ibl7o8yu.js"
+      },
+      {
+        "durationMs": 104,
+        "url": "http://127.0.0.1:4102/_next/static/chunks/30zz40uakggps.js"
+      },
+      {
+        "durationMs": 89,
+        "url": "http://127.0.0.1:4102/"
+      },
+      {
+        "durationMs": 50,
+        "url": "Unattributable"
+      }
+    ],
+    "loadAverageBefore": [
+      1.55,
+      1.66,
+      1.6
+    ],
+    "loadAverageAfter": [
+      1.34,
+      1.61,
+      1.58
+    ],
+    "freeMemoryBytesBefore": 14007562240,
+    "freeMemoryBytesAfter": 14022598656,
+    "settings": {
+      "output": [
+        "json"
+      ],
+      "maxWaitForFcp": 30000,
+      "maxWaitForLoad": 45000,
+      "pauseAfterFcpMs": 1000,
+      "pauseAfterLoadMs": 1000,
+      "networkQuietThresholdMs": 1000,
+      "cpuQuietThresholdMs": 1000,
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+      "auditMode": false,
+      "gatherMode": false,
+      "clearStorageTypes": [
+        "file_systems",
+        "shader_cache",
+        "service_workers",
+        "cache_storage"
+      ],
+      "disableStorageReset": false,
+      "debugNavigation": false,
+      "channel": "cli",
+      "usePassiveGathering": false,
+      "disableFullPageScreenshot": false,
+      "skipAboutBlank": false,
+      "blankPage": "about:blank",
+      "ignoreStatusCode": false,
+      "locale": "en-US",
+      "blockedUrlPatterns": [
+        "https://*.posthog.com/*",
+        "https://*.i.posthog.com/*",
+        "https://*.vercel.live/*"
+      ],
+      "additionalTraceCategories": null,
+      "extraHeaders": {
+        "Cookie": "okado_analytics_consent=%7B%22version%22%3A%222026-10-15%22%2C%22choice%22%3A%22rejected%22%2C%22decidedAt%22%3A1797262864847%7D"
+      },
+      "precomputedLanternData": null,
+      "onlyAudits": null,
+      "onlyCategories": null,
+      "skipAudits": null
+    },
+    "chromeCleanupVerified": true
+  }
+]
