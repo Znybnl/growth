@@ -583,7 +583,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
           </FormSection>
         </div>
 
-        <SectionCard aria-label="Aperçu en direct" className="order-1 flex flex-col gap-3 p-4 xl:sticky xl:top-4 xl:order-2 xl:max-h-[calc(100vh-2rem)]">
+        <SectionCard aria-label="Aperçu en direct" className="order-1 flex flex-col gap-3 p-4 xl:sticky xl:top-4 xl:order-2 xl:max-h-[calc(100dvh-2rem)]">
           <div className="flex shrink-0 items-start justify-between gap-3">
             <div>
               <p className="okado-label text-aubergine">Aperçu en direct</p>
@@ -592,7 +592,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
             </div>
           </div>
 
-          <div aria-busy={previewIsLoading} className="relative flex h-[min(64vh,560px)] min-h-[320px] shrink-0 items-center justify-center overflow-hidden bg-white p-3">
+          <div aria-busy={previewIsLoading} className="relative flex h-[min(55svh,560px)] max-h-[max(5rem,calc(100dvh-24rem))] min-h-0 shrink-0 items-center justify-center overflow-hidden bg-white p-3">
             {previewSource ? (
               <Image src={previewSource} alt={`Prévisualisation de la PLV ${dimensions.label.toLowerCase()}`} width={dimensions.width} height={dimensions.height} unoptimized className="h-auto w-auto max-h-full max-w-full rounded-md object-contain shadow-sm" data-testid="visual-support-preview" />
             ) : renderErrorMessage ? <div className="max-w-xs px-4 text-center text-sm text-ash" role="alert">{renderErrorMessage}</div> : null}

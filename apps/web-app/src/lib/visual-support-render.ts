@@ -224,7 +224,7 @@ function setHeadline(svg: string, settings: VisualSupportSettings, format: "port
   const baselines = autoWrapHeadline
     ? headlineLines.map((_line, index) => baseLineCenter + (index - (headlineLines.length - 1) / 2) * baseLineHeight)
     : positionsForLineCount(baselineValues, headlineLines.length);
-  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.83;
+  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.915;
   const verticalOffset = isPokeFlyer ? format === "portrait" ? -30 : -24 : 0;
 
   for (let index = 0; index < headlineIds.length; index += 1) {
@@ -379,7 +379,7 @@ export function buildVisualSupportSvg(input: {
     (_match, opening: string, closing: string) => `${opening}${escapeXml(headlineLines.join(" ").toLocaleUpperCase("fr-FR"))}${closing}`,
   );
   svg = setRootAttributes(svg, dimensions.width, dimensions.height, input.settings.primaryColor);
-  svg = tintBackground(svg, input.settings.primaryColor, isPokeFlyer, isGiftPoster ? 0.03 : 0.06);
+  svg = tintBackground(svg, input.settings.primaryColor, isPokeFlyer, isGiftPoster ? 0.015 : 0.06);
   if (isPokeFlyer || isMealFlyer) {
     if (isPokeFlyer) svg = setPokeFlyerColors(svg, input.settings);
     svg = setPhoto(svg, input.backgroundImageDataUrl);
