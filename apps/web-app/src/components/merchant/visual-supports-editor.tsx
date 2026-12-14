@@ -73,6 +73,12 @@ const MODEL_PREVIEW_COLOR = "#0401AD";
 
 export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, adminMode = false, adminImageTarget }: VisualSupportsEditorProps) {
   const endpoint = settingsEndpoint ?? `/api/campaigns/${encodeURIComponent(campaign.id)}/visual-supports`;
+  const [plvFontReady, setPlvFontReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void document.fonts.load('500 125px Impact, "Arial Narrow", Arial, sans-serif').then(() => document.fonts.ready).then(() => { if (active) setPlvFontReady(true); });
+    return () => { active = false; };
+  }, []);
   const [format, setFormat] = useState<VisualSupportFormat>("portrait");
   const [drafts, setDrafts] = useState<Partial<Record<VisualSupportFormat, VisualSupportSettings>>>(
     () => normalizeCampaignVisualSupports(campaign.presentation.visualSupports),
@@ -132,7 +138,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     !isUploadingImage;
 
   const svg = useMemo(() => {
-    if (!templateSvg || !qrDataUrl || logoPending || (selectedTemplate.supportsImageCustomization && customImagePending) || isUploadingImage) return null;
+    if (!templateSvg || !qrDataUrl || (settings.templateId === "plv-personnalisable" && !plvFontReady) || logoPending || (selectedTemplate.supportsImageCustomization && customImagePending) || isUploadingImage) return null;
     return buildVisualSupportSvg({
       format,
       templateSvg,
@@ -142,12 +148,12 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       logoText: campaign.logoText,
       backgroundImageDataUrl: selectedTemplate.supportsImageCustomization ? customImageDataUrl : undefined,
     });
-  }, [format, templateSvg, settings, qrDataUrl, logoPending, logoDataUrl, campaign.logoText, selectedTemplate.supportsImageCustomization, customImageDataUrl, customImagePending, isUploadingImage]);
+  }, [format, templateSvg, settings, qrDataUrl, plvFontReady, logoPending, logoDataUrl, campaign.logoText, selectedTemplate.supportsImageCustomization, customImageDataUrl, customImagePending, isUploadingImage]);
   const modelPreviewSources = useMemo<Partial<Record<VisualSupportTemplateId, string>>>(() => {
     const warmBackgroundQrDataUrl = modelQr?.dataUrl;
     const whiteBackgroundQrDataUrl = modelQr?.whiteDataUrl;
     const giftQrDataUrl = modelQr?.giftDataUrl;
-    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl || !giftQrDataUrl) return {};
+    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl || !giftQrDataUrl || !plvFontReady) return {};
     return Object.fromEntries(templates.flatMap((template) => {
       const asset = loadedAssets[format]?.[template.id];
       if (!asset) return [];
@@ -167,7 +173,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       });
       return [[template.id, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(previewSvg)}`]];
     })) as Partial<Record<VisualSupportTemplateId, string>>;
-  }, [format, loadedAssets, modelQr, templates]);
+  }, [format, loadedAssets, modelQr, templates, plvFontReady]);
   const previewIsCurrent = Boolean(svg && preview?.key === svg);
   const previewSource = preview?.url ?? modelPreviewSources[selectedTemplate.id] ?? null;
   const renderErrorMessage = assetErrorMessage ?? qrErrorMessage ?? (selectedTemplate.supportsImageCustomization ? customImageError : null) ?? (svg && renderFailure?.svg === svg ? renderFailure.message : null);

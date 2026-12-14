@@ -35,7 +35,7 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       assetPath: VISUAL_SUPPORT_FORMATS.portrait.assetPath,
       maxHeadlineLines: 3,
       maxHeadlineCharacters: 12,
-      maxHeadlineTotalCharacters: 36,
+      maxHeadlineTotalCharacters: 150,
       autoWrapHeadline: true,
       defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
       showPrizeLabels: true,
@@ -95,7 +95,7 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       assetPath: VISUAL_SUPPORT_FORMATS.square.assetPath,
       maxHeadlineLines: 3,
       maxHeadlineCharacters: 12,
-      maxHeadlineTotalCharacters: 36,
+      maxHeadlineTotalCharacters: 150,
       autoWrapHeadline: true,
       defaultHeadline: "JOUEZ POUR\nGAGNER DES\nGOODIES",
       showPrizeLabels: true,
@@ -246,7 +246,7 @@ function normalizeHeadline(
   if (
     lines.length > template.maxHeadlineLines ||
     characterCount > (template.maxHeadlineTotalCharacters ?? template.maxHeadlineLines * template.maxHeadlineCharacters) ||
-    wrapVisualSupportHeadline(normalized, format, template.id).length > template.maxHeadlineLines ||
+    (template.id !== "plv-personnalisable" && wrapVisualSupportHeadline(normalized, format, template.id).length > template.maxHeadlineLines) ||
     (required && !normalized)
   ) {
     return null;

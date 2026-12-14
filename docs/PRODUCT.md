@@ -15,11 +15,9 @@ La couleur principale et le texte sont indépendants pour chaque modèle.
 La couleur principale est #0401AD par défaut sur les trois premiers modèles
 portrait et les deux modèles carrés. L’affiche cadeau conserve sa couleur
 principale vert foncé #143F3C, issue du SVG. La PLV personnalisable conserve un QR à fond blanc et
-n’utilise pas de couleur secondaire ; son titre utilise Impact en graisse 600,
+n’utilise pas de couleur secondaire ; son titre utilise Impact en graisse 500,
 sans espacement ajouté entre les lettres. Les libellés des lots utilisent aussi
-Impact. Le titre se répartit automatiquement sur 3 lignes au maximum ; chaque
-ligne utilise 95 % de la largeur du visuel, avec une marge de 2,5 % par côté.
-Il reste centré et sans marge CSS supplémentaire.
+Impact. Le titre se répartit automatiquement sur 3 lignes au maximum ; les lignes conservent leur largeur naturelle et respectent une marge de 50 unités SVG par côté. La taille diminue uniformément uniquement si nécessaire pour tenir sur trois lignes.
 L’interligne reste proportionnel au format. Les cartes de modèles ne laissent
 pas de gouttière autour du visuel et leur hauteur diminue sur petits écrans.
 Les flyers Poké ont une couleur secondaire blanche par défaut, un titre initial

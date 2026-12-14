@@ -1,3 +1,4 @@
+import { createPlvCanvasMeasure, layoutPlvText, PLV_FONT, PLV_WEIGHT, PLV_MARGIN, PLV_LINE_HEIGHT, type Measure } from "@/lib/plv-typographie";
 import type { VisualSupportSettings } from "@/lib/types";
 import { VISUAL_SUPPORT_FORMATS, wrapVisualSupportHeadline } from "@/lib/visual-supports";
 
@@ -173,7 +174,7 @@ function tintBackground(svg: string, color: string, useExactColor: boolean, tint
 }
 
 function setElementOpacity(svg: string, id: string, opacity: number) {
-  const pattern = new RegExp(`(<(?:image|rect)\\b[^>]*\\bid="${id}"[^>]*)(/?>)`);
+  const pattern = new RegExp(`(<(?:image|rect)\\b[^>]*\\bid="${id}"[^>]*?)(/?>)`);
   return svg.replace(pattern, (_match, opening: string, closing: string) => {
     const updated = /\sopacity="[^"]*"/.test(opening)
       ? opening.replace(/\sopacity="[^"]*"/, ` opacity="${opacity}"`)
@@ -378,6 +379,57 @@ function setQrCode(svg: string, qrDataUrl: string, insetPx: number) {
   return cleanedSvg.replace(pattern, (_match, start: string, end: string) => `${start}${image}${end}`);
 }
 
+/** PLV uniquement : mesurer les glyphes, puis composer le SVG sans étirement. */
+function setNaturalPlvText(svg: string, settings: VisualSupportSettings, format: "portrait" | "square", measure: Measure) {
+  const root = svg.match(/<svg\b[^>]*>/)?.[0] ?? "";
+  const vb = root.match(/\bviewBox="([^"]+)"/)?.[1].trim().split(/[ ,]+/).map(Number);
+  if (!vb || vb.length !== 4 || vb.some(v => !Number.isFinite(v)) || vb[2] <= PLV_MARGIN * 2 || vb[3] <= 0) {
+    throw new Error("viewBox PLV invalide");
+  }
+  const [vx, vy, width] = vb;
+  const centerX = vx + width / 2;
+  const nominalSize = format === "square" ? 96 : 125;
+  const layout = layoutPlvText(settings.headline, measure, {
+    width: width - 2 * PLV_MARGIN,
+    centerY: vy + (format === "square" ? 300 : 480) * width / 1024,
+    nominalSize, maxLines: 3, lineHeight: PLV_LINE_HEIGHT,
+  });
+  function write(id: string, values: string[], ys: number[], size: number, x?: number) {
+    const pattern = textPattern(id);
+    const match = svg.match(pattern);
+    if (!match) throw new Error(`Texte PLV manquant : ${id}`);
+    const tagX = x ?? Number(match[1].match(/\bx="([^"]+)"/)?.[1]);
+    if (!Number.isFinite(tagX)) throw new Error(`Position PLV invalide : ${id}`);
+    let tag = match[1].replace(/\s+(?:textLength|lengthAdjust|display|font-size|font-weight|font-family|text-anchor|letter-spacing|style|x|y)="[^"]*"/g, "");
+    // Style inline : prime sur les anciennes classes du template (y compris carré).
+    const style = `font-family:${PLV_FONT};font-weight:${PLV_WEIGHT};font-size:${size}px;text-anchor:middle;letter-spacing:0px`;
+    tag = tag.replace(/>$/, ` x="${tagX}" y="${ys[0] ?? 0}" style="${escapeXml(style)}"${values.length ? "" : ' display="none"'}>`);
+    const content = values.length > 1
+      ? values.map((value, i) => `<tspan x="${tagX}" y="${ys[i]}">${escapeXml(value)}</tspan>`).join("")
+      : escapeXml(values[0] ?? "");
+    svg = svg.replace(pattern, () => `${tag}${content}${match[2]}`);
+  }
+  for (let i = 0; i < 3; i++) {
+    write(`headline-${i + 1}`, layout.lines[i] ? [layout.lines[i]] : [], [layout.baselines[i]], layout.fontSize, centerX);
+  }
+  // Reprendre les positions des libellés du template, sans modifier les flèches.
+  const groups = [
+    { ids: ["label-left"], value: settings.leftLabel, width: 205 },
+    { ids: ["label-right-1", "label-right-2"], value: settings.rightLabel, width: 180 },
+    { ids: ["label-bottom-1", "label-bottom-2"], value: settings.bottomLabel, width: 220 },
+  ];
+  const labelSize = format === "square" ? 40 : 43;
+  for (const group of groups) {
+    if (!group.ids.every(id => hasText(svg, id))) continue;
+    const ys = group.ids.map(id => templateY(svg, id) ?? 0);
+    const centerY = ys.reduce((a, b) => a + b, 0) / ys.length - labelSize * .32;
+    const fitted = layoutPlvText(group.value, measure, {width: group.width, centerY, nominalSize: labelSize, maxLines: 2, lineHeight: .95, minReadableSize: 20});
+    if (group.ids.length === 1) write(group.ids[0], fitted.lines, fitted.baselines, fitted.fontSize);
+    else group.ids.forEach((id, i) => write(id, fitted.lines[i] ? [fitted.lines[i]] : [], [fitted.baselines[i]], fitted.fontSize));
+  }
+  return svg;
+}
+
 export function buildVisualSupportSvg(input: {
   format: "portrait" | "square";
   templateSvg: string;
@@ -386,12 +438,15 @@ export function buildVisualSupportSvg(input: {
   logoDataUrl?: string;
   logoText?: string;
   backgroundImageDataUrl?: string;
+  /** Optionnel dans le navigateur (police déjà chargée), obligatoire côté serveur pour la PLV. */
+  plvMeasure?: Measure;
 }) {
   const dimensions = VISUAL_SUPPORT_FORMATS[input.format];
   const isPokeFlyer = input.settings.templateId.startsWith("flyer-poke-");
   const isMealFlyer = input.settings.templateId === "flyer-repas-okado-g700-assombri";
   const isGiftPoster = input.settings.templateId === "affiche-cadeau-v9";
-  const headlineLines = input.settings.templateId === "plv-personnalisable" || input.settings.templateId === "affiche-cadeau-v9"
+  const isPlv = input.settings.templateId === "plv-personnalisable";
+  const headlineLines = isPlv ? [input.settings.headline] : isGiftPoster
     ? wrapVisualSupportHeadline(input.settings.headline, input.format, input.settings.templateId).slice(0, 3)
     : lines(input.settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   let svg = input.templateSvg.replace(
@@ -408,8 +463,12 @@ export function buildVisualSupportSvg(input: {
     if (isPokeFlyer) svg = setPokeFlyerColors(svg, input.settings);
     svg = setPhoto(svg, input.backgroundImageDataUrl);
   }
-  svg = setHeadline(svg, input.settings, input.format);
-  svg = setLabels(svg, input.settings);
+  if (isPlv) {
+    svg = setNaturalPlvText(svg, input.settings, input.format, input.plvMeasure ?? createPlvCanvasMeasure());
+  } else {
+    svg = setHeadline(svg, input.settings, input.format);
+    svg = setLabels(svg, input.settings);
+  }
   svg = setLogo(svg, input.logoDataUrl, input.logoText, input.settings.templateId === "flyer-poke-carre-v2" ? 0.78 : 1);
   svg = setQrCode(svg, input.qrDataUrl, input.settings.templateId === "plv-personnalisable" ? 12 : 5);
   return svg;
