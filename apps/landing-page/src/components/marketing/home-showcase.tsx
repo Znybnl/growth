@@ -2,14 +2,9 @@ import Link from "next/link";
 import Image, { getImageProps } from "next/image";
 import { ArrowRight, Check, CreditCard, Gift, Handshake, LockKeyhole, Minus, QrCode, ScanLine } from "lucide-react";
 import maisonSepiaPoster from "../../../public/images/homepage/hero/maison-sepia-poster-elegance.webp";
-import vis11Desktop from "../../../public/images/homepage/da-04-05/vis-11-desktop.webp";
-import vis11Mobile from "../../../public/images/homepage/da-04-05/vis-11-mobile-optimized.webp";
 import benefitLoyalty from "../../../public/images/homepage/da-04-05/benefit-loyalty-v3.webp";
+import benefitAnimation from "../../../public/images/homepage/da-04-05/benefit-animation-v4.webp";
 import benefitRelationship from "../../../public/images/homepage/da-04-05/benefit-relationship-v3.webp";
-import step01CreateGame from "../../../public/images/homepage/how-it-works/step-01-create-game.webp";
-import step02DisplayQr from "../../../public/images/homepage/how-it-works/step-02-display-qr.webp";
-import step03CustomerPlays from "../../../public/images/homepage/how-it-works/step-03-customer-plays.webp";
-import step04PrizeEmail from "../../../public/images/homepage/how-it-works/step-04-prize-email.webp";
 import heroHeaderPhoto from "../../../public/images/homepage/hero/hero-header-2.webp";
 import heroHeaderPhotoMobile from "../../../public/images/homepage/hero/hero-header-2-mobile-768.webp";
 import heroHeaderPhotoMobile480 from "../../../public/images/homepage/hero/hero-header-2-mobile-480.webp";
@@ -24,7 +19,6 @@ import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
 
 const benefitImageSizes = "(min-width: 1280px) 600px, (min-width: 1024px) calc(50vw - 40px), (min-width: 768px) calc(50vw - 28px), calc(100vw - 40px)";
-const vis11MobileImageProps = getImageProps({ src: vis11Mobile, alt: "", sizes: benefitImageSizes, quality: 84 }).props;
 
 const beautySectorMobileImageProps = getImageProps({ src: beautySectorMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
 const restaurantSectorMobileImageProps = getImageProps({ src: restaurantSectorMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
@@ -207,17 +201,14 @@ export function ValueBenefits() {
 
           <article className={`${styles.da04Feature} ${styles.da04BenefitAnimation}`} data-benefit="animation">
             <figure className={styles.da04FeatureMedia} data-benefit-visual="animation">
-              <picture className={styles.da04FeaturePicture}>
-                <source media="(max-width: 700px)" srcSet={vis11MobileImageProps.srcSet} sizes={benefitImageSizes} />
-                <Image
-                  src={vis11Desktop}
-                  alt="Une cliente consulte une roue Okado sur son téléphone dans une boutique."
-                  sizes={benefitImageSizes}
-                  quality={84}
-                  loading="lazy"
-                  className={styles.da04FeatureImage}
-                />
-              </picture>
+              <Image
+                src={benefitAnimation}
+                alt="Une affiche et un smartphone présentent un jeu à roue dans un institut de beauté."
+                sizes={benefitImageSizes}
+                quality={84}
+                loading="lazy"
+                className={styles.da04FeatureImage}
+              />
             </figure>
             <div className={styles.da04FeatureCopy} data-benefit-copy="animation">
               <p className={styles.da04CardEyebrow} data-benefit-eyebrow>02 · Animation commerciale</p>
@@ -295,8 +286,12 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="create-game">
                 <Image
-                  src={step01CreateGame}
-                  alt="Une commerçante prépare l’apparence de sa roue de jeu sur ordinateur."
+                  src="/images/homepage/how-it-works/creative-editorial/step-01-create-game.svg"
+                  alt=""
+                  width={640}
+                  height={480}
+                  loading="lazy"
+                  unoptimized
                   sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="create-game"
@@ -320,8 +315,12 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="display-qr">
                 <Image
-                  src={step02DisplayQr}
-                  alt="Une commerçante installe une affiche de jeu avec QR code et prépare des supports imprimés dans son établissement."
+                  src="/images/homepage/how-it-works/creative-editorial/step-02-display-qr.svg"
+                  alt=""
+                  width={640}
+                  height={480}
+                  loading="lazy"
+                  unoptimized
                   sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="display-qr"
@@ -345,8 +344,12 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="customer-plays">
                 <Image
-                  src={step03CustomerPlays}
-                  alt="Une cliente s’apprête à lancer une roue de jeu sur son smartphone, dans une boutique."
+                  src="/images/homepage/how-it-works/creative-editorial/step-03-customer-plays.svg"
+                  alt=""
+                  width={640}
+                  height={480}
+                  loading="lazy"
+                  unoptimized
                   sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="customer-plays"
@@ -370,8 +373,12 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="prize-email">
                 <Image
-                  src={step04PrizeEmail}
-                  alt="Une personne consulte sur son ordinateur un e-mail annonçant un cadeau gagné."
+                  src="/images/homepage/how-it-works/creative-editorial/step-04-prize-email.svg"
+                  alt=""
+                  width={640}
+                  height={480}
+                  loading="lazy"
+                  unoptimized
                   sizes="(min-width: 1024px) 16vw, (min-width: 768px) 36vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="prize-email"
