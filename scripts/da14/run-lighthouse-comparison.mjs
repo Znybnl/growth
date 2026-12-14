@@ -6,6 +6,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { CHROME_VERSION, LIGHTHOUSE_VERSION, runLighthouseCli, validateLighthouseReport } from "./lighthouse-cli.mjs";
+import { getLcpBreakdown } from "./lcp-breakdown.mjs";
 
 const productionRoot = requiredEnv("PRODUCTION_ROOT");
 const candidateRoot = requiredEnv("CANDIDATE_ROOT");
@@ -342,7 +343,7 @@ function summarizeReport({ report, order, series, round, profile, target, report
     node: item.node?.selector || item.node?.snippet,
   }));
   const lcpNode = audits["largest-contentful-paint-element"]?.details?.items?.[0]?.node;
-  const lcpBreakdown = audits["lcp-breakdown-insight"]?.details?.items ?? [];
+  const lcpBreakdown = getLcpBreakdown(audits);
   const clsValue = audits["cumulative-layout-shift"]?.numericValue ?? null;
   return {
     order, series, round, target, profile,
@@ -362,7 +363,7 @@ function summarizeReport({ report, order, series, round, profile, target, report
     ...transfer,
     lcpSelector: lcpNode?.selector || "",
     lcpSnippet: lcpNode?.snippet || "",
-    lcpBreakdown: lcpBreakdown.map((item) => ({ label: item.label, timing: item.timing, value: item.value })),
+    lcpBreakdown,
     mainThreadBreakdown,
     longTasks,
     loadAverageBefore: before.loadAverage,
@@ -418,9 +419,12 @@ function summarize(rows) {
     const key = `${row.series}/${row.profile}/${row.target}`;
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
-  const metrics = ["performance", "accessibility", "bestPractices", "seo", "fcpMs", "lcpMs", "tbtMs", "cls", "transferBytes", "html", "css", "javascript", "fonts", "images", "other", "requests"];
+  const metrics = ["performance", "accessibility", "bestPractices", "seo", "fcpMs", "lcpMs", "lcpTimeToFirstByteMs", "lcpResourceLoadDelayMs", "lcpResourceLoadDurationMs", "lcpElementRenderDelayMs", "tbtMs", "cls", "transferBytes", "html", "css", "javascript", "fonts", "images", "other", "requests"];
   return Object.fromEntries([...groups.entries()].map(([key, group]) => [key, Object.fromEntries(metrics.map((metric) => [
-    metric, range(group.map((row) => row[metric])),
+    metric, range(group.map((row) => row[metric] ?? (metric === "lcpTimeToFirstByteMs" ? row.lcpBreakdown?.timeToFirstByteMs
+      : metric === "lcpResourceLoadDelayMs" ? row.lcpBreakdown?.resourceLoadDelayMs
+        : metric === "lcpResourceLoadDurationMs" ? row.lcpBreakdown?.resourceLoadDurationMs
+          : metric === "lcpElementRenderDelayMs" ? row.lcpBreakdown?.elementRenderDelayMs : null))),
   ]))]));
 }
 
@@ -452,6 +456,19 @@ function toMarkdownSummary(rows) {
     const [series, profile, target] = key.split("/");
     lines.push(`| ${series} | ${profile} | ${target} | ${display(group, "performance")} | ${display(group, "accessibility")} | ${display(group, "bestPractices")} | ${display(group, "seo")} | ${display(group, "lcpMs")} | ${display(group, "tbtMs")} | ${display(group, "cls")} | ${display(group, "transferBytes")} | ${display(group, "html")} | ${display(group, "css")} | ${display(group, "javascript")} | ${display(group, "fonts")} | ${display(group, "images")} | ${display(group, "other")} |`);
   }
+  lines.push(
+    "",
+    "## LCP phases (first visit, mobile; milliseconds)",
+    "",
+    "| Target | TTFB | Resource load delay | Resource load duration | Element render delay |",
+    "|---|---:|---:|---:|---:|",
+  );
+  for (const [key, group] of Object.entries(summary)) {
+    const [series, profile, target] = key.split("/");
+    if (series !== "first-visit" || profile !== "mobile") continue;
+    lines.push(`| ${target} | ${display(group, "lcpTimeToFirstByteMs")} | ${display(group, "lcpResourceLoadDelayMs")} | ${display(group, "lcpResourceLoadDurationMs")} | ${display(group, "lcpElementRenderDelayMs")} |`);
+  }
+  lines.push("", "A missing resource phase is expected when the LCP element is text rather than a loaded image.");
   lines.push("", `The CSV and individual Lighthouse JSON reports are authoritative for all ${rows.length} audits. Each first-visit run also has its Chrome trace and DevTools log.`);
   return lines.join("\n");
 }
