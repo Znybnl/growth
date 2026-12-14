@@ -11,6 +11,9 @@ for (let index = 2; index < process.argv.length; index += 1) {
 
 const url = args.get("--url") ?? "http://127.0.0.1:3200/";
 const outputDirectory = resolve(args.get("--out") ?? "docs/design/homepage-redesign/creative-editorial/final-receipt");
+const minimumSections = Number(args.get("--min-sections") ?? 11);
+const requireManrope = args.get("--require-manrope") !== "false";
+const captureTransition = args.get("--capture-transition") !== "false";
 const viewports = [
   [1920, 1080],
   [1440, 900],
@@ -27,7 +30,7 @@ const sourceOrigin = new URL(url).origin;
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 const captures = [];
-const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const commit = args.get("--source-sha") ?? execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 
 await mkdir(outputDirectory, { recursive: true });
 
@@ -78,7 +81,7 @@ try {
 
     const sections = page.locator("main > section, main > [role='region'], footer");
     const sectionCount = await sections.count();
-    if (sectionCount < 11) throw new Error(`Seulement ${sectionCount} régions trouvées à ${width}px.`);
+    if (sectionCount < minimumSections) throw new Error(`Seulement ${sectionCount} régions trouvées à ${width}px; minimum attendu ${minimumSections}.`);
 
     for (let index = 0; index < sectionCount; index += 1) {
       const section = sections.nth(index);
@@ -201,7 +204,7 @@ try {
     });
     if (documentState.scrollWidth > width) failures.push(`${width}px : débordement horizontal ${documentState.scrollWidth}px`);
     if (documentState.failedImages.length) failures.push(`${width}px : images non chargées ${documentState.failedImages.join(", ")}`);
-    if (!documentState.loadedFonts.some(family => family.toLowerCase().includes("manrope"))) failures.push(`${width}px : Manrope non chargée`);
+    if (requireManrope && !documentState.loadedFonts.some(family => family.toLowerCase().includes("manrope"))) failures.push(`${width}px : Manrope non chargée`);
     failures.push(...pageErrors.map(error => `${width}px : ${error}`));
 
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -220,7 +223,7 @@ try {
     await saveWebp(await page.screenshot({ type: "png", animations: "disabled", caret: "hide" }), viewportPath);
     captures.push({ type: "viewport", width, height, path: viewportPath.slice(outputDirectory.length + 1) });
 
-    if (width === 1440) {
+    if (captureTransition && width === 1440) {
       const transition = await page.evaluate(() => {
         const previous = document.querySelector("#fonctionnement");
         const gallery = document.querySelector("#modeles");

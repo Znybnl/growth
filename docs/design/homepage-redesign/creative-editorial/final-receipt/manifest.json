@@ -1,6 +1,6 @@
 {
-  "createdAt": "2026-12-14T00:25:50.810Z",
-  "commit": "d28624e6d300faafe135b00ad1ce17e677a0fe19",
+  "createdAt": "2026-12-14T03:12:39.472Z",
+  "commit": "db1083f85efc5f4320b3f79c0a066cac7208a608",
   "source": "http://127.0.0.1:3200/",
   "consent": "Rejected through the public cookie preferences UI. The visible settings launcher was kept in all screenshots.",
   "analytics": "PostHog and Vercel Analytics network endpoints were locally blocked for this visual capture only; consent tests verify the product behavior separately.",
