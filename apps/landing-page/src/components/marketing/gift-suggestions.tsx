@@ -9,12 +9,9 @@ import { captureMarketingEvent } from "@/lib/marketing-analytics";
 import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
 
-import cafeReward from "../../../public/images/homepage/da-09-final/rewards/vis-30-cafe-reward.webp";
-import cafeRewardMobile from "../../../public/images/homepage/da-09-final/rewards/vis-30-cafe-reward-mobile.webp";
-import beautyReward from "../../../public/images/homepage/da-09-final/rewards/vis-31-beauty-gift-box.webp";
-import beautyRewardMobile from "../../../public/images/homepage/da-09-final/rewards/vis-31-beauty-gift-box.webp";
-import boutiqueReward from "../../../public/images/homepage/da-08-09/rewards/vis-32-boutique-gift-handoff.webp";
-import boutiqueRewardMobile from "../../../public/images/homepage/da-08-09/rewards/vis-32-boutique-gift-handoff-mobile.webp";
+import cafeReward from "../../../public/images/homepage/da-09-final/rewards/reward-restaurant-v2.webp";
+import beautyReward from "../../../public/images/homepage/da-09-final/rewards/reward-beauty-v2.webp";
+import boutiqueReward from "../../../public/images/homepage/da-08-09/rewards/reward-retail-v2.webp";
 
 type Suggestion = { name: string; condition: string; probability?: string; cost?: string };
 const examples: Record<DemoSector, { title: string; note: string; guide?: string; suggestions: Suggestion[] }> = {
@@ -50,9 +47,9 @@ const examples: Record<DemoSector, { title: string; note: string; guide?: string
 };
 
 const rewardMobileImageProps = {
-  restaurant: getImageProps({ src: cafeRewardMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
-  beauty: getImageProps({ src: beautyRewardMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
-  boutique: getImageProps({ src: boutiqueRewardMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
+  restaurant: getImageProps({ src: cafeReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
+  beauty: getImageProps({ src: beautyReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
+  boutique: getImageProps({ src: boutiqueReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
 };
 
 export function GiftSuggestions() {
@@ -63,7 +60,7 @@ export function GiftSuggestions() {
       label: "Restauration",
       title: "Dessert offert",
       copy: "Un cadeau pour une prochaine visite, selon les conditions de votre établissement.",
-      alt: "Cappuccino et tartelette servis dans un café.",
+      alt: "Brownie au chocolat nappé de sauce et boule de glace servis dans une assiette.",
       desktop: cafeReward,
       mobileProps: rewardMobileImageProps.restaurant,
     },
@@ -71,7 +68,7 @@ export function GiftSuggestions() {
       label: "Beauté",
       title: "Un produit de soin offert",
       copy: "Un produit découverte sélectionné par l’institut, selon le stock disponible et les conditions choisies.",
-      alt: "Coffret contenant un sérum et une crème de soin.",
+      alt: "Pot de crème et flacon de sérum pour les soins du visage sur fond violet.",
       desktop: beautyReward,
       mobileProps: rewardMobileImageProps.beauty,
     },
@@ -79,7 +76,7 @@ export function GiftSuggestions() {
       label: "Boutique",
       title: "Un produit découverte",
       copy: "Un petit cadeau pour accompagner un prochain achat, dans la limite du stock prévu.",
-      alt: "Un paquet cadeau remis à une cliente dans une boutique.",
+      alt: "Bougie parfumée dans un pot bleu devant son emballage illustré.",
       desktop: boutiqueReward,
       mobileProps: rewardMobileImageProps.boutique,
     },

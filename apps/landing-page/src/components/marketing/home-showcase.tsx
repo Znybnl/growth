@@ -8,21 +8,18 @@ import benefitRelationship from "../../../public/images/homepage/da-04-05/benefi
 import heroHeaderPhoto from "../../../public/images/homepage/hero/hero-header-2.webp";
 import heroHeaderPhotoMobile from "../../../public/images/homepage/hero/hero-header-2-mobile-768.webp";
 import heroHeaderPhotoMobile480 from "../../../public/images/homepage/hero/hero-header-2-mobile-480.webp";
-import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-desktop.webp";
-import beautySectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-mobile.webp";
-import restaurantSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-33-restaurant-desktop.webp";
-import restaurantSectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-33-restaurant-mobile.webp";
-import retailSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-35-retail-desktop.webp";
-import retailSectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-35-retail-mobile.webp";
+import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/activity-beauty-v2.webp";
+import restaurantSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/activity-restaurant-v2.webp";
+import retailSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/activity-retail-v2.webp";
 import { APP_URL } from "@/lib/site";
 import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
 
 const benefitImageSizes = "(min-width: 1280px) 600px, (min-width: 1024px) calc(50vw - 40px), (min-width: 768px) calc(50vw - 28px), calc(100vw - 40px)";
 
-const beautySectorMobileImageProps = getImageProps({ src: beautySectorMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
-const restaurantSectorMobileImageProps = getImageProps({ src: restaurantSectorMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
-const retailSectorMobileImageProps = getImageProps({ src: retailSectorMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
+const beautySectorMobileImageProps = getImageProps({ src: beautySectorDesktop, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
+const restaurantSectorMobileImageProps = getImageProps({ src: restaurantSectorDesktop, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
+const retailSectorMobileImageProps = getImageProps({ src: retailSectorDesktop, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
 
 export function HomeHero() {
   return (
@@ -429,7 +426,7 @@ export function SectorExamples() {
       action: "Explorer la beauté",
       image: beautySectorDesktop,
       mobileImageProps: beautySectorMobileImageProps,
-      alt: "Table de soin aménagée dans un institut de beauté.",
+      alt: "Espace d’un institut de beauté avec postes de manucure et une esthéticienne à son travail.",
       variant: "beauty",
     },
     {
@@ -439,7 +436,7 @@ export function SectorExamples() {
       action: "Explorer la restauration",
       image: restaurantSectorDesktop,
       mobileImageProps: restaurantSectorMobileImageProps,
-      alt: "Salle lumineuse avec tables dressées dans un café.",
+      alt: "Salle de restaurant avec banquette et cuisine ouverte, prête à accueillir les clients.",
       variant: "restaurant",
     },
     {
@@ -449,7 +446,7 @@ export function SectorExamples() {
       action: "Essayer le ticket boutique",
       image: retailSectorDesktop,
       mobileImageProps: retailSectorMobileImageProps,
-      alt: "Allée et présentoirs d’une boutique indépendante.",
+      alt: "Boutique de vêtements avec portants et présentoirs dans un espace bleu contemporain.",
       variant: "retail",
     },
   ];
