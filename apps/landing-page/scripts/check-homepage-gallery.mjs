@@ -14,7 +14,7 @@ const renderDir = resolve(repoDir, "docs/design/homepage-redesign/da-08-09/galer
 const sourceRenders = JSON.parse(await readFile(resolve(renderDir, "catalog-renders-manifest.json"), "utf8"));
 const typeSource = await readFile(resolve(productDir, "lib/types.ts"), "utf8");
 const hiddenSource = await readFile(resolve(productDir, "lib/beauty-scratch-templates.ts"), "utf8");
-const wizardSource = await readFile(resolve(productDir, "components/merchant/campaign-wizard.tsx"), "utf8");
+const galleryCatalogSource = await readFile(resolve(productDir, "lib/template-gallery-catalog.ts"), "utf8");
 const merchantDashboard = await readFile(resolve(productDir, "components/merchant/merchant-dashboard-content.tsx"), "utf8");
 
 const typeBlock = typeSource.match(/export type GamePageTemplateId\s*=([\s\S]*?);/);
@@ -25,8 +25,13 @@ const hiddenIds = [...hiddenBlock[1].matchAll(/"([^"]+)"/g)].map((match) => matc
 const excludedFromGuided = [...hiddenIds, "cosmic-orbit", "sunburst-festival"];
 const expected = productIds.filter((id) => !excludedFromGuided.includes(id)).sort();
 const expectedRetired = productIds.filter((id) => excludedFromGuided.includes(id)).sort();
+// The guided-template filter lives in the shared catalog, not CampaignWizard.
+const galleryLoop = galleryCatalogSource.match(/for\s*\(const option of combined\)\s*\{([\s\S]*?)\n\s*\}/)?.[1];
+const wheelExclusion = galleryLoop?.split("\n").find((line) => line.includes('gameType === "wheel"') && line.includes("cosmic-orbit"));
 for (const id of ["cosmic-orbit", "sunburst-festival"]) {
-  if (!wizardSource.includes(`template.id !== "${id}"`)) throw new Error(`La disponibilité guidée de ${id} a changé. Mettre à jour la galerie après revue.`);
+  if (!wheelExclusion?.includes(`option.id === "${id}"`) || !wheelExclusion.includes("continue")) {
+    throw new Error(`L’exclusion guidée de ${id} a changé dans le catalogue canonique. Mettre à jour la galerie après revue.`);
+  }
 }
 if (!merchantDashboard.includes("/campaigns/new/guided")) throw new Error("Le parcours de création par défaut a changé. Réévaluer le périmètre de la galerie.");
 
