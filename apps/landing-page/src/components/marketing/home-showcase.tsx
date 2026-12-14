@@ -1,10 +1,7 @@
 import Link from "next/link";
 import Image, { getImageProps } from "next/image";
 import { ArrowRight, Check, CreditCard, Gift, Handshake, LockKeyhole, Minus, QrCode, ScanLine } from "lucide-react";
-import merchantContactList from "../../../public/images/homepage/da-08-09/merchant/contacts-list.webp";
-import merchantContactListMobile from "../../../public/images/homepage/da-08-09/merchant/contacts-list-mobile.webp";
 import maisonSepiaPoster from "../../../public/images/homepage/hero/maison-sepia-poster-elegance.webp";
-import maisonSepiaGame from "../../../public/images/homepage/hero/maison-sepia-signature-glossy.webp";
 import vis10Desktop from "../../../public/images/homepage/da-04-05/vis-10-desktop.webp";
 import vis11Desktop from "../../../public/images/homepage/da-04-05/vis-11-desktop.webp";
 import vis11Mobile from "../../../public/images/homepage/da-04-05/vis-11-mobile-optimized.webp";
@@ -539,9 +536,9 @@ export function CompactTracking() {
 
           <article className={`${styles.merchantCard} ${styles.merchantEditorCard}`}>
             <div className={styles.merchantEditorLayout}>
-              <figure className={styles.merchantEditorScene} data-testid="merchant-editor-preview" aria-label="Jeu Maison Sépia et illustration des réglages de personnalisation">
+              <figure className={styles.merchantEditorScene} data-testid="merchant-editor-preview" aria-label="Aperçu du jeu L’Institut, institut de beauté, avec des réglages de personnalisation">
                 <div className={styles.merchantEditorPanel} aria-hidden="true"><i /><div><b /><b /><b /><b /><b /></div><i /><span /></div>
-                <div className={styles.merchantEditorPhone}><Image src={maisonSepiaGame} alt="Jeu personnalisé Maison Sépia sur téléphone." sizes="(min-width: 768px) 210px, 42vw" /></div>
+                <div className={styles.merchantEditorPhone}><Image src="/images/homepage/creative-editorial/l-institut-game.webp" width={813} height={1683} unoptimized alt="Jeu L’Institut — Institut de beauté, avec la roue prête à jouer." sizes="(min-width: 768px) 210px, 42vw" data-testid="merchant-linstitut-editor" /></div>
               </figure>
               <div><header className={styles.merchantCardHeader}><div><p>02 · Personnalisation</p><h3>Choisissez votre univers</h3></div></header>
                 <p>Personnalisez votre jeu à l’image de votre commerce.</p>
@@ -581,18 +578,18 @@ export function CompactTracking() {
                 <header className={styles.merchantCardHeader}>
                   <div><p>04 · Supports</p><h3 id="merchant-posters-title">Affichez votre jeu</h3></div>
                 </header>
-                <div className={styles.merchantPosterComposition} role="group" aria-label="Affiche et jeu de la campagne Maison Sépia">
+                <div className={styles.merchantPosterComposition} data-testid="merchant-poster-composition" role="group" aria-label="Exemples de supports personnalisés : affiche Maison Sépia et jeu L’Institut">
                   <figure className={styles.merchantPosterSheet}>
                     <Image src={maisonSepiaPoster} alt="Affiche Maison Sépia avec QR code pour participer à la roue et tenter de gagner une réduction à la prochaine visite." sizes="(min-width: 1200px) 20vw, (min-width: 768px) 28vw, 58vw" />
                     <figcaption>Affiche de la campagne</figcaption>
                   </figure>
                   <figure className={styles.merchantPosterPhone}>
-                    <Image src={maisonSepiaGame} alt="Roue de jeu Maison Sépia assortie à l’affiche." sizes="(min-width: 1200px) 10vw, (min-width: 768px) 16vw, 42vw" />
-                    <figcaption>Jeu mobile</figcaption>
+                    <Image src="/images/homepage/creative-editorial/l-institut-game.webp" width={813} height={1683} unoptimized alt="Jeu L’Institut, institut de beauté, affiché sur smartphone." sizes="(min-width: 1200px) 10vw, (min-width: 768px) 16vw, 42vw" data-testid="merchant-linstitut-poster" />
+                    <figcaption>Jeu mobile · L’Institut</figcaption>
                   </figure>
                 </div>
                 <p className={styles.merchantPosterCaption}>Formats disponibles : A4, A5 et QR code seul.</p>
-                <p className={styles.merchantCardCaption}>Le support et le jeu reprennent le même univers Maison Sépia.</p>
+                <p className={styles.merchantCardCaption}>Deux exemples de supports de communication et de jeux personnalisés.</p>
               </section>
             </div>
           </article>
@@ -622,13 +619,8 @@ export function CompactTracking() {
               </header>
               <p>Le consentement à recevoir des offres reste facultatif et indépendant du jeu et des gains.</p>
             </div>
-            <figure className={styles.merchantContactsFigure}>
-              <a href={merchantContactList.src} target="_blank" rel="noreferrer" aria-label="Agrandir la liste des contacts et gains">
-                <picture>
-                  <source media="(max-width: 600px)" srcSet={merchantContactListMobile.src} />
-                  <Image src={merchantContactList} alt="Liste Okado des contacts et gains avec le lot retiré et le consentement enregistré." sizes="(min-width: 1200px) 1120px, 100vw" />
-                </picture>
-              </a>
+            <figure className={styles.merchantContactsFigure} data-testid="merchant-contacts-composition">
+              <Image src="/images/homepage/creative-editorial/contacts-consent-editorial.svg" alt="" width={760} height={440} unoptimized sizes="(min-width: 1200px) 55vw, (min-width: 768px) 52vw, calc(100vw - 72px)" data-testid="merchant-contacts-illustration" />
               <figcaption>Le suivi réunit le contact, le lot et l’état du consentement.</figcaption>
             </figure>
             <div className={styles.merchantConsentStates} role="group" aria-label="États de consentement marketing">
