@@ -14,6 +14,7 @@ import step03CustomerPlays from "../../../public/images/homepage/how-it-works/st
 import step04PrizeEmail from "../../../public/images/homepage/how-it-works/step-04-prize-email.webp";
 import heroEditorialPhoto from "../../../public/images/homepage/hero/hero-creative-editorial.webp";
 import heroEditorialPhotoMobile from "../../../public/images/homepage/hero/hero-creative-editorial-mobile-768.webp";
+import heroEditorialPhotoMobile480 from "../../../public/images/homepage/hero/hero-creative-editorial-mobile-480.webp";
 import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-desktop.webp";
 import beautySectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-mobile.webp";
 import restaurantSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-33-restaurant-desktop.webp";
@@ -87,7 +88,18 @@ export function HomeHero() {
           </defs>
         </svg>
         <picture className={styles.heroPhotoPictureDplus}>
-          <source media="(max-width: 767px)" srcSet={heroEditorialPhotoMobile.src} type="image/webp" />
+          <source
+            media="(max-width: 767px)"
+            srcSet="/images/homepage/hero/hero-creative-editorial-mobile-480.avif 480w, /images/homepage/hero/hero-creative-editorial-mobile-768.avif 768w"
+            sizes="100vw"
+            type="image/avif"
+          />
+          <source
+            media="(max-width: 767px)"
+            srcSet={`${heroEditorialPhotoMobile480.src} 480w, ${heroEditorialPhotoMobile.src} 768w`}
+            sizes="100vw"
+            type="image/webp"
+          />
           <Image
             src={heroEditorialPhoto}
             alt="Commerçante souriante, en tablier prune, qui consulte son téléphone dans une boutique chaleureuse."

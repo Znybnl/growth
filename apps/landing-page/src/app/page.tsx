@@ -19,12 +19,6 @@ import { accountConnectionFaq } from "@/lib/marketing-faqs";
 import { APP_URL, pageMetadata, reviewIndependence } from "@/lib/site";
 import styles from "@/components/marketing/showcase.module.css";
 
-const playfairDisplay = localFont({
-  src: "../assets/fonts/playfair-display-regular.woff2",
-  weight: "400",
-  display: "swap",
-  variable: "--font-dplus-playfair",
-});
 const manrope = localFont({
   src: "../assets/fonts/manrope-variable-latin.woff2",
   weight: "200 800",
@@ -49,7 +43,7 @@ const faqs = [
 ];
 
 export default function IndexPage() {
-  return <main id="contenu" data-homepage className={`${styles.home} okado-dplus ${playfairDisplay.variable} ${manrope.variable}`}>
+  return <main id="contenu" data-homepage className={`${styles.home} okado-dplus ${manrope.variable}`}>
     <PageSchema path="/" name="Okado — jeux par QR code" faqs={faqs} />
     <HomeHero />
     <section id="demo" aria-label="Démonstration interactive" className={`${styles.demo} ${styles.homeDemoSection}`}>

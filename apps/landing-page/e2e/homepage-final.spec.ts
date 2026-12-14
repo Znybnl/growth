@@ -27,8 +27,15 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     url: baseURL!,
   }]);
   const errors: string[] = [];
+  const fontRequests: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
+  page.on("request", request => {
+    if (/\.woff2?(?:\?|$)/i.test(request.url())) fontRequests.push(request.url());
+  });
   await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  expect(fontRequests.some(url => /playfair/i.test(url)), "Playfair ne doit pas être préchargée sur la homepage Creative Editorial").toBe(false);
+  expect(fontRequests.some(url => /manrope/i.test(url)), "Manrope reste la police de la homepage").toBe(true);
   const hero = page.locator("#hero");
   const heroTitle = hero.locator("h1");
   const heroTitleBox = await heroTitle.boundingBox();
@@ -52,6 +59,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await expect(page.getByAltText(/Commerçante souriante/)).toBeVisible();
   const gallery = page.locator("#modeles");
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
+  await expect(rail.locator("[data-template-id] button").first()).toHaveAccessibleName(/Voir le modèle$/);
   const activityFilter = gallery.getByLabel("Votre activité");
   const mechanicFilter = gallery.getByRole("group", { name: "Votre jeu" });
   const stageBackground = await gallery.getByTestId("home-model-stage").evaluate(element => getComputedStyle(element).backgroundImage);
@@ -78,7 +86,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
 
   await setGalleryFilter(mechanicFilter, "Roue de la fortune");
   await expect(rail.locator("article")).toHaveCount(20);
-  const beautyWheel = gallery.getByRole("button", { name: "Voir le modèle Beauty Pop — Roue de la fortune", exact: true });
+  const beautyWheel = gallery.getByRole("button", { name: /Beauty Pop.*Roue de la fortune.*Voir le modèle$/ });
   await beautyWheel.click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("Roue de la fortune");

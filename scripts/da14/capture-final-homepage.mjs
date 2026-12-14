@@ -1,0 +1,158 @@
+import { execFileSync } from "node:child_process";
+import { mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { chromium } from "@playwright/test";
+import sharp from "sharp";
+
+const args = new Map();
+for (let index = 2; index < process.argv.length; index += 1) {
+  if (process.argv[index].startsWith("--")) args.set(process.argv[index], process.argv[index + 1]);
+}
+
+const url = args.get("--url") ?? "http://127.0.0.1:3200/";
+const outputDirectory = resolve(args.get("--out") ?? "docs/design/homepage-redesign/creative-editorial/final-receipt");
+const viewports = [
+  [1920, 1080],
+  [1440, 900],
+  [1280, 720],
+  [1280, 600],
+  [1152, 900],
+  [1024, 900],
+  [768, 1024],
+  [390, 844],
+  [320, 844],
+];
+const sectionWidths = new Set([1440, 768, 390]);
+const sourceOrigin = new URL(url).origin;
+const browser = await chromium.launch({ headless: true });
+const failures = [];
+const captures = [];
+const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+
+await mkdir(outputDirectory, { recursive: true });
+
+try {
+  for (const [width, height] of viewports) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+    await context.grantPermissions([]).catch(() => undefined);
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.route("**/*", route => {
+      const requestUrl = new URL(route.request().url());
+      const analytics = /(^|\.)posthog\.com$/i.test(requestUrl.hostname)
+        || /(^|\.)i\.posthog\.com$/i.test(requestUrl.hostname)
+        || requestUrl.pathname.startsWith("/_vercel/insights");
+      return analytics ? route.abort() : route.continue();
+    });
+
+    await page.goto(url, { waitUntil: "load" });
+    await page.getByRole("button", { name: "Gérer les cookies", exact: true }).click();
+    await page.getByRole("button", { name: "Continuer sans accepter", exact: true }).click();
+    await page.locator("#okado-cookie-preferences").waitFor({ state: "hidden" });
+    const choice = await context.cookies(sourceOrigin).then(cookies => {
+      const cookie = cookies.find(({ name }) => name === "okado_analytics_consent");
+      return cookie ? decodeURIComponent(cookie.value) : "";
+    });
+    if (!choice.includes('"choice":"rejected"')) throw new Error(`Le refus public n'a pas été enregistré à ${width}px.`);
+    await page.getByRole("button", { name: "Gérer les cookies", exact: true }).waitFor({ state: "visible" });
+    await page.evaluate(() => document.fonts.ready);
+
+    const sections = page.locator("main > section, main > [role='region'], footer");
+    const sectionCount = await sections.count();
+    if (sectionCount < 11) throw new Error(`Seulement ${sectionCount} régions trouvées à ${width}px.`);
+
+    for (let index = 0; index < sectionCount; index += 1) {
+      const section = sections.nth(index);
+      await section.scrollIntoViewIfNeeded();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await page.waitForTimeout(80);
+      const visibleImageFailures = await section.evaluate(element => [...element.querySelectorAll("img")]
+        .filter(image => {
+          const bounds = image.getBoundingClientRect();
+          const style = getComputedStyle(image);
+          return style.display !== "none" && style.visibility !== "hidden"
+            && bounds.right > 0 && bounds.left < innerWidth
+            && bounds.bottom > 0 && bounds.top < innerHeight;
+        })
+        .filter(image => !image.complete || image.naturalWidth === 0)
+        .map(image => image.currentSrc || image.src));
+      if (visibleImageFailures.length) failures.push(`${width}px : images visibles non chargées ${visibleImageFailures.join(", ")}`);
+      if (sectionWidths.has(width)) {
+        const label = await section.evaluate((element, ordinal) => {
+          const heading = element.querySelector("h1, h2, h3");
+          return element.id || element.getAttribute("aria-label") || heading?.textContent?.trim() || `section-${ordinal + 1}`;
+        }, index);
+        const name = slugify(label);
+        const target = resolve(outputDirectory, "sections", `${width}x${height}`, `${String(index + 1).padStart(2, "0")}-${name}.webp`);
+        await mkdir(resolve(target, ".."), { recursive: true });
+        await saveWebp(await section.screenshot({ type: "png", animations: "disabled", caret: "hide" }), target);
+        captures.push({ type: "section", width, height, index: index + 1, name, path: target.slice(outputDirectory.length + 1) });
+      }
+    }
+
+    const documentState = await page.evaluate(async () => {
+      const images = [...document.images];
+      const visibleImages = images.filter(image => {
+        const bounds = image.getBoundingClientRect();
+        const style = getComputedStyle(image);
+        return style.display !== "none" && style.visibility !== "hidden"
+          && bounds.right > 0 && bounds.left < innerWidth
+          && bounds.bottom > 0 && bounds.top < innerHeight;
+      });
+      const failedImages = visibleImages.filter(image => !image.complete || image.naturalWidth === 0).map(image => image.currentSrc || image.src);
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        imageCount: images.length,
+        failedImages,
+        loadedFonts: [...document.fonts].filter(font => font.status === "loaded").map(font => font.family),
+        heroImage: document.querySelector("#hero img")?.currentSrc ?? null,
+        regions: document.querySelectorAll("main > section, main > [role='region'], footer").length,
+      };
+    });
+    if (documentState.scrollWidth > width) failures.push(`${width}px : débordement horizontal ${documentState.scrollWidth}px`);
+    if (documentState.failedImages.length) failures.push(`${width}px : images non chargées ${documentState.failedImages.join(", ")}`);
+    if (!documentState.loadedFonts.some(family => family.toLowerCase().includes("manrope"))) failures.push(`${width}px : Manrope non chargée`);
+    failures.push(...pageErrors.map(error => `${width}px : ${error}`));
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => document.fonts.ready);
+    const fullPagePath = resolve(outputDirectory, "full-page", `${width}x${height}.webp`);
+    await mkdir(resolve(fullPagePath, ".."), { recursive: true });
+    await saveWebp(await page.screenshot({ type: "png", fullPage: true, animations: "disabled", caret: "hide" }), fullPagePath);
+    captures.push({ type: "full-page", width, height, path: fullPagePath.slice(outputDirectory.length + 1) });
+
+    const viewportPath = resolve(outputDirectory, "viewport", `${width}x${height}.webp`);
+    await saveWebp(await page.screenshot({ type: "png", animations: "disabled", caret: "hide" }), viewportPath);
+    captures.push({ type: "viewport", width, height, path: viewportPath.slice(outputDirectory.length + 1) });
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
+
+const manifest = {
+  createdAt: new Date().toISOString(),
+  commit,
+  source: url,
+  consent: "Rejected through the public cookie preferences UI. The visible settings launcher was kept in all screenshots.",
+  analytics: "PostHog and Vercel Analytics network endpoints were locally blocked for this visual capture only; consent tests verify the product behavior separately.",
+  viewportMatrix: viewports.map(([width, height]) => ({ width, height })),
+  sectionViewports: [...sectionWidths],
+  captureCount: captures.length,
+  captures,
+  failures,
+};
+await writeFile(resolve(outputDirectory, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+if (failures.length) throw new Error(`Capture validation failed:\n${failures.join("\n")}`);
+console.log(`Captured ${captures.length} screenshots from ${commit} to ${outputDirectory}`);
+
+async function saveWebp(buffer, path) {
+  await mkdir(resolve(path, ".."), { recursive: true });
+  await sharp(buffer).webp({ quality: 88, effort: 5 }).toFile(path);
+}
+
+function slugify(value) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "section";
+}

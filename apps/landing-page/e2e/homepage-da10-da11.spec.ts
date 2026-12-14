@@ -203,6 +203,14 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     for (const width of [1440, 768, 390, 320]) {
       await page.setViewportSize({ width, height: width <= 600 ? 844 : 900 });
       await page.evaluate(() => document.fonts.ready);
+      if (width <= 600) {
+        const selectedHeroImage = await page.locator("#hero img").evaluate(async element => {
+          const image = element as HTMLImageElement;
+          await image.decode();
+          return new URL(image.currentSrc).pathname;
+        });
+        expect(selectedHeroImage, `variante mobile du Hero à ${width}px`).toContain("hero-creative-editorial-mobile-480.");
+      }
       await page.evaluate(() => window.scrollTo(0, document.querySelector("#tarifs")!.getBoundingClientRect().top + window.scrollY));
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `débordement global à ${width}px`).toBeLessThanOrEqual(width);
       const numberFontSize = Number.parseFloat(await result.getByTestId("break-even-value").evaluate(element => getComputedStyle(element).fontSize));

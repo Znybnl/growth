@@ -211,7 +211,6 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
                     type="button"
                     className={styles.homeModelOpen}
                     onClick={(event) => openPreview(model, event.currentTarget)}
-                    aria-label={`Voir le modèle ${model.name} — ${mechanicLabel(model.gameType)}`}
                   >
                     <div className={styles.homeModelArt} data-testid="home-model-art">
                       <HomepagePreview model={model} sizes="(min-width: 1440px) 240px, (min-width: 900px) 224px, (min-width: 768px) 220px, (min-width: 390px) 224px, 208px" />
