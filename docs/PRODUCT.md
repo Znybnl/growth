@@ -40,6 +40,16 @@ par format et à côté des paramètres existants du jeu. Modifier la couleur ou
 l’image d’un modèle n’affecte ni les autres modèles ni l’ancien éditeur
 d’affiches A4/A5, qui reste accessible depuis la PLV. La PLV ne modifie pas la
 page du jeu.
+## Personnalisation de l’apparence des jeux — #998 à #1001
+
+Dans l’étape Apparence du Wizard, les réglages sont regroupés par tâche dans
+l’ordre Fond, Logo, Textes et typographie, Roue ou Ticket à gratter, puis
+Espacements. Chaque groupe peut être ouvert ou replié séparément ; son résumé
+reflète la configuration en cours. Les contrôles couleur et numériques communs
+au Wizard et à l’éditeur classique gardent les mêmes règles de validation,
+bornes et réinitialisation. Les restrictions de template restent visibles et
+actives ; ces changements d’interface ne modifient pas le format des campagnes
+déjà enregistrées.
 
 ## Rédaction de l’espace marchand
 
@@ -130,6 +140,9 @@ Chaque template conserve ses couleurs par défaut ou choisies par le marchand.
 Les changements de template et les allers-retours roue/ticket restaurent ces
 réglages, y compris la couleur du logo et les fonds personnalisés. Le choix
 d’Halloween conserve également le texte principal initial ou personnalisé.
+Le mode et l’image de fond sont propres au modèle sélectionné et sont restaurés
+au retour vers celui-ci. Les roues de Noël gardent leur palette principale de
+template ; le verrouillage du sélecteur n’écrase pas une couleur déjà enregistrée.
 Les logos texte des tickets Vert bouteille, Ivoire & champagne et Satin sont
 plus lisibles grâce à une police agrandie dans leur médaillon.
 
@@ -488,7 +501,7 @@ L'inscription par formulaire demande uniquement l'acceptation des CGV dans une c
 ## Finitions Signature — issue #937
 
 - **Signature** reste la variante flat : elle conserve le double contour extérieur et les séparateurs blancs épais de son rendu d’origine, sans reflets ni halo Glossy.
-- **Signature Glossy** est un choix de template distinct qui porte la finition lumineuse Glossy V2. Les deux variantes partagent les couleurs personnalisables, les segments et libellés dynamiques, les textes explicites et le rendu entre aperçu et jeu public.
+- **Signature Glossy** est un choix de template distinct qui porte la finition lumineuse et en relief Glossy. Les deux variantes partagent les couleurs personnalisables, les segments et libellés dynamiques, les textes explicites et le rendu entre aperçu et jeu public.
 - Les campagnes déjà configurées avec l’identifiant restaurant-pop restent sur Signature flat. Aucun réglage enregistré n’est réécrit et aucune migration n’est nécessaire.
 
 ## Cohérence des templates de jeu — issue #511
@@ -706,3 +719,13 @@ Sunset Drive affiche six secteurs jusqu’à cinq résultats distincts et huit a
 La couleur principale de la roue est corail fixe ; le titre et le sous-titre restent ivoire fixe, indépendamment de la couleur du logo. La police et la taille du titre, la taille du logo ainsi que les trois espacements restent modifiables. La couleur du logo texte est fixée à l’ivoire ; une image de logo conserve ses couleurs.
 
 Le ticket à gratter Sunset Drive reprend le fond et l’en-tête de la roue ; la zone corail utilise le moteur de grattage existant. Le logo texte, le titre et le sous-titre restent ivoire fixe.
+
+## Personnalisation du logo et du fond — #991 / #994
+
+Dans le Wizard et l’éditeur classique, le marchand choisit un logo texte ou une image et un fond uni ou une image. L’image sélectionnée est prévisualisée avec ses dimensions et les actions pour la remplacer, la supprimer ou ouvrir la bibliothèque Okado. Sur le fond déjà renseigné, le remplacement et l’accès à la bibliothèque sont regroupés sous « Remplacer ». Les changements mettent à jour l’aperçu du jeu sans modifier les campagnes avant leur sauvegarde. « Aucun » reste pris en charge pour les campagnes historiques, mais n’est pas proposé comme nouveau choix. Supprimer un logo image conserve le mode Image et rouvre l’importation pour en choisir un autre.
+
+Le nom du fichier, sa taille et sa provenance sont des métadonnées locales à l’éditeur, associées à l’URL précise de l’image afin d’éviter d’afficher des informations périmées après remplacement. Elles ne sont pas persistées en base. Après rechargement, l’éditeur réaffiche l’image et peut retrouver ses dimensions depuis l’URL optimisée ou ses propriétés intrinsèques, mais ne reconstitue pas le nom d’origine, le poids du fichier ni sa provenance. Cette limitation n’entraîne aucune migration : l’URL de l’image reste la donnée durable.
+
+Le fond propose une couleur unie, une image ou un dégradé linéaire à deux couleurs. Le dégradé peut être orienté horizontalement, verticalement ou en diagonale (ascendante/descendante) ; les couleurs peuvent être inversées. Les réglages du dégradé sont conservés dans `campaign_local_settings.backgroundGradient`, sans changer la contrainte historique `campaigns.background_mode` ; les campagnes existantes gardent ainsi leur rendu. Le dégradé est prévisualisé immédiatement et s’applique à la page publique et à la prévisualisation des roues et tickets, y compris en remplacement des décors natifs lorsque le marchand choisit explicitement ce mode.
+
+Un fond image peut recevoir un voile noir réglable de 0 à 100 %, uniquement sur l’image, pour améliorer la lisibilité. La valeur est conservée lorsque le marchand passe temporairement au mode couleur puis revient à l’image, enregistrée dans `campaign_local_settings.backgroundDarkenPercent` et relue avec la campagne. Les campagnes antérieures à ce réglage gardent leur apparence, car une valeur absente équivaut à 0 %. La personnalisation du fond s’applique aux jeux à roue et aux tickets à gratter, y compris lorsqu’un fond personnalisé remplace le décor natif d’un modèle de Noël ; la couleur unie ignore le voile sans effacer sa valeur.

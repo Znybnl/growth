@@ -5,6 +5,7 @@ import { defaultScratchTextColor } from "@/lib/campaign-defaults";
 import { christmasScratchTemplate } from "@/lib/christmas-scratch-templates";
 import { halloweenScratchTemplate } from "@/lib/halloween-scratch-template";
 import { SeasonalScratchThumbnail } from "./seasonal-scratch-thumbnail";
+import galleryMetrics from "./template-gallery-thumbnail-metrics.module.css";
 
 const SCRATCH_THUMBNAILS = {
   "scratch-vault": {
@@ -125,29 +126,32 @@ export function ScratchTemplateThumbnail({ templateId, card = false }: { templat
         <span className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_13%_22%,#ec8b55_0_2px,transparent_2.5px),radial-gradient(circle_at_83%_24%,#f0bf45_0_2px,transparent_2.5px),radial-gradient(circle_at_20%_77%,#8a9b70_0_2px,transparent_2.5px),radial-gradient(circle_at_84%_73%,#df8875_0_2px,transparent_2.5px)]" />
       ) : null}
       <span
-        className="relative flex h-full w-[91px] flex-col items-center overflow-hidden rounded-[11px] border border-white/80 px-2.5 pb-2.5 pt-3 shadow-[0_9px_22px_rgba(33,28,41,.2)]"
+        className={`relative flex flex-col items-center overflow-hidden rounded-[11px] border border-white/80 px-2.5 pb-2.5 pt-3 shadow-[0_9px_22px_rgba(33,28,41,.2)] ${card ? "h-[92%] w-[68%]" : "h-full w-[91px]"}`}
         style={{ background: template.ticket }}
       >
         {isVault ? (
           <span className="pointer-events-none absolute inset-0 opacity-20 [background:radial-gradient(ellipse_at_50%_38%,#75eaff,transparent_68%)]" />
         ) : null}
-        <span className="relative text-[5px] font-semibold uppercase tracking-[0.2em]" style={{ color: template.muted }}>
+        <span data-testid="template-sample-brand" className={`relative font-semibold uppercase tracking-[0.2em] ${card ? galleryMetrics.brand : "text-[5px]"}`} style={{ color: template.muted }}>
           Votre logo
         </span>
-        <span className={`relative mt-2 line-clamp-2 text-center font-serif leading-[1.05] ${card ? "text-[12px]" : "text-[10px]"}`} style={{ color: template.ink }}>
-          {card ? "Grattez & gagnez" : template.headline}
-        </span>
-        <span className="relative mt-1.5 text-center text-[4px] font-semibold uppercase tracking-[0.12em]" style={{ color: template.muted }}>
-          {card ? "De belles surprises pour votre prochaine visite" : template.eyebrow}
+        <span data-testid="template-sample-copy" className={card ? "relative flex min-h-0 w-full flex-1 flex-col items-center justify-center" : "contents"}>
+          <span data-testid="template-sample-heading" className={`relative line-clamp-2 text-center font-serif ${card ? galleryMetrics.ticketTitle : "mt-2 text-[10px] leading-[1.05]"}`} style={{ color: template.ink }}>
+            {card ? "JOUEZ & GAGNEZ" : template.headline}
+          </span>
+          <span data-testid="template-sample-subtitle" className={`relative text-center font-semibold uppercase tracking-[0.12em] ${card ? galleryMetrics.ticketSubtitle : "mt-1.5 text-[4px]"}`} style={{ color: template.muted }}>
+            {card ? "De belles surprises pour votre prochaine visite" : template.eyebrow}
+          </span>
         </span>
         <span
+          data-testid={card ? "template-sample-ticket" : undefined}
           className={`relative mt-auto flex items-center justify-center overflow-hidden border shadow-[0_3px_9px_rgba(22,26,42,.16)] ${isSunburst ? "h-[35px] w-[57px] rounded-[10px]" : "h-[43px] w-[43px] rounded-[11px]"}`}
           style={{ background: template.foil, borderColor: template.foilEdge }}
         >
           <span className="pointer-events-none absolute inset-0 opacity-25 [background-image:repeating-linear-gradient(135deg,transparent_0_5px,rgba(255,255,255,.42)_5px_6px)]" />
           <Motif className="relative h-5 w-5" strokeWidth={isVault ? 1.7 : 1.5} color={template.foilInk} opacity={0.88} />
         </span>
-        <span className="relative mt-1.5 text-center text-[4px]" style={{ color: template.muted }}>
+        <span className={`relative mt-1.5 text-center ${card ? "text-[6px]" : "text-[4px]"}`} style={{ color: template.muted }}>
           Le résultat s&apos;affiche après grattage
         </span>
       </span>

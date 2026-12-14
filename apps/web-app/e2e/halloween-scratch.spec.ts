@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { rejectAnalyticsForVisualTests, assertNoPageOverflow } from "./helpers/visual-1280";
-import { selectWizardStep } from "./helpers/wizard-step";
+import { openAppearanceTemplateGallery, selectWizardStep } from "./helpers/wizard-step";
 
 test.beforeEach(async ({ page, context, baseURL }) => {
   await rejectAnalyticsForVisualTests(context, baseURL!);
@@ -52,6 +52,7 @@ test("sauvegarde du template Halloween avec les réglages existants", async ({ p
   await page.route("**/api/campaigns/setup", route => route.fulfill({ json: { campaign: { id: "fixture-halloween-saved" } } }));
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=scratch-nude-classic&business=retail");
   await selectWizardStep(page, 2);
+  await openAppearanceTemplateGallery(page);
   await page.getByRole("button", { name: /Halloween doré/ }).click();
   const save = page.waitForRequest(r => r.url().endsWith("/api/campaigns/setup") && r.method() === "POST");
   await page.getByTestId("wizard-save-toolbar").getByRole("button", { name: /Enregistrer/ }).click();
@@ -79,10 +80,11 @@ for (const height of [720, 600]) test(`@visual-1280 sélection Halloween wizard 
   for (const mode of ["editor-prize-budget", "wizard-responsive-edit"]) {
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=scratch-nude-classic&business=retail`);
     if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
+    if (mode.startsWith("wizard")) await openAppearanceTemplateGallery(page);
     const card = page.getByRole("button", { name: /Halloween doré/ });
     await card.scrollIntoViewIfNeeded(); await card.click();
     await expect(card).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("scratch-template-thumbnail-scratch-halloween-gold")).toHaveCount(1);
+    await expect(card.getByTestId("scratch-template-thumbnail-scratch-halloween-gold")).toHaveCount(1);
     await assertNoPageOverflow(page);
     await page.screenshot({ path: info.outputPath(`halloween-${mode}-${height}.png`) });
   }
@@ -92,14 +94,21 @@ test("sélectionner Halloween conserve la promesse principale par défaut", asyn
   const initialPromise = "Grattez le ticket pour jouer !";
   for (const mode of ["wizard-responsive-edit", "editor-prize-budget"]) {
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=scratch-nude-classic&business=retail&headline=${encodeURIComponent(initialPromise)}`);
-    const promise = mode.startsWith("wizard")
-      ? page.getByLabel(/Promesse affichée au client/)
-      : page.getByLabel("Phrase affichée sur la page de jeu");
-    if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
+    const isWizard = mode.startsWith("wizard");
+    if (isWizard) {
+      await selectWizardStep(page, 2);
+      await openAppearanceTemplateGallery(page);
+    }
     const card = page.getByRole("button", { name: /Halloween doré/ });
     await card.scrollIntoViewIfNeeded();
     await card.click();
-    if (mode.startsWith("wizard")) await selectWizardStep(page, 1);
-    await expect(promise).toHaveValue(initialPromise);
+    if (isWizard) {
+      await selectWizardStep(page, 1);
+      await expect(page.getByLabel(/Promesse affichée au client/)).toHaveValue(initialPromise);
+    } else {
+      // The focused prize-budget editor does not render the text form. Its live
+      // game preview is the user-visible source of truth for the preserved copy.
+      await expect(page.getByRole("heading", { name: initialPromise, exact: true })).toBeVisible();
+    }
   }
 });

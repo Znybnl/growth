@@ -653,7 +653,7 @@ function normalizeCampaign(rawCampaign: Campaign | (Partial<Campaign> & Record<s
           logoUrl: rawCampaign.logoUrl,
           logoSizePercent: presentation.logo?.sizePercent ?? 100,
           logoBottomMarginPx: presentation.logo?.marginBottomPx ?? 10,
-          backgroundMode: presentation.background?.mode ?? "color",
+          backgroundMode: presentation.background?.mode === "image" ? "image" : "color",
           backgroundColor: presentation.background?.color ?? "#ffffff",
           backgroundImageUrl: presentation.background?.imageUrl ?? "",
           headline: rawCampaign.subtitle ?? fallback.subtitle,
@@ -1927,6 +1927,7 @@ export async function finalizePreviewParticipation(input: {
     lead: clone(lead),
     prize: prize ? clone(prize) : null,
     rewardEmailAppointmentUrl: performance.merchant.appointmentUrl,
+    rewardEmailMerchantId: performance.merchant.id,
     campaign,
   };
 }
@@ -2056,6 +2057,7 @@ function finalizeDrawSessionFromMemory(input: FinalizeDrawSessionRequest): DrawR
     lead: clone(lead),
     prize: prize ? clone(prize) : null,
     rewardEmailAppointmentUrl: getMerchant(campaign.merchantId)?.appointmentUrl,
+    rewardEmailMerchantId: campaign.merchantId,
     campaign: toPublicCampaign(campaign, actionForVisit ? [actionForVisit] : []),
   };
 }
@@ -2775,8 +2777,9 @@ export async function drawForLead(input: DrawRequest, fallbackMerchant?: Merchan
 }
 
 export function toPublicDrawResult(result: DrawResultWithEmailContext): PublicDrawResult {
-  const { rewardEmailAppointmentUrl, ...publicResult } = result;
+  const { rewardEmailAppointmentUrl, rewardEmailMerchantId, ...publicResult } = result;
   void rewardEmailAppointmentUrl;
+  void rewardEmailMerchantId;
   return {
     ...publicResult,
     campaign: { actions: result.campaign.actions },

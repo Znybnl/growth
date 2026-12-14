@@ -1,6 +1,6 @@
 import type { TextFont } from "@/lib/types";
 import { christmasWheelArtwork, christmasWheelTheme } from "@/lib/christmas-wheel-themes";
-import { userBackgroundImageStyle } from "@/lib/campaign-background";
+import { userBackgroundGradientStyle, userBackgroundImageStyle } from "@/lib/campaign-background";
 
 type ScratchFinish = {
   base: string;
@@ -140,9 +140,10 @@ export function christmasScratchDefaultBackground(templateId: string, background
   return !background.color || background.color.toLowerCase() === theme.backgroundColor ? theme.background : undefined;
 }
 
-export function christmasScratchBackgroundImage(templateId: string, background: { mode: string; color?: string; imageUrl?: string | null }) {
+export function christmasScratchBackgroundImage(templateId: string, background: { mode: string; color?: string; imageUrl?: string | null; darkenPercent?: number; gradient?: { primaryColor: string; secondaryColor: string; direction: "horizontal" | "vertical" | "diagonal-up" | "diagonal-down" } }) {
   if (!christmasScratchTemplate(templateId)) return undefined;
-  if (background.mode === "image" && background.imageUrl) return userBackgroundImageStyle(background.imageUrl);
+  if (background.mode === "gradient") return userBackgroundGradientStyle(background.gradient);
+  if (background.mode === "image" && background.imageUrl) return userBackgroundImageStyle(background.imageUrl, background.darkenPercent);
   const native = christmasScratchDefaultBackground(templateId, background);
   return native ? userBackgroundImageStyle(native) : "none";
 }

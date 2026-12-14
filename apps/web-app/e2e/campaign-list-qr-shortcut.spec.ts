@@ -77,6 +77,9 @@ test("@visual-1280 : raccourci QR de la liste, dialogue existant et rendu respon
   await menuButton.click();
   const menuQrItem = page.getByRole("menuitem", { name: "QR Code", exact: true });
   await expect(menuQrItem).toBeVisible();
+  const copyLinkItem = page.getByRole("menuitem", { name: "Copier le lien", exact: true });
+  await expect(copyLinkItem).toBeVisible();
+  await expect(menuQrItem.locator("xpath=following-sibling::*[@role='menuitem'][1]")).toHaveText("Copier le lien");
   const menuPath = info.outputPath("campaign-menu-open-1280x720.png");
   await page.screenshot({ path: menuPath, animations: "disabled" });
   await info.attach("Menu contextuel préservé — 1280×720", { path: menuPath, contentType: "image/png" });

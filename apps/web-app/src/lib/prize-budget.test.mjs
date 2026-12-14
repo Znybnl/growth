@@ -83,15 +83,19 @@ test("bornes existantes des paramètres : entiers, pas de correction silencieuse
   assert.throws(() => parseCampaignSetupInput(payload({ isActive: false, prizes: [prize(70, 1), prize(40, 2)] }), "site"), /100/);
 });
 
-test("sauvegarde atomique et relecture réelles de la DAL : marqueur inconnu persistant sans SQL nouveau", async () => {
+test("sauvegarde atomique et relecture réelles de la DAL : métadonnées de lot et assombrissement persistants sans SQL nouveau", async () => {
   const state = globalThis.__budget;
-  const input = parseCampaignSetupInput(payload({ title: "Test", gameType: "wheel", prizes: [prize(20, 0, { id: "original", estimatedUnitCostKnown: false })] }), "site");
+  const setupPayload = payload({ title: "Test", gameType: "wheel", prizes: [prize(20, 0, { id: "original", estimatedUnitCostKnown: false })] });
+  setupPayload.presentation.background = { mode: "image", imageUrl: "background.webp", darkenPercent: 35 };
+  const input = parseCampaignSetupInput(setupPayload, "site");
   const id = await updateCampaignSetupInSupabase(input);
+  assert.equal(state.calls[0].p_settings.backgroundDarkenPercent, 35);
   const savedPrize = state.calls[0].p_prizes[0];
   assert.equal(state.calls[0].p_settings.prizeSettings[savedPrize.id].estimatedUnitCostKnown, false);
   assert.equal(savedPrize.estimated_unit_cost, 0);
   savedPrize.assignments = [{ prize_id: savedPrize.id }];
   const result = await getSupabaseCampaignSetupPerformance(id, { id: "site", companyName: "Établissement fictif", industry: "Beauté" });
+  assert.equal(result.campaign.presentation.background.darkenPercent, 35);
   assert.equal(result.prizes[0].estimatedUnitCostKnown, false);
   assert.deepEqual(result.assignedPrizeIds, [savedPrize.id]);
   assert.equal(calculatePrizeBudget(result.prizes).complete, false);

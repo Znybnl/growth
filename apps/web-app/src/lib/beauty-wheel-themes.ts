@@ -64,7 +64,7 @@ export function beautyWheelDefaultBackground(
     : templateId === "beauty-nude" ? beautyScratchTemplate("beauty-scratch-nude")!.background
     : templateId === "beauty-botanical" ? beautyScratchTemplate("beauty-scratch-botanical")!.background
     : templateId === "beauty-editorial" ? beautyScratchTemplate("beauty-scratch-noir-or")!.background : null;
-  if (!artwork || (background.mode === "image" && background.imageUrl)) return null;
+  if (!artwork || background.mode === "gradient" || (background.mode === "image" && background.imageUrl)) return null;
   // Keep a previously chosen solid color effective as well as a manual image.
   const theme = beautyWheelTheme(templateId)!;
   if (background.mode === "color" && background.color.toLowerCase() !== theme.background) return null;

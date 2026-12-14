@@ -1,6 +1,7 @@
 import type {
   ActionKind,
   BackgroundMode,
+  StaticBackgroundMode,
   ButtonSize,
   CampaignSetupInput,
   GamePageTemplateId,
@@ -15,6 +16,7 @@ import type {
   TextFont,
   WheelTemplateStyle,
 } from "@/lib/types";
+import { normalizeBackgroundGradient } from "@/lib/campaign-background";
 import { BEAUTY_INDUSTRY, isBeautySubsector, normalizeBeautySubsector } from "@/lib/merchant-options";
 import {
   CAMPAIGN_SPACING_MAX_PX,
@@ -69,7 +71,8 @@ const TEXT_FONTS = new Set<TextFont>([
   "sans",
 ]);
 const BUTTON_SIZES = new Set<ButtonSize>(["sm", "md", "lg"]);
-const BACKGROUND_MODES = new Set<BackgroundMode>(["color", "image"]);
+const BACKGROUND_MODES = new Set<StaticBackgroundMode>(["color", "image"]);
+const CAMPAIGN_BACKGROUND_MODES = new Set<BackgroundMode>(["color", "image", "gradient"]);
 const GAME_PAGE_TEMPLATE_IDS = new Set<GamePageTemplateId>([
   "travel-sunset-drive",
   "travel-elegant",
@@ -354,7 +357,9 @@ function normalizeWheelTemplateStyles(value: unknown): Partial<Record<GamePageTe
         loseColor: normalizeColor(wheel.loseColor, "#2563eb"),
         alternateLoseColor: normalizeColor(wheel.alternateLoseColor, "#ffffff"),
       },
-      backgroundColor: normalizeColor(style.backgroundColor, "#ffffff"),
+      ...(typeof style.backgroundColor === "string" ? { backgroundColor: normalizeColor(style.backgroundColor, "#ffffff") } : {}),
+      ...(style.backgroundMode === undefined ? {} : { backgroundMode: normalizeEnum(style.backgroundMode, BACKGROUND_MODES, "color") }),
+      ...(typeof style.backgroundImageUrl === "string" ? { backgroundImageUrl: normalizeImageSource(style.backgroundImageUrl) } : {}),
       scratchSignal: normalizeColor(style.scratchSignal, "#2563eb"),
       scratchTextColor:
         typeof style.scratchTextColor === "string"
@@ -628,9 +633,16 @@ export function parseCampaignSetupInput(input: unknown, merchantId: string): Cam
         textColor: normalizeColor(logo.textColor, normalizeColor(heading.textColor, "#1f2937")),
       },
       background: {
-        mode: normalizeEnum(background.mode, BACKGROUND_MODES, "color"),
+        mode: normalizeEnum(background.mode, CAMPAIGN_BACKGROUND_MODES, "color"),
         color: normalizeColor(background.color, "#ffffff"),
         imageUrl: normalizeImageSource(background.imageUrl) || undefined,
+        gradient: background.mode === "gradient" ? normalizeBackgroundGradient(background.gradient) : undefined,
+        darkenPercent: normalizeNumber(background.darkenPercent, {
+          min: 0,
+          max: 100,
+          fallback: 0,
+          integer: true,
+        }),
       },
       heading: {
         textColor: normalizeColor(heading.textColor, "#1f2937"),

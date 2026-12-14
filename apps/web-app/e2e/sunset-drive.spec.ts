@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 import { selectWizardStep } from "./helpers/wizard-step";
 import { openWizardPreviewFrame } from "./helpers/wizard-preview";
@@ -8,6 +8,13 @@ test.beforeEach(async ({ page, context, baseURL }) => {
   await page.route(/https:\/\//, route => route.abort());
   await page.route("**/api/**", route => route.fulfill({ json: { campaign: { actions: [] }, suggestions: [], items: [], assets: {} } }));
 });
+
+async function openWizardThematicTemplates(page: Page) {
+  const panel = page.locator("#wizard-appearance-templates");
+  if (!(await panel.getAttribute("open"))) await panel.locator("summary").click();
+  await panel.getByTestId("template-filter-thematic").click();
+  return panel.getByTestId("template-gallery-grid");
+}
 
 test("Sunset Drive : typographie, fond, lots et interaction", async ({ page }, info) => {
   for (const width of [320, 390]) {
@@ -102,7 +109,8 @@ test("@visual-1280 Sunset Drive dans les éditeurs", async ({ page }, info) => {
   for (const mode of ["wizard-responsive-edit", "editor-prize-budget"]) {
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=classic&business=travel`);
     if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
-    const card = page.getByTestId("travel-template-options").getByRole("button", { name: /Sunset Drive/ });
+    const options = mode.startsWith("wizard") ? await openWizardThematicTemplates(page) : page.getByTestId("travel-template-options");
+    const card = options.getByRole("button", { name: /Sunset Drive/ });
     await card.click();
     await expect(card).toHaveAttribute("aria-pressed", "true");
     await card.scrollIntoViewIfNeeded();
@@ -118,7 +126,8 @@ test("Sunset Drive disponible hors secteur Voyage et taille du titre modifiable"
   for (const mode of ["wizard-responsive-edit", "editor-prize-budget"]) {
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=classic&business=retail`);
     if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
-    const card = page.getByTestId("classic-template-options").getByRole("button", { name: /Sunset Drive/ });
+    const options = mode.startsWith("wizard") ? await openWizardThematicTemplates(page) : page.getByTestId("classic-template-options");
+    const card = options.getByRole("button", { name: /Sunset Drive/ });
     await card.click();
     await expect(card).toHaveAttribute("aria-pressed", "true");
   }
@@ -159,14 +168,17 @@ test("@visual-1280 Sunset Drive : couleurs fixes, police, taille et espacements 
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/dev/template-rendering-proof?mode=wizard-responsive-edit&template=travel-sunset-drive&business=travel&headline=JOUEZ%20%26%0AGAGNEZ&secondary=Tentez%20votre%20chance');
   await selectWizardStep(page, 2);
+  for (const section of ["logo", "text", "mechanics", "spacing"]) {
+    await page.locator(`#wizard-appearance-${section}-panel > summary`).click();
+  }
   const primary = page.getByLabel("Couleur principale de la roue").first();
   await expect(primary).toBeDisabled();
   await expect(primary).toHaveValue("#ee3949");
-  await expect(page.getByLabel("Couleur du texte principal")).toBeDisabled();
+  await expect(page.getByLabel("Couleur du texte principal", { exact: true })).toBeDisabled();
   await expect(page.getByLabel("Couleur du logo", { exact: true })).toBeDisabled();
-  await page.locator('#wizard-appearance-colors').getByLabel("Police du texte").selectOption("playfair");
+  await page.locator('#wizard-appearance-text-panel').getByLabel("Police du texte principal").selectOption("playfair");
   await page.getByLabel("Taille de la police").first().fill("52");
-  const spacings = ["Espacement sous le logo (px)", "Espacement entre le texte principal et le sous-titre (px)", "Espacement entre le texte et la roue (px)"];
+  const spacings = ["Espacement sous le logo", "Espacement entre le texte principal et le sous-titre", "Espacement entre le texte et la roue"];
   for (const label of spacings) await page.getByRole("slider", { name: label }).fill("0");
   async function previewMargins() {
     const preview = await openWizardPreviewFrame(page);
@@ -195,7 +207,7 @@ test("@visual-1280 Sunset Drive : couleurs fixes, police, taille et espacements 
   await page.getByRole("slider", { name: "Taille du logo" }).fill("60");
   const smallLogo = await previewMargins();
   expect(smallLogo[4]).toBeLessThan(smaller[4]);
-  await page.getByLabel("Couleur du texte principal").scrollIntoViewIfNeeded();
+  await page.getByLabel("Couleur du texte principal", { exact: true }).scrollIntoViewIfNeeded();
   await captureVisualAt1280(page, info, "sunset-reglages");
   const preview = await openWizardPreviewFrame(page);
   await expect(preview.locator("h1").first()).toBeVisible();
@@ -227,9 +239,9 @@ test("Sunset Drive : couleurs verrouillées dans l’éditeur classique", async 
   await size.fill("52");
   await expect.poll(async () => parseFloat(await title.evaluate(el => getComputedStyle(el).fontSize))).toBeGreaterThan(before);
   for (const [label, selector, property] of [
-    ["Espacement sous le logo (px)", "header", "marginBottom"],
-    ["Espacement entre le texte principal et le sous-titre (px)", '[data-testid="christmas-wheel-subtitle"]', "marginTop"],
-    ["Espacement entre le texte et la roue (px)", '[data-testid="christmas-wheel"]', "parentMarginTop"],
+    ["Espacement sous le logo", "header", "marginBottom"],
+    ["Espacement entre le texte principal et le sous-titre", '[data-testid="christmas-wheel-subtitle"]', "marginTop"],
+    ["Espacement entre le texte et la roue", '[data-testid="christmas-wheel"]', "parentMarginTop"],
   ] as const) {
     await page.getByRole("slider", { name: label }).fill("0");
     await expect.poll(async () => parseFloat(await preview.locator(selector).first().evaluate((el, prop) => getComputedStyle(prop === "parentMarginTop" ? el.parentElement! : el)[prop === "parentMarginTop" ? "marginTop" : prop], property))).toBe(0);

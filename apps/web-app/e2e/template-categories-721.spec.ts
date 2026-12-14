@@ -8,24 +8,34 @@ test.beforeEach(async ({ page, context, baseURL }) => {
   await page.route("**/api/**", (route) => route.fulfill({ json: { campaign: { actions: [] }, suggestions: [], items: [], assets: {}, emailCount: 0 } }));
 });
 
-test("la catégorie générale est nommée Autres templates pour les roues et tickets", async ({ page }) => {
+test("la galerie expose les catégories présentes pour les roues et tickets", async ({ page }) => {
   test.setTimeout(90_000);
   for (const mode of ["wizard-responsive-edit", "editor-prize-budget"]) {
     for (const template of ["classic", "scratch-nude-classic"]) {
       await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=${template}&business=beauty`, { waitUntil: "domcontentloaded" });
-      if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
-      await expect(page.getByRole("heading", { name: "Autres modèles", exact: true })).toBeVisible();
+      if (mode.startsWith("wizard")) {
+        await selectWizardStep(page, 2);
+        const appearanceGallery = page.locator("#wizard-appearance-templates");
+        await appearanceGallery.locator("summary").click();
+        await expect(appearanceGallery.getByTestId("template-filter-general")).toBeVisible();
+        await expect(appearanceGallery.getByTestId("template-filter-all")).toHaveAttribute("aria-pressed", "true");
+      } else {
+        await expect(page.getByRole("heading", { name: "Autres modèles", exact: true })).toBeVisible();
+        await expect(page.getByTestId("game-template-art").first()).toHaveCSS("height", "160px");
+      }
     }
   }
 });
 
-test("Noël rose poudré est classé Beauté et reste disponible aux autres secteurs", async ({ page }) => {
+test("Noël rose poudré est classé parmi les saisonniers et reste disponible selon le secteur", async ({ page }) => {
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=beauty", { waitUntil: "domcontentloaded" });
   await selectWizardStep(page, 2);
-  const beautyGallery = page.locator('section[aria-labelledby="beauty-wheel-templates-title"]');
-  const christmasRose = beautyGallery.getByRole("button", { name: /Noël rose poudré/ });
+  const wheelGallery = page.locator("#wizard-appearance-templates");
+  await wheelGallery.locator("summary").click();
+  await wheelGallery.getByTestId("template-filter-seasonal").click();
+  const christmasRose = wheelGallery.getByTestId("template-gallery-grid").getByRole("button", { name: /Noël rose poudré/ });
   await expect(christmasRose).toBeVisible();
-  await expect(page.getByTestId("classic-template-options").getByRole("button", { name: /Noël rose poudré/ })).toHaveCount(0);
+  await expect(wheelGallery.getByTestId("template-gallery-grid").getByRole("button", { name: /Noël rose poudré/ })).toHaveCount(1);
   await christmasRose.click();
   await expect(christmasRose).toHaveAttribute("aria-pressed", "true");
 
@@ -35,7 +45,10 @@ test("Noël rose poudré est classé Beauté et reste disponible aux autres sect
 
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=retail", { waitUntil: "domcontentloaded" });
   await selectWizardStep(page, 2);
-  await expect(page.getByTestId("classic-template-options").getByRole("button", { name: /Noël rose poudré/ })).toBeVisible();
+  const retailWheelGallery = page.locator("#wizard-appearance-templates");
+  await retailWheelGallery.locator("summary").click();
+  await retailWheelGallery.getByTestId("template-filter-seasonal").click();
+  await expect(retailWheelGallery.getByTestId("template-gallery-grid").getByRole("button", { name: /Noël rose poudré/ })).toBeVisible();
 });
 
 test("@visual-1280 le ticket Noël rose poudré est dans Templates Beauté sans doublon", async ({ page }, testInfo) => {
@@ -50,15 +63,22 @@ test("@visual-1280 le ticket Noël rose poudré est dans Templates Beauté sans 
         : null;
       await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=scratch-nude-classic&business=beauty`, { waitUntil: "domcontentloaded" });
       if (assetsLoaded) await assetsLoaded;
-      if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
-
-      const beautyGallery = page.locator('section[aria-labelledby="beauty-scratch-templates-title"]');
-      const christmasRose = beautyGallery.getByRole("button", { name: /Noël rose poudré/ });
+      let gallery: import("@playwright/test").Locator;
+      if (mode.startsWith("wizard")) {
+        await selectWizardStep(page, 2);
+        const appearanceGallery = page.locator("#wizard-appearance-templates");
+        await appearanceGallery.locator("summary").click();
+        await appearanceGallery.getByTestId("template-filter-seasonal").click();
+        gallery = appearanceGallery.getByTestId("template-gallery-grid");
+      } else {
+        gallery = page.locator('section[aria-labelledby="beauty-scratch-templates-title"]');
+      }
+      const christmasRose = gallery.getByRole("button", { name: /Noël rose poudré/ });
       await expect(christmasRose).toBeVisible();
-      await expect(page.getByTestId("classic-template-options").getByRole("button", { name: /Noël rose poudré/ })).toHaveCount(0);
+      await expect(gallery.getByRole("button", { name: /Noël rose poudré/ })).toHaveCount(1);
       await christmasRose.click();
       await expect(christmasRose).toHaveAttribute("aria-pressed", "true");
-      await expect(page.getByRole("textbox", { name: /Couleur principale du ticket/ })).toHaveValue("#c6a0aa");
+      await expect(page.getByLabel("Couleur principale du ticket", { exact: true })).toHaveValue("#c6a0aa");
       // The compact wizard uses the toolbar preview flow for existing games.
       // Its integrated preview is deliberately hidden on mobile; the artwork is
       // checked below in the editor and in the desktop wizard preview.
@@ -88,8 +108,15 @@ test("@visual-1280 le ticket Noël rose poudré est dans Templates Beauté sans 
       : null;
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=scratch-nude-classic&business=retail`, { waitUntil: "domcontentloaded" });
     if (assetsLoaded) await assetsLoaded;
-    if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
-    await expect(page.getByTestId("classic-template-options").getByRole("button", { name: /Noël rose poudré/ })).toBeVisible();
+    if (mode.startsWith("wizard")) {
+      await selectWizardStep(page, 2);
+      const appearanceGallery = page.locator("#wizard-appearance-templates");
+      await appearanceGallery.locator("summary").click();
+      await appearanceGallery.getByTestId("template-filter-seasonal").click();
+      await expect(appearanceGallery.getByTestId("template-gallery-grid").getByRole("button", { name: /Noël rose poudré/ })).toBeVisible();
+    } else {
+      await expect(page.getByTestId("classic-template-options").getByRole("button", { name: /Noël rose poudré/ })).toBeVisible();
+    }
   }
 });
 

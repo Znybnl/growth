@@ -18,13 +18,17 @@ export function isChristmasWheelTemplate(templateId?: GamePageTemplateId): templ
   return Boolean(christmasWheelTheme(templateId));
 }
 
+export function isChristmasWheelPaletteTemplate(templateId?: GamePageTemplateId) {
+  return CHRISTMAS_WHEEL_THEMES.some(theme => theme.id === templateId);
+}
+
 export function christmasWheelArtwork(templateId: ChristmasWheelTemplateId) {
   return travelWheelTheme(templateId)?.artwork ?? `/images/wheel-templates/${templateId}.webp`;
 }
 
 /** Resolve native artwork without persisting it as a shared merchant image. */
-export function christmasWheelDefaultBackground(templateId: ChristmasWheelTemplateId, background: { color: string; imageUrl?: string }) {
-  if (background.imageUrl) return null;
+export function christmasWheelDefaultBackground(templateId: ChristmasWheelTemplateId, background: { color: string; imageUrl?: string; gradient?: unknown }) {
+  if (background.imageUrl || background.gradient) return null;
   return background.color.toLowerCase() === christmasWheelTheme(templateId)!.background
     ? christmasWheelArtwork(templateId) : null;
 }

@@ -8,7 +8,7 @@ test("les libellés Éclat contrastent avec chaque segment dans l’aperçu", as
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
   await page.getByPlaceholder("Ex. La roue gourmande de juin").fill("Contrôle contraste des lots");
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
-  await page.getByRole("button", { name: /^Éclat/ }).click();
+  await page.getByRole("button", { name: /^Signature Éclat/ }).click();
   await page.getByLabel("Couleur principale").first().fill("#b99052");
 
   const wheel = page.getByTestId("wizard-phone-preview").locator('svg[viewBox="0 0 640 640"]');

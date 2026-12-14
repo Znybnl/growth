@@ -40,7 +40,7 @@ import { scratchVisualTheme, isImmersiveScratchTemplate as isImmersiveScratchPag
 import { RosePowderDecor } from "@/components/public/rose-powder-decor";
 import { fluidType } from "@/lib/responsive";
 import { textFontClass, textFontFamily, wheelSubtitleFontFamily } from "@/lib/format";
-import { userBackgroundImageStyle } from "@/lib/campaign-background";
+import { userBackgroundGradientStyle, userBackgroundImageFilter, userBackgroundImageStyle } from "@/lib/campaign-background";
 import { isMerchantOptimizedImageUrl } from "@/lib/merchant-image-upload";
 import {
   campaignLogoTextSizePx,
@@ -967,8 +967,9 @@ export function CampaignExperience({
     isMerchantOptimizedImageUrl(campaign.presentation.background.imageUrl)
     ? campaign.presentation.background.imageUrl
     : null;
-  const hasCustomSelectedBackground = campaign.presentation.background.mode === "image" && Boolean(campaign.presentation.background.imageUrl);
-  const nativeWheelBackgroundUrl = campaign.gameType === "wheel"
+  const hasCustomSelectedBackground = campaign.presentation.background.mode === "gradient" || (campaign.presentation.background.mode === "image" && Boolean(campaign.presentation.background.imageUrl));
+  const hasCustomGradient = campaign.presentation.background.mode === "gradient";
+  const nativeWheelBackgroundUrl = !hasCustomGradient && campaign.gameType === "wheel"
     ? isChristmasWheelTemplate(pageTemplate)
       ? christmasWheelDefaultBackground(pageTemplate, {
           color: campaign.presentation.background.color,
@@ -976,19 +977,24 @@ export function CampaignExperience({
         }) ?? undefined
       : beautyWheelDefaultBackground(pageTemplate, campaign.presentation.background)
     : null;
-  const templateDefaultBackground = scratchTemplateDefaultBackground(pageTemplate, campaign.presentation.background);
-  const nativeChristmasScratchBackground = campaign.gameType === "scratch" && (christmasScratchTemplate(pageTemplate) || halloweenScratchTemplate(pageTemplate)) ? templateDefaultBackground : undefined;
+  const templateDefaultBackground = hasCustomGradient ? undefined : scratchTemplateDefaultBackground(pageTemplate, campaign.presentation.background);
+  const nativeChristmasScratchBackground = !hasCustomGradient && campaign.gameType === "scratch" && (christmasScratchTemplate(pageTemplate) || halloweenScratchTemplate(pageTemplate)) ? templateDefaultBackground : undefined;
   const nativeTemplateScratchBackground = templateScratchTheme && !christmasScratchTemplate(pageTemplate) && !halloweenScratchTemplate(pageTemplate) && !hasCustomSelectedBackground
     ? templateScratchTheme.background
     : undefined;
   const backgroundStyle =
-    nativeTemplateScratchBackground || nativeWheelBackgroundUrl || nativeChristmasScratchBackground
+    hasCustomGradient
+      ? userBackgroundGradientStyle(campaign.presentation.background.gradient)
+      : nativeTemplateScratchBackground || nativeWheelBackgroundUrl || nativeChristmasScratchBackground
       ? "none"
       : managedBackgroundUrl
         ? "none"
       : campaign.presentation.background.mode === "image" &&
     campaign.presentation.background.imageUrl
-      ? userBackgroundImageStyle(campaign.presentation.background.imageUrl)
+      ? userBackgroundImageStyle(
+          campaign.presentation.background.imageUrl,
+          campaign.presentation.background.darkenPercent,
+        )
       : templateDefaultBackground
         ? `url("${templateDefaultBackground}")`
       : christmasScratchTemplate(pageTemplate) || isChristmasWheelTemplate(pageTemplate) ? "none"
@@ -1063,6 +1069,9 @@ export function CampaignExperience({
           sizes="100vw"
           priority
           className="pointer-events-none absolute inset-0 z-0 object-cover"
+          style={{
+            filter: userBackgroundImageFilter(campaign.presentation.background.darkenPercent),
+          }}
         />
       ) : null}
       {nativeTemplateScratchBackground || nativeWheelBackgroundUrl || nativeChristmasScratchBackground ? (
@@ -1110,7 +1119,7 @@ export function CampaignExperience({
         </div>
       ) : null}
       {campaign.gameType === "wheel" && isChristmasWheelTemplate(pageTemplate) ? <ChristmasWheelScene templateId={pageTemplate}
-        background={{ color: campaign.presentation.background.color, imageUrl: campaign.presentation.background.mode === "image" ? campaign.presentation.background.imageUrl : undefined }}
+        background={{ color: campaign.presentation.background.color, imageUrl: campaign.presentation.background.mode === "image" ? campaign.presentation.background.imageUrl : undefined, gradient: campaign.presentation.background.mode === "gradient" ? campaign.presentation.background.gradient : undefined }}
         logoMode={campaign.logoMode} logoText={campaign.logoText ?? campaign.merchantLogoText} logoUrl={campaign.logoUrl}
         logoWidthPx={logoWidthPx} logoTextSizePx={logoTextSizePx} logoTextColor={logoTextColor} logoAlign={campaign.presentation.logo.align} logoBottomSpacingPx={clampCampaignSpacingPx(campaign.presentation.logo.marginBottomPx)}
         title={safeSubtitle} titleColor={headingTextColor} titleFontSizePx={campaign.presentation.heading.fontSizePx} titleFontFamily={textFontFamily(campaign.presentation.heading.fontFamily)} titleFontWeight={campaign.presentation.heading.fontWeight ?? 500} titleAlign={campaign.presentation.heading.align}

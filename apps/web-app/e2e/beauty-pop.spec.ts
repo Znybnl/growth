@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { builtInBackgroundAssets } from "../src/lib/background-library";
 import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
-import { selectWizardStep } from "./helpers/wizard-step";
+import { openAppearanceTemplateGallery, selectWizardStep } from "./helpers/wizard-step";
 
 test.beforeEach(async ({ page, context, baseURL }) => {
   await rejectAnalyticsForVisualTests(context, baseURL!);
@@ -95,9 +95,10 @@ test("@visual-1280 Beauty Pop dans le vrai wizard, 1280×720 et 1280×600",async
     await page.setViewportSize({width:1280,height});
     await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic&business=beauty");
     await selectWizardStep(page,2);
+    await openAppearanceTemplateGallery(page);
     const card=page.getByRole("button",{name:/Beauty Pop/});
     await card.scrollIntoViewIfNeeded();await card.click();
-    await expect(page.locator('img[data-template-art="beauty-pop"]').first()).toHaveJSProperty("complete",true);
+    await expect(card.locator('img[data-template-art="beauty-pop"]')).toHaveJSProperty("complete",true);
     await captureVisualAt1280(page,info,"beauty-pop-apparence",height);
     await expect(page.getByTestId("wizard-footer").getByRole("button",{name:/Enregistrer/})).toBeEnabled();
     const phone=await openWizardPreviewFrame(page);

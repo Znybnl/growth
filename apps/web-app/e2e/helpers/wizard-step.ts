@@ -19,3 +19,11 @@ export async function selectWizardStep(page: Page, index: number) {
     await stepButton.click();
   }
 }
+
+/** Edit-mode appearance galleries are intentionally collapsed until requested. */
+export async function openAppearanceTemplateGallery(page: Page) {
+  const gallery = page.locator("#wizard-appearance-templates");
+  await expect(gallery).toBeVisible();
+  if (!(await gallery.getAttribute("open"))) await gallery.locator("summary").click();
+  await expect(gallery).toHaveAttribute("open", "");
+}

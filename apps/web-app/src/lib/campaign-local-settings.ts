@@ -2,6 +2,7 @@ import {
   CampaignEmailSettings,
   CampaignPosterSettings,
   CampaignVisualSupports,
+  CampaignBackgroundSettings,
   GamePageTemplateId,
   TextFont,
   WheelTemplateStyle,
@@ -21,6 +22,8 @@ type CampaignLocalSettings = {
   emailCaptureEnabled?: boolean;
   buttonTextSizePx?: number;
   buttonIsBold?: boolean;
+  backgroundDarkenPercent?: number;
+  backgroundGradient?: CampaignBackgroundSettings["gradient"] | null;
   blockSpacingPx?: number;
   wheelSubtitle?: string;
   scratchSubtitle?: string;

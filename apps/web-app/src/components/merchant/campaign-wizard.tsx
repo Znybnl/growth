@@ -17,11 +17,12 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Download,
   Eye,
+  ImageIcon,
   Info,
-  Loader2,
-  Copy,
+  Mail,
   Pencil,
   Plus,
   QrCode,
@@ -30,7 +31,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { type ChangeEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { MarketingActionsStep } from "@/components/merchant/marketing-actions-step";
 import { GoogleClickSetting } from "@/components/merchant/google-click-setting";
@@ -40,17 +41,23 @@ import { CampaignPreviewQrDialog } from "@/components/merchant/campaign-preview-
 import { CampaignPreviewDialog, openCampaignPreview } from "@/components/merchant/campaign-preview-dialog";
 import { reserveCampaignPreviewWindow } from "@/lib/game-preview-viewport";
 import { CampaignSavedDialog } from "@/components/merchant/campaign-saved-dialog";
+import { CampaignImageControl, type CampaignImageMetadata } from "@/components/merchant/campaign-image-control";
+import { BackgroundGradientControls } from "@/components/merchant/background-gradient-controls";
+import { CampaignColorControl } from "@/components/merchant/campaign-color-control";
+import { CampaignAppearanceSection } from "@/components/merchant/campaign-appearance-section";
+import { CampaignTemplateGalleryPanel } from "@/components/merchant/campaign-template-gallery-panel";
+import { CampaignTemplateGallery } from "@/components/merchant/campaign-template-gallery";
+import { CampaignAdjustmentControl } from "@/components/merchant/campaign-adjustment-control";
 import { AdminCampaignQrDownload } from "@/components/merchant/admin-campaign-qr-download";
 import { CampaignQrDownloadDialog } from "@/components/merchant/campaign-qr-download";
 import { CampaignSpacingControls } from "@/components/merchant/campaign-spacing-controls";
 import { GameTypeChoice } from "@/components/merchant/game-type-choice";
 import { useWizardLayout, WizardResponsivePreview } from "@/components/merchant/wizard-responsive-layout";
-import { BeautyWheelTemplateGallery } from "@/components/merchant/beauty-wheel-template-gallery";
-import { BeautyScratchTemplateGallery } from "@/components/merchant/beauty-scratch-template-gallery";
-import { TravelScratchTemplateCard, TravelScratchTemplateGallery } from "@/components/merchant/travel-scratch-template-gallery";
+import { BeautyWheelTemplateArtwork, SignatureEclatWheelArtwork } from "@/components/merchant/beauty-wheel-template-gallery";
+import { BeautyScratchTemplateArtwork } from "@/components/merchant/beauty-scratch-template-gallery";
+import { TravelScratchTemplateArtwork } from "@/components/merchant/travel-scratch-template-gallery";
 import { ScratchTemplateThumbnail } from "@/components/merchant/scratch-template-thumbnail";
 import { WheelTemplateThumbnail } from "@/components/merchant/wheel-template-thumbnail";
-import { GameTemplateCard } from "@/components/merchant/game-template-card";
 import { DraftPreviewViewport } from "@/components/merchant/draft-preview-viewport";
 import { WIZARD_PHONE_SIZE } from "@/lib/game-preview-viewport";
 import { DialogShell } from "@/components/ui/dialog";
@@ -73,8 +80,8 @@ import { normalizeCampaignEmailSettings } from "@/lib/email-settings";
 import { captureClientError } from "@/lib/client-observability";
 import { captureClientProductEvent } from "@/lib/client-product-analytics";
 import { useProductStepTracking } from "@/components/analytics/product-step-tracking";
-import { MERCHANT_IMAGE_ACCEPT } from "@/lib/merchant-image-upload";
 import { uploadMerchantImageFile } from "@/lib/client-merchant-image-upload";
+import { DEFAULT_BACKGROUND_GRADIENT, clampBackgroundDarkenPercent, userBackgroundGradientStyle } from "@/lib/campaign-background";
 import { postCampaignSetup } from "@/lib/campaign-setup-request";
 import {
   getCampaignSetupFailureMessage,
@@ -82,11 +89,11 @@ import {
   isDuplicateCampaignSetupError,
 } from "@/lib/campaign-setup-errors";
 import { beautyWheelFontOptions, beautyWheelLogoColor, beautyWheelTheme, isBeautyIndustry, isBeautyWheelTemplate } from "@/lib/beauty-wheel-themes";
-import { CHRISTMAS_WHEEL_THEMES, christmasWheelPalette, christmasWheelTheme } from "@/lib/christmas-wheel-themes";
-import { isTravelWheelTemplate, TRAVEL_WHEEL_THEMES } from "@/lib/travel-wheel-themes";
-import { CHRISTMAS_SCRATCH_TEMPLATES, christmasScratchTemplate } from "@/lib/christmas-scratch-templates";
-import { HALLOWEEN_SCRATCH_TEMPLATE, halloweenScratchTemplate, isHalloweenFixedPalette } from "@/lib/halloween-scratch-template";
-import { beautyScratchTemplate, scratchVisualTheme, isHiddenScratchTemplate, isImmersiveScratchTemplate } from "@/lib/beauty-scratch-templates";
+import { christmasWheelPalette, christmasWheelTheme, isChristmasWheelPaletteTemplate } from "@/lib/christmas-wheel-themes";
+import { isTravelWheelTemplate, travelWheelTheme } from "@/lib/travel-wheel-themes";
+import { halloweenScratchTemplate, isHalloweenFixedPalette } from "@/lib/halloween-scratch-template";
+import { beautyScratchTemplate, scratchVisualTheme, isBeautyScratchTemplate, isImmersiveScratchTemplate } from "@/lib/beauty-scratch-templates";
+import { getTemplateGalleryOptions } from "@/lib/template-gallery-catalog";
 import { travelScratchTheme } from "@/lib/travel-scratch-themes";
 import { createPosterSettingsDefaults, normalizePosterSettings } from "@/lib/poster-utils";
 import {
@@ -134,6 +141,7 @@ import {
   wheelBackgroundAfterPrimaryColorChange,
   resolveScratchTemplateTextColor,
   wheelBackgroundForTemplateSelection,
+  restoreCampaignTemplateBackground,
   snapshotCampaignTemplateStyle,
   wheelHeadingColorForTemplateSelection,
   wheelHeadingFontForTemplateSelection,
@@ -145,6 +153,7 @@ import {
   CampaignAction,
   CampaignPerformance,
   CampaignSetupInput,
+  GameType,
   GamePageTemplateId,
   BackgroundLibraryAsset,
   Merchant,
@@ -260,19 +269,23 @@ const WIZARD_TEXT_FONTS: TextFont[] = [
 const COCORICO_TEXT_FONTS: TextFont[] = ["roboto", "days-one", "fredoka"];
 
 function uploadWizardImage(
-  event: ChangeEvent<HTMLInputElement>,
-  onLoaded: (value: string) => void,
+  file: File,
+  onLoaded: (value: string, metadata: CampaignImageMetadata) => void,
   onError: (message: string) => void,
   kind: "logo" | "background",
   adminTarget?: { accountMerchantId: string; locationId: string },
   onUploadStateChange?: (isUploading: boolean) => void,
 ) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  event.target.value = "";
   onUploadStateChange?.(true);
   void uploadMerchantImageFile(file, kind, adminTarget)
-    .then(({ url }) => onLoaded(url))
+    .then(({ url, width, height }) => onLoaded(url, {
+      imageUrl: url,
+      name: file.name,
+      width,
+      height,
+      sizeBytes: file.size,
+      source: "Import personnel",
+    }))
     .catch((error: unknown) => onError(error instanceof Error ? error.message : "Import de l’image impossible."))
     .finally(() => onUploadStateChange?.(false));
 }
@@ -293,6 +306,42 @@ function normalizeUrl(value: string) {
   const trimmed = value.trim();
   if (!trimmed) return "";
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+const TEMPLATE_GALLERY_LABELS: Partial<Record<GamePageTemplateId, string>> = {
+  "halloween-gold": "Halloween doré",
+  classic: "Dynamique",
+  "cocorico-wheel": "Moderne",
+  "cocorico-duo-wheel": "Bicolore",
+  "restaurant-pop": "Signature",
+  "signature-glossy": "Signature Glossy",
+  "cosmic-orbit": "Orbit néon",
+  "sunburst-festival": "Soleil pop",
+  "scratch-vault": "Coffre néon",
+  "scratch-coral": "Corail joyeux",
+  "scratch-lilac": "Cadeau lilas",
+  "scratch-confetti": "Carte confettis",
+  "scratch-sunburst": "Rayons soleil",
+  "scratch-nude-classic": "Nude",
+};
+
+function campaignTemplateGalleryLabel(templateId: GamePageTemplateId | undefined, gameType: GameType) {
+  if (!templateId) return "Choisissez un modèle";
+  const thematicName = gameType === "wheel"
+    ? christmasWheelTheme(templateId)?.name ?? beautyWheelTheme(templateId)?.name ?? travelWheelTheme(templateId)?.name
+    : scratchVisualTheme(templateId)?.name;
+  return thematicName ?? TEMPLATE_GALLERY_LABELS[templateId] ?? templateId.replaceAll("-", " ");
+}
+
+function CampaignTemplateArtwork({ gameType, industry, templateId }: { gameType: GameType; industry?: string | null; templateId: GamePageTemplateId }) {
+  if (gameType === "wheel") {
+    if (isBeautyWheelTemplate(templateId)) return <BeautyWheelTemplateArtwork templateId={templateId} card />;
+    if (templateId === "rose-institut" && isBeautyIndustry(industry)) return <SignatureEclatWheelArtwork card />;
+    return <WheelTemplateThumbnail templateId={templateId} card />;
+  }
+  if (isBeautyScratchTemplate(templateId)) return <BeautyScratchTemplateArtwork templateId={templateId} card />;
+  if (travelScratchTheme(templateId)) return <TravelScratchTemplateArtwork templateId={templateId} card />;
+  return <ScratchTemplateThumbnail templateId={templateId} card />;
 }
 
 function createWizardActions(
@@ -527,7 +576,7 @@ function draftFromCampaign(merchant: Merchant, performance: CampaignPerformance)
     logoUrl: campaign.logoUrl,
     logoSizePercent: campaign.presentation.logo.sizePercent,
     logoBottomMarginPx: campaign.presentation.poster?.logoBottomMarginPx ?? 10,
-    backgroundMode: campaign.presentation.background.mode,
+    backgroundMode: campaign.presentation.background.mode === "image" ? "image" : "color",
     backgroundColor: campaign.presentation.background.color,
     backgroundImageUrl: campaign.presentation.background.imageUrl ?? "",
     headline: campaign.subtitle,
@@ -825,7 +874,7 @@ function WizardBackgroundLibraryDialog({
   isLoading: boolean;
   error: string | null;
   selectedImageUrl?: string;
-  onSelect: (imageUrl: string) => void;
+  onSelect: (asset: BackgroundLibraryAsset) => void;
   onClose: () => void;
 }) {
   if (!open) return null;
@@ -846,7 +895,7 @@ function WizardBackgroundLibraryDialog({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => { onSelect(item.imageUrl); onClose(); }}
+                onClick={() => { onSelect(item); onClose(); }}
                 className={`cursor-pointer overflow-hidden rounded-[12px] border text-left ${selectedImageUrl === item.imageUrl ? "border-aubergine ring-2 ring-lavender-mist/70" : "border-fog"}`}
               >
                 <div className="relative aspect-[4/3]">
@@ -880,10 +929,9 @@ export function CampaignWizard({
   const { confirmNoMarketingAction, noMarketingActionDialog } = useNoMarketingActionConfirmation();
   const [marketingLinks, setMarketingLinks] = useState(merchant);
   const isEditing = Boolean(initialCampaign);
+  const [templateGalleryOpen, setTemplateGalleryOpen] = useState(() => !isEditing);
   const headingSizeManuallyEdited = useRef(false);
   const creationTracked = useRef(false);
-  const logoImageInputRef = useRef<HTMLInputElement>(null);
-  const backgroundImageInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!isEditing && !adminSaveEndpoint && !creationTracked.current
       && captureClientProductEvent("campaign_creation_started", { wizardMode: "guided" })) creationTracked.current = true;
@@ -960,6 +1008,8 @@ export function CampaignWizard({
     background?: string;
   }>({});
   const [imageUploads, setImageUploads] = useState<{ logo?: boolean; background?: boolean }>({});
+  const [logoImageMetadata, setLogoImageMetadata] = useState<CampaignImageMetadata>();
+  const [backgroundImageMetadata, setBackgroundImageMetadata] = useState<CampaignImageMetadata>();
   const [lastSavedDraftSnapshot, setLastSavedDraftSnapshot] = useState(() => {
     if (initialCampaign) return JSON.stringify(draftFromCampaign(merchant, initialCampaign));
     const initialDraft = createWizardDraft(merchant);
@@ -990,23 +1040,14 @@ export function CampaignWizard({
       setDraft((current) => {
         const previousId = current.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
         if (previousId === templateId) return current;
-        wheelTemplateState.current[previousId] = {
-          wheel: current.presentation.wheel, backgroundColor: current.presentation.background.color,
-          scratchSignal: current.accent.signal, scratchTextColor: current.accent.ink,
-          headingTextColor: current.presentation.heading.textColor,
-          logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-          headingFontFamily: current.presentation.heading.fontFamily, headingAlign: current.presentation.heading.align,
-          logoAlign: current.presentation.logo.align, logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-          buttonBackgroundColor: current.presentation.button.backgroundColor,
-          blockSpacingPx: current.presentation.layout.blockSpacingPx, subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-        };
+        wheelTemplateState.current[previousId] = snapshotCampaignTemplateStyle(current);
         const remembered = wheelTemplateState.current[templateId];
         return {
           ...current,
           presentation: {
             ...current.presentation,
             layout: { ...current.presentation.layout, templateId, wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [previousId]: wheelTemplateState.current[previousId] }, blockSpacingPx: remembered?.blockSpacingPx ?? defaultWheelBlockSpacingForTemplate(templateId), subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(templateId) },
-            background: { ...current.presentation.background, color: remembered?.backgroundColor ?? seasonalTheme.background },
+            background: restoreCampaignTemplateBackground(current.presentation.background, remembered, seasonalTheme.background),
             wheel: remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings()),
             heading: { ...current.presentation.heading, fontFamily: remembered?.headingFontFamily ?? wheelHeadingFontForTemplateSelection(templateId, current.presentation.heading.fontFamily), textColor: remembered?.headingTextColor ?? wheelHeadingColorForTemplateSelection(templateId, current.presentation.heading.textColor), align: remembered?.headingAlign ?? "center" },
             logo: { ...current.presentation.logo, textColor: remembered?.logoTextColor ?? wheelLogoColorForTemplateSelection(templateId, current.presentation.logo.textColor ?? current.presentation.heading.textColor), marginBottomPx: wheelLogoGapForTemplateSelection(templateId, previousId, current.presentation.logo.marginBottomPx, remembered?.logoBottomSpacingPx), align: remembered?.logoAlign ?? "center" },
@@ -1025,20 +1066,7 @@ export function CampaignWizard({
       setDraft((current) => {
         const previousId = current.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
         if (previousId === templateId) return current;
-        wheelTemplateState.current[previousId] = {
-          wheel: current.presentation.wheel,
-          backgroundColor: current.presentation.background.color,
-          scratchSignal: current.accent.signal,
-          scratchTextColor: current.accent.ink,
-          headingTextColor: current.presentation.heading.textColor,
-          logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-          headingFontFamily: current.presentation.heading.fontFamily,
-          headingAlign: current.presentation.heading.align,
-          logoAlign: current.presentation.logo.align,
-          logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-          buttonBackgroundColor: current.presentation.button.backgroundColor,
-          subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-        };
+        wheelTemplateState.current[previousId] = snapshotCampaignTemplateStyle(current);
         const remembered = wheelTemplateState.current[templateId];
         const wheel = remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings());
         return {
@@ -1051,10 +1079,7 @@ export function CampaignWizard({
               wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [previousId]: wheelTemplateState.current[previousId] },
               subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(templateId),
             },
-            background: {
-              ...current.presentation.background,
-              color: remembered?.backgroundColor ?? wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color),
-            },
+            background: restoreCampaignTemplateBackground(current.presentation.background, remembered, wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color)),
             wheel,
             heading: {
               ...current.presentation.heading,
@@ -1089,28 +1114,14 @@ export function CampaignWizard({
     setDraft((current) => {
       const previousId = current.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
       if (previousId === templateId) return current;
-      wheelTemplateState.current[previousId] = {
-        wheel: current.presentation.wheel,
-        backgroundColor: current.presentation.background.color,
-        scratchSignal: current.accent.signal,
-        scratchTextColor: current.accent.ink,
-        headingTextColor: current.presentation.heading.textColor,
-        logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-        headingFontFamily: current.presentation.heading.fontFamily,
-        headingAlign: current.presentation.heading.align,
-        logoAlign: current.presentation.logo.align,
-        logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-        buttonBackgroundColor: current.presentation.button.backgroundColor,
-        blockSpacingPx: current.presentation.layout.blockSpacingPx,
-        subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-      };
+      wheelTemplateState.current[previousId] = snapshotCampaignTemplateStyle(current);
       const remembered = wheelTemplateState.current[templateId];
       return {
         ...current,
         presentation: {
           ...current.presentation,
           layout: { ...current.presentation.layout, templateId, blockSpacingPx: remembered?.blockSpacingPx ?? defaultWheelBlockSpacingForTemplate(templateId), subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(templateId), wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [previousId]: wheelTemplateState.current[previousId] } },
-          background: { ...current.presentation.background, color: remembered?.backgroundColor ?? theme.background },
+          background: restoreCampaignTemplateBackground(current.presentation.background, remembered, theme.background),
           wheel: remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings()),
           heading: { ...current.presentation.heading, fontFamily: remembered?.headingFontFamily ?? theme.font, textColor: remembered?.headingTextColor ?? theme.text, align: remembered?.headingAlign ?? "center" },
           logo: { ...current.presentation.logo, marginBottomPx: wheelLogoGapForTemplateSelection(templateId, previousId, current.presentation.logo.marginBottomPx, remembered?.logoBottomSpacingPx), textColor: remembered?.logoTextColor ?? beautyWheelLogoColor(theme.id), align: remembered?.logoAlign ?? "center" },
@@ -1131,21 +1142,7 @@ export function CampaignWizard({
     setDraft((current) => {
       if (current.presentation.layout.templateId === templateId) return current;
       const previousId = current.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
-      wheelTemplateState.current[previousId] = {
-        wheel: current.presentation.wheel,
-        backgroundColor: current.presentation.background.color,
-        scratchSignal: current.accent.signal,
-        scratchTextColor: current.accent.ink,
-        headingTextColor: current.presentation.heading.textColor,
-        logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-        headingFontFamily: current.presentation.heading.fontFamily,
-        headingAlign: current.presentation.heading.align,
-        logoAlign: current.presentation.logo.align,
-        logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-        buttonBackgroundColor: current.presentation.button.backgroundColor,
-        blockSpacingPx: current.presentation.layout.blockSpacingPx,
-        subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-      };
+      wheelTemplateState.current[previousId] = snapshotCampaignTemplateStyle(current);
       const remembered = wheelTemplateState.current[templateId];
       const textColor = remembered?.scratchTextColor ?? theme.text;
       return {
@@ -1160,10 +1157,7 @@ export function CampaignWizard({
               [previousId]: wheelTemplateState.current[previousId],
             },
           },
-          background: {
-            ...current.presentation.background,
-            color: remembered?.backgroundColor ?? wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color, current.presentation.wheel.loseColor),
-          },
+          background: restoreCampaignTemplateBackground(current.presentation.background, remembered, wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color, current.presentation.wheel.loseColor)),
           heading: {
             ...current.presentation.heading,
             fontFamily: remembered?.headingFontFamily ?? theme.font,
@@ -1181,6 +1175,71 @@ export function CampaignWizard({
           signal: remembered?.scratchSignal ?? theme.scratch.base,
           ink: textColor,
         },
+      };
+    });
+  }
+
+  function selectGenericTemplate(templateId: GamePageTemplateId) {
+    captureClientProductEvent("campaign_template_selected", {
+      campaignType: draft.gameType,
+      templateKey: templateId,
+      wizardMode: "guided",
+    });
+    setDraft((current) => {
+      if (current.presentation.layout.templateId === templateId) return current;
+
+      const currentTemplateId = current.presentation.layout.templateId ?? "classic";
+      wheelTemplateState.current[currentTemplateId] = snapshotCampaignTemplateStyle(current);
+      const remembered = wheelTemplateState.current[templateId];
+      const wheel = remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings());
+      const background = restoreCampaignTemplateBackground(current.presentation.background, remembered, wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color, wheel.loseColor));
+      const headingTextColor = remembered?.headingTextColor ?? (current.gameType === "scratch" ? defaultScratchTextColor(templateId) : templateId === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheelHeadingColorForTemplateSelection(templateId, isBeautyWheelTemplate(currentTemplateId) ? "#1b2842" : current.presentation.heading.textColor));
+      const logoTextColor = remembered?.logoTextColor ?? (current.gameType === "scratch" ? defaultScratchLogoColor(templateId) : templateId === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheelLogoColorForTemplateSelection(templateId, wheelHeadingColorForTemplateSelection(templateId, isBeautyWheelTemplate(currentTemplateId) ? "#1b2842" : current.presentation.logo.textColor ?? current.presentation.heading.textColor)));
+      const firstSelectionHeadingFont = wheelHeadingFontForTemplateSelection(templateId, current.presentation.heading.fontFamily);
+      const buttonBackgroundColor = remembered?.buttonBackgroundColor ?? christmasWheelTheme(templateId)?.button ?? (templateId === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheel.loseColor);
+      const scratchSignal = remembered?.scratchSignal ?? scratchTemplateDefaultPrimaryColor(templateId) ?? current.accent.signal;
+
+      return {
+        ...current,
+        presentation: {
+          ...current.presentation,
+          background,
+          layout: {
+            ...current.presentation.layout,
+            templateId,
+            wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [currentTemplateId]: wheelTemplateState.current[currentTemplateId] },
+            blockSpacingPx: wheelTemplateState.current[templateId]?.blockSpacingPx ?? defaultWheelBlockSpacingForTemplate(templateId),
+            subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(templateId),
+          },
+          heading: {
+            ...current.presentation.heading,
+            textColor: headingTextColor,
+            align: remembered?.headingAlign ?? (isBeautyWheelTemplate(currentTemplateId) ? "center" : current.presentation.heading.align),
+            fontSizePx: templateId === "rose-institut" && [34, 40, 42].includes(current.presentation.heading.fontSizePx)
+              ? DEFAULT_WHEEL_HEADING_FONT_SIZE_PX
+              : current.presentation.heading.fontSizePx,
+            fontFamily: remembered?.headingFontFamily ?? (current.gameType === "scratch"
+              ? defaultScratchTemplateFont(templateId) ?? current.presentation.heading.fontFamily
+              : templateId === "rose-institut"
+                ? DEFAULT_ROSE_INSTITUT_HEADING_FONT_FAMILY
+                : templateId === "classic"
+                  ? firstSelectionHeadingFont
+                  : isCocoricoWheelTemplate(templateId) || isClassicPopWheelTemplate(templateId)
+                    ? (templateId === "restaurant-pop" || templateId === "signature-glossy") ? "lato" : "fredoka"
+                    : firstSelectionHeadingFont),
+          },
+          logo: {
+            ...current.presentation.logo,
+            textColor: current.gameType === "scratch" ? (halloweenScratchTemplate(templateId)?.logo ?? resolveScratchTemplateTextColor(logoTextColor, templateId)) : logoTextColor,
+            marginBottomPx: wheelLogoGapForTemplateSelection(templateId, currentTemplateId, current.presentation.logo.marginBottomPx, remembered?.logoBottomSpacingPx),
+            align: remembered?.logoAlign ?? (isBeautyWheelTemplate(currentTemplateId) ? "center" : current.presentation.logo.align),
+          },
+          button: current.gameType === "wheel" ? { ...current.presentation.button, backgroundColor: buttonBackgroundColor } : current.presentation.button,
+          wheel,
+        },
+        accent: current.gameType === "scratch"
+          ? { ...normalizeScratchAccent(current.accent, templateId), signal: scratchSignal, ink: remembered?.scratchTextColor ?? defaultScratchTextColor(templateId) }
+          : current.accent,
       };
     });
   }
@@ -1291,6 +1350,7 @@ export function CampaignWizard({
   }, [isDirty, savedCampaignId]);
 
   const step = WIZARD_STEPS[stepIndex];
+  const templateGalleryOptions = getTemplateGalleryOptions(draft.gameType, merchant.industry);
   useProductStepTracking("campaign_wizard_step_viewed", step.id, {
     wizardMode: isEditing ? "edit" : "create", actor: adminSaveEndpoint ? "admin" : "merchant", gameType: draft.gameType,
   });
@@ -1726,23 +1786,40 @@ export function CampaignWizard({
   }
 
   const logoSettings = (
-    <section className="rounded-[16px] border border-lavender-mist bg-white p-4">
-      <p className="text-sm font-semibold text-carbon">Logo</p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        {([{ value: "text", label: "Texte" }, { value: "image", label: "Image" }, { value: "none", label: "Aucun" }] as const).map((mode) => (
-          <button key={mode.value} type="button" onClick={() => patchDraft({ logoMode: mode.value, logoText: mode.value === "text" ? draft.logoText?.trim() || merchant.companyName : draft.logoText })} className={`cursor-pointer rounded-[4px] border px-3 py-2.5 text-sm font-semibold ${draft.logoMode === mode.value ? "border-aubergine bg-purple-haze text-deep-plum" : "border-fog bg-white text-charcoal"}`}>{mode.label}</button>
+    <div className="space-y-4">
+      <p className="text-sm leading-6 text-ash">Personnalisez l’identité visuelle de votre jeu.</p>
+      <div className="okado-segmented-control inline-flex w-full rounded-[var(--okado-radius-control)] border border-fog bg-soft-white p-1 sm:w-auto" role="group" aria-label="Type de logo">
+        {([{ value: "text", label: "Texte" }, { value: "image", label: "Image" }] as const).map((mode) => (
+          <button key={mode.value} type="button" aria-pressed={draft.logoMode === mode.value} onClick={() => patchDraft({ logoMode: mode.value, logoText: mode.value === "text" ? draft.logoText?.trim() || merchant.companyName : draft.logoText })} className={`min-h-10 flex-1 rounded-lg px-5 py-2 text-sm font-semibold transition sm:flex-none ${draft.logoMode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-charcoal hover:bg-white"}`}>{mode.label}</button>
         ))}
       </div>
       {draft.logoMode === "text" ? <label className="mt-3 block text-sm"><span className="mb-2 block font-semibold text-carbon">Texte du logo</span><input value={draft.logoText ?? merchant.companyName} onChange={(event) => patchDraft({ logoText: event.target.value })} className="w-full rounded-[12px] border border-fog bg-white px-3 py-3 text-carbon outline-none focus:border-aubergine focus:ring-4 focus:ring-aubergine/15" /></label> : null}
-      {draft.logoMode === "image" ? <div aria-live="polite" className="mt-3">
-        <button type="button" aria-disabled={Boolean(imageUploads.logo)} onClick={() => { if (!imageUploads.logo) logoImageInputRef.current?.click(); }} className={`flex w-full items-center justify-between rounded-[12px] border border-dashed border-[#b8c5d8] px-3 py-3 text-left text-sm font-semibold ${imageUploads.logo ? "cursor-wait opacity-75" : "cursor-pointer"}`}>
-          <span className="inline-flex items-center gap-2">{imageUploads.logo ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> Import et optimisation…</> : "Importer votre logo"}</span>
-        </button>
-        <input ref={logoImageInputRef} type="file" accept={MERCHANT_IMAGE_ACCEPT} className="hidden" disabled={imageUploads.logo} onChange={(event) => uploadWizardImage(event, (value) => { setImageUploadErrors((current) => ({ ...current, logo: undefined })); patchDraft({ logoUrl: value, logoMode: "image" }); }, (message) => setImageUploadErrors((current) => ({ ...current, logo: message })), "logo", adminAccountMerchantId ? { accountMerchantId: adminAccountMerchantId, locationId: merchant.id } : undefined, (isUploading) => setImageUploads((current) => ({ ...current, logo: isUploading })))} />
+      {draft.logoMode === "image" ? <div className="mt-3">
+        <CampaignImageControl
+          kind="logo"
+          accent="aubergine"
+          imageUrl={draft.logoUrl}
+          metadata={logoImageMetadata}
+          uploading={imageUploads.logo}
+          error={imageUploadErrors.logo}
+          onFileSelect={(file) => uploadWizardImage(file, (url, metadata) => { setLogoImageMetadata(metadata); setImageUploadErrors((current) => ({ ...current, logo: undefined })); patchDraft({ logoUrl: url, logoMode: "image" }); }, (message) => setImageUploadErrors((current) => ({ ...current, logo: message })), "logo", adminAccountMerchantId ? { accountMerchantId: adminAccountMerchantId, locationId: merchant.id } : undefined, (isUploading) => setImageUploads((current) => ({ ...current, logo: isUploading })))}
+          onRemove={() => { setLogoImageMetadata(undefined); setImageUploadErrors((current) => ({ ...current, logo: undefined })); patchDraft({ logoUrl: undefined, logoMode: "image" }); }}
+        />
       </div> : null}
-      {imageUploadErrors.logo ? <p role="alert" className="mt-2 text-xs text-coral-alert">{imageUploadErrors.logo}</p> : null}
-      {draft.logoMode !== "none" ? <div className="mt-3"><label className="block text-sm"><span className="mb-2 flex items-center justify-between gap-3 font-semibold"><span>Taille du logo</span><output className="text-aubergine">{draft.presentation.logo.sizePercent}%</output></span><input type="range" min={0} max={200} value={draft.presentation.logo.sizePercent} onChange={(event) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, sizePercent: Number(event.target.value) } } })} className="w-full cursor-pointer accent-aubergine" aria-label="Taille du logo" /></label></div> : null}
-    </section>
+      {draft.logoMode === "none" ? <p className="rounded-lg bg-soft-white px-3 py-2 text-xs leading-5 text-ash">Aucun logo n’est affiché actuellement.</p> : null}
+      {draft.logoMode !== "none" ? (
+        <CampaignAdjustmentControl
+          id="wizard-logo-size"
+          label="Taille du logo"
+          help="Ajustez la taille du logo affiché dans le jeu, entre 0 et 200 %."
+          value={draft.presentation.logo.sizePercent}
+          min={0}
+          max={200}
+          defaultValue={100}
+          onChange={(sizePercent) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, sizePercent } } })}
+        />
+      ) : null}
+    </div>
   );
 
   return (
@@ -1763,7 +1840,16 @@ export function CampaignWizard({
                 <DropdownMenuItem onSelect={() => setDiffusionQrOpen(true)}>QR code de diffusion</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setQrPreviewOpen(true)}>QR code de prévisualisation</DropdownMenuItem>
                 <DropdownMenuItem asChild><Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/visuals`} prefetch={false}>Supports visuels</Link></DropdownMenuItem>
-                {!adminSaveEndpoint ? <DropdownMenuItem asChild><Link href={`/campaigns/${encodeURIComponent(draft.id)}/email`} prefetch={false}>Modifier l’e-mail de gain</Link></DropdownMenuItem> : null}
+                <DropdownMenuItem className="gap-2" asChild>
+                  <Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false}>
+                    <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
+                  </Link>
+                </DropdownMenuItem>
+                {!adminSaveEndpoint ? <DropdownMenuItem className="gap-2" asChild>
+                  <Link href={`/campaigns/${encodeURIComponent(draft.id)}/email`} prefetch={false}>
+                    <Mail className="h-4 w-4" aria-hidden="true" /> Modifier l’e-mail de gain
+                  </Link>
+                </DropdownMenuItem> : null}
               </> : null}
               {!draft.isActive && (isEditing || stepIndex === WIZARD_STEPS.length - 1) ? <DropdownMenuItem disabled={isSaving} onSelect={() => void saveCampaign("publish")}>Publier le jeu</DropdownMenuItem> : null}
               <DropdownMenuItem asChild><Link href={adminSaveEndpoint ? "/admin/campaigns" : "/campaigns"} prefetch={false}>Retour aux jeux</Link></DropdownMenuItem>
@@ -1787,6 +1873,9 @@ export function CampaignWizard({
                 </button>
                 <AdminCampaignQrDownload campaignId={draft.id} isActive={draft.isActive} />
                 <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/visuals`} prefetch={false} className="okado-secondary-action px-4 text-sm">Supports visuels</Link>
+                <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
+                  <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
+                </Link>
               </> : <>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -1808,7 +1897,12 @@ export function CampaignWizard({
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Link href={`/campaigns/${draft.id}/visuals`} prefetch={false} className="okado-secondary-action px-4 text-sm">Supports visuels</Link>
-                <Link href={`/campaigns/${draft.id}/email`} prefetch={false} className="okado-secondary-action px-4 text-sm">Modifier l&apos;e-mail de gain</Link>
+                <Link href={`/campaigns/${draft.id}/poster`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
+                  <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
+                </Link>
+                <Link href={`/campaigns/${draft.id}/email`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
+                  <Mail className="h-4 w-4" aria-hidden="true" /> Modifier l&apos;e-mail de gain
+                </Link>
               </>}
               {adminSaveEndpoint && !draft.isActive ? <p className="basis-full text-xs text-ash">Le QR de diffusion n’ouvre le jeu qu’après sa publication.</p> : null}
             </> : null}
@@ -1919,7 +2013,7 @@ export function CampaignWizard({
           </div>
 
           {step.id === "identity" ? (
-            <div className="mt-7 space-y-5">
+            <div className="mt-7 space-y-4">
               <label className="block">
                 <span className="text-sm font-semibold text-[#182033]">
                   Nom du jeu <span className="text-[#b42318]">*</span>
@@ -2032,10 +2126,15 @@ export function CampaignWizard({
                       }
                       className="mt-1 h-4 w-4 accent-aubergine"
                     />
-                    <span>
-                      <span className="block font-semibold">Collecter l’e-mail avant le jeu</span>
+                    <span className="min-w-0">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
+                        <span>Collecter l’e-mail avant le jeu</span>
+                        <span className="inline-flex items-center rounded-full border border-[#e4d6eb] bg-[#f8f2fa] px-2.5 py-0.5 text-[11px] font-semibold text-[#64206f]">
+                          Recommandé
+                        </span>
+                      </span>
                       <span className="mt-1 block text-xs leading-5 text-[#8993a6]">
-                        Le joueur saisira son prénom et son e-mail avant de jouer. Sinon, l’e-mail est demandé uniquement après un gain.
+                        Demander le prénom et l’e-mail avant la partie permet de mieux faire respecter le délai minimum entre deux participations défini dans la rubrique Lots. Si l’option est désactivée, l’e-mail n’est demandé qu’après un gain.
                       </span>
                     </span>
                 </label>
@@ -2109,7 +2208,7 @@ export function CampaignWizard({
                           gameType: option.value,
                           presentation: {
                             ...current.presentation,
-                            background: { ...current.presentation.background, color: targetStyle?.backgroundColor ?? wheelBackgroundForTemplateSelection(targetTemplateId, current.presentation.background.color, nextPrimaryColor) },
+                            background: restoreCampaignTemplateBackground(current.presentation.background, targetStyle, wheelBackgroundForTemplateSelection(targetTemplateId, current.presentation.background.color, nextPrimaryColor)),
                             heading: {
                               ...current.presentation.heading,
                               textColor:
@@ -2505,673 +2604,183 @@ export function CampaignWizard({
           {step.id === "appearance" ? (
             <div className="mt-7 space-y-5">
               <nav className="wizard-appearance-shortcuts" aria-label="Accès rapide aux réglages d’apparence">
-                <a href="#wizard-appearance-templates">Modèles</a>
-                <a href="#wizard-appearance-colors">Couleurs et texte</a>
+                <a href="#wizard-appearance-templates" onClick={() => {
+                  const panel = document.getElementById("wizard-appearance-templates");
+                  if (panel instanceof HTMLDetailsElement) panel.open = true;
+                }}>Modèles</a>
+                <a href="#wizard-appearance-background">Fond</a>
                 <a href="#wizard-appearance-logo">Logo</a>
-                <a href="#wizard-appearance-advanced">Fond et autres réglages</a>
+                <a href="#wizard-appearance-text-panel" aria-label="Textes et typographie">Textes</a>
+                <a href="#wizard-appearance-mechanics-panel" aria-label="Roue ou ticket">Jeu</a>
+                <a href="#wizard-appearance-spacing-panel">Espacements</a>
               </nav>
-              <div id="wizard-appearance-templates" className="wizard-appearance-anchor" aria-hidden="true" />
-              {draft.gameType === "wheel" && isBeautyIndustry(merchant.industry) ? (
-                <BeautyWheelTemplateGallery
+              <CampaignTemplateGalleryPanel
+                selectedTemplateName={campaignTemplateGalleryLabel(draft.presentation.layout.templateId, draft.gameType)}
+                summaryArtwork={draft.presentation.layout.templateId
+                  ? <CampaignTemplateArtwork gameType={draft.gameType} industry={merchant.industry} templateId={draft.presentation.layout.templateId} />
+                  : null}
+                open={templateGalleryOpen}
+                onOpenChange={setTemplateGalleryOpen}
+              >
+                <CampaignTemplateGallery
+                  options={templateGalleryOptions}
                   selectedTemplateId={draft.presentation.layout.templateId}
-                  onSelect={selectBeautyWheelTemplate}
-                />
-              ) : null}
-              {draft.gameType === "scratch" && isBeautyIndustry(merchant.industry) ? (
-                <BeautyScratchTemplateGallery
-                  selectedTemplateId={draft.presentation.layout.templateId}
-                  onSelect={selectBeautyScratchTemplate}
-                />
-              ) : null}
-              {draft.gameType === "scratch" && merchant.industry === "Agences de voyage" ? (
-                <TravelScratchTemplateGallery
-                  selectedTemplateId={draft.presentation.layout.templateId}
-                  onSelect={selectBeautyScratchTemplate}
-                />
-              ) : null}
-              {draft.gameType === "wheel" && merchant.industry === "Agences de voyage" ? <section aria-labelledby="travel-templates-heading">
-                <h3 id="travel-templates-heading" className="mb-3 text-base font-semibold text-carbon">Modèles Voyage</h3>
-                <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3" data-testid="travel-template-options">
-                  {TRAVEL_WHEEL_THEMES.map(theme => <GameTemplateCard key={theme.id} label={theme.name} description={theme.description} selected={draft.presentation.layout.templateId === theme.id} onSelect={() => selectBeautyWheelTemplate(theme.id)}>
-                    <WheelTemplateThumbnail templateId={theme.id} card />
-                  </GameTemplateCard>)}
-                </div>
-              </section> : null}
-              <h3 className="text-base font-semibold text-carbon">Autres modèles</h3>
-              <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3" data-testid="classic-template-options">
-                {draft.gameType === "scratch" && merchant.industry !== "Agences de voyage" ? <TravelScratchTemplateCard theme={travelScratchTheme("travel-scratch-sunset-drive")!} selectedTemplateId={draft.presentation.layout.templateId} onSelect={selectBeautyScratchTemplate} /> : null}
-                {draft.gameType === "wheel" && merchant.industry !== "Agences de voyage" ? <GameTemplateCard label="Sunset Drive" description="Promenade au soleil couchant et roue corail" selected={draft.presentation.layout.templateId === "travel-sunset-drive"} onSelect={() => selectBeautyWheelTemplate("travel-sunset-drive")}><WheelTemplateThumbnail templateId="travel-sunset-drive" card /></GameTemplateCard> : null}
-                {(
-                  draft.gameType === "scratch"
-                    ? [
-                        { id: HALLOWEEN_SCRATCH_TEMPLATE.id, label: HALLOWEEN_SCRATCH_TEMPLATE.name, text: HALLOWEEN_SCRATCH_TEMPLATE.description },
-                        ...CHRISTMAS_SCRATCH_TEMPLATES.map(item => {
-                          const theme = christmasScratchTemplate(item.id)!;
-                          return { id: item.id, label: theme.name, text: theme.description };
-                        }),
-                        { id: "scratch-nude-classic", label: "Nude", text: "Un fond doux et neutre, personnalisable avec votre image" },
-                        { id: "scratch-vault", label: "Coffre néon", text: "Coffre illustré avant grattage" },
-                        { id: "scratch-confetti", label: "Carte confettis", text: "Solaire et festif" },
-                        { id: "scratch-coral", label: "Corail joyeux", text: "Clair et chaleureux" },
-                        { id: "scratch-lilac", label: "Cadeau lilas", text: "Cadeau clair et contrasté" },
-                        { id: "scratch-sunburst", label: "Rayons soleil", text: "Éclatant et visible" },
-                      ] as const
-                    : [
-                     ...CHRISTMAS_WHEEL_THEMES.map(theme => ({ id: theme.id, label: theme.name, text: theme.description })),
-                     { id: "halloween-gold", label: "Halloween doré", text: "Roses noires et dorures, décor et palette fixes" },
-                     {
-                       id: "cocorico-wheel",
-                       label: "Moderne",
-                       text: "Bleu, blanc et pictogrammes cadeaux",
-                    },
-                    {
-                      id: "cocorico-duo-wheel",
-                       label: "Bicolore",
-                       text: "Bleu clair, jaune et pictogrammes cadeaux",
-                     },
-                     {
-                       id: "rose-institut",
-                       label: "Éclat",
-                       text: "Roue lumineuse et personnalisable",
-                     },
-                     {
-                       id: "classic",
-                       label: "Dynamique",
-                       text: "Rayonnant et spectaculaire",
-                     },
-                     {
-                       id: "restaurant-pop",
-                       label: "Signature",
-                       text: "Roue flat épurée à bordure et séparateurs épais",
-                     },
-                     {
-                       id: "signature-glossy",
-                       label: "Signature Glossy",
-                       text: "Finition lumineuse et en relief Glossy V2",
-                     },
-                    {
-                      id: "cosmic-orbit",
-                      label: "Orbit néon",
-                      text: "Immersif et nocturne",
-                    },
-                    {
-                      id: "sunburst-festival",
-                      label: "Soleil pop",
-                      text: "Festif et lumineux",
-                    },
-                      ] as const
-                )
-                  .filter((template) => template.id !== "cosmic-orbit" && template.id !== "sunburst-festival")
-                  .filter((template) => draft.gameType !== "scratch" || !isHiddenScratchTemplate(template.id))
-                  .filter((template) => !isBeautyIndustry(merchant.industry) || template.id !== "scratch-christmas-rose")
-                  .filter((template) => !isBeautyIndustry(merchant.industry) || (template.id !== "rose-institut" && template.id !== "christmas-rose"))
-                  .slice()
-                  .map((template) => (
-                  <GameTemplateCard
-                    key={template.id}
-                    label={template.label}
-                    description={template.text}
-                    selected={draft.presentation.layout.templateId === template.id}
-                    onSelect={() => {
-                      captureClientProductEvent("campaign_template_selected", {
-                        campaignType: draft.gameType,
-                        templateKey: template.id,
-                        wizardMode: "guided",
-                      });
-                      setDraft((current) => {
-                        if (current.presentation.layout.templateId === template.id) {
-                          return current;
-                        }
-
-                        const currentTemplateId = current.presentation.layout.templateId ?? "classic";
-                        wheelTemplateState.current[currentTemplateId] = {
-                          wheel: current.presentation.wheel,
-                          backgroundColor: current.presentation.background.color,
-                          scratchSignal: current.accent.signal,
-                          scratchTextColor: current.accent.ink,
-                          headingTextColor: current.presentation.heading.textColor,
-                          logoTextColor: current.presentation.logo.textColor ?? current.presentation.heading.textColor,
-                          headingFontFamily: current.presentation.heading.fontFamily,
-                          headingAlign: current.presentation.heading.align,
-                          logoAlign: current.presentation.logo.align,
-                          logoBottomSpacingPx: current.presentation.logo.marginBottomPx,
-                          buttonBackgroundColor: current.presentation.button.backgroundColor,
-                          blockSpacingPx: current.presentation.layout.blockSpacingPx,
-                          subtitleSpacingPx: current.presentation.layout.subtitleSpacingPx,
-                        };
-                        const remembered = wheelTemplateState.current[template.id];
-                        const wheel = remembered?.wheel ?? wheelPaletteForTemplate(template.id, createDefaultWheelSettings());
-                        const backgroundColor = remembered?.backgroundColor ?? wheelBackgroundForTemplateSelection(template.id, current.presentation.background.color, wheel.loseColor);
-                        const headingTextColor = remembered?.headingTextColor ?? (current.gameType === "scratch" ? defaultScratchTextColor(template.id) : template.id === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheelHeadingColorForTemplateSelection(template.id, isBeautyWheelTemplate(currentTemplateId) ? "#1b2842" : current.presentation.heading.textColor));
-                        const logoTextColor = remembered?.logoTextColor ?? (current.gameType === "scratch" ? defaultScratchLogoColor(template.id) : template.id === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheelLogoColorForTemplateSelection(template.id, wheelHeadingColorForTemplateSelection(template.id, isBeautyWheelTemplate(currentTemplateId) ? "#1b2842" : current.presentation.logo.textColor ?? current.presentation.heading.textColor)));
-                        const firstSelectionHeadingFont = wheelHeadingFontForTemplateSelection(template.id, current.presentation.heading.fontFamily);
-                        const buttonBackgroundColor = remembered?.buttonBackgroundColor ?? christmasWheelTheme(template.id)?.button ?? (template.id === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheel.loseColor);
-                        const scratchSignal =
-                          remembered?.scratchSignal ??
-                          scratchTemplateDefaultPrimaryColor(template.id) ?? current.accent.signal;
-
-                        return {
-                          ...current,
-                          presentation: {
-                            ...current.presentation,
-                            background: {
-                              ...current.presentation.background,
-                              color: backgroundColor,
-                            },
-                            layout: {
-                              ...current.presentation.layout,
-                              templateId: template.id,
-                              wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [currentTemplateId]: wheelTemplateState.current[currentTemplateId] },
-                              blockSpacingPx: wheelTemplateState.current[template.id]?.blockSpacingPx ?? defaultWheelBlockSpacingForTemplate(template.id),
-                              subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(template.id),
-                            },
-                            heading:
-                              {
-                                ...current.presentation.heading,
-                                textColor: headingTextColor,
-                                align: remembered?.headingAlign ?? (isBeautyWheelTemplate(currentTemplateId) ? "center" : current.presentation.heading.align),
-                                fontSizePx:
-                                  template.id === "rose-institut" &&
-                                  [34, 40, 42].includes(current.presentation.heading.fontSizePx)
-                                    ? DEFAULT_WHEEL_HEADING_FONT_SIZE_PX
-                                    : current.presentation.heading.fontSizePx,
-                                fontFamily:
-                                  remembered?.headingFontFamily ??
-                                  (current.gameType === "scratch"
-                                    ? defaultScratchTemplateFont(template.id) ?? current.presentation.heading.fontFamily
-                                    : template.id === "rose-institut"
-                                    ? DEFAULT_ROSE_INSTITUT_HEADING_FONT_FAMILY
-                                    : template.id === "classic"
-                                    ? firstSelectionHeadingFont
-                                    : isCocoricoWheelTemplate(template.id) || isClassicPopWheelTemplate(template.id)
-                                    ? (template.id === "restaurant-pop" || template.id === "signature-glossy") ? "lato" : "fredoka"
-                                    : firstSelectionHeadingFont),
-                              },
-                            logo: {
-                              ...current.presentation.logo,
-                              textColor: current.gameType === "scratch" ? (halloweenScratchTemplate(template.id)?.logo ?? resolveScratchTemplateTextColor(logoTextColor, template.id)) : logoTextColor,
-                              marginBottomPx: wheelLogoGapForTemplateSelection(template.id, currentTemplateId, current.presentation.logo.marginBottomPx, remembered?.logoBottomSpacingPx),
-                              align: remembered?.logoAlign ?? (isBeautyWheelTemplate(currentTemplateId) ? "center" : current.presentation.logo.align),
-                            },
-                            button:
-                              current.gameType === "wheel"
-                                ? {
-                                    ...current.presentation.button,
-                                    backgroundColor: buttonBackgroundColor,
-                                  }
-                                : current.presentation.button,
-                            wheel,
-                          },
-                          accent:
-                            current.gameType === "scratch"
-                              ? {
-                                  ...normalizeScratchAccent(current.accent, template.id),
-                                  signal: scratchSignal,
-                                  ink: remembered?.scratchTextColor ?? defaultScratchTextColor(template.id),
-                                }
-                              : current.accent,
-                        };
-                      });
-                    }}
-                  >
-                    {draft.gameType === "wheel" ? <WheelTemplateThumbnail templateId={template.id as GamePageTemplateId} card /> : null}
-                    {draft.gameType === "scratch" ? <ScratchTemplateThumbnail templateId={template.id} card /> : null}
-                  </GameTemplateCard>
-                ))}
-               </div>
-
-               <div id="wizard-appearance-colors" className="wizard-appearance-anchor space-y-4 rounded-[16px] border border-[#e2e8f0] bg-white p-4">
-                 <label className="block">
-                   <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#182033]">
-                     {draft.gameType === "wheel" ? "Couleur principale de la roue" : "Couleur principale du ticket"}
-                     {isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && isTravelWheelTemplate(draft.presentation.layout.templateId)) || (draft.gameType === "scratch" &&
-                     scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId)) ? (
-                       <span className="rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span>
-                     ) : null}
-                   </span>
-                   <input
-                     type="color"
-                      disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && isTravelWheelTemplate(draft.presentation.layout.templateId)) || (draft.gameType === "scratch" && scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId))}
-                     value={draft.presentation.layout.templateId === "halloween-gold" ? "#ecac52" : (draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#ee3949" : draft.gameType === "wheel" ? draft.presentation.wheel.loseColor : draft.accent.signal}
-                     onChange={(event) => {
-                       const color = event.target.value;
-                       setDraft((current) => {
-                         const buttonFollowsPrimary =
-                           current.presentation.button.backgroundColor.toLowerCase() ===
-                           current.presentation.wheel.loseColor.toLowerCase();
-
-                         return {
-                           ...current,
-                           accent: current.gameType === "scratch" ? { ...current.accent, signal: color } : current.accent,
-                           presentation: {
-                             ...current.presentation,
-                             background: {
-                               ...current.presentation.background,
-                               color: wheelBackgroundAfterPrimaryColorChange(current.presentation.layout.templateId, current.presentation.background.color, current.presentation.wheel.loseColor, color),
-                             },
-                             button: current.gameType === "wheel"
-                               ? {
-                                   ...current.presentation.button,
-                                   ...(buttonFollowsPrimary ? { backgroundColor: color } : {}),
-                                   borderColor: color,
-                                 }
-                               : current.presentation.button,
-                             wheel: current.gameType === "wheel"
-                               ? {
-                                   ...current.presentation.wheel,
-                                   loseColor: color,
-                                   alternateLoseColor:
-                                     current.presentation.layout.templateId === "rose-institut"
-                                       ? DEFAULT_ROSE_INSTITUT_SECONDARY_COLOR
-                                       : current.presentation.layout.templateId === "classic" || current.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(current.presentation.layout.templateId)
-                                         ? current.presentation.wheel.alternateLoseColor
-                                         : deriveLighterHex(color),
-                                   rimColor: isBeautyWheelTemplate(current.presentation.layout.templateId) ? color : deriveLighterHex(color),
-                                 }
-                               : current.presentation.wheel,
-                           },
-                         };
-                       });
-                     }}
-                      className="mt-3 h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] bg-white p-1 disabled:cursor-not-allowed disabled:opacity-55"
-                   />
-                 </label>
-
-                 {draft.gameType === "wheel" && (draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "restaurant-pop" || draft.presentation.layout.templateId === "signature-glossy" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId)) ? (
-                   <label className="block">
-                     <span className="text-sm font-semibold text-[#182033]">Couleur secondaire</span>
-                     <input
-                       type="color"
-                       value={draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId) ? draft.presentation.wheel.alternateLoseColor : draft.presentation.wheel.winColor}
-                       onChange={(event) =>
-                         patchDraft({
-                           presentation: {
-                             ...draft.presentation,
-                             wheel: draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId)
-                               ? { ...draft.presentation.wheel, alternateLoseColor: event.target.value }
-                               : { ...draft.presentation.wheel, winColor: event.target.value },
-                           },
-                         })
-                       }
-                       className="mt-3 h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] bg-white p-1"
-                     />
-                   </label>
-                 ) : null}
-
-                 <label className="block">
-                   <span className="text-sm font-semibold text-[#182033]">Police du texte</span>
-                   <select
-                     value={draft.presentation.heading.fontFamily}
-                     onChange={(event) =>
-                       patchDraft({
-                         presentation: {
-                           ...draft.presentation,
-                           heading: {
-                             ...draft.presentation.heading,
-                             fontFamily: event.target.value as TextFont,
-                           },
-                         },
-                       })
-                     }
-                     className="mt-3 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] bg-white px-3 py-3 text-sm text-[#182033]"
-                   >
-                     {(beautyWheelFontOptions(draft.presentation.layout.templateId) ?? (isCocoricoWheelTemplate(draft.presentation.layout.templateId) ? COCORICO_TEXT_FONTS : WIZARD_TEXT_FONTS)).map((font) => (
-                       <option key={font} value={font} className={textFontClass(font)}>{textFontLabel(font)}</option>
-                     ))}
-                   </select>
-                 </label>
-
-                 <label className="block">
-                   <span className="flex items-center justify-between gap-3 text-sm font-semibold text-[#182033]">
-                     <span>Taille du texte</span>
-                     <output className="text-aubergine">{draft.presentation.heading.fontSizePx} px</output>
-                   </span>
-                   <input
-                     type="range"
-                     min={18}
-                     max={72}
-                     step={1}
-                     value={draft.presentation.heading.fontSizePx}
-                     onChange={(event) =>
-                       patchDraft({
-                         presentation: {
-                           ...draft.presentation,
-                           heading: {
-                             ...draft.presentation.heading,
-                             fontSizePx: Number(event.target.value),
-                           },
-                         },
-                       })
-                     }
-                     className="mt-3 w-full cursor-pointer accent-aubergine"
-                     aria-label="Taille de la police"
-                     onInput={() => { headingSizeManuallyEdited.current = true; }}
-                   />
-                 </label>
-               </div>
-
-               <div id="wizard-appearance-logo" className="wizard-appearance-anchor">{logoSettings}</div>
-
-               <section id="wizard-appearance-advanced" aria-labelledby="wizard-advanced-settings-title" className="wizard-appearance-anchor rounded-[16px] border border-[#e2e8f0] bg-[#fbfcfe]">
-                <div className="px-4 py-4 text-sm font-semibold text-[#182033]"><h3 id="wizard-advanced-settings-title">Paramètres avancés</h3></div>
-                 <div className="space-y-5 border-t border-[#e2e8f0] px-4 pb-4 pt-4">
-               <div className="hidden">
-                    {draft.gameType === "wheel" ? (
-                  <>
-                {draft.presentation.layout.templateId === "classic" ? (
-                <label className="block">
-                  <span className="text-sm font-semibold text-[#182033]">
-                    Couleur de fond
-                  </span>
-                  <input
-                    type="color"
-                    value={draft.presentation.background.color}
-                    onChange={(event) =>
-                      patchDraft({
-                        presentation: {
-                          ...draft.presentation,
-                          background: {
-                            ...draft.presentation.background,
-                            color: event.target.value,
-                          },
-                        },
-                      })
+                  onSelect={(templateId) => {
+                    if (draft.gameType === "wheel" && (
+                      isBeautyWheelTemplate(templateId)
+                      || isTravelWheelTemplate(templateId)
+                      || (isBeautyIndustry(merchant.industry) && (templateId === "rose-institut" || templateId === "christmas-rose"))
+                    )) {
+                      selectBeautyWheelTemplate(templateId);
+                      return;
                     }
-                    className="mt-3 h-12 w-full rounded-[12px] border border-[#dbe3ed] bg-white p-1"
-                  />
-                </label>
-                ) : null}
-                <label className="block">
-                  <span className="flex items-center gap-2 text-sm font-semibold text-[#182033]">
-                    Couleur principale de la roue
-                    {draft.gameType === "wheel" && isTravelWheelTemplate(draft.presentation.layout.templateId) ? <span className="rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span> : null}
-                  </span>
-                  <input
-                    type="color"
-                    disabled={draft.gameType === "wheel" && isTravelWheelTemplate(draft.presentation.layout.templateId)}
-                    value={
-                      draft.gameType === "wheel"
-                        ? draft.presentation.wheel.loseColor
-                        : draft.presentation.button.backgroundColor
+                    if (draft.gameType === "scratch" && (isBeautyScratchTemplate(templateId) || travelScratchTheme(templateId))) {
+                      selectBeautyScratchTemplate(templateId);
+                      return;
                     }
-                    onChange={(event) => {
-                      const color = event.target.value;
-                      setDraft((current) => ({
-                        ...current,
-                        presentation: {
-                          ...current.presentation,
-                          button: {
-                            ...current.presentation.button,
-                            backgroundColor: color,
-                            borderColor: color,
-                          },
-                          wheel:
-                            current.gameType === "wheel"
-                              ? {
-                                  ...current.presentation.wheel,
-                                  loseColor: color,
-                                  alternateLoseColor: current.presentation.layout.templateId === "classic" ? current.presentation.wheel.alternateLoseColor : deriveLighterHex(color),
-                                  rimColor: deriveLighterHex(color),
-                                }
-                              : current.presentation.wheel,
-                        },
-                      }));
-                    }}
-                    className="mt-3 h-12 w-full rounded-[12px] border border-[#dbe3ed] bg-white p-1 disabled:cursor-not-allowed disabled:opacity-55"
-                  />
-                 </label>
-                 {draft.presentation.layout.templateId === "restaurant-pop" || draft.presentation.layout.templateId === "signature-glossy" ? (
-                   <label className="block">
-                     <span className="text-sm font-semibold text-[#182033]">Couleur secondaire</span>
-                     <span className="hidden">
-                       Utilisée pour les accents graphiques du modèle Signature.
-                     </span>
-                     <input
-                       type="color"
-                       value={draft.presentation.wheel.winColor}
-                       onChange={(event) =>
-                         patchDraft({
-                           presentation: {
-                             ...draft.presentation,
-                             wheel: {
-                               ...draft.presentation.wheel,
-                               winColor: event.target.value,
-                             },
-                           },
-                         })
-                       }
-                       className="mt-3 h-12 w-full rounded-[12px] border border-[#dbe3ed] bg-white p-1"
-                     />
-                   </label>
-                 ) : null}
-                   </>
-                ) : null}
-              </div>
-               {draft.gameType === "scratch" ? (
-                 <label className="hidden">
-                  <span className="text-sm font-semibold text-[#182033]">
-                    Couleur principale du ticket
-                  </span>
-                  <span className="mt-1 block text-xs text-[#8993a6]">
-                    {draft.presentation.layout.templateId === "scratch-confetti"
-                      ? "Ce modèle utilise sa propre palette ; la couleur sélectionnée ici n’est pas utilisée."
-                      : "Elle colore la zone à gratter et les éléments graphiques du modèle."}
-                  </span>
-                  <input
-                    type="color"
-                    value={draft.accent.signal}
-                    onChange={(event) =>
-                      patchDraft({
-                        accent: { ...draft.accent, signal: event.target.value },
-                      })
-                    }
-                    className="mt-3 h-12 w-full rounded-[12px] border border-[#dbe3ed] bg-white p-1"
-                  />
-                </label>
-              ) : null}
-               <div className="hidden rounded-[16px] border border-[#e2e8f0] bg-white p-4 sm:col-span-2">
-                <p className="text-sm font-semibold text-[#182033]">Typographie</p>
-                <p className="mt-1 text-xs leading-5 text-[#8993a6]">
-                  Choisissez la police et la taille de la promesse affichée sur le jeu.
-                </p>
-                <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_1.4fr] sm:items-end">
-                  <label className="block text-sm">
-                    <span className="mb-2 block font-semibold text-[#182033]">Police</span>
-                    <select
-                      value={draft.presentation.heading.fontFamily}
-                      onChange={(event) =>
-                        patchDraft({
-                          presentation: {
-                            ...draft.presentation,
-                            heading: {
-                              ...draft.presentation.heading,
-                              fontFamily: event.target.value as TextFont,
-                            },
-                          },
-                        })
-                      }
-                      className="w-full rounded-[12px] border border-[#dbe3ed] bg-white px-3 py-3 text-sm text-[#182033]"
-                    >
-                      {(beautyWheelFontOptions(draft.presentation.layout.templateId) ?? (isCocoricoWheelTemplate(draft.presentation.layout.templateId) ? COCORICO_TEXT_FONTS : WIZARD_TEXT_FONTS)).map((font) => (
-                        <option key={font} value={font} className={textFontClass(font)}>
-                          {textFontLabel(font)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block text-sm">
-                    <span className="mb-2 flex items-center justify-between gap-3 font-semibold text-[#182033]">
-                      <span>Taille</span>
-                     <output className="text-aubergine">{draft.presentation.heading.fontSizePx} px</output>
-                    </span>
-                    <input
-                      type="range"
-                      min={18}
-                      max={72}
-                      step={1}
-                      value={draft.presentation.heading.fontSizePx}
-                      onChange={(event) =>
-                        patchDraft({
-                          presentation: {
-                            ...draft.presentation,
-                            heading: {
-                              ...draft.presentation.heading,
-                              fontSizePx: Number(event.target.value),
-                            },
-                          },
-                        })
-                      }
-                     className="w-full cursor-pointer accent-aubergine"
-                      aria-label="Taille de la police"
-                      onInput={() => { headingSizeManuallyEdited.current = true; }}
-                    />
-                  </label>
-                </div>
-              </div>
-                <div className="space-y-5">
-                  <section className="rounded-[16px] border border-[#e2e8f0] bg-white p-4">
-                    <p className="text-sm font-semibold text-[#182033]">Fond</p>
-                    {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <p className="mt-3 text-sm text-[#526078]">Décor Halloween et palette fixes. Le logo, les textes, leurs tailles et espacements restent personnalisables.</p> : <>
-               <div className="mt-3 grid gap-3 sm:grid-cols-2">{([{ value: "color", label: "Couleur" }, { value: "image", label: "Image" }] as const).map((mode) => <button key={mode.value} type="button" onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value } } })} className={`cursor-pointer rounded-[12px] border px-3 py-2.5 text-sm font-semibold ${draft.presentation.background.mode === mode.value ? "border-aubergine bg-purple-haze text-deep-plum" : "border-[#dbe3ed] bg-white text-[#526078]"}`}>{mode.label}</button>)}</div>
-                    {draft.presentation.background.mode === "color" ? <label className="mt-3 block text-sm"><span className="mb-2 block font-semibold">Couleur de fond</span><input type="color" value={draft.presentation.background.color} onChange={(event) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color: event.target.value } } })} className="h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] p-1" /></label> : null}
-                    {imageUploadErrors.background ? <p role="alert" className="mt-2 text-xs text-[#b42318]">{imageUploadErrors.background}</p> : null}
-                    {draft.presentation.background.mode === "image" ? <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label="Choisir une image de fond">
-                      <button type="button" aria-disabled={Boolean(imageUploads.background)} onClick={() => { if (!imageUploads.background) backgroundImageInputRef.current?.click(); }} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-aubergine px-3 py-2.5 text-center text-sm font-semibold text-deep-plum ${imageUploads.background ? "cursor-wait opacity-75" : "cursor-pointer hover:bg-purple-haze"}`}>
-                        <span className="inline-flex items-center gap-2">{imageUploads.background ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> Import et optimisation…</> : "Importer une image de fond"}</span>
-                      </button>
-                      <input ref={backgroundImageInputRef} type="file" accept={MERCHANT_IMAGE_ACCEPT} className="hidden" disabled={imageUploads.background} onChange={(event) => uploadWizardImage(event, (value) => { setImageUploadErrors((current) => ({ ...current, background: undefined })); patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: "image", imageUrl: value } } }); }, (message) => setImageUploadErrors((current) => ({ ...current, background: message })), "background", adminAccountMerchantId ? { accountMerchantId: adminAccountMerchantId, locationId: merchant.id } : undefined, (isUploading) => setImageUploads((current) => ({ ...current, background: isUploading })))} />
-                      <button type="button" onClick={() => setBackgroundLibraryOpen(true)} className="min-h-11 cursor-pointer rounded-[10px] border border-aubergine bg-aubergine px-3 py-2.5 text-sm font-semibold text-white hover:bg-deep-plum">Choisir dans la bibliothèque</button>
-                    </div> : null}{draft.presentation.background.imageUrl ? <p className="mt-2 text-xs font-medium text-[#18864b]">Image de fond sélectionnée</p> : null}
-                    </>}
-                  </section>
-                   <section className="rounded-[16px] border border-[#e2e8f0] bg-white p-4">
-                     <p className="text-sm font-semibold text-[#182033]">Couleur du texte</p>
-                     <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                       {!isCocoricoWheelTemplate(draft.presentation.layout.templateId) && draft.presentation.layout.templateId !== "halloween-gold" ? <label className="block text-sm">
-                         <span className="mb-2 block font-semibold">Couleur du texte principal</span>
-                         <input type="color" disabled={(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive")} value={(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#fff0d6" : draft.presentation.heading.textColor} onChange={(event) => patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, textColor: event.target.value } } })} className="h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] p-1 disabled:cursor-not-allowed disabled:opacity-55" aria-label="Couleur du texte principal" />
-                       </label> : null}
-                       <label className="block text-sm">
-                         <span className="mb-2 flex items-center justify-between gap-2 font-semibold">{(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}
-                           {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <span className="rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span> : null}
-                         </span>
-                         <input
-                           type="color"
-                           disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || ((draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive"))}
-                           value={isHalloweenFixedPalette(draft.presentation.layout.templateId) ? "#ffffff" : (draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#fff0d6" : draft.presentation.logo.textColor ?? draft.presentation.heading.textColor}
-                           onChange={(event) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, textColor: event.target.value } } })}
-                           className="h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] bg-white p-1 disabled:cursor-not-allowed"
-                           aria-label={(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "Couleur du logo" : "Couleur du logo et sous-titre"}
-                         />
-                         {(draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? <span className="mt-2 block text-xs text-[#526078]">Logo texte, titre et sous-titre : ivoire fixe du modèle.</span> : null}
-                         {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <span className="mt-2 block text-xs text-[#526078]">Logo blanc et sous-titre doré : couleurs fixes du modèle.</span> : null}
-                       </label>
+                    selectGenericTemplate(templateId);
+                  }}
+                  renderArtwork={(templateId) => <CampaignTemplateArtwork gameType={draft.gameType} industry={merchant.industry} templateId={templateId} />}
+                />
+              </CampaignTemplateGalleryPanel>
+
+               <CampaignAppearanceSection
+                 id="wizard-appearance-background-panel"
+                 contentId="wizard-appearance-background"
+                 title="Arrière-plan"
+                summary={draft.presentation.background.mode === "gradient" ? <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Dégradé ${draft.presentation.background.gradient?.primaryColor ?? "#F4E9FF"} vers ${draft.presentation.background.gradient?.secondaryColor ?? "#FFFFFF"}`} className="size-4 rounded-full border border-[#dbe3ed]" style={{ backgroundImage: userBackgroundGradientStyle(draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT) }} />Dégradé</span> : draft.presentation.background.mode === "image" ? draft.presentation.background.imageUrl ? `Image${(draft.presentation.background.darkenPercent ?? 0) > 0 ? ` · Assombrissement ${draft.presentation.background.darkenPercent}%` : ""}` : "Aucune image sélectionnée" : <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Couleur unie ${draft.presentation.background.color}`} className="size-4 rounded-full border border-[#cbd5e1]" style={{ backgroundColor: draft.presentation.background.color }} />Couleur unie</span>}
+               >
+                 {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <p className="text-sm text-[#526078]">Décor Halloween et palette fixes. Le logo, les textes, leurs tailles et espacements restent personnalisables.</p> : <>
+                   <div className="okado-segmented-control inline-flex w-full rounded-[var(--okado-radius-control)] border border-[#dbe3ed] bg-[#f7f9fc] p-1 sm:w-auto" role="group" aria-label="Type de fond">
+                     {([{ value: "color", label: "Couleur" }, { value: "image", label: "Image" }, { value: "gradient", label: "Dégradé" }] as const).map((mode) => <button key={mode.value} type="button" aria-pressed={draft.presentation.background.mode === mode.value} onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value, ...(mode.value === "gradient" ? { gradient: draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT } : {}) } } })} className={`min-h-10 min-w-0 flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition sm:flex-none sm:px-5 ${draft.presentation.background.mode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-[#526078] hover:bg-white"}`}>{mode.label}</button>)}
                    </div>
-                   </section>
-                   {draft.gameType === "wheel" && draft.presentation.layout.templateId !== "halloween-gold" ? <section className="rounded-[16px] border border-[#e2e8f0] bg-white p-4">
-                     <p className="text-sm font-semibold text-[#182033]">Bouton JOUER</p>
-                     <p className="mt-1 text-xs leading-5 text-[#8993a6]">
-                       Personnalisez la couleur du bouton central de la roue. Par défaut, elle reprend celle du texte principal.
-                     </p>
-                     <label className="mt-3 block text-sm">
-                       <span className="mb-2 block font-semibold">Couleur du bouton JOUER</span>
-                       <input
-                         type="color"
-                         value={draft.presentation.button.backgroundColor}
-                         onChange={(event) =>
-                           patchDraft({
+                   {draft.presentation.background.mode === "color" ? <div className="mt-3"><CampaignColorControl id="wizard-background-color" label="Couleur de fond" value={draft.presentation.background.color} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color } } })} /></div> : null}
+                   {draft.presentation.background.mode === "gradient" ? <BackgroundGradientControls background={draft.presentation.background} onChange={(background) => patchDraft({ presentation: { ...draft.presentation, background: { ...background, mode: "gradient" } } })} /> : null}
+                   {draft.presentation.background.mode === "image" ? <div className="mt-3" role="group" aria-label="Choisir une image de fond">
+                     <CampaignImageControl
+                       kind="background"
+                       accent="aubergine"
+                       imageUrl={draft.presentation.background.imageUrl}
+                       metadata={backgroundImageMetadata}
+                       uploading={imageUploads.background}
+                       error={imageUploadErrors.background}
+                       onFileSelect={(file) => uploadWizardImage(file, (url, metadata) => { setBackgroundImageMetadata(metadata); setImageUploadErrors((current) => ({ ...current, background: undefined })); patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: "image", imageUrl: url } } }); }, (message) => setImageUploadErrors((current) => ({ ...current, background: message })), "background", adminAccountMerchantId ? { accountMerchantId: adminAccountMerchantId, locationId: merchant.id } : undefined, (isUploading) => setImageUploads((current) => ({ ...current, background: isUploading })))}
+                       onOpenLibrary={() => setBackgroundLibraryOpen(true)}
+                       onRemove={() => { setBackgroundImageMetadata(undefined); setImageUploadErrors((current) => ({ ...current, background: undefined })); patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, imageUrl: undefined } } }); }}
+                     />
+                     {draft.presentation.background.imageUrl ? <CampaignAdjustmentControl id="wizard-background-darken" label="Assombrissement du fond" compactLabel="Assombrissement" help="Assombrissez uniquement l’image de fond pour améliorer la lisibilité. Réglage de 0 à 100 %." value={clampBackgroundDarkenPercent(draft.presentation.background.darkenPercent)} min={0} max={100} defaultValue={0} onChange={(darkenPercent) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, darkenPercent } } })} /> : null}
+                   </div> : null}
+                 </>}
+               </CampaignAppearanceSection>
+
+               <CampaignAppearanceSection
+                 id="wizard-appearance-logo-panel"
+                 contentId="wizard-appearance-logo"
+                 title="Logo"
+                 summary={draft.logoMode === "none" ? "Aucun logo affiché" : draft.logoMode === "image" ? draft.logoUrl ? `Image · ${draft.presentation.logo.sizePercent}%` : "Aucune image sélectionnée" : `Texte · ${draft.presentation.logo.sizePercent}%`}
+               >
+                <div className="space-y-4 @container">
+                   {logoSettings}
+                 </div>
+               </CampaignAppearanceSection>
+
+               <CampaignAppearanceSection
+                 id="wizard-appearance-text-panel"
+                 title="Textes et typographie"
+                 summary={`${textFontLabel(draft.presentation.heading.fontFamily)} · ${draft.presentation.heading.fontSizePx} px`}
+               >
+                 <div className="space-y-4 @container">
+                   <label className="block text-sm">
+                     <span className="mb-2 block font-semibold text-[#182033]">Police du texte principal</span>
+                     <select
+                       value={draft.presentation.heading.fontFamily}
+                       onChange={(event) => patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, fontFamily: event.target.value as TextFont } } })}
+                       className="min-h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] bg-white px-3 py-3 text-sm text-[#182033]"
+                     >
+                       {(beautyWheelFontOptions(draft.presentation.layout.templateId) ?? (isCocoricoWheelTemplate(draft.presentation.layout.templateId) ? COCORICO_TEXT_FONTS : WIZARD_TEXT_FONTS)).map((font) => <option key={font} value={font} className={textFontClass(font)}>{textFontLabel(font)}</option>)}
+                     </select>
+                   </label>
+                   <div className="grid grid-cols-1 gap-4 @md:grid-cols-2">
+                   {!isCocoricoWheelTemplate(draft.presentation.layout.templateId) && draft.presentation.layout.templateId !== "halloween-gold" ? <CampaignColorControl id="wizard-heading-color" label="Couleur du texte principal" pickerLabel="Couleur du texte principal" disabled={draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive"} value={draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive" ? "#fff0d6" : draft.presentation.heading.textColor} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, textColor: color } } })} /> : null}
+                   <div>
+                     {(isHalloweenFixedPalette(draft.presentation.layout.templateId) || draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? <span className="mb-1 block text-xs text-[#526078]">Couleur définie par le modèle.</span> : null}
+                     <CampaignColorControl id="wizard-logo-text-color" label={draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive" ? "Couleur du logo" : "Couleur du logo et du sous-titre"} pickerLabel={draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive" ? "Couleur du logo" : "Couleur du logo et du sous-titre"} disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive"} value={isHalloweenFixedPalette(draft.presentation.layout.templateId) ? "#ffffff" : (draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#fff0d6" : draft.presentation.logo.textColor ?? draft.presentation.heading.textColor} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, textColor: color } } })} />
+                   </div>
+                   </div>
+                   <CampaignAdjustmentControl id="wizard-heading-size" label="Taille de la police" help="Ajustez la taille du titre en pixels." value={draft.presentation.heading.fontSizePx} min={18} max={72} defaultValue={40} unit="px" onChange={(fontSizePx) => { headingSizeManuallyEdited.current = true; patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, fontSizePx } } }); }} />
+                 </div>
+               </CampaignAppearanceSection>
+
+               <CampaignAppearanceSection
+                 id="wizard-appearance-mechanics-panel"
+                 title={draft.gameType === "wheel" ? "Roue de la fortune" : "Ticket à gratter"}
+                 summary={isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId))) || (draft.gameType === "scratch" && scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId)) ? "Palette du modèle" : draft.gameType === "wheel" ? <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Couleur principale ${draft.presentation.wheel.loseColor}`} className="size-4 rounded-full border border-[#cbd5e1]" style={{ backgroundColor: draft.presentation.wheel.loseColor }} /><span role="img" aria-label={`Couleur secondaire ${draft.presentation.wheel.alternateLoseColor}`} className="size-4 rounded-full border border-[#cbd5e1]" style={{ backgroundColor: draft.presentation.wheel.alternateLoseColor }} />Palette personnalisée</span> : "Couleur personnalisée"}
+               >
+                <div className="space-y-4 @container">
+                  <div className="grid grid-cols-1 gap-4 @md:grid-cols-2">
+                   <div>
+                     {isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId))) || (draft.gameType === "scratch" && scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId)) ? <span className="mb-2 inline-flex rounded-full bg-[#f1ebff] px-2 py-0.5 text-[11px] font-semibold text-[#6944a1]">Palette fixe</span> : null}
+                     <CampaignColorControl
+                       id="wizard-mechanics-primary-color"
+                       label={draft.gameType === "wheel" ? "Couleur principale de la roue" : "Couleur principale du ticket"}
+                       pickerLabel={draft.gameType === "wheel" ? "Couleur principale de la roue" : "Couleur principale du ticket"}
+                       disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || (draft.gameType === "wheel" && (isTravelWheelTemplate(draft.presentation.layout.templateId) || isChristmasWheelPaletteTemplate(draft.presentation.layout.templateId))) || (draft.gameType === "scratch" && scratchTemplateUsesFixedPrimaryColor(draft.presentation.layout.templateId))}
+                       value={draft.presentation.layout.templateId === "halloween-gold" ? "#ecac52" : (draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#ee3949" : draft.gameType === "wheel" ? draft.presentation.wheel.loseColor : draft.accent.signal}
+                       onValueChange={(color) => {
+                         setDraft((current) => {
+                           const buttonFollowsPrimary = current.presentation.button.backgroundColor.toLowerCase() === current.presentation.wheel.loseColor.toLowerCase();
+                           return {
+                             ...current,
+                             accent: current.gameType === "scratch" ? { ...current.accent, signal: color } : current.accent,
                              presentation: {
-                               ...draft.presentation,
-                               button: {
-                                 ...draft.presentation.button,
-                                 backgroundColor: event.target.value,
-                               },
+                               ...current.presentation,
+                               background: { ...current.presentation.background, color: wheelBackgroundAfterPrimaryColorChange(current.presentation.layout.templateId, current.presentation.background.color, current.presentation.wheel.loseColor, color) },
+                               button: current.gameType === "wheel" ? { ...current.presentation.button, ...(buttonFollowsPrimary ? { backgroundColor: color } : {}), borderColor: color } : current.presentation.button,
+                               wheel: current.gameType === "wheel" ? {
+                                 ...current.presentation.wheel,
+                                 loseColor: color,
+                                 alternateLoseColor: current.presentation.layout.templateId === "rose-institut" ? DEFAULT_ROSE_INSTITUT_SECONDARY_COLOR : current.presentation.layout.templateId === "classic" || current.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(current.presentation.layout.templateId) ? current.presentation.wheel.alternateLoseColor : deriveLighterHex(color),
+                                 rimColor: isBeautyWheelTemplate(current.presentation.layout.templateId) ? color : deriveLighterHex(color),
+                               } : current.presentation.wheel,
                              },
-                           })
-                         }
-                         className="h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] p-1"
-                         aria-label="Couleur du bouton JOUER"
-                       />
-                     </label>
-                   </section> : null}
-                   {draft.gameType !== "wheel" && scratchTemplateUsesTicketTextColor(draft.presentation.layout.templateId) ? <section className="rounded-[16px] border border-[#e2e8f0] bg-white p-4">
-                    <p className="text-sm font-semibold text-[#182033]">
-                      Couleurs du ticket
-                    </p>
-                    <p className="mt-1 text-xs leading-5 text-[#8993a6]">
-                      Ces réglages complètent la couleur principale sélectionnée précédemment.
-                    </p>
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                      {([ ["ink", "Texte du ticket", draft.accent.ink] ] as const).map(([key, label, value]) => (
-                          <label key={key} className="block text-sm">
-                            <span className="mb-2 block font-semibold text-[#182033]">{label}</span>
-                            <input
-                              type="color"
-                              value={value}
-                              onChange={(event) =>
-                                patchDraft({
-                                  accent: { ...draft.accent, [key]: event.target.value },
-                                })
-                              }
-                              className="h-12 w-full cursor-pointer rounded-[12px] border border-[#dbe3ed] bg-white p-1"
-                            />
-                          </label>
-                        ))}
-                    </div>
-                  </section> : null}
-                </div>
-<section className="rounded-[16px] border border-[#e2e8f0] bg-white p-4">
-                     <p className="text-sm font-semibold text-[#182033]">Espacements</p>
-                     <div className="mt-4">
-                       <CampaignSpacingControls
-                         gameType={draft.gameType}
-                         logoMode={draft.logoMode}
-                         hasScratchSubtitle={Boolean(scratchVisualTheme(draft.presentation.layout.templateId))}
-                         logoSpacingPx={draft.presentation.logo.marginBottomPx}
-                         blockSpacingPx={draft.presentation.layout.blockSpacingPx}
-                         subtitleSpacingPx={draft.presentation.layout.subtitleSpacingPx ?? DEFAULT_WHEEL_SUBTITLE_SPACING_PX}
-                         onLogoSpacingChange={(value) =>
-                           patchDraft({
-                             presentation: {
-                               ...draft.presentation,
-                               logo: {
-                                 ...draft.presentation.logo,
-                                 marginBottomPx: clampCampaignSpacingPx(value),
-                               },
-                             },
-                           })
-                         }
-                         onBlockSpacingChange={(value) =>
-                           patchDraft({
-                             presentation: {
-                               ...draft.presentation,
-                               layout: {
-                                 ...draft.presentation.layout,
-                                 blockSpacingPx: clampCampaignSpacingPx(value),
-                               },
-                             },
-                           })
-                         }
-                         onSubtitleSpacingChange={(value) =>
-                           patchDraft({
-                             presentation: {
-                               ...draft.presentation,
-                               layout: {
-                                 ...draft.presentation.layout,
-                                 subtitleSpacingPx: clampCampaignSpacingPx(
-                                   value,
-                                   DEFAULT_WHEEL_SUBTITLE_SPACING_PX,
-                                 ),
-                               },
-                             },
-                           })
-                         }
-                       />
-                     </div>
-                   </section>
-</div>
-              </section>
-            </div>
+                           };
+                         });
+                       }}
+                     />
+                   </div>
+                   {draft.gameType === "wheel" && (draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "restaurant-pop" || draft.presentation.layout.templateId === "signature-glossy" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId)) ? <div>
+                     <CampaignColorControl id="wizard-mechanics-secondary-color" label="Couleur secondaire" value={draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId) ? draft.presentation.wheel.alternateLoseColor : draft.presentation.wheel.winColor} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, wheel: draft.presentation.layout.templateId === "classic" || draft.presentation.layout.templateId === "cocorico-duo-wheel" || isBeautyWheelTemplate(draft.presentation.layout.templateId) ? { ...draft.presentation.wheel, alternateLoseColor: color } : { ...draft.presentation.wheel, winColor: color } } })} />
+                   </div> : null}
+                  </div>
+                   {draft.gameType === "wheel" && draft.presentation.layout.templateId !== "halloween-gold" ? <div>
+                     <span className="mb-2 block text-xs leading-5 text-[#8993a6]">Personnalisez la couleur du bouton central de la roue. Par défaut, elle reprend celle du texte principal.</span>
+                     <CampaignColorControl id="wizard-play-button-color" label="Couleur du bouton JOUER" value={draft.presentation.button.backgroundColor} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, button: { ...draft.presentation.button, backgroundColor: color } } })} />
+                   </div> : null}
+                   {draft.gameType === "scratch" && scratchTemplateUsesTicketTextColor(draft.presentation.layout.templateId) ? <div>
+                     <span className="mb-2 block text-xs leading-5 text-[#8993a6]">Cette couleur complète la couleur principale sélectionnée précédemment.</span>
+                     <CampaignColorControl id="wizard-ticket-text-color" label="Texte du ticket" value={draft.accent.ink} onValueChange={(color) => patchDraft({ accent: { ...draft.accent, ink: color } })} />
+                   </div> : null}
+                 </div>
+               </CampaignAppearanceSection>
+
+               <CampaignAppearanceSection
+                 id="wizard-appearance-spacing-panel"
+                 title="Espacements"
+                 summary={draft.presentation.logo.marginBottomPx === DEFAULT_WHEEL_SPACING_PX && draft.presentation.layout.blockSpacingPx === defaultWheelBlockSpacingForTemplate(draft.presentation.layout.templateId) && (draft.presentation.layout.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(draft.presentation.layout.templateId)) === defaultWheelSubtitleSpacingForTemplate(draft.presentation.layout.templateId) ? "Valeurs par défaut" : "Espacements personnalisés"}
+               >
+                 <CampaignSpacingControls
+                   gameType={draft.gameType}
+                   logoMode={draft.logoMode}
+                   hasScratchSubtitle={Boolean(scratchVisualTheme(draft.presentation.layout.templateId))}
+                   logoSpacingPx={draft.presentation.logo.marginBottomPx}
+                   blockSpacingPx={draft.presentation.layout.blockSpacingPx}
+                   subtitleSpacingPx={draft.presentation.layout.subtitleSpacingPx ?? DEFAULT_WHEEL_SUBTITLE_SPACING_PX}
+                   onLogoSpacingChange={(value) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, marginBottomPx: clampCampaignSpacingPx(value) } } })}
+                   onBlockSpacingChange={(value) => patchDraft({ presentation: { ...draft.presentation, layout: { ...draft.presentation.layout, blockSpacingPx: clampCampaignSpacingPx(value) } } })}
+                   onSubtitleSpacingChange={(value) => patchDraft({ presentation: { ...draft.presentation, layout: { ...draft.presentation.layout, subtitleSpacingPx: clampCampaignSpacingPx(value, DEFAULT_WHEEL_SUBTITLE_SPACING_PX) } } })}
+                 />
+               </CampaignAppearanceSection>
+             </div>
           ) : null}
 
           {error ? (
@@ -3290,18 +2899,20 @@ export function CampaignWizard({
         isLoading={backgroundLibraryLoading}
         error={backgroundLibraryError}
         selectedImageUrl={draft.presentation.background.imageUrl}
-        onSelect={(imageUrl) =>
+        onSelect={(asset) => {
+          setBackgroundImageMetadata({ imageUrl: asset.imageUrl, name: asset.label, width: asset.width, height: asset.height, source: "Bibliothèque Okado" });
+          setImageUploadErrors((current) => ({ ...current, background: undefined }));
           patchDraft({
             presentation: {
               ...draft.presentation,
               background: {
                 ...draft.presentation.background,
                 mode: "image",
-                imageUrl,
+                imageUrl: asset.imageUrl,
               },
             },
-          })
-        }
+          });
+        }}
         onClose={() => setBackgroundLibraryOpen(false)}
       />
       <ValidationDialog

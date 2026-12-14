@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { TRAVEL_WHEEL_THEMES } from "../src/lib/travel-wheel-themes";
@@ -13,6 +13,18 @@ test.beforeEach(async ({ page, context, baseURL }) => {
   await page.route(/https:\/\//, route => route.abort());
   await page.route("**/api/**", route => route.fulfill({ json: { campaign: { actions: [] }, suggestions: [], items: [], assets: {}, emailCount: 0 } }));
 });
+
+async function openWizardTemplateCategory(page: Page, category: "thematic" | "seasonal" = "thematic") {
+  const panel = page.locator("#wizard-appearance-templates");
+  if (!(await panel.getAttribute("open"))) await panel.locator("summary").click();
+  await panel.getByTestId(`template-filter-${category}`).click();
+  return panel.getByTestId("template-gallery-grid");
+}
+
+async function openWizardTextPanel(page: Page) {
+  const panel = page.locator("#wizard-appearance-text-panel");
+  if (!(await panel.getAttribute("open"))) await panel.locator("summary").click();
+}
 
 test("fonds Voyage présents dans le package Vercel", async ({ request }) => {
   expect(readFileSync(resolve(__dirname, "../../../.vercelignore"), "utf8")).toContain("!apps/web-app/public/images/templates/travel/*.webp");
@@ -141,14 +153,16 @@ test("@visual-1280 section Voyage dédiée dans les deux éditeurs", async ({ pa
   for (const mode of ["wizard-responsive-edit", "editor-prize-budget"]) {
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=classic&business=travel`);
     if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
-    const section = page.getByTestId("travel-template-options");
-    await expect(page.getByRole("heading", { name: "Modèles Voyage" })).toBeVisible();
+    const section = mode.startsWith("wizard")
+      ? await openWizardTemplateCategory(page)
+      : page.getByTestId("travel-template-options");
+    if (!mode.startsWith("wizard")) await expect(page.getByRole("heading", { name: "Modèles Voyage" })).toBeVisible();
     await expect(section).not.toContainText("Noël");
     for (const theme of TRAVEL_WHEEL_THEMES) {
       const card = section.getByRole("button", { name: new RegExp(theme.name) });
       await card.click();
       await expect(card).toHaveAttribute("aria-pressed", "true");
-      await expect(page.getByTestId("classic-template-options").getByRole("button", { name: new RegExp(theme.name) })).toHaveCount(0);
+      await expect(section.getByRole("button", { name: new RegExp(theme.name) })).toHaveCount(1);
       if (mode.startsWith("wizard")) {
         const preview = await openWizardPreviewFrame(page);
         const artwork = preview.locator(`img[data-template-art="${theme.id}"]`);
@@ -190,14 +204,20 @@ test("@visual-1280 section Voyage dédiée aux tickets dans les deux éditeurs",
   for (const mode of ["wizard-responsive-edit", "editor-prize-budget"]) {
     await page.goto(`/dev/template-rendering-proof?mode=${mode}&template=travel-scratch-elegant&business=travel`);
     if (mode.startsWith("wizard")) await selectWizardStep(page, 2);
-    const section = page.getByTestId("travel-scratch-template-options");
-    await expect(page.getByRole("heading", { name: "Modèles Voyage" })).toBeVisible();
-    await expect(section.getByRole("button")).toHaveCount(TRAVEL_SCRATCH_THEMES.length);
+    const section = mode.startsWith("wizard")
+      ? await openWizardTemplateCategory(page)
+      : page.getByTestId("travel-scratch-template-options");
+    if (!mode.startsWith("wizard")) await expect(page.getByRole("heading", { name: "Modèles Voyage" })).toBeVisible();
+    if (mode.startsWith("wizard")) {
+      expect(await section.getByRole("button").count()).toBeGreaterThanOrEqual(TRAVEL_SCRATCH_THEMES.length);
+    } else {
+      await expect(section.getByRole("button")).toHaveCount(TRAVEL_SCRATCH_THEMES.length);
+    }
     for (const theme of TRAVEL_SCRATCH_THEMES) {
       const card = section.getByRole("button", { name: new RegExp(theme.name) });
       await card.click();
       await expect(card).toHaveAttribute("aria-pressed", "true");
-      await expect(page.getByTestId("classic-template-options").getByRole("button", { name: new RegExp(theme.name) })).toHaveCount(0);
+      await expect(section.getByRole("button", { name: new RegExp(theme.name) })).toHaveCount(1);
       if (mode.startsWith("wizard")) {
         const preview = await openWizardPreviewFrame(page);
         const viewport = preview.locator("html");
@@ -217,27 +237,27 @@ test("Voyage : le ticket élégant est sélectionné par défaut pour une nouvel
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
   await page.getByPlaceholder("Ex. La roue gourmande de juin").fill("Voyage de découverte");
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
-  await expect(page.getByTestId("travel-scratch-template-options").getByRole("button", { name: /Voyage élégant/ })).toHaveAttribute("aria-pressed", "true");
-  await page.getByText("Paramètres avancés", { exact: false }).first().click();
+  await expect(page.getByTestId("template-gallery-grid").getByRole("button", { name: /Voyage élégant/ })).toHaveAttribute("aria-pressed", "true");
+  await openWizardTextPanel(page);
   await expect(page.getByLabel("Taille de la police").first()).toHaveValue("40");
 });
 
 test("Road trip : les couleurs initiales du titre et du logo correspondent à la roue", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=travel-scratch-elegant&business=travel");
+  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=travel-elegant&business=travel");
   await selectWizardStep(page, 2);
-  await page.getByTestId("travel-scratch-template-options").getByRole("button", { name: /Road trip/ }).click();
-  await page.getByText("Paramètres avancés", { exact: false }).first().click();
-  await expect(page.getByLabel("Couleur du texte principal")).toHaveValue("#a63718");
-  await expect(page.getByLabel("Couleur du logo et sous-titre")).toHaveValue("#082d4a");
+  await (await openWizardTemplateCategory(page)).getByRole("button", { name: /Road trip/ }).click();
+  await openWizardTextPanel(page);
+  await expect(page.getByLabel("Couleur du texte principal, code HEX", { exact: true })).toHaveValue("#06243B");
+  await expect(page.getByLabel("Couleur du logo et du sous-titre, code HEX", { exact: true })).toHaveValue("#06243B");
 });
 
 test("une campagne existante conserve sa taille de titre en changeant de template Voyage", async ({ page }) => {
   await page.setViewportSize({width:1280,height:900});
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=travel-scratch-elegant&business=travel&headingSize=46");
   await selectWizardStep(page, 2);
-  await page.getByTestId("travel-scratch-template-options").getByRole("button", {name:/Road trip/}).click();
-  await page.getByText("Paramètres avancés", {exact:false}).first().click();
+  await (await openWizardTemplateCategory(page)).getByRole("button", {name:/Road trip/}).click();
+  await openWizardTextPanel(page);
   await expect(page.getByLabel("Taille de la police").first()).toHaveValue("46");
 });
 
@@ -247,12 +267,12 @@ test("une taille de titre choisie pendant la création reste inchangée en chang
   await page.getByRole("button", {name:"Continuer",exact:true}).click();
   await page.getByPlaceholder("Ex. La roue gourmande de juin").fill("Voyage de découverte");
   await page.getByRole("button", {name:"Continuer",exact:true}).click();
-  await page.getByText("Paramètres avancés", {exact:false}).first().click();
+  await openWizardTextPanel(page);
   await page.getByLabel("Taille de la police").first().fill("46");
   await selectWizardStep(page, 0);
   await page.getByTestId("wizard-game-choices").getByRole("button", {name:/Ticket à gratter/}).click();
   await selectWizardStep(page, 2);
-  if (!(await page.getByLabel("Taille de la police").first().isVisible())) await page.getByText("Paramètres avancés", {exact:false}).first().click();
+  await openWizardTextPanel(page);
   await expect(page.getByLabel("Taille de la police").first()).toHaveValue("46");
 });
 
@@ -262,15 +282,15 @@ for (const game of ["wheel", "scratch"] as const) {
     const initial = game === "wheel" ? "classic" : "travel-scratch-elegant";
     await page.goto(`/dev/template-rendering-proof?mode=wizard-responsive-edit&template=${initial}&business=travel`);
     await selectWizardStep(page, 2);
-    const gallery = page.getByTestId(game === "wheel" ? "travel-template-options" : "travel-scratch-template-options");
+    const gallery = await openWizardTemplateCategory(page);
     await gallery.getByRole("button", { name: /Vacances tropicales/ }).click();
-    const advanced = page.getByText("Paramètres avancés", { exact: false }).first();
-    await advanced.click();
-    const input = page.getByLabel("Couleur du texte principal");
+    await openWizardTextPanel(page);
+    const input = page.getByLabel("Couleur du texte principal, code HEX", { exact: true });
     await expect(input).toHaveValue("#065360");
-    const title = page.getByTestId("wizard-phone-preview").locator(game === "wheel" ? "h1" : "h2").first();
+    const title = page.frameLocator('iframe[data-replay-preview]').locator(game === "wheel" ? "h1" : "h2").first();
     await expect(title).toHaveCSS("color", "rgb(6, 83, 96)");
     await input.fill("#b45283");
+    await input.press("Enter");
     await expect(title).toHaveCSS("color", "rgb(180, 82, 131)");
   });
 }

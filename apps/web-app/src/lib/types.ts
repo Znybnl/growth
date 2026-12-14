@@ -28,7 +28,9 @@ export type TextFont =
   | "sans";
 export type LogoMode = "none" | "image" | "text";
 export type ButtonSize = "sm" | "md" | "lg";
-export type BackgroundMode = "color" | "image";
+export type BackgroundMode = "color" | "image" | "gradient";
+export type StaticBackgroundMode = "color" | "image";
+export type BackgroundGradientDirection = "horizontal" | "vertical" | "diagonal-up" | "diagonal-down";
 export type VisualSupportFormat = "portrait" | "square";
 export type VisualSupportTemplateId = "plv-personnalisable" | "flyer-poke-graisse-700" | "flyer-poke-carre-v2" | "flyer-repas-okado-g700-assombri" | "affiche-cadeau-v9";
 
@@ -47,7 +49,6 @@ export interface VisualSupportSettings {
 }
 
 export type CampaignVisualSupports = Partial<Record<VisualSupportFormat, VisualSupportSettings>>;
-
 export type PosterBackgroundMotif = "plain" | "soft-gradient" | "terracotta";
 export type PosterTemplateId =
   | "classic-wheel"
@@ -452,6 +453,12 @@ export interface CampaignBackgroundSettings {
   mode: BackgroundMode;
   color: string;
   imageUrl?: string;
+  darkenPercent?: number;
+  gradient?: {
+    primaryColor: string;
+    secondaryColor: string;
+    direction: BackgroundGradientDirection;
+  };
 }
 
 export interface BackgroundLibraryAsset {
@@ -495,7 +502,9 @@ export interface CampaignLayoutSettings {
 export interface WheelTemplateStyle {
   logoBottomSpacingPx?: number;
   wheel: CampaignWheelSettings;
-  backgroundColor: string;
+  backgroundColor?: string;
+  backgroundMode?: StaticBackgroundMode;
+  backgroundImageUrl?: string;
   scratchSignal: string;
   scratchTextColor?: string;
   headingTextColor: string;
@@ -528,7 +537,7 @@ export interface CampaignPosterSettings {
   logoSizePercent: number;
   logoBottomMarginPx: number;
   posterSubtitleEnabled?: boolean;
-  backgroundMode?: BackgroundMode;
+  backgroundMode?: StaticBackgroundMode;
   backgroundMotif?: PosterBackgroundMotif;
   backgroundColor?: string;
   backgroundImageUrl?: string;
@@ -847,6 +856,8 @@ export interface PublicDrawResult extends Omit<DrawResult, "campaign"> {
 /** Server-only draw metadata used for transactional email delivery. */
 export interface DrawResultWithEmailContext extends DrawResult {
   rewardEmailAppointmentUrl?: string;
+  /** Private merchant ownership context used to validate inline reward-email logos. */
+  rewardEmailMerchantId?: string;
 }
 
 export interface CampaignKpi {

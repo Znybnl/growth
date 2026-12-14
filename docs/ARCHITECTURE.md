@@ -26,6 +26,10 @@ locales au navigateur ne sont pas couverts. Voir [configuration et limites](OBSE
 
 Ce document décrit l'architecture utile à la maintenance du produit. Il privilégie une compréhension simple plutôt qu'une description exhaustive du code.
 
+### Dégradé du fond de jeu — #992
+
+Les campagnes conservent leurs colonnes de fond historiques (`background_mode`, `background_color`, `background_image_url`) pour rester compatibles avec le schéma et les lecteurs existants. Un dégradé utilisateur (deux couleurs et une direction validées) est enregistré dans `campaign_local_settings.backgroundGradient` ; la lecture ne l'active que si le mode historique vaut `color`. Les éditeurs, aperçus et pages publiques utilisent un rendu CSS linéaire partagé, sans fichier image généré ni migration. Les valeurs sont normalisées côté serveur avant persistance.
+
 ## Vue d'ensemble
 
 ```text

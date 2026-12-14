@@ -15,7 +15,7 @@ const ISSUE_724_ILLUSTRATED_TEMPLATES = new Set([
   "scratch-christmas-noir-or",
 ]);
 import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
-import { selectWizardStep } from "./helpers/wizard-step";
+import { openAppearanceTemplateGallery, selectWizardStep } from "./helpers/wizard-step";
 test.use({ hasTouch: true });
 test.beforeEach(async ({ page, context, baseURL }) => {
   await rejectAnalyticsForVisualTests(context, baseURL!);
@@ -206,6 +206,7 @@ test("@visual-1280 tickets festifs dans le wizard et aperçu, 1280×720 / 1280×
     await page.setViewportSize({ width: 1280, height });
     await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=scratch-nude-classic&business=retail");
     await selectWizardStep(page, 2);
+    await openAppearanceTemplateGallery(page);
     await expect(page.getByRole("button", { name: /Rayons rétro/ })).toHaveCount(0);
     for (const item of SELECTABLE_FESTIVE_TEMPLATES) {
       const theme = christmasScratchTemplate(item.id)!;
