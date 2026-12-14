@@ -88,24 +88,28 @@ test("@visual-1280 : cartes Beauté et autres homogènes, sélection conservée"
     await page.goto(fixture("wizard-responsive-edit"));
     await step(page, 2);
     await expect(page.getByText("Collection Beauté", { exact: true })).toHaveCount(0);
-    const beautyTitle = page.getByRole("heading", { name: "Modèles Beauté", exact: true });
-    const otherTitle = page.getByRole("heading", { name: "Autres modèles", exact: true });
-    expect(await beautyTitle.evaluate(e => getComputedStyle(e).fontSize)).toBe(await otherTitle.evaluate(e => getComputedStyle(e).fontSize));
-    const cards = page.getByTestId("game-template-card");
+    const gallery = page.locator("#wizard-appearance-templates");
+    if (!(await gallery.getByTestId("template-gallery-grid").isVisible())) await gallery.locator("summary").click();
+    const grid = gallery.getByTestId("template-gallery-grid");
+    await expect(gallery.getByTestId("template-filter-all")).toHaveAttribute("aria-pressed", "true");
+    const cards = grid.getByTestId("game-template-card");
     expect(await cards.count()).toBe(17);
-    await expect(cards.filter({ has: page.getByTestId("wheel-template-thumbnail-restaurant-pop") })).toHaveCount(1);
-    await expect(cards.filter({ has: page.getByTestId("wheel-template-thumbnail-signature-glossy") })).toHaveCount(1);
+    await expect(grid.getByTestId("wheel-template-thumbnail-restaurant-pop")).toHaveCount(1);
+    await expect(grid.getByTestId("wheel-template-thumbnail-signature-glossy")).toHaveCount(1);
     await expect(cards.filter({ hasText: "Sunset Drive" })).toHaveCount(1);
-    for (const art of await page.getByTestId("game-template-art").all()) expect((await art.boundingBox())!.height).toBe(160);
-    const modern = cards.filter({ has: page.getByText("Moderne", { exact: true }) });
+    for (const art of await gallery.getByTestId("game-template-art").all()) {
+      const bounds = await art.boundingBox();
+      expect(bounds!.width / bounds!.height).toBeCloseTo(9 / 16, 1);
+    }
+    const modern = grid.getByRole("button", { name: /^Moderne Une roue bleue/ });
     await modern.click();
     await expect(modern).toHaveAttribute("aria-pressed", "true");
     await expect(cards.filter({ hasText: "Nude & Or" })).toHaveAttribute("aria-pressed", "false");
     await assertNoPageOverflow(page);
-    await beautyTitle.scrollIntoViewIfNeeded();
+    await gallery.scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath(`templates-beaute-${width}.png`) });
-    await otherTitle.scrollIntoViewIfNeeded();
-    await page.screenshot({ path: info.outputPath(`templates-autres-${width}.png`) });
+    await gallery.getByTestId("template-filter-thematic").click();
+    await page.screenshot({ path: info.outputPath(`templates-thematiques-${width}.png`) });
     if (width === 1920) expect((await page.locator('.wizard-progress').boundingBox())!.width).toBeGreaterThanOrEqual(250);
   }
 });
@@ -172,9 +176,17 @@ test("@visual-1280 : tickets cohérents et typographie du brouillon à la résol
     expect(liveTypography.line).toBeCloseTo(actualTypography.line, 0);
     await page.screenshot({ path: info.outputPath(`live-${template}.png`) });
     await step(page, 2);
-    for (const art of await page.getByTestId("game-template-art").all()) expect((await art.boundingBox())!.height).toBe(160);
-    await page.getByTestId("classic-template-options").getByRole("button", { name: /Cadeau lilas/ }).click();
-    await expect(page.getByTestId("classic-template-options").getByRole("button", { name: /Cadeau lilas/ })).toHaveAttribute("aria-pressed", "true");
+    const galleryPanel = page.locator("#wizard-appearance-templates");
+    if (!(await galleryPanel.getByTestId("template-gallery-grid").isVisible())) await galleryPanel.locator("summary").click();
+    const galleryGrid = galleryPanel.getByTestId("template-gallery-grid");
+    for (const art of await galleryGrid.getByTestId("game-template-art").all()) {
+      const bounds = await art.boundingBox();
+      expect(bounds!.width / bounds!.height).toBeCloseTo(9 / 16, 1);
+    }
+    await galleryPanel.getByTestId("template-filter-thematic").click();
+    const lilacTemplate = galleryPanel.getByTestId("template-gallery-grid").getByRole("button", { name: /Cadeau lilas/ });
+    await lilacTemplate.click();
+    await expect(lilacTemplate).toHaveAttribute("aria-pressed", "true");
     await page.screenshot({ path: info.outputPath(`galerie-${template}.png`) });
   }
   await actual.close();
@@ -193,7 +205,7 @@ test("les actions visibles transmettent les saisies au bon endpoint marchand ou 
     await page.getByTestId("wizard-save-toolbar").getByRole("button", { name: "Enregistrer le brouillon", exact: true }).click();
     await expect.poll(() => body?.title).toBe("Saisie à conserver");
     expect(body?.isActive).toBe(false);
-    await expect(page.getByText("Le jeu n’a pas pu être enregistré. Vérifiez les informations puis réessayez.").first()).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Enregistrement impossible" })).toContainText("Une erreur serveur a empêché l’enregistrement du jeu.");
     await expect(page.getByText("Jeu prêt", { exact: true })).toHaveCount(0);
     await page.unroute(`**${endpoint}`);
   }
@@ -204,29 +216,35 @@ test("@visual-1280 : miniatures fidèles Éclat et Moderne, accroches courtes et
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto(fixture("wizard-responsive-edit-retail"));
     await step(page, 2);
-    const signature = page.getByTestId("wheel-template-thumbnail-restaurant-pop");
+    const gallery = page.locator("#wizard-appearance-templates");
+    if (!(await gallery.getByTestId("template-gallery-grid").isVisible())) await gallery.locator("summary").click();
+    const grid = gallery.getByTestId("template-gallery-grid");
+    const signature = grid.getByTestId("wheel-template-thumbnail-restaurant-pop");
     const signatureWheel = signature.getByTestId("signature-thumbnail-wheel");
     await expect(signatureWheel).toBeVisible();
     await expect(signatureWheel.getByTestId("signature-thumbnail-outer-rim")).toHaveAttribute("r", "314");
+    await expect(signatureWheel.getByTestId("signature-thumbnail-outer-rim")).toHaveAttribute("stroke", "#ffffff");
+    await expect(signatureWheel.getByTestId("signature-thumbnail-outer-rim")).toHaveAttribute("stroke-width", "18");
+    await expect(signatureWheel.getByTestId("signature-thumbnail-outer-outline")).toHaveAttribute("stroke", "#3c05a0");
     await expect(signatureWheel.getByTestId("signature-thumbnail-segment")).toHaveCount(8);
-    await expect(signatureWheel.getByTestId("signature-thumbnail-label")).toHaveCount(8);
+    await expect(signatureWheel.getByTestId("signature-thumbnail-label")).toHaveCount(0);
     if (width === 1280) await signature.screenshot({ path: info.outputPath("miniature-signature-flat.png") });
-    const eclat = page.getByTestId("wheel-template-thumbnail-rose-institut");
+    const eclat = grid.getByTestId("wheel-template-thumbnail-rose-institut");
     await expect(eclat).toHaveCSS("background-color", "rgb(255, 244, 247)");
     const wheel = eclat.locator(".rounded-full.border-\\[5px\\]");
     await expect(wheel).toHaveCSS("background-image", /rgb\(243, 164, 196\)/);
     await expect(wheel).toHaveCSS("background-image", /rgb\(255, 249, 251\)/);
-    const modern = page.getByTestId("wheel-template-thumbnail-cocorico-wheel");
+    const modern = grid.getByTestId("wheel-template-thumbnail-cocorico-wheel");
     await expect(modern).toHaveCSS("background-color", "rgb(37, 99, 235)");
     await expect(modern.getByTestId("modern-thumbnail-wheel").locator(".lucide-gift")).toHaveCount(8);
     await expect(modern.getByTestId("modern-thumbnail-wheel").locator(".lucide-pointer")).toHaveCount(1);
     for (const thumbnail of [eclat, modern]) {
-      await expect(thumbnail.getByTestId("template-sample-heading")).toHaveCSS("font-size", "18px");
+      await expect(thumbnail.getByTestId("template-sample-heading")).toHaveCSS("font-size", "20px");
       expect((await thumbnail.getByTestId("template-sample-heading").innerText()).length).toBeLessThan(20);
-      expect((await thumbnail.getByTestId("template-sample-subtitle").innerText()).length).toBeGreaterThan(55);
+      await expect(thumbnail.getByTestId("template-sample-subtitle")).toHaveText("De belles surprises pour votre prochaine visite");
       const copy = (await thumbnail.getByTestId("template-sample-subtitle").boundingBox())!;
       const wheelBox = (await (thumbnail === modern ? modern.getByTestId("modern-thumbnail-wheel") : wheel).boundingBox())!;
-      expect(copy.x + copy.width).toBeLessThanOrEqual(wheelBox.x);
+      expect(copy.y + copy.height).toBeLessThanOrEqual(wheelBox.y);
     }
     await modern.scrollIntoViewIfNeeded();
     await assertNoPageOverflow(page);

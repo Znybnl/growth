@@ -70,8 +70,10 @@ test("les tickets initiaux affichent le sous-titre, masquent les deux cartes ret
   await expect(secondarySubtitle).toBeVisible();
   await secondarySubtitle.fill("Une surprise pour vous");
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
-  await expect(page.getByTestId("classic-template-options").getByRole("button").first()).toContainText("Nude");
-  const hasBeautyGallery = await page.locator('section[aria-labelledby="beauty-scratch-templates-title"]').count();
+  const galleryPanel = page.locator("#wizard-appearance-templates");
+  const gallery = galleryPanel.getByTestId("template-gallery-grid");
+  await expect(gallery.getByRole("button", { name: /Nude/ }).first()).toBeVisible();
+  const hasBeautyGallery = await gallery.getByRole("button", { name: /Nude Élégance/ }).count();
   const initialScratchTemplate = hasBeautyGallery ? "beauty-scratch-nude" : "scratch-nude-classic";
   await expect(page.locator(`.okado-preview-surface[data-template-id="${initialScratchTemplate}"]`)).toBeVisible();
 
@@ -202,12 +204,14 @@ test("les six tickets Beauté restent lisibles et chargent leur fond sur plusieu
   await page.getByPlaceholder("Ex. La roue gourmande de juin").fill("Contrôle visuel tickets Beauté");
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
 
-  const gallery = page.locator('section[aria-labelledby="beauty-scratch-templates-title"]');
-  if (!(await gallery.count())) {
+  const galleryPanel = page.locator("#wizard-appearance-templates");
+  if (!(await galleryPanel.getByTestId("template-filter-beauty").count())) {
     test.skip(true, "Le compte de test courant n'appartient pas au secteur Beauté.");
   }
-  await expect(gallery).toBeVisible();
-  await expect(gallery.getByRole("button")).toHaveCount(6);
+  await expect(galleryPanel).toBeVisible();
+  await galleryPanel.getByTestId("template-filter-beauty").click();
+  const gallery = galleryPanel.getByTestId("template-gallery-grid");
+  await expect(gallery.getByRole("button")).toHaveCount(5);
 
   const subtitleInput = page.getByLabel(/Sous-titre du ticket/);
   await subtitleInput.fill("Des soins délicats pour votre bien-être");

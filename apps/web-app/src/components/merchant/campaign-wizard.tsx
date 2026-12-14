@@ -45,18 +45,19 @@ import { CampaignImageControl, type CampaignImageMetadata } from "@/components/m
 import { BackgroundGradientControls } from "@/components/merchant/background-gradient-controls";
 import { CampaignColorControl } from "@/components/merchant/campaign-color-control";
 import { CampaignAppearanceSection } from "@/components/merchant/campaign-appearance-section";
+import { CampaignTemplateGalleryPanel } from "@/components/merchant/campaign-template-gallery-panel";
+import { CampaignTemplateGallery } from "@/components/merchant/campaign-template-gallery";
 import { CampaignAdjustmentControl } from "@/components/merchant/campaign-adjustment-control";
 import { AdminCampaignQrDownload } from "@/components/merchant/admin-campaign-qr-download";
 import { CampaignQrDownloadDialog } from "@/components/merchant/campaign-qr-download";
 import { CampaignSpacingControls } from "@/components/merchant/campaign-spacing-controls";
 import { GameTypeChoice } from "@/components/merchant/game-type-choice";
 import { useWizardLayout, WizardResponsivePreview } from "@/components/merchant/wizard-responsive-layout";
-import { BeautyWheelTemplateGallery } from "@/components/merchant/beauty-wheel-template-gallery";
-import { BeautyScratchTemplateGallery } from "@/components/merchant/beauty-scratch-template-gallery";
-import { TravelScratchTemplateCard, TravelScratchTemplateGallery } from "@/components/merchant/travel-scratch-template-gallery";
+import { BeautyWheelTemplateArtwork, SignatureEclatWheelArtwork } from "@/components/merchant/beauty-wheel-template-gallery";
+import { BeautyScratchTemplateArtwork } from "@/components/merchant/beauty-scratch-template-gallery";
+import { TravelScratchTemplateArtwork } from "@/components/merchant/travel-scratch-template-gallery";
 import { ScratchTemplateThumbnail } from "@/components/merchant/scratch-template-thumbnail";
 import { WheelTemplateThumbnail } from "@/components/merchant/wheel-template-thumbnail";
-import { GameTemplateCard } from "@/components/merchant/game-template-card";
 import { DraftPreviewViewport } from "@/components/merchant/draft-preview-viewport";
 import { WIZARD_PHONE_SIZE } from "@/lib/game-preview-viewport";
 import { DialogShell } from "@/components/ui/dialog";
@@ -88,11 +89,11 @@ import {
   isDuplicateCampaignSetupError,
 } from "@/lib/campaign-setup-errors";
 import { beautyWheelFontOptions, beautyWheelLogoColor, beautyWheelTheme, isBeautyIndustry, isBeautyWheelTemplate } from "@/lib/beauty-wheel-themes";
-import { CHRISTMAS_WHEEL_THEMES, christmasWheelPalette, christmasWheelTheme, isChristmasWheelPaletteTemplate } from "@/lib/christmas-wheel-themes";
-import { isTravelWheelTemplate, TRAVEL_WHEEL_THEMES } from "@/lib/travel-wheel-themes";
-import { CHRISTMAS_SCRATCH_TEMPLATES, christmasScratchTemplate } from "@/lib/christmas-scratch-templates";
-import { HALLOWEEN_SCRATCH_TEMPLATE, halloweenScratchTemplate, isHalloweenFixedPalette } from "@/lib/halloween-scratch-template";
-import { beautyScratchTemplate, scratchVisualTheme, isHiddenScratchTemplate, isImmersiveScratchTemplate } from "@/lib/beauty-scratch-templates";
+import { christmasWheelPalette, christmasWheelTheme, isChristmasWheelPaletteTemplate } from "@/lib/christmas-wheel-themes";
+import { isTravelWheelTemplate, travelWheelTheme } from "@/lib/travel-wheel-themes";
+import { halloweenScratchTemplate, isHalloweenFixedPalette } from "@/lib/halloween-scratch-template";
+import { beautyScratchTemplate, scratchVisualTheme, isBeautyScratchTemplate, isImmersiveScratchTemplate } from "@/lib/beauty-scratch-templates";
+import { getTemplateGalleryOptions } from "@/lib/template-gallery-catalog";
 import { travelScratchTheme } from "@/lib/travel-scratch-themes";
 import { createPosterSettingsDefaults, normalizePosterSettings } from "@/lib/poster-utils";
 import {
@@ -152,6 +153,7 @@ import {
   CampaignAction,
   CampaignPerformance,
   CampaignSetupInput,
+  GameType,
   GamePageTemplateId,
   BackgroundLibraryAsset,
   Merchant,
@@ -304,6 +306,42 @@ function normalizeUrl(value: string) {
   const trimmed = value.trim();
   if (!trimmed) return "";
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+const TEMPLATE_GALLERY_LABELS: Partial<Record<GamePageTemplateId, string>> = {
+  "halloween-gold": "Halloween doré",
+  classic: "Dynamique",
+  "cocorico-wheel": "Moderne",
+  "cocorico-duo-wheel": "Bicolore",
+  "restaurant-pop": "Signature",
+  "signature-glossy": "Signature Glossy",
+  "cosmic-orbit": "Orbit néon",
+  "sunburst-festival": "Soleil pop",
+  "scratch-vault": "Coffre néon",
+  "scratch-coral": "Corail joyeux",
+  "scratch-lilac": "Cadeau lilas",
+  "scratch-confetti": "Carte confettis",
+  "scratch-sunburst": "Rayons soleil",
+  "scratch-nude-classic": "Nude",
+};
+
+function campaignTemplateGalleryLabel(templateId: GamePageTemplateId | undefined, gameType: GameType) {
+  if (!templateId) return "Choisissez un modèle";
+  const thematicName = gameType === "wheel"
+    ? christmasWheelTheme(templateId)?.name ?? beautyWheelTheme(templateId)?.name ?? travelWheelTheme(templateId)?.name
+    : scratchVisualTheme(templateId)?.name;
+  return thematicName ?? TEMPLATE_GALLERY_LABELS[templateId] ?? templateId.replaceAll("-", " ");
+}
+
+function CampaignTemplateArtwork({ gameType, industry, templateId }: { gameType: GameType; industry?: string | null; templateId: GamePageTemplateId }) {
+  if (gameType === "wheel") {
+    if (isBeautyWheelTemplate(templateId)) return <BeautyWheelTemplateArtwork templateId={templateId} card />;
+    if (templateId === "rose-institut" && isBeautyIndustry(industry)) return <SignatureEclatWheelArtwork card />;
+    return <WheelTemplateThumbnail templateId={templateId} card />;
+  }
+  if (isBeautyScratchTemplate(templateId)) return <BeautyScratchTemplateArtwork templateId={templateId} card />;
+  if (travelScratchTheme(templateId)) return <TravelScratchTemplateArtwork templateId={templateId} card />;
+  return <ScratchTemplateThumbnail templateId={templateId} card />;
 }
 
 function createWizardActions(
@@ -891,6 +929,7 @@ export function CampaignWizard({
   const { confirmNoMarketingAction, noMarketingActionDialog } = useNoMarketingActionConfirmation();
   const [marketingLinks, setMarketingLinks] = useState(merchant);
   const isEditing = Boolean(initialCampaign);
+  const [templateGalleryOpen, setTemplateGalleryOpen] = useState(() => !isEditing);
   const headingSizeManuallyEdited = useRef(false);
   const creationTracked = useRef(false);
   useEffect(() => {
@@ -1140,6 +1179,71 @@ export function CampaignWizard({
     });
   }
 
+  function selectGenericTemplate(templateId: GamePageTemplateId) {
+    captureClientProductEvent("campaign_template_selected", {
+      campaignType: draft.gameType,
+      templateKey: templateId,
+      wizardMode: "guided",
+    });
+    setDraft((current) => {
+      if (current.presentation.layout.templateId === templateId) return current;
+
+      const currentTemplateId = current.presentation.layout.templateId ?? "classic";
+      wheelTemplateState.current[currentTemplateId] = snapshotCampaignTemplateStyle(current);
+      const remembered = wheelTemplateState.current[templateId];
+      const wheel = remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings());
+      const background = restoreCampaignTemplateBackground(current.presentation.background, remembered, wheelBackgroundForTemplateSelection(templateId, current.presentation.background.color, wheel.loseColor));
+      const headingTextColor = remembered?.headingTextColor ?? (current.gameType === "scratch" ? defaultScratchTextColor(templateId) : templateId === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheelHeadingColorForTemplateSelection(templateId, isBeautyWheelTemplate(currentTemplateId) ? "#1b2842" : current.presentation.heading.textColor));
+      const logoTextColor = remembered?.logoTextColor ?? (current.gameType === "scratch" ? defaultScratchLogoColor(templateId) : templateId === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheelLogoColorForTemplateSelection(templateId, wheelHeadingColorForTemplateSelection(templateId, isBeautyWheelTemplate(currentTemplateId) ? "#1b2842" : current.presentation.logo.textColor ?? current.presentation.heading.textColor)));
+      const firstSelectionHeadingFont = wheelHeadingFontForTemplateSelection(templateId, current.presentation.heading.fontFamily);
+      const buttonBackgroundColor = remembered?.buttonBackgroundColor ?? christmasWheelTheme(templateId)?.button ?? (templateId === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheel.loseColor);
+      const scratchSignal = remembered?.scratchSignal ?? scratchTemplateDefaultPrimaryColor(templateId) ?? current.accent.signal;
+
+      return {
+        ...current,
+        presentation: {
+          ...current.presentation,
+          background,
+          layout: {
+            ...current.presentation.layout,
+            templateId,
+            wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [currentTemplateId]: wheelTemplateState.current[currentTemplateId] },
+            blockSpacingPx: wheelTemplateState.current[templateId]?.blockSpacingPx ?? defaultWheelBlockSpacingForTemplate(templateId),
+            subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(templateId),
+          },
+          heading: {
+            ...current.presentation.heading,
+            textColor: headingTextColor,
+            align: remembered?.headingAlign ?? (isBeautyWheelTemplate(currentTemplateId) ? "center" : current.presentation.heading.align),
+            fontSizePx: templateId === "rose-institut" && [34, 40, 42].includes(current.presentation.heading.fontSizePx)
+              ? DEFAULT_WHEEL_HEADING_FONT_SIZE_PX
+              : current.presentation.heading.fontSizePx,
+            fontFamily: remembered?.headingFontFamily ?? (current.gameType === "scratch"
+              ? defaultScratchTemplateFont(templateId) ?? current.presentation.heading.fontFamily
+              : templateId === "rose-institut"
+                ? DEFAULT_ROSE_INSTITUT_HEADING_FONT_FAMILY
+                : templateId === "classic"
+                  ? firstSelectionHeadingFont
+                  : isCocoricoWheelTemplate(templateId) || isClassicPopWheelTemplate(templateId)
+                    ? (templateId === "restaurant-pop" || templateId === "signature-glossy") ? "lato" : "fredoka"
+                    : firstSelectionHeadingFont),
+          },
+          logo: {
+            ...current.presentation.logo,
+            textColor: current.gameType === "scratch" ? (halloweenScratchTemplate(templateId)?.logo ?? resolveScratchTemplateTextColor(logoTextColor, templateId)) : logoTextColor,
+            marginBottomPx: wheelLogoGapForTemplateSelection(templateId, currentTemplateId, current.presentation.logo.marginBottomPx, remembered?.logoBottomSpacingPx),
+            align: remembered?.logoAlign ?? (isBeautyWheelTemplate(currentTemplateId) ? "center" : current.presentation.logo.align),
+          },
+          button: current.gameType === "wheel" ? { ...current.presentation.button, backgroundColor: buttonBackgroundColor } : current.presentation.button,
+          wheel,
+        },
+        accent: current.gameType === "scratch"
+          ? { ...normalizeScratchAccent(current.accent, templateId), signal: scratchSignal, ink: remembered?.scratchTextColor ?? defaultScratchTextColor(templateId) }
+          : current.accent,
+      };
+    });
+  }
+
 
   useEffect(() => {
     if (!backgroundLibraryOpen || backgroundLibrary.length) return;
@@ -1246,6 +1350,7 @@ export function CampaignWizard({
   }, [isDirty, savedCampaignId]);
 
   const step = WIZARD_STEPS[stepIndex];
+  const templateGalleryOptions = getTemplateGalleryOptions(draft.gameType, merchant.industry);
   useProductStepTracking("campaign_wizard_step_viewed", step.id, {
     wizardMode: isEditing ? "edit" : "create", actor: adminSaveEndpoint ? "admin" : "merchant", gameType: draft.gameType,
   });
@@ -2496,205 +2601,45 @@ export function CampaignWizard({
           {step.id === "appearance" ? (
             <div className="mt-7 space-y-5">
               <nav className="wizard-appearance-shortcuts" aria-label="Accès rapide aux réglages d’apparence">
-                <a href="#wizard-appearance-templates">Modèles</a>
+                <a href="#wizard-appearance-templates" onClick={() => {
+                  const panel = document.getElementById("wizard-appearance-templates");
+                  if (panel instanceof HTMLDetailsElement) panel.open = true;
+                }}>Modèles</a>
                 <a href="#wizard-appearance-background">Fond</a>
                 <a href="#wizard-appearance-logo">Logo</a>
                 <a href="#wizard-appearance-text-panel" aria-label="Textes et typographie">Textes</a>
                 <a href="#wizard-appearance-mechanics-panel" aria-label="Roue ou ticket">Jeu</a>
                 <a href="#wizard-appearance-spacing-panel">Espacements</a>
               </nav>
-              <div id="wizard-appearance-templates" className="wizard-appearance-anchor" aria-hidden="true" />
-              {draft.gameType === "wheel" && isBeautyIndustry(merchant.industry) ? (
-                <BeautyWheelTemplateGallery
+              <CampaignTemplateGalleryPanel
+                selectedTemplateName={campaignTemplateGalleryLabel(draft.presentation.layout.templateId, draft.gameType)}
+                summaryArtwork={draft.presentation.layout.templateId
+                  ? <CampaignTemplateArtwork gameType={draft.gameType} industry={merchant.industry} templateId={draft.presentation.layout.templateId} />
+                  : null}
+                open={templateGalleryOpen}
+                onOpenChange={setTemplateGalleryOpen}
+              >
+                <CampaignTemplateGallery
+                  options={templateGalleryOptions}
                   selectedTemplateId={draft.presentation.layout.templateId}
-                  onSelect={selectBeautyWheelTemplate}
+                  onSelect={(templateId) => {
+                    if (draft.gameType === "wheel" && (
+                      isBeautyWheelTemplate(templateId)
+                      || isTravelWheelTemplate(templateId)
+                      || (isBeautyIndustry(merchant.industry) && (templateId === "rose-institut" || templateId === "christmas-rose"))
+                    )) {
+                      selectBeautyWheelTemplate(templateId);
+                      return;
+                    }
+                    if (draft.gameType === "scratch" && (isBeautyScratchTemplate(templateId) || travelScratchTheme(templateId))) {
+                      selectBeautyScratchTemplate(templateId);
+                      return;
+                    }
+                    selectGenericTemplate(templateId);
+                  }}
+                  renderArtwork={(templateId) => <CampaignTemplateArtwork gameType={draft.gameType} industry={merchant.industry} templateId={templateId} />}
                 />
-              ) : null}
-              {draft.gameType === "scratch" && isBeautyIndustry(merchant.industry) ? (
-                <BeautyScratchTemplateGallery
-                  selectedTemplateId={draft.presentation.layout.templateId}
-                  onSelect={selectBeautyScratchTemplate}
-                />
-              ) : null}
-              {draft.gameType === "scratch" && merchant.industry === "Agences de voyage" ? (
-                <TravelScratchTemplateGallery
-                  selectedTemplateId={draft.presentation.layout.templateId}
-                  onSelect={selectBeautyScratchTemplate}
-                />
-              ) : null}
-              {draft.gameType === "wheel" && merchant.industry === "Agences de voyage" ? <section aria-labelledby="travel-templates-heading">
-                <h3 id="travel-templates-heading" className="mb-3 text-base font-semibold text-carbon">Modèles Voyage</h3>
-                <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3" data-testid="travel-template-options">
-                  {TRAVEL_WHEEL_THEMES.map(theme => <GameTemplateCard key={theme.id} label={theme.name} description={theme.description} selected={draft.presentation.layout.templateId === theme.id} onSelect={() => selectBeautyWheelTemplate(theme.id)}>
-                    <WheelTemplateThumbnail templateId={theme.id} card />
-                  </GameTemplateCard>)}
-                </div>
-              </section> : null}
-              <h3 className="text-base font-semibold text-carbon">Autres modèles</h3>
-              <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3" data-testid="classic-template-options">
-                {draft.gameType === "scratch" && merchant.industry !== "Agences de voyage" ? <TravelScratchTemplateCard theme={travelScratchTheme("travel-scratch-sunset-drive")!} selectedTemplateId={draft.presentation.layout.templateId} onSelect={selectBeautyScratchTemplate} /> : null}
-                {draft.gameType === "wheel" && merchant.industry !== "Agences de voyage" ? <GameTemplateCard label="Sunset Drive" description="Promenade au soleil couchant et roue corail" selected={draft.presentation.layout.templateId === "travel-sunset-drive"} onSelect={() => selectBeautyWheelTemplate("travel-sunset-drive")}><WheelTemplateThumbnail templateId="travel-sunset-drive" card /></GameTemplateCard> : null}
-                {(
-                  draft.gameType === "scratch"
-                    ? [
-                        { id: HALLOWEEN_SCRATCH_TEMPLATE.id, label: HALLOWEEN_SCRATCH_TEMPLATE.name, text: HALLOWEEN_SCRATCH_TEMPLATE.description },
-                        ...CHRISTMAS_SCRATCH_TEMPLATES.map(item => {
-                          const theme = christmasScratchTemplate(item.id)!;
-                          return { id: item.id, label: theme.name, text: theme.description };
-                        }),
-                        { id: "scratch-nude-classic", label: "Nude", text: "Un fond doux et neutre, personnalisable avec votre image" },
-                        { id: "scratch-vault", label: "Coffre néon", text: "Coffre illustré avant grattage" },
-                        { id: "scratch-confetti", label: "Carte confettis", text: "Solaire et festif" },
-                        { id: "scratch-coral", label: "Corail joyeux", text: "Clair et chaleureux" },
-                        { id: "scratch-lilac", label: "Cadeau lilas", text: "Cadeau clair et contrasté" },
-                        { id: "scratch-sunburst", label: "Rayons soleil", text: "Éclatant et visible" },
-                      ] as const
-                    : [
-                     ...CHRISTMAS_WHEEL_THEMES.map(theme => ({ id: theme.id, label: theme.name, text: theme.description })),
-                     { id: "halloween-gold", label: "Halloween doré", text: "Roses noires et dorures, décor et palette fixes" },
-                     {
-                       id: "cocorico-wheel",
-                       label: "Moderne",
-                       text: "Bleu, blanc et pictogrammes cadeaux",
-                    },
-                    {
-                      id: "cocorico-duo-wheel",
-                       label: "Bicolore",
-                       text: "Bleu clair, jaune et pictogrammes cadeaux",
-                     },
-                     {
-                       id: "rose-institut",
-                       label: "Signature Éclat",
-                       text: "Roue lumineuse et personnalisable",
-                     },
-                     {
-                       id: "classic",
-                       label: "Dynamique",
-                       text: "Rayonnant et spectaculaire",
-                     },
-                     {
-                       id: "restaurant-pop",
-                       label: "Signature",
-                       text: "Roue flat épurée à bordure et séparateurs épais",
-                     },
-                     {
-                       id: "signature-glossy",
-                       label: "Signature Glossy",
-                       text: "Finition lumineuse et en relief Glossy",
-                     },
-                    {
-                      id: "cosmic-orbit",
-                      label: "Orbit néon",
-                      text: "Immersif et nocturne",
-                    },
-                    {
-                      id: "sunburst-festival",
-                      label: "Soleil pop",
-                      text: "Festif et lumineux",
-                    },
-                      ] as const
-                )
-                  .filter((template) => template.id !== "cosmic-orbit" && template.id !== "sunburst-festival")
-                  .filter((template) => draft.gameType !== "scratch" || !isHiddenScratchTemplate(template.id))
-                  .filter((template) => !isBeautyIndustry(merchant.industry) || template.id !== "scratch-christmas-rose")
-                  .filter((template) => !isBeautyIndustry(merchant.industry) || (template.id !== "rose-institut" && template.id !== "christmas-rose"))
-                  .slice()
-                  .map((template) => (
-                  <GameTemplateCard
-                    key={template.id}
-                    label={template.label}
-                    description={template.text}
-                    selected={draft.presentation.layout.templateId === template.id}
-                    onSelect={() => {
-                      captureClientProductEvent("campaign_template_selected", {
-                        campaignType: draft.gameType,
-                        templateKey: template.id,
-                        wizardMode: "guided",
-                      });
-                      setDraft((current) => {
-                        if (current.presentation.layout.templateId === template.id) {
-                          return current;
-                        }
-
-                        const currentTemplateId = current.presentation.layout.templateId ?? "classic";
-                        wheelTemplateState.current[currentTemplateId] = snapshotCampaignTemplateStyle(current);
-                        const remembered = wheelTemplateState.current[template.id];
-                        const wheel = remembered?.wheel ?? wheelPaletteForTemplate(template.id, createDefaultWheelSettings());
-                        const background = restoreCampaignTemplateBackground(current.presentation.background, remembered, wheelBackgroundForTemplateSelection(template.id, current.presentation.background.color, wheel.loseColor));
-                        const headingTextColor = remembered?.headingTextColor ?? (current.gameType === "scratch" ? defaultScratchTextColor(template.id) : template.id === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheelHeadingColorForTemplateSelection(template.id, isBeautyWheelTemplate(currentTemplateId) ? "#1b2842" : current.presentation.heading.textColor));
-                        const logoTextColor = remembered?.logoTextColor ?? (current.gameType === "scratch" ? defaultScratchLogoColor(template.id) : template.id === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheelLogoColorForTemplateSelection(template.id, wheelHeadingColorForTemplateSelection(template.id, isBeautyWheelTemplate(currentTemplateId) ? "#1b2842" : current.presentation.logo.textColor ?? current.presentation.heading.textColor)));
-                        const firstSelectionHeadingFont = wheelHeadingFontForTemplateSelection(template.id, current.presentation.heading.fontFamily);
-                        const buttonBackgroundColor = remembered?.buttonBackgroundColor ?? christmasWheelTheme(template.id)?.button ?? (template.id === "rose-institut" ? DEFAULT_ROSE_INSTITUT_TEXT_COLOR : wheel.loseColor);
-                        const scratchSignal =
-                          remembered?.scratchSignal ??
-                          scratchTemplateDefaultPrimaryColor(template.id) ?? current.accent.signal;
-
-                        return {
-                          ...current,
-                          presentation: {
-                            ...current.presentation,
-                            background,
-                            layout: {
-                              ...current.presentation.layout,
-                              templateId: template.id,
-                              wheelTemplateStyles: { ...current.presentation.layout.wheelTemplateStyles, [currentTemplateId]: wheelTemplateState.current[currentTemplateId] },
-                              blockSpacingPx: wheelTemplateState.current[template.id]?.blockSpacingPx ?? defaultWheelBlockSpacingForTemplate(template.id),
-                              subtitleSpacingPx: remembered?.subtitleSpacingPx ?? defaultWheelSubtitleSpacingForTemplate(template.id),
-                            },
-                            heading:
-                              {
-                                ...current.presentation.heading,
-                                textColor: headingTextColor,
-                                align: remembered?.headingAlign ?? (isBeautyWheelTemplate(currentTemplateId) ? "center" : current.presentation.heading.align),
-                                fontSizePx:
-                                  template.id === "rose-institut" &&
-                                  [34, 40, 42].includes(current.presentation.heading.fontSizePx)
-                                    ? DEFAULT_WHEEL_HEADING_FONT_SIZE_PX
-                                    : current.presentation.heading.fontSizePx,
-                                fontFamily:
-                                  remembered?.headingFontFamily ??
-                                  (current.gameType === "scratch"
-                                    ? defaultScratchTemplateFont(template.id) ?? current.presentation.heading.fontFamily
-                                    : template.id === "rose-institut"
-                                    ? DEFAULT_ROSE_INSTITUT_HEADING_FONT_FAMILY
-                                    : template.id === "classic"
-                                    ? firstSelectionHeadingFont
-                                    : isCocoricoWheelTemplate(template.id) || isClassicPopWheelTemplate(template.id)
-                                    ? (template.id === "restaurant-pop" || template.id === "signature-glossy") ? "lato" : "fredoka"
-                                    : firstSelectionHeadingFont),
-                              },
-                            logo: {
-                              ...current.presentation.logo,
-                              textColor: current.gameType === "scratch" ? (halloweenScratchTemplate(template.id)?.logo ?? resolveScratchTemplateTextColor(logoTextColor, template.id)) : logoTextColor,
-                              marginBottomPx: wheelLogoGapForTemplateSelection(template.id, currentTemplateId, current.presentation.logo.marginBottomPx, remembered?.logoBottomSpacingPx),
-                              align: remembered?.logoAlign ?? (isBeautyWheelTemplate(currentTemplateId) ? "center" : current.presentation.logo.align),
-                            },
-                            button:
-                              current.gameType === "wheel"
-                                ? {
-                                    ...current.presentation.button,
-                                    backgroundColor: buttonBackgroundColor,
-                                  }
-                                : current.presentation.button,
-                            wheel,
-                          },
-                          accent:
-                            current.gameType === "scratch"
-                              ? {
-                                  ...normalizeScratchAccent(current.accent, template.id),
-                                  signal: scratchSignal,
-                                  ink: remembered?.scratchTextColor ?? defaultScratchTextColor(template.id),
-                                }
-                              : current.accent,
-                        };
-                      });
-                    }}
-                  >
-                    {draft.gameType === "wheel" ? <WheelTemplateThumbnail templateId={template.id as GamePageTemplateId} card /> : null}
-                    {draft.gameType === "scratch" ? <ScratchTemplateThumbnail templateId={template.id} card /> : null}
-                  </GameTemplateCard>
-                ))}
-               </div>
+              </CampaignTemplateGalleryPanel>
 
                <CampaignAppearanceSection
                  id="wizard-appearance-background-panel"
