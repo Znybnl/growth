@@ -6,7 +6,7 @@ import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, ImagePlus, Info,
 import QRCode from "qrcode";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 
-import { ActionBar, FormSection, PageHeader, SectionCard, StatusNotice } from "@/components/ui/workspace";
+import { FormSection, PageHeader, SectionCard, StatusNotice } from "@/components/ui/workspace";
 import type { Campaign, Prize, VisualSupportFormat, VisualSupportSettings, VisualSupportTemplateId } from "@/lib/types";
 import { buildVisualSupportSvg } from "@/lib/visual-support-render";
 import { createDefaultVisualSupportSettings, normalizeCampaignVisualSupports, normalizeVisualSupportSettings, VISUAL_SUPPORT_FORMATS, VISUAL_SUPPORT_TEMPLATES } from "@/lib/visual-supports";
@@ -429,6 +429,10 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
         actions={<>
           <Link href={adminMode ? `/admin/campaigns/${encodeURIComponent(campaign.id)}/poster` : `/campaigns/${encodeURIComponent(campaign.id)}/poster`} prefetch={false} className={secondaryClass}>Ancien éditeur d’affiches</Link>
           <Link href={returnHref} prefetch={false} className={secondaryClass}><ArrowLeft size={16} aria-hidden="true" /> Retour au jeu</Link>
+          <button type="button" className={actionClass} onClick={() => void saveSettings()} disabled={!isDirty || !canSaveSettings || isSaving}>
+            {isSaving ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
+            {isSaving ? "Enregistrement…" : "Enregistrer"}
+          </button>
         </>}
       />
 
@@ -566,13 +570,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
 
             {!settingsAreValid ? <StatusNotice tone="warning" className="mt-4">Vérifiez les longueurs et le nombre de lignes avant d’enregistrer.</StatusNotice> : null}
             {saveMessage ? <StatusNotice tone={saveMessage.kind === "error" ? "danger" : "success"} className="mt-4">{saveMessage.text}</StatusNotice> : null}
-            <ActionBar className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--okado-border-subtle)] pt-4">
-              <span className="text-sm text-ash">{isDirty ? "Modifications non enregistrées" : "Personnalisation enregistrée"}</span>
-              <button type="button" className={actionClass} onClick={() => void saveSettings()} disabled={!isDirty || !canSaveSettings || isSaving}>
-                {isSaving ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
-                {isSaving ? "Enregistrement…" : "Enregistrer"}
-              </button>
-            </ActionBar>
+            <p className="mt-5 border-t border-[var(--okado-border-subtle)] pt-4 text-sm text-ash" role="status">{isDirty ? "Modifications non enregistrées" : "Personnalisation enregistrée"}</p>
           </FormSection>
         </div>
 
@@ -585,7 +583,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
             </div>
           </div>
 
-          <div aria-busy={previewIsLoading} className="relative flex h-[min(64vh,560px)] min-h-[320px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--okado-border-subtle)] bg-[var(--okado-surface-muted)] p-3">
+          <div aria-busy={previewIsLoading} className="relative flex h-[min(64vh,560px)] min-h-[320px] shrink-0 items-center justify-center overflow-hidden bg-white p-3">
             {previewSource ? (
               <Image src={previewSource} alt={`Prévisualisation de la PLV ${dimensions.label.toLowerCase()}`} width={dimensions.width} height={dimensions.height} unoptimized className="h-auto w-auto max-h-full max-w-full rounded-md object-contain shadow-sm" data-testid="visual-support-preview" />
             ) : renderErrorMessage ? <div className="max-w-xs px-4 text-center text-sm text-ash" role="alert">{renderErrorMessage}</div> : null}
