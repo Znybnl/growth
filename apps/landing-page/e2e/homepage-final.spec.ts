@@ -37,6 +37,37 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   expect(fontRequests.some(url => /playfair/i.test(url)), "Playfair ne doit pas être préchargée sur la homepage Creative Editorial").toBe(false);
   expect(fontRequests.some(url => /manrope/i.test(url)), "Manrope reste la police de la homepage").toBe(true);
   const hero = page.locator("#hero");
+  const demoSection = page.locator("#demo");
+  await expect(demoSection).toHaveCSS("background-image", "none");
+  await expect(demoSection).toHaveCSS("background-color", "rgb(73, 18, 140)");
+  await page.goto("/#demo-beauty");
+  const beautyGame = page.locator('[data-testid="demo-game"][data-variant="beauty"]');
+  await expect(beautyGame.getByTestId("demo-business")).toContainText("L’Institut");
+  await expect(beautyGame.getByTestId("demo-business")).not.toContainText("Le Comptoir");
+  await expect(beautyGame.locator('[data-testid="demo-wheel"] svg text')).toHaveText([
+    "Soin", "Perdu", "−10 %", "Perdu", "Mini soin", "Perdu", "Trousse", "Perdu",
+  ]);
+  const beautyWheelTheme = await beautyGame.evaluate(element => ({
+    accent: getComputedStyle(element).getPropertyValue("--demo-accent").trim(),
+    centerInk: getComputedStyle(element.querySelector('[data-testid="demo-play"]')!).color,
+    screen: getComputedStyle(element.querySelector('[data-testid="demo-screen"]')!).backgroundImage,
+  }));
+  expect(beautyWheelTheme).toMatchObject({ accent: "#b28a52", centerInk: "rgb(33, 19, 38)" });
+  expect(beautyWheelTheme.screen).toContain("linear-gradient");
+  await page.goto("/#demo-restaurant");
+  const restaurantGame = page.locator('[data-testid="demo-game"][data-variant="restaurant"]');
+  await expect(restaurantGame.getByTestId("demo-business")).toContainText("Le Comptoir");
+  await expect(restaurantGame.getByTestId("demo-business")).not.toContainText("GiGi");
+  await expect(restaurantGame.locator('[data-testid="demo-wheel"] svg text').first()).toHaveText("Dessert");
+  const restaurantWheelTheme = await restaurantGame.evaluate(element => ({
+    accent: getComputedStyle(element).getPropertyValue("--demo-accent").trim(),
+    centerInk: getComputedStyle(element.querySelector('[data-testid="demo-play"]')!).color,
+    screen: getComputedStyle(element.querySelector('[data-testid="demo-screen"]')!).backgroundImage,
+  }));
+  expect(restaurantWheelTheme).toMatchObject({ accent: "#a75442", centerInk: "rgb(255, 247, 233)" });
+  expect(restaurantWheelTheme.screen).toContain("linear-gradient");
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
   const heroTitle = hero.locator("h1");
   const heroTitleBox = await heroTitle.boundingBox();
   expect(heroTitleBox).not.toBeNull();
@@ -236,9 +267,9 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   const canadaSimulator = canadaPage.getByRole("region", { name: /rentable pour vous/ });
   await expect(canadaPage.getByText("CAD / mois")).toBeVisible();
   await expect(canadaPage.getByText("Prix affiché pour le Canada. Taxes calculées au moment de la facturation.")).toBeVisible();
-  await expect(canadaSimulator.getByText("Abonnement France · 20 € HT par mois.")).toBeVisible();
-  const canadaBasket = canadaSimulator.getByRole("spinbutton", { name: "Panier moyen HT (€)" });
+  await expect(canadaSimulator.getByText("Abonnement Canada · 29 $ CAD par mois. Taxes calculées au moment de la facturation.")).toBeVisible();
+  const canadaBasket = canadaSimulator.getByRole("spinbutton", { name: "Panier moyen (CAD)" });
   await canadaBasket.fill("40");
-  await expect(canadaSimulator.locator("output").getByTestId("break-even-value")).toHaveText("1");
+  await expect(canadaSimulator.locator("output").getByTestId("break-even-value")).toHaveText("2");
   await canadaPage.close();
 });

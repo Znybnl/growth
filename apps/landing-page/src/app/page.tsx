@@ -2,7 +2,7 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import { DemoExplorer } from "@/components/marketing/demo-explorer";
 import { GiftSuggestions } from "@/components/marketing/gift-suggestions";
-import { franceMonthlyPrice } from "@/lib/marketing-prices";
+import { canadaMonthlyPrice, franceMonthlyPrice } from "@/lib/marketing-prices";
 import { BreakEven } from "@/components/marketing/break-even";
 import {
   CompactTracking,
@@ -31,7 +31,7 @@ export const metadata = pageMetadata("/", "Jeux par QR code pour commerces : rou
 
 const faqs = [
   { question: "Comment mettre en place mon premier jeu\u202F?", answer: "Choisissez une roue ou un ticket à gratter, personnalisez le modèle et ajoutez vos lots. Testez le parcours en prévisualisation, puis publiez et affichez votre QR code. Vous n’avez pas besoin de développer une application." },
-  { question: "Combien coûte Okado ?", answer: `En France, Okado Pro coûte ${franceMonthlyPrice} € HT par mois, sans engagement. Les lots et l’impression restent à votre charge. Consultez la page Tarifs pour les conditions et le prix au Canada.` },
+  { question: "Combien coûte Okado ?", answer: `En France, Okado Pro coûte ${franceMonthlyPrice} € HT par mois. Au Canada, il coûte ${canadaMonthlyPrice} $ CAD par mois, avec les taxes calculées au moment de la facturation. Dans les deux cas, sans engagement. Les lots et l’impression restent à votre charge.` },
   { question: "Puis-je arrêter après mon essai ?", answer: "L’essai dure 30 jours, sans carte bancaire. Un abonnement est nécessaire pour poursuivre l’exploitation après l’essai. L’offre est sans engagement ; les lots restent à votre charge." },
   accountConnectionFaq,
   { question: "Quels cadeaux puis-je proposer ?", answer: "Une prestation, un complément de soin, un café, un produit découverte ou une remise sur une prochaine visite. La bibliothèque propose des idées ; vous adaptez les lots, leurs stocks et leurs conditions à votre établissement." },
@@ -56,7 +56,7 @@ export default function IndexPage() {
     <CompactTracking />
     <GiftSuggestions />
     <SectorExamples />
-    <BreakEven monthlyPrice={franceMonthlyPrice} />
+    <BreakEven />
     <section id="faq" aria-labelledby="faq-title" className={styles.faq}>
       <div className={styles.faqInner}>
         <div className={styles.faqHeading}>

@@ -3,35 +3,53 @@
 import { useState } from "react";
 import Link from "next/link";
 import { APP_URL } from "@/lib/site";
+import { canadaMonthlyPrice, franceMonthlyPrice } from "@/lib/marketing-prices";
 import { PrimaryButton } from "./primary-button";
-import { LocalizedPrice } from "./localized-price";
+import { LocalizedPrice, useMarketCountry } from "./localized-price";
 import styles from "./showcase.module.css";
 
 const fields = [
-  { name: "basket", label: "Panier moyen HT (€)", value: "35", max: 300, step: 0.01, unit: "€" },
-  { name: "rate", label: "Taux de marge (%)", value: "60", max: 100, step: 0.1, unit: "%" },
-  { name: "gift", label: "Coût du cadeau par achat supplémentaire (€)", value: "4", max: 100, step: 0.01, unit: "€" },
-  { name: "costs", label: "Autres coûts mensuels (€)", value: "0", max: 1000, step: 0.01, unit: "€" },
+  { name: "basket", value: "35", max: 300, step: 0.01 },
+  { name: "rate", value: "60", max: 100, step: 0.1 },
+  { name: "gift", value: "4", max: 100, step: 0.01 },
+  { name: "costs", value: "0", max: 1000, step: 0.01 },
 ] as const;
 
-function displayRangeValue(value: string, field: (typeof fields)[number], fallback: number) {
+function displayRangeValue(value: string, max: number, unit: string, fallback: number) {
   const parsed = Number(value);
   if (value === "" || !Number.isFinite(parsed)) {
-    return `Valeur numérique invalide, curseur visuel à ${fallback} ${field.unit}`;
+    return `Valeur numérique invalide, curseur visuel à ${fallback} ${unit}`;
   }
   const formatted = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(parsed);
-  return parsed > field.max
-    ? `${formatted} ${field.unit}, curseur visuel plafonné à ${field.max} ${field.unit}`
-    : `${formatted} ${field.unit}`;
+  return parsed > max
+    ? `${formatted} ${unit}, curseur visuel plafonné à ${max} ${unit}`
+    : `${formatted} ${unit}`;
 }
 
-export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
+export function BreakEven() {
+  const country = useMarketCountry();
+  const isCanada = country === "CA";
+  const monthlyPrice = isCanada ? canadaMonthlyPrice : franceMonthlyPrice;
+  const currencyCode = isCanada ? "CAD" : "EUR";
+  const currencyLabel = isCanada ? "CAD" : "€";
+  const money = new Intl.NumberFormat(isCanada ? "fr-CA" : "fr-FR", {
+    style: "currency",
+    currency: currencyCode,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const localizedFields = fields.map((field) => {
+    const unit = field.name === "rate" ? "%" : currencyLabel;
+    const labels = isCanada
+      ? { basket: "Panier moyen (CAD)", rate: "Taux de marge (%)", gift: "Coût du cadeau par achat supplémentaire (CAD)", costs: "Autres coûts mensuels (CAD)" }
+      : { basket: "Panier moyen HT (€)", rate: "Taux de marge (%)", gift: "Coût du cadeau par achat supplémentaire (€)", costs: "Autres coûts mensuels (€)" };
+    return { ...field, unit, label: labels[field.name] };
+  });
   const [values, setValues] = useState<string[]>(fields.map((field) => field.value));
   const [basket, rate, gift, costs] = values.map(Number);
   const valid = values.every((value) => value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0) && rate <= 100;
   const margin = basket * (rate / 100) - gift;
   const monthlyCosts = monthlyPrice + costs;
-  const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
   const purchases = Math.ceil(monthlyCosts / margin);
   const purchaseCount = Number.isSafeInteger(purchases) ? purchases.toLocaleString("fr-FR") : "";
   const purchaseUnit = purchases === 1 ? "Achat supplémentaire" : "Achats supplémentaires";
@@ -64,7 +82,7 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
             <p className={styles.eyebrow}>Simulation · Tarifs localisés</p>
             <h3 id="break-even-title">À partir de combien de ventes Okado devient-il rentable pour vous ?</h3>
             <div className={styles.calculatorFields}>
-              {fields.map((field, index) => {
+              {localizedFields.map((field, index) => {
                 const parsed = Number(values[index]);
                 const fallback = Number(field.value);
                 const sliderValue = values[index] !== "" && Number.isFinite(parsed)
@@ -81,7 +99,7 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
                         step={field.step}
                         value={sliderValue}
                         aria-label={`Ajuster visuellement ${field.label.toLowerCase()}`}
-                        aria-valuetext={displayRangeValue(values[index], field, fallback)}
+                        aria-valuetext={displayRangeValue(values[index], field.max, field.unit, fallback)}
                         onChange={(event) => updateValue(index, event.currentTarget.value)}
                       />
                       <div className={styles.calcNumberField}>
@@ -108,8 +126,10 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
               })}
             </div>
             <div className={styles.calcResult}>
-              <p>Abonnement France · {monthlyPrice} € HT par mois.</p>
-              {valid && <dl className={styles.calcFigures}><div><dt>Marge par achat supplémentaire</dt><dd>{euros.format(margin)}</dd></div><div><dt>Total des coûts mensuels</dt><dd>{euros.format(monthlyCosts)}</dd></div></dl>}
+              <p>{isCanada
+                ? `Abonnement Canada · ${monthlyPrice} $ CAD par mois. Taxes calculées au moment de la facturation.`
+                : `Abonnement France · ${monthlyPrice} € HT par mois.`}</p>
+              {valid && <dl className={styles.calcFigures}><div><dt>Marge par achat supplémentaire</dt><dd>{money.format(margin)}</dd></div><div><dt>Total des coûts mensuels</dt><dd>{money.format(monthlyCosts)}</dd></div></dl>}
               <p id="calc-result-label" className={styles.calcResultLabel}>Votre seuil de rentabilité estimé</p>
               <output className={styles.calcOutput} aria-labelledby="calc-result-label" aria-live="polite" aria-atomic="true">
                 {valid && margin > 0 && Number.isSafeInteger(purchases) ? <>
@@ -118,7 +138,7 @@ export function BreakEven({ monthlyPrice }: { monthlyPrice: number }) {
                   <span className={styles.calcOutputDescription}>Pour couvrir vos coûts mensuels estimés.</span>
                 </> : <span className={styles.calcOutputError} data-testid="break-even-error">{resultError}</span>}
               </output>
-              {valid && margin > 0 && Number.isSafeInteger(purchases) ? <p className={styles.calcContribution}>Chaque achat supplémentaire au-delà du seuil contribue à votre marge estimée de {euros.format(margin)}, cadeau déduit.</p> : null}
+              {valid && margin > 0 && Number.isSafeInteger(purchases) ? <p className={styles.calcContribution}>Chaque achat supplémentaire au-delà du seuil contribue à votre marge estimée de {money.format(margin)}, cadeau déduit.</p> : null}
               <p className={styles.calcCaveat}>Cette simulation est indicative et ne constitue pas une garantie de résultat. Seuls les achats réellement supplémentaires doivent être comptabilisés. Intégrez également les coûts d’impression et les récompenses distribuées sans achat additionnel.</p>
               <PrimaryButton href={APP_URL + "/inscription"} trackingName="start_trial" trackingLocation="break_even">Essayer Okado gratuitement</PrimaryButton>
             </div>

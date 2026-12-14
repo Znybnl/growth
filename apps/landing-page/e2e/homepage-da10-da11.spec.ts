@@ -185,10 +185,18 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await page.goto("/?country=CA#tarifs");
     await expect(economics).toContainText("29 $");
     await expect(economics).toContainText("Taxes calculées au moment de la facturation.");
-    await expect(economics).toContainText("Abonnement France · 20 € HT par mois.");
+    await expect(economics).toContainText("Abonnement Canada · 29 $ CAD par mois. Taxes calculées au moment de la facturation.");
+    const canadaBasket = economics.getByRole("spinbutton", { name: "Panier moyen (CAD)" });
+    const canadaRange = economics.getByRole("slider", { name: "Ajuster visuellement panier moyen (cad)" });
+    await expect(canadaBasket).toHaveValue("35");
+    await expect(canadaRange).toHaveValue("35");
+    await canadaBasket.fill("40");
+    await expect(result.getByTestId("break-even-value")).toHaveText("2");
     await page.goto("/?country=FR#tarifs");
     await expect(economics).toContainText("20 €");
     await expect(economics).toContainText("24,00 € TTC en France avec TVA à 20 %.");
+    await expect(economics.getByRole("spinbutton", { name: "Panier moyen HT (€)" })).toBeVisible();
+    await expect(economics).toContainText("Abonnement France · 20 € HT par mois.");
 
     await page.addScriptTag({ content: axe.source });
     const accessibility = await page.evaluate(async () => {
@@ -209,7 +217,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
           await image.decode();
           return new URL(image.currentSrc).pathname;
         });
-        expect(selectedHeroImage, `variante mobile du Hero à ${width}px`).toContain("hero-creative-editorial-mobile-480.");
+        expect(selectedHeroImage, `variante mobile du Hero à ${width}px`).toContain("hero-header-2-mobile-480.");
       }
       await page.evaluate(() => window.scrollTo(0, document.querySelector("#tarifs")!.getBoundingClientRect().top + window.scrollY));
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `débordement global à ${width}px`).toBeLessThanOrEqual(width);
