@@ -1,0 +1,117 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+import { buildVisualSupportSvg } from "./visual-support-render.ts";
+import {
+  createDefaultVisualSupportSettings,
+  normalizeCampaignVisualSupports,
+  normalizeVisualSupportSettings,
+  VISUAL_SUPPORT_FORMATS,
+  VISUAL_SUPPORT_TEMPLATES,
+} from "./visual-supports.ts";
+
+const templates = Object.fromEntries(await Promise.all(
+  Object.entries(VISUAL_SUPPORT_FORMATS).map(async ([format, item]) => [
+    format,
+    await readFile(new URL(`../../public${item.assetPath}`, import.meta.url), "utf8"),
+  ]),
+));
+
+const measure = (text, size) => ({ width: text.length * size * 0.5, ascent: size * 0.7, descent: size * 0.1 });
+const settings = createDefaultVisualSupportSettings();
+const qrDataUrl = "data:image/png;base64,ZmFrZQ==";
+const giftTemplate = await readFile(new URL("../../public/visual-supports/affiche-cadeau-v9.svg", import.meta.url), "utf8");
+
+test("les paramètres valident les textes, les limites et la couleur principale", () => {
+  assert.deepEqual(normalizeVisualSupportSettings(settings), settings);
+  assert.equal(normalizeVisualSupportSettings({ ...settings, primaryColor: "\" onload=\"alert(1)" }), null);
+  assert.equal(normalizeVisualSupportSettings({ ...settings, headline: "A".repeat(151) }), null);
+  assert.equal(normalizeVisualSupportSettings({ ...settings, rightLabel: "LIGNE UNE\nLIGNE DEUX\nLIGNE TROIS" }), null);
+
+  const legacy = normalizeCampaignVisualSupports({ portrait: settings, square: settings, story: settings });
+  assert.deepEqual(legacy, { portrait: settings, square: settings });
+});
+
+test("les SVG portrait et carré conservent leurs dimensions et reçoivent le QR réel", () => {
+  for (const [format, dimensions] of Object.entries(VISUAL_SUPPORT_FORMATS)) {
+    const svg = buildVisualSupportSvg({
+      format,
+      templateSvg: templates[format],
+      settings,
+      qrDataUrl,
+      plvMeasure: measure,
+      logoText: "Maison & Fils",
+    });
+
+    assert.match(svg, new RegExp(`width="${dimensions.width}" height="${dimensions.height}"`));
+    assert.match(svg, /style="color:#0401AD"/);
+    assert.match(svg, /<text id="headline-1"[^>]*>JOUEZ POUR/);
+    assert.match(svg, /<text id="label-right-1"[^>]*>BATTERIE<\/text>/);
+    assert.match(svg, /<text id="label-bottom-2"[^>]*>SURPRISES<\/text>/);
+    assert.match(svg, /<image id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
+    assert.match(templates[format], /\.plv-headline[^}]*font-weight: 500; letter-spacing: 0px;/);
+    assert.doesNotMatch(svg.match(/<text id="headline-1"[^>]*>/)?.[0] ?? "", /textLength|lengthAdjust/);
+    assert.match(svg, /MAISON/);
+    assert.match(svg, /&amp; FILS/);
+    assert.doesNotMatch(svg, /example\.com|qr-modules/);
+  }
+});
+
+test("les textes sont échappés et les lignes absentes sont masquées sans injecter de markup", () => {
+  const safeSettings = {
+    ...settings,
+    primaryColor: "#7b2a88",
+    headline: "A $&\nTENTEZ\nGAGNEZ",
+    leftLabel: "",
+    rightLabel: "UNE LIGNE",
+    bottomLabel: "A&B",
+  };
+  const svg = buildVisualSupportSvg({
+    format: "square",
+    templateSvg: templates.square,
+    settings: safeSettings,
+    qrDataUrl,
+    plvMeasure: measure,
+  });
+
+  assert.match(svg, /A \$&amp; TENTEZ GAGNEZ/);
+  assert.match(svg, /<text id="label-left"[^>]*display="none"><\/text>/);
+  assert.match(svg, /<text id="label-right-1"[^>]*>UNE LIGNE<\/text>/);
+  assert.match(svg, /<text id="label-bottom-1"[^>]*>A&amp;B<\/text>/);
+  assert.doesNotMatch(svg, /A \$A|<script/);
+});
+
+test("l’affiche cadeau utilise la zone image du SVG comme emplacement du logo", () => {
+  const svg = buildVisualSupportSvg({
+    format: "portrait",
+    templateSvg: giftTemplate,
+    settings: createDefaultVisualSupportSettings("portrait", "affiche-cadeau-v9"),
+    qrDataUrl,
+    logoText: "Votre enseigne",
+  });
+
+  assert.match(svg, /<image id="logo-image"[^>]*visibility="hidden"/);
+  assert.match(svg, /<rect id="background"[^>]*fill="#F8F5EC"/);
+  assert.match(svg, /<image id="photo"[^>]*opacity="0\.65"/);
+  assert.match(svg, /<text id="merchant-logo"[^>]*x="397"[^>]*>[\s\S]*>VOTRE<\/tspan><tspan[^>]*>ENSEIGNE<\/tspan><\/text>/);
+  assert.match(svg, /<image id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
+});
+
+test("tous les modèles appliquent la même taille et le même masque aux logos", async () => {
+  for (const [format, entries] of Object.entries(VISUAL_SUPPORT_TEMPLATES)) {
+    for (const template of entries) {
+      const source = await readFile(new URL(`../../public${template.assetPath}`, import.meta.url), "utf8");
+      const base = createDefaultVisualSupportSettings(format, template.id);
+      const withText = buildVisualSupportSvg({ format, templateSvg: source, settings: base, qrDataUrl, logoText: "Votre enseigne", plvMeasure: measure });
+      const textLogo = withText.match(/<text id="merchant-logo"[^>]*>([\s\S]*?)<\/text>/)?.[0];
+      assert.ok(textLogo, `${template.id}/${format} doit afficher le logo texte`);
+      assert.match(textLogo, /font-weight="700"/);
+      assert.doesNotMatch(textLogo, /textLength|lengthAdjust/);
+      const withImage = buildVisualSupportSvg({ format, templateSvg: source, settings: base, qrDataUrl, logoDataUrl: "data:image/png;base64,ZmFrZQ==", plvMeasure: measure });
+      const imageLogo = withImage.match(/<image id="(?:merchant-logo|logo-image)"[^>]*>/)?.[0];
+      assert.ok(imageLogo, `${template.id}/${format} doit afficher le logo image`);
+      assert.match(imageLogo, /clip-path="url\(#merchant-logo-clip\)"/);
+    }
+  }
+});

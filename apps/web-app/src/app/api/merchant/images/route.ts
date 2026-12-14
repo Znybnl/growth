@@ -9,12 +9,46 @@ import {
   optimizeMerchantImage,
   type MerchantImageKind,
 } from "@/lib/merchant-image-processing";
-import { uploadMerchantImage } from "@/lib/merchant-image-storage";
+import { getMerchantVisualSupportImageDataUrl, isOwnedMerchantImageUrl, uploadMerchantImage } from "@/lib/merchant-image-storage";
 import { assertTrustedMutationRequest, getRequestSecurityErrorStatus } from "@/lib/request-security";
 
 export const runtime = "nodejs";
 
 const MAX_MULTIPART_REQUEST_BYTES = Math.floor(4.5 * 1024 * 1024);
+
+export async function GET(request: Request) {
+  try {
+    const session = await getAuthenticatedSession();
+    if (!session) return NextResponse.json({ error: "Authentification requise." }, { status: 401 });
+
+    const query = new URL(request.url).searchParams;
+    const imageUrl = query.get("url");
+    const accountMerchantId = query.get("accountMerchantId");
+    const locationId = query.get("locationId");
+    let merchantId = session.merchant.id;
+
+    if (accountMerchantId !== null || locationId !== null) {
+      assertSaasAdminEmail(session.user.email);
+      if (!accountMerchantId || !locationId) {
+        return NextResponse.json({ error: "Établissement non valide." }, { status: 400 });
+      }
+      const location = await getAdminCampaignLocation(accountMerchantId, locationId);
+      if (!location) return NextResponse.json({ error: "Établissement non autorisé." }, { status: 403 });
+      merchantId = location.id;
+    }
+
+    if (!imageUrl || !isOwnedMerchantImageUrl(imageUrl, merchantId)) {
+      return NextResponse.json({ error: "Image de campagne non autorisée." }, { status: 403 });
+    }
+    const dataUrl = await getMerchantVisualSupportImageDataUrl(imageUrl, merchantId);
+    return NextResponse.json({ dataUrl }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Chargement de l’image impossible." },
+      { status: getRequestSecurityErrorStatus(error) },
+    );
+  }
+}
 
 export async function POST(request: Request) {
   try {

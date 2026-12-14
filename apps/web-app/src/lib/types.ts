@@ -31,6 +31,24 @@ export type ButtonSize = "sm" | "md" | "lg";
 export type BackgroundMode = "color" | "image" | "gradient";
 export type StaticBackgroundMode = "color" | "image";
 export type BackgroundGradientDirection = "horizontal" | "vertical" | "diagonal-up" | "diagonal-down";
+export type VisualSupportFormat = "portrait" | "square";
+export type VisualSupportTemplateId = "plv-personnalisable" | "flyer-poke-graisse-700" | "flyer-poke-carre-v2" | "flyer-repas-okado-g700-assombri" | "affiche-cadeau-v9";
+
+export interface VisualSupportSettings {
+  templateId: VisualSupportTemplateId;
+  primaryColor: string;
+  templateColors: Partial<Record<VisualSupportTemplateId, string>>;
+  templateHeadlines: Partial<Record<VisualSupportTemplateId, string>>;
+  templateImageUrls: Partial<Record<VisualSupportTemplateId, string>>;
+  secondaryColor: string;
+  backgroundImageUrl: string;
+  headline: string;
+  leftLabel: string;
+  rightLabel: string;
+  bottomLabel: string;
+}
+
+export type CampaignVisualSupports = Partial<Record<VisualSupportFormat, VisualSupportSettings>>;
 export type PosterBackgroundMotif = "plain" | "soft-gradient" | "terracotta";
 export type PosterTemplateId =
   | "classic-wheel"
@@ -556,6 +574,7 @@ export interface CampaignPresentation {
   layout: CampaignLayoutSettings;
   wheel: CampaignWheelSettings;
   poster: CampaignPosterSettings;
+  visualSupports?: CampaignVisualSupports;
   email: CampaignEmailSettings;
 }
 
@@ -751,7 +770,7 @@ export interface PublicCampaignPrize {
   purchaseRequired: boolean;
 }
 
-export type PublicCampaignPresentation = Omit<CampaignPresentation, "poster">;
+export type PublicCampaignPresentation = Omit<CampaignPresentation, "poster" | "visualSupports">;
 
 export interface PublicCampaign {
   googleClickRequired?: boolean;

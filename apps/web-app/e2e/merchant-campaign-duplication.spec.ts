@@ -3,16 +3,6 @@ import { captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/vi
 
 test("@visual-1280 la popin de duplication ouvre le wizard de la copie", async ({ page, context, baseURL }, testInfo) => {
   await rejectAnalyticsForVisualTests(context, baseURL!);
-  await page.addInitScript(() => {
-    const originalPushState = window.history.pushState.bind(window.history);
-    (window as Window & { __okadoNavigations?: string[] }).__okadoNavigations = [];
-    window.history.pushState = (...args) => {
-      (window as Window & { __okadoNavigations?: string[] }).__okadoNavigations?.push(
-        String(args[2] ?? ""),
-      );
-      return originalPushState(...args);
-    };
-  });
 
   await page.route("**/api/campaigns/merchant-copy-fixture/duplicate", async (route) => {
     await route.fulfill({
@@ -31,9 +21,8 @@ test("@visual-1280 la popin de duplication ouvre le wizard de la copie", async (
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Votre jeu est prêt à être vérifié" })).toBeVisible();
   await captureVisualAt1280(page, testInfo, "duplicate-campaign-ready-dialog");
+  const destination = "/campaigns/merchant-copy-result/edit/guided";
+  const navigation = page.waitForURL(url => url.pathname === destination);
   await dialog.getByRole("button", { name: "Modifier le jeu", exact: true }).click();
-
-  await expect.poll(() => page.evaluate(
-    () => (window as Window & { __okadoNavigations?: string[] }).__okadoNavigations ?? [],
-  )).toContain("/campaigns/merchant-copy-result/edit/guided");
+  await navigation;
 });

@@ -34,6 +34,7 @@ test("server lease expires without polling or trusting client-side dates", () =>
 test("public games, authentication, personal data and admin are excluded; URLs remove IDs/query/hash", () => {
   for (const path of ["/campaign/private", "/campaign/private/preview-embed", "/redeem/private", "/connexion", "/inscription", "/account", "/data", "/caisse", "/admin", "/locations", "/unknown", "/dev/beta-replay"]) assert.equal(betaReplayPage(path), null, path);
   assert.equal(betaReplayPage("/campaigns/private-id/edit/guided"), "/campaigns/[id]/edit/guided");
+  assert.equal(betaReplayPage("/campaigns/private-id/visuals"), "/campaigns/[id]/visuals");
   assert.equal(betaReplayUrl("https://app.okado.app/campaigns/private-id/poster?token=secret#private"), "https://app.okado.app/campaigns/[id]/poster");
   assert.equal(betaReplayUrl("https://app.okado.app/redeem/private"), "https://app.okado.app/redacted");
 });
