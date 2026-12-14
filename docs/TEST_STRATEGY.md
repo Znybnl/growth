@@ -1,5 +1,26 @@
 # Stratégie de test — Okado
 
+## Supports visuels — #990 (complément de #972)
+
+`test:visual-supports` vérifie les SVG portrait et carré, leurs dimensions,
+l’échappement des textes, les limites de personnalisation, la couleur principale
+et le remplacement du QR d’exemple par celui du jeu. `e2e/visual-supports.spec.ts`
+vérifie dans le vrai shell les trois sections visibles sur une seule page, la
+position sticky de l’aperçu à 1280 px, la sélection des deux formats,
+l’enregistrement indépendant, la personnalisation du texte/de la couleur,
+l’export PNG aux bonnes dimensions à 1280×720 et 1280×600, et l’absence de
+débordement à 390×844. Les sauvegardes sont interceptées.
+
+La recette manuelle vérifie également l’image principale du flyer repas, son
+remplacement et son rétablissement, l’indépendance des images entre flyers, les
+couleurs par défaut #0401AD et blanche du flyer Poké, la police Impact de la PLV
+personnalisable, les marges du titre, la largeur des trois cartes portrait sans
+padding, leur hauteur responsive et la hauteur accrue de l’aperçu. Vérifier aussi
+que les vignettes Pizza et repas sont servies en preview Vercel. Le carrousel
+portrait est navigable aux flèches et aux quatre points, et l’affiche cadeau
+conserve son visuel, son titre modifiable et sa couleur initiale. `poster-render.ts`
+et `poster-composition` restent couverts par la suite existante ; leur sortie A4/A5
+n’est pas modifiée.
 ## Dégradé du fond de jeu — #992
 
 `campaign-background.test.mjs` vérifie les quatre orientations, les deux couleurs et la normalisation des valeurs non valides. `campaign-background-gradient.spec.ts` vérifie l’ordre Fond/Logo dans le Wizard, les contrôles côte à côte et le rendu public du dégradé sur une roue et un ticket à gratter. Les parcours existants couvrent la sauvegarde des réglages de campagne ; aucune migration de schéma n’est nécessaire.

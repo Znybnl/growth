@@ -1,6 +1,7 @@
 import {
   CampaignEmailSettings,
   CampaignPosterSettings,
+  CampaignVisualSupports,
   CampaignBackgroundSettings,
   GamePageTemplateId,
   TextFont,
@@ -38,6 +39,7 @@ type CampaignLocalSettings = {
   prizeSettings?: Record<string, { usageConditions?: string; estimatedUnitCostKnown?: boolean;
     reusedFromPrizeId?: string; reusedAt?: string }>;
   poster?: Partial<CampaignPosterSettings>;
+  visualSupports?: CampaignVisualSupports;
   email?: Partial<CampaignEmailSettings>;
   compliance?: {
     rulesVersion: number;

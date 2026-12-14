@@ -150,6 +150,12 @@ export function CampaignActionsMenu({
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem className={itemClass} asChild>
+            <a href={`/campaigns/${campaignId}/visuals`}>
+              <ImageIcon className="h-4 w-4" aria-hidden="true" />
+              Supports visuels
+            </a>
+          </DropdownMenuItem>
+          <DropdownMenuItem className={itemClass} asChild>
             <a href={`/campaigns/${campaignId}/poster`}>
               <ImageIcon className="h-4 w-4" aria-hidden="true" />
               Affiche
@@ -157,7 +163,7 @@ export function CampaignActionsMenu({
           </DropdownMenuItem>
           <DropdownMenuItem className={itemClass} onSelect={downloadPoster}>
               <Download className="h-4 w-4" />
-              Télécharger l&apos;affiche
+              Télécharger l&apos;affiche A4 / A5
           </DropdownMenuItem>
           <DropdownMenuItem className={itemClass} asChild>
             <a href={`/campaigns/${campaignId}/email`}>

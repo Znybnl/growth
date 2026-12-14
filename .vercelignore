@@ -10,6 +10,9 @@ node_modules
 *.jpg
 *.jpeg
 *.webp
+# Default image assets used by the visual-supports editor.
+!apps/web-app/public/visual-supports/pizza-flyer.webp
+!apps/web-app/public/visual-supports/flyer-repas-okado-header.webp
 # Keep the non-redeemable QR used by the merchant reward-email previews.
 !apps/web-app/public/email-demo-qr.png
 # Illustration of the registration page.

@@ -794,6 +794,13 @@ export function PosterEditor({ campaign, prizes, settingsEndpoint, returnHref, a
           description="Cet écran ne modifie que l&apos;affiche imprimable. La page de jeu reste paramétrée dans l&apos;éditeur du jeu."
           actions={<>
             <Link
+              href={`${settingsEndpoint?.startsWith("/api/admin/") ? "/admin" : ""}/campaigns/${encodeURIComponent(campaign.id)}/visuals`}
+              prefetch={false}
+              className="okado-secondary-action px-4"
+            >
+              Supports visuels
+            </Link>
+            <Link
               href={returnHref ?? `/campaigns/${campaign.id}/edit/guided`}
               prefetch={false}
               className="okado-primary-action px-4"

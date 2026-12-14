@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="plv" viewBox="0 0 1024 1024" width="1024" height="1024" style="color:#0401AD" role="img" aria-labelledby="plv-title">
+  <title id="plv-title">Jouez pour gagner des goodies</title>
+  <defs>
+    <style>
+      .plv-text { fill: currentColor; text-anchor: middle;
+        font-family: Anton, Impact, 'Noto Sans Display', 'DejaVu Sans', 'Arial Narrow', sans-serif;
+        font-weight: 900; }
+      .plv-headline { font-family: Impact, "Arial Narrow", Arial, sans-serif; font-size: 96px; font-weight: 500; letter-spacing: 0px; }
+      .plv-label { font-family: Impact, "Arial Narrow", Arial, sans-serif; font-size: 40px; }
+      .plv-arrow { fill: none; stroke: currentColor; stroke-width: 5;
+        stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+  <rect id="background" width="1024" height="1024" fill="#EEF2F5"/>
+  <circle id="top-circle" cx="512" cy="76" r="46" fill="#FFFFFF"/>
+  <g id="headline" class="plv-text plv-headline" transform="translate(0 18)">
+    <text id="headline-1" x="512" y="230" textLength="700" lengthAdjust="spacingAndGlyphs">JOUEZ POUR</text>
+    <text id="headline-2" x="512" y="342" textLength="696" lengthAdjust="spacingAndGlyphs">GAGNER DES</text>
+    <text id="headline-3" x="512" y="454" textLength="482" lengthAdjust="spacingAndGlyphs">GOODIES</text>
+  </g>
+  <g id="qr-code" transform="translate(0 18)">
+    <rect id="qr-background" x="352" y="502" width="320" height="320" rx="23" fill="#FFFFFF"/>
+    <svg id="qr-viewport" x="352" y="502" width="320" height="320" viewBox="0 0 33 33"></svg>
+  </g>
+  <g id="arrows" class="plv-arrow" transform="translate(0 18)">
+    <path id="arrow-left" d="M215 556 C243 508 279 512 320 549 M309 519 Q303 535 320 549 M292 542 Q306 536 320 549"/>
+    <path id="arrow-right" d="M824 654 C824 596 783 567 704 592 M727 566 Q725 584 704 592 M734 603 Q718 587 704 592"/>
+    <path id="arrow-bottom" d="M254 844 C237 802 258 764 321 770 M293 754 Q300 769 321 770 M296 785 Q303 771 321 770"/>
+  </g>
+  <g id="labels" class="plv-text plv-label" transform="translate(0 18)">
+    <text id="label-left" x="206" y="615" textLength="164" lengthAdjust="spacingAndGlyphs">TOTEBAGS</text>
+    <text id="label-right-1" x="826" y="702" textLength="147" lengthAdjust="spacingAndGlyphs">BATTERIE</text>
+    <text id="label-right-2" x="826" y="741" textLength="141" lengthAdjust="spacingAndGlyphs">EXTERNE</text>
+    <text id="label-bottom-1" x="240" y="900" textLength="188" lengthAdjust="spacingAndGlyphs">ET PLEIN DE</text>
+    <text id="label-bottom-2" x="240" y="939" textLength="170" lengthAdjust="spacingAndGlyphs">SURPRISES</text>
+  </g>
+</svg>
