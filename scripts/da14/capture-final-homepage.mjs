@@ -58,6 +58,23 @@ try {
     if (!choice.includes('"choice":"rejected"')) throw new Error(`Le refus public n'a pas été enregistré à ${width}px.`);
     await page.getByRole("button", { name: "Gérer les cookies", exact: true }).waitFor({ state: "visible" });
     await page.evaluate(() => document.fonts.ready);
+    // The production page defers offscreen section layout with content-visibility.
+    // Disable that optimization only in this receipt browser so full-page captures
+    // contain the rendered sections instead of their reserved placeholder heights.
+    await page.addStyleTag({ content: "main.okado-dplus > section { content-visibility: visible !important; contain-intrinsic-size: none !important; }" });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+    // Visit the complete document before capturing so native lazy images and
+    // interactive section assets are actually requested and decoded.
+    const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+    const sweepStep = Math.max(420, Math.floor(height * 0.72));
+    for (let y = 0; y < pageHeight; y += sweepStep) {
+      await page.evaluate(scrollY => window.scrollTo(0, scrollY), y);
+      await page.waitForTimeout(100);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(180);
 
     const sections = page.locator("main > section, main > [role='region'], footer");
     const sectionCount = await sections.count();
@@ -67,14 +84,66 @@ try {
       const section = sections.nth(index);
       await section.scrollIntoViewIfNeeded();
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      await page.waitForTimeout(80);
+      await section.locator("img").evaluateAll(async images => {
+        const isVisible = image => {
+          const bounds = image.getBoundingClientRect();
+          const style = getComputedStyle(image);
+          let left = Math.max(0, bounds.left);
+          let right = Math.min(innerWidth, bounds.right);
+          let top = Math.max(0, bounds.top);
+          let bottom = Math.min(innerHeight, bounds.bottom);
+          for (let parent = image.parentElement; parent && parent !== document.documentElement; parent = parent.parentElement) {
+            const parentStyle = getComputedStyle(parent);
+            const parentBounds = parent.getBoundingClientRect();
+            if (parentStyle.overflowX !== "visible") {
+              left = Math.max(left, parentBounds.left);
+              right = Math.min(right, parentBounds.right);
+            }
+            if (parentStyle.overflowY !== "visible") {
+              top = Math.max(top, parentBounds.top);
+              bottom = Math.min(bottom, parentBounds.bottom);
+            }
+          }
+          return style.display !== "none" && style.visibility !== "hidden" && right > left && bottom > top;
+        };
+        const visible = images.filter(isVisible);
+        await Promise.all(visible.map(image => new Promise(resolve => {
+          if (image.complete) {
+            resolve();
+            return;
+          }
+          const finish = () => {
+            clearTimeout(timeout);
+            image.removeEventListener("load", finish);
+            image.removeEventListener("error", finish);
+            resolve();
+          };
+          const timeout = setTimeout(finish, 10_000);
+          image.addEventListener("load", finish, { once: true });
+          image.addEventListener("error", finish, { once: true });
+        })));
+      });
       const visibleImageFailures = await section.evaluate(element => [...element.querySelectorAll("img")]
         .filter(image => {
           const bounds = image.getBoundingClientRect();
           const style = getComputedStyle(image);
-          return style.display !== "none" && style.visibility !== "hidden"
-            && bounds.right > 0 && bounds.left < innerWidth
-            && bounds.bottom > 0 && bounds.top < innerHeight;
+          let left = Math.max(0, bounds.left);
+          let right = Math.min(innerWidth, bounds.right);
+          let top = Math.max(0, bounds.top);
+          let bottom = Math.min(innerHeight, bounds.bottom);
+          for (let parent = image.parentElement; parent && parent !== document.documentElement; parent = parent.parentElement) {
+            const parentStyle = getComputedStyle(parent);
+            const parentBounds = parent.getBoundingClientRect();
+            if (parentStyle.overflowX !== "visible") {
+              left = Math.max(left, parentBounds.left);
+              right = Math.min(right, parentBounds.right);
+            }
+            if (parentStyle.overflowY !== "visible") {
+              top = Math.max(top, parentBounds.top);
+              bottom = Math.min(bottom, parentBounds.bottom);
+            }
+          }
+          return style.display !== "none" && style.visibility !== "hidden" && right > left && bottom > top;
         })
         .filter(image => !image.complete || image.naturalWidth === 0)
         .map(image => image.currentSrc || image.src));
@@ -87,7 +156,12 @@ try {
         const name = slugify(label);
         const target = resolve(outputDirectory, "sections", `${width}x${height}`, `${String(index + 1).padStart(2, "0")}-${name}.webp`);
         await mkdir(resolve(target, ".."), { recursive: true });
-        await saveWebp(await section.screenshot({ type: "png", animations: "disabled", caret: "hide" }), target);
+        await saveWebp(await section.screenshot({
+          type: "png",
+          animations: "disabled",
+          caret: "hide",
+          style: "header.sticky { visibility: hidden !important; }",
+        }), target);
         captures.push({ type: "section", width, height, index: index + 1, name, path: target.slice(outputDirectory.length + 1) });
       }
     }
@@ -97,9 +171,23 @@ try {
       const visibleImages = images.filter(image => {
         const bounds = image.getBoundingClientRect();
         const style = getComputedStyle(image);
-        return style.display !== "none" && style.visibility !== "hidden"
-          && bounds.right > 0 && bounds.left < innerWidth
-          && bounds.bottom > 0 && bounds.top < innerHeight;
+        let left = Math.max(0, bounds.left);
+        let right = Math.min(innerWidth, bounds.right);
+        let top = Math.max(0, bounds.top);
+        let bottom = Math.min(innerHeight, bounds.bottom);
+        for (let parent = image.parentElement; parent && parent !== document.documentElement; parent = parent.parentElement) {
+          const parentStyle = getComputedStyle(parent);
+          const parentBounds = parent.getBoundingClientRect();
+          if (parentStyle.overflowX !== "visible") {
+            left = Math.max(left, parentBounds.left);
+            right = Math.min(right, parentBounds.right);
+          }
+          if (parentStyle.overflowY !== "visible") {
+            top = Math.max(top, parentBounds.top);
+            bottom = Math.min(bottom, parentBounds.bottom);
+          }
+        }
+        return style.display !== "none" && style.visibility !== "hidden" && right > left && bottom > top;
       });
       const failedImages = visibleImages.filter(image => !image.complete || image.naturalWidth === 0).map(image => image.currentSrc || image.src);
       return {
@@ -118,14 +206,42 @@ try {
 
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.evaluate(() => document.fonts.ready);
-    const fullPagePath = resolve(outputDirectory, "full-page", `${width}x${height}.webp`);
+    const fullPageBuffer = await page.screenshot({ type: "png", fullPage: true, animations: "disabled", caret: "hide" });
+    const fullPageHeight = (await sharp(fullPageBuffer).metadata()).height ?? 0;
+    // WebP cannot encode a page taller than 16,383 pixels. Preserve full
+    // resolution for long screenshots by keeping those captures as PNG.
+    const fullPageExtension = fullPageHeight > 16_383 ? "png" : "webp";
+    const fullPagePath = resolve(outputDirectory, "full-page", `${width}x${height}.${fullPageExtension}`);
     await mkdir(resolve(fullPagePath, ".."), { recursive: true });
-    await saveWebp(await page.screenshot({ type: "png", fullPage: true, animations: "disabled", caret: "hide" }), fullPagePath);
+    await saveScreenshot(fullPageBuffer, fullPagePath);
     captures.push({ type: "full-page", width, height, path: fullPagePath.slice(outputDirectory.length + 1) });
 
     const viewportPath = resolve(outputDirectory, "viewport", `${width}x${height}.webp`);
     await saveWebp(await page.screenshot({ type: "png", animations: "disabled", caret: "hide" }), viewportPath);
     captures.push({ type: "viewport", width, height, path: viewportPath.slice(outputDirectory.length + 1) });
+
+    if (width === 1440) {
+      const transition = await page.evaluate(() => {
+        const previous = document.querySelector("#fonctionnement");
+        const gallery = document.querySelector("#modeles");
+        const merchant = document.querySelector("#fonctionnalites");
+        if (!previous || !gallery || !merchant) return null;
+        const start = Math.max(0, Math.round(previous.getBoundingClientRect().top + scrollY));
+        const end = Math.round(merchant.getBoundingClientRect().bottom + scrollY);
+        return { start, end, width: document.documentElement.clientWidth };
+      });
+      if (!transition) {
+        failures.push("1440px : impossible de calculer la capture de transition fonctionnement / galerie / espace marchand");
+      } else {
+        const transitionPath = resolve(outputDirectory, "transitions", "1440x-gallery-context.webp");
+        const transitionBuffer = await sharp(fullPageBuffer)
+          .extract({ left: 0, top: transition.start, width: transition.width, height: transition.end - transition.start })
+          .png()
+          .toBuffer();
+        await saveWebp(transitionBuffer, transitionPath);
+        captures.push({ type: "transition", width: 1440, sections: ["fonctionnement", "modeles", "fonctionnalites"], path: transitionPath.slice(outputDirectory.length + 1) });
+      }
+    }
     await context.close();
   }
 } finally {
@@ -151,6 +267,14 @@ console.log(`Captured ${captures.length} screenshots from ${commit} to ${outputD
 async function saveWebp(buffer, path) {
   await mkdir(resolve(path, ".."), { recursive: true });
   await sharp(buffer).webp({ quality: 88, effort: 5 }).toFile(path);
+}
+
+async function saveScreenshot(buffer, path) {
+  if (path.endsWith(".png")) {
+    await sharp(buffer).png({ compressionLevel: 9, adaptiveFiltering: true }).toFile(path);
+    return;
+  }
+  await saveWebp(buffer, path);
 }
 
 function slugify(value) {
