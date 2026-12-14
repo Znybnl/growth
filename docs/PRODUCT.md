@@ -34,7 +34,7 @@ modifiable dans le formulaire. Le marchand peut remplacer
 l’image du flyer repas dans « Image principale » ; son image et son titre restent
 indépendants des autres modèles. Son QR code et la couleur secondaire restent
 inchangés.
-Le logo du jeu est placé automatiquement lorsqu’il est disponible. Le QR code
+Le logo du jeu est placé automatiquement lorsqu’il est disponible. Les six versions de modèles partagent un même rendu : logo image agrandi de 15 %, recadré dans le médaillon circulaire ; logo texte Impact/Anton en graisse 700, agrandi et sans étirement horizontal. Le QR code
 renvoie toujours à la page de diffusion du jeu. Les réglages restent séparés
 par format et à côté des paramètres existants du jeu. Modifier la couleur ou
 l’image d’un modèle n’affecte ni les autres modèles ni l’ancien éditeur

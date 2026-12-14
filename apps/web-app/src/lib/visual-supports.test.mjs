@@ -8,6 +8,7 @@ import {
   normalizeCampaignVisualSupports,
   normalizeVisualSupportSettings,
   VISUAL_SUPPORT_FORMATS,
+  VISUAL_SUPPORT_TEMPLATES,
 } from "./visual-supports.ts";
 
 const templates = Object.fromEntries(await Promise.all(
@@ -95,4 +96,22 @@ test("l’affiche cadeau utilise la zone image du SVG comme emplacement du logo"
   assert.match(svg, /<image id="photo"[^>]*opacity="0\.65"/);
   assert.match(svg, /<text id="merchant-logo"[^>]*x="397"[^>]*>[\s\S]*>VOTRE<\/tspan><tspan[^>]*>ENSEIGNE<\/tspan><\/text>/);
   assert.match(svg, /<image id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
+});
+
+test("tous les modèles appliquent la même taille et le même masque aux logos", async () => {
+  for (const [format, entries] of Object.entries(VISUAL_SUPPORT_TEMPLATES)) {
+    for (const template of entries) {
+      const source = await readFile(new URL(`../../public${template.assetPath}`, import.meta.url), "utf8");
+      const base = createDefaultVisualSupportSettings(format, template.id);
+      const withText = buildVisualSupportSvg({ format, templateSvg: source, settings: base, qrDataUrl, logoText: "Votre enseigne", plvMeasure: measure });
+      const textLogo = withText.match(/<text id="merchant-logo"[^>]*>([\s\S]*?)<\/text>/)?.[0];
+      assert.ok(textLogo, `${template.id}/${format} doit afficher le logo texte`);
+      assert.match(textLogo, /font-weight="700"/);
+      assert.doesNotMatch(textLogo, /textLength|lengthAdjust/);
+      const withImage = buildVisualSupportSvg({ format, templateSvg: source, settings: base, qrDataUrl, logoDataUrl: "data:image/png;base64,ZmFrZQ==", plvMeasure: measure });
+      const imageLogo = withImage.match(/<image id="(?:merchant-logo|logo-image)"[^>]*>/)?.[0];
+      assert.ok(imageLogo, `${template.id}/${format} doit afficher le logo image`);
+      assert.match(imageLogo, /clip-path="url\(#merchant-logo-clip\)"/);
+    }
+  }
 });

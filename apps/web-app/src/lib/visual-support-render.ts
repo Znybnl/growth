@@ -319,6 +319,14 @@ function setLogo(svg: string, logoDataUrl?: string, logoText?: string, logoScale
     throw new Error("Les dimensions de l’emplacement du logo sont invalides.");
   }
 
+  // Toutes les créations utilisent la même zone circulaire, qu’il s’agisse
+  // d’un SVG avec emplacement de logo ou du macaron de la PLV.
+  const clipId = "merchant-logo-clip";
+  const clipPath = `<clipPath id="${clipId}"><circle cx="${circleX}" cy="${circleY}" r="${circleRadius}"/></clipPath>`;
+  if (!new RegExp(`<clipPath\\b[^>]*\\bid="${clipId}"`).test(svg)) {
+    svg = svg.replace(/<\/defs>/, `${clipPath}</defs>`);
+  }
+
   if (existingImagePattern.test(svg)) {
     svg = svg.replace(existingImagePattern, (imageTag) => {
       if (!logoDataUrl) {
@@ -331,27 +339,28 @@ function setLogo(svg: string, logoDataUrl?: string, logoText?: string, logoScale
         ? imageTag.replace(hrefPattern, ` href="${escapeXml(logoDataUrl)}"`)
         : imageTag.replace(/\/?\s*>$/, ` href="${escapeXml(logoDataUrl)}"/>`);
       updated = updated.replace(/\s+visibility="[^"]*"/, "");
-      if (logoScale !== 1) {
-        const imageWidth = Number(imageTag.match(/\bwidth="([\d.]+)"/)?.[1] ?? 0) * logoScale;
-        const imageHeight = Number(imageTag.match(/\bheight="([\d.]+)"/)?.[1] ?? 0) * logoScale;
-        updated = updated.replace(/(\sx=")[^"]*"/, `$1${circleX - imageWidth / 2}"`);
-        updated = updated.replace(/(\sy=")[^"]*"/, `$1${circleY - imageHeight / 2}"`);
-        updated = updated.replace(/(\swidth=")[^"]*"/, `$1${imageWidth}"`);
-        updated = updated.replace(/(\sheight=")[^"]*"/, `$1${imageHeight}"`);
-      }
+      const imageSize = circleRadius * 2 * logoScale;
+      updated = updated.replace(/(\sx=")[^"]*"/, `$1${circleX - imageSize / 2}"`);
+      updated = updated.replace(/(\sy=")[^"]*"/, `$1${circleY - imageSize / 2}"`);
+      updated = updated.replace(/(\swidth=")[^"]*"/, `$1${imageSize}"`);
+      updated = updated.replace(/(\sheight=")[^"]*"/, `$1${imageSize}"`);
+      updated = /\s+clip-path="[^"]*"/.test(updated)
+        ? updated.replace(/\s+clip-path="[^"]*"/, ` clip-path="url(#${clipId})"`)
+        : updated.replace(/\/?\s*>$/, ` clip-path="url(#${clipId})"/>`);
       return updated;
     });
   } else if (logoDataUrl) {
-    const logoInset = circleRadius * 0.08;
-    const logoSize = (circleRadius * 2 - logoInset * 2) * logoScale;
-    const logoMarkup = `<image id="merchant-logo" href="${escapeXml(logoDataUrl)}" x="${circleX - logoSize / 2}" y="${circleY - logoSize / 2}" width="${logoSize}" height="${logoSize}" preserveAspectRatio="xMidYMid meet"/>`;
+    const logoSize = circleRadius * 2 * logoScale;
+    const logoMarkup = `<image id="merchant-logo" href="${escapeXml(logoDataUrl)}" x="${circleX - logoSize / 2}" y="${circleY - logoSize / 2}" width="${logoSize}" height="${logoSize}" preserveAspectRatio="xMidYMid meet" clip-path="url(#${clipId})"/>`;
     svg = svg.replace(circlePattern, (match) => `${match}${logoMarkup}`);
   }
 
   if (!logoDataUrl && logoText?.trim()) {
     const logoTextLines = splitLogoText(logoText);
-    const logoFontSize = circleRadius * 0.28 * logoScale;
-    const logoMarkup = `<text id="merchant-logo" x="${circleX}" y="${circleY + (logoTextLines.length === 1 ? logoFontSize * 0.35 : -logoFontSize * 0.15)}" text-anchor="middle" fill="currentColor" font-family="Anton, Impact, 'Arial Narrow', sans-serif" font-size="${logoFontSize}" font-weight="700">${logoTextLines.map((line, index) => `<tspan x="${circleX}" dy="${index === 0 ? 0 : logoFontSize * 1.15}" textLength="${textLength(line, logoFontSize, circleRadius * 1.7 * logoScale)}" lengthAdjust="spacingAndGlyphs">${escapeXml(line.toLocaleUpperCase("fr-FR"))}</tspan>`).join("")}</text>`;
+    const maximumTextWidth = circleRadius * 1.8;
+    const largestLineLength = Math.max(...logoTextLines.map((line) => textLength(line, 1, Number.MAX_SAFE_INTEGER)), 1);
+    const logoFontSize = Math.min(circleRadius * 0.36 * logoScale, maximumTextWidth / largestLineLength);
+    const logoMarkup = `<text id="merchant-logo" x="${circleX}" y="${circleY + (logoTextLines.length === 1 ? logoFontSize * 0.35 : -logoFontSize * 0.15)}" text-anchor="middle" fill="currentColor" font-family="Anton, Impact, 'Arial Narrow', sans-serif" font-size="${logoFontSize}" font-weight="700">${logoTextLines.map((line, index) => `<tspan x="${circleX}" dy="${index === 0 ? 0 : logoFontSize * 1.15}">${escapeXml(line.toLocaleUpperCase("fr-FR"))}</tspan>`).join("")}</text>`;
     const insertionPattern = circleTag ? circlePattern : existingImagePattern;
     if (!/id="merchant-logo"/.test(svg)) svg = svg.replace(insertionPattern, (match) => `${match}${logoMarkup}`);
   }
@@ -469,7 +478,7 @@ export function buildVisualSupportSvg(input: {
     svg = setHeadline(svg, input.settings, input.format);
     svg = setLabels(svg, input.settings);
   }
-  svg = setLogo(svg, input.logoDataUrl, input.logoText, input.settings.templateId === "flyer-poke-carre-v2" ? 0.78 : 1);
+  svg = setLogo(svg, input.logoDataUrl, input.logoText, 1.15);
   svg = setQrCode(svg, input.qrDataUrl, input.settings.templateId === "plv-personnalisable" ? 12 : 5);
   return svg;
 }
