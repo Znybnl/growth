@@ -1,0 +1,343 @@
+{
+  "commit": "27eb060bb0cc17ef283893dda36d14f450af0777",
+  "baseUrl": "http://127.0.0.1:3200/",
+  "capturedAt": "2026-12-14T12:06:57.159Z",
+  "consent": "refused through public preferences UI",
+  "results": [
+    {
+      "country": "FR",
+      "viewport": "1440x900",
+      "plan": "Abonnement France · 20 € HT par mois.",
+      "consent": "rejected via interface",
+      "layout": {
+        "scrollWidth": 1440,
+        "font": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "simulator": {
+          "x": 0,
+          "y": 145.1875,
+          "width": 1440,
+          "height": 1419.171875,
+          "top": 145.1875,
+          "right": 1440,
+          "bottom": 1564.359375,
+          "left": 0
+        },
+        "result": {
+          "x": 207,
+          "y": 1034.296875,
+          "width": 516.734375,
+          "height": 154.953125,
+          "top": 1034.296875,
+          "right": 723.734375,
+          "bottom": 1189.25,
+          "left": 207
+        },
+        "pricingLayoutShift": 0
+      },
+      "path": "fr-1440x900.webp",
+      "bytes": 116522,
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    {
+      "country": "FR",
+      "viewport": "768x1024",
+      "plan": "Abonnement France · 20 € HT par mois.",
+      "consent": "rejected via interface",
+      "layout": {
+        "scrollWidth": 768,
+        "font": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "simulator": {
+          "x": 0,
+          "y": 145.21875,
+          "width": 768,
+          "height": 1740.625,
+          "top": 145.21875,
+          "right": 768,
+          "bottom": 1885.84375,
+          "left": 0
+        },
+        "result": {
+          "x": 64.765625,
+          "y": 887.78125,
+          "width": 638.46875,
+          "height": 117.125,
+          "top": 887.78125,
+          "right": 703.234375,
+          "bottom": 1004.90625,
+          "left": 64.765625
+        },
+        "pricingLayoutShift": 0
+      },
+      "path": "fr-768x1024.webp",
+      "bytes": 100904,
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    {
+      "country": "FR",
+      "viewport": "390x844",
+      "plan": "Abonnement France · 20 € HT par mois.",
+      "consent": "rejected via interface",
+      "layout": {
+        "scrollWidth": 390,
+        "font": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "simulator": {
+          "x": 0,
+          "y": 145.15625,
+          "width": 390,
+          "height": 2043.609375,
+          "top": 145.15625,
+          "right": 390,
+          "bottom": 2188.765625,
+          "left": 0
+        },
+        "result": {
+          "x": 61,
+          "y": 1017.34375,
+          "width": 268,
+          "height": 146.90625,
+          "top": 1017.34375,
+          "right": 329,
+          "bottom": 1164.25,
+          "left": 61
+        },
+        "pricingLayoutShift": 0
+      },
+      "path": "fr-390x844.webp",
+      "bytes": 98836,
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    {
+      "country": "FR",
+      "viewport": "320x844",
+      "plan": "Abonnement France · 20 € HT par mois.",
+      "consent": "rejected via interface",
+      "layout": {
+        "scrollWidth": 320,
+        "font": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "simulator": {
+          "x": 0,
+          "y": 145.109375,
+          "width": 320,
+          "height": 2288.921875,
+          "top": 145.109375,
+          "right": 320,
+          "bottom": 2434.03125,
+          "left": 0
+        },
+        "result": {
+          "x": 53,
+          "y": 1142.265625,
+          "width": 214,
+          "height": 146.90625,
+          "top": 1142.265625,
+          "right": 267,
+          "bottom": 1289.171875,
+          "left": 53
+        },
+        "pricingLayoutShift": 0
+      },
+      "path": "fr-320x844.webp",
+      "bytes": 96562,
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    {
+      "country": "CA",
+      "viewport": "1440x900",
+      "plan": "Abonnement Canada · 29 $ CAD par mois. Taxes calculées au moment de la facturation.",
+      "consent": "rejected via interface",
+      "layout": {
+        "scrollWidth": 1440,
+        "font": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "simulator": {
+          "x": 0,
+          "y": 145.1875,
+          "width": 1440,
+          "height": 1439.96875,
+          "top": 145.1875,
+          "right": 1440,
+          "bottom": 1585.15625,
+          "left": 0
+        },
+        "result": {
+          "x": 207,
+          "y": 1055.09375,
+          "width": 516.734375,
+          "height": 154.953125,
+          "top": 1055.09375,
+          "right": 723.734375,
+          "bottom": 1210.046875,
+          "left": 207
+        },
+        "pricingLayoutShift": 0.00039166868442697616
+      },
+      "path": "ca-1440x900.webp",
+      "bytes": 119074,
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    {
+      "country": "CA",
+      "viewport": "768x1024",
+      "plan": "Abonnement Canada · 29 $ CAD par mois. Taxes calculées au moment de la facturation.",
+      "consent": "rejected via interface",
+      "layout": {
+        "scrollWidth": 768,
+        "font": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "simulator": {
+          "x": 0,
+          "y": 145.21875,
+          "width": 768,
+          "height": 1740.625,
+          "top": 145.21875,
+          "right": 768,
+          "bottom": 1885.84375,
+          "left": 0
+        },
+        "result": {
+          "x": 64.765625,
+          "y": 887.78125,
+          "width": 638.46875,
+          "height": 117.125,
+          "top": 887.78125,
+          "right": 703.234375,
+          "bottom": 1004.90625,
+          "left": 64.765625
+        },
+        "pricingLayoutShift": 0.00004031835123896599
+      },
+      "path": "ca-768x1024.webp",
+      "bytes": 105002,
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    {
+      "country": "CA",
+      "viewport": "390x844",
+      "plan": "Abonnement Canada · 29 $ CAD par mois. Taxes calculées au moment de la facturation.",
+      "consent": "rejected via interface",
+      "layout": {
+        "scrollWidth": 390,
+        "font": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "simulator": {
+          "x": 0,
+          "y": 145.15625,
+          "width": 390,
+          "height": 2085.203125,
+          "top": 145.15625,
+          "right": 390,
+          "bottom": 2230.359375,
+          "left": 0
+        },
+        "result": {
+          "x": 61,
+          "y": 1058.9375,
+          "width": 268,
+          "height": 146.90625,
+          "top": 1058.9375,
+          "right": 329,
+          "bottom": 1205.84375,
+          "left": 61
+        },
+        "pricingLayoutShift": 0.0001150179272933142
+      },
+      "path": "ca-390x844.webp",
+      "bytes": 101170,
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    {
+      "country": "CA",
+      "viewport": "320x844",
+      "plan": "Abonnement Canada · 29 $ CAD par mois. Taxes calculées au moment de la facturation.",
+      "consent": "rejected via interface",
+      "layout": {
+        "scrollWidth": 320,
+        "font": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "simulator": {
+          "x": 0,
+          "y": 145.109375,
+          "width": 320,
+          "height": 2309.71875,
+          "top": 145.109375,
+          "right": 320,
+          "bottom": 2454.828125,
+          "left": 0
+        },
+        "result": {
+          "x": 53,
+          "y": 1163.0625,
+          "width": 214,
+          "height": 146.90625,
+          "top": 1163.0625,
+          "right": 267,
+          "bottom": 1309.96875,
+          "left": 53
+        },
+        "pricingLayoutShift": 0.00010626404270597021
+      },
+      "path": "ca-320x844.webp",
+      "bytes": 101498,
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    {
+      "section": "hero",
+      "viewport": "1440x900",
+      "imagePath": "/_next/static/media/hero-header-2.29f3eyh_vdji4.webp",
+      "consent": "rejected via interface",
+      "path": "hero-1440x900.webp",
+      "bytes": 128506,
+      "pageErrors": []
+    },
+    {
+      "section": "beauty interactive wheel",
+      "viewport": "1440x900",
+      "brand": "L’Institut",
+      "consent": "rejected via interface",
+      "path": "beauty-wheel-phone-1440x900.webp",
+      "bytes": 20900,
+      "pageErrors": []
+    },
+    {
+      "section": "restaurant interactive wheel",
+      "viewport": "1440x900",
+      "brand": "Le Comptoir",
+      "consent": "rejected via interface",
+      "path": "restaurant-wheel-phone-1440x900.webp",
+      "bytes": 25208,
+      "pageErrors": []
+    },
+    {
+      "section": "hero",
+      "viewport": "390x844",
+      "imagePath": "/images/homepage/hero/hero-header-2-mobile-480.avif",
+      "consent": "rejected via interface",
+      "path": "hero-390x844.webp",
+      "bytes": 68606,
+      "pageErrors": []
+    },
+    {
+      "section": "beauty interactive wheel",
+      "viewport": "390x844",
+      "brand": "L’Institut",
+      "consent": "rejected via interface",
+      "path": "beauty-wheel-phone-390x844.webp",
+      "bytes": 23570,
+      "pageErrors": []
+    },
+    {
+      "section": "restaurant interactive wheel",
+      "viewport": "390x844",
+      "brand": "Le Comptoir",
+      "consent": "rejected via interface",
+      "path": "restaurant-wheel-phone-390x844.webp",
+      "bytes": 29002,
+      "pageErrors": []
+    }
+  ],
+  "failures": []
+}
