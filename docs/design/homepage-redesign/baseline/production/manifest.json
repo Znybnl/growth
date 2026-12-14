@@ -1,0 +1,254 @@
+{
+  "url": "https://www.okado.app",
+  "capturedAt": "2026-12-02T17:31:55.289Z",
+  "viewportSizes": [
+    [
+      1920,
+      1080
+    ],
+    [
+      1440,
+      1000
+    ],
+    [
+      1280,
+      900
+    ],
+    [
+      1024,
+      900
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      760
+    ]
+  ],
+  "sections": [
+    {
+      "index": 0,
+      "tag": "section",
+      "id": null,
+      "heading": "Donnez à vos clients une bonne raison de revenir.",
+      "className": "vXsdPq_container vXsdPq_hero"
+    },
+    {
+      "index": 1,
+      "tag": "section",
+      "id": "demo",
+      "heading": "Essayez le parcours de vos clients",
+      "className": "vXsdPq_demo"
+    },
+    {
+      "index": 2,
+      "tag": "section",
+      "id": "modeles",
+      "heading": "Un jeu qui ressemble à votre établissement.",
+      "className": "vXsdPq_container vXsdPq_section vXsdPq_gallerySection"
+    },
+    {
+      "index": 3,
+      "tag": "section",
+      "id": "fonctionnalites",
+      "heading": "Pas d’idée de cadeau ? On vous aide.",
+      "className": "vXsdPq_gifts vXsdPq_section"
+    },
+    {
+      "index": 4,
+      "tag": "section",
+      "id": "cas-usage",
+      "heading": "Votre activité. Vos clients. Votre jeu.",
+      "className": "vXsdPq_section vXsdPq_container"
+    },
+    {
+      "index": 5,
+      "tag": "section",
+      "id": "suivi",
+      "heading": "Vos jeux, vos gains. Vous gardez la main.",
+      "className": "vXsdPq_section vXsdPq_tracking"
+    },
+    {
+      "index": 6,
+      "tag": "section",
+      "id": "tarifs",
+      "heading": "Une offre simple. Des coûts explicites.",
+      "className": "vXsdPq_container vXsdPq_section"
+    },
+    {
+      "index": 7,
+      "tag": "section",
+      "id": "faq",
+      "heading": "Les réponses avant de vous lancer.",
+      "className": "vXsdPq_container vXsdPq_section vXsdPq_faq"
+    },
+    {
+      "index": 8,
+      "tag": "section",
+      "id": null,
+      "heading": "Prêt à donner une nouvelle raison de revenir à vos clients ?",
+      "className": "vXsdPq_container pb-16"
+    }
+  ],
+  "consentPreferencesRendered": true,
+  "consentPreferencesVisible": true,
+  "pageErrors": [],
+  "screenshots": [
+    {
+      "file": "homepage-1920-full.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 425326
+    },
+    {
+      "file": "homepage-1440-full.webp",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 418538
+    },
+    {
+      "file": "homepage-1280-full.webp",
+      "width": 1280,
+      "height": 900,
+      "bytes": 416492
+    },
+    {
+      "file": "homepage-1024-full.webp",
+      "width": 1024,
+      "height": 900,
+      "bytes": 424008
+    },
+    {
+      "file": "homepage-768-full.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 398708
+    },
+    {
+      "file": "homepage-390-full.webp",
+      "width": 390,
+      "height": 844,
+      "bytes": 355334
+    },
+    {
+      "file": "homepage-320-full.webp",
+      "width": 320,
+      "height": 760,
+      "bytes": 331014
+    },
+    {
+      "file": "section-01-1440.webp",
+      "width": 1440,
+      "section": "Donnez à vos clients une bonne raison de revenir.",
+      "bytes": 25288
+    },
+    {
+      "file": "section-02-1440.webp",
+      "width": 1440,
+      "section": "Essayez le parcours de vos clients",
+      "bytes": 69906
+    },
+    {
+      "file": "section-03-1440.webp",
+      "width": 1440,
+      "section": "Un jeu qui ressemble à votre établissement.",
+      "bytes": 69008
+    },
+    {
+      "file": "section-04-1440.webp",
+      "width": 1440,
+      "section": "Pas d’idée de cadeau ? On vous aide.",
+      "bytes": 63422
+    },
+    {
+      "file": "section-05-1440.webp",
+      "width": 1440,
+      "section": "Votre activité. Vos clients. Votre jeu.",
+      "bytes": 104216
+    },
+    {
+      "file": "section-06-1440.webp",
+      "width": 1440,
+      "section": "Vos jeux, vos gains. Vous gardez la main.",
+      "bytes": 62464
+    },
+    {
+      "file": "section-07-1440.webp",
+      "width": 1440,
+      "section": "Une offre simple. Des coûts explicites.",
+      "bytes": 37908
+    },
+    {
+      "file": "section-08-1440.webp",
+      "width": 1440,
+      "section": "Les réponses avant de vous lancer.",
+      "bytes": 41528
+    },
+    {
+      "file": "section-09-1440.webp",
+      "width": 1440,
+      "section": "Prêt à donner une nouvelle raison de revenir à vos clients ?",
+      "bytes": 12032
+    },
+    {
+      "file": "section-01-390.webp",
+      "width": 390,
+      "section": "Donnez à vos clients une bonne raison de revenir.",
+      "bytes": 22360
+    },
+    {
+      "file": "section-02-390.webp",
+      "width": 390,
+      "section": "Essayez le parcours de vos clients",
+      "bytes": 59518
+    },
+    {
+      "file": "section-03-390.webp",
+      "width": 390,
+      "section": "Un jeu qui ressemble à votre établissement.",
+      "bytes": 68570
+    },
+    {
+      "file": "section-04-390.webp",
+      "width": 390,
+      "section": "Pas d’idée de cadeau ? On vous aide.",
+      "bytes": 50474
+    },
+    {
+      "file": "section-05-390.webp",
+      "width": 390,
+      "section": "Votre activité. Vos clients. Votre jeu.",
+      "bytes": 79352
+    },
+    {
+      "file": "section-06-390.webp",
+      "width": 390,
+      "section": "Vos jeux, vos gains. Vous gardez la main.",
+      "bytes": 41286
+    },
+    {
+      "file": "section-07-390.webp",
+      "width": 390,
+      "section": "Une offre simple. Des coûts explicites.",
+      "bytes": 30396
+    },
+    {
+      "file": "section-08-390.webp",
+      "width": 390,
+      "section": "Les réponses avant de vous lancer.",
+      "bytes": 36472
+    },
+    {
+      "file": "section-09-390.webp",
+      "width": 390,
+      "section": "Prêt à donner une nouvelle raison de revenir à vos clients ?",
+      "bytes": 16416
+    }
+  ]
+}

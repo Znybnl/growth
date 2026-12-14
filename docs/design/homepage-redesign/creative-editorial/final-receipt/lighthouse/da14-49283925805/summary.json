@@ -1,0 +1,1100 @@
+{
+  "first-visit/mobile/production": {
+    "performance": {
+      "median": 95,
+      "min": 94,
+      "max": 95,
+      "n": 5
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "fcpMs": {
+      "median": 1062,
+      "min": 1058.57,
+      "max": 1071.17,
+      "n": 5
+    },
+    "lcpMs": {
+      "median": 2837,
+      "min": 2832.57,
+      "max": 2864.17,
+      "n": 5
+    },
+    "lcpTimeToFirstByteMs": {
+      "median": 456,
+      "min": 454,
+      "max": 461,
+      "n": 5
+    },
+    "lcpResourceLoadDelayMs": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+    },
+    "lcpResourceLoadDurationMs": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+    },
+    "lcpElementRenderDelayMs": {
+      "median": 2381,
+      "min": 2378.12,
+      "max": 2403.17,
+      "n": 5
+    },
+    "tbtMs": {
+      "median": 101,
+      "min": 97,
+      "max": 115.5,
+      "n": 5
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "transferBytes": {
+      "median": 382327,
+      "min": 382327,
+      "max": 382327,
+      "n": 5
+    },
+    "html": {
+      "median": 22080,
+      "min": 22080,
+      "max": 22080,
+      "n": 5
+    },
+    "css": {
+      "median": 21315,
+      "min": 21315,
+      "max": 21315,
+      "n": 5
+    },
+    "javascript": {
+      "median": 278196,
+      "min": 278196,
+      "max": 278196,
+      "n": 5
+    },
+    "fonts": {
+      "median": 48560,
+      "min": 48560,
+      "max": 48560,
+      "n": 5
+    },
+    "images": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "other": {
+      "median": 12176,
+      "min": 12176,
+      "max": 12176,
+      "n": 5
+    },
+    "requests": {
+      "median": 18,
+      "min": 18,
+      "max": 18,
+      "n": 5
+    }
+  },
+  "first-visit/mobile/before-optimization": {
+    "performance": {
+      "median": 86,
+      "min": 86,
+      "max": 89,
+      "n": 5
+    },
+    "accessibility": {
+      "median": 97,
+      "min": 97,
+      "max": 97,
+      "n": 5
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "fcpMs": {
+      "median": 1512.38,
+      "min": 1510.21,
+      "max": 1517.89,
+      "n": 5
+    },
+    "lcpMs": {
+      "median": 3990.84,
+      "min": 3543.57,
+      "max": 4002.99,
+      "n": 5
+    },
+    "lcpTimeToFirstByteMs": {
+      "median": 456,
+      "min": 455,
+      "max": 459,
+      "n": 5
+    },
+    "lcpResourceLoadDelayMs": {
+      "median": 998,
+      "min": 683,
+      "max": 1240,
+      "n": 5
+    },
+    "lcpResourceLoadDurationMs": {
+      "median": 1378,
+      "min": 1067,
+      "max": 1614,
+      "n": 5
+    },
+    "lcpElementRenderDelayMs": {
+      "median": 711.57,
+      "min": 693.99,
+      "max": 1793.82,
+      "n": 5
+    },
+    "tbtMs": {
+      "median": 121.5,
+      "min": 96.5,
+      "max": 137.5,
+      "n": 5
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "transferBytes": {
+      "median": 564264,
+      "min": 564264,
+      "max": 564264,
+      "n": 5
+    },
+    "html": {
+      "median": 45772,
+      "min": 45772,
+      "max": 45772,
+      "n": 5
+    },
+    "css": {
+      "median": 42264,
+      "min": 42264,
+      "max": 42264,
+      "n": 5
+    },
+    "javascript": {
+      "median": 288754,
+      "min": 288754,
+      "max": 288754,
+      "n": 5
+    },
+    "fonts": {
+      "median": 100172,
+      "min": 100172,
+      "max": 100172,
+      "n": 5
+    },
+    "images": {
+      "median": 65684,
+      "min": 65684,
+      "max": 65684,
+      "n": 5
+    },
+    "other": {
+      "median": 21618,
+      "min": 21618,
+      "max": 21618,
+      "n": 5
+    },
+    "requests": {
+      "median": 25,
+      "min": 25,
+      "max": 25,
+      "n": 5
+    }
+  },
+  "first-visit/mobile/candidate": {
+    "performance": {
+      "median": 89,
+      "min": 89,
+      "max": 93,
+      "n": 5
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "fcpMs": {
+      "median": 1364.58,
+      "min": 1362.63,
+      "max": 1368.6,
+      "n": 5
+    },
+    "lcpMs": {
+      "median": 3588.87,
+      "min": 3020.38,
+      "max": 3617.9,
+      "n": 5
+    },
+    "lcpTimeToFirstByteMs": {
+      "median": 457,
+      "min": 456,
+      "max": 459,
+      "n": 5
+    },
+    "lcpResourceLoadDelayMs": {
+      "median": 791,
+      "min": 617,
+      "max": 1116,
+      "n": 5
+    },
+    "lcpResourceLoadDurationMs": {
+      "median": 1022,
+      "min": 875,
+      "max": 1455,
+      "n": 5
+    },
+    "lcpElementRenderDelayMs": {
+      "median": 750.38,
+      "min": 196.41,
+      "max": 1666.9,
+      "n": 5
+    },
+    "tbtMs": {
+      "median": 106.5,
+      "min": 97.5,
+      "max": 113,
+      "n": 5
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "transferBytes": {
+      "median": 511874,
+      "min": 511874,
+      "max": 511874,
+      "n": 5
+    },
+    "html": {
+      "median": 45679,
+      "min": 45679,
+      "max": 45679,
+      "n": 5
+    },
+    "css": {
+      "median": 41724,
+      "min": 41724,
+      "max": 41724,
+      "n": 5
+    },
+    "javascript": {
+      "median": 288914,
+      "min": 288914,
+      "max": 288914,
+      "n": 5
+    },
+    "fonts": {
+      "median": 73392,
+      "min": 73392,
+      "max": 73392,
+      "n": 5
+    },
+    "images": {
+      "median": 40535,
+      "min": 40535,
+      "max": 40535,
+      "n": 5
+    },
+    "other": {
+      "median": 21630,
+      "min": 21630,
+      "max": 21630,
+      "n": 5
+    },
+    "requests": {
+      "median": 23,
+      "min": 23,
+      "max": 23,
+      "n": 5
+    }
+  },
+  "first-visit/desktop/production": {
+    "performance": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "fcpMs": {
+      "median": 291.77,
+      "min": 290.08,
+      "max": 294.06,
+      "n": 5
+    },
+    "lcpMs": {
+      "median": 627.77,
+      "min": 621.4,
+      "max": 633.06,
+      "n": 5
+    },
+    "lcpTimeToFirstByteMs": {
+      "median": 126,
+      "min": 125,
+      "max": 127,
+      "n": 5
+    },
+    "lcpResourceLoadDelayMs": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+    },
+    "lcpResourceLoadDurationMs": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+    },
+    "lcpElementRenderDelayMs": {
+      "median": 501.77,
+      "min": 495.4,
+      "max": 506.08,
+      "n": 5
+    },
+    "tbtMs": {
+      "median": 0,
+      "min": 0,
+      "max": 4.5,
+      "n": 5
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "transferBytes": {
+      "median": 485998,
+      "min": 485998,
+      "max": 486004,
+      "n": 5
+    },
+    "html": {
+      "median": 22080,
+      "min": 22080,
+      "max": 22080,
+      "n": 5
+    },
+    "css": {
+      "median": 21315,
+      "min": 21315,
+      "max": 21315,
+      "n": 5
+    },
+    "javascript": {
+      "median": 313228,
+      "min": 313228,
+      "max": 313228,
+      "n": 5
+    },
+    "fonts": {
+      "median": 48560,
+      "min": 48560,
+      "max": 48560,
+      "n": 5
+    },
+    "images": {
+      "median": 39872,
+      "min": 39872,
+      "max": 39878,
+      "n": 5
+    },
+    "other": {
+      "median": 40943,
+      "min": 40943,
+      "max": 40943,
+      "n": 5
+    },
+    "requests": {
+      "median": 37,
+      "min": 37,
+      "max": 37,
+      "n": 5
+    }
+  },
+  "first-visit/desktop/before-optimization": {
+    "performance": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "fcpMs": {
+      "median": 374.47,
+      "min": 369.77,
+      "max": 376.14,
+      "n": 5
+    },
+    "lcpMs": {
+      "median": 782.93,
+      "min": 774.5,
+      "max": 794.28,
+      "n": 5
+    },
+    "lcpTimeToFirstByteMs": {
+      "median": 127,
+      "min": 125,
+      "max": 128,
+      "n": 5
+    },
+    "lcpResourceLoadDelayMs": {
+      "median": 138,
+      "min": 125,
+      "max": 222,
+      "n": 5
+    },
+    "lcpResourceLoadDurationMs": {
+      "median": 239,
+      "min": 229,
+      "max": 552,
+      "n": 5
+    },
+    "lcpElementRenderDelayMs": {
+      "median": 280.49,
+      "min": 94.5,
+      "max": 303.53,
+      "n": 4
+    },
+    "tbtMs": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "transferBytes": {
+      "median": 549715,
+      "min": 549715,
+      "max": 549716,
+      "n": 5
+    },
+    "html": {
+      "median": 45772,
+      "min": 45772,
+      "max": 45772,
+      "n": 5
+    },
+    "css": {
+      "median": 42264,
+      "min": 42264,
+      "max": 42264,
+      "n": 5
+    },
+    "javascript": {
+      "median": 288754,
+      "min": 288754,
+      "max": 288754,
+      "n": 5
+    },
+    "fonts": {
+      "median": 100172,
+      "min": 100172,
+      "max": 100172,
+      "n": 5
+    },
+    "images": {
+      "median": 51135,
+      "min": 51135,
+      "max": 51136,
+      "n": 5
+    },
+    "other": {
+      "median": 21618,
+      "min": 21618,
+      "max": 21618,
+      "n": 5
+    },
+    "requests": {
+      "median": 25,
+      "min": 25,
+      "max": 25,
+      "n": 5
+    }
+  },
+  "first-visit/desktop/candidate": {
+    "performance": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "fcpMs": {
+      "median": 333.73,
+      "min": 330.69,
+      "max": 336.98,
+      "n": 5
+    },
+    "lcpMs": {
+      "median": 775.03,
+      "min": 773.5,
+      "max": 787.59,
+      "n": 5
+    },
+    "lcpTimeToFirstByteMs": {
+      "median": 127,
+      "min": 125,
+      "max": 128,
+      "n": 5
+    },
+    "lcpResourceLoadDelayMs": {
+      "median": 158,
+      "min": 126,
+      "max": 267,
+      "n": 5
+    },
+    "lcpResourceLoadDurationMs": {
+      "median": 231,
+      "min": 181,
+      "max": 339,
+      "n": 5
+    },
+    "lcpElementRenderDelayMs": {
+      "median": 252.46,
+      "min": 41.84,
+      "max": 340.5,
+      "n": 5
+    },
+    "tbtMs": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "transferBytes": {
+      "median": 519334,
+      "min": 519334,
+      "max": 519334,
+      "n": 5
+    },
+    "html": {
+      "median": 45679,
+      "min": 45679,
+      "max": 45679,
+      "n": 5
+    },
+    "css": {
+      "median": 41724,
+      "min": 41724,
+      "max": 41724,
+      "n": 5
+    },
+    "javascript": {
+      "median": 288914,
+      "min": 288914,
+      "max": 288914,
+      "n": 5
+    },
+    "fonts": {
+      "median": 73392,
+      "min": 73392,
+      "max": 73392,
+      "n": 5
+    },
+    "images": {
+      "median": 47995,
+      "min": 47995,
+      "max": 47995,
+      "n": 5
+    },
+    "other": {
+      "median": 21630,
+      "min": 21630,
+      "max": 21630,
+      "n": 5
+    },
+    "requests": {
+      "median": 23,
+      "min": 23,
+      "max": 23,
+      "n": 5
+    }
+  },
+  "consent-rejected-diagnostic/mobile/production": {
+    "performance": {
+      "median": 95,
+      "min": 95,
+      "max": 95,
+      "n": 3
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "fcpMs": {
+      "median": 1061.12,
+      "min": 1059.25,
+      "max": 1062.6,
+      "n": 3
+    },
+    "lcpMs": {
+      "median": 2842.6,
+      "min": 2814.25,
+      "max": 2851.12,
+      "n": 3
+    },
+    "lcpTimeToFirstByteMs": {
+      "median": 456,
+      "min": 455,
+      "max": 456,
+      "n": 3
+    },
+    "lcpResourceLoadDelayMs": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+    },
+    "lcpResourceLoadDurationMs": {
+      "median": null,
+      "min": null,
+      "max": null,
+      "n": 0
+    },
+    "lcpElementRenderDelayMs": {
+      "median": 2386.6,
+      "min": 2359.25,
+      "max": 2395.12,
+      "n": 3
+    },
+    "tbtMs": {
+      "median": 106,
+      "min": 78,
+      "max": 113.5,
+      "n": 3
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 3
+    },
+    "transferBytes": {
+      "median": 382327,
+      "min": 382327,
+      "max": 382327,
+      "n": 3
+    },
+    "html": {
+      "median": 22080,
+      "min": 22080,
+      "max": 22080,
+      "n": 3
+    },
+    "css": {
+      "median": 21315,
+      "min": 21315,
+      "max": 21315,
+      "n": 3
+    },
+    "javascript": {
+      "median": 278196,
+      "min": 278196,
+      "max": 278196,
+      "n": 3
+    },
+    "fonts": {
+      "median": 48560,
+      "min": 48560,
+      "max": 48560,
+      "n": 3
+    },
+    "images": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 3
+    },
+    "other": {
+      "median": 12176,
+      "min": 12176,
+      "max": 12176,
+      "n": 3
+    },
+    "requests": {
+      "median": 18,
+      "min": 18,
+      "max": 18,
+      "n": 3
+    }
+  },
+  "consent-rejected-diagnostic/mobile/before-optimization": {
+    "performance": {
+      "median": 91,
+      "min": 86,
+      "max": 91,
+      "n": 3
+    },
+    "accessibility": {
+      "median": 97,
+      "min": 97,
+      "max": 97,
+      "n": 3
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "fcpMs": {
+      "median": 1511.74,
+      "min": 1510.41,
+      "max": 1512.57,
+      "n": 3
+    },
+    "lcpMs": {
+      "median": 3317.61,
+      "min": 3315.61,
+      "max": 3963.86,
+      "n": 3
+    },
+    "lcpTimeToFirstByteMs": {
+      "median": 456,
+      "min": 455,
+      "max": 456,
+      "n": 3
+    },
+    "lcpResourceLoadDelayMs": {
+      "median": 1129,
+      "min": 675,
+      "max": 1197,
+      "n": 3
+    },
+    "lcpResourceLoadDurationMs": {
+      "median": 1536,
+      "min": 963,
+      "max": 1618,
+      "n": 3
+    },
+    "lcpElementRenderDelayMs": {
+      "median": 692.86,
+      "min": 195.61,
+      "max": 1223.61,
+      "n": 3
+    },
+    "tbtMs": {
+      "median": 110,
+      "min": 92.5,
+      "max": 116,
+      "n": 3
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 3
+    },
+    "transferBytes": {
+      "median": 564264,
+      "min": 564264,
+      "max": 564264,
+      "n": 3
+    },
+    "html": {
+      "median": 45772,
+      "min": 45772,
+      "max": 45772,
+      "n": 3
+    },
+    "css": {
+      "median": 42264,
+      "min": 42264,
+      "max": 42264,
+      "n": 3
+    },
+    "javascript": {
+      "median": 288754,
+      "min": 288754,
+      "max": 288754,
+      "n": 3
+    },
+    "fonts": {
+      "median": 100172,
+      "min": 100172,
+      "max": 100172,
+      "n": 3
+    },
+    "images": {
+      "median": 65684,
+      "min": 65684,
+      "max": 65684,
+      "n": 3
+    },
+    "other": {
+      "median": 21618,
+      "min": 21618,
+      "max": 21618,
+      "n": 3
+    },
+    "requests": {
+      "median": 25,
+      "min": 25,
+      "max": 25,
+      "n": 3
+    }
+  },
+  "consent-rejected-diagnostic/mobile/candidate": {
+    "performance": {
+      "median": 89,
+      "min": 89,
+      "max": 94,
+      "n": 3
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "fcpMs": {
+      "median": 1362.82,
+      "min": 1360.23,
+      "max": 1365.3,
+      "n": 3
+    },
+    "lcpMs": {
+      "median": 3585.34,
+      "min": 3022.95,
+      "max": 3609.23,
+      "n": 3
+    },
+    "lcpTimeToFirstByteMs": {
+      "median": 456,
+      "min": 455,
+      "max": 458,
+      "n": 3
+    },
+    "lcpResourceLoadDelayMs": {
+      "median": 945,
+      "min": 895,
+      "max": 1092,
+      "n": 3
+    },
+    "lcpResourceLoadDurationMs": {
+      "median": 1332,
+      "min": 1227,
+      "max": 1384,
+      "n": 3
+    },
+    "lcpElementRenderDelayMs": {
+      "median": 677.23,
+      "min": 442.95,
+      "max": 853.34,
+      "n": 3
+    },
+    "tbtMs": {
+      "median": 92.5,
+      "min": 91,
+      "max": 111,
+      "n": 3
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 3
+    },
+    "transferBytes": {
+      "median": 511874,
+      "min": 511874,
+      "max": 511874,
+      "n": 3
+    },
+    "html": {
+      "median": 45679,
+      "min": 45679,
+      "max": 45679,
+      "n": 3
+    },
+    "css": {
+      "median": 41724,
+      "min": 41724,
+      "max": 41724,
+      "n": 3
+    },
+    "javascript": {
+      "median": 288914,
+      "min": 288914,
+      "max": 288914,
+      "n": 3
+    },
+    "fonts": {
+      "median": 73392,
+      "min": 73392,
+      "max": 73392,
+      "n": 3
+    },
+    "images": {
+      "median": 40535,
+      "min": 40535,
+      "max": 40535,
+      "n": 3
+    },
+    "other": {
+      "median": 21630,
+      "min": 21630,
+      "max": 21630,
+      "n": 3
+    },
+    "requests": {
+      "median": 23,
+      "min": 23,
+      "max": 23,
+      "n": 3
+    }
+  }
+}

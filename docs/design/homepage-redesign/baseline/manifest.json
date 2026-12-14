@@ -1,0 +1,330 @@
+{
+  "url": "https://okado-index-fmoom8a83-pierrehbrunelle-8100s-projects.vercel.app",
+  "capturedAt": "2026-12-02T17:25:17.579Z",
+  "viewportSizes": [
+    [
+      1920,
+      1080
+    ],
+    [
+      1440,
+      1000
+    ],
+    [
+      1280,
+      900
+    ],
+    [
+      1024,
+      900
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      760
+    ]
+  ],
+  "sections": [
+    {
+      "index": 0,
+      "tag": "section",
+      "id": null,
+      "heading": "Faites jouer vos clients. Donnez-leur envie de revenir.",
+      "className": "vXsdPq_container vXsdPq_hero"
+    },
+    {
+      "index": 1,
+      "tag": "aside",
+      "id": null,
+      "heading": "Réassurance",
+      "className": "vXsdPq_trustBar"
+    },
+    {
+      "index": 2,
+      "tag": "section",
+      "id": "benefices",
+      "heading": "Bien plus qu’un jeu. Un atout pour votre commerce.",
+      "className": "vXsdPq_benefits"
+    },
+    {
+      "index": 3,
+      "tag": "section",
+      "id": "fonctionnement",
+      "heading": "Votre premier jeu en quatre étapes.",
+      "className": "vXsdPq_section vXsdPq_container"
+    },
+    {
+      "index": 4,
+      "tag": "section",
+      "id": "demo",
+      "heading": "À vous de jouer !",
+      "className": "vXsdPq_demo"
+    },
+    {
+      "index": 5,
+      "tag": "section",
+      "id": "modeles",
+      "heading": "Un jeu aussi unique que votre commerce.",
+      "className": "vXsdPq_container vXsdPq_section vXsdPq_gallerySection"
+    },
+    {
+      "index": 6,
+      "tag": "section",
+      "id": "suivi",
+      "heading": "Toute votre opération, sous contrôle.",
+      "className": "vXsdPq_section vXsdPq_tracking"
+    },
+    {
+      "index": 7,
+      "tag": "section",
+      "id": "fonctionnalites",
+      "heading": "Votre budget, vos règles.",
+      "className": "vXsdPq_gifts vXsdPq_section"
+    },
+    {
+      "index": 8,
+      "tag": "section",
+      "id": "cas-usage",
+      "heading": "Pensé pour votre activité.",
+      "className": "vXsdPq_section vXsdPq_container"
+    },
+    {
+      "index": 9,
+      "tag": "section",
+      "id": null,
+      "heading": "Combien d’achats supplémentaires pour rentabiliser Okado ?",
+      "className": "vXsdPq_container vXsdPq_section"
+    },
+    {
+      "index": 10,
+      "tag": "section",
+      "id": "tarifs",
+      "heading": "Une offre simple. Des coûts explicites.",
+      "className": "vXsdPq_container vXsdPq_section"
+    },
+    {
+      "index": 11,
+      "tag": "section",
+      "id": "faq",
+      "heading": "Tout savoir avant de vous lancer.",
+      "className": "vXsdPq_container vXsdPq_section vXsdPq_faq"
+    },
+    {
+      "index": 12,
+      "tag": "section",
+      "id": null,
+      "heading": "Quel jeu allez-vous proposer à vos clients ?",
+      "className": "vXsdPq_container pb-16"
+    }
+  ],
+  "consentPreferencesRendered": false,
+  "consentPreferencesVisible": false,
+  "pageErrors": [],
+  "screenshots": [
+    {
+      "file": "homepage-1920-full.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 574494
+    },
+    {
+      "file": "homepage-1440-full.webp",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 564050
+    },
+    {
+      "file": "homepage-1280-full.webp",
+      "width": 1280,
+      "height": 900,
+      "bytes": 560560
+    },
+    {
+      "file": "homepage-1024-full.webp",
+      "width": 1024,
+      "height": 900,
+      "bytes": 538166
+    },
+    {
+      "file": "homepage-768-full.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 502352
+    },
+    {
+      "file": "homepage-390-full.webp",
+      "width": 390,
+      "height": 844,
+      "bytes": 487200
+    },
+    {
+      "file": "homepage-320-full.webp",
+      "width": 320,
+      "height": 760,
+      "bytes": 455230
+    },
+    {
+      "file": "section-01-1440.webp",
+      "width": 1440,
+      "section": "Faites jouer vos clients. Donnez-leur envie de revenir.",
+      "bytes": 56268
+    },
+    {
+      "file": "section-02-1440.webp",
+      "width": 1440,
+      "section": "Réassurance",
+      "bytes": 5110
+    },
+    {
+      "file": "section-03-1440.webp",
+      "width": 1440,
+      "section": "Bien plus qu’un jeu. Un atout pour votre commerce.",
+      "bytes": 64376
+    },
+    {
+      "file": "section-04-1440.webp",
+      "width": 1440,
+      "section": "Votre premier jeu en quatre étapes.",
+      "bytes": 53458
+    },
+    {
+      "file": "section-05-1440.webp",
+      "width": 1440,
+      "section": "À vous de jouer !",
+      "bytes": 36320
+    },
+    {
+      "file": "section-06-1440.webp",
+      "width": 1440,
+      "section": "Un jeu aussi unique que votre commerce.",
+      "bytes": 45432
+    },
+    {
+      "file": "section-07-1440.webp",
+      "width": 1440,
+      "section": "Toute votre opération, sous contrôle.",
+      "bytes": 62606
+    },
+    {
+      "file": "section-08-1440.webp",
+      "width": 1440,
+      "section": "Votre budget, vos règles.",
+      "bytes": 42812
+    },
+    {
+      "file": "section-09-1440.webp",
+      "width": 1440,
+      "section": "Pensé pour votre activité.",
+      "bytes": 67784
+    },
+    {
+      "file": "section-10-1440.webp",
+      "width": 1440,
+      "section": "Combien d’achats supplémentaires pour rentabiliser Okado ?",
+      "bytes": 40090
+    },
+    {
+      "file": "section-11-1440.webp",
+      "width": 1440,
+      "section": "Une offre simple. Des coûts explicites.",
+      "bytes": 25512
+    },
+    {
+      "file": "section-12-1440.webp",
+      "width": 1440,
+      "section": "Tout savoir avant de vous lancer.",
+      "bytes": 34656
+    },
+    {
+      "file": "section-13-1440.webp",
+      "width": 1440,
+      "section": "Quel jeu allez-vous proposer à vos clients ?",
+      "bytes": 12888
+    },
+    {
+      "file": "section-01-390.webp",
+      "width": 390,
+      "section": "Faites jouer vos clients. Donnez-leur envie de revenir.",
+      "bytes": 36866
+    },
+    {
+      "file": "section-02-390.webp",
+      "width": 390,
+      "section": "Réassurance",
+      "bytes": 4938
+    },
+    {
+      "file": "section-03-390.webp",
+      "width": 390,
+      "section": "Bien plus qu’un jeu. Un atout pour votre commerce.",
+      "bytes": 59590
+    },
+    {
+      "file": "section-04-390.webp",
+      "width": 390,
+      "section": "Votre premier jeu en quatre étapes.",
+      "bytes": 46348
+    },
+    {
+      "file": "section-05-390.webp",
+      "width": 390,
+      "section": "À vous de jouer !",
+      "bytes": 33386
+    },
+    {
+      "file": "section-06-390.webp",
+      "width": 390,
+      "section": "Un jeu aussi unique que votre commerce.",
+      "bytes": 43280
+    },
+    {
+      "file": "section-07-390.webp",
+      "width": 390,
+      "section": "Toute votre opération, sous contrôle.",
+      "bytes": 52232
+    },
+    {
+      "file": "section-08-390.webp",
+      "width": 390,
+      "section": "Votre budget, vos règles.",
+      "bytes": 39146
+    },
+    {
+      "file": "section-09-390.webp",
+      "width": 390,
+      "section": "Pensé pour votre activité.",
+      "bytes": 62116
+    },
+    {
+      "file": "section-10-390.webp",
+      "width": 390,
+      "section": "Combien d’achats supplémentaires pour rentabiliser Okado ?",
+      "bytes": 33754
+    },
+    {
+      "file": "section-11-390.webp",
+      "width": 390,
+      "section": "Une offre simple. Des coûts explicites.",
+      "bytes": 22226
+    },
+    {
+      "file": "section-12-390.webp",
+      "width": 390,
+      "section": "Tout savoir avant de vous lancer.",
+      "bytes": 31110
+    },
+    {
+      "file": "section-13-390.webp",
+      "width": 390,
+      "section": "Quel jeu allez-vous proposer à vos clients ?",
+      "bytes": 11948
+    }
+  ]
+}

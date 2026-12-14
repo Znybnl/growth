@@ -1,0 +1,16 @@
+import { chromium } from "playwright";
+import { mkdir, writeFile } from "node:fs/promises";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+const here=dirname(fileURLToPath(import.meta.url));
+const url=process.env.OKADO_PREVIEW_URL;
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:1440,height:1000}});
+await page.goto(url,{waitUntil:"domcontentloaded",timeout:60000});
+await page.waitForSelector("main section");
+await page.evaluate(()=>document.fonts.ready);
+const sections=await page.locator("main > section, main > aside").evaluateAll(nodes=>nodes.map((n,i)=>({i:i+1,heading:n.querySelector("h1,h2,h3")?.innerText?.trim()||"Réassurance",text:n.innerText.trim()})));
+const md="# Copie actuelle de l’accueil (référence PR #909)\n\nCapture extraite du DOM de la prévisualisation, sans réécriture. Source : "+new URL(url).origin+".\n\n"+sections.map(s=>"## "+s.i+". "+s.heading+"\n\n"+s.text.split("\n").map(x=>x.trim()).filter(Boolean).join("\n\n")+"\n").join("\n");
+await writeFile(resolve(here,"../current-copy.md"),md);
+await browser.close();
+console.log(JSON.stringify({sections:sections.length,bytes:Buffer.byteLength(md)}));

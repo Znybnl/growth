@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { accountConnectionFaq } from "../src/lib/marketing-faqs";
+import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
 for (const route of ["/", "/restaurants", "/instituts-beaute", "/agences-voyages"]) {
-  test(`${route}: identité, CTA, FAQ et navigation sans débordement`, async ({ page }, testInfo) => {
+  test(`${route}: identité, CTA, FAQ et navigation sans débordement`, async ({ page, context, baseURL }, testInfo) => {
+    await context.addCookies([{
+      name: ANALYTICS_CONSENT_COOKIE,
+      value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })),
+      url: baseURL!,
+    }]);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const response = await page.goto(route);
@@ -17,12 +23,19 @@ for (const route of ["/", "/restaurants", "/instituts-beaute", "/agences-voyages
     await expect(headerCta).toHaveCSS("color", "rgb(255, 255, 255)");
     expect(await headerCta.getAttribute("href")).toMatch(/^https:\/\/app\.okado\.app\/inscription$/);
 
-    // Check every CTA (including the one on the dark Beauty section), not just the header.
-    for (const cta of await page.locator('a[href$="/inscription"][class*="bg-"]').all()) {
+    // Standard signup CTAs use white on Okado violet. The homepage's inverse
+    // pricing card deliberately uses prune text on the acid CTA background.
+    const standardCtas = page.locator('a[href$="/inscription"][class*="bg-"]:not([class*="pricePrimary"]):not([class*="finalPrimary"])');
+    for (const cta of await standardCtas.all()) {
       await expect(cta).toHaveCSS("color", "rgb(255, 255, 255)");
       if (route === "/instituts-beaute") {
         await expect(cta).toHaveCSS("background-color", "rgb(108, 0, 246)");
       }
+    }
+    const inverseCtas = page.locator('a[href$="/inscription"][class*="pricePrimary"], a[href$="/inscription"][class*="finalPrimary"]');
+    for (const cta of await inverseCtas.all()) {
+      await expect(cta).toHaveCSS("background-color", "rgb(223, 255, 101)");
+      await expect(cta).toHaveCSS("color", "rgb(33, 19, 38)");
     }
     if (route === "/instituts-beaute") {
       await expect(page.locator("footer svg.lucide-star")).toBeVisible();
@@ -77,9 +90,15 @@ test("Beauté : survol, focus clavier et CTA secondaire lisibles", async ({ page
   await expect(cta).toHaveCSS("color", "rgb(255, 255, 255)");
   await page.mouse.move(0, 0);
   await page.locator('header a[aria-label="Retour à l\'accueil Okado"]').focus();
-  // The Blog entry adds a focus stop on desktop; don't hard-code the menu length.
-  const headerLinks = await page.locator("header a:visible").count();
-  for (let index = 0; index < headerLinks && !(await cta.evaluate((element) => element === document.activeElement)); index++) {
+  // Group summaries add focus stops on desktop; don't hard-code the menu length.
+  const headerFocusStops = await page
+    .locator("header a:visible, header summary:visible, header button:visible")
+    .count();
+  for (
+    let index = 0;
+    index < headerFocusStops && !(await cta.evaluate((element) => element === document.activeElement));
+    index++
+  ) {
     await page.keyboard.press("Tab");
   }
   await expect(cta).toBeFocused();

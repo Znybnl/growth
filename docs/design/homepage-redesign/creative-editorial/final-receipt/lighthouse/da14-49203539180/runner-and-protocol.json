@@ -1,0 +1,79 @@
+{
+  "measuredAt": "2026-12-14T03:29:32.650Z",
+  "runner": {
+    "name": "GitHub Actions 1000005739",
+    "image": "ubuntu24",
+    "platform": "linux 7.0.0-1020-azure",
+    "architecture": "x64",
+    "logicalCpus": 4,
+    "totalMemoryBytes": 16760320000,
+    "node": "v22.23.5",
+    "chrome": "Google Chrome for Testing 152.0.7977.82",
+    "lighthouse": "13.4.1",
+    "loadAverageBefore": [
+      2.34,
+      2.58,
+      1.91
+    ],
+    "freeMemoryBytesBefore": 15524368384,
+    "loadAverageAfter": [
+      1.83,
+      1.95,
+      1.82
+    ],
+    "freeMemoryBytesAfter": 14722244608,
+    "measurementCount": 39
+  },
+  "targets": {
+    "production": {
+      "sha": "849ef317189961bc68321503b4db3c70e6ee7975"
+    },
+    "before-optimization": {
+      "sha": "487ed672785a1f4f94503638bc46f18665d0df40"
+    },
+    "candidate": {
+      "sha": "db1083f85efc5f4320b3f79c0a066cac7208a608"
+    }
+  },
+  "cache": {
+    "dependencies": "npm ci in isolated checkouts with separate fresh npm cache directories",
+    "nextBuild": "fresh .next directories; no build cache restored",
+    "browser": "Lighthouse launches headless Chrome with a dynamically assigned debugging port and a fresh isolated profile for each audit; storage reset is enabled; main series has no consent decision"
+  },
+  "analytics": {
+    "blockedHosts": [
+      "https://*.posthog.com/*",
+      "https://*.i.posthog.com/*",
+      "https://*.vercel.live/*"
+    ],
+    "mainSeries": "same PostHog and Vercel Live hosts blocked for every target; no consent cookie or decision",
+    "diagnosticSeries": "local synthetic rejected-consent cookie only; same blocked hosts; results kept separate"
+  },
+  "execution": {
+    "mainPassesPerTargetAndProfile": 5,
+    "order": "targets rotate per round within each profile; mobile/desktop pair order alternates each round",
+    "consentDiagnosticPassesPerTarget": 3,
+    "overlappingBuildTestOrCapture": false,
+    "consentProbe": [
+      {
+        "target": "production",
+        "rejectedCookieStored": true,
+        "consentUiHidden": true,
+        "analyticsRequestsBlocked": true
+      },
+      {
+        "target": "before-optimization",
+        "rejectedCookieStored": true,
+        "consentUiHidden": true,
+        "analyticsRequestsBlocked": true
+      },
+      {
+        "target": "candidate",
+        "rejectedCookieStored": true,
+        "consentUiHidden": true,
+        "analyticsRequestsBlocked": true
+      }
+    ]
+  },
+  "completedAt": "2026-12-14T03:37:44.913Z"
+}

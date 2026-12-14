@@ -1,0 +1,884 @@
+{
+  "first-visit/mobile/production": {
+    "performance": {
+      "median": 88,
+      "min": 64,
+      "max": 93,
+      "n": 5
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "fcpMs": {
+      "median": 1061.66,
+      "min": 1060.86,
+      "max": 1068.96,
+      "n": 5
+    },
+    "lcpMs": {
+      "median": 2880.27,
+      "min": 2614.66,
+      "max": 3396.41,
+      "n": 5
+    },
+    "tbtMs": {
+      "median": 226.67,
+      "min": 174,
+      "max": 2006.52,
+      "n": 5
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "transferBytes": {
+      "median": 382340,
+      "min": 382340,
+      "max": 382340,
+      "n": 5
+    },
+    "html": {
+      "median": 22081,
+      "min": 22081,
+      "max": 22081,
+      "n": 5
+    },
+    "css": {
+      "median": 21311,
+      "min": 21311,
+      "max": 21311,
+      "n": 5
+    },
+    "javascript": {
+      "median": 278196,
+      "min": 278196,
+      "max": 278196,
+      "n": 5
+    },
+    "fonts": {
+      "median": 48560,
+      "min": 48560,
+      "max": 48560,
+      "n": 5
+    },
+    "images": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "other": {
+      "median": 12192,
+      "min": 12192,
+      "max": 12192,
+      "n": 5
+    },
+    "requests": {
+      "median": 18,
+      "min": 18,
+      "max": 18,
+      "n": 5
+    }
+  },
+  "first-visit/mobile/before-lot-a": {
+    "performance": {
+      "median": 83,
+      "min": 61,
+      "max": 89,
+      "n": 5
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "fcpMs": {
+      "median": 1214.87,
+      "min": 1209.4,
+      "max": 1217.75,
+      "n": 5
+    },
+    "lcpMs": {
+      "median": 3857.58,
+      "min": 3410.27,
+      "max": 4068.5,
+      "n": 5
+    },
+    "tbtMs": {
+      "median": 268.55,
+      "min": 68.5,
+      "max": 1548.63,
+      "n": 5
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "transferBytes": {
+      "median": 605302,
+      "min": 605302,
+      "max": 605304,
+      "n": 5
+    },
+    "html": {
+      "median": 42730,
+      "min": 42730,
+      "max": 42730,
+      "n": 5
+    },
+    "css": {
+      "median": 37147,
+      "min": 37147,
+      "max": 37147,
+      "n": 5
+    },
+    "javascript": {
+      "median": 287940,
+      "min": 287940,
+      "max": 287940,
+      "n": 5
+    },
+    "fonts": {
+      "median": 100172,
+      "min": 100172,
+      "max": 100172,
+      "n": 5
+    },
+    "images": {
+      "median": 116969,
+      "min": 116969,
+      "max": 116971,
+      "n": 5
+    },
+    "other": {
+      "median": 20344,
+      "min": 20344,
+      "max": 20344,
+      "n": 5
+    },
+    "requests": {
+      "median": 25,
+      "min": 25,
+      "max": 25,
+      "n": 5
+    }
+  },
+  "first-visit/mobile/candidate": {
+    "performance": {
+      "median": 86,
+      "min": 63,
+      "max": 88,
+      "n": 5
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "fcpMs": {
+      "median": 1211.94,
+      "min": 1206.22,
+      "max": 1215.2,
+      "n": 5
+    },
+    "lcpMs": {
+      "median": 3802.88,
+      "min": 3646.48,
+      "max": 3902.81,
+      "n": 5
+    },
+    "tbtMs": {
+      "median": 178.03,
+      "min": 99,
+      "max": 1395.89,
+      "n": 5
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "transferBytes": {
+      "median": 554316,
+      "min": 554316,
+      "max": 554316,
+      "n": 5
+    },
+    "html": {
+      "median": 43129,
+      "min": 43129,
+      "max": 43129,
+      "n": 5
+    },
+    "css": {
+      "median": 37918,
+      "min": 37918,
+      "max": 37918,
+      "n": 5
+    },
+    "javascript": {
+      "median": 287951,
+      "min": 287951,
+      "max": 287951,
+      "n": 5
+    },
+    "fonts": {
+      "median": 100172,
+      "min": 100172,
+      "max": 100172,
+      "n": 5
+    },
+    "images": {
+      "median": 64632,
+      "min": 64632,
+      "max": 64632,
+      "n": 5
+    },
+    "other": {
+      "median": 20514,
+      "min": 20514,
+      "max": 20514,
+      "n": 5
+    },
+    "requests": {
+      "median": 23,
+      "min": 23,
+      "max": 23,
+      "n": 5
+    }
+  },
+  "first-visit/desktop/production": {
+    "performance": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "fcpMs": {
+      "median": 292.59,
+      "min": 288.05,
+      "max": 307.33,
+      "n": 5
+    },
+    "lcpMs": {
+      "median": 630.74,
+      "min": 614.57,
+      "max": 658.82,
+      "n": 5
+    },
+    "tbtMs": {
+      "median": 3.5,
+      "min": 0,
+      "max": 19,
+      "n": 5
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "transferBytes": {
+      "median": 486035,
+      "min": 486035,
+      "max": 486035,
+      "n": 5
+    },
+    "html": {
+      "median": 22081,
+      "min": 22081,
+      "max": 22081,
+      "n": 5
+    },
+    "css": {
+      "median": 21311,
+      "min": 21311,
+      "max": 21311,
+      "n": 5
+    },
+    "javascript": {
+      "median": 313228,
+      "min": 313228,
+      "max": 313228,
+      "n": 5
+    },
+    "fonts": {
+      "median": 48560,
+      "min": 48560,
+      "max": 48560,
+      "n": 5
+    },
+    "images": {
+      "median": 39872,
+      "min": 39872,
+      "max": 39872,
+      "n": 5
+    },
+    "other": {
+      "median": 40983,
+      "min": 40983,
+      "max": 40983,
+      "n": 5
+    },
+    "requests": {
+      "median": 37,
+      "min": 37,
+      "max": 37,
+      "n": 5
+    }
+  },
+  "first-visit/desktop/before-lot-a": {
+    "performance": {
+      "median": 99,
+      "min": 94,
+      "max": 100,
+      "n": 5
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "fcpMs": {
+      "median": 501.81,
+      "min": 290.43,
+      "max": 580.63,
+      "n": 5
+    },
+    "lcpMs": {
+      "median": 830.22,
+      "min": 738.86,
+      "max": 929.53,
+      "n": 5
+    },
+    "tbtMs": {
+      "median": 51,
+      "min": 0,
+      "max": 186,
+      "n": 5
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "transferBytes": {
+      "median": 612878,
+      "min": 612878,
+      "max": 612884,
+      "n": 5
+    },
+    "html": {
+      "median": 42730,
+      "min": 42730,
+      "max": 42730,
+      "n": 5
+    },
+    "css": {
+      "median": 37147,
+      "min": 37147,
+      "max": 37147,
+      "n": 5
+    },
+    "javascript": {
+      "median": 287940,
+      "min": 287940,
+      "max": 287940,
+      "n": 5
+    },
+    "fonts": {
+      "median": 100172,
+      "min": 100172,
+      "max": 100172,
+      "n": 5
+    },
+    "images": {
+      "median": 124545,
+      "min": 124545,
+      "max": 124551,
+      "n": 5
+    },
+    "other": {
+      "median": 20344,
+      "min": 20344,
+      "max": 20344,
+      "n": 5
+    },
+    "requests": {
+      "median": 29,
+      "min": 29,
+      "max": 29,
+      "n": 5
+    }
+  },
+  "first-visit/desktop/candidate": {
+    "performance": {
+      "median": 100,
+      "min": 90,
+      "max": 100,
+      "n": 5
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 5
+    },
+    "fcpMs": {
+      "median": 398.33,
+      "min": 294.32,
+      "max": 692.6,
+      "n": 5
+    },
+    "lcpMs": {
+      "median": 777.47,
+      "min": 746.64,
+      "max": 1128.69,
+      "n": 5
+    },
+    "tbtMs": {
+      "median": 27.5,
+      "min": 0,
+      "max": 197.5,
+      "n": 5
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 5
+    },
+    "transferBytes": {
+      "median": 539767,
+      "min": 539767,
+      "max": 539768,
+      "n": 5
+    },
+    "html": {
+      "median": 43129,
+      "min": 43129,
+      "max": 43129,
+      "n": 5
+    },
+    "css": {
+      "median": 37918,
+      "min": 37918,
+      "max": 37918,
+      "n": 5
+    },
+    "javascript": {
+      "median": 287951,
+      "min": 287951,
+      "max": 287951,
+      "n": 5
+    },
+    "fonts": {
+      "median": 100172,
+      "min": 100172,
+      "max": 100172,
+      "n": 5
+    },
+    "images": {
+      "median": 50083,
+      "min": 50083,
+      "max": 50084,
+      "n": 5
+    },
+    "other": {
+      "median": 20514,
+      "min": 20514,
+      "max": 20514,
+      "n": 5
+    },
+    "requests": {
+      "median": 23,
+      "min": 23,
+      "max": 23,
+      "n": 5
+    }
+  },
+  "consent-rejected-diagnostic/mobile/production": {
+    "performance": {
+      "median": 85,
+      "min": 76,
+      "max": 94,
+      "n": 3
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "fcpMs": {
+      "median": 1055.64,
+      "min": 1054.02,
+      "max": 1071.17,
+      "n": 3
+    },
+    "lcpMs": {
+      "median": 2866.64,
+      "min": 2648.34,
+      "max": 3610.02,
+      "n": 3
+    },
+    "tbtMs": {
+      "median": 450,
+      "min": 145.68,
+      "max": 559.99,
+      "n": 3
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 3
+    },
+    "transferBytes": {
+      "median": 382340,
+      "min": 382340,
+      "max": 382340,
+      "n": 3
+    },
+    "html": {
+      "median": 22081,
+      "min": 22081,
+      "max": 22081,
+      "n": 3
+    },
+    "css": {
+      "median": 21311,
+      "min": 21311,
+      "max": 21311,
+      "n": 3
+    },
+    "javascript": {
+      "median": 278196,
+      "min": 278196,
+      "max": 278196,
+      "n": 3
+    },
+    "fonts": {
+      "median": 48560,
+      "min": 48560,
+      "max": 48560,
+      "n": 3
+    },
+    "images": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 3
+    },
+    "other": {
+      "median": 12192,
+      "min": 12192,
+      "max": 12192,
+      "n": 3
+    },
+    "requests": {
+      "median": 18,
+      "min": 18,
+      "max": 18,
+      "n": 3
+    }
+  },
+  "consent-rejected-diagnostic/mobile/before-lot-a": {
+    "performance": {
+      "median": 73,
+      "min": 62,
+      "max": 88,
+      "n": 3
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "fcpMs": {
+      "median": 1208.79,
+      "min": 1205,
+      "max": 1213.59,
+      "n": 3
+    },
+    "lcpMs": {
+      "median": 3883,
+      "min": 3832.58,
+      "max": 4101.19,
+      "n": 3
+    },
+    "tbtMs": {
+      "median": 598.5,
+      "min": 111.2,
+      "max": 1249,
+      "n": 3
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 3
+    },
+    "transferBytes": {
+      "median": 605302,
+      "min": 605302,
+      "max": 605302,
+      "n": 3
+    },
+    "html": {
+      "median": 42730,
+      "min": 42730,
+      "max": 42730,
+      "n": 3
+    },
+    "css": {
+      "median": 37147,
+      "min": 37147,
+      "max": 37147,
+      "n": 3
+    },
+    "javascript": {
+      "median": 287940,
+      "min": 287940,
+      "max": 287940,
+      "n": 3
+    },
+    "fonts": {
+      "median": 100172,
+      "min": 100172,
+      "max": 100172,
+      "n": 3
+    },
+    "images": {
+      "median": 116969,
+      "min": 116969,
+      "max": 116969,
+      "n": 3
+    },
+    "other": {
+      "median": 20344,
+      "min": 20344,
+      "max": 20344,
+      "n": 3
+    },
+    "requests": {
+      "median": 25,
+      "min": 25,
+      "max": 25,
+      "n": 3
+    }
+  },
+  "consent-rejected-diagnostic/mobile/candidate": {
+    "performance": {
+      "median": 77,
+      "min": 64,
+      "max": 81,
+      "n": 3
+    },
+    "accessibility": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "bestPractices": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "seo": {
+      "median": 100,
+      "min": 100,
+      "max": 100,
+      "n": 3
+    },
+    "fcpMs": {
+      "median": 1210.83,
+      "min": 1210.09,
+      "max": 1212.33,
+      "n": 3
+    },
+    "lcpMs": {
+      "median": 3837.65,
+      "min": 3778.17,
+      "max": 3847.65,
+      "n": 3
+    },
+    "tbtMs": {
+      "median": 459.09,
+      "min": 352.96,
+      "max": 1311.84,
+      "n": 3
+    },
+    "cls": {
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "n": 3
+    },
+    "transferBytes": {
+      "median": 554316,
+      "min": 554316,
+      "max": 554316,
+      "n": 3
+    },
+    "html": {
+      "median": 43129,
+      "min": 43129,
+      "max": 43129,
+      "n": 3
+    },
+    "css": {
+      "median": 37918,
+      "min": 37918,
+      "max": 37918,
+      "n": 3
+    },
+    "javascript": {
+      "median": 287951,
+      "min": 287951,
+      "max": 287951,
+      "n": 3
+    },
+    "fonts": {
+      "median": 100172,
+      "min": 100172,
+      "max": 100172,
+      "n": 3
+    },
+    "images": {
+      "median": 64632,
+      "min": 64632,
+      "max": 64632,
+      "n": 3
+    },
+    "other": {
+      "median": 20514,
+      "min": 20514,
+      "max": 20514,
+      "n": 3
+    },
+    "requests": {
+      "median": 23,
+      "min": 23,
+      "max": 23,
+      "n": 3
+    }
+  }
+}

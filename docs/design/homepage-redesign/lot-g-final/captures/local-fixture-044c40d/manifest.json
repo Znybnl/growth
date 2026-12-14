@@ -1,0 +1,25 @@
+{
+  "captureMode": "consent-only",
+  "appCommit": "044c40d856309096b8d2da00683b73450d6593ce",
+  "repositoryCommit": "044c40d856309096b8d2da00683b73450d6593ce",
+  "baseURL": "http://127.0.0.1:3200",
+  "accessProtectedPreview": false,
+  "captureOverride": "Content-visibility forced visible for complete screenshot painting only; no application styles changed.",
+  "errors": [],
+  "results": [
+    {
+      "type": "consent",
+      "consent": "Accepter",
+      "width": 390,
+      "available": true,
+      "screenshot": "consent-accepted-390.jpg"
+    },
+    {
+      "type": "consent",
+      "consent": "Refuser",
+      "width": 320,
+      "available": true,
+      "screenshot": "consent-refused-320.jpg"
+    }
+  ]
+}

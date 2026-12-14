@@ -1,0 +1,217 @@
+/* D+ tokens are activated only on the approved homepage integration. */
+body:has(main.okado-dplus) {
+  --dplus-canvas: #fffcf9;
+  --dplus-sheet: #ffffff;
+  --dplus-lavender: #f4ecff;
+  --dplus-lavender-strong: #e9d8f9;
+  --dplus-plum: #302039;
+  --dplus-ink: #24142a;
+  --dplus-muted: #625368;
+  --dplus-violet: #6c00f6;
+  --dplus-violet-hover: #5700ce;
+  --dplus-champagne: #d8b875;
+  --dplus-success: #28765b;
+  --dplus-border: #b6a6bf;
+  --dplus-focus: var(--dplus-violet);
+  --dplus-foreground: var(--dplus-ink);
+  --dplus-surface: var(--dplus-sheet);
+  --dplus-surface-dark: #4a3654;
+  --dplus-surface-light: #ffffff;
+  --dplus-body-font: var(--font-inter, "Inter"), system-ui, sans-serif;
+  --dplus-display-font: var(--font-dplus-playfair, "Playfair Display"), Georgia, serif;
+  --dplus-container-immersive: 90rem;
+  --dplus-container-standard: 80rem;
+  --dplus-container-editorial: 53.75rem;
+  --dplus-container: var(--dplus-container-standard);
+  --dplus-gutter: clamp(1rem, 3vw, 2rem);
+  --dplus-grid-gap: clamp(0.75rem, 2vw, 1.5rem);
+  --dplus-section: clamp(3rem, 7vw, 7.5rem);
+  --dplus-space-1: 0.25rem;
+  --dplus-space-2: 0.5rem;
+  --dplus-space-3: 0.75rem;
+  --dplus-space-4: 1rem;
+  --dplus-space-5: 1.5rem;
+  --dplus-space-6: 2rem;
+  --dplus-space-7: 3rem;
+  --dplus-space-8: 4rem;
+  --dplus-space-9: 5rem;
+  --dplus-space-10: 6rem;
+  --dplus-space-11: 7.5rem;
+  --dplus-space-12: 9rem;
+  --dplus-radius-control: 0.75rem;
+  --dplus-radius-button: 0.75rem;
+  --dplus-radius-card: 1.125rem;
+  --dplus-radius-composition: 2rem;
+  --dplus-shadow-control: 0 2px 6px rgb(48 32 57 / 0.08);
+  --dplus-shadow-card: 0 12px 30px rgb(48 32 57 / 0.1);
+  --dplus-shadow-hero: 0 24px 56px rgb(48 32 57 / 0.16);
+  --dplus-motion-fast: 150ms;
+  --dplus-motion-standard: 250ms;
+  --dplus-motion-slow: 350ms;
+}
+
+.okado-dplus {
+  --dplus-display-font: var(--font-dplus-playfair, "Playfair Display"), Georgia, serif;
+  color: var(--dplus-foreground);
+  background: var(--dplus-canvas);
+  font-family: var(--dplus-body-font);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.okado-dplus :where(.dplus-container) {
+  width: min(calc(100% - var(--dplus-gutter) - var(--dplus-gutter)), var(--dplus-container));
+  margin-inline: auto;
+}
+
+.okado-dplus :where(.dplus-container--immersive) { --dplus-container: var(--dplus-container-immersive); }
+.okado-dplus :where(.dplus-container--standard) { --dplus-container: var(--dplus-container-standard); }
+.okado-dplus :where(.dplus-container--editorial) { --dplus-container: var(--dplus-container-editorial); }
+.okado-dplus :where(.dplus-section) { padding-block: var(--dplus-section); }
+.okado-dplus :where(.dplus-h1, .dplus-h2) { margin: 0; font-family: var(--dplus-display-font); font-weight: 400; line-height: 1.07; letter-spacing: -0.035em; text-wrap: balance; }
+.okado-dplus :where(.dplus-h1) { font-size: clamp(2.5rem, 5vw, 4.5rem); }
+.okado-dplus :where(.dplus-h2) { font-size: clamp(2rem, 4vw, 3.5rem); }
+.okado-dplus :where(.dplus-h3) { font-size: clamp(1.2rem, 2vw, 1.65rem); line-height: 1.25; }
+.okado-dplus :where(.dplus-kicker) { font-size: 0.75rem; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; }
+.okado-dplus :where(.dplus-lede) { max-width: 58ch; font-size: clamp(1.05rem, 1.7vw, 1.25rem); }
+.okado-dplus :where(.dplus-caption) { color: var(--dplus-muted); font-size: 0.875rem; }
+
+.okado-dplus :where(.dplus-grid) {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--dplus-grid-gap);
+}
+
+.okado-dplus :where(.dplus-grid > *) { grid-column: span 4; min-width: 0; }
+.okado-dplus :where(.dplus-grid > .dplus-wide) { grid-column: span 8; }
+.okado-dplus :where(.dplus-grid > .dplus-full) { grid-column: 1 / -1; }
+
+.okado-dplus :where(.dplus-card) {
+  padding: clamp(1rem, 2.4vw, 1.75rem);
+  border: 1px solid var(--dplus-border);
+  border-radius: var(--dplus-radius-card);
+  background: var(--dplus-surface);
+  box-shadow: var(--dplus-shadow-control);
+}
+
+.okado-dplus :where(.dplus-button, .dplus-select, .dplus-pill) {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--dplus-border);
+  border-radius: var(--dplus-radius-button);
+  color: var(--dplus-foreground);
+  background: var(--dplus-surface);
+  font: inherit;
+  font-weight: 650;
+  transition: color var(--dplus-motion-standard), background-color var(--dplus-motion-standard), border-color var(--dplus-motion-standard), box-shadow var(--dplus-motion-standard);
+}
+
+.okado-dplus :where(.dplus-button) { text-decoration: none; }
+.okado-dplus :where(.dplus-button--primary, .dplus-select[aria-pressed="true"]) { border-color: var(--dplus-violet); color: #ffffff; background: var(--dplus-violet); }
+.okado-dplus :where(.dplus-button--primary:hover, .dplus-select[aria-pressed="true"]:hover) { border-color: var(--dplus-violet-hover); background: var(--dplus-violet-hover); }
+.okado-dplus :where(.dplus-button:not(.dplus-button--primary):hover, .dplus-select[aria-pressed="false"]:hover) { color: var(--dplus-ink); background: var(--dplus-lavender); }
+.okado-dplus :where(.dplus-link) { color: var(--dplus-violet); text-underline-offset: 0.2em; }
+.okado-dplus :where(:focus-visible) { outline: 2px solid var(--dplus-focus); outline-offset: 4px; }
+.okado-dplus :where(:disabled) { opacity: 0.58; cursor: not-allowed; }
+
+/* VIS-01 to VIS-04: reusable, quiet brand motifs and a consistent icon stroke. */
+.okado-dplus :where(.dplus-motif-wheel, .dplus-motif-surprise, .dplus-motif-path) {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.okado-dplus :where(.dplus-motif-wheel) {
+  width: min(94%, 38rem);
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: #ffffff;
+  opacity: 0.44;
+}
+
+.okado-dplus :where(.dplus-motif-wheel)::before,
+.okado-dplus :where(.dplus-motif-wheel)::after {
+  position: absolute;
+  inset: 12%;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  content: "";
+}
+
+.okado-dplus :where(.dplus-motif-wheel)::after { inset: 30%; }
+
+.okado-dplus :where(.dplus-motif-surprise) {
+  width: 1.25rem;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.okado-dplus :where(.dplus-motif-path) {
+  width: min(76%, 30rem);
+  height: 45%;
+  border: 1px solid currentColor;
+  border-color: currentColor currentColor transparent transparent;
+  border-radius: 0 100% 0 0;
+  transform: rotate(12deg);
+}
+
+.okado-dplus :where(.dplus-icon) { width: 1.25rem; height: 1.25rem; flex: 0 0 auto; stroke-width: 1.8; }
+
+.okado-dplus :where(.dplus-dark) {
+  --dplus-focus: var(--dplus-champagne);
+  --dplus-muted: #e4d8ed;
+  --dplus-foreground: var(--dplus-canvas);
+  --dplus-surface: var(--dplus-surface-dark);
+  color: var(--dplus-foreground);
+  background: var(--dplus-plum);
+}
+
+.okado-dplus :where(.dplus-dark .dplus-link) { color: var(--dplus-champagne); }
+.okado-dplus :where(.dplus-dark .dplus-light-surface) { color: var(--dplus-ink); background: var(--dplus-surface-light); }
+
+/* Keep the shared header and its CTA aligned with the homepage D+ container. */
+body:has(main.okado-dplus) [data-homepage-trial-strip] { display: none; }
+body:has(main.okado-dplus) [data-site-header] { border-color: #e8dfea; background: rgb(255 252 249 / 0.96); backdrop-filter: blur(12px); }
+body:has(main.okado-dplus) [data-site-header-inner] {
+  width: min(calc(100% - var(--dplus-gutter) - var(--dplus-gutter)), var(--dplus-container-standard));
+  max-width: none;
+  height: 4.5rem;
+  padding-inline: clamp(0px, 2.78vw, 2.5rem);
+}
+body:has(main.okado-dplus) [data-site-header] :where(nav a, nav summary) { color: var(--dplus-ink); }
+body:has(main.okado-dplus) [data-site-header] :where(nav a:hover, nav summary:hover) { color: var(--dplus-violet); }
+body:has(main.okado-dplus) [data-site-header] .dplus-header-button { min-height: 2.75rem; font-family: var(--dplus-body-font); font-size: 0.9375rem; }
+body:has(main.okado-dplus) [data-site-header] :where(a, summary, button):focus-visible { outline-color: var(--dplus-focus); }
+
+@media (max-width: 22.5rem) {
+  body:has(main.okado-dplus) [data-site-header] .dplus-header-button { padding-inline: 0.75rem; white-space: nowrap; }
+  body:has(main.okado-dplus) [data-site-header] .dplus-header-button > svg { display: none; }
+}
+
+@media (max-width: 63.999rem) {
+  .okado-dplus :where(.dplus-grid) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .okado-dplus :where(.dplus-grid > *) { grid-column: span 4; }
+  .okado-dplus :where(.dplus-grid > .dplus-wide) { grid-column: span 8; }
+}
+
+@media (max-width: 47.999rem) {
+  .okado-dplus :where(.dplus-grid) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .okado-dplus :where(.dplus-grid > *) { grid-column: span 2; }
+  .okado-dplus :where(.dplus-grid > .dplus-wide, .dplus-grid > .dplus-full) { grid-column: 1 / -1; }
+  body:has(main.okado-dplus) [data-site-header-inner] { padding-inline: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .okado-dplus :where(*, *::before, *::after) {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  body:has(main.okado-dplus) [data-site-header] :where(*, *::before, *::after) { transition-duration: 0.01ms !important; }
+}

@@ -77,8 +77,8 @@ Référence : [API PostHog — endpoints publics et privés, authentification](h
 | `draw_finalized` | participation finalisée | `campaignId`, `gameType` |
 | `prize_redeemed` | lot validé par un marchand | `campaignId`, `source` |
 | `marketing_cta_clicked` | clic sur un CTA du site public | `cta`, `location`, `destination`, `page`, UTM sans donnée personnelle |
-| `marketing_demo_started` | clic Jouer ouvrant l'invitation, une fois par tentative ; reset seul non compté | `variant`, `page`, UTM sans donnée personnelle |
-| `marketing_demo_completed` | confirmation de la démo publique | `variant`, `page`, UTM sans donnée personnelle |
+| `marketing_demo_started` | clic Jouer ouvrant l'invitation, une fois par tentative ; reset seul non compté | `variant`, `game_type` (`wheel` ou `scratch`), `page`, UTM sans donnée personnelle |
+| `marketing_demo_completed` | confirmation de la démo publique | `variant`, `game_type` (`wheel` ou `scratch`), `page`, UTM sans donnée personnelle |
 | `signup_started` | soumission du formulaire d'inscription | `method` |
 | `signup_failed` | inscription refusée ou échouée côté formulaire | `method` |
 
@@ -427,6 +427,10 @@ correctifs applicatifs restent soumis à PR et validation de publication.
   `cta=explore_product`, `location=blog_article`. `start_trial` est
   réservé au véritable lien vers l'inscription de l'application. La
   destination et le libellé visibles ne changent pas.
+- Sur la page d'accueil, le CTA secondaire du Hero « Voir comment ça marche »
+  utilise `cta=explore_product`, `location=hero` et pointe vers l'ancre
+  `#fonctionnement` (destination normalisée `/`). Le CTA « Créer mon premier
+  jeu » conserve `cta=start_trial` vers `/inscription`.
 - Les trois UTM explicites utilisent une validation commune de codes courts ;
   les points sont admis pour une source telle que `chatgpt.com`. Les CTA vers
   `/inscription` ou `/connexion` transmettent uniquement ces valeurs validées

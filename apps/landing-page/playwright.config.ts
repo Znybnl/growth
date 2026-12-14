@@ -19,6 +19,8 @@ export default defineConfig({
     : {
         command: "npm run start -- --port 3200",
         url: baseURL,
-        reuseExistingServer: !process.env.CI,
+      // Reusing a stale dev server can return HTML while every build asset is
+      // 500. Always serve the exact production build under test.
+      reuseExistingServer: false,
       },
 });

@@ -19,7 +19,6 @@ import rosePowderBackground from "../../../public/images/beauty-rose-satin.webp"
 import {
   DemoMailPreview,
   DemoRedemption,
-  DemoReview,
 } from "./demo-story-panels";
 import styles from "./landing-demo.module.css";
 
@@ -43,6 +42,16 @@ const beautyWheelSegments = [
   { label: "Trousse", dark: false },
   { label: "Perdu", dark: true },
 ];
+const retailWheelSegments = [
+  { label: "Produit découverte", dark: false },
+  { label: "Perdu", dark: true },
+  { label: "Cadeau", dark: false },
+  { label: "Perdu", dark: true },
+  { label: "Remise", dark: false },
+  { label: "Perdu", dark: true },
+  { label: "Échantillon", dark: false },
+  { label: "Perdu", dark: true },
+];
 const demoChartData = [
   { day: "Lun.", scans: 22, leads: 7 },
   { day: "Mar.", scans: 34, leads: 11 },
@@ -62,7 +71,6 @@ const stages = ["Jouer", "Recevoir", "E-mail"];
 type DemoStep =
   | "intro"
   | "action"
-  | "google"
   | "spinning"
   | "scratching"
   | "form"
@@ -70,7 +78,6 @@ type DemoStep =
   | "mail";
 const panelTitles: Partial<Record<DemoStep, string>> = {
   action: "Avant de jouer",
-  google: "Votre avis sur Google",
   done: "Votre gain est confirmé !",
   mail: "Votre e-mail de gain",
 };
@@ -84,12 +91,18 @@ export function LandingDemo({
   variant = "restaurant",
   specialty,
   hideHeading = false,
+  homepage = false,
+  mechanic,
+  onStageChange,
   travelFormat = "wheel",
   travelTheme = "elegant",
 }: {
   variant?: DemoSector | "travel";
   specialty?: BeautyDemoSpecialty;
   hideHeading?: boolean;
+  homepage?: boolean;
+  mechanic?: "wheel" | "scratch";
+  onStageChange?: (stage: 0 | 1 | 2) => void;
   travelFormat?: TravelFormat;
   travelTheme?: keyof typeof travelWheelPalettes;
 }) {
@@ -98,7 +111,6 @@ export function LandingDemo({
   const [rotation, setRotation] = useState(0);
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
-  const [rating, setRating] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
@@ -106,18 +118,21 @@ export function LandingDemo({
   const isBeauty = variant === "beauty";
   const isRetail = variant === "retail";
   const isTravel = variant === "travel";
-  const isScratchGame = isRetail || (isTravel && travelFormat === "scratch");
+  const isScratch = mechanic ? mechanic === "scratch" : isRetail;
+  const isScratchGame = isTravel ? travelFormat === "scratch" : isScratch;
   const selectedTravelModel = travelModels.find((model) => model.palette === travelTheme) ?? travelModels[0];
   const beautyReward = isBeauty && specialty ? beautyDemoRewards[specialty] : undefined;
   const segments = isBeauty
     ? beautyWheelSegments.map((segment, index) => beautyReward && !segment.dark
       ? { ...segment, label: index === 0 ? beautyReward.wheelLabel : beautyReward.otherLabels[index / 2 - 1] }
       : segment)
-    : isTravel ? travelWheelSegments : wheelSegments;
+    : isRetail ? retailWheelSegments : isTravel ? travelWheelSegments : wheelSegments;
   const segmentDegrees = 360 / segments.length;
   const winningSegmentCenterDegrees = segmentDegrees / 2;
   const winningRotationDegrees = isTravel ? 270 : 360 - winningSegmentCenterDegrees;
-  const businessName = isTravel ? "Bleu Voyages" : isRetail ? "La petite boutique" : isBeauty ? "L’atelier beauté" : "Le bistro";
+  const wheelDarkStart = homepage && !isBeauty && !isRetail ? "var(--demo-accent)" : isBeauty ? (homepage ? "#e4d4bb" : "#ad6078") : isRetail ? "#866143" : "#916337";
+  const wheelDarkEnd = homepage && !isBeauty && !isRetail ? "var(--demo-deep)" : isBeauty ? (homepage ? "#d2ba92" : "#62304a") : isRetail ? "#563f54" : "#49351e";
+  const businessName = isTravel ? "Bleu Voyages" : isRetail ? "La petite boutique" : isBeauty ? (homepage ? "L’Institut" : "L’atelier beauté") : homepage ? "Le Comptoir" : "Le bistro";
   const rewardLabel = isTravel ? "un tote bag (exemple fictif)" : isRetail ? "un produit découverte" : isBeauty ? beautyReward?.reward ?? "un soin découverte" : "1 dessert";
   const hasPanel = step !== "intro" && step !== "spinning" && step !== "scratching";
   const stage =
@@ -136,17 +151,20 @@ export function LandingDemo({
     previousStep.current = step;
   }, [step, hasPanel]);
 
+  useEffect(() => {
+    onStageChange?.(stage);
+  }, [onStageChange, stage]);
+
   function resetDemo() {
     if (timer.current) clearTimeout(timer.current);
     setStep("intro");
     setFirstName("");
     setEmail("");
-    setRating(0);
     setRotation(0);
   }
 
   function beginDemo() {
-    if (!isTravel) captureMarketingEvent("marketing_demo_started", { variant, specialty });
+    if (!isTravel) captureMarketingEvent("marketing_demo_started", { variant, specialty, game_type: isScratchGame ? "scratch" : "wheel" });
     setStep("action");
   }
 
@@ -171,11 +189,11 @@ export function LandingDemo({
 
   function complete() {
     setStep("done");
-    if (!isTravel) captureMarketingEvent("marketing_demo_completed", { variant, specialty });
+    if (!isTravel) captureMarketingEvent("marketing_demo_completed", { variant, specialty, game_type: isScratchGame ? "scratch" : "wheel" });
   }
 
   return (
-    <div className={styles.demo} data-variant={variant} data-travel-theme={travelTheme} data-travel-format={travelFormat}>
+    <div data-testid="demo-game" className={`${styles.demo}${homepage ? ` ${styles.demoHomepage}` : ""}`} data-variant={variant} data-homepage={homepage ? "true" : undefined} data-travel-theme={travelTheme} data-travel-format={travelFormat}>
       {!hideHeading && <header className={styles.heading}>
         <p className={styles.eyebrow}>
           <span className={styles.liveDot} /> Démo interactive
@@ -211,20 +229,20 @@ export function LandingDemo({
               </li>
             ))}
           </ol>
-          <div className={styles.phone} data-testid="demo-phone" style={isBeauty ? { backgroundImage: `url("${rosePowderBackground.src}")` } : undefined}>
+          <div className={styles.phone} data-testid="demo-phone" style={isBeauty && !homepage ? { backgroundImage: `url("${rosePowderBackground.src}")` } : undefined}>
             <div className={styles.phoneTop} aria-hidden="true">
               <span>9:41</span>
               <span className={styles.speaker} />
               <span>•••</span>
             </div>
-            <div className={styles.screen}>
-              <p className={styles.business}>
+            <div className={styles.screen} data-testid="demo-screen">
+              <p className={styles.business} data-testid="demo-business">
                 <span
                   className={styles.businessMark}
                   data-testid="demo-business-mark"
                   aria-hidden="true"
                 >
-                  {isTravel ? "ae" : isRetail ? "pb" : isBeauty ? "ab" : "lb"}
+                  {isTravel ? "ae" : isRetail ? "pb" : isBeauty ? (homepage ? "li" : "ab") : homepage ? "lc" : "lb"}
                 </span>
                 <span>
                   {businessName}
@@ -242,7 +260,7 @@ export function LandingDemo({
                     aria-labelledby={`${id}-panel-title`}
                   >
                     <div className={styles.panelIcon} aria-hidden="true">
-                      {step === "action" || step === "google" ? (
+                      {step === "action" ? (
                         <MessageSquare />
                       ) : step === "form" ? (
                         <Gift />
@@ -271,16 +289,10 @@ export function LandingDemo({
                     {step === "action" ? (
                       <>
                         <p>
-                          {isTravel ? "Cette simulation ne crée aucune participation réelle." : "Découvrez notre établissement sur Google, puis revenez ici pour jouer."}
+                          {isTravel
+                            ? "Cette simulation ne crée aucune participation réelle."
+                            : "Le marchand peut proposer sa fiche Google. Publier un avis ou choisir une note reste facultatif et indépendant du jeu comme du gain."}
                         </p>
-                        {!isTravel && <button
-                          type="button"
-                          onClick={() => setStep("google")}
-                          className={styles.primary}
-                        >
-                          Écrire un avis{" "}
-                          <ArrowRight size={16} aria-hidden="true" />
-                        </button>}
                         <button
                           type="button"
                           onClick={startSpin}
@@ -289,12 +301,6 @@ export function LandingDemo({
                           Jouer maintenant
                         </button>
                       </>
-                    ) : step === "google" ? (
-                      <DemoReview
-                        rating={rating}
-                        onRatingChange={setRating}
-                        onContinue={startSpin}
-                      />
                     ) : step === "mail" ? (
                       <DemoMailPreview
                         businessName={businessName}
@@ -464,10 +470,10 @@ export function LandingDemo({
                   ) : (
                     <>
                       <p className={styles.gameTitle}>
-                        {isRetail ? <>Une surprise<br />vous attend.</> : isBeauty ? <>Prenez soin<br />de vous.</> : <>Jouez<br />et gagnez.</>}
+                        {isScratchGame ? <>Une surprise<br />vous attend.</> : isBeauty ? <>Prenez soin<br />de vous.</> : <>Jouez<br />et gagnez.</>}
                       </p>
                       <p className={styles.gameHint}>
-                        {isRetail ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
+                        {isScratchGame ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
                       </p>
                       {isScratchGame ? step === "scratching" ? <DemoScratchCard onReveal={() => setStep("form")} /> : <div className={styles.scratchGame}>
                         <button ref={playButton} type="button" onClick={beginDemo} className={styles.scratchStart} aria-label="Jouer"><Gift size={54} strokeWidth={1.2} aria-hidden="true" /><span>Jouer</span></button>
@@ -485,12 +491,12 @@ export function LandingDemo({
                           <svg viewBox="0 0 300 300" aria-hidden="true">
                             <defs>
                               <linearGradient id={`${id}-light`} x1="0" y1="0" x2="1" y2="1">
-                                <stop stopColor={isBeauty ? "#fff9f5" : "#fffdf5"} />
-                                <stop offset="1" stopColor={isBeauty ? "#f2d6dc" : "#e7d0a9"} />
+                                <stop stopColor={homepage && isBeauty ? "#fbf7f0" : homepage && !isRetail && !isTravel ? "#fff0dc" : isBeauty ? "#fff9f5" : "#fffdf5"} />
+                                <stop offset="1" stopColor={homepage && isBeauty ? "#ece2d2" : homepage && !isRetail && !isTravel ? "#edc69c" : isBeauty ? "#f2d6dc" : homepage && !isRetail ? "#e8def5" : "#e7d0a9"} />
                               </linearGradient>
                               <linearGradient id={`${id}-dark`} x1="0" y1="0" x2="1" y2="1">
-                                <stop stopColor={isBeauty ? "#ad6078" : "#916337"} />
-                                <stop offset="1" stopColor={isBeauty ? "#62304a" : "#49351e"} />
+                                <stop stopColor={wheelDarkStart} />
+                                <stop offset="1" stopColor={wheelDarkEnd} />
                               </linearGradient>
                             </defs>
                             {segments.map((segment, index) => (
@@ -498,7 +504,7 @@ export function LandingDemo({
                                 <path
                                   d={`M150,150 L${wheelPoint(index * segmentDegrees)} A146,146 0 0 1 ${wheelPoint((index + 1) * segmentDegrees)} Z`}
                                   fill={`url(#${id}-${segment.dark ? "dark" : "light"})`}
-                                  stroke="#fff9ef"
+                                  stroke={homepage && isBeauty ? "#fffaf3" : homepage && !isRetail && !isTravel ? "#fff1df" : "#fff9ef"}
                                   strokeWidth="1.5"
                                 />
                                 <text
@@ -507,7 +513,7 @@ export function LandingDemo({
                                   textAnchor="middle"
                                   dominantBaseline="middle"
                                   transform={`rotate(${index * segmentDegrees + winningSegmentCenterDegrees} 150 150)`}
-                                  fill={segment.dark ? "#ffffff" : isBeauty ? "#512d3b" : "#49351e"}
+                                  fill={homepage && isBeauty ? "#4e3b2d" : segment.dark ? (homepage && !isBeauty && !isRetail && !isTravel ? "#fff7e9" : "#ffffff") : isBeauty ? "#512d3b" : homepage && !isRetail && !isTravel ? "#2d1d19" : "#49351e"}
                                   fontSize="14"
                                   fontWeight="700"
                                 >
@@ -539,6 +545,7 @@ export function LandingDemo({
                           onClick={beginDemo}
                           disabled={step === "spinning"}
                           className={styles.play}
+                          data-testid="demo-play"
                           aria-label={step === "spinning" ? "Roue en cours de rotation" : "Jouer"}
                         >
                           {step === "spinning" ? <span className={styles.spinner} aria-hidden="true" /> : "Jouer"}
@@ -569,7 +576,7 @@ export function LandingDemo({
             Redémarrer la démo
           </button>
         </div>
-        <div className={styles.merchant}>
+        {!homepage && <div className={styles.merchant}>
           <div className={styles.columnLabel}>
             <span>02</span> Côté commerce{" "}
             <span className={styles.example}>Exemple fictif</span>
@@ -638,7 +645,7 @@ export function LandingDemo({
             Données illustratives, pas une promesse de résultats. La conversion
             correspond aux participations divisées par les scans.
           </p>
-        </div>
+        </div>}
       </div>
     </div>
   );

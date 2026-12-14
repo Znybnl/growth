@@ -1,0 +1,134 @@
+{
+  "phase": "candidate",
+  "url": "http://127.0.0.1:3200/",
+  "commit": "bf4c2a2d7b7af822a700bd345cbea942d45c3bcd",
+  "capturedAt": "2026-12-13T17:46:23.738Z",
+  "viewports": [
+    {
+      "viewport": "1920x1080",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 60,
+      "calculatedStyles": {
+        "rewardTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "rewardTitleWeight": "800",
+        "visibilityBackground": "rgb(217, 239, 152)",
+        "visibilityTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif"
+      }
+    },
+    {
+      "viewport": "1440x900",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 60,
+      "calculatedStyles": {
+        "rewardTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "rewardTitleWeight": "800",
+        "visibilityBackground": "rgb(217, 239, 152)",
+        "visibilityTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif"
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 60,
+      "calculatedStyles": {
+        "rewardTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "rewardTitleWeight": "800",
+        "visibilityBackground": "rgb(217, 239, 152)",
+        "visibilityTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif"
+      }
+    },
+    {
+      "viewport": "1280x600",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 60,
+      "calculatedStyles": {
+        "rewardTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "rewardTitleWeight": "800",
+        "visibilityBackground": "rgb(217, 239, 152)",
+        "visibilityTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif"
+      }
+    },
+    {
+      "viewport": "1152x900",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 60,
+      "calculatedStyles": {
+        "rewardTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "rewardTitleWeight": "800",
+        "visibilityBackground": "rgb(217, 239, 152)",
+        "visibilityTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif"
+      }
+    },
+    {
+      "viewport": "1024x900",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 60,
+      "calculatedStyles": {
+        "rewardTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "rewardTitleWeight": "800",
+        "visibilityBackground": "rgb(217, 239, 152)",
+        "visibilityTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif"
+      }
+    },
+    {
+      "viewport": "768x1024",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 60,
+      "calculatedStyles": {
+        "rewardTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "rewardTitleWeight": "800",
+        "visibilityBackground": "rgb(217, 239, 152)",
+        "visibilityTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif"
+      }
+    },
+    {
+      "viewport": "390x844",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 60,
+      "calculatedStyles": {
+        "rewardTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "rewardTitleWeight": "800",
+        "visibilityBackground": "rgb(217, 239, 152)",
+        "visibilityTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif"
+      }
+    },
+    {
+      "viewport": "320x844",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 60,
+      "calculatedStyles": {
+        "rewardTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif",
+        "rewardTitleWeight": "800",
+        "visibilityBackground": "rgb(217, 239, 152)",
+        "visibilityTitleFont": "manrope, \"manrope Fallback\", Manrope, sans-serif"
+      }
+    }
+  ]
+}

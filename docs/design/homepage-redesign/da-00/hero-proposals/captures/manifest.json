@@ -1,0 +1,55 @@
+{
+  "capturedAt": "2026-12-08T18:28:10.702Z",
+  "source": "CampaignLivePreview et PosterEditor réels dans le web-app local, route de fixture sans session ni appel métier",
+  "campaign": {
+    "brand": "Maison Sépia",
+    "headline": "Une surprise à découvrir",
+    "prize": "−10 % à votre prochaine visite",
+    "poster": "Élégance A4 avec QR de démonstration non opérationnel"
+  },
+  "options": [
+    {
+      "id": "signature",
+      "title": "Signature",
+      "template": "restaurant-pop",
+      "colors": {
+        "brand": "Maison Sépia",
+        "business": "retail",
+        "background": "#f6f1e8",
+        "ink": "#36283e",
+        "wheelPrimary": "#573566",
+        "wheelSecondary": "#d7b87a",
+        "button": "#573566",
+        "buttonText": "#fffaf2",
+        "font": "playfair",
+        "headline": "Une surprise à découvrir"
+      }
+    },
+    {
+      "id": "signature-glossy",
+      "title": "Signature Glossy",
+      "template": "signature-glossy",
+      "colors": {
+        "brand": "Maison Sépia",
+        "business": "retail",
+        "background": "#f3ede4",
+        "ink": "#2c1935",
+        "wheelPrimary": "#3e214b",
+        "wheelSecondary": "#dfbf7d",
+        "button": "#3e214b",
+        "buttonText": "#fffaf2",
+        "font": "playfair",
+        "headline": "Une surprise à découvrir"
+      }
+    }
+  ],
+  "files": [
+    "game-signature.png",
+    "game-signature-glossy.png",
+    "poster-elegance.png",
+    "proposition-1-signature.png",
+    "proposition-2-signature-glossy.png",
+    "comparatif-hero.png"
+  ],
+  "integration": "Aucune proposition n’est intégrée au Hero de production avant arbitrage propriétaire."
+}

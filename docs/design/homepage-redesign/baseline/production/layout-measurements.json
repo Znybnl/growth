@@ -1,0 +1,709 @@
+[
+  {
+    "viewport": 1920,
+    "documentWidth": 1920,
+    "horizontalOverflow": false,
+    "documentHeight": 7552,
+    "titleFont": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif",
+    "h1Size": "68px",
+    "contentWidth": 1920,
+    "sections": [
+      {
+        "index": 1,
+        "kind": "section",
+        "id": null,
+        "heading": "Donnez à vos clients\nune bonne raison de revenir.",
+        "x": 420,
+        "width": 1080,
+        "height": 503,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 2,
+        "kind": "section",
+        "id": "demo",
+        "heading": "Essayez le parcours de vos clients",
+        "x": 0,
+        "width": 1920,
+        "height": 960,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 3,
+        "kind": "section",
+        "id": "modeles",
+        "heading": "Un jeu qui ressemble à votre établissement.",
+        "x": 380,
+        "width": 1160,
+        "height": 682,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 4,
+        "kind": "section",
+        "id": "fonctionnalites",
+        "heading": "Pas d’idée de cadeau ?\nOn vous aide.",
+        "x": 0,
+        "width": 1920,
+        "height": 843,
+        "background": "rgb(243, 237, 246)"
+      },
+      {
+        "index": 5,
+        "kind": "section",
+        "id": "cas-usage",
+        "heading": "Votre activité. Vos clients. Votre jeu.",
+        "x": 380,
+        "width": 1160,
+        "height": 1441,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 6,
+        "kind": "section",
+        "id": "suivi",
+        "heading": "Vos jeux, vos gains.\nVous gardez la main.",
+        "x": 0,
+        "width": 1920,
+        "height": 786,
+        "background": "rgb(48, 32, 57)"
+      },
+      {
+        "index": 7,
+        "kind": "section",
+        "id": "tarifs",
+        "heading": "Une offre simple.\nDes coûts explicites.",
+        "x": 380,
+        "width": 1160,
+        "height": 643,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 8,
+        "kind": "section",
+        "id": "faq",
+        "heading": "Les réponses avant de vous lancer.",
+        "x": 530,
+        "width": 860,
+        "height": 933,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 9,
+        "kind": "section",
+        "id": null,
+        "heading": "Prêt à donner une nouvelle raison de revenir à vos clients ?",
+        "x": 380,
+        "width": 1160,
+        "height": 218,
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    ]
+  },
+  {
+    "viewport": 1440,
+    "documentWidth": 1440,
+    "horizontalOverflow": false,
+    "documentHeight": 7552,
+    "titleFont": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif",
+    "h1Size": "67.68px",
+    "contentWidth": 1440,
+    "sections": [
+      {
+        "index": 1,
+        "kind": "section",
+        "id": null,
+        "heading": "Donnez à vos clients\nune bonne raison de revenir.",
+        "x": 180,
+        "width": 1080,
+        "height": 502,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 2,
+        "kind": "section",
+        "id": "demo",
+        "heading": "Essayez le parcours de vos clients",
+        "x": 0,
+        "width": 1440,
+        "height": 960,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 3,
+        "kind": "section",
+        "id": "modeles",
+        "heading": "Un jeu qui ressemble à votre établissement.",
+        "x": 140,
+        "width": 1160,
+        "height": 682,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 4,
+        "kind": "section",
+        "id": "fonctionnalites",
+        "heading": "Pas d’idée de cadeau ?\nOn vous aide.",
+        "x": 0,
+        "width": 1440,
+        "height": 843,
+        "background": "rgb(243, 237, 246)"
+      },
+      {
+        "index": 5,
+        "kind": "section",
+        "id": "cas-usage",
+        "heading": "Votre activité. Vos clients. Votre jeu.",
+        "x": 140,
+        "width": 1160,
+        "height": 1441,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 6,
+        "kind": "section",
+        "id": "suivi",
+        "heading": "Vos jeux, vos gains.\nVous gardez la main.",
+        "x": 0,
+        "width": 1440,
+        "height": 786,
+        "background": "rgb(48, 32, 57)"
+      },
+      {
+        "index": 7,
+        "kind": "section",
+        "id": "tarifs",
+        "heading": "Une offre simple.\nDes coûts explicites.",
+        "x": 140,
+        "width": 1160,
+        "height": 643,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 8,
+        "kind": "section",
+        "id": "faq",
+        "heading": "Les réponses avant de vous lancer.",
+        "x": 290,
+        "width": 860,
+        "height": 933,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 9,
+        "kind": "section",
+        "id": null,
+        "heading": "Prêt à donner une nouvelle raison de revenir à vos clients ?",
+        "x": 140,
+        "width": 1160,
+        "height": 218,
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    ]
+  },
+  {
+    "viewport": 1280,
+    "documentWidth": 1280,
+    "horizontalOverflow": false,
+    "documentHeight": 7535,
+    "titleFont": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif",
+    "h1Size": "60.16px",
+    "contentWidth": 1280,
+    "sections": [
+      {
+        "index": 1,
+        "kind": "section",
+        "id": null,
+        "heading": "Donnez à vos clients\nune bonne raison de revenir.",
+        "x": 100,
+        "width": 1080,
+        "height": 486,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 2,
+        "kind": "section",
+        "id": "demo",
+        "heading": "Essayez le parcours de vos clients",
+        "x": 0,
+        "width": 1280,
+        "height": 960,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 3,
+        "kind": "section",
+        "id": "modeles",
+        "heading": "Un jeu qui ressemble à votre établissement.",
+        "x": 60,
+        "width": 1160,
+        "height": 682,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 4,
+        "kind": "section",
+        "id": "fonctionnalites",
+        "heading": "Pas d’idée de cadeau ?\nOn vous aide.",
+        "x": 0,
+        "width": 1280,
+        "height": 843,
+        "background": "rgb(243, 237, 246)"
+      },
+      {
+        "index": 5,
+        "kind": "section",
+        "id": "cas-usage",
+        "heading": "Votre activité. Vos clients. Votre jeu.",
+        "x": 60,
+        "width": 1160,
+        "height": 1441,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 6,
+        "kind": "section",
+        "id": "suivi",
+        "heading": "Vos jeux, vos gains.\nVous gardez la main.",
+        "x": 0,
+        "width": 1280,
+        "height": 786,
+        "background": "rgb(48, 32, 57)"
+      },
+      {
+        "index": 7,
+        "kind": "section",
+        "id": "tarifs",
+        "heading": "Une offre simple.\nDes coûts explicites.",
+        "x": 60,
+        "width": 1160,
+        "height": 643,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 8,
+        "kind": "section",
+        "id": "faq",
+        "heading": "Les réponses avant de vous lancer.",
+        "x": 210,
+        "width": 860,
+        "height": 933,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 9,
+        "kind": "section",
+        "id": null,
+        "heading": "Prêt à donner une nouvelle raison de revenir à vos clients ?",
+        "x": 60,
+        "width": 1160,
+        "height": 218,
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    ]
+  },
+  {
+    "viewport": 1024,
+    "documentWidth": 1024,
+    "horizontalOverflow": false,
+    "documentHeight": 8311,
+    "titleFont": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif",
+    "h1Size": "48.128px",
+    "contentWidth": 1024,
+    "sections": [
+      {
+        "index": 1,
+        "kind": "section",
+        "id": null,
+        "heading": "Donnez à vos clients\nune bonne raison de revenir.",
+        "x": 20,
+        "width": 984,
+        "height": 459,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 2,
+        "kind": "section",
+        "id": "demo",
+        "heading": "Essayez le parcours de vos clients",
+        "x": 0,
+        "width": 1024,
+        "height": 960,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 3,
+        "kind": "section",
+        "id": "modeles",
+        "heading": "Un jeu qui ressemble\nà votre établissement.",
+        "x": 20,
+        "width": 984,
+        "height": 1445,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 4,
+        "kind": "section",
+        "id": "fonctionnalites",
+        "heading": "Pas d’idée de cadeau ?\nOn vous aide.",
+        "x": 0,
+        "width": 1024,
+        "height": 864,
+        "background": "rgb(243, 237, 246)"
+      },
+      {
+        "index": 5,
+        "kind": "section",
+        "id": "cas-usage",
+        "heading": "Votre activité. Vos clients. Votre jeu.",
+        "x": 20,
+        "width": 984,
+        "height": 1495,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 6,
+        "kind": "section",
+        "id": "suivi",
+        "heading": "Vos jeux, vos gains.\nVous gardez la main.",
+        "x": 0,
+        "width": 1024,
+        "height": 720,
+        "background": "rgb(48, 32, 57)"
+      },
+      {
+        "index": 7,
+        "kind": "section",
+        "id": "tarifs",
+        "heading": "Une offre simple.\nDes coûts explicites.",
+        "x": 20,
+        "width": 984,
+        "height": 655,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 8,
+        "kind": "section",
+        "id": "faq",
+        "heading": "Les réponses avant de vous lancer.",
+        "x": 82,
+        "width": 860,
+        "height": 927,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 9,
+        "kind": "section",
+        "id": null,
+        "heading": "Prêt à donner une nouvelle raison de revenir à vos clients ?",
+        "x": 20,
+        "width": 984,
+        "height": 218,
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    ]
+  },
+  {
+    "viewport": 768,
+    "documentWidth": 768,
+    "horizontalOverflow": false,
+    "documentHeight": 8372,
+    "titleFont": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif",
+    "h1Size": "44px",
+    "contentWidth": 768,
+    "sections": [
+      {
+        "index": 1,
+        "kind": "section",
+        "id": null,
+        "heading": "Donnez à vos clients\nune bonne raison de revenir.",
+        "x": 20,
+        "width": 728,
+        "height": 449,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 2,
+        "kind": "section",
+        "id": "demo",
+        "heading": "Essayez le parcours de vos clients",
+        "x": 0,
+        "width": 768,
+        "height": 1000,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 3,
+        "kind": "section",
+        "id": "modeles",
+        "heading": "Un jeu qui ressemble\nà votre établissement.",
+        "x": 20,
+        "width": 728,
+        "height": 1424,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 4,
+        "kind": "section",
+        "id": "fonctionnalites",
+        "heading": "Pas d’idée de cadeau ?\nOn vous aide.",
+        "x": 0,
+        "width": 768,
+        "height": 864,
+        "background": "rgb(243, 237, 246)"
+      },
+      {
+        "index": 5,
+        "kind": "section",
+        "id": "cas-usage",
+        "heading": "Votre activité. Vos clients. Votre jeu.",
+        "x": 20,
+        "width": 728,
+        "height": 1569,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 6,
+        "kind": "section",
+        "id": "suivi",
+        "heading": "Vos jeux, vos gains.\nVous gardez la main.",
+        "x": 0,
+        "width": 768,
+        "height": 689,
+        "background": "rgb(48, 32, 57)"
+      },
+      {
+        "index": 7,
+        "kind": "section",
+        "id": "tarifs",
+        "heading": "Une offre simple.\nDes coûts explicites.",
+        "x": 20,
+        "width": 728,
+        "height": 634,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 8,
+        "kind": "section",
+        "id": "faq",
+        "heading": "Les réponses avant de vous lancer.",
+        "x": 20,
+        "width": 728,
+        "height": 941,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 9,
+        "kind": "section",
+        "id": null,
+        "heading": "Prêt à donner une nouvelle raison de revenir à vos clients ?",
+        "x": 20,
+        "width": 728,
+        "height": 218,
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    ]
+  },
+  {
+    "viewport": 390,
+    "documentWidth": 390,
+    "horizontalOverflow": false,
+    "documentHeight": 11779,
+    "titleFont": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif",
+    "h1Size": "36px",
+    "contentWidth": 390,
+    "sections": [
+      {
+        "index": 1,
+        "kind": "section",
+        "id": null,
+        "heading": "Donnez à vos clients\nune bonne raison de revenir.",
+        "x": 16,
+        "width": 358,
+        "height": 420,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 2,
+        "kind": "section",
+        "id": "demo",
+        "heading": "Essayez le parcours de vos clients",
+        "x": 0,
+        "width": 390,
+        "height": 1786,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 3,
+        "kind": "section",
+        "id": "modeles",
+        "heading": "Un jeu qui ressemble\nà votre établissement.",
+        "x": 20,
+        "width": 350,
+        "height": 1755,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 4,
+        "kind": "section",
+        "id": "fonctionnalites",
+        "heading": "Pas d’idée de cadeau ?\nOn vous aide.",
+        "x": 0,
+        "width": 390,
+        "height": 1337,
+        "background": "rgb(243, 237, 246)"
+      },
+      {
+        "index": 5,
+        "kind": "section",
+        "id": "cas-usage",
+        "heading": "Votre activité. Vos clients. Votre jeu.",
+        "x": 20,
+        "width": 350,
+        "height": 1982,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 6,
+        "kind": "section",
+        "id": "suivi",
+        "heading": "Vos jeux, vos gains.\nVous gardez la main.",
+        "x": 0,
+        "width": 390,
+        "height": 1074,
+        "background": "rgb(48, 32, 57)"
+      },
+      {
+        "index": 7,
+        "kind": "section",
+        "id": "tarifs",
+        "heading": "Une offre simple.\nDes coûts explicites.",
+        "x": 20,
+        "width": 350,
+        "height": 870,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 8,
+        "kind": "section",
+        "id": "faq",
+        "heading": "Les réponses avant de vous lancer.",
+        "x": 20,
+        "width": 350,
+        "height": 1034,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 9,
+        "kind": "section",
+        "id": null,
+        "heading": "Prêt à donner une nouvelle raison de revenir à vos clients ?",
+        "x": 20,
+        "width": 350,
+        "height": 290,
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    ]
+  },
+  {
+    "viewport": 320,
+    "documentWidth": 320,
+    "horizontalOverflow": false,
+    "documentHeight": 12201,
+    "titleFont": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-serif",
+    "h1Size": "36px",
+    "contentWidth": 320,
+    "sections": [
+      {
+        "index": 1,
+        "kind": "section",
+        "id": null,
+        "heading": "Donnez à vos clients\nune bonne raison de revenir.",
+        "x": 16,
+        "width": 288,
+        "height": 511,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 2,
+        "kind": "section",
+        "id": "demo",
+        "heading": "Essayez le parcours de vos clients",
+        "x": 0,
+        "width": 320,
+        "height": 1813,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 3,
+        "kind": "section",
+        "id": "modeles",
+        "heading": "Un jeu qui ressemble\nà votre établissement.",
+        "x": 16,
+        "width": 288,
+        "height": 1679,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 4,
+        "kind": "section",
+        "id": "fonctionnalites",
+        "heading": "Pas d’idée de cadeau ?\nOn vous aide.",
+        "x": 0,
+        "width": 320,
+        "height": 1476,
+        "background": "rgb(243, 237, 246)"
+      },
+      {
+        "index": 5,
+        "kind": "section",
+        "id": "cas-usage",
+        "heading": "Votre activité. Vos clients. Votre jeu.",
+        "x": 16,
+        "width": 288,
+        "height": 2031,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 6,
+        "kind": "section",
+        "id": "suivi",
+        "heading": "Vos jeux, vos gains.\nVous gardez la main.",
+        "x": 0,
+        "width": 320,
+        "height": 1087,
+        "background": "rgb(48, 32, 57)"
+      },
+      {
+        "index": 7,
+        "kind": "section",
+        "id": "tarifs",
+        "heading": "Une offre simple.\nDes coûts explicites.",
+        "x": 16,
+        "width": 288,
+        "height": 870,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 8,
+        "kind": "section",
+        "id": "faq",
+        "heading": "Les réponses avant de vous lancer.",
+        "x": 16,
+        "width": 288,
+        "height": 1154,
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "index": 9,
+        "kind": "section",
+        "id": null,
+        "heading": "Prêt à donner une nouvelle raison de revenir à vos clients ?",
+        "x": 16,
+        "width": 288,
+        "height": 322,
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    ]
+  }
+]

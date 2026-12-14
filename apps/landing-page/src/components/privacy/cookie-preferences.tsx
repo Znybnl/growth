@@ -70,7 +70,7 @@ export function CookiePreferences({ alignment = "right" }: { alignment?: "left" 
           launcherRef.current = event.currentTarget;
           setVisible(true);
         }}
-          className={`okado-cookie-floating-trigger relative mb-3 ml-auto mr-3 block min-h-11 rounded-lg border border-[#dbe3ef] bg-white px-3 py-2 text-xs text-[#0f172b] shadow-sm focus-visible:outline-2 focus-visible:outline-[#6c00f6] sm:fixed sm:m-0 ${alignment === "right" ? "sm:right-[calc(0.5rem+env(safe-area-inset-right))] sm:bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-20" : "sm:bottom-2 sm:left-2 z-[90]"}`}
+          className={`okado-cookie-trigger relative mb-3 block min-h-11 rounded-lg border border-[#dbe3ef] bg-white px-3 py-2 text-xs text-[#0f172b] shadow-sm focus-visible:outline-2 focus-visible:outline-[#6c00f6] xl:fixed xl:m-0 ${alignment === "right" ? "ml-auto mr-3 xl:right-[calc(0.5rem+env(safe-area-inset-right))] xl:bottom-[calc(0.5rem+env(safe-area-inset-bottom))] xl:z-20" : "ml-3 mr-auto xl:bottom-2 xl:left-2 xl:z-[90]"}`}
           aria-expanded={visible} aria-controls="okado-cookie-preferences">
           Gérer les cookies
         </button>

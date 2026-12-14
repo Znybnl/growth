@@ -1,0 +1,80 @@
+{
+  "phase": "baseline-897a041",
+  "url": "http://127.0.0.1:3200/",
+  "commit": "897a041c403b162772302bf577601df9116014af",
+  "capturedAt": "2026-12-13T15:58:09.845Z",
+  "viewports": [
+    {
+      "viewport": "1920x1080",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 59
+    },
+    {
+      "viewport": "1440x900",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 59
+    },
+    {
+      "viewport": "1280x720",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 59
+    },
+    {
+      "viewport": "1280x600",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 59
+    },
+    {
+      "viewport": "1152x900",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 59
+    },
+    {
+      "viewport": "1024x900",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 59
+    },
+    {
+      "viewport": "768x1024",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 59
+    },
+    {
+      "viewport": "390x844",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 59
+    },
+    {
+      "viewport": "320x844",
+      "consentChoice": "rejected",
+      "pageErrors": [],
+      "analyticsRequests": [],
+      "overflow": false,
+      "images": 59
+    }
+  ]
+}

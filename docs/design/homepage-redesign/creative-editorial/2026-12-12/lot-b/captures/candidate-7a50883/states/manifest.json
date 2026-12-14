@@ -1,0 +1,157 @@
+{
+  "url": "http://127.0.0.1:3200/",
+  "commit": "7a50883e38d2a8e83444e41c6f9cf8d0e5fb7d5d",
+  "capturedAt": "2026-12-12T19:08:26.747Z",
+  "captures": [
+    {
+      "viewport": "desktop-1440",
+      "state": "activity-all-activities",
+      "file": "desktop-1440-activity-all-activities.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "activity-restaurants",
+      "file": "desktop-1440-activity-restaurants.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "activity-beauty",
+      "file": "desktop-1440-activity-beauty.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "activity-retail",
+      "file": "desktop-1440-activity-retail.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "activity-travel",
+      "file": "desktop-1440-activity-travel.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "mechanic-all-mechanics",
+      "file": "desktop-1440-mechanic-all-mechanics.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "mechanic-wheel",
+      "file": "desktop-1440-mechanic-wheel.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "mechanic-scratch",
+      "file": "desktop-1440-mechanic-scratch.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "beauty-model-preview",
+      "file": "desktop-1440-beauty-model-preview.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "merchant-01-dashboard",
+      "file": "desktop-1440-merchant-01-dashboard.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "merchant-02-editor",
+      "file": "desktop-1440-merchant-02-editor.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "merchant-03-rewards",
+      "file": "desktop-1440-merchant-03-rewards.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "merchant-04-posters",
+      "file": "desktop-1440-merchant-04-posters.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "merchant-05-gains",
+      "file": "desktop-1440-merchant-05-gains.webp"
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": "merchant-06-contacts",
+      "file": "desktop-1440-merchant-06-contacts.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "activity-all-activities",
+      "file": "mobile-390-activity-all-activities.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "activity-restaurants",
+      "file": "mobile-390-activity-restaurants.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "activity-beauty",
+      "file": "mobile-390-activity-beauty.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "activity-retail",
+      "file": "mobile-390-activity-retail.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "activity-travel",
+      "file": "mobile-390-activity-travel.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "mechanic-all-mechanics",
+      "file": "mobile-390-mechanic-all-mechanics.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "mechanic-wheel",
+      "file": "mobile-390-mechanic-wheel.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "mechanic-scratch",
+      "file": "mobile-390-mechanic-scratch.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "beauty-model-preview",
+      "file": "mobile-390-beauty-model-preview.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "merchant-01-dashboard",
+      "file": "mobile-390-merchant-01-dashboard.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "merchant-02-editor",
+      "file": "mobile-390-merchant-02-editor.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "merchant-03-rewards",
+      "file": "mobile-390-merchant-03-rewards.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "merchant-04-posters",
+      "file": "mobile-390-merchant-04-posters.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "merchant-05-gains",
+      "file": "mobile-390-merchant-05-gains.webp"
+    },
+    {
+      "viewport": "mobile-390",
+      "state": "merchant-06-contacts",
+      "file": "mobile-390-merchant-06-contacts.webp"
+    }
+  ]
+}

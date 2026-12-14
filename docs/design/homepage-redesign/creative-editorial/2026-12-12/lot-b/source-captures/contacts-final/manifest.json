@@ -1,0 +1,21 @@
+{
+  "url": "http://localhost:3300/dev/results-proof?scenario=activity&layout=after&q=camille",
+  "capturedAt": "2026-12-12T17:05:32.005Z",
+  "dataSource": "route de recette development-only avec contacts synthétiques",
+  "captures": [
+    {
+      "viewport": "1440x1000",
+      "file": "C:\\Users\\PBRUNELLE\\.codex\\worktrees\\issue-908-creative-editorial\\growth\\docs\\design\\homepage-redesign\\creative-editorial\\2026-12-12\\lot-b\\source-captures\\contacts-final\\contacts-1440x1000.webp",
+      "rowCount": 1,
+      "consentColumn": true,
+      "emailDomain": "example.test"
+    },
+    {
+      "viewport": "390x844",
+      "file": "C:\\Users\\PBRUNELLE\\.codex\\worktrees\\issue-908-creative-editorial\\growth\\docs\\design\\homepage-redesign\\creative-editorial\\2026-12-12\\lot-b\\source-captures\\contacts-final\\contacts-390x844.webp",
+      "rowCount": 1,
+      "consentColumn": true,
+      "emailDomain": "example.test"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+# Comparatifs DA-00 / lot F
+
+Les liens « ancienne version » pointent vers les preuves de la PR au commit applicatif `6cbb4896f3d99718dbc67d31143dd51c375bd041` (preuves conservées dans le commit `86ae6a55ba31852a7bfa47f9bd356d6a1005e609`). Les captures « nouvelle version » ont été générées depuis le code applicatif `93095f44b08a326d0c0cb924675c523f35aa0811`.
+
+## Pleine page
+
+| Largeur | Maquette D+ approuvée | Ancienne version applicative | Nouvelle version |
+|---:|---|---|---|
+| 1440 px | [D+](../d-plus/mockup-complete/screenshots-final/full/page-1440.webp) | [Avant](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/full-page-1440.png) | [Lot F](captures/app-final-93095f4/full-page-1440.png) |
+| 768 px | [D+](../d-plus/mockup-complete/screenshots-final/full/page-768.webp) | [Avant](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/full-page-768.png) | [Lot F](captures/app-final-93095f4/full-page-768.png) |
+| 390 px | [D+](../d-plus/mockup-complete/screenshots-final/full/page-390.jpg) | [Avant](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/full-page-390.png) | [Lot F](captures/app-final-93095f4/full-page-390.png) |
+| 320 px | [D+](../d-plus/mockup-complete/screenshots-final/full/page-320.jpg) | [Avant](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/full-page-320.png) | [Lot F](captures/app-final-93095f4/full-page-320.png) |
+
+## Sections reprises ou ajoutées
+
+Chaque cellule finale lie la capture applicative du lot F. Les références D+ sont les sections correspondantes de la maquette approuvée ; les vues « avant » viennent de l'application avant DA-10/11.
+
+| Chapitre | D+ desktop / mobile | Avant desktop / mobile | Lot F desktop / mobile |
+|---|---|---|---|
+| Démonstration | [1440](../d-plus/mockup-complete/screenshots-final/sections/demo-1440.webp) · [390](../d-plus/mockup-complete/screenshots-final/sections/demo-390.webp) | [1440](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/demo-1440x900.png) · [390](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/demo-390x844.png) | [1440](captures/app-final-93095f4/demo-1440x900.png) · [390](captures/app-final-93095f4/demo-390x844.png) |
+| Modèles | [1440](../d-plus/mockup-complete/screenshots-final/sections/gallery-1440.webp) · [390](../d-plus/mockup-complete/screenshots-final/sections/gallery-390.webp) | [1440](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/modeles-1440x900.png) · [390](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/modeles-390x844.png) | [1440](captures/app-final-93095f4/modeles-1440x900.png) · [390](captures/app-final-93095f4/modeles-390x844.png) |
+| Espace marchand | [1440](../d-plus/mockup-complete/screenshots-final/sections/merchant-1440.webp) · [390](../d-plus/mockup-complete/screenshots-final/sections/merchant-390.webp) | [1440](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/merchant-1440x900.png) · [390](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/merchant-390x844.png) | [1440](captures/app-final-93095f4/merchant-1440x900.png) · [390](captures/app-final-93095f4/merchant-390x844.png) |
+| Récompenses | [1440](../d-plus/mockup-complete/screenshots-final/sections/rewards-1440.webp) · [390](../d-plus/mockup-complete/screenshots-final/sections/rewards-390.webp) | [1440](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/rewards-1440x900.png) · [390](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/rewards-390x844.png) | [1440](captures/app-final-93095f4/rewards-1440x900.png) · [390](captures/app-final-93095f4/rewards-390x844.png) |
+| Secteurs (DA-10) | [1440](../d-plus/mockup-complete/screenshots-final/sections/sectors-1440.webp) · [390](../d-plus/mockup-complete/screenshots-final/sections/sectors-390.webp) | [Avant DA-10](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/full-page-1440.png) · [mobile](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/full-page-390.png) | [1440](captures/app-final-93095f4/sectors-1440x900.png) · [390](captures/app-final-93095f4/sectors-390x844.png) |
+| Rentabilité et tarification (DA-11) | [1440](../d-plus/mockup-complete/screenshots-final/sections/pricing-1440.webp) · [390](../d-plus/mockup-complete/screenshots-final/sections/pricing-390.webp) | [Avant DA-11](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/full-page-1440.png) · [mobile](https://github.com/Znybnl/growth/blob/86ae6a55ba31852a7bfa47f9bd356d6a1005e609/docs/design/homepage-redesign/da-08-09/captures/preview-tested-6cbb489/full-page-390.png) | [1440](captures/app-final-93095f4/pricing-1440x900.png) · [390](captures/app-final-93095f4/pricing-390x844.png) |
+
+Les anciens écrans n'avaient pas encore de chapitres « Secteurs » ni « Rentabilité et tarification » ; leurs deux pleines pages servent donc de témoin de l'absence de ces compositions, pas de capture de section comparable.
+
+## États et tailles complémentaires
+
+- Les six combinaisons de la démo ont chacune leur état de confirmation et leur e-mail simulé : [12 captures à 390 px](captures/demo-states-93095f4/).
+- Les captures pleine page et de chaque section sont disponibles aux largeurs 1440, 1280, 768, 390 et 320 px dans [app-final-93095f4](captures/app-final-93095f4/).
+- Les cinq captures des tarifs canadiens sont dans le même dossier avec le préfixe `pricing-ca-`.

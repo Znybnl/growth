@@ -1,0 +1,402 @@
+{
+  "createdAt": "2026-12-14T01:18:48.372Z",
+  "commit": "849ef317189961bc68321503b4db3c70e6ee7975",
+  "source": "https://www.okado.app/",
+  "consent": "Rejected through the public cookie preferences UI. The visible settings launcher was kept in all screenshots.",
+  "analytics": "PostHog and Vercel Analytics network endpoints were locally blocked for this visual capture only; consent tests verify the product behavior separately.",
+  "viewportMatrix": [
+    {
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "width": 1280,
+      "height": 600
+    },
+    {
+      "width": 1152,
+      "height": 900
+    },
+    {
+      "width": 1024,
+      "height": 900
+    },
+    {
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 320,
+      "height": 844
+    }
+  ],
+  "sectionViewports": [
+    1440,
+    768,
+    390
+  ],
+  "captureCount": 48,
+  "captures": [
+    {
+      "type": "full-page",
+      "width": 1920,
+      "height": 1080,
+      "path": "full-page\\1920x1080.webp"
+    },
+    {
+      "type": "viewport",
+      "width": 1920,
+      "height": 1080,
+      "path": "viewport\\1920x1080.webp"
+    },
+    {
+      "type": "section",
+      "width": 1440,
+      "height": 900,
+      "index": 1,
+      "name": "donnez-a-vos-clients-une-bonne-raison-de-revenir",
+      "path": "sections\\1440x900\\01-donnez-a-vos-clients-une-bonne-raison-de-revenir.webp"
+    },
+    {
+      "type": "section",
+      "width": 1440,
+      "height": 900,
+      "index": 2,
+      "name": "demo",
+      "path": "sections\\1440x900\\02-demo.webp"
+    },
+    {
+      "type": "section",
+      "width": 1440,
+      "height": 900,
+      "index": 3,
+      "name": "modeles",
+      "path": "sections\\1440x900\\03-modeles.webp"
+    },
+    {
+      "type": "section",
+      "width": 1440,
+      "height": 900,
+      "index": 4,
+      "name": "fonctionnalites",
+      "path": "sections\\1440x900\\04-fonctionnalites.webp"
+    },
+    {
+      "type": "section",
+      "width": 1440,
+      "height": 900,
+      "index": 5,
+      "name": "cas-usage",
+      "path": "sections\\1440x900\\05-cas-usage.webp"
+    },
+    {
+      "type": "section",
+      "width": 1440,
+      "height": 900,
+      "index": 6,
+      "name": "suivi",
+      "path": "sections\\1440x900\\06-suivi.webp"
+    },
+    {
+      "type": "section",
+      "width": 1440,
+      "height": 900,
+      "index": 7,
+      "name": "tarifs",
+      "path": "sections\\1440x900\\07-tarifs.webp"
+    },
+    {
+      "type": "section",
+      "width": 1440,
+      "height": 900,
+      "index": 8,
+      "name": "faq",
+      "path": "sections\\1440x900\\08-faq.webp"
+    },
+    {
+      "type": "section",
+      "width": 1440,
+      "height": 900,
+      "index": 9,
+      "name": "pret-a-donner-une-nouvelle-raison-de-revenir-a-vos-clients",
+      "path": "sections\\1440x900\\09-pret-a-donner-une-nouvelle-raison-de-revenir-a-vos-clients.webp"
+    },
+    {
+      "type": "section",
+      "width": 1440,
+      "height": 900,
+      "index": 10,
+      "name": "section-10",
+      "path": "sections\\1440x900\\10-section-10.webp"
+    },
+    {
+      "type": "full-page",
+      "width": 1440,
+      "height": 900,
+      "path": "full-page\\1440x900.webp"
+    },
+    {
+      "type": "viewport",
+      "width": 1440,
+      "height": 900,
+      "path": "viewport\\1440x900.webp"
+    },
+    {
+      "type": "full-page",
+      "width": 1280,
+      "height": 720,
+      "path": "full-page\\1280x720.webp"
+    },
+    {
+      "type": "viewport",
+      "width": 1280,
+      "height": 720,
+      "path": "viewport\\1280x720.webp"
+    },
+    {
+      "type": "full-page",
+      "width": 1280,
+      "height": 600,
+      "path": "full-page\\1280x600.webp"
+    },
+    {
+      "type": "viewport",
+      "width": 1280,
+      "height": 600,
+      "path": "viewport\\1280x600.webp"
+    },
+    {
+      "type": "full-page",
+      "width": 1152,
+      "height": 900,
+      "path": "full-page\\1152x900.webp"
+    },
+    {
+      "type": "viewport",
+      "width": 1152,
+      "height": 900,
+      "path": "viewport\\1152x900.webp"
+    },
+    {
+      "type": "full-page",
+      "width": 1024,
+      "height": 900,
+      "path": "full-page\\1024x900.webp"
+    },
+    {
+      "type": "viewport",
+      "width": 1024,
+      "height": 900,
+      "path": "viewport\\1024x900.webp"
+    },
+    {
+      "type": "section",
+      "width": 768,
+      "height": 1024,
+      "index": 1,
+      "name": "donnez-a-vos-clients-une-bonne-raison-de-revenir",
+      "path": "sections\\768x1024\\01-donnez-a-vos-clients-une-bonne-raison-de-revenir.webp"
+    },
+    {
+      "type": "section",
+      "width": 768,
+      "height": 1024,
+      "index": 2,
+      "name": "demo",
+      "path": "sections\\768x1024\\02-demo.webp"
+    },
+    {
+      "type": "section",
+      "width": 768,
+      "height": 1024,
+      "index": 3,
+      "name": "modeles",
+      "path": "sections\\768x1024\\03-modeles.webp"
+    },
+    {
+      "type": "section",
+      "width": 768,
+      "height": 1024,
+      "index": 4,
+      "name": "fonctionnalites",
+      "path": "sections\\768x1024\\04-fonctionnalites.webp"
+    },
+    {
+      "type": "section",
+      "width": 768,
+      "height": 1024,
+      "index": 5,
+      "name": "cas-usage",
+      "path": "sections\\768x1024\\05-cas-usage.webp"
+    },
+    {
+      "type": "section",
+      "width": 768,
+      "height": 1024,
+      "index": 6,
+      "name": "suivi",
+      "path": "sections\\768x1024\\06-suivi.webp"
+    },
+    {
+      "type": "section",
+      "width": 768,
+      "height": 1024,
+      "index": 7,
+      "name": "tarifs",
+      "path": "sections\\768x1024\\07-tarifs.webp"
+    },
+    {
+      "type": "section",
+      "width": 768,
+      "height": 1024,
+      "index": 8,
+      "name": "faq",
+      "path": "sections\\768x1024\\08-faq.webp"
+    },
+    {
+      "type": "section",
+      "width": 768,
+      "height": 1024,
+      "index": 9,
+      "name": "pret-a-donner-une-nouvelle-raison-de-revenir-a-vos-clients",
+      "path": "sections\\768x1024\\09-pret-a-donner-une-nouvelle-raison-de-revenir-a-vos-clients.webp"
+    },
+    {
+      "type": "section",
+      "width": 768,
+      "height": 1024,
+      "index": 10,
+      "name": "section-10",
+      "path": "sections\\768x1024\\10-section-10.webp"
+    },
+    {
+      "type": "full-page",
+      "width": 768,
+      "height": 1024,
+      "path": "full-page\\768x1024.webp"
+    },
+    {
+      "type": "viewport",
+      "width": 768,
+      "height": 1024,
+      "path": "viewport\\768x1024.webp"
+    },
+    {
+      "type": "section",
+      "width": 390,
+      "height": 844,
+      "index": 1,
+      "name": "donnez-a-vos-clients-une-bonne-raison-de-revenir",
+      "path": "sections\\390x844\\01-donnez-a-vos-clients-une-bonne-raison-de-revenir.webp"
+    },
+    {
+      "type": "section",
+      "width": 390,
+      "height": 844,
+      "index": 2,
+      "name": "demo",
+      "path": "sections\\390x844\\02-demo.webp"
+    },
+    {
+      "type": "section",
+      "width": 390,
+      "height": 844,
+      "index": 3,
+      "name": "modeles",
+      "path": "sections\\390x844\\03-modeles.webp"
+    },
+    {
+      "type": "section",
+      "width": 390,
+      "height": 844,
+      "index": 4,
+      "name": "fonctionnalites",
+      "path": "sections\\390x844\\04-fonctionnalites.webp"
+    },
+    {
+      "type": "section",
+      "width": 390,
+      "height": 844,
+      "index": 5,
+      "name": "cas-usage",
+      "path": "sections\\390x844\\05-cas-usage.webp"
+    },
+    {
+      "type": "section",
+      "width": 390,
+      "height": 844,
+      "index": 6,
+      "name": "suivi",
+      "path": "sections\\390x844\\06-suivi.webp"
+    },
+    {
+      "type": "section",
+      "width": 390,
+      "height": 844,
+      "index": 7,
+      "name": "tarifs",
+      "path": "sections\\390x844\\07-tarifs.webp"
+    },
+    {
+      "type": "section",
+      "width": 390,
+      "height": 844,
+      "index": 8,
+      "name": "faq",
+      "path": "sections\\390x844\\08-faq.webp"
+    },
+    {
+      "type": "section",
+      "width": 390,
+      "height": 844,
+      "index": 9,
+      "name": "pret-a-donner-une-nouvelle-raison-de-revenir-a-vos-clients",
+      "path": "sections\\390x844\\09-pret-a-donner-une-nouvelle-raison-de-revenir-a-vos-clients.webp"
+    },
+    {
+      "type": "section",
+      "width": 390,
+      "height": 844,
+      "index": 10,
+      "name": "section-10",
+      "path": "sections\\390x844\\10-section-10.webp"
+    },
+    {
+      "type": "full-page",
+      "width": 390,
+      "height": 844,
+      "path": "full-page\\390x844.webp"
+    },
+    {
+      "type": "viewport",
+      "width": 390,
+      "height": 844,
+      "path": "viewport\\390x844.webp"
+    },
+    {
+      "type": "full-page",
+      "width": 320,
+      "height": 844,
+      "path": "full-page\\320x844.webp"
+    },
+    {
+      "type": "viewport",
+      "width": 320,
+      "height": 844,
+      "path": "viewport\\320x844.webp"
+    }
+  ],
+  "failures": []
+}

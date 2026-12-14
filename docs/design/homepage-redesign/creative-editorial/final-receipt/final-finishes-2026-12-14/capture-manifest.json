@@ -1,0 +1,370 @@
+{
+  "capturedAt": "2026-12-14T15:14:40.095Z",
+  "source": "http://127.0.0.1:3211/",
+  "applicationCommit": "18076b8f1a66266572cf17c4596b238edee1091f",
+  "consent": "Refused through the visible public cookie preferences interface in each viewport context.",
+  "posthogAndVercelInsights": "Browser routes aborted locally for captures.",
+  "viewports": [
+    {
+      "viewport": "1440x900",
+      "refusedConsentCookiePresent": true,
+      "pageErrors": [],
+      "assetRequests": {
+        "linstitut": 1,
+        "contactsSvg": 1
+      },
+      "metrics": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "documentWidth": 1440,
+        "contactFigure": {
+          "x": 609,
+          "y": 257,
+          "width": 655,
+          "height": 407
+        },
+        "contactFigureBackground": "rgba(0, 0, 0, 0)",
+        "contactImage": {
+          "box": {
+            "x": 609,
+            "y": 257,
+            "width": 655,
+            "height": 379
+          },
+          "complete": true,
+          "natural": {
+            "width": 259,
+            "height": 150
+          },
+          "source": "http://127.0.0.1:3211/images/homepage/creative-editorial/contacts-consent-editorial.svg"
+        },
+        "contactsCardBackground": "rgb(237, 242, 229)",
+        "editorImage": {
+          "box": {
+            "x": 274,
+            "y": -1579,
+            "width": 188,
+            "height": 388
+          },
+          "natural": {
+            "width": 813,
+            "height": 1683
+          },
+          "source": "http://127.0.0.1:3211/images/homepage/creative-editorial/l-institut-game.webp"
+        },
+        "posterImage": {
+          "box": {
+            "x": 1118,
+            "y": -946,
+            "width": 142,
+            "height": 266
+          },
+          "natural": {
+            "width": 813,
+            "height": 1683
+          },
+          "source": "http://127.0.0.1:3211/images/homepage/creative-editorial/l-institut-game.webp"
+        },
+        "heroImage": {
+          "src": "http://127.0.0.1:3211/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=3840&q=75",
+          "srcset": "/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=320&q=75 320w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=384&q=75 384w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=640&q=75 640w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=750&q=75 750w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=828&q=75 828w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=1080&q=75 1080w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=1200&q=75 1200w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=1920&q=75 1920w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=2048&q=75 2048w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=3840&q=75 3840w",
+          "sizes": "(min-width: 1024px) 48vw, 100vw",
+          "currentSrc": "http://127.0.0.1:3211/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=750&q=75",
+          "natural": {
+            "width": 691,
+            "height": 388
+          },
+          "loading": "eager",
+          "fetchPriority": "high"
+        },
+        "resources": [
+          {
+            "name": "/images/homepage/creative-editorial/l-institut-game.webp",
+            "durationMs": 14.9,
+            "transferSize": 59004,
+            "decodedBodySize": 58704
+          },
+          {
+            "name": "/images/homepage/creative-editorial/contacts-consent-editorial.svg",
+            "durationMs": 18.7,
+            "transferSize": 1683,
+            "decodedBodySize": 4678
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "768x1024",
+      "refusedConsentCookiePresent": true,
+      "pageErrors": [],
+      "assetRequests": {
+        "linstitut": 1,
+        "contactsSvg": 1
+      },
+      "metrics": {
+        "viewport": {
+          "width": 768,
+          "height": 1024
+        },
+        "documentWidth": 768,
+        "contactFigure": {
+          "x": 313,
+          "y": 510,
+          "width": 412,
+          "height": 266
+        },
+        "contactFigureBackground": "rgba(0, 0, 0, 0)",
+        "contactImage": {
+          "box": {
+            "x": 313,
+            "y": 510,
+            "width": 412,
+            "height": 238
+          },
+          "complete": true,
+          "natural": {
+            "width": 259,
+            "height": 150
+          },
+          "source": "http://127.0.0.1:3211/images/homepage/creative-editorial/contacts-consent-editorial.svg"
+        },
+        "contactsCardBackground": "rgb(237, 242, 229)",
+        "editorImage": {
+          "box": {
+            "x": 114,
+            "y": -940,
+            "width": 118,
+            "height": 244
+          },
+          "natural": {
+            "width": 813,
+            "height": 1683
+          },
+          "source": "http://127.0.0.1:3211/images/homepage/creative-editorial/l-institut-game.webp"
+        },
+        "posterImage": {
+          "box": {
+            "x": 621,
+            "y": -455,
+            "width": 77,
+            "height": 144
+          },
+          "natural": {
+            "width": 813,
+            "height": 1683
+          },
+          "source": "http://127.0.0.1:3211/images/homepage/creative-editorial/l-institut-game.webp"
+        },
+        "heroImage": {
+          "src": "http://127.0.0.1:3211/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=3840&q=75",
+          "srcset": "/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=320&q=75 320w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=384&q=75 384w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=640&q=75 640w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=750&q=75 750w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=828&q=75 828w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=1080&q=75 1080w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=1200&q=75 1200w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=1920&q=75 1920w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=2048&q=75 2048w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=3840&q=75 3840w",
+          "sizes": "(min-width: 1024px) 48vw, 100vw",
+          "currentSrc": "http://127.0.0.1:3211/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=828&q=75",
+          "natural": {
+            "width": 768,
+            "height": 432
+          },
+          "loading": "eager",
+          "fetchPriority": "high"
+        },
+        "resources": [
+          {
+            "name": "/images/homepage/creative-editorial/l-institut-game.webp",
+            "durationMs": 11.6,
+            "transferSize": 59004,
+            "decodedBodySize": 58704
+          },
+          {
+            "name": "/images/homepage/creative-editorial/contacts-consent-editorial.svg",
+            "durationMs": 14.1,
+            "transferSize": 1683,
+            "decodedBodySize": 4678
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "390x844",
+      "refusedConsentCookiePresent": true,
+      "pageErrors": [],
+      "assetRequests": {
+        "linstitut": 1,
+        "contactsSvg": 1
+      },
+      "metrics": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "documentWidth": 390,
+        "contactFigure": {
+          "x": 37,
+          "y": 310,
+          "width": 316,
+          "height": 229
+        },
+        "contactFigureBackground": "rgba(0, 0, 0, 0)",
+        "contactImage": {
+          "box": {
+            "x": 37,
+            "y": 310,
+            "width": 316,
+            "height": 183
+          },
+          "complete": true,
+          "natural": {
+            "width": 259,
+            "height": 150
+          },
+          "source": "http://127.0.0.1:3211/images/homepage/creative-editorial/contacts-consent-editorial.svg"
+        },
+        "contactsCardBackground": "rgb(237, 242, 229)",
+        "editorImage": {
+          "box": {
+            "x": 93,
+            "y": -1803,
+            "width": 118,
+            "height": 244
+          },
+          "natural": {
+            "width": 813,
+            "height": 1683
+          },
+          "source": "http://127.0.0.1:3211/images/homepage/creative-editorial/l-institut-game.webp"
+        },
+        "posterImage": {
+          "box": {
+            "x": 233,
+            "y": -855,
+            "width": 116,
+            "height": 217
+          },
+          "natural": {
+            "width": 813,
+            "height": 1683
+          },
+          "source": "http://127.0.0.1:3211/images/homepage/creative-editorial/l-institut-game.webp"
+        },
+        "heroImage": {
+          "src": "http://127.0.0.1:3211/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=3840&q=75",
+          "srcset": "/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=320&q=75 320w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=384&q=75 384w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=640&q=75 640w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=750&q=75 750w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=828&q=75 828w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=1080&q=75 1080w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=1200&q=75 1200w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=1920&q=75 1920w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=2048&q=75 2048w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=3840&q=75 3840w",
+          "sizes": "(min-width: 1024px) 48vw, 100vw",
+          "currentSrc": "http://127.0.0.1:3211/images/homepage/hero/hero-header-2-mobile-480.avif",
+          "natural": {
+            "width": 389,
+            "height": 330
+          },
+          "loading": "eager",
+          "fetchPriority": "high"
+        },
+        "resources": [
+          {
+            "name": "/images/homepage/creative-editorial/l-institut-game.webp",
+            "durationMs": 10.3,
+            "transferSize": 59004,
+            "decodedBodySize": 58704
+          },
+          {
+            "name": "/images/homepage/creative-editorial/contacts-consent-editorial.svg",
+            "durationMs": 12,
+            "transferSize": 1683,
+            "decodedBodySize": 4678
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "320x844",
+      "refusedConsentCookiePresent": true,
+      "pageErrors": [],
+      "assetRequests": {
+        "linstitut": 1,
+        "contactsSvg": 1
+      },
+      "metrics": {
+        "viewport": {
+          "width": 320,
+          "height": 844
+        },
+        "documentWidth": 320,
+        "contactFigure": {
+          "x": 30,
+          "y": 346,
+          "width": 260,
+          "height": 197
+        },
+        "contactFigureBackground": "rgba(0, 0, 0, 0)",
+        "contactImage": {
+          "box": {
+            "x": 30,
+            "y": 346,
+            "width": 260,
+            "height": 151
+          },
+          "complete": true,
+          "natural": {
+            "width": 259,
+            "height": 150
+          },
+          "source": "http://127.0.0.1:3211/images/homepage/creative-editorial/contacts-consent-editorial.svg"
+        },
+        "contactsCardBackground": "rgb(237, 242, 229)",
+        "editorImage": {
+          "box": {
+            "x": 79,
+            "y": -1849,
+            "width": 118,
+            "height": 244
+          },
+          "natural": {
+            "width": 813,
+            "height": 1683
+          },
+          "source": "http://127.0.0.1:3211/images/homepage/creative-editorial/l-institut-game.webp"
+        },
+        "posterImage": {
+          "box": {
+            "x": 189,
+            "y": -855,
+            "width": 79,
+            "height": 148
+          },
+          "natural": {
+            "width": 813,
+            "height": 1683
+          },
+          "source": "http://127.0.0.1:3211/images/homepage/creative-editorial/l-institut-game.webp"
+        },
+        "heroImage": {
+          "src": "http://127.0.0.1:3211/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=3840&q=75",
+          "srcset": "/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=320&q=75 320w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=384&q=75 384w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=640&q=75 640w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=750&q=75 750w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=828&q=75 828w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=1080&q=75 1080w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=1200&q=75 1200w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=1920&q=75 1920w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=2048&q=75 2048w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-header-2.29f3eyh_vdji4.webp&w=3840&q=75 3840w",
+          "sizes": "(min-width: 1024px) 48vw, 100vw",
+          "currentSrc": "http://127.0.0.1:3211/images/homepage/hero/hero-header-2-mobile-480.avif",
+          "natural": {
+            "width": 320,
+            "height": 271
+          },
+          "loading": "eager",
+          "fetchPriority": "high"
+        },
+        "resources": [
+          {
+            "name": "/images/homepage/creative-editorial/l-institut-game.webp",
+            "durationMs": 23.6,
+            "transferSize": 59004,
+            "decodedBodySize": 58704
+          },
+          {
+            "name": "/images/homepage/creative-editorial/contacts-consent-editorial.svg",
+            "durationMs": 12.1,
+            "transferSize": 1683,
+            "decodedBodySize": 4678
+          }
+        ]
+      }
+    }
+  ]
+}
+
