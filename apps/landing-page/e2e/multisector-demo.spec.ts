@@ -27,8 +27,8 @@ test("les six parcours d’accueil gardent lot, e-mail, inscription et redémarr
   const sectors = page.getByRole("navigation", { name: "Activité de la démo" });
   const mechanics = demo.getByRole("group", { name: "Type de jeu" });
   const scenarios = [
-    ["Restaurants & cafés", "Le bistro", "1 dessert"],
-    ["Beauté & bien-être", "L’atelier beauté", "un soin découverte"],
+    ["Restaurants & cafés", "Le Comptoir", "1 dessert"],
+    ["Beauté & bien-être", "L’Institut", "un soin découverte"],
     ["Boutiques & commerces", "La petite boutique", "un produit découverte"],
   ] as const;
   let finalSignup = demo.getByRole("link", { name: /Créer un jeu comme celui-ci/ });
@@ -134,7 +134,7 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   const demo = page.locator("#demo");
   const choices = demo.getByRole("navigation", { name: "Activité de la démo" });
   const gifts = page.locator("#fonctionnalites");
-  for (const [label, business] of [["Beauté & bien-être", "L’atelier beauté"], ["Restaurants & cafés", "Le bistro"], ["Boutiques & commerces", "La petite boutique"]]) {
+  for (const [label, business] of [["Beauté & bien-être", "L’Institut"], ["Restaurants & cafés", "Le Comptoir"], ["Boutiques & commerces", "La petite boutique"]]) {
     await choices.getByRole("link", { name: label }).click();
     await expect(choices.getByRole("link", { name: label })).toHaveAttribute("aria-current", "true");
     await expect(demo.getByTestId("demo-phone")).toContainText(business);
@@ -244,7 +244,7 @@ test("changer d’activité annule la rotation et respecte l’historique", asyn
   await expect(demo.getByRole("heading", { name: /Félicitations/ })).toHaveCount(0);
   await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeVisible();
   await page.goBack();
-  await expect(demo.getByTestId("demo-phone")).toContainText("Le bistro");
+  await expect(demo.getByTestId("demo-phone")).toContainText("Le Comptoir");
 });
 
 test("@visual-1280 hero produit et sélecteur accessible", async ({ page }, info) => {

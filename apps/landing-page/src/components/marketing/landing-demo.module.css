@@ -74,13 +74,6 @@
   --demo-highlight: #d4b77b;
   --demo-stage: #eee8ef;
 }
-.demoHomepage[data-variant="restaurant"] {
-  --demo-accent: #7041bc;
-  --demo-deep: #34204f;
-  --demo-highlight: #d7c3f1;
-  --demo-stage: #f0e9fa;
-  --demo-line: #ded2ed;
-}
 .explorer { max-width: 1080px; margin: 48px auto 0; }
 .explorerCompact { max-width: none; margin: 0; }
 .homeExperience { display: grid; width: min(100%, 1320px); grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); grid-template-areas: "controls game"; align-items: center; gap: 1.5rem clamp(2rem, 5vw, 5rem); margin-inline: auto; }
@@ -126,20 +119,80 @@
 .scratchStart { gap: 12px; align-content: center; border: 1px solid #bba17a; cursor: pointer; font-size: 15px; font-weight: 650; background: repeating-linear-gradient(45deg, transparent 0 10px, #ffffff05 10px 11px), #563f54; }
 .scratchStart:focus-visible { outline: 2px solid #6c00f6; outline-offset: 4px; }
 .scratchCard canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.demoHomepage[data-variant="beauty"] {
+  --demo-accent: #b28a52;
+  --demo-soft: #f8f0e3;
+  --demo-deep: #4c392c;
+  --demo-highlight: #d5bd91;
+  --demo-stage: #f2e6d5;
+  --demo-line: #d8c6ac;
+}
+.demoHomepage[data-variant="restaurant"] {
+  --demo-accent: #a75442;
+  --demo-soft: #641710;
+  --demo-deep: #4a0d0a;
+  --demo-highlight: #e7c89f;
+  --demo-stage: #5a120f;
+  --demo-line: #e4cbb3;
+}
 .demo[data-variant="beauty"] .player {
   background:
     radial-gradient(ellipse at 50% 42%, #fff7f8 12%, transparent 70%),
     radial-gradient(ellipse at 100% 0%, #edb5c233, transparent 48%),
     var(--demo-stage);
 }
+.demoHomepage[data-variant="beauty"] .player {
+  background:
+    radial-gradient(ellipse at 50% 45%, #fffaf3 9%, transparent 68%),
+    radial-gradient(ellipse at 98% 4%, #d7bd9430, transparent 45%),
+    #f0e4d2;
+}
 .demo[data-variant="beauty"] .phone {
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
 }
-.demo[data-variant="beauty"] .screen {
-  background: transparent;
+.demoHomepage[data-variant="beauty"] .phone { background-image: none !important; }
+.demoHomepage[data-variant="beauty"] .phoneTop { color: #49382c; }
+.demoHomepage[data-variant="beauty"] .speaker { background: #45372e; }
+.demoHomepage[data-variant="beauty"] .business,
+.demoHomepage[data-variant="restaurant"] .business {
+  flex-direction: column;
+  gap: 0;
+  text-align: center;
 }
+.demoHomepage[data-variant="beauty"] .businessMark,
+.demoHomepage[data-variant="restaurant"] .businessMark { display: none; }
+.demoHomepage[data-variant="beauty"] .business { color: #4c392c; font-size: 23px; }
+.demoHomepage[data-variant="beauty"] .business small { color: #806b55; }
+.demoHomepage[data-variant="restaurant"] .phoneTop { color: #f9e6c6; background: #641710; }
+.demoHomepage[data-variant="restaurant"] .speaker { background: #290b09; }
+.demoHomepage[data-variant="restaurant"] .business { color: #f9e6c6; font-size: 24px; }
+.demoHomepage[data-variant="restaurant"] .business small { color: #edcfaa; }
+.demoHomepage[data-variant="restaurant"] .businessRule { background: #d5a176; opacity: .9; }
+.demoHomepage[data-variant="beauty"] .businessRule { width: 48px; background: #9c8060; opacity: .8; }
+.demo[data-variant="beauty"] .screen { background: transparent; }
+.demoHomepage[data-variant="beauty"] .screen {
+  background:
+    radial-gradient(ellipse at 0% 19%, #d9c3a533 0 20%, transparent 21%),
+    radial-gradient(ellipse at 100% 82%, #d9c3a533 0 16%, transparent 17%),
+    linear-gradient(155deg, #f8f0e3 0%, #fbf7f0 48%, #f0e2ce 100%);
+}
+.demoHomepage[data-variant="restaurant"] .screen {
+  background:
+    radial-gradient(ellipse at 100% 2%, #a954422d 0 24%, transparent 25%),
+    radial-gradient(ellipse at 0% 100%, #bf704738 0 22%, transparent 23%),
+    radial-gradient(ellipse at 50% 55%, #7c2118 0%, transparent 72%),
+    linear-gradient(165deg, #641710, #4a0d0a 78%, #3b0a08);
+}
+.demoHomepage[data-variant="beauty"] .gameTitle { color: #48382a; font-family: var(--font-dplus-playfair, Georgia, serif); font-size: 34px; line-height: 1.03; }
+.demoHomepage[data-variant="beauty"] .gameHint { color: #665340; }
+.demoHomepage[data-variant="restaurant"] .gameTitle { color: #fff0cf; font-size: 34px; line-height: 1.02; text-transform: uppercase; }
+.demoHomepage[data-variant="restaurant"] .gameHint { color: #f0d7b6; }
+.demoHomepage[data-variant="beauty"] .wheelFrame { border-color: #b28a52; box-shadow: 0 0 0 2px #fffaf3, 0 0 0 4px #d5bd91, 0 10px 20px #49351e22; }
+.demoHomepage[data-variant="restaurant"] .wheelFrame { border-color: #fff1df; box-shadow: 0 0 0 2px #641710, 0 0 0 4px #e8c9a1, 0 10px 20px #260b0a55; }
+.demoHomepage[data-variant="beauty"] .play { border-color: #d4bd96; background: radial-gradient(circle at 30% 20%, #fffdf6, #eee4d5 72%, #d7c7af); color: #211326; box-shadow: 0 0 0 1px #b28a52, 0 5px 12px #49351e42, inset 0 1px 2px #ffffffd9; }
+.demoHomepage[data-variant="restaurant"] .play { border-color: #fff0db; background: radial-gradient(circle at 30% 20%, #a95442, #6b1a14 62%, #430d0b); color: #fff7e9; box-shadow: 0 0 0 1px #b96754, 0 5px 12px #260b0a66, inset 0 1px 2px #ffffff70; }
 .demoHomepage { max-width: none; margin: 0; }
 .demoHomepage .workspace { display: flex; flex-direction: column; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .demoHomepage .player { display: contents; }

@@ -13,7 +13,7 @@
 .phone { position: relative; width: 220px; max-width: 100%; border: 6px solid #302b31; border-radius: 30px; background: #302b31; box-shadow: 0 14px 28px #2c193d12; overflow: hidden; }
 .phone img { display: block; width: 100%; height: auto; border-radius: 23px; }
 .demo { padding: 0 20px 55px; scroll-margin-top: 150px; }
-.homeDemoSection { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(3rem, 5vw, 4.5rem) 2.25rem; background-color: #49128c; background-image: linear-gradient(180deg, #cbb5fa 0, #a485cc 1.5rem, #7352ad 5rem, #572f99 9.5rem, #49128c 14rem, #49128c 100%); color: #faf7f2; }
+.homeDemoSection { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(3rem, 5vw, 4.5rem) 2.25rem; background: #49128c; color: #faf7f2; }
 .homeDemoSection::before { position: absolute; z-index: -1; top: 17%; right: 3%; width: min(53vw, 45rem); aspect-ratio: 1; border: 1px solid rgb(223 255 101 / .13); border-radius: 46% 54% 51% 49% / 52% 47% 53% 48%; content: ""; pointer-events: none; transform: rotate(-13deg); }
 .homeDemoSection > aside { position: relative; border: 0; border-top: 1px solid rgb(255 255 255 / .24); margin-top: clamp(2.5rem, 5vw, 4rem); background: transparent; }
 .homeDemoSection .dplusTrustList { width: min(100% - 40px, 1240px); padding: 1.4rem 0 0; }

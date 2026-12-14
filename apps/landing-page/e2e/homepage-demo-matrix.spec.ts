@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
 const sectors = [
-  { id: "restaurant", business: "Le bistro", segment: "Dessert", prize: "1 dessert" },
-  { id: "beauty", business: "L’atelier beauté", segment: "Soin", prize: "un soin découverte" },
+  { id: "restaurant", business: "Le Comptoir", segment: "Dessert", prize: "1 dessert" },
+  { id: "beauty", business: "L’Institut", segment: "Soin", prize: "un soin découverte" },
   { id: "retail", business: "La petite boutique", segment: "Produit découverte", prize: "un produit découverte" },
 ] as const;
 

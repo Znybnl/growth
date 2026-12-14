@@ -130,9 +130,9 @@ export function LandingDemo({
   const segmentDegrees = 360 / segments.length;
   const winningSegmentCenterDegrees = segmentDegrees / 2;
   const winningRotationDegrees = isTravel ? 270 : 360 - winningSegmentCenterDegrees;
-  const wheelDarkStart = homepage && !isBeauty && !isRetail ? "var(--demo-accent)" : isBeauty ? "#ad6078" : "#916337";
-  const wheelDarkEnd = homepage && !isBeauty && !isRetail ? "var(--demo-deep)" : isBeauty ? "#62304a" : "#49351e";
-  const businessName = isTravel ? "Bleu Voyages" : isRetail ? "La petite boutique" : isBeauty ? "L’atelier beauté" : "Le bistro";
+  const wheelDarkStart = homepage && !isBeauty && !isRetail ? "var(--demo-accent)" : isBeauty ? (homepage ? "#e4d4bb" : "#ad6078") : isRetail ? "#866143" : "#916337";
+  const wheelDarkEnd = homepage && !isBeauty && !isRetail ? "var(--demo-deep)" : isBeauty ? (homepage ? "#d2ba92" : "#62304a") : isRetail ? "#563f54" : "#49351e";
+  const businessName = isTravel ? "Bleu Voyages" : isRetail ? "La petite boutique" : isBeauty ? (homepage ? "L’Institut" : "L’atelier beauté") : homepage ? "Le Comptoir" : "Le bistro";
   const rewardLabel = isTravel ? "un tote bag (exemple fictif)" : isRetail ? "un produit découverte" : isBeauty ? beautyReward?.reward ?? "un soin découverte" : "1 dessert";
   const hasPanel = step !== "intro" && step !== "spinning" && step !== "scratching";
   const stage =
@@ -193,7 +193,7 @@ export function LandingDemo({
   }
 
   return (
-    <div className={`${styles.demo}${homepage ? ` ${styles.demoHomepage}` : ""}`} data-variant={variant} data-homepage={homepage ? "true" : undefined} data-travel-theme={travelTheme} data-travel-format={travelFormat}>
+    <div data-testid="demo-game" className={`${styles.demo}${homepage ? ` ${styles.demoHomepage}` : ""}`} data-variant={variant} data-homepage={homepage ? "true" : undefined} data-travel-theme={travelTheme} data-travel-format={travelFormat}>
       {!hideHeading && <header className={styles.heading}>
         <p className={styles.eyebrow}>
           <span className={styles.liveDot} /> Démo interactive
@@ -229,20 +229,20 @@ export function LandingDemo({
               </li>
             ))}
           </ol>
-          <div className={styles.phone} data-testid="demo-phone" style={isBeauty ? { backgroundImage: `url("${rosePowderBackground.src}")` } : undefined}>
+          <div className={styles.phone} data-testid="demo-phone" style={isBeauty && !homepage ? { backgroundImage: `url("${rosePowderBackground.src}")` } : undefined}>
             <div className={styles.phoneTop} aria-hidden="true">
               <span>9:41</span>
               <span className={styles.speaker} />
               <span>•••</span>
             </div>
-            <div className={styles.screen}>
-              <p className={styles.business}>
+            <div className={styles.screen} data-testid="demo-screen">
+              <p className={styles.business} data-testid="demo-business">
                 <span
                   className={styles.businessMark}
                   data-testid="demo-business-mark"
                   aria-hidden="true"
                 >
-                  {isTravel ? "ae" : isRetail ? "pb" : isBeauty ? "ab" : "lb"}
+                  {isTravel ? "ae" : isRetail ? "pb" : isBeauty ? (homepage ? "li" : "ab") : homepage ? "lc" : "lb"}
                 </span>
                 <span>
                   {businessName}
@@ -491,12 +491,12 @@ export function LandingDemo({
                           <svg viewBox="0 0 300 300" aria-hidden="true">
                             <defs>
                               <linearGradient id={`${id}-light`} x1="0" y1="0" x2="1" y2="1">
-                                <stop stopColor={isBeauty ? "#fff9f5" : "#fffdf5"} />
-                              <stop offset="1" stopColor={isBeauty ? "#f2d6dc" : homepage && !isRetail ? "#e8def5" : "#e7d0a9"} />
+                                <stop stopColor={homepage && isBeauty ? "#fbf7f0" : homepage && !isRetail && !isTravel ? "#fff0dc" : isBeauty ? "#fff9f5" : "#fffdf5"} />
+                                <stop offset="1" stopColor={homepage && isBeauty ? "#ece2d2" : homepage && !isRetail && !isTravel ? "#edc69c" : isBeauty ? "#f2d6dc" : homepage && !isRetail ? "#e8def5" : "#e7d0a9"} />
                               </linearGradient>
                               <linearGradient id={`${id}-dark`} x1="0" y1="0" x2="1" y2="1">
-                              <stop stopColor={wheelDarkStart} />
-                              <stop offset="1" stopColor={wheelDarkEnd} />
+                                <stop stopColor={wheelDarkStart} />
+                                <stop offset="1" stopColor={wheelDarkEnd} />
                               </linearGradient>
                             </defs>
                             {segments.map((segment, index) => (
@@ -504,7 +504,7 @@ export function LandingDemo({
                                 <path
                                   d={`M150,150 L${wheelPoint(index * segmentDegrees)} A146,146 0 0 1 ${wheelPoint((index + 1) * segmentDegrees)} Z`}
                                   fill={`url(#${id}-${segment.dark ? "dark" : "light"})`}
-                                  stroke="#fff9ef"
+                                  stroke={homepage && isBeauty ? "#fffaf3" : homepage && !isRetail && !isTravel ? "#fff1df" : "#fff9ef"}
                                   strokeWidth="1.5"
                                 />
                                 <text
@@ -513,7 +513,7 @@ export function LandingDemo({
                                   textAnchor="middle"
                                   dominantBaseline="middle"
                                   transform={`rotate(${index * segmentDegrees + winningSegmentCenterDegrees} 150 150)`}
-                                  fill={segment.dark ? "#ffffff" : isBeauty ? "#512d3b" : "#49351e"}
+                                  fill={homepage && isBeauty ? "#4e3b2d" : segment.dark ? (homepage && !isBeauty && !isRetail && !isTravel ? "#fff7e9" : "#ffffff") : isBeauty ? "#512d3b" : homepage && !isRetail && !isTravel ? "#2d1d19" : "#49351e"}
                                   fontSize="14"
                                   fontWeight="700"
                                 >
@@ -545,6 +545,7 @@ export function LandingDemo({
                           onClick={beginDemo}
                           disabled={step === "spinning"}
                           className={styles.play}
+                          data-testid="demo-play"
                           aria-label={step === "spinning" ? "Roue en cours de rotation" : "Jouer"}
                         >
                           {step === "spinning" ? <span className={styles.spinner} aria-hidden="true" /> : "Jouer"}

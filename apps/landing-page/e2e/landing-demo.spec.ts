@@ -76,7 +76,7 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
     );
     const phoneScreen = demo.getByTestId("demo-phone");
     await expect(phoneScreen).toContainText(
-      path === "/instituts-beaute" ? "L’atelier beauté" : "Le bistro",
+      path === "/" ? "Le Comptoir" : path === "/instituts-beaute" ? "L’atelier beauté" : "Le bistro",
     );
     await expect(demo.getByText("Comprendre cette étape")).toHaveCount(0);
     await expect(demo.getByTestId("demo-disclaimer")).toHaveCount(1);
@@ -99,7 +99,7 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
     await expect(play.locator("svg")).toHaveCount(0);
     await expectContentInsidePhone(phoneScreen);
     await expect(demo.getByTestId("demo-business-mark")).toHaveText(
-      path === "/instituts-beaute" ? "ab" : "lb",
+      path === "/" ? "lc" : path === "/instituts-beaute" ? "ab" : "lb",
     );
     await expect(
       demo.getByTestId("demo-business-mark").locator("svg"),

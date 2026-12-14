@@ -91,7 +91,8 @@ test("Creative Editorial lot A : ordre, démonstration et responsive sans régre
         controlsTop: controls.top,
         phoneTop: phone.top,
         storyTop: story.top,
-        background: getComputedStyle(document.querySelector("#demo")!).backgroundImage,
+        backgroundImage: getComputedStyle(document.querySelector("#demo")!).backgroundImage,
+        backgroundColor: getComputedStyle(document.querySelector("#demo")!).backgroundColor,
       };
     });
     const sectorFontSize = await page.locator("#demo").getByRole("navigation", { name: "Activité de la démo" }).getByRole("link").first().evaluate(element => Number.parseFloat(getComputedStyle(element).fontSize));
@@ -131,8 +132,8 @@ test("Creative Editorial lot A : ordre, démonstration et responsive sans régre
     expect(progressBadgeContrasts, `contraste des numéros d’étape à ${width}px`).toHaveLength(3);
     expect(Math.min(...progressBadgeContrasts), `contraste des numéros d’étape à ${width}px: ${JSON.stringify(progressBadgeContrasts)}`).toBeGreaterThanOrEqual(4.5);
     expect(howFigureCaptions, `légendes entières sous les images à ${width}px`).toEqual([true, true, true, true]);
-    expect(dimensions.background, `transition violette à ${width}px`).toContain("linear-gradient");
-    expect(dimensions.background, `pas de bande violette lumineuse à ${width}px`).not.toContain("rgb(108, 0, 246)");
+    expect(dimensions.backgroundImage, `le bloc de démo ne réintroduit pas de dégradé blanc à ${width}px`).toBe("none");
+    expect(dimensions.backgroundColor, `le fond prune homogène de la démo est conservé à ${width}px`).toBe("rgb(73, 18, 140)");
     if (width <= 767) {
       expect(dimensions.controlsTop, `sélecteurs avant téléphone à ${width}px`).toBeLessThan(dimensions.phoneTop);
       expect(dimensions.phoneTop, `téléphone avant les informations à ${width}px`).toBeLessThan(dimensions.storyTop);

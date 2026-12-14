@@ -36,16 +36,16 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
 
   const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
   const heading = hero.getByRole("heading", { level: 1 });
-  const heroImage = hero.getByRole("img", { name: /Commerçante souriante, en tablier prune/ });
+  const heroImage = hero.getByRole("img", { name: /Commerçante souriante qui consulte son téléphone dans un café chaleureux/ });
   const brandName = page.locator('[data-site-header] a[aria-label="Retour à l\'accueil Okado"]').getByText("Okado", { exact: true });
   const mobileHeroSources = hero.locator('picture source[media="(max-width: 767px)"]');
   await expect(mobileHeroSources).toHaveCount(2);
   await expect(mobileHeroSources.nth(0)).toHaveAttribute("type", "image/avif");
-  await expect(mobileHeroSources.nth(0)).toHaveAttribute("srcset", /hero-creative-editorial-mobile-480\.avif 480w/);
-  await expect(mobileHeroSources.nth(0)).toHaveAttribute("srcset", /hero-creative-editorial-mobile-768\.avif 768w/);
+  await expect(mobileHeroSources.nth(0)).toHaveAttribute("srcset", /hero-header-2-mobile-480\.avif 480w/);
+  await expect(mobileHeroSources.nth(0)).toHaveAttribute("srcset", /hero-header-2-mobile-768\.avif 768w/);
   await expect(mobileHeroSources.nth(1)).toHaveAttribute("type", "image/webp");
-  await expect(mobileHeroSources.nth(1)).toHaveAttribute("srcset", /hero-creative-editorial-mobile-480.*480w/);
-  await expect(mobileHeroSources.nth(1)).toHaveAttribute("srcset", /hero-creative-editorial-mobile-768.*768w/);
+  await expect(mobileHeroSources.nth(1)).toHaveAttribute("srcset", /hero-header-2-mobile-480.*480w/);
+  await expect(mobileHeroSources.nth(1)).toHaveAttribute("srcset", /hero-header-2-mobile-768.*768w/);
   const trial = page.locator("[data-site-header]").getByRole("link", { name: "Essai gratuit", exact: true });
 
   await expect(heading).toBeVisible();

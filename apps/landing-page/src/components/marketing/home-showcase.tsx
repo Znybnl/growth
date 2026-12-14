@@ -12,9 +12,9 @@ import step01CreateGame from "../../../public/images/homepage/how-it-works/step-
 import step02DisplayQr from "../../../public/images/homepage/how-it-works/step-02-display-qr.webp";
 import step03CustomerPlays from "../../../public/images/homepage/how-it-works/step-03-customer-plays.webp";
 import step04PrizeEmail from "../../../public/images/homepage/how-it-works/step-04-prize-email.webp";
-import heroEditorialPhoto from "../../../public/images/homepage/hero/hero-creative-editorial.webp";
-import heroEditorialPhotoMobile from "../../../public/images/homepage/hero/hero-creative-editorial-mobile-768.webp";
-import heroEditorialPhotoMobile480 from "../../../public/images/homepage/hero/hero-creative-editorial-mobile-480.webp";
+import heroHeaderPhoto from "../../../public/images/homepage/hero/hero-header-2.webp";
+import heroHeaderPhotoMobile from "../../../public/images/homepage/hero/hero-header-2-mobile-768.webp";
+import heroHeaderPhotoMobile480 from "../../../public/images/homepage/hero/hero-header-2-mobile-480.webp";
 import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-desktop.webp";
 import beautySectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-mobile.webp";
 import restaurantSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-33-restaurant-desktop.webp";
@@ -90,25 +90,25 @@ export function HomeHero() {
         <picture className={styles.heroPhotoPictureDplus}>
           <source
             media="(max-width: 767px)"
-            srcSet="/images/homepage/hero/hero-creative-editorial-mobile-480.avif 480w, /images/homepage/hero/hero-creative-editorial-mobile-768.avif 768w"
+            srcSet="/images/homepage/hero/hero-header-2-mobile-480.avif 480w, /images/homepage/hero/hero-header-2-mobile-768.avif 768w"
             sizes="100vw"
             type="image/avif"
           />
           <source
             media="(max-width: 767px)"
-            srcSet={`${heroEditorialPhotoMobile480.src} 480w, ${heroEditorialPhotoMobile.src} 768w`}
+            srcSet={`${heroHeaderPhotoMobile480.src} 480w, ${heroHeaderPhotoMobile.src} 768w`}
             sizes="100vw"
             type="image/webp"
           />
           <Image
-            src={heroEditorialPhoto}
-            alt="Commerçante souriante, en tablier prune, qui consulte son téléphone dans une boutique chaleureuse."
+            src={heroHeaderPhoto}
+            alt="Commerçante souriante qui consulte son téléphone dans un café chaleureux."
             fill
             sizes="(min-width: 1024px) 48vw, 100vw"
             className={styles.heroPhotoDplus}
             fetchPriority="high"
             loading="eager"
-            quality={88}
+            quality={84}
           />
         </picture>
         <svg className={styles.heroPhotoHaloDplus} viewBox="0 0 320 320" aria-hidden="true">
