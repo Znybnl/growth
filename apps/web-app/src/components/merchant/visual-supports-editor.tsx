@@ -25,7 +25,7 @@ type VisualSupportsEditorProps = {
 type PreviewImage = { blob: Blob; url: string; key: string };
 type LoadedAssets = Partial<Record<VisualSupportFormat, Partial<Record<VisualSupportTemplateId, string>>>>;
 type LoadedQr = { templateId: VisualSupportTemplateId; primaryColor: string; secondaryColor: string; dataUrl: string };
-type ModelQr = { dataUrl?: string; whiteDataUrl?: string; error?: boolean };
+type ModelQr = { dataUrl?: string; whiteDataUrl?: string; giftDataUrl?: string; error?: boolean };
 type LoadedLogo = { imageUrl: string; dataUrl?: string; error?: string };
 type LoadedFlyerImage = { imageUrl: string; dataUrl?: string; error?: string };
 type AssetFailure = { format: VisualSupportFormat; message: string };
@@ -101,6 +101,11 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const dimensions = VISUAL_SUPPORT_FORMATS[format];
   const templates = VISUAL_SUPPORT_TEMPLATES[format];
   const selectedTemplate = templates.find((template) => template.id === settings.templateId) ?? templates[0]!;
+  const selectedTemplateIndex = templates.findIndex((template) => template.id === selectedTemplate.id);
+  const visibleModelCount = Math.min(3, templates.length);
+  const lastModelWindowStart = Math.max(0, templates.length - visibleModelCount);
+  const modelWindowStart = Math.min(Math.max(0, selectedTemplateIndex - visibleModelCount + 1), lastModelWindowStart);
+  const visiblePortraitTemplates = templates.slice(modelWindowStart, modelWindowStart + visibleModelCount);
   const templateSvg = loadedAssets[format]?.[selectedTemplate.id] ?? null;
   const qrDataUrl = loadedQr?.templateId === settings.templateId && loadedQr.primaryColor === settings.primaryColor && loadedQr.secondaryColor === settings.secondaryColor
     ? loadedQr.dataUrl
@@ -138,19 +143,23 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const modelPreviewSources = useMemo<Partial<Record<VisualSupportTemplateId, string>>>(() => {
     const warmBackgroundQrDataUrl = modelQr?.dataUrl;
     const whiteBackgroundQrDataUrl = modelQr?.whiteDataUrl;
-    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl) return {};
+    const giftQrDataUrl = modelQr?.giftDataUrl;
+    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl || !giftQrDataUrl) return {};
     return Object.fromEntries(templates.flatMap((template) => {
       const asset = loadedAssets[format]?.[template.id];
       if (!asset) return [];
+      const isGiftPoster = template.id === "affiche-cadeau-v9";
       const previewSvg = buildVisualSupportSvg({
         format,
         templateSvg: asset,
         settings: {
           ...createDefaultVisualSupportSettings(format, template.id),
-          primaryColor: MODEL_PREVIEW_COLOR,
+          primaryColor: isGiftPoster ? template.defaultPrimaryColor : MODEL_PREVIEW_COLOR,
           ...(template.usesSecondaryColor ? { secondaryColor: "#FFF8E0" } : {}),
         },
-        qrDataUrl: template.usesSecondaryColor ? warmBackgroundQrDataUrl : whiteBackgroundQrDataUrl,
+        qrDataUrl: isGiftPoster
+          ? giftQrDataUrl
+          : template.usesSecondaryColor ? warmBackgroundQrDataUrl : whiteBackgroundQrDataUrl,
         logoText: "Votre enseigne",
       });
       return [[template.id, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(previewSvg)}`]];
@@ -230,11 +239,13 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   useEffect(() => {
     let active = true;
     const options = { width: 360, margin: 4, errorCorrectionLevel: "H" as const };
+    const giftPosterColor = VISUAL_SUPPORT_TEMPLATES.portrait.find((template) => template.id === "affiche-cadeau-v9")?.defaultPrimaryColor ?? MODEL_PREVIEW_COLOR;
     void Promise.all([
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: MODEL_PREVIEW_COLOR, light: "#FFF8E0" } }),
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: MODEL_PREVIEW_COLOR, light: "#FFFFFF" } }),
-    ]).then(([dataUrl, whiteDataUrl]) => {
-      if (active) setModelQr({ dataUrl, whiteDataUrl });
+      QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: giftPosterColor, light: "#FFFFFF" } }),
+    ]).then(([dataUrl, whiteDataUrl, giftDataUrl]) => {
+      if (active) setModelQr({ dataUrl, whiteDataUrl, giftDataUrl });
     }).catch(() => {
       if (active) setModelQr({ dataUrl: "", error: true });
     });
@@ -388,15 +399,13 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     if (nextTemplate) chooseTemplate(nextTemplate.id);
   }
 
-  function renderModelCard(template: (typeof templates)[number], carousel = false) {
+  function renderModelCard(template: (typeof templates)[number]) {
     const modelPreviewSource = modelPreviewSources[template.id];
     const selected = settings.templateId === template.id;
     const buttonClass = selected
       ? "relative block w-full min-w-0 p-0 overflow-hidden rounded-xl border-2 border-aubergine transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine"
       : "relative block w-full min-w-0 p-0 overflow-hidden rounded-xl border-2 border-transparent transition hover:border-[var(--okado-border-control)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine";
-    const imageClass = carousel
-      ? "block h-auto w-auto max-h-[min(42vh,380px)] max-w-full object-contain sm:max-h-[min(52vh,500px)]"
-      : "block h-auto w-full max-h-[min(30vh,240px)] object-contain sm:max-h-[min(38vh,320px)]";
+    const imageClass = "block h-auto w-full max-h-[min(30vh,240px)] object-contain sm:max-h-[min(38vh,320px)]";
 
     return <button
       key={template.id}
@@ -404,10 +413,10 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       onClick={() => chooseTemplate(template.id)}
       aria-label={"Sélectionner le modèle " + template.label}
       aria-pressed={selected}
-      className={carousel ? buttonClass.replace("w-full", "w-fit max-w-full") : buttonClass}
+      className={buttonClass}
     >
       {selected ? <span className="absolute right-2 top-2 z-10 inline-flex size-8 items-center justify-center rounded-full bg-aubergine text-white shadow-sm"><Check size={17} aria-hidden="true" /></span> : null}
-      {modelPreviewSource ? <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className={imageClass} /> : <span className={carousel ? "flex h-64 w-40 items-center justify-center text-xs text-ash" : "flex h-32 w-24 items-center justify-center text-xs text-ash"} role={modelQr?.error || assetErrorMessage ? "alert" : "status"}>{modelQr?.error || assetErrorMessage ? "Modèle indisponible" : "Chargement…"}</span>}
+      {modelPreviewSource ? <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className={imageClass} /> : <span className="flex h-32 w-24 items-center justify-center text-xs text-ash" role={modelQr?.error || assetErrorMessage ? "alert" : "status"}>{modelQr?.error || assetErrorMessage ? "Modèle indisponible" : "Chargement…"}</span>}
     </button>;
   }
 
@@ -457,11 +466,13 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
 
           <FormSection eyebrow="Étape 2" title="Modèle">
             {format === "portrait" ? <div role="region" aria-label="Modèles portrait" aria-roledescription="carrousel" className="space-y-2">
-              <div className="relative flex min-h-64 w-full items-center justify-center px-11">
+              <div className="relative w-full px-11 py-2">
                 <button type="button" onClick={() => moveSelectedTemplate(-1)} aria-label="Modèle précédent" className="absolute left-0 top-1/2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--okado-border-control)] bg-white text-charcoal shadow-sm transition hover:border-aubergine hover:text-aubergine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine">
                   <ChevronLeft size={18} aria-hidden="true" />
                 </button>
-                {renderModelCard(selectedTemplate, true)}
+                <div className="grid w-full grid-cols-3 gap-3">
+                  {visiblePortraitTemplates.map((template) => renderModelCard(template))}
+                </div>
                 <button type="button" onClick={() => moveSelectedTemplate(1)} aria-label="Modèle suivant" className="absolute right-0 top-1/2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--okado-border-control)] bg-white text-charcoal shadow-sm transition hover:border-aubergine hover:text-aubergine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine">
                   <ChevronRight size={18} aria-hidden="true" />
                 </button>

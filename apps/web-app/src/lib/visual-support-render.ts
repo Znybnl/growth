@@ -62,7 +62,7 @@ function replaceTextElement(svg: string, id: string, value: string, y: number, f
   return svg.replace(pattern, () => `${openingTag}${content}${match[2]}`);
 }
 
-function replaceAutoWrappedTextElement(svg: string, id: string, value: string, y: number) {
+function replaceAutoWrappedTextElement(svg: string, id: string, value: string, y: number, fontSize?: number, maxWidth?: number) {
   const pattern = textPattern(id);
   const match = svg.match(pattern);
   if (!match) return svg;
@@ -73,6 +73,9 @@ function replaceAutoWrappedTextElement(svg: string, id: string, value: string, y
   openingTag = openingTag.replace(/\s+y="[\d.]+"/, ` y="${y}"`);
   openingTag = openingTag.replace(/\s+display="none"/, "");
   if (!value) openingTag = openingTag.replace(">", ' display="none">');
+  if (value && fontSize && maxWidth) {
+    openingTag = openingTag.replace(">", ` textLength="${textLength(value, fontSize, maxWidth)}" lengthAdjust="spacingAndGlyphs">`);
+  }
   return svg.replace(pattern, () => `${openingTag}${escapeXml(value.toLocaleUpperCase("fr-FR"))}${match[2]}`);
 }
 
@@ -207,17 +210,17 @@ function setHeadline(svg: string, settings: VisualSupportSettings, format: "port
   const isPokeFlyer = settings.templateId.startsWith("flyer-poke-");
   const isMealFlyer = settings.templateId === "flyer-repas-okado-g700-assombri";
   const isGiftPoster = settings.templateId === "affiche-cadeau-v9";
-  const autoWrapHeadline = settings.templateId === "plv-personnalisable";
+  const autoWrapHeadline = settings.templateId === "plv-personnalisable" || isGiftPoster;
   const headlineLines = autoWrapHeadline
-    ? wrapVisualSupportHeadline(settings.headline, format).slice(0, 3)
+    ? wrapVisualSupportHeadline(settings.headline, format, settings.templateId).slice(0, 3)
     : lines(settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   const headlineIds = ["headline-1", "headline-2", "headline-3"].filter((id) => hasText(svg, id));
   const baselineValues = headlineIds.map((id) => templateY(svg, id)).filter((value): value is number => value !== null);
-  const fontSize = autoWrapHeadline ? format === "square" ? 96 : 125 : isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : isGiftPoster ? 92 : format === "square" ? 108 : 144;
+  const fontSize = isGiftPoster ? 92 : autoWrapHeadline ? format === "square" ? 96 : 125 : isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
   const baseLineCenter = baselineValues.length
     ? baselineValues.reduce((total, baseline) => total + baseline, 0) / baselineValues.length
     : 0;
-  const baseLineHeight = fontSize * 0.94;
+  const baseLineHeight = isGiftPoster ? 92 : fontSize * 0.94;
   const baselines = autoWrapHeadline
     ? headlineLines.map((_line, index) => baseLineCenter + (index - (headlineLines.length - 1) / 2) * baseLineHeight)
     : positionsForLineCount(baselineValues, headlineLines.length);
@@ -233,7 +236,7 @@ function setHeadline(svg: string, settings: VisualSupportSettings, format: "port
     const y = baseline + verticalOffset;
     const lineMaxWidth = Array.isArray(maxWidth) ? maxWidth[index] ?? maxWidth[maxWidth.length - 1] ?? 740 : maxWidth;
     svg = autoWrapHeadline
-      ? replaceAutoWrappedTextElement(svg, headlineIds[index], line, y)
+      ? replaceAutoWrappedTextElement(svg, headlineIds[index], line, y, isGiftPoster ? fontSize : undefined, isGiftPoster ? lineMaxWidth : undefined)
       : replaceTextElement(svg, headlineIds[index], line, y, fontSize, lineMaxWidth);
     if (isPokeFlyer) {
       const highlightId = `highlight-${index + 1}`;
@@ -367,8 +370,8 @@ export function buildVisualSupportSvg(input: {
   const dimensions = VISUAL_SUPPORT_FORMATS[input.format];
   const isPokeFlyer = input.settings.templateId.startsWith("flyer-poke-");
   const isMealFlyer = input.settings.templateId === "flyer-repas-okado-g700-assombri";
-  const headlineLines = input.settings.templateId === "plv-personnalisable"
-    ? wrapVisualSupportHeadline(input.settings.headline, input.format).slice(0, 3)
+  const headlineLines = input.settings.templateId === "plv-personnalisable" || input.settings.templateId === "affiche-cadeau-v9"
+    ? wrapVisualSupportHeadline(input.settings.headline, input.format, input.settings.templateId).slice(0, 3)
     : lines(input.settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   let svg = input.templateSvg.replace(
     /(<title\b[^>]*>)[\s\S]*?(<\/title>)/,

@@ -5,9 +5,10 @@
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).
 Le portrait propose la PLV personnalisable, le flyer Poké, le flyer repas et
 l’affiche cadeau ; le carré propose la PLV personnalisable et le flyer Poké carré.
-Les quatre modèles portrait se parcourent dans un carrousel avec des points de
-sélection. Les étapes restent sur une seule page et l’aperçu fixe reste à droite
-sur grand écran, visible pendant son recalcul.
+Les quatre modèles portrait se parcourent trois par trois dans un carrousel avec
+des points de sélection. Les miniatures gardent le dimensionnement de la grille
+précédente et s’adaptent à l’espace disponible. Les étapes restent sur une seule
+page et l’aperçu fixe reste à droite sur grand écran, visible pendant son recalcul.
 
 La couleur principale et le texte sont indépendants pour chaque modèle.
 La couleur principale est #0401AD par défaut sur les trois premiers modèles
@@ -24,11 +25,13 @@ deux lignes de texte sont personnalisables ; le surlignage suit la longueur
 de chaque ligne. La photo reste propre à chaque modèle.
 
 Le flyer repas portrait affiche par défaut « GAGNEZ DES / CADEAUX » sur la
-photo fournie optimisée en WebP. L’affiche cadeau reprend le visuel fourni et son
-titre initial « SCANNEZ, JOUEZ, / RÉCUPÉREZ / VOTRE CADEAU ! », modifiable dans
-le formulaire. Le marchand peut remplacer l’image du flyer repas dans
-« Image principale » ; son image et son titre restent indépendants des autres
-modèles. Son QR code et la couleur secondaire restent inchangés.
+photo fournie optimisée en WebP. L’affiche cadeau reprend le visuel fourni, sa
+miniature conserve son vert foncé #143F3C et son titre initial « SCANNEZ, JOUEZ,
+RÉCUPÉREZ VOTRE CADEAU ! » se répartit automatiquement sur trois lignes au
+maximum. Le titre reste modifiable dans le formulaire. Le marchand peut remplacer
+l’image du flyer repas dans « Image principale » ; son image et son titre restent
+indépendants des autres modèles. Son QR code et la couleur secondaire restent
+inchangés.
 Le logo du jeu est placé automatiquement lorsqu’il est disponible. Le QR code
 renvoie toujours à la page de diffusion du jeu. Les réglages restent séparés
 par format et à côté des paramètres existants du jeu. Modifier la couleur ou

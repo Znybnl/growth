@@ -77,8 +77,10 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       label: "Affiche cadeau",
       assetPath: "/visual-supports/affiche-cadeau-v9.svg",
       maxHeadlineLines: 3,
-      maxHeadlineCharacters: 18,
-      defaultHeadline: "SCANNEZ, JOUEZ,\nRÉCUPÉREZ\nVOTRE CADEAU !",
+      maxHeadlineCharacters: 15,
+      maxHeadlineTotalCharacters: 45,
+      autoWrapHeadline: true,
+      defaultHeadline: "SCANNEZ, JOUEZ, RÉCUPÉREZ VOTRE CADEAU !",
       showPrizeLabels: false,
       defaultPrimaryColor: "#143F3C",
       defaultSecondaryColor: "#FFFFFF",
@@ -163,10 +165,15 @@ function normalizeTextLines(
   return normalized;
 }
 
-export function wrapVisualSupportHeadline(value: string, format: VisualSupportFormat) {
-  const fontSize = format === "square" ? 96 : 125;
+export function wrapVisualSupportHeadline(
+  value: string,
+  format: VisualSupportFormat,
+  templateId?: VisualSupportTemplateId,
+) {
+  const isGiftPoster = templateId === "affiche-cadeau-v9";
+  const fontSize = isGiftPoster ? 92 : format === "square" ? 96 : 125;
   const letterSpacing = -2;
-  const maxWidth = VISUAL_SUPPORT_FORMATS[format].width * 0.83;
+  const maxWidth = isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.83;
   const glyphWidths: Record<string, number> = {
     A: 0.667, B: 0.667, C: 0.722, D: 0.722, E: 0.611, F: 0.556, G: 0.778,
     H: 0.722, I: 0.278, J: 0.5, K: 0.667, L: 0.556, M: 0.833, N: 0.722,
@@ -181,6 +188,7 @@ export function wrapVisualSupportHeadline(value: string, format: VisualSupportFo
   };
   const estimatedWidth = (text: string) => {
     const characters = Array.from(text);
+    if (isGiftPoster) return characters.length * fontSize * 0.49;
     const glyphWidth = characters.reduce((width, character) => width + (glyphWidths[character] ?? 0.722), 0);
     return glyphWidth * fontSize + Math.max(0, characters.length - 1) * letterSpacing;
   };
@@ -238,7 +246,7 @@ function normalizeHeadline(
   if (
     lines.length > template.maxHeadlineLines ||
     characterCount > (template.maxHeadlineTotalCharacters ?? template.maxHeadlineLines * template.maxHeadlineCharacters) ||
-    wrapVisualSupportHeadline(normalized, format).length > template.maxHeadlineLines ||
+    wrapVisualSupportHeadline(normalized, format, template.id).length > template.maxHeadlineLines ||
     (required && !normalized)
   ) {
     return null;
