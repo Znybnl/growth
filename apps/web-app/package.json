@@ -75,7 +75,7 @@
     "smoke:operational-telemetry": "node scripts/smoke-operational-telemetry.mjs",
     "report:operational-telemetry": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs scripts/report-operational-telemetry.mjs",
     "check:operational-telemetry": "node scripts/check-operational-telemetry-config.mjs",
-    "test:stripe-billing": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/stripe-billing.test.mjs src/lib/stripe-billing-sql.test.mjs src/lib/stripe-webhook.test.mjs src/lib/stripe-trial.test.mjs src/lib/stripe-reconciliation.test.mjs src/lib/stripe-billing-target.test.mjs"
+    "test:stripe-billing": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/stripe-billing.test.mjs src/lib/stripe-billing-sql.test.mjs src/lib/stripe-webhook.test.mjs src/lib/stripe-trial.test.mjs src/lib/stripe-reconciliation.test.mjs src/lib/stripe-billing-target.test.mjs src/lib/stripe-affiliate-base.test.mjs src/lib/stripe-admin-route.test.mjs"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",

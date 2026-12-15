@@ -58,6 +58,7 @@ export async function POST(request: Request) {
       stripeCustomerId: synced?.stripeCustomerId ?? merchant.stripeCustomerId,
       stripeSubscriptionId: synced?.stripeSubscriptionId ?? merchant.stripeSubscriptionId,
       stripeSubscriptionStatus: synced?.stripeSubscriptionStatus ?? merchant.stripeSubscriptionStatus,
+      stripePaymentMethodPresent: synced?.stripePaymentMethodPresent ?? merchant.stripePaymentMethodPresent,
       trialStartDate: synced?.trialStartDate ?? merchant.trialStartDate,
       trialEndDate: synced?.trialEndDate ?? merchant.trialEndDate,
       subscriptionCurrentPeriodEnd: synced?.subscriptionCurrentPeriodEnd ?? merchant.subscriptionCurrentPeriodEnd,

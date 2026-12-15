@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { StripeAffiliateBaseReviewError } from "@/lib/stripe-affiliate-base";
 import { emitBrevoSubscriptionMilestone } from "@/lib/brevo";
 import { captureProductEvent } from "@/lib/product-analytics";
 import { randomUUID } from "node:crypto";
@@ -136,8 +137,9 @@ export async function processStripeEvent(event: Stripe.Event) {
     }
     return status;
   } catch (error) {
-    errorCode = error instanceof StripeAssociationError ? "association_mismatch" : "processing_failed";
-    status = error instanceof StripeAssociationError ? "review" : "retry";
+    errorCode = error instanceof StripeAffiliateBaseReviewError ? "affiliate_base_unavailable" :
+      error instanceof StripeAssociationError ? "association_mismatch" : "processing_failed";
+    status = error instanceof StripeAssociationError || error instanceof StripeAffiliateBaseReviewError ? "review" : "retry";
     const { data } = await db.from("stripe_billing_events").update({
       status, error_code: errorCode, lease_token: null, lease_until: null,
       retry_at: status === "retry" ? new Date(Date.now() + 300000).toISOString() : null,

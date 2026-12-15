@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { stripeAffiliateBase } from "@/lib/stripe-affiliate-base";
 import { invoiceSubscriptionId } from "@/lib/stripe-billing";
 import { getAffiliateAccountDirectory, getAffiliateWorkspaceId } from "@/lib/affiliate-account-directory";
 import { readAllRows } from "@/lib/paginated-read";
@@ -100,20 +101,6 @@ function toAffiliateAccount(row: AffiliateAccountRow): AffiliateAccount {
 function formatAffiliateCode(merchantId: string) {
   const suffix = merchantId.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase();
   return `OKADO-${suffix || crypto.randomUUID().slice(0, 6).toUpperCase()}`;
-}
-
-function getInvoiceAmountExcludingTaxCents(invoice: Stripe.Invoice) {
-  const invoiceWithTaxFields = invoice as Stripe.Invoice & {
-    total_excluding_tax?: number | null;
-    subtotal_excluding_tax?: number | null;
-  };
-
-  return (
-    invoiceWithTaxFields.total_excluding_tax ??
-    invoiceWithTaxFields.subtotal_excluding_tax ??
-    invoice.amount_paid ??
-    0
-  );
 }
 
 function getInvoicePaidAt(invoice: Stripe.Invoice) {
@@ -304,7 +291,7 @@ export async function getAffiliateSummaryForMerchant(
 
 export async function createAffiliateCommissionFromPaidInvoice(invoice: Stripe.Invoice, referredMerchantId?: string) {
   if (!referredMerchantId || !invoice.id || invoice.status !== "paid") return null;
-  const amountCents = getInvoiceAmountExcludingTaxCents(invoice);
+  const amountCents = stripeAffiliateBase(invoice);
   if (amountCents <= 0) return null;
   const { data, error } = await getSupabaseAdmin().rpc("record_stripe_affiliate_paid_invoice", {
     p_merchant_id: referredMerchantId, p_invoice_id: invoice.id, p_paid_at: getInvoicePaidAt(invoice).toISOString(),

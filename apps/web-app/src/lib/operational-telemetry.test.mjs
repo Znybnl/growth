@@ -30,6 +30,8 @@ test('closed registry covers all API files and preserves static routes',()=>{
  const root=fileURLToPath(new URL('../app/api',import.meta.url)),routes=[];function walk(dir){for(const e of readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())walk(p);else if(e.name==='route.ts')routes.push('/api/'+path.relative(root,path.dirname(p)).split(path.sep).join('/'))}}walk(root);
  assert.deepEqual([...OPERATIONAL_API_ROUTES].sort(),routes.sort());for(const r of routes)assert.equal(schema.operationalRoute(r),r);
  assert.equal(schema.operationalRoute('/api/campaigns/setup'),'/api/campaigns/setup');assert.equal(schema.operationalRoute('/api/admin/merchants/private/profile?token=secret'),'/api/admin/merchants/[merchantId]/profile');
+ assert.equal(schema.operationalRoute('/api/admin/merchants/private/billing-sync?token=secret'),'/api/admin/merchants/[merchantId]/billing-sync');
+ assert.equal(schema.operationalRoute('/api/internal/stripe-billing?secret=private'),'/api/internal/stripe-billing');
  assert.equal(schema.operationalRoute('/campaigns/private/edit/guided'),'/campaigns/[id]/edit/guided');assert.equal(schema.operationalRoute('/(merchant)/account'),'/account');assert.equal(schema.operationalRoute('/private@example.test'),'/unmatched');assert.equal(schema.operationalRoute('/_not-found'),'/not-found');assert.equal(schema.operationalRoute('/_next/static/private'),undefined);
 });
 test('safe status, duration, RSC and prefetch; arbitrary attributes are excluded',()=>{

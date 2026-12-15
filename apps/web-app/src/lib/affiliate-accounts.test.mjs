@@ -10,7 +10,7 @@ const mocks = {
   "@/lib/product-analytics": "export const captureProductEvent=async()=>{};export const merchantDistinctId=id=>id;",
   "@/lib/support-log": "export const logSupportEvent=()=>{};",
   "@/lib/auth": "export const getAuthenticatedSession=async()=>globalThis.__affiliate.session;export const requireAuthenticatedSession=getAuthenticatedSession;",
-  "@/lib/merchant-account-repository": "export const syncMerchantBillingFromStripeCustomerIdInSupabase=async id=>{globalThis.__affiliate.stripeCalls.push(id);return globalThis.__affiliate.synced};",
+  "@/lib/merchant-account-repository": "export const getSupabaseMerchantProfile=async()=>null;export const syncMerchantBillingFromStripeCustomerIdInSupabase=async id=>{globalThis.__affiliate.stripeCalls.push(id);return globalThis.__affiliate.synced};",
   "@/lib/store": "export const getMerchantRedemptionPinStates=async ids=>{globalThis.__affiliate.pinCalls.push(ids);return Object.fromEntries(ids.map(id=>[id,{value:'2468',configured:true,recoverable:true}]))};",
   "@/components/merchant/account-settings-form": "export const AccountSettingsForm=props=>{globalThis.__affiliate.accountProps=props;return null};",
   "next/navigation": "export const redirect=p=>{throw Error('redirect:'+p)};export const useRouter=()=>({refresh(){}});",
@@ -114,7 +114,7 @@ test("ancien code conservé, auto-parrainage et double attribution inter-sites i
   assert.equal(state.tables.affiliate_referrals.length, 1); assert.equal(state.tables.affiliate_referrals[0].affiliate_account_id, "aff-a");
 });
 test("facture payée transmise au calcul SQL atomique, montant HT et erreurs propagées", async () => {
-  const invoice = { id: "in1", status: "paid", total_excluding_tax: 5000, amount_paid: 6000, currency: "eur", status_transitions: { paid_at: 1768471200 }, parent: { subscription_details: { subscription: "sub-new" } } };
+  const invoice = { id: "in1", status: "paid", total_excluding_tax: 5000, total: 6000, amount_paid: 6000, currency: "eur", status_transitions: { paid_at: 1768471200 }, parent: { subscription_details: { subscription: "sub-new" } } };
   assert.equal(await repo.createAffiliateCommissionFromPaidInvoice(invoice, "b2"), "commission");
   assert.equal(state.rpcs[0].args.p_amount_cents, 5000); assert.equal(state.rpcs[0].args.p_merchant_id, "b2");
   assert.equal(await repo.createAffiliateCommissionFromPaidInvoice({ ...invoice, status: "open" }, "b2"), null);
@@ -161,7 +161,7 @@ test("Mon compte : un PIN différé est lu uniquement pour un site autorisé", a
 test("Mon compte : retour de paiement synchronisé sur le client Stripe de la session", async () => {
   state.session.merchant.stripeCustomerId = "cus_fixture";
   state.session.merchant.stripeSubscriptionStatus = "active";
-  state.synced = { stripeSubscriptionId: "sub_fixture", stripeSubscriptionStatus: "active" };
+  state.synced = { stripeSubscriptionId: "sub_fixture", stripeSubscriptionStatus: "active", stripePaymentMethodPresent: true };
   const request = (origin, query = "") => new Request("http://localhost/api/account/details?section=billing" + query,
     { method: "POST", headers: { origin } });
   assert.equal((await details.POST(request("https://foreign.example", "&billing=success"))).status, 403);

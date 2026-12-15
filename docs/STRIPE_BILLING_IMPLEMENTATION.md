@@ -38,12 +38,24 @@ Un essai applicatif encore valide continue à donner accès selon la politique e
 
 ## Affiliation
 
-La formule existante privilégie `total_excluding_tax`, puis `subtotal_excluding_tax`, puis `amount_paid`. Les deux premiers champs sont hors taxes. Le dernier peut inclure les taxes, ce qui empêche de garantir une assiette exclusivement HT. La commission dépend du taux existant en points de base et de la durée d’éligibilité. Les factures à zéro sont exclues.
+Le traitement refuse désormais une assiette inconnue ou incohérente. Pour une facture payée non nulle, il utilise `total_excluding_tax`, qui inclut les réductions de facture et exclut les taxes. Il exige un total TTC cohérent avec le montant payé. Une absence de total HT, un règlement partiel ou des valeurs incohérentes produisent un événement « À vérifier » dans Supervision avec le code `affiliate_base_unavailable`. Aucun montant de remplacement n’est utilisé. La reprise automatique ne tranche pas ce cas. Examiner la facture, les paiements et la décision d’éligibilité avant toute résolution manuelle.
 
-La fonction existante `record_affiliate_paid_invoice_677` conserve les règles du compte workspace. Un verrou par facture protège son appel et les inversions. L’unicité par facture empêche les doublons. Les événements `charge.refunded`, `refund.created` et `credit_note.created` restent traités, y compris les références modernes via les paiements de facture. Une inversion reçue avant la commission est mémorisée. La politique existante annule intégralement les commissions non payées lors d’un remboursement ou avoir, même partiel. Une commission déjà payée n’est pas annulée automatiquement. Aucun historique n’a été recalculé.
+Le contrôle constitue une suspension de sécurité. Le taux, la durée, la fenêtre du premier paiement et l’unicité par facture restent ceux de la fonction SQL `record_affiliate_paid_invoice_677`. Les remboursements et avoirs, même partiels, annulent intégralement les commissions non payées. Les commissions déjà versées restent inchangées. Aucun historique n’est recalculé.
 
-Correction distincte à valider par le propriétaire si souhaitée. Exiger une assiette HT explicite, définir le traitement proportionnel des remboursements partiels et avoirs, ainsi que le traitement des commissions déjà payées. Aucune de ces règles commerciales n’est activée ici.
+### Proposition soumise au propriétaire
 
+Les règles approuvées #677 et la carte marchande portent sur les abonnements payés pendant la période d’éligibilité. La gestion administrative affiche « Montant HT ». Les documents ne définissent pas la répartition des remises et paiements entre lignes hétérogènes, ni les règlements par crédit ou hors bande. Le total HT de facture peut contenir des lignes étrangères à l’abonnement. Le contrôle actuel ne garantit pas leur exclusion.
+
+Proposition pour les prochaines factures après validation commerciale
+
+1. Identifier les lignes d’abonnement éligibles par produit et prix autorisés, parcourir toutes les pages Stripe et contrôler le titulaire et la devise.
+2. Prendre le montant HT net des remises de ligne et de la part de remise globale attribuée à chaque ligne. Utiliser les montants Stripe et vérifier la somme avec le total HT. Exclure les autres lignes et traiter séparément proratas, crédits et avoirs selon la décision du propriétaire.
+3. Vérifier les paiements réellement réglés et leur affectation à la facture. Pour un règlement complet simple de 20 € HT + 4 € de TVA, retenir 20 €. Pour une remise ramenant le HT à 10 €, retenir 10 € après règlement complet. Une facture à 0 € ne produit aucune commission. En cas de règlement partiel, crédit client, paiement hors bande ou allocation ambiguë, suspendre et afficher le motif.
+4. Appliquer le taux et la durée existants à l’assiette validée, en centimes et avec l’arrondi SQL existant. Conserver l’unicité de facture et la protection contre les inversions. Ne pas modifier les commissions passées.
+
+Décisions à valider avant activation de la sélection par ligne et de l’allocation des paiements. **Recommandation** approuver les seuls abonnements Okado éligibles et garder les cas ambigus en revue manuelle. Toute règle de prorata ou de récupération de commissions payées reste une décision séparée.
+
+Référence technique [Stripe, objet Invoice](https://docs.stripe.com/api/invoices/object?api-version=2024-10-28.acacia) et [lignes de facture](https://docs.stripe.com/api/invoice-line-item/object?api-version=2025-06-30.basil).
 
 ## Checkout et portail
 
@@ -74,24 +86,36 @@ Sélectionner exactement ces événements pour la destination `/api/webhooks/str
 
 Vérifier la version de la destination, le mode et le secret de signature correspondant. Les appels sortants utilisent la version configurée dans `lib/stripe.ts`.
 
-## Activation fiscale contrôlée
+## Recette fiscale et environnement de test
 
-1. En mode test, le propriétaire vérifie dans Stripe Tax le siège, les immatriculations applicables et le traitement fiscal du produit et du tarif. Confirmer que le prix contractuel est hors taxes. Ces réglages restent sous son contrôle.
-2. Exécuter le script de test avec une clé et un tarif de test. Vérifier un client français sans numéro de TVA, l’adresse et le nom juridique facultatif dans Checkout. Contrôler le calcul Stripe et les factures de test.
-3. Vérifier dans le portail de test les fonctions décrites plus haut. Conserver la politique de résiliation et les essais.
-4. Après validation explicite du propriétaire, activer la variable serveur dans l’environnement autorisé. Contrôler une nouvelle session de test avant toute activation en production. En production, la décision et la modification de configuration restent à la charge du propriétaire.
-5. Pour arrêter la collecte sur les nouvelles sessions, remettre la variable à `false` et redéployer la configuration. Les sessions déjà créées et les abonnements existants ne sont pas modifiés par ce changement.
+Le propriétaire a confirmé l’immatriculation française et le comportement exclusif en production, ainsi que l’affichage 20 € HT + 4 € de TVA sur la prochaine facture de Cokot’ Chicken Bar. Ces informations proviennent du propriétaire. Aucun réglage de production n’a été modifié pendant cette intervention.
 
-Le test de création des deux sessions Checkout en mode test a réussi sur le prototype local utilisant les mêmes options. Le calcul Stripe Tax de test a échoué avec une configuration de siège manquante. Aucun réglage fiscal n’a été changé. Le scénario de calcul réel et le parcours de saisie complet restent à vérifier après configuration du compte de test.
+La lecture de la clé de test disponible a confirmé un tarif actif de 2 000 centimes EUR par mois, un siège renseigné, Stripe Tax actif, une immatriculation FR active et un comportement exclusif par défaut. Le tarif a un comportement non spécifié et hérite du défaut. Confirmer ces paramètres dans le sandbox avant la recette. Le nom juridique et le numéro fiscal restent facultatifs.
 
-## Migration et livraison
+Le projet Supabase de répétition configuré est distinct du projet de production et le rôle JWT correspond à sa référence. Son nom DNS ne se résout pas depuis ce poste. Les tests de parcours utilisent donc un stockage local synthétique. La validation de bout en bout sur un Supabase de répétition accessible reste à réaliser.
 
-La migration `supabase/migrations/20261215090000_stripe_billing_reliability.sql` ajoute des colonnes et des tables privées avec RLS, ainsi que des fonctions réservées au rôle serveur. Elle ajoute aussi une révision au titulaire de facturation. Elle ne modifie aucun abonnement ni commission historique. Elle est compatible avec l’ancien code pendant la fenêtre de livraison.
+Instructions manuelles dans le sandbox Stripe
 
-1. Faire valider le commit, le périmètre et les résultats par Pierre-Henri BRUNELLE. Identifier une sauvegarde horodatée selon `docs/BACKUP_RESTORE.md`.
-2. Sur la cible expressément autorisée, appliquer la migration suivant `docs/MIGRATION_RELEASE_RUNBOOK.md`. Vérifier les droits des tables et fonctions, notamment le refus des rôles publics.
-3. Exécuter les contrôles du schéma et de sécurité adaptés à la cible, puis les tests Stripe, le lint et le build. Déployer uniquement après validation explicite du propriétaire.
-4. Vérifier le SHA déployé, l’accès à Supervision, le portail et la tâche Vercel. Faire vérifier la sélection des événements dans Stripe. Maintenir le paramètre fiscal désactivé jusqu’à validation distincte.
+1. Dans le sélecteur de mode, choisir le sandbox de test. Vérifier dans Stripe Tax le siège et l’immatriculation française active, le code fiscal du produit et le comportement exclusif. Créer ou sélectionner un prix récurrent mensuel EUR de 20 € HT. Vérifier que le prix est bien de test.
+2. Configurer un Supabase de répétition accessible avec la migration candidate, et un webhook Stripe de test vers une URL de test isolée ou Stripe CLI vers le serveur local. Renseigner les clés de test côté serveur, le prix de test et le secret de signature de cette destination. Désactiver les intégrations externes de production.
+3. Démarrer l’application avec `STRIPE_CHECKOUT_TAX_ENABLED=true`. Créer deux comptes synthétiques, activer le parrainage de l’un et inscrire l’autre avec son code. Depuis Mon compte, ouvrir le vrai Checkout, saisir une adresse française et le nom juridique, laisser le numéro fiscal vide. Utiliser une carte de test Stripe.
+4. Contrôler 20 € HT, 4 € de TVA, 24 € TTC après essai et 0 € dû immédiatement. Vérifier les coordonnées du client dans Stripe, le statut d’essai, ses dates et l’absence de commission sur la facture à zéro.
+5. Dans ce sandbox uniquement, avancer une horloge compatible ou terminer l’essai du seul abonnement synthétique. Vérifier la facture payée, les webhooks signés et leurs statuts, la synchronisation du titulaire et du workspace, les montants et dates dans Supervision et Mon compte, puis une seule commission de 20 € HT multipliés par le taux configuré. Rejouer le même événement de test et vérifier l’absence de doublon.
+6. Annuler l’abonnement synthétique et supprimer le client de test après contrôle. Vérifier les traces de test et le nettoyage du stockage isolé. Ne jamais utiliser un client, un prix ou une clé de production.
+
+Références [Stripe Tax](https://docs.stripe.com/tax), [horloges de test](https://docs.stripe.com/billing/testing/test-clocks/simulate-subscriptions).
+
+## Ordre de livraison en production
+
+Toute opération de production reste soumise à l’autorisation explicite de Pierre-Henri BRUNELLE.
+
+1. Faire valider le SHA de la PR et les contrôles CI. Identifier une sauvegarde Supabase horodatée selon `docs/BACKUP_RESTORE.md`. Relever l’heure UTC de début de la fenêtre de livraison et l’état de la destination Stripe existante.
+2. Vérifier le projet Supabase cible et appliquer `supabase/migrations/20261215090000_stripe_billing_reliability.sql` selon le runbook. La migration étend le schéma et ne recalcule aucune commission. Vérifier les tables privées, RLS, refus anon/authenticated et droits service_role, fonctions et colonnes. Exécuter les contrôles Supabase et sécurité adaptés à la cible autorisée. Arrêter la livraison si un contrôle échoue.
+3. Préparer sur Vercel les variables serveur `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID_MONTHLY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`. Vérifier leur environnement et la destination de signature sans afficher les valeurs. Garder `STRIPE_CHECKOUT_TAX_ENABLED=false` pour la première livraison du code. Les abonnements existants ne sont pas modifiés par cette variable.
+4. Après validation du propriétaire, merger et déployer le SHA validé sur Vercel. Vérifier le SHA servi et la route webhook. La tâche Vercel appelle `/api/internal/stripe-billing` à 05 h UTC avec le secret cron. Vérifier sa configuration et son premier résultat. Aucun appel manuel de production sans autorisation.
+5. Faire vérifier par le propriétaire la destination `/api/webhooks/stripe`, sa version et la liste des 14 événements ci-dessus. Conserver le secret de la destination existante si elle est conservée. Activer les événements manquants après disponibilité du code. Examiner dans Stripe les livraisons de toute la fenêtre depuis l’étape 1. Pour les événements manquants ou acquittés par l’ancien code, prévoir une vérification puis un rejeu ciblé autorisé par le propriétaire. Contrôler les factures et commissions existantes avant tout rejeu. La réconciliation quotidienne actualise les abonnements et ne recrée pas automatiquement les commissions manquantes.
+6. Contrôler Supervision et Mon compte en lecture, les associations et les états de traitement. Traiter les événements « À vérifier » avec leur motif. Après validation distincte, activer `STRIPE_CHECKOUT_TAX_ENABLED=true` dans Vercel et redéployer la configuration. Les réglages fiscaux et abonnements Stripe de production déjà configurés restent sous contrôle du propriétaire. Aucun paiement réel de vérification.
+7. Consigner le SHA, l’heure, la sauvegarde, le déploiement et les contrôles. En cas d’incident revenir au déploiement applicatif précédent et arrêter le cron concerné. Conserver le schéma étendu si possible. Le script de rollback SQL supprime les registres et nécessite sauvegarde et autorisation explicite. Le rollback applicatif ne restaure aucune donnée déjà synchronisée.
 
 ### Retour arrière
 
@@ -103,13 +127,14 @@ Après déploiement autorisé, retrouver le marchand dans l’administration. Co
 
 ## Vérifications réalisées
 
-- `npm run test:stripe-billing -w @okado/web-app` a réussi avec 21 tests. Les tests couvrent les références anciennes et développées, les signatures, les doublons, les événements désordonnés, les conflits de révision, les erreurs temporaires, les associations, les essais concurrents, les états de paiement et de suspension, la résiliation, la supervision et les options Checkout.
-- Le test SQL sur PostgreSQL embarqué vérifie les droits privés, les baux, l’ordre des inversions et l’unicité des commissions. Les tests applicatifs utilisent des réponses Stripe et stockage simulées.
-- `npm run test:resend-webhook` et `npm run test:support-incidents` dans l’espace web ont réussi avec 12 et 15 tests respectivement. Brevo conserve son parcours existant. Aucun historique de webhook Brevo indisponible n’est présenté comme un compteur nul.
-- `npm run test:metrics -w @okado/web-app` et le test `admin-trial.test.mjs` ont réussi avec 23 et 4 tests.
-- `npx tsc --noEmit -p apps/web-app/tsconfig.json`, `npm run lint -w @okado/web-app` et `npm run build -w @okado/web-app` ont réussi. Le lint signale quatre avertissements préexistants hors facturation.
-- Le contrôle manuel `apps/web-app/scripts/test-stripe-checkout-sandbox.mjs` refuse les clés et tarifs live. Il a créé puis expiré les sessions de test et supprimé son client synthétique. Le calcul fiscal a échoué en mode test, comme indiqué plus haut. Aucun paiement réel ni abonnement existant n’a été modifié.
-
+- Le [Quality gate initial](https://github.com/Znybnl/growth/actions/runs/49626303024) a échoué sur le registre fermé de télémétrie. Les deux routes sont désormais classées dans `operational-api-routes.ts`. Les chemins dynamiques restent des modèles, sans identifiant ni query string. Les tests de couverture analytique des pages passent sans modification du registre de pages.
+- `npm run test:operational-telemetry -w @okado/web-app` et `npm run test:analytics-routes -w @okado/web-app` réussissent. Les tests contrôlent aussi les chemins sensibles et les paramètres privés.
+- `npm run test:stripe-billing -w @okado/web-app` réussit avec 26 tests. Les contrôles couvrent l’accès aux routes, les baux, les conflits, les reprises, les doublons, les refus d’association, les inversions et les montants HT. Le SQL est testé sur PostgreSQL embarqué avec rollback et rôles privés.
+- `npm run test:affiliates -w @okado/web-app` vérifie les règles et la migration d’affiliation. Les fixtures ont été alignées sur les données de paiement explicites. Le retour de paiement transmet désormais la présence du moyen de paiement lorsqu’elle est connue.
+- Le navigateur Playwright a exécuté le vrai endpoint Checkout et le Checkout hébergé Stripe en mode test. Le marchand français a renseigné le nom juridique et l’adresse sans numéro de TVA. Stripe a conservé les coordonnées. L’essai a produit une facture à zéro, sans commission. Après la fin anticipée de l’essai de test, la facture payée affichait 2 000 centimes HT, 400 de TVA et 2 400 TTC. Le statut est devenu actif, avec échéance renseignée. Les webhooks signés ont été reçus en HTTP 200. Un rejeu a conservé une seule commission de 800 centimes pour un taux de test de 40 %. Mon compte et Supervision ont affiché les données attendues.
+- Commande du parcours manuel `node apps/web-app/scripts/stripe-checkout-rehearsal/run.mjs <fichier-env-privé-de-test>`. Le fichier fourni contient la clé et le prix Stripe de test. Utiliser un checkout Git isolé sans fichier `.env*` dans `apps/web-app`, installer Chromium Playwright et Stripe CLI. Le script refuse les clés live et les prix non conformes. Il démarre Next localement, un stockage simulé sur loopback et Stripe CLI. Les données de facturation et d’affiliation du stockage sont synthétiques. Le script annule et supprime ses seuls objets Stripe de test. Contrôler le nettoyage si le script est interrompu brutalement.
+- Cette recette ne valide pas les écritures sur Supabase distant, les envois Brevo ni PostHog. Le rejeu du même événement ne répète pas les tentatives analytiques ou Brevo dans les tests automatisés. La capture produit respecte le consentement et un webhook sans consentement ne l’envoie pas. Des événements Stripe distincts restent des événements distincts. La livraison des notifications annexes après une interruption reste au mieux un effort et doit être vérifiée dans leurs registres.
+- `npx tsc --noEmit -p apps/web-app/tsconfig.json`, `npm run verify:source` et `npm run lint:web` réussissent. Le lint conserve quatre avertissements préexistants. Le build et les smoke tests sont contrôlés par le Quality gate de la PR. Les autres parcours sont couverts par les jobs web, landing et navigateur de la CI.
 
 ## Fichiers concernés
 
