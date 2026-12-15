@@ -1,8 +1,17 @@
 import type { StripeMonitorFilters, StripeMonitorRow } from "@/lib/stripe-monitoring";
 import { SupportTable } from "@/components/merchant/support-tables";
+import { StripeAffiliateReviewButton } from "@/components/merchant/stripe-affiliate-review-button";
+import { affiliateReviewReasons } from "@/lib/stripe-affiliate-base";
 
 const labels:Record<string,string> = {received:"Reçu",pending:"En attente",processing:"En cours",processed:"Traité",
   ignored:"Ignoré",error:"Erreur",retry:"En reprise",review:"À vérifier"};
+const reviewLabels:Record<string,string> = {
+  affiliate_invoice_inconsistent:"Facture ou titulaire incohérent",
+  affiliate_payment_ambiguous:"Paiement à rapprocher",
+  affiliate_lines_ambiguous:"Lignes ou montants HT à vérifier",
+  affiliate_proration:"Prorata à vérifier",
+  affiliate_price_configuration:"Référence de tarif à vérifier",
+};
 const date=(v:string|null)=>v && Number.isFinite(Date.parse(v)) ? new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Paris"}).format(new Date(v)) : "—";
 const input="min-w-0 w-full rounded-xl border border-border bg-white px-3 py-3 text-sm";
 
@@ -38,8 +47,12 @@ export function StripeMonitoringPanel({filters:f,data}:{filters:StripeMonitorFil
         <td className="p-3 text-sm">{r.event_type}<p>{r.id}</p></td>
         <td className="p-3 text-sm">{r.company_name ?? r.merchant_id ?? "Non associé"}<p>{r.customer_id}</p><p>{r.subscription_id}</p></td>
         <td className="p-3 text-sm">Reçu {date(r.received_at)}<p>Émis {date(r.emitted_at)}</p></td>
-        <td className="p-3 text-sm">{labels[r.status] ?? r.status}<p>{r.attempts} tentative(s)</p><p>{date(r.processed_at)}</p></td>
-        <td className="p-3 text-sm">{r.result ?? "—"}<p>{r.error_code}</p></td>
+        <td className="p-3 text-sm">{labels[r.status] ?? r.status}<p>{r.attempts} tentative(s)</p><p>{date(r.processed_at)}</p>
+          {r.status === "review" && r.error_code && <p>{reviewLabels[r.error_code] ?? r.error_code}</p>}
+          {r.status === "review" && r.event_type === "invoice.paid" &&
+            affiliateReviewReasons.some(reason => reason === r.error_code) && <StripeAffiliateReviewButton eventId={r.id}/>}
+        </td>
+        <td className="p-3 text-sm">{r.result ?? "—"}</td>
       </tr>)}
     </SupportTable><nav className="flex gap-4">
       {f.page>1 && <a href={pageLink(f.page-1)}>Précédent</a>}

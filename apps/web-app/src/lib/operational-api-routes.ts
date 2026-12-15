@@ -11,6 +11,7 @@ export const OPERATIONAL_API_ROUTES = [
   "/api/admin/campaigns/[id]/qr",
   "/api/admin/campaigns/[id]/visual-supports",
   "/api/admin/merchants/[merchantId]/billing-sync",
+  "/api/admin/stripe-billing/review/[eventId]",
   "/api/admin/merchants/[merchantId]/locations/[locationId]/campaigns/setup",
   "/api/admin/merchants/[merchantId]/locations/[locationId]/marketing-links",
   "/api/admin/merchants/[merchantId]/locations/[locationId]/prize-library",

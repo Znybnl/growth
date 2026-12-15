@@ -16,6 +16,8 @@ const {GET}=await import("../app/api/internal/stripe-billing/route.ts");
 let s;
 beforeEach(()=>{
   process.env.CRON_SECRET="fixture";
+  process.env.STRIPE_SECRET_KEY="sk_test_fixture";
+  process.env.NEXT_PUBLIC_SUPABASE_URL="http://127.0.0.1:54321";
   s=globalThis.__reconcile={synced:[],marked:[],limit:0,fail:null};
   s.db={from(){
     let update=false;

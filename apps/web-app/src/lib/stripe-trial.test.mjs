@@ -13,6 +13,8 @@ registerHooks({resolve(name,ctx,next){
 const {extendMerchantTrial}=await import("./admin-repository.ts");
 let s;
 beforeEach(()=>{
+  process.env.STRIPE_SECRET_KEY="sk_test_fixture";
+  process.env.NEXT_PUBLIC_SUPABASE_URL="http://127.0.0.1:54321";
   const end=new Date(Date.now()+86400000*10).toISOString();
   s=globalThis.__trial={merchant:{id:"m",billing_user_id:"u",stripe_subscription_status:"trialing",
     stripe_subscription_id:"sub",stripe_customer_id:"cus",stripe_sync_version:0,subscription_cancel_at_period_end:false},

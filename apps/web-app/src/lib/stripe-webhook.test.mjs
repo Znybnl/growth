@@ -8,11 +8,11 @@ const nextUrl=import.meta.resolve("next/server.js");
 registerHooks({resolve(name,context,next) {
   const mocks={
     "next/server":"export {NextResponse} from "+JSON.stringify(nextUrl),
-    "@/lib/stripe":"export const getStripeClient=()=>globalThis.__stripeFixture.client; export const getStripeWebhookSecret=()=> 'whsec_fixture';",
+    "@/lib/stripe":"export const getStripeClient=()=>globalThis.__stripeFixture.client; export const getStripeWebhookSecret=()=> 'whsec_fixture'; export const getStripeMonthlyPriceId=()=> 'price_fixture';",
     "@/lib/supabase":"export const getSupabaseAdmin=()=>globalThis.__stripeFixture.db;",
     "@/lib/brevo":"export const emitBrevoSubscriptionMilestone=async v=>{globalThis.__stripeFixture.brevo.push(v.dedupeKey)};",
     "@/lib/product-analytics":"export const captureProductEvent=async name=>{globalThis.__stripeFixture.analytics.push(name)};",
-    "@/lib/affiliate-repository":"export const createAffiliateCommissionFromPaidInvoice=async()=>{if(globalThis.__stripeFixture.baseReviewError)throw globalThis.__stripeFixture.baseReviewError;globalThis.__stripeFixture.commissions++}; export const markAffiliateReferralCanceled=async()=>{}; export const voidAffiliateCommissionByInvoice=async()=>{};",
+    "@/lib/affiliate-repository":"export const createAffiliateCommissionFromPaidInvoice=async invoice=>{if(invoice.amount_paid===0 && invoice.total===0)return;if(globalThis.__stripeFixture.baseReviewError)throw globalThis.__stripeFixture.baseReviewError;globalThis.__stripeFixture.commissions++}; export const markAffiliateReferralCanceled=async()=>{}; export const voidAffiliateCommissionByInvoice=async()=>{};",
   };
   if(name in mocks)return {url:"data:text/javascript,"+encodeURIComponent(mocks[name]),shortCircuit:true};
   return next(name,context);
@@ -25,6 +25,7 @@ after(()=>{if(original===undefined)delete process.env.STRIPE_SECRET_KEY;else pro
 let s;
 beforeEach(()=>{
   process.env.STRIPE_SECRET_KEY="sk_test_fixture";
+  process.env.NEXT_PUBLIC_SUPABASE_URL="http://127.0.0.1:54321";
   s=globalThis.__stripeFixture={client,events:new Map(),merchant:{id:"m",stripe_customer_id:"cus",stripe_subscription_id:"sub",
     billing_user_id:"u",stripe_subscription_status:"trialing",stripe_sync_version:0},status:"trialing",commissions:0,writes:0,fail:false,analytics:[],brevo:[]};
   s.billing={user_id:"u",trial_start_date:null,trial_end_date:null,stripe_sync_version:0};
@@ -90,7 +91,7 @@ function request(e,valid=true){
   return new Request("https://example.test/api/webhooks/stripe",{method:"POST",headers:{"stripe-signature":sig},body:payload});
 }
 test("signature, storage failure, zero invoice and duplicates",async()=>{
-  const e=event("evt_1","invoice.paid",{id:"in",customer:"cus",parent:{subscription_details:{subscription:"sub"}},amount_paid:0});
+  const e=event("evt_1","invoice.paid",{id:"in",customer:"cus",parent:{subscription_details:{subscription:"sub"}},amount_paid:0,total:0});
   assert.equal((await POST(request(e,false))).status,400);
   s.fail=true; const failed=await POST(request(e)); assert.equal(failed.status,503); assert.doesNotMatch(await failed.text(),/private/);
   s.fail=false;
@@ -164,11 +165,11 @@ test("last paid invoice date excludes zero invoices and remains separate from la
 });
 
 test("an uncertain affiliate tax base remains visible for review without a commission",async()=>{
-  s.baseReviewError=new StripeAffiliateBaseReviewError();
+  s.baseReviewError=new StripeAffiliateBaseReviewError("affiliate_payment_ambiguous");
   const e=event("evt_tax_review","invoice.paid",{id:"in",customer:"cus",subscription:"sub",amount_paid:2400});
   assert.equal((await POST(request(e))).status,200);
   assert.equal(s.events.get(e.id).status,"review");
-  assert.equal(s.events.get(e.id).error_code,"affiliate_base_unavailable");
+  assert.equal(s.events.get(e.id).error_code,"affiliate_payment_ambiguous");
   assert.equal((await POST(request(e))).status,200);
   assert.equal(s.commissions,0);
 });

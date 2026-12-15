@@ -5,6 +5,8 @@ import { PGlite } from "@electric-sql/pglite";
 
 const migration=readFileSync(new URL("../../../../supabase/migrations/20261215090000_stripe_billing_reliability.sql",import.meta.url),"utf8");
 const rollback=readFileSync(new URL("../../../../supabase/rollback/20261215090000_stripe_billing_reliability.sql",import.meta.url),"utf8");
+const reviewMigration=readFileSync(new URL("../../../../supabase/migrations/20261216090000_stripe_affiliate_review.sql",import.meta.url),"utf8");
+const reviewRollback=readFileSync(new URL("../../../../supabase/rollback/20261216090000_stripe_affiliate_review.sql",import.meta.url),"utf8");
 
 test("private ledger, leases, monitoring and affiliate ordering in PostgreSQL",async()=>{
   const db=new PGlite();
@@ -32,6 +34,7 @@ test("private ledger, leases, monitoring and affiliate ordering in PostgreSQL",a
         return v_id; end $$;
     `);
     await db.exec(migration);
+    await db.exec(reviewMigration);
     await db.exec("insert into merchant_workspaces(id) values ('w'); insert into merchants(id,workspace_id,company_name,billing_user_id,stripe_customer_id) values ('m','w','Merchant','u','cus'); insert into merchant_user_billing(user_id) values ('u'); insert into affiliate_referrals(id,referred_merchant_id,status) values ('r','m','registered')");
     await db.exec("insert into stripe_billing_events(id,event_type,livemode,emitted_at,merchant_id) values ('evt_1','invoice.paid',false,now(),'m')");
     const claim=async token=>(await db.query("select claim_stripe_billing_event('evt_1',$1::uuid) ok",[token])).rows[0].ok;
@@ -51,12 +54,20 @@ test("private ledger, leases, monitoring and affiliate ordering in PostgreSQL",a
     assert.equal(await commission("in_2"),null);
     await db.query("select record_stripe_affiliate_reversal('in_1','refund')");
     assert.equal((await db.query("select status from affiliate_commissions where stripe_invoice_id='in_1'")).rows[0].status,"void");
+    await db.exec("insert into stripe_billing_events(id,event_type,livemode,emitted_at,status,error_code) values ('evt_review','invoice.paid',false,now(),'review','affiliate_payment_ambiguous'),('evt_other','invoice.paid',false,now(),'review','association_mismatch')");
+    const request=async id=>(await db.query("select request_stripe_affiliate_review($1,'admin') ok",[id])).rows[0].ok;
+    assert.equal(await request("evt_review"),true);assert.equal(await request("evt_review"),false);
+    assert.equal(await request("evt_other"),false);
+    assert.equal((await db.query("select count(*)::int n from stripe_affiliate_review_requests")).rows[0].n,1);
     for(const role of ["anon","authenticated"]) {
       await db.exec("set role "+role);
       await assert.rejects(db.query("select * from stripe_billing_events"),/permission denied/);
       await assert.rejects(db.query("select claim_stripe_billing_event('evt_1',gen_random_uuid())"),/permission denied/);
+      await assert.rejects(db.query("select request_stripe_affiliate_review('evt_other','admin')"),/permission denied/);
+      await assert.rejects(db.query("select * from stripe_affiliate_review_requests"),/permission denied/);
       await db.exec("reset role");
     }
+    await db.exec(reviewRollback);
     await db.exec(rollback);
     assert.equal((await db.query("select to_regclass('public.stripe_billing_events') t")).rows[0].t,null);
   } finally { await db.close(); }

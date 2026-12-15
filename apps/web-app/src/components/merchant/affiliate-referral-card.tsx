@@ -4,17 +4,11 @@ import { useMemo, useState } from "react";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { AffiliateSummary } from "@/lib/types";
+import { formatAffiliateAmounts } from "@/lib/affiliate-money";
 
 type AffiliateReferralCardProps = {
   summary: AffiliateSummary;
 };
-
-function formatMoney(cents: number) {
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: "EUR",
-  }).format(cents / 100);
-}
 
 function referralStatusLabel(status: string) {
   switch (status) {
@@ -65,8 +59,8 @@ export function AffiliateReferralCard({ summary }: AffiliateReferralCardProps) {
 
           <div className="mt-6 grid gap-4 border-y border-fog py-4 md:grid-cols-3 md:divide-x md:divide-fog">
             {[
-              ["Commissions en attente", formatMoney(summary.totals.pendingCommissionCents)],
-              ["Commissions payées", formatMoney(summary.totals.paidCommissionCents)],
+              ["Commissions en attente", formatAffiliateAmounts(summary.totals.amountsByCurrency,"outstanding",summary.totals.pendingCommissionCents)],
+              ["Commissions payées", formatAffiliateAmounts(summary.totals.amountsByCurrency,"paid",summary.totals.paidCommissionCents)],
               ["Filleuls actifs", String(summary.totals.activeReferrals)],
             ].map(([label, value]) => (
               <div key={label} className="md:px-4 md:first:pl-0">
@@ -124,7 +118,7 @@ export function AffiliateReferralCard({ summary }: AffiliateReferralCardProps) {
                   {referralStatusLabel(referral.status)}
                 </StatusBadge>
                 <p className="text-sm font-semibold">
-                  {formatMoney(referral.pendingCommissionCents)}
+                  {formatAffiliateAmounts(referral.amountsByCurrency,"outstanding",referral.pendingCommissionCents)}
                 </p>
               </div>
             ))

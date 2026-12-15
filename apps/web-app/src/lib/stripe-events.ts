@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { StripeAffiliateBaseReviewError } from "@/lib/stripe-affiliate-base";
+import { assertStripeEnvironment } from "@/lib/stripe-environment";
 import { emitBrevoSubscriptionMilestone } from "@/lib/brevo";
 import { captureProductEvent } from "@/lib/product-analytics";
 import { randomUUID } from "node:crypto";
@@ -62,7 +63,7 @@ async function applyEvent(event: Stripe.Event): Promise<string> {
     if (!stripeId(invoice.customer)) throw new StripeAssociationError();
     const result = await syncStripeSubscription(id, undefined, stripeId(invoice.customer));
     if (stripeId(invoice.customer) !== stripeId(result.subscription.customer)) throw new StripeAssociationError();
-    if (event.type === "invoice.paid" && invoice.amount_paid > 0)
+    if (event.type === "invoice.paid")
       await createAffiliateCommissionFromPaidInvoice(invoice, result.merchantId);
     return result.merchantId;
   }
@@ -96,6 +97,7 @@ async function applyEvent(event: Stripe.Event): Promise<string> {
 }
 
 export async function processStripeEvent(event: Stripe.Event) {
+  assertStripeEnvironment();
   if (event.livemode !== stripeLiveMode()) throw new StripeAssociationError();
   const db = getSupabaseAdmin();
   const refs = references(event);
@@ -118,7 +120,7 @@ export async function processStripeEvent(event: Stripe.Event) {
     status = merchant ? "processed" : "ignored";
     result = merchant === "affiliate" ? "affiliate_updated" : merchant ? "subscription_synchronized" : "not_applicable";
     const { data, error } = await db.from("stripe_billing_events").update({
-      status, result, merchant_id: merchant && merchant !== "affiliate" ? merchant : null,
+      status, result, error_code:null, merchant_id: merchant && merchant !== "affiliate" ? merchant : null,
       processed_at: new Date().toISOString(), lease_token: null, lease_until: null, retry_at: null,
     }).eq("id", event.id).eq("lease_token", token).select("id").maybeSingle();
     if (error || !data) throw new Error("storage_unavailable");
@@ -137,7 +139,7 @@ export async function processStripeEvent(event: Stripe.Event) {
     }
     return status;
   } catch (error) {
-    errorCode = error instanceof StripeAffiliateBaseReviewError ? "affiliate_base_unavailable" :
+    errorCode = error instanceof StripeAffiliateBaseReviewError ? error.reason :
       error instanceof StripeAssociationError ? "association_mismatch" : "processing_failed";
     status = error instanceof StripeAssociationError || error instanceof StripeAffiliateBaseReviewError ? "review" : "retry";
     const { data } = await db.from("stripe_billing_events").update({

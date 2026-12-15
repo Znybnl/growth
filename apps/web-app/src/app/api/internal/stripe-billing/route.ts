@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { syncStripeMerchant } from "@/lib/stripe-billing";
 import { retryStripeEvents } from "@/lib/stripe-events";
+import { assertStripeEnvironment } from "@/lib/stripe-environment";
 
 export const maxDuration = 300;
 export async function GET(request: Request) {
@@ -9,6 +10,7 @@ export async function GET(request: Request) {
   if (!secret || request.headers.get("authorization") !== "Bearer " + secret)
     return NextResponse.json({error:"Non autorisé."},{status:401});
   try {
+    assertStripeEnvironment();
     const retries = await retryStripeEvents(20);
     const db = getSupabaseAdmin();
     const {data,error} = await db.from("merchants").select("id")

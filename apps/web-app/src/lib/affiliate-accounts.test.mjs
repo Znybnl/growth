@@ -6,6 +6,7 @@ import ts from "typescript";
 import { renderToStaticMarkup } from "react-dom/server";
 const src = new URL("../", import.meta.url);
 const mocks = {
+  "@/lib/stripe-affiliate-base": "export const stripeAffiliateBase=async invoice=>invoice.total_excluding_tax;",
   "@/lib/supabase": "export const getSupabaseAdmin=()=>globalThis.__affiliate.db;export const isSupabaseConfigured=()=>true;",
   "@/lib/product-analytics": "export const captureProductEvent=async()=>{};export const merchantDistinctId=id=>id;",
   "@/lib/support-log": "export const logSupportEvent=()=>{};",

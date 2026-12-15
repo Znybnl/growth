@@ -4,13 +4,7 @@ import { AffiliateCommissionActions } from "@/components/merchant/affiliate-comm
 import type { AffiliateAdminOverview, AffiliateCommissionStatus } from "@/lib/types";
 import { MetricCard, PageHeader, ResponsiveTable } from "@/components/ui/workspace";
 import { StatusBadge } from "@/components/ui/status-badge";
-
-function formatMoney(cents: number) {
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: "EUR",
-  }).format(cents / 100);
-}
+import { formatAffiliateAmounts, formatAffiliateMoney } from "@/lib/affiliate-money";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -58,9 +52,9 @@ export function AffiliateAdminScreen({ overview, query = "", status = "all" }: {
         {[
           ["Affiliés actifs", String(overview.totals.activeAffiliates)],
           ["Filleuls", String(overview.totals.referrals)],
-          ["En attente", formatMoney(overview.totals.pendingCommissionCents)],
-          ["À payer", formatMoney(overview.totals.payableCommissionCents)],
-          ["Payées", formatMoney(overview.totals.paidCommissionCents)],
+          ["En attente", formatAffiliateAmounts(overview.totals.amountsByCurrency,"pending",overview.totals.pendingCommissionCents)],
+          ["À payer", formatAffiliateAmounts(overview.totals.amountsByCurrency,"payable",overview.totals.payableCommissionCents)],
+          ["Payées", formatAffiliateAmounts(overview.totals.amountsByCurrency,"paid",overview.totals.paidCommissionCents)],
         ].map(([label, value]) => <MetricCard key={label} label={label} value={value} />)}
       </section>
 
@@ -143,9 +137,9 @@ export function AffiliateAdminScreen({ overview, query = "", status = "all" }: {
                         {formatDate(commission.invoicePaidAt)}
                       </p>
                     </td>
-                    <td data-align="right" className="px-5 py-4">{formatMoney(commission.invoiceAmountCents)}</td>
+                    <td data-align="right" className="px-5 py-4">{formatAffiliateMoney(commission.invoiceAmountCents,commission.currency)}</td>
                     <td data-align="right" className="px-5 py-4 font-semibold">
-                      {formatMoney(commission.commissionAmountCents)}
+                      {formatAffiliateMoney(commission.commissionAmountCents,commission.currency)}
                     </td>
                     <td className="px-5 py-4">
                       <StatusBadge tone={statusTone(commission.status)}>{statusLabel(commission.status)}</StatusBadge>

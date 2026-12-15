@@ -5,6 +5,7 @@ import { activeSubscriptionOrTrial } from "@/lib/metric-rules";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { stripeLiveMode, syncStripeSubscription } from "@/lib/stripe-billing";
 import { getStripeClient } from "@/lib/stripe";
+import { assertStripeEnvironment } from "@/lib/stripe-environment";
 import {
   canExtendMerchantTrial,
   getTrialExtensionDate,
@@ -244,6 +245,7 @@ export async function extendMerchantTrial(
     .eq("id",merchantId).maybeSingle();
   if(error) throw new Error("storage_unavailable");
   if(!merchant?.billing_user_id) throw new AdminTrialExtensionError("Titulaire de facturation introuvable.",409);
+  if(merchant.stripe_subscription_id) assertStripeEnvironment();
   const {data:billing,error:billingError}=await db.from("merchant_user_billing")
     .select("user_id,trial_end_date,stripe_sync_version").eq("user_id",merchant.billing_user_id).maybeSingle();
   if(billingError) throw new Error("storage_unavailable");

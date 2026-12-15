@@ -1,6 +1,8 @@
 import Stripe from "stripe";
+import { assertStripeEnvironment } from "@/lib/stripe-environment";
 
 export function getStripeClient() {
+  assertStripeEnvironment();
   const secretKey = process.env.STRIPE_SECRET_KEY;
 
   if (!secretKey) {

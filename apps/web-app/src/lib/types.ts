@@ -289,6 +289,7 @@ export interface AffiliateAccount {
 }
 
 export interface AffiliateReferralItem {
+  amountsByCurrency?: import("@/lib/affiliate-money").AffiliateCurrencyAmounts[];
   id: string;
   affiliateMerchantId: string;
   referredMerchantId: string;
@@ -307,6 +308,7 @@ export interface AffiliateSummary {
   account: AffiliateAccount;
   referralLinkPath: string;
   totals: {
+    amountsByCurrency?: import("@/lib/affiliate-money").AffiliateCurrencyAmounts[];
     referrals: number;
     activeReferrals: number;
     pendingCommissionCents: number;
@@ -333,6 +335,7 @@ export interface AffiliateAdminCommissionItem {
 }
 
 export interface AffiliateAdminAccountItem {
+  amountsByCurrency?: import("@/lib/affiliate-money").AffiliateCurrencyAmounts[];
   id: string;
   merchantId: string;
   workspaceId: string;
@@ -352,6 +355,7 @@ export interface AffiliateAdminAccountItem {
 
 export interface AffiliateAdminOverview {
   totals: {
+    amountsByCurrency?: import("@/lib/affiliate-money").AffiliateCurrencyAmounts[];
     affiliates: number;
     activeAffiliates: number;
     referrals: number;
