@@ -2,30 +2,24 @@ import Link from "next/link";
 import Image, { getImageProps } from "next/image";
 import { ArrowRight, Check, CreditCard, Gift, Handshake, LockKeyhole, Minus, QrCode, ScanLine } from "lucide-react";
 import maisonSepiaPoster from "../../../public/images/homepage/hero/maison-sepia-poster-elegance.webp";
-import vis10Desktop from "../../../public/images/homepage/da-04-05/vis-10-desktop.webp";
-import vis11Desktop from "../../../public/images/homepage/da-04-05/vis-11-desktop.webp";
-import vis11Mobile from "../../../public/images/homepage/da-04-05/vis-11-mobile-optimized.webp";
-import step01CreateGame from "../../../public/images/homepage/how-it-works/step-01-create-game.webp";
-import step02DisplayQr from "../../../public/images/homepage/how-it-works/step-02-display-qr.webp";
-import step03CustomerPlays from "../../../public/images/homepage/how-it-works/step-03-customer-plays.webp";
-import step04PrizeEmail from "../../../public/images/homepage/how-it-works/step-04-prize-email.webp";
+import benefitLoyalty from "../../../public/images/homepage/da-04-05/benefit-loyalty-v3.webp";
+import benefitAnimation from "../../../public/images/homepage/da-04-05/benefit-animation-v4.webp";
+import benefitRelationship from "../../../public/images/homepage/da-04-05/benefit-relationship-v3.webp";
 import heroHeaderPhoto from "../../../public/images/homepage/hero/hero-header-2.webp";
 import heroHeaderPhotoMobile from "../../../public/images/homepage/hero/hero-header-2-mobile-768.webp";
 import heroHeaderPhotoMobile480 from "../../../public/images/homepage/hero/hero-header-2-mobile-480.webp";
-import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-desktop.webp";
-import beautySectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-34-beauty-mobile.webp";
-import restaurantSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-33-restaurant-desktop.webp";
-import restaurantSectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-33-restaurant-mobile.webp";
-import retailSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/vis-35-retail-desktop.webp";
-import retailSectorMobile from "../../../public/images/homepage/da-10-11/sectors/vis-35-retail-mobile.webp";
+import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/activity-beauty-v2.webp";
+import restaurantSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/activity-restaurant-v2.webp";
+import retailSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/activity-retail-v2.webp";
 import { APP_URL } from "@/lib/site";
 import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
 
-const vis11MobileImageProps = getImageProps({ src: vis11Mobile, alt: "", sizes: "calc(100vw - 40px)", quality: 82 }).props;
-const beautySectorMobileImageProps = getImageProps({ src: beautySectorMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
-const restaurantSectorMobileImageProps = getImageProps({ src: restaurantSectorMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
-const retailSectorMobileImageProps = getImageProps({ src: retailSectorMobile, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
+const benefitImageSizes = "(min-width: 1280px) 600px, (min-width: 1024px) calc(50vw - 40px), (min-width: 768px) calc(50vw - 28px), calc(100vw - 40px)";
+
+const beautySectorMobileImageProps = getImageProps({ src: beautySectorDesktop, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
+const restaurantSectorMobileImageProps = getImageProps({ src: restaurantSectorDesktop, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
+const retailSectorMobileImageProps = getImageProps({ src: retailSectorDesktop, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props;
 
 export function HomeHero() {
   return (
@@ -175,69 +169,87 @@ export function ValueBenefits() {
           </p>
         </div>
         <div className={styles.da04Grid}>
-          <article className={styles.da04Feature}>
-            <Image
-              src={vis10Desktop}
-              alt="Un commerçant remet une récompense à une cliente dans un café."
-              sizes="(min-width: 1200px) min(58vw, 680px), (min-width: 768px) calc((100vw - 68px) * .526), calc(100vw - 40px)"
-              className={styles.da04FeatureImage}
-              data-benefit-visual="loyalty"
-            />
-            <div className={styles.da04FeatureCopy} data-benefit-copy="loyalty">
-              <p className={styles.da04CardEyebrow}>01 · Fidélisation</p>
-              <h3>Fidélisez vos clients</h3>
-              <p>
-                Offrez un cadeau à utiliser lors d’une prochaine visite, selon
-                les conditions de votre établissement.
-              </p>
-            </div>
-          </article>
-
-          <article className={`${styles.da04Side} ${styles.da04Animation}`}>
-            <picture className={styles.da04AnimationMedia} data-benefit-visual="animation">
-              <source media="(max-width: 700px)" srcSet={vis11MobileImageProps.srcSet} sizes={vis11MobileImageProps.sizes} />
+          <article className={styles.da04Feature} data-benefit="loyalty">
+            <figure className={styles.da04FeatureMedia} data-benefit-visual="loyalty">
               <Image
-                src={vis11Desktop}
-                alt="Une cliente tient un téléphone affichant la roue Okado dans une boutique."
-                sizes="(min-width: 1024px) 23vw, (min-width: 768px) 45vw, 45vw"
+                src={benefitLoyalty}
+                alt="Un restaurateur et une cliente sourient en découvrant une commande dans leur commerce."
+                sizes={benefitImageSizes}
+                quality={84}
+                loading="lazy"
+                className={styles.da04FeatureImage}
               />
-            </picture>
-            <div className={styles.da04SideCopy} data-benefit-copy="animation">
-              <p className={styles.da04CardEyebrow}>02 · Visibilité locale</p>
-              <h3>Animez votre commerce</h3>
-              <p>
-                Intégrez une expérience ludique à votre accueil pour rythmer la
-                relation avec vos clients.
+            </figure>
+            <div className={styles.da04FeatureCopy} data-benefit-copy="loyalty">
+              <p className={styles.da04CardEyebrow} data-benefit-eyebrow>01 · Fidélisation</p>
+              <h3>Fidélisez vos clients.</h3>
+              <p className={styles.da04BenefitDescription} data-benefit-description>
+                Une visite peut en préparer une autre. Offrez à vos clients une
+                raison supplémentaire de revenir grâce à des récompenses adaptées
+                à votre activité, à vos produits et à votre budget.
               </p>
+              <ul className={styles.da04BenefitPoints} data-benefit-points>
+                <li><ArrowRight aria-hidden="true" /><span>Encouragez les prochaines visites.</span></li>
+                <li><Gift aria-hidden="true" /><span>Faites découvrir vos produits et services.</span></li>
+                <li><Check aria-hidden="true" /><span>Choisissez vos propres récompenses.</span></li>
+              </ul>
             </div>
-            <p className={styles.da04Independence}>
-              Les avis restent facultatifs et indépendants du jeu et des gains.
-            </p>
           </article>
 
-          <article className={`${styles.da04Side} ${styles.da04Relationship}`}>
-            <div
-              className={styles.da04ContactArt}
-              role="img"
-              data-benefit-visual="relationship"
-              aria-label="Trois contacts, une enveloppe et un carnet de contacts."
-            >
-              <div className={styles.da04ContactPeople} aria-hidden="true">
-                <span>CL</span><span>EM</span><span>AN</span>
-              </div>
-              <div className={styles.da04ContactBook}>
-                <span aria-hidden="true">✉</span>
-                <div><strong>Un carnet qui grandit</strong><small>Les contacts de vos jeux</small></div>
-              </div>
-              <span className={styles.da04ContactSpark} aria-hidden="true">✦</span>
+          <article className={`${styles.da04Feature} ${styles.da04BenefitAnimation}`} data-benefit="animation">
+            <figure className={styles.da04FeatureMedia} data-benefit-visual="animation">
+              <Image
+                src={benefitAnimation}
+                alt="Une affiche et un smartphone présentent un jeu à roue dans un institut de beauté."
+                sizes={benefitImageSizes}
+                quality={84}
+                loading="lazy"
+                className={styles.da04FeatureImage}
+              />
+            </figure>
+            <div className={styles.da04FeatureCopy} data-benefit-copy="animation">
+              <p className={styles.da04CardEyebrow} data-benefit-eyebrow>02 · Animation commerciale</p>
+              <h3>Animez votre commerce.</h3>
+              <p className={styles.da04BenefitDescription} data-benefit-description>
+                Surprenez vos clients avec une expérience ludique à votre image.
+                En quelques secondes, un QR code transforme un passage en boutique
+                ou un repas au restaurant en occasion de jouer.
+              </p>
+              <ul className={styles.da04BenefitPoints} data-benefit-points>
+                <li><Gift aria-hidden="true" /><span>Roue de la fortune et ticket à gratter.</span></li>
+                <li><ScanLine aria-hidden="true" /><span>Participation directement sur smartphone.</span></li>
+                <li><QrCode aria-hidden="true" /><span>Affiches et QR codes personnalisés.</span></li>
+              </ul>
             </div>
-            <div className={styles.da04SideCopy} data-benefit-copy="relationship">
-              <p className={styles.da04CardEyebrow}>03 · Relation client</p>
-              <h3>Développez votre relation client</h3>
-              <p>
-                Gardez le lien avec les clients qui souhaitent recevoir vos
-                offres. Le consentement marketing est facultatif et ne
-                conditionne ni le jeu ni le gain.
+          </article>
+
+          <article className={`${styles.da04Feature} ${styles.da04BenefitRelationship}`} data-benefit="relationship">
+            <figure className={styles.da04FeatureMedia} data-benefit-visual="relationship">
+              <Image
+                src={benefitRelationship}
+                alt="Un commerçant utilise un ordinateur dans son commerce."
+                sizes={benefitImageSizes}
+                quality={84}
+                loading="lazy"
+                className={styles.da04FeatureImage}
+              />
+            </figure>
+            <div className={styles.da04FeatureCopy} data-benefit-copy="relationship">
+              <p className={styles.da04CardEyebrow} data-benefit-eyebrow>03 · Relation client</p>
+              <h3>Développez votre relation client.</h3>
+              <p className={styles.da04BenefitDescription} data-benefit-description>
+                Prolongez la relation au-delà du jeu. Retrouvez les contacts de vos
+                participants et gardez le lien avec ceux qui souhaitent recevoir
+                vos prochaines offres.
+              </p>
+              <ul className={styles.da04BenefitPoints} data-benefit-points>
+                <li><Handshake aria-hidden="true" /><span>Retrouvez les contacts de vos jeux.</span></li>
+                <li><LockKeyhole aria-hidden="true" /><span>Identifiez les consentements marketing.</span></li>
+                <li><ArrowRight aria-hidden="true" /><span>Exportez vos contacts.</span></li>
+              </ul>
+              <p className={styles.da04ConsentNote}>
+                Le consentement marketing est facultatif et ne conditionne ni le
+                jeu ni le gain.
               </p>
             </div>
           </article>
@@ -246,7 +258,6 @@ export function ValueBenefits() {
     </section>
   );
 }
-
 export function HowItWorks() {
   return (
     <section
@@ -272,8 +283,12 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="create-game">
                 <Image
-                  src={step01CreateGame}
-                  alt="Une commerçante prépare l’apparence de sa roue de jeu sur ordinateur."
+                  src="/images/homepage/how-it-works/creative-editorial/step-01-create-game.svg"
+                  alt=""
+                  width={640}
+                  height={480}
+                  loading="lazy"
+                  unoptimized
                   sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="create-game"
@@ -297,8 +312,12 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="display-qr">
                 <Image
-                  src={step02DisplayQr}
-                  alt="Une commerçante installe une affiche de jeu avec QR code et prépare des supports imprimés dans son établissement."
+                  src="/images/homepage/how-it-works/creative-editorial/step-02-display-qr.svg"
+                  alt=""
+                  width={640}
+                  height={480}
+                  loading="lazy"
+                  unoptimized
                   sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="display-qr"
@@ -322,8 +341,12 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="customer-plays">
                 <Image
-                  src={step03CustomerPlays}
-                  alt="Une cliente s’apprête à lancer une roue de jeu sur son smartphone, dans une boutique."
+                  src="/images/homepage/how-it-works/creative-editorial/step-03-customer-plays.svg"
+                  alt=""
+                  width={640}
+                  height={480}
+                  loading="lazy"
+                  unoptimized
                   sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="customer-plays"
@@ -347,8 +370,12 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="prize-email">
                 <Image
-                  src={step04PrizeEmail}
-                  alt="Une personne consulte sur son ordinateur un e-mail annonçant un cadeau gagné."
+                  src="/images/homepage/how-it-works/creative-editorial/step-04-prize-email.svg"
+                  alt=""
+                  width={640}
+                  height={480}
+                  loading="lazy"
+                  unoptimized
                   sizes="(min-width: 1024px) 16vw, (min-width: 768px) 36vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="prize-email"
@@ -399,7 +426,7 @@ export function SectorExamples() {
       action: "Explorer la beauté",
       image: beautySectorDesktop,
       mobileImageProps: beautySectorMobileImageProps,
-      alt: "Table de soin aménagée dans un institut de beauté.",
+      alt: "Espace d’un institut de beauté avec postes de manucure et une esthéticienne à son travail.",
       variant: "beauty",
     },
     {
@@ -409,7 +436,7 @@ export function SectorExamples() {
       action: "Explorer la restauration",
       image: restaurantSectorDesktop,
       mobileImageProps: restaurantSectorMobileImageProps,
-      alt: "Salle lumineuse avec tables dressées dans un café.",
+      alt: "Salle de restaurant avec banquette et cuisine ouverte, prête à accueillir les clients.",
       variant: "restaurant",
     },
     {
@@ -419,7 +446,7 @@ export function SectorExamples() {
       action: "Essayer le ticket boutique",
       image: retailSectorDesktop,
       mobileImageProps: retailSectorMobileImageProps,
-      alt: "Allée et présentoirs d’une boutique indépendante.",
+      alt: "Boutique de vêtements avec portants et présentoirs dans un espace bleu contemporain.",
       variant: "retail",
     },
   ];

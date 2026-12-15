@@ -10,15 +10,22 @@ import { captureMarketingEvent } from "@/lib/marketing-analytics";
 import styles from "./showcase.module.css";
 import catalog from "@/lib/homepage-template-catalog.json";
 
-type HomepageTemplate = {
+type HomepageArtwork = {
   id: string;
   name: string;
-  gameType: "wheel" | "scratch";
-  sectors: string[];
-  previewBackground: string;
   preview: string;
   width: number;
   height: number;
+  previewHighRes?: string;
+  previewHighResWidth?: number;
+  previewHighResHeight?: number;
+};
+
+type HomepageTemplate = HomepageArtwork & {
+  kind?: "marketing";
+  gameType: "wheel" | "scratch";
+  sectors: string[];
+  previewBackground: string;
   description: string;
 };
 
@@ -48,18 +55,20 @@ function mechanicLabel(type: string) {
   return type === "wheel" ? "Roue de la fortune" : "Ticket à gratter";
 }
 
-function HomepagePreview({ model, eager = false, sizes }: { model: HomepageTemplate; eager?: boolean; sizes: string }) {
+function HomepagePreview({ model, eager = false, sizes, alt = "" }: { model: HomepageArtwork; eager?: boolean; sizes: string; alt?: string }) {
+  const highResolution = eager && model.previewHighRes;
   return (
     <div className={styles.homeModelPhone} data-testid="home-model-phone">
       <Image
-        src={model.preview}
-        alt=""
-        width={model.width}
-        height={model.height}
+        src={highResolution ? model.previewHighRes! : model.preview}
+        alt={alt}
+        width={highResolution ? model.previewHighResWidth ?? model.width : model.width}
+        height={highResolution ? model.previewHighResHeight ?? model.height : model.height}
         sizes={sizes}
         loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : undefined}
         quality={82}
+        unoptimized={Boolean(highResolution)}
       />
     </div>
   );
@@ -265,7 +274,9 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
             </div>
             {multisector ? (
               <>
-                <p className={styles.note}>{mechanicLabel(isHomepageTemplate(selected) ? selected.gameType : "wheel")} · Personnalisez le logo, les textes et les lots selon le modèle.</p>
+                <p className={styles.note}>{isHomepageTemplate(selected) && selected.kind === "marketing"
+                  ? "Aperçu graphique de roue. Découvrez les modèles disponibles lors de la création de votre jeu."
+                  : `${mechanicLabel(isHomepageTemplate(selected) ? selected.gameType : "wheel")} · Personnalisez le logo, les textes et les lots selon le modèle.`}</p>
                 <PrimaryButton href={`${APP_URL}/inscription`} appearance="text" trackingName="start_trial" trackingLocation="model_preview" trackingVariant={selected.id}>
                   Créer mon jeu
                 </PrimaryButton>

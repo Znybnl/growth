@@ -41,10 +41,38 @@ test("DA-04/DA-05 : compositions, ressources, lisibilité et accessibilité resp
   await expect(benefits.getByRole("heading", { level: 2 })).toHaveText("Bien plus qu’un jeu. Un atout pour votre commerce.");
   await expect(benefits.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
   await expect(steps.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
-  await expect(benefits.getByRole("heading", { name: "Fidélisez vos clients" })).toBeVisible();
-  await expect(benefits.getByRole("heading", { name: "Animez votre commerce" })).toBeVisible();
-  await expect(benefits.getByText(/Les avis restent facultatifs et indépendants du jeu et des gains\./)).toBeVisible();
+  const benefitArticles = benefits.locator("[data-benefit]");
+  await expect(benefitArticles).toHaveCount(3);
+  const benefitHeadings = ["Fidélisez vos clients.", "Animez votre commerce.", "Développez votre relation client."];
+  const benefitEyebrows = ["01 · Fidélisation", "02 · Animation commerciale", "03 · Relation client"];
+  const expectedDescriptions = [
+    "Une visite peut en préparer une autre. Offrez à vos clients une raison supplémentaire de revenir grâce à des récompenses adaptées à votre activité, à vos produits et à votre budget.",
+    "Surprenez vos clients avec une expérience ludique à votre image. En quelques secondes, un QR code transforme un passage en boutique ou un repas au restaurant en occasion de jouer.",
+    "Prolongez la relation au-delà du jeu. Retrouvez les contacts de vos participants et gardez le lien avec ceux qui souhaitent recevoir vos prochaines offres.",
+  ];
+  const expectedPoints = [
+    ["Encouragez les prochaines visites.", "Faites découvrir vos produits et services.", "Choisissez vos propres récompenses."],
+    ["Roue de la fortune et ticket à gratter.", "Participation directement sur smartphone.", "Affiches et QR codes personnalisés."],
+    ["Retrouvez les contacts de vos jeux.", "Identifiez les consentements marketing.", "Exportez vos contacts."],
+  ];
+  for (let index = 0; index < 3; index += 1) {
+    const article = benefitArticles.nth(index);
+    await expect(article.getByRole("heading", { level: 3 })).toHaveText(benefitHeadings[index]);
+    await expect(article.locator("[data-benefit-eyebrow]")).toHaveText(benefitEyebrows[index]);
+    await expect(article.locator("[data-benefit-description]")).toHaveText(expectedDescriptions[index]);
+    await expect(article.locator("ul li")).toHaveText(expectedPoints[index]);
+    await expect(article.locator("ul li svg")).toHaveCount(3);
+  }
+  await expect(benefits.getByText(/Les avis restent facultatifs et indépendants du jeu et des gains\./)).toHaveCount(0);
   await expect(benefits.getByText(/Le consentement marketing est facultatif et ne conditionne ni le jeu ni le gain\./)).toBeVisible();
+  const benefitImages = benefits.locator("[data-benefit-visual] img");
+  await expect(benefitImages).toHaveCount(3);
+  await expect(benefitImages.nth(0)).toHaveAttribute("src", /benefit-loyalty-v3/);
+  await expect(benefitImages.nth(2)).toHaveAttribute("src", /benefit-relationship-v3/);
+  for (const image of await benefitImages.all()) {
+    await expect(image).toHaveAttribute("loading", "lazy");
+    await expect(image).toHaveAttribute("sizes", /min-width/);
+  }
   const localVisibility = page.locator("#cas-usage");
   await expect(localVisibility.getByRole("heading", { name: "Renforcez votre visibilité locale sur Google." })).toBeVisible();
   await expect(localVisibility.getByText(/Proposez un lien vers votre fiche Google/)).toBeVisible();
@@ -71,6 +99,33 @@ test("DA-04/DA-05 : compositions, ressources, lisibilité et accessibilité resp
     const columnCount = await steps.locator("ol").evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length);
     expect(columnCount, `step card columns at ${width}px`).toBe(width >= 1024 ? 4 : width >= 768 ? 2 : 1);
 
+    const benefitLayout = await benefitArticles.evaluateAll(articles => articles.map(article => {
+      const image = article.querySelector("[data-benefit-visual]")!.getBoundingClientRect();
+      const eyebrow = article.querySelector("[data-benefit-eyebrow]")!.getBoundingClientRect();
+      const title = article.querySelector("h3")!.getBoundingClientRect();
+      const description = article.querySelector("[data-benefit-description]")!.getBoundingClientRect();
+      const points = article.querySelector("[data-benefit-points]")!.getBoundingClientRect();
+      const styles = getComputedStyle(article);
+      const mediaStyles = getComputedStyle(article.querySelector("[data-benefit-visual]")!);
+      const copyStyles = getComputedStyle(article.querySelector("[data-benefit-copy]")!);
+      return { image: { x: image.x, y: image.y, width: image.width, height: image.height }, eyebrowY: eyebrow.y, titleY: title.y, descriptionY: description.y, pointsY: points.y, borderTopWidth: styles.borderTopWidth, copyBackgroundColor: copyStyles.backgroundColor, mediaRadii: [mediaStyles.borderTopLeftRadius, mediaStyles.borderTopRightRadius, mediaStyles.borderBottomRightRadius, mediaStyles.borderBottomLeftRadius] };
+    }));
+    for (const [index, layout] of benefitLayout.entries()) {
+      expect(Math.abs(layout.image.width / layout.image.height - 1), `benefit ${index + 1} image is square at ${width}px`).toBeLessThan(0.01);
+      expect(layout.borderTopWidth, `benefit ${index + 1} has no separator at ${width}px`).toBe("0px");
+      expect(layout.copyBackgroundColor, `benefit ${index + 1} has no text panel at ${width}px`).toBe("rgba(0, 0, 0, 0)");
+      expect(new Set(layout.mediaRadii).size, `benefit ${index + 1} has even image corners at ${width}px`).toBe(1);
+      if (width >= 768) {
+        const mediaFirst = index !== 1;
+        expect(layout.image.x < width / 2, `benefit ${index + 1} media column at ${width}px`).toBe(mediaFirst);
+      } else {
+        expect(layout.eyebrowY, `benefit ${index + 1} eyebrow precedes the title at ${width}px`).toBeLessThan(layout.titleY);
+        expect(layout.titleY, `benefit ${index + 1} title precedes the image at ${width}px`).toBeLessThan(layout.image.y);
+        expect(layout.image.y, `benefit ${index + 1} image precedes the copy at ${width}px`).toBeLessThan(layout.descriptionY);
+        expect(layout.descriptionY, `benefit ${index + 1} copy precedes the points at ${width}px`).toBeLessThan(layout.pointsY);
+      }
+    }
+
     for (const [section, label] of [[benefits, "benefices"], [steps, "etapes"]] as const) {
       await section.scrollIntoViewIfNeeded();
       const bounds = await section.boundingBox();
@@ -93,7 +148,8 @@ test("DA-04/DA-05 : compositions, ressources, lisibilité et accessibilité resp
         });
         expect(dimensions.loaded, `${label} image loads at ${width}px`).toBe(true);
         if (illustrationName) {
-          expect(alt, `${illustrationName} has a useful alternative text`).not.toBe("");
+          expect(alt, "decorative illustration").toBe("");
+          expect(await image.evaluate(el => Boolean(el.closest("figure")?.querySelector("figcaption")?.textContent?.trim()))).toBe(true);
           const ratioDifference = Math.abs(dimensions.renderedRatio - dimensions.sourceRatio) / dimensions.sourceRatio;
           expect(ratioDifference, `${illustrationName} keeps its native illustration proportions at ${width}px`).toBeLessThan(0.015);
         }
@@ -102,7 +158,7 @@ test("DA-04/DA-05 : compositions, ressources, lisibilité et accessibilité resp
         }
       }
 
-      if (width === 1280 || (label === "etapes" && [1440, 768, 390, 320].includes(width))) {
+      if ((label === "benefices" && [1440, 768, 390, 320].includes(width)) || (label === "etapes" && [1440, 390].includes(width))) {
         await section.screenshot({ path: testInfo.outputPath(`homepage-${label}-${width}x${height}.png`), animations: "disabled" });
       }
     }

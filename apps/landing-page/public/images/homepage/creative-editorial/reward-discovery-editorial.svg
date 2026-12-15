@@ -1,1 +1,90 @@
-<svg viewBox="0 0 480 300" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M102 39 C202 -20 351 21 385 124 C429 235 307 287 203 272 C88 257 30 134 102 39Z" fill="#CBB5FA" /><ellipse cx="248" cy="260" rx="152" ry="16" fill="#49128C" opacity=".10" /><g transform="rotate(-10 116 171)"><rect x="83" y="95" width="66" height="149" rx="14" fill="#E4D6BA" /><rect x="94" y="72" width="44" height="30" rx="5" fill="#211326" /><rect x="94" y="146" width="44" height="55" rx="4" fill="#FAF7F2" /><path d="M105 163 H127 M108 175 H124 M105 187 H127" stroke="#A9977A" stroke-width="2" stroke-linecap="round" /></g><g transform="rotate(12 355 187)"><rect x="308" y="153" width="95" height="90" rx="19" fill="#D9EF98" /><rect x="304" y="137" width="103" height="29" rx="8" fill="#39462B" /><rect x="327" y="181" width="57" height="35" rx="5" fill="#FAF7F2" /><path d="M339 193 H372 M343 204 H368" stroke="#A0AD80" stroke-width="2" /></g><rect x="143" y="133" width="174" height="120" rx="9" fill="#A884E7" /><path d="M143 133 L231 168 317 133 V253 H143Z" fill="#B89DEC" /><rect x="132" y="116" width="196" height="37" rx="7" fill="#D6C1FA" /><path d="M219 116 H244 V253 H219Z" fill="#6C00F6" /><path d="M231 117 C178 120 154 68 180 59 C201 51 228 88 231 117 C247 73 280 45 294 66 C311 91 265 121 231 117Z" fill="none" stroke="#6C00F6" stroke-width="13" stroke-linejoin="round" /><path d="M231 121 C216 154 199 163 177 175 M239 120 C255 147 269 153 285 162" fill="none" stroke="#6C00F6" stroke-width="11" stroke-linecap="round" /><path d="M62 43 L68 59 84 65 68 71 62 87 56 71 40 65 56 59Z" fill="#6C00F6" /><path d="M382 47 L388 65 406 71 388 77 382 95 376 77 358 71 376 65Z" fill="#DFFF65" /><circle cx="332" cy="37" r="5" fill="#49128C" /><circle cx="51" cy="201" r="4" fill="#49128C" opacity=".5" /></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" fill="none">
+  <title>Un coffret cadeau et deux produits de soin</title>
+  <desc>Nature morte vectorielle : coffret ivoire en perspective, ruban violet, tube crème et pot vert acidulé.</desc>
+  <defs>
+    <linearGradient id="paper" x1="150" y1="153" x2="292" y2="277" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFCF5"/><stop offset="1" stop-color="#EDE2D7"/></linearGradient>
+    <linearGradient id="side" x1="286" y1="166" x2="359" y2="251" gradientUnits="userSpaceOnUse"><stop stop-color="#D8C8E6"/><stop offset="1" stop-color="#B9A5CF"/></linearGradient>
+    <linearGradient id="silk" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9C51FF"/><stop offset=".40" stop-color="#6C00F6"/><stop offset="1" stop-color="#49128C"/></linearGradient>
+    <linearGradient id="band" x1="210" y1="140" x2="254" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#7E1BFF"/><stop offset="1" stop-color="#5900D4"/></linearGradient>
+    <linearGradient id="tube" x1="45" y1="87" x2="135" y2="223" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFCF5"/><stop offset="1" stop-color="#E3D3C3"/></linearGradient>
+    <linearGradient id="jar" x1="337" y1="193" x2="445" y2="271" gradientUnits="userSpaceOnUse"><stop stop-color="#E8FF85"/><stop offset=".62" stop-color="#DFFF65"/><stop offset="1" stop-color="#A6BD39"/></linearGradient>
+    <clipPath id="tubeClip"><path d="M47 64Q46 57 54 56H125Q133 56 132 64L119 213Q118 222 109 222H72Q63 222 62 213Z"/></clipPath>
+  </defs>
+  <!-- Scène : ombres directionnelles, aucun halo ni fond opaque. -->
+  <g id="ground">
+    <path d="M42 252C91 239 174 244 229 242C300 239 388 235 436 249C461 257 447 270 415 277C343 295 199 287 123 280C63 274 28 265 42 252Z" fill="#49128C" opacity=".09"/>
+    <path d="M111 256L219 238L421 258L366 279L233 284Z" fill="#49128C" opacity=".12"/>
+    <ellipse cx="89" cy="252" rx="48" ry="6" fill="#211326" opacity=".12"/>
+    <ellipse cx="391" cy="270" rx="55" ry="7" fill="#211326" opacity=".14"/>
+  </g>
+  <!-- Tube de soin, derrière le coffret. -->
+  <g id="cosmetic-tube" transform="rotate(-13 92 157)">
+    <path d="M47 64Q46 57 54 56H125Q133 56 132 64L119 213Q118 222 109 222H72Q63 222 62 213Z" fill="url(#tube)" stroke="#D4C1BA" stroke-width=".8"/>
+    <g clip-path="url(#tubeClip)">
+      <path d="M43 149C76 139 113 157 137 193V227H43Z" fill="#CBB5FA"/>
+      <path d="M104 162Q127 177 138 194V227H104Z" fill="#A98AD8" opacity=".7"/>
+      <path d="M53 59H129V75H53Z" fill="#E5D7D1"/>
+      <path d="M55 73H127" stroke="#C8B3AD" stroke-width="1"/>
+      <path d="M62 59V69M70 59V69M78 59V69M86 59V69M94 59V69M102 59V69M110 59V69M118 59V69" stroke="#C9B6B2" stroke-width="1.5"/>
+      <path d="M60 86L65 133" stroke="#FFFDF8" stroke-width="4" stroke-linecap="round" opacity=".92"/>
+      <path d="M127 78L115 146" stroke="#CAB7AE" stroke-width="1.5" opacity=".5"/>
+    </g>
+    <circle cx="91" cy="113" r="8" stroke="#49128C" stroke-width="1.5"/>
+    <path d="M87 113H95M91 109V117M77 128H105M82 134H100" stroke="#49128C" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M64 211H118V239Q118 246 111 246H72Q64 246 64 239Z" fill="#302039"/>
+    <path d="M104 211H118V239Q118 246 111 246H104Z" fill="#211326"/>
+    <path d="M66 216H116" stroke="#785795" stroke-width="1.5"/>
+    <rect x="80" y="233" width="24" height="5" rx="2.5" fill="#211326"/>
+  </g>
+  <!-- Coffret : trois faces, couvercle et ruban continu. -->
+  <g id="gift-box">
+    <path d="M144 151L291 171L356 133L349 231Q348 236 343 239L291 273Q286 277 280 276L153 259Q146 258 145 250Z" fill="#C5B3D6"/>
+    <path d="M144 151L291 171V269Q291 277 282 276L153 259Q146 258 145 250Z" fill="url(#paper)" stroke="#D7C8BD" stroke-width=".8"/>
+    <path d="M291 171L356 133L349 231Q348 236 343 239L291 273Z" fill="url(#side)"/>
+    <path d="M144 152L291 171L356 133L354 145L291 184L145 165Z" fill="#211326" opacity=".12"/>
+    <path d="M207 161L240 166V270L207 266Z" fill="url(#band)"/>
+    <path d="M209 166V263" stroke="#A16CFF" stroke-width="1.3" opacity=".55"/>
+    <!-- Couvercle : géométrie de perspective cohérente. -->
+    <path d="M132 125L215 82Q219 80 224 81L364 99Q371 100 370 107L291 153Z" fill="#FFFCF5" stroke="#F9F4EB" stroke-width="1.2"/>
+    <path d="M132 125L291 147V174Q291 180 284 179L139 159Q132 158 132 151Z" fill="#FAF3E9"/>
+    <path d="M291 147L370 103V129Q370 134 365 137L291 178Z" fill="#CEBCDF"/>
+    <path d="M135 128L289 149L367 105" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" opacity=".85"/>
+    <path d="M201 135L235 140V172L201 167Z" fill="#6C00F6"/>
+    <path d="M201 135L285 91L319 95L235 140Z" fill="#7F21F7"/>
+    <path d="M235 140L319 95" stroke="#B27AFF" stroke-width="1.5" opacity=".8"/>
+    <!-- Ombre du nœud sur le papier. -->
+    <path d="M173 116Q239 92 307 105Q325 112 291 125L247 137L196 130Z" fill="#49128C" opacity=".13"/>
+    <!-- Ruban sculpté : intérieur sombre, surfaces satinées et lignes de lumière. -->
+    <g id="bow">
+      <path d="M248 110C220 65 187 35 159 45C135 54 137 78 155 94C174 111 215 118 248 110ZM233 101C205 78 176 69 168 75C162 80 178 94 197 99C210 103 220 104 233 101Z" fill="#49128C" fill-rule="evenodd"/>
+      <path d="M248 110C222 65 187 35 159 45C145 50 137 63 141 76C153 61 171 62 189 73C207 83 225 101 248 110Z" fill="url(#silk)"/>
+      <path d="M146 64C165 47 192 61 211 81" stroke="#C79AFF" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+      <path d="M249 110C262 59 289 21 321 23C353 25 358 50 344 73C331 95 289 116 249 110ZM264 99C286 70 308 55 320 60C334 66 302 92 280 99C275 100 270 101 264 99Z" fill="#49128C" fill-rule="evenodd"/>
+      <path d="M249 110C262 59 289 21 321 23C339 24 352 36 352 49C335 39 320 43 306 55C286 71 270 94 249 110Z" fill="url(#silk)"/>
+      <path d="M281 58C297 35 319 29 335 36" stroke="#C79AFF" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+      <!-- Retombées du ruban. -->
+      <path d="M242 111C218 111 185 128 173 151L160 186L179 177L189 193C200 156 218 136 250 122Z" fill="#49128C" opacity=".14" transform="translate(3 5)"/>
+      <path d="M243 108C212 112 187 126 176 149L163 181L181 173L191 187C202 153 220 133 250 119Z" fill="url(#silk)"/>
+      <path d="M251 111C274 104 310 117 325 145L310 140L298 153C289 135 273 126 248 122Z" fill="#49128C"/>
+      <path d="M251 107C278 105 307 116 325 145C308 134 294 137 298 149C285 130 271 121 248 119Z" fill="url(#silk)"/>
+      <path d="M239 100Q251 95 264 102L261 121Q249 130 236 121Q232 110 239 100Z" fill="url(#silk)"/>
+      <path d="M240 103Q250 99 259 104" stroke="#C79AFF" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+  </g>
+  <!-- Pot vert acidulé : premier plan, silhouette cosmétique raffinée. -->
+  <g id="cosmetic-jar" transform="rotate(7 390 229)">
+    <path d="M338 202H443L440 253Q439 270 390 270Q341 270 340 253Z" fill="url(#jar)" stroke="#B2C64D" stroke-width=".9"/>
+    <path d="M341 249Q381 264 440 237L440 253Q439 270 390 270Q341 270 340 253Z" fill="#A5BD42" opacity=".42"/>
+    <ellipse cx="390.5" cy="202" rx="52.5" ry="13" fill="#E8FF85" stroke="#F3FFB2" stroke-width="1"/>
+    <path d="M345 179H436V200Q436 213 390 213Q345 213 345 200Z" fill="#302039"/>
+    <path d="M420 181H436V200Q436 209 420 211Z" fill="#211326"/>
+    <ellipse cx="390.5" cy="179" rx="45.5" ry="13" fill="#493252"/>
+    <path d="M355 178Q372 168 401 171" stroke="#C3A8D4" stroke-width="1.7" stroke-linecap="round" opacity=".7"/>
+    <path d="M347 218L348 239" stroke="#F8FFD7" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <rect x="370" y="226" width="43" height="23" rx="3" fill="#FAF7F2"/>
+    <path d="M379 234H404M384 241H399" stroke="#526326" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+  <!-- Signature ludique, volontairement minimale. -->
+  <path d="M409 49Q412 66 430 70Q412 74 409 92Q405 74 388 70Q405 66 409 49Z" fill="#DFFF65" stroke="#BDD747" stroke-width=".6"/>
+  <circle cx="431" cy="107" r="4.2" fill="#49128C"/>
+</svg>

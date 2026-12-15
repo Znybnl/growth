@@ -51,7 +51,7 @@ test("guides Beauté : lecture des tableaux et accès à la roue mobile @visual-
   const demo = page.locator("#demo");
   await expect(demo).toContainText("Soins visage & corps");
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "Jouer maintenant" }).click();
+  await demo.getByRole("button", { name: "JOUER" }).click();
   await expect(demo.getByRole("heading", { name: /Félicitations.*un masque offert/ })).toBeVisible();
   await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
   await demo.getByRole("button", { name: "Voir l’e-mail" }).click();

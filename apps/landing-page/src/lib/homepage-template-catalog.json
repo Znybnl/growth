@@ -38,8 +38,11 @@
     "description": "Épuré et raffiné.",
     "previewBackground": "#ffffff",
     "preview": "/images/homepage/catalog/catalog-restaurant-pop.webp",
-    "width": 1125,
-    "height": 2454
+    "width": 780,
+    "height": 1655,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-restaurant-pop.webp",
+    "previewHighResWidth": 861,
+    "previewHighResHeight": 1827
   },
   {
     "id": "scratch-christmas-evergreen",
@@ -65,9 +68,9 @@
     ],
     "description": "Roses noires, bougies et dorures pour une surprise d’Halloween.",
     "previewBackground": "#050403",
-    "preview": "/images/homepage/catalog/catalog-scratch-halloween-gold.webp",
+    "preview": "/images/homepage/catalog/catalog-scratch-halloween-gold-trimmed.webp",
     "width": 780,
-    "height": 1688
+    "height": 1480
   },
   {
     "id": "beauty-rose",
@@ -81,7 +84,27 @@
     "previewBackground": "#fff7f8",
     "preview": "/images/homepage/catalog/catalog-beauty-rose.webp",
     "width": 780,
-    "height": 1688
+    "height": 1606,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-beauty-rose.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2316
+  },
+  {
+    "id": "seasonal-forest-gold",
+    "name": "Noël — forêt & dorures",
+    "kind": "marketing",
+    "gameType": "wheel",
+    "sectors": [
+      "retail"
+    ],
+    "description": "Aperçu graphique de la roue Noël — forêt & dorures.",
+    "previewBackground": "#211326",
+    "preview": "/images/homepage/catalog/inspirations/seasonal-forest-gold.webp",
+    "width": 780,
+    "height": 1631,
+    "previewHighRes": "/images/homepage/catalog/inspirations/seasonal-forest-gold-hd.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2352
   },
   {
     "id": "travel-sunset-drive",
@@ -95,7 +118,10 @@
     "previewBackground": "#35166c",
     "preview": "/images/homepage/catalog/catalog-travel-sunset-drive.webp",
     "width": 780,
-    "height": 1688
+    "height": 1631,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-travel-sunset-drive.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2352
   },
   {
     "id": "beauty-scratch-botanical",
@@ -123,7 +149,10 @@
     "previewBackground": "#fff1ef",
     "preview": "/images/homepage/catalog/catalog-christmas-rose.webp",
     "width": 780,
-    "height": 1688
+    "height": 1631,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-christmas-rose.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2352
   },
   {
     "id": "beauty-scratch-nude",
@@ -168,6 +197,23 @@
     "height": 1688
   },
   {
+    "id": "seasonal-festive-gifts",
+    "name": "Noël — cadeaux festifs",
+    "kind": "marketing",
+    "gameType": "wheel",
+    "sectors": [
+      "retail"
+    ],
+    "description": "Aperçu graphique de la roue Noël — cadeaux festifs.",
+    "previewBackground": "#211326",
+    "preview": "/images/homepage/catalog/inspirations/seasonal-festive-gifts.webp",
+    "width": 780,
+    "height": 1631,
+    "previewHighRes": "/images/homepage/catalog/inspirations/seasonal-festive-gifts-hd.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2352
+  },
+  {
     "id": "scratch-christmas-rose",
     "name": "Noël rose poudré",
     "gameType": "scratch",
@@ -177,9 +223,9 @@
     ],
     "description": "Sapin givré, boules roses et douceur nacrée.",
     "previewBackground": "#fff1ef",
-    "preview": "/images/homepage/catalog/catalog-scratch-christmas-rose.webp",
+    "preview": "/images/homepage/catalog/catalog-scratch-christmas-rose-trimmed.webp",
     "width": 780,
-    "height": 1688
+    "height": 1480
   },
   {
     "id": "cocorico-duo-wheel",
@@ -193,7 +239,10 @@
     "previewBackground": "#ffffff",
     "preview": "/images/homepage/catalog/catalog-cocorico-duo-wheel.webp",
     "width": 780,
-    "height": 1688
+    "height": 1480,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-cocorico-duo-wheel.webp",
+    "previewHighResWidth": 1170,
+    "previewHighResHeight": 2220
   },
   {
     "id": "beauty-scratch-noir-or",
@@ -221,7 +270,10 @@
     "previewBackground": "#f7ebd6",
     "preview": "/images/homepage/catalog/catalog-christmas-natural.webp",
     "width": 780,
-    "height": 1688
+    "height": 1631,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-christmas-natural.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2352
   },
   {
     "id": "travel-tropical",
@@ -252,6 +304,23 @@
     "height": 1688
   },
   {
+    "id": "cafe-botanical-cocoa",
+    "name": "Au café — cacao botanique",
+    "kind": "marketing",
+    "gameType": "wheel",
+    "sectors": [
+      "restaurant"
+    ],
+    "description": "Aperçu graphique de la roue Au café — cacao botanique.",
+    "previewBackground": "#211326",
+    "preview": "/images/homepage/catalog/inspirations/cafe-botanical-cocoa.webp",
+    "width": 780,
+    "height": 1655,
+    "previewHighRes": "/images/homepage/catalog/inspirations/cafe-botanical-cocoa-hd.webp",
+    "previewHighResWidth": 861,
+    "previewHighResHeight": 1827
+  },
+  {
     "id": "classic",
     "name": "Dynamique",
     "gameType": "wheel",
@@ -263,7 +332,10 @@
     "previewBackground": "#ffffff",
     "preview": "/images/homepage/catalog/catalog-classic.webp",
     "width": 780,
-    "height": 1688
+    "height": 1749,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-classic.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2523
   },
   {
     "id": "scratch-christmas-natural",
@@ -275,9 +347,9 @@
     ],
     "description": "Sapin, eucalyptus, papier kraft et dorures.",
     "previewBackground": "#f7ebd6",
-    "preview": "/images/homepage/catalog/catalog-scratch-christmas-natural.webp",
+    "preview": "/images/homepage/catalog/catalog-scratch-christmas-natural-trimmed.webp",
     "width": 780,
-    "height": 1688
+    "height": 1480
   },
   {
     "id": "cocorico-wheel",
@@ -291,7 +363,10 @@
     "previewBackground": "#ffffff",
     "preview": "/images/homepage/catalog/catalog-cocorico-wheel.webp",
     "width": 780,
-    "height": 1688
+    "height": 1480,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-cocorico-wheel.webp",
+    "previewHighResWidth": 1170,
+    "previewHighResHeight": 2220
   },
   {
     "id": "travel-scratch-sunset-drive",
@@ -333,7 +408,27 @@
     "previewBackground": "#680510",
     "preview": "/images/homepage/catalog/catalog-christmas-traditional.webp",
     "width": 780,
-    "height": 1688
+    "height": 1631,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-christmas-traditional.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2352
+  },
+  {
+    "id": "cafe-vanilla-cream",
+    "name": "Au café — crème vanillée",
+    "kind": "marketing",
+    "gameType": "wheel",
+    "sectors": [
+      "restaurant"
+    ],
+    "description": "Aperçu graphique de la roue Au café — crème vanillée.",
+    "previewBackground": "#211326",
+    "preview": "/images/homepage/catalog/inspirations/cafe-vanilla-cream.webp",
+    "width": 780,
+    "height": 1702,
+    "previewHighRes": "/images/homepage/catalog/inspirations/cafe-vanilla-cream-hd.webp",
+    "previewHighResWidth": 849,
+    "previewHighResHeight": 1853
   },
   {
     "id": "scratch-nude-classic",
@@ -361,7 +456,10 @@
     "previewBackground": "#fff1f4",
     "preview": "/images/homepage/catalog/catalog-rose-institut.webp",
     "width": 780,
-    "height": 1688
+    "height": 1724,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-rose-institut.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2487
   },
   {
     "id": "scratch-christmas-traditional",
@@ -373,9 +471,9 @@
     ],
     "description": "Rouge profond, vert sapin et lumières dorées.",
     "previewBackground": "#680510",
-    "preview": "/images/homepage/catalog/catalog-scratch-christmas-traditional.webp",
+    "preview": "/images/homepage/catalog/catalog-scratch-christmas-traditional-trimmed.webp",
     "width": 780,
-    "height": 1688
+    "height": 1481
   },
   {
     "id": "travel-elegant",
@@ -403,7 +501,10 @@
     "previewBackground": "#f8f3ea",
     "preview": "/images/homepage/catalog/catalog-beauty-nude.webp",
     "width": 780,
-    "height": 1688
+    "height": 1670,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-beauty-nude.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2409
   },
   {
     "id": "scratch-vault",
@@ -420,6 +521,23 @@
     "height": 1688
   },
   {
+    "id": "cafe-orange-espresso",
+    "name": "Au café — espresso orange",
+    "kind": "marketing",
+    "gameType": "wheel",
+    "sectors": [
+      "restaurant"
+    ],
+    "description": "Aperçu graphique de la roue Au café — espresso orange.",
+    "previewBackground": "#211326",
+    "preview": "/images/homepage/catalog/inspirations/cafe-orange-espresso.webp",
+    "width": 780,
+    "height": 1718,
+    "previewHighRes": "/images/homepage/catalog/inspirations/cafe-orange-espresso-hd.webp",
+    "previewHighResWidth": 845,
+    "previewHighResHeight": 1861
+  },
+  {
     "id": "halloween-gold",
     "name": "Halloween doré",
     "gameType": "wheel",
@@ -429,9 +547,9 @@
     ],
     "description": "Roses noires et dorures, décor et palette fixes.",
     "previewBackground": "#050403",
-    "preview": "/images/homepage/catalog/catalog-halloween-gold.webp",
+    "preview": "/images/homepage/catalog/catalog-halloween-gold-trimmed.webp",
     "width": 780,
-    "height": 1688
+    "height": 1386
   },
   {
     "id": "scratch-coral",
@@ -473,7 +591,10 @@
     "previewBackground": "#f6f7f1",
     "preview": "/images/homepage/catalog/catalog-beauty-botanical.webp",
     "width": 780,
-    "height": 1688
+    "height": 1672,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-beauty-botanical.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2412
   },
   {
     "id": "scratch-christmas-champagne",
@@ -485,9 +606,9 @@
     ],
     "description": "Fond ivoire lumineux, feuillages vert profond et rubans dorés.",
     "previewBackground": "#fbf4e8",
-    "preview": "/images/homepage/catalog/catalog-scratch-christmas-champagne.webp",
+    "preview": "/images/homepage/catalog/catalog-scratch-christmas-champagne-trimmed.webp",
     "width": 780,
-    "height": 1688
+    "height": 1481
   },
   {
     "id": "beauty-editorial",
@@ -500,8 +621,28 @@
     "description": "Sobre et précieux.",
     "previewBackground": "#0b0c0b",
     "preview": "/images/homepage/catalog/catalog-beauty-editorial.webp",
-    "width": 1125,
-    "height": 2424
+    "width": 780,
+    "height": 1681,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-beauty-editorial.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2424
+  },
+  {
+    "id": "cafe-terracotta",
+    "name": "Au café — terracotta",
+    "kind": "marketing",
+    "gameType": "wheel",
+    "sectors": [
+      "restaurant"
+    ],
+    "description": "Aperçu graphique de la roue Au café — terracotta.",
+    "previewBackground": "#211326",
+    "preview": "/images/homepage/catalog/inspirations/cafe-terracotta.webp",
+    "width": 780,
+    "height": 1671,
+    "previewHighRes": "/images/homepage/catalog/inspirations/cafe-terracotta-hd.webp",
+    "previewHighResWidth": 857,
+    "previewHighResHeight": 1836
   },
   {
     "id": "scratch-lilac",
@@ -527,7 +668,7 @@
     ],
     "description": "Montagnes, route et coucher de soleil.",
     "previewBackground": "#ffebca",
-    "preview": "/images/homepage/catalog/catalog-travel-roadtrip.webp",
+    "preview": "/images/homepage/catalog/catalog-travel-roadtrip-clean.webp",
     "width": 780,
     "height": 1688
   },
@@ -543,7 +684,10 @@
     "previewBackground": "#171126",
     "preview": "/images/homepage/catalog/catalog-beauty-tech.webp",
     "width": 780,
-    "height": 1688
+    "height": 1672,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-beauty-tech.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2412
   },
   {
     "id": "scratch-christmas-noir-or",
@@ -555,8 +699,8 @@
     ],
     "description": "Rubans métallisés et éclats dorés sur fond noir profond.",
     "previewBackground": "#100f0d",
-    "preview": "/images/homepage/catalog/catalog-scratch-christmas-noir-or.webp",
+    "preview": "/images/homepage/catalog/catalog-scratch-christmas-noir-or-trimmed.webp",
     "width": 780,
-    "height": 1688
+    "height": 1480
   }
 ]
