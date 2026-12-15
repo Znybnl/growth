@@ -568,10 +568,7 @@
     "previewBackground": "#ffebca",
     "preview": "/images/homepage/catalog/catalog-travel-roadtrip.webp",
     "width": 780,
-    "height": 1718,
-    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-travel-roadtrip.webp",
-    "previewHighResWidth": 845,
-    "previewHighResHeight": 1861
+    "height": 1688
   },
   {
     "id": "beauty-tech",

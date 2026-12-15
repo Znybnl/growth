@@ -9,20 +9,28 @@ import { gameModels, type GameModel } from "@/lib/marketing-examples";
 import { captureMarketingEvent } from "@/lib/marketing-analytics";
 import styles from "./showcase.module.css";
 import catalog from "@/lib/homepage-template-catalog.json";
+import inspirations from "@/lib/homepage-gallery-inspirations.json";
 
-type HomepageTemplate = {
+type HomepageArtwork = {
   id: string;
   name: string;
-  gameType: "wheel" | "scratch";
-  sectors: string[];
-  previewBackground: string;
   preview: string;
   width: number;
   height: number;
   previewHighRes?: string;
   previewHighResWidth?: number;
   previewHighResHeight?: number;
+};
+
+type HomepageTemplate = HomepageArtwork & {
+  gameType: "wheel" | "scratch";
+  sectors: string[];
+  previewBackground: string;
   description: string;
+};
+
+type GalleryInspiration = HomepageArtwork & {
+  activity: "restaurant" | "retail";
 };
 
 type Activity = "all" | "restaurant" | "beauty" | "retail" | "travel";
@@ -30,6 +38,7 @@ type Mechanic = "all" | "wheel" | "scratch";
 type GallerySelection = GameModel | HomepageTemplate;
 
 const homepageTemplates = catalog as HomepageTemplate[];
+const galleryInspirations = inspirations as GalleryInspiration[];
 const activities: Array<{ id: Activity; label: string }> = [
   { id: "all", label: "Toutes" },
   { id: "restaurant", label: "Restaurants & cafés" },
@@ -51,13 +60,13 @@ function mechanicLabel(type: string) {
   return type === "wheel" ? "Roue de la fortune" : "Ticket à gratter";
 }
 
-function HomepagePreview({ model, eager = false, sizes }: { model: HomepageTemplate; eager?: boolean; sizes: string }) {
+function HomepagePreview({ model, eager = false, sizes, alt = "" }: { model: HomepageArtwork; eager?: boolean; sizes: string; alt?: string }) {
   const highResolution = eager && model.previewHighRes;
   return (
     <div className={styles.homeModelPhone} data-testid="home-model-phone">
       <Image
         src={highResolution ? model.previewHighRes! : model.preview}
-        alt=""
+        alt={alt}
         width={highResolution ? model.previewHighResWidth ?? model.width : model.width}
         height={highResolution ? model.previewHighResHeight ?? model.height : model.height}
         sizes={sizes}
@@ -83,6 +92,11 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
   const filteredTemplates = homepageTemplates.filter((model) => {
     const matchesActivity = activity === "all" || model.sectors.includes(activity);
     const matchesMechanic = mechanic === "all" || model.gameType === mechanic;
+    return matchesActivity && matchesMechanic;
+  });
+  const filteredInspirations = galleryInspirations.filter((item) => {
+    const matchesActivity = activity === "all" || item.activity === activity;
+    const matchesMechanic = mechanic === "all" || mechanic === "wheel";
     return matchesActivity && matchesMechanic;
   });
 
@@ -235,6 +249,31 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
             <p className={styles.homeModelEmpty} role="status">Aucun modèle ne correspond à ces filtres. Choisissez une autre activité ou mécanique.</p>
           )}
           <p className={styles.note}>Ajoutez votre logo, adaptez les textes et choisissez vos lots. Les options de couleur et de fond dépendent du modèle.</p>
+          {filteredInspirations.length ? (
+            <section className={styles.homeModelInspirations} aria-labelledby={`${id}-inspirations-title`}>
+              <div className={styles.homeModelInspirationsHeader}>
+                <h3 id={`${id}-inspirations-title`}>Autres inspirations visuelles</h3>
+                <p>Des variantes graphiques Au café et de saison, en complément des modèles du catalogue.</p>
+              </div>
+              <div className={styles.homeModelInspirationRail} role="region" aria-label="Autres inspirations visuelles, faites défiler pour les parcourir" tabIndex={0}>
+                {filteredInspirations.map((item) => (
+                  <figure key={item.id} className={styles.homeModelInspirationCard}>
+                    <div className={styles.homeModelArt}>
+                      <HomepagePreview
+                        model={item}
+                        sizes="(min-width: 1440px) 240px, (min-width: 900px) 224px, (min-width: 768px) 220px, (min-width: 390px) 224px, 208px"
+                        alt={`Aperçu de roue : ${item.name}`}
+                      />
+                    </div>
+                    <figcaption className={styles.homeModelInspirationCopy}>
+                      <strong>{item.name}</strong>
+                      <span>{item.activity === "restaurant" ? "Au café" : "Saison & fêtes"}</span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          ) : null}
           </div>
         </>
       ) : (

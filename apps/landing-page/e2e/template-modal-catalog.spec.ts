@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import catalog from "../src/lib/homepage-template-catalog.json";
 
-test("les aperçus agrandis de tous les modèles utilisent le rendu mobile complet et restent accessibles", async ({ page }) => {
+test("les aperçus agrandis de tous les modèles utilisent des cadres téléphone uniformes et restent accessibles", async ({ page }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -9,6 +9,15 @@ test("les aperçus agrandis de tous les modèles utilisent le rendu mobile compl
   const gallery = page.locator("#modeles");
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
   await expect(rail.locator("article")).toHaveCount(catalog.length);
+  const phoneFrames = await rail.getByTestId("home-model-phone").evaluateAll((nodes) => nodes.map((node) => {
+    const bounds = node.getBoundingClientRect();
+    return { width: bounds.width, height: bounds.height };
+  }));
+  expect(phoneFrames).toHaveLength(catalog.length);
+  expect(phoneFrames.every((frame) => (
+    Math.abs(frame.width - phoneFrames[0].width) < 1
+    && Math.abs(frame.height - phoneFrames[0].height) < 1
+  ))).toBe(true);
 
   for (const model of catalog) {
     const gameType = model.gameType === "wheel" ? "Roue de la fortune" : "Ticket à gratter";
@@ -20,22 +29,15 @@ test("les aperçus agrandis de tous les modèles utilisent le rendu mobile compl
     const phone = image.locator("xpath=..");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("link", { name: "Créer mon jeu" })).toHaveAttribute("href", "https://app.okado.app/inscription");
-    await expect.poll(() => image.evaluate((node, sourceRatio) => {
+    await expect.poll(() => image.evaluate((node) => {
       const img = node as HTMLImageElement;
-      const sourceLoaded = img.complete && img.naturalWidth > 0;
-      const rendered = img.getBoundingClientRect();
-      return sourceLoaded
-        && Math.abs(rendered.width / rendered.height - sourceRatio) < 0.01
-        && getComputedStyle(img).objectFit !== "cover";
-    }, model.width / model.height)).toBe(true);
-    await expect.poll(() => phone.evaluate((node, sourceRatio) => {
+      return img.complete && img.naturalWidth > 0 && getComputedStyle(img).objectFit === "cover";
+    })).toBe(true);
+    await expect.poll(() => phone.evaluate((node) => {
       const shell = node as HTMLElement;
       const bounds = shell.getBoundingClientRect();
-      const style = getComputedStyle(shell);
-      const horizontalFrame = Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.borderRightWidth);
-      const verticalFrame = Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.borderBottomWidth);
-      return Math.abs((bounds.width - horizontalFrame) / (bounds.height - verticalFrame) - sourceRatio) < 0.01;
-    }, model.width / model.height)).toBe(true);
+      return Math.abs(bounds.width / bounds.height - (780 / 1631)) < 0.01;
+    })).toBe(true);
     const close = dialog.getByRole("button", { name: "Fermer l’aperçu du modèle" });
     await expect(close).toBeFocused();
     await page.keyboard.press("Escape");

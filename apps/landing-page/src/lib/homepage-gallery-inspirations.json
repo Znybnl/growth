@@ -1,0 +1,50 @@
+[
+  {
+    "id": "seasonal-forest-gold",
+    "name": "Noël — forêt & dorures",
+    "activity": "retail",
+    "preview": "/images/homepage/catalog/inspirations/seasonal-forest-gold.webp",
+    "width": 780,
+    "height": 1631
+  },
+  {
+    "id": "seasonal-festive-gifts",
+    "name": "Noël — cadeaux festifs",
+    "activity": "retail",
+    "preview": "/images/homepage/catalog/inspirations/seasonal-festive-gifts.webp",
+    "width": 780,
+    "height": 1631
+  },
+  {
+    "id": "cafe-botanical-cocoa",
+    "name": "Au café — cacao botanique",
+    "activity": "restaurant",
+    "preview": "/images/homepage/catalog/inspirations/cafe-botanical-cocoa.webp",
+    "width": 780,
+    "height": 1655
+  },
+  {
+    "id": "cafe-vanilla-cream",
+    "name": "Au café — crème vanillée",
+    "activity": "restaurant",
+    "preview": "/images/homepage/catalog/inspirations/cafe-vanilla-cream.webp",
+    "width": 780,
+    "height": 1702
+  },
+  {
+    "id": "cafe-orange-espresso",
+    "name": "Au café — espresso orange",
+    "activity": "restaurant",
+    "preview": "/images/homepage/catalog/inspirations/cafe-orange-espresso.webp",
+    "width": 780,
+    "height": 1718
+  },
+  {
+    "id": "cafe-terracotta",
+    "name": "Au café — terracotta",
+    "activity": "restaurant",
+    "preview": "/images/homepage/catalog/inspirations/cafe-terracotta.webp",
+    "width": 780,
+    "height": 1671
+  }
+]
