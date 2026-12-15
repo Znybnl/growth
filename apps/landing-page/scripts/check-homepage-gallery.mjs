@@ -51,14 +51,32 @@ for (const model of catalog) {
   const path = resolve(galleryDir, `catalog-${model.id}.webp`);
   const rendered = sourceRenders.previews.find((item) => item.id === model.id);
   if (!rendered) throw new Error(`Manifeste de rendu incomplet pour ${model.id}.`);
-  const [source, copy, metadata] = await Promise.all([
-    stat(resolve(renderDir, rendered.file)),
+  const [copy, metadata] = await Promise.all([
     stat(path),
     sharp(path).metadata(),
   ]);
-  if (source.size !== copy.size) throw new Error(`Aperçu optimisé divergent pour ${model.id}.`);
-  if (copy.size !== rendered.bytes || metadata.width !== rendered.width || metadata.height !== rendered.height || model.width !== rendered.width || model.height !== rendered.height) {
-    throw new Error(`Dimensions ou poids incohérents pour ${model.id}.`);
+  if (model.previewHighRes) {
+    const highResPath = resolve(appDir, "public", model.previewHighRes.replace(/^\/+/, ""));
+    const [highRes, highResMetadata] = await Promise.all([stat(highResPath), sharp(highResPath).metadata()]);
+    const thumbnailRatio = model.width / model.height;
+    const highResRatio = model.previewHighResWidth / model.previewHighResHeight;
+    if (model.preview !== `/images/homepage/catalog/catalog-${model.id}.webp`
+      || metadata.format !== "webp"
+      || metadata.width !== model.width
+      || metadata.height !== model.height
+      || highResMetadata.format !== "webp"
+      || highResMetadata.width !== model.previewHighResWidth
+      || highResMetadata.height !== model.previewHighResHeight
+      || Math.abs(thumbnailRatio - highResRatio) > 0.001
+      || highRes.size <= copy.size) {
+      throw new Error(`Miniature et aperçu HD incohérents pour ${model.id}.`);
+    }
+  } else {
+    const source = await stat(resolve(renderDir, rendered.file));
+    if (source.size !== copy.size) throw new Error(`Aperçu optimisé divergent pour ${model.id}.`);
+    if (copy.size !== rendered.bytes || metadata.width !== rendered.width || metadata.height !== rendered.height || model.width !== rendered.width || model.height !== rendered.height) {
+      throw new Error(`Dimensions ou poids incohérents pour ${model.id}.`);
+    }
   }
   if (model.id === "scratch-christmas-evergreen" && (!rendered.trimmedBottomPx || metadata.height >= 1688)) {
     throw new Error("Vert bouteille & rubans doit conserver le recadrage de sa bande de canevas vide.");
@@ -69,4 +87,5 @@ for (const model of catalog) {
   if (!model.name || !model.description || !["wheel", "scratch"].includes(model.gameType)) throw new Error(`Métadonnées incomplètes pour ${model.id}.`);
 }
 const totalBytes = await Promise.all(catalog.map((model) => stat(resolve(galleryDir, `catalog-${model.id}.webp`)).then((item) => item.size))).then((sizes) => sizes.reduce((sum, size) => sum + size, 0));
-process.stdout.write(`Catalogue cohérent : ${catalog.length} modèles (${catalog.filter((item) => item.gameType === "wheel").length} roues, ${catalog.filter((item) => item.gameType === "scratch").length} tickets), ${totalBytes} octets d’aperçus statiques.\n`);
+const highResBytes = await Promise.all(catalog.filter((model) => model.previewHighRes).map((model) => stat(resolve(appDir, "public", model.previewHighRes.replace(/^\/+/, ""))).then((item) => item.size))).then((sizes) => sizes.reduce((sum, size) => sum + size, 0));
+process.stdout.write(`Catalogue cohérent : ${catalog.length} modèles (${catalog.filter((item) => item.gameType === "wheel").length} roues, ${catalog.filter((item) => item.gameType === "scratch").length} tickets), ${totalBytes} octets de miniatures, ${highResBytes} octets d’aperçus HD chargés à la demande.\n`);

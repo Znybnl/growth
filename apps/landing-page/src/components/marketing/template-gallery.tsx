@@ -19,6 +19,9 @@ type HomepageTemplate = {
   preview: string;
   width: number;
   height: number;
+  previewHighRes?: string;
+  previewHighResWidth?: number;
+  previewHighResHeight?: number;
   description: string;
 };
 
@@ -49,17 +52,19 @@ function mechanicLabel(type: string) {
 }
 
 function HomepagePreview({ model, eager = false, sizes }: { model: HomepageTemplate; eager?: boolean; sizes: string }) {
+  const highResolution = eager && model.previewHighRes;
   return (
     <div className={styles.homeModelPhone} data-testid="home-model-phone">
       <Image
-        src={model.preview}
+        src={highResolution ? model.previewHighRes! : model.preview}
         alt=""
-        width={model.width}
-        height={model.height}
+        width={highResolution ? model.previewHighResWidth ?? model.width : model.width}
+        height={highResolution ? model.previewHighResHeight ?? model.height : model.height}
         sizes={sizes}
         loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : undefined}
         quality={82}
+        unoptimized={Boolean(highResolution)}
       />
     </div>
   );

@@ -44,6 +44,33 @@ test("les aperçus agrandis de tous les modèles utilisent le rendu mobile compl
   }
 });
 
+test("les aperçus HD sont téléchargés seulement à l’ouverture du modèle", async ({ page }) => {
+  const model = catalog.find((item) => "previewHighRes" in item && item.previewHighRes);
+  expect(model).toBeDefined();
+  if (!model || !("previewHighRes" in model) || !model.previewHighRes) return;
+
+  let highResRequests = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === model.previewHighRes) highResRequests += 1;
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#modeles");
+  const gallery = page.locator("#modeles");
+  const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
+  await expect(rail.locator("article")).toHaveCount(catalog.length);
+  await expect.poll(() => highResRequests).toBe(0);
+
+  const opener = gallery.getByRole("button", { name: `${model.name} ${model.gameType === "wheel" ? "Roue de la fortune" : "Ticket à gratter"} Voir le modèle`, exact: true });
+  const highResRequest = page.waitForRequest((request) => new URL(request.url()).pathname === model.previewHighRes);
+  await opener.click();
+  await highResRequest;
+  const dialog = page.getByRole("dialog", { name: model.name, exact: true });
+  const image = dialog.locator("img");
+  await expect(image).toHaveAttribute("src", model.previewHighRes);
+  await expect.poll(() => image.evaluate((node) => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0)).toBe(true);
+  expect(highResRequests).toBe(1);
+});
+
 test("les filtres de la galerie correspondent aux secteurs et mécaniques réels du catalogue", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "les filtres sont contrôlés dans le projet desktop");
   await page.setViewportSize({ width: 1440, height: 900 });

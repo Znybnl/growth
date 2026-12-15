@@ -38,8 +38,11 @@
     "description": "Épuré et raffiné.",
     "previewBackground": "#ffffff",
     "preview": "/images/homepage/catalog/catalog-restaurant-pop.webp",
-    "width": 1125,
-    "height": 2454
+    "width": 780,
+    "height": 1655,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-restaurant-pop.webp",
+    "previewHighResWidth": 861,
+    "previewHighResHeight": 1827
   },
   {
     "id": "scratch-christmas-evergreen",
@@ -81,7 +84,10 @@
     "previewBackground": "#fff7f8",
     "preview": "/images/homepage/catalog/catalog-beauty-rose.webp",
     "width": 780,
-    "height": 1688
+    "height": 1606,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-beauty-rose.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2316
   },
   {
     "id": "travel-sunset-drive",
@@ -95,7 +101,10 @@
     "previewBackground": "#35166c",
     "preview": "/images/homepage/catalog/catalog-travel-sunset-drive.webp",
     "width": 780,
-    "height": 1688
+    "height": 1631,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-travel-sunset-drive.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2352
   },
   {
     "id": "beauty-scratch-botanical",
@@ -123,7 +132,10 @@
     "previewBackground": "#fff1ef",
     "preview": "/images/homepage/catalog/catalog-christmas-rose.webp",
     "width": 780,
-    "height": 1688
+    "height": 1631,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-christmas-rose.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2352
   },
   {
     "id": "beauty-scratch-nude",
@@ -193,7 +205,10 @@
     "previewBackground": "#ffffff",
     "preview": "/images/homepage/catalog/catalog-cocorico-duo-wheel.webp",
     "width": 780,
-    "height": 1688
+    "height": 1480,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-cocorico-duo-wheel.webp",
+    "previewHighResWidth": 1170,
+    "previewHighResHeight": 2220
   },
   {
     "id": "beauty-scratch-noir-or",
@@ -221,7 +236,10 @@
     "previewBackground": "#f7ebd6",
     "preview": "/images/homepage/catalog/catalog-christmas-natural.webp",
     "width": 780,
-    "height": 1688
+    "height": 1631,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-christmas-natural.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2352
   },
   {
     "id": "travel-tropical",
@@ -263,7 +281,10 @@
     "previewBackground": "#ffffff",
     "preview": "/images/homepage/catalog/catalog-classic.webp",
     "width": 780,
-    "height": 1688
+    "height": 1749,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-classic.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2523
   },
   {
     "id": "scratch-christmas-natural",
@@ -291,7 +312,10 @@
     "previewBackground": "#ffffff",
     "preview": "/images/homepage/catalog/catalog-cocorico-wheel.webp",
     "width": 780,
-    "height": 1688
+    "height": 1480,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-cocorico-wheel.webp",
+    "previewHighResWidth": 1170,
+    "previewHighResHeight": 2220
   },
   {
     "id": "travel-scratch-sunset-drive",
@@ -333,7 +357,10 @@
     "previewBackground": "#680510",
     "preview": "/images/homepage/catalog/catalog-christmas-traditional.webp",
     "width": 780,
-    "height": 1688
+    "height": 1631,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-christmas-traditional.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2352
   },
   {
     "id": "scratch-nude-classic",
@@ -361,7 +388,10 @@
     "previewBackground": "#fff1f4",
     "preview": "/images/homepage/catalog/catalog-rose-institut.webp",
     "width": 780,
-    "height": 1688
+    "height": 1724,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-rose-institut.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2487
   },
   {
     "id": "scratch-christmas-traditional",
@@ -403,7 +433,10 @@
     "previewBackground": "#f8f3ea",
     "preview": "/images/homepage/catalog/catalog-beauty-nude.webp",
     "width": 780,
-    "height": 1688
+    "height": 1670,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-beauty-nude.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2409
   },
   {
     "id": "scratch-vault",
@@ -473,7 +506,10 @@
     "previewBackground": "#f6f7f1",
     "preview": "/images/homepage/catalog/catalog-beauty-botanical.webp",
     "width": 780,
-    "height": 1688
+    "height": 1672,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-beauty-botanical.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2412
   },
   {
     "id": "scratch-christmas-champagne",
@@ -500,8 +536,11 @@
     "description": "Sobre et précieux.",
     "previewBackground": "#0b0c0b",
     "preview": "/images/homepage/catalog/catalog-beauty-editorial.webp",
-    "width": 1125,
-    "height": 2424
+    "width": 780,
+    "height": 1681,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-beauty-editorial.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2424
   },
   {
     "id": "scratch-lilac",
@@ -529,7 +568,10 @@
     "previewBackground": "#ffebca",
     "preview": "/images/homepage/catalog/catalog-travel-roadtrip.webp",
     "width": 780,
-    "height": 1688
+    "height": 1718,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-travel-roadtrip.webp",
+    "previewHighResWidth": 845,
+    "previewHighResHeight": 1861
   },
   {
     "id": "beauty-tech",
@@ -543,7 +585,10 @@
     "previewBackground": "#171126",
     "preview": "/images/homepage/catalog/catalog-beauty-tech.webp",
     "width": 780,
-    "height": 1688
+    "height": 1672,
+    "previewHighRes": "/images/homepage/catalog/high-resolution/catalog-beauty-tech.webp",
+    "previewHighResWidth": 1125,
+    "previewHighResHeight": 2412
   },
   {
     "id": "scratch-christmas-noir-or",
