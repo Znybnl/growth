@@ -8,6 +8,9 @@ test("les aperçus agrandis de tous les modèles utilisent des cadres téléphon
   await page.goto("/#modeles");
   const gallery = page.locator("#modeles");
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
+  await expect(gallery.getByText("Autres inspirations visuelles")).toHaveCount(0);
+  await expect(gallery.getByText(`${catalog.length} modèles`, { exact: true })).toBeVisible();
+  await expect(rail).toHaveCount(1);
   await expect(rail.locator("article")).toHaveCount(catalog.length);
   const phoneFrames = await rail.getByTestId("home-model-phone").evaluateAll((nodes) => nodes.map((node) => {
     const bounds = node.getBoundingClientRect();
@@ -28,6 +31,9 @@ test("les aperçus agrandis de tous les modèles utilisent des cadres téléphon
     const image = dialog.locator("img");
     const phone = image.locator("xpath=..");
     await expect(dialog).toBeVisible();
+    if ("kind" in model && model.kind === "marketing") {
+      await expect(dialog.getByText(/Aperçu graphique de roue/)).toBeVisible();
+    }
     await expect(dialog.getByRole("link", { name: "Créer mon jeu" })).toHaveAttribute("href", "https://app.okado.app/inscription");
     await expect.poll(() => image.evaluate((node) => {
       const img = node as HTMLImageElement;
@@ -43,6 +49,30 @@ test("les aperçus agrandis de tous les modèles utilisent des cadres téléphon
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
     await expect(opener).toBeFocused();
+  }
+});
+
+test("la galerie unique conserve son compteur, sa navigation et ses filtres sur mobile", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/#modeles");
+    const gallery = page.locator("#modeles");
+    const activity = gallery.getByLabel("Votre activité");
+    const mechanic = gallery.getByRole("combobox", { name: "Votre jeu" });
+    await expect(activity).toBeVisible();
+    const a = await activity.boundingBox();
+    const b = await mechanic.boundingBox();
+    expect(a && b && (width === 390 ? Math.abs(a.y - b.y) < 4 : b.y > a.y + a.height)).toBeTruthy();
+    await mechanic.selectOption("wheel");
+    const expected = catalog.filter((model) => model.gameType === "wheel");
+    await expect(gallery.getByText(`${expected.length} modèles`, { exact: true })).toBeVisible();
+    const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
+    await expect(rail.locator("article")).toHaveCount(expected.length);
+    await gallery.getByRole("button", { name: "Modèles suivants" }).click();
+    await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await gallery.getByRole("button", { name: "Modèles précédents" }).click();
+    await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBe(0);
   }
 });
 

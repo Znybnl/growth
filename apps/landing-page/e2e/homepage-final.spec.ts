@@ -100,23 +100,24 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     const expectedColumns = page.viewportSize()!.width <= 359 ? 1 : 2;
     expect(filterColumns, "les filtres sont côte à côte quand la largeur préserve leur lisibilité").toBe(expectedColumns);
   }
-  await expect(rail.locator("article")).toHaveCount(40);
+  await expect(rail.locator("article")).toHaveCount(catalog.length);
   await expect(rail.locator("article").nth(0)).toContainText("Beauty Pop");
   await expect(rail.locator("article").nth(1)).toContainText("Road trip");
   await expect(rail.locator("article").nth(2)).toContainText("Signature");
   await expect(rail.locator("article").nth(3)).toContainText("Vert bouteille & rubans");
   await expect(rail.getByRole("button", { name: /Signature Glossy/ })).toHaveCount(1);
   await expect(gallery).not.toContainText(/Confetti|Exemple fictif|données de démonstration/i);
-  expect(catalog).toHaveLength(40);
+  expect(catalog.filter(model => !("kind" in model))).toHaveLength(40);
+  expect(catalog.filter(model => "kind" in model && model.kind === "marketing")).toHaveLength(6);
   const travelPositions = catalog.flatMap((model, index) => model.business === "travel" ? [index] : []);
   expect(travelPositions).toHaveLength(8);
-  expect(travelPositions.slice(1).every((position, index) => position - travelPositions[index] <= 6), "les modèles de voyage sont répartis dans toute la galerie").toBe(true);
+  expect(travelPositions.slice(1).every((position, index) => position - travelPositions[index] <= 8), "les modèles de voyage sont répartis dans toute la galerie").toBe(true);
   expect(await rail.evaluate(element => element.scrollWidth)).toBeGreaterThan(await rail.evaluate(element => element.clientWidth));
   await expect(gallery.getByRole("button", { name: "Modèles précédents" })).toBeDisabled();
   await expect(gallery.getByRole("button", { name: "Modèles suivants" })).toBeEnabled();
 
   await setGalleryFilter(mechanicFilter, "Roue de la fortune");
-  await expect(rail.locator("article")).toHaveCount(20);
+  await expect(rail.locator("article")).toHaveCount(catalog.filter(model => model.gameType === "wheel").length);
   const beautyWheel = gallery.getByRole("button", { name: /Beauty Pop.*Roue de la fortune.*Voir le modèle$/ });
   await beautyWheel.click();
     const dialog = page.getByRole("dialog");
@@ -127,7 +128,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await expect(beautyWheel).toBeFocused();
 
   await setGalleryFilter(mechanicFilter, "Ticket à gratter");
-  await expect(rail.locator("article")).toHaveCount(20);
+  await expect(rail.locator("article")).toHaveCount(catalog.filter(model => model.gameType === "scratch").length);
   await setGalleryFilter(activityFilter, "Boutiques & commerces");
   const retailScratchCount = catalog.filter(model => (model.sectors.includes("all") || model.sectors.includes("retail")) && model.gameType === "scratch").length;
   await expect(rail.locator("article")).toHaveCount(retailScratchCount);
@@ -143,14 +144,14 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await expect(gallery.getByRole("button", { name: "Modèles suivants" })).toBeDisabled();
   await setGalleryFilter(activityFilter, "Toutes");
   await setGalleryFilter(mechanicFilter, "Tous");
-  await expect(rail.locator("article")).toHaveCount(40);
+  await expect(rail.locator("article")).toHaveCount(catalog.length);
 
   const artStyles = await rail.getByTestId("home-model-art").evaluateAll(elements => elements.map(element => ({
     background: getComputedStyle(element).backgroundColor,
     pseudo: getComputedStyle(element, "::before").content,
     phoneInlineBackground: element.querySelector('[data-testid="home-model-phone"]')?.getAttribute("style") ?? "",
   })));
-  expect(artStyles).toHaveLength(40);
+  expect(artStyles).toHaveLength(catalog.length);
   expect(artStyles.every(style => style.background === "rgba(0, 0, 0, 0)" && style.pseudo === "none" && !/background/i.test(style.phoneInlineBackground))).toBe(true);
 
   await expect.poll(() => rail.evaluate(element => element.scrollLeft)).toBe(0);

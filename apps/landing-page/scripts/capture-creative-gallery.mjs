@@ -134,8 +134,8 @@ try {
         pseudo: getComputedStyle(art, "::before").content,
         phoneStyle: art.querySelector('[data-testid="home-model-phone"]')?.getAttribute("style") ?? "",
       })));
-      if (styles.length !== 40 || styles.some((style) => style.background !== "rgba(0, 0, 0, 0)" || style.pseudo !== "none" || /background/i.test(style.phoneStyle))) {
-        failures.push(`${name}: les 40 modèles ne sont pas exempts de surface pastel individuelle.`);
+      if (styles.length !== await rail.locator("article").count() || styles.some((style) => style.background !== "rgba(0, 0, 0, 0)" || style.pseudo !== "none" || /background/i.test(style.phoneStyle))) {
+        failures.push(`${name}: les modèles ne sont pas exempts de surface pastel individuelle.`);
       }
       const visibleImages = await rail.locator("img").evaluateAll(async (images) => {
         const visible = images.filter((image) => {
