@@ -155,6 +155,7 @@ test("câblage non bloquant uniquement des deux finalisations réelles",()=>{
 test("planification quotidienne sans forfait supérieur, reprise indépendante des purges",()=>{
   const config=JSON.parse(readFileSync(new URL("../../vercel.json",import.meta.url),"utf8"));
   assert.deepEqual(config.crons,[
+    {path:"/api/internal/stripe-billing",schedule:"0 5 * * *"},
     {path:"/api/internal/maintenance",schedule:"15 3 * * *"},
     {path:"/api/internal/brevo-events/retry",schedule:"30 3 * * *"},
     {path:"/api/internal/gain-notifications/recovery",schedule:"15 3 * * *"},

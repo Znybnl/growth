@@ -87,6 +87,7 @@ assert.equal(custom.senderName,'Mon institut');assert.equal(custom.replyTo,'repl
 test('configuration Hobby : passage quotidien dédié, secret commun et crons existants inchangés',()=>{
 const config=JSON.parse(readFileSync(new URL('../../vercel.json',import.meta.url),'utf8'));
 assert.deepEqual(config.crons.filter(c=>c.path!=='/api/internal/reward-reminders'),[
+{path:'/api/internal/stripe-billing',schedule:'0 5 * * *'},
 {path:'/api/internal/maintenance',schedule:'15 3 * * *'},
 {path:'/api/internal/brevo-events/retry',schedule:'30 3 * * *'},
 {path:'/api/internal/gain-notifications/recovery',schedule:'15 3 * * *'},
