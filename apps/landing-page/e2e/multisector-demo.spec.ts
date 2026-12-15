@@ -68,7 +68,8 @@ test("les six parcours d’accueil gardent lot, e-mail, inscription et redémarr
     }
   }
 
-  expect(catalog).toHaveLength(40);
+  expect(catalog.filter(entry => !("kind" in entry) || entry.kind !== "marketing")).toHaveLength(40);
+  expect(catalog.filter(entry => "kind" in entry && entry.kind === "marketing")).toHaveLength(6);
   expect(outgoing).toEqual([]);
   expect(errors).toEqual([]);
 });
