@@ -148,7 +148,8 @@ test("DA-04/DA-05 : compositions, ressources, lisibilité et accessibilité resp
         });
         expect(dimensions.loaded, `${label} image loads at ${width}px`).toBe(true);
         if (illustrationName) {
-          expect(alt, `${illustrationName} has a useful alternative text`).not.toBe("");
+          expect(alt, "decorative illustration").toBe("");
+          expect(await image.evaluate(el => Boolean(el.closest("figure")?.querySelector("figcaption")?.textContent?.trim()))).toBe(true);
           const ratioDifference = Math.abs(dimensions.renderedRatio - dimensions.sourceRatio) / dimensions.sourceRatio;
           expect(ratioDifference, `${illustrationName} keeps its native illustration proportions at ${width}px`).toBeLessThan(0.015);
         }
