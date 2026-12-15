@@ -6,7 +6,7 @@ Suivi de l’[issue #1007](https://github.com/Znybnl/growth/issues/1007) et de l
 
 ## Conclusion
 
-**La PR n’est pas encore prête à être soumise à l’approbation finale.** Le code candidat a passé les contrôles ciblés locaux, le contrôle TypeScript et le test navigateur de l’action de revue. Le build local s’est arrêté faute d’espace disque. Le Quality Gate distant pour le nouveau SHA reste à exécuter. Le précédent SHA de la PR a réussi les quatre jobs du Quality Gate, mais cette preuve ne couvre pas les changements décrits ici.
+**La PR n’est pas encore prête à être soumise à l’approbation finale.** Le code candidat a passé les contrôles ciblés locaux, le contrôle TypeScript et le parcours Checkout de test. Le build local s’est arrêté faute d’espace disque. Le premier Quality Gate distant de cette révision a détecté une nouvelle vulnérabilité npm dans semver. Les versions corrigées sont maintenant dans le verrou de dépendances, les audits locaux passent, et le Quality Gate d’après ce correctif reste à terminer. Le précédent SHA de la PR avait réussi les quatre jobs, mais cette preuve ne couvre pas les changements décrits ici.
 
 Un push de la branche déclenche aussi une prévisualisation Vercel dans la configuration observée. La branche ne doit donc être poussée qu’après avoir clarifié que cette prévisualisation sans promotion en production est autorisée. Une fois la vérification distante terminée, la PR restera soumise à l’approbation du propriétaire avant toute opération de production.
 
@@ -84,9 +84,11 @@ Le Quality Gate GitHub du SHA 1ba15da712e4edb0ade2c641da60d1cf93fddd04 a réussi
 - Lint Web, réussi avec quatre avertissements préexistants dans les formulaires de connexion et de localisation.
 - Vérification source et encodage, réussie.
 - Audit des dépendances de production et de développement, réussis sans vulnérabilité signalée.
+- Le premier audit distant a signalé semver 6.3.1 et 7.8.4/7.8.5, vulnérables selon l’avis npm courant. Le verrou package-lock.json est maintenant limité aux correctifs 6.3.2 et 7.8.6. Les audits production et complet, les 12 tests de politique d’audit et les comparaisons de cache npm restauré/vierge passent sans exception de vulnérabilité.
 - Playwright de l’action administrative de revue, 2 tests réussis à 390 px et 1280 px. La requête est appelée une fois et aucune sortie horizontale n’est constatée. Les captures à 1280 × 720 et 1280 × 600 ont été inspectées.
 - Le script Stripe d’essai de l’assiette a réussi dans le Sandbox avec un tarif récurrent remisé et une ligne annexe. Il a retenu 1 000 centimes sur un total HT de 1 500 centimes. Les objets créés étaient isolés en mode test et le script les a annulés ou archivés. Ce contrôle teste le calcul sur l’API Stripe, pas le parcours hébergé Checkout.
 - Le build local a échoué avec ENOSPC pendant l’écriture du cache Webpack. L’espace libre s’est épuisé. Le cache partiel créé par cet essai a été supprimé dans le worktree isolé. Le Quality Gate distant doit exécuter le build et les deux smoke tests compilés.
+- L’exécution distante 49677585282 a échoué uniquement à l’étape d’audit de dépendances après cette nouvelle vulnérabilité. Les jobs landing, consentement et visuel ont continué. Le commit de correction du verrou déclenche un nouveau Quality Gate qui doit encore valider le build et toutes les suites du job Web.
 - Le contrôle optionnel de configuration OTLP s’est arrêté faute de sa configuration privée locale. Aucune clé PostHog personnelle n’a été fournie et aucune requête ni capture PostHog n’a été effectuée. Ce contrôle n’est pas un job du Quality Gate.
 
 Les autres parcours Okado n’ont pas été rejoués localement. Les jobs visuels, analytiques, Web et landing du Quality Gate distant couvrent les régressions correspondantes. Le contrôle final distant n’a pas encore été déclenché sur ce candidat.
