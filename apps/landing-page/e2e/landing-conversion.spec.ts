@@ -144,10 +144,10 @@ test("les choix multisectoriels et le ticket conservent les UTM sans transmettre
   await page.locator("#fonctionnalites").getByRole("button", { name: "Commerce", exact: true }).click();
   const demo = page.locator("#demo");
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "Jouer maintenant" }).click();
+  await demo.getByRole("button", { name: "JOUER" }).click();
   await demo.getByRole("button", { name: "Révéler le ticket" }).click();
-  await demo.getByLabel("Prénom de démonstration").fill("Private retail fixture");
-  await demo.getByLabel("E-mail de démonstration").fill("private-retail@example.test");
+  await expect(demo.getByLabel("Prénom de démonstration")).toHaveValue("Camille");
+  await expect(demo.getByLabel("E-mail de démonstration")).toHaveValue("camille@domaine.com");
   await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
   await expect.poll(() => events.filter(event => event.event === "marketing_demo_completed").length).toBe(1);
   for (const cta of ["select_demo_sector", "select_gift_sector"]) {
@@ -199,15 +199,13 @@ test("une tentative de démo produit un début et une fin, pas les retours ou le
     await demo.getByRole("button", { name: "Jouer", exact: true }).click();
     await expect.poll(counts).toEqual([1, 0]);
     await expect(demo).toContainText(
-      "Publier un avis ou choisir une note reste facultatif et indépendant du jeu comme du gain.",
+      "Publier un avis reste facultatif et indépendant du jeu.",
     );
-    await expect(demo.getByRole("button", { name: "Écrire un avis" })).toHaveCount(0);
+    await expect(demo.getByRole("button", { name: "ÉCRIRE UN AVIS" })).toBeDisabled();
     await expect(demo.getByRole("radio")).toHaveCount(0);
-    await demo.getByRole("button", { name: "Jouer maintenant" }).click();
-    await page.getByLabel("Prénom de démonstration").fill("Private fixture");
-    await page
-      .getByLabel("E-mail de démonstration")
-      .fill("private@example.test");
+    await demo.getByRole("button", { name: "JOUER" }).click();
+    await expect(page.getByLabel("Prénom de démonstration")).toHaveValue("Camille");
+    await expect(page.getByLabel("E-mail de démonstration")).toHaveValue("camille@domaine.com");
     await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
     await expect.poll(counts).toEqual([1, 1]);
     await demo.getByRole("button", { name: "Voir l’e-mail" }).click();
@@ -218,7 +216,7 @@ test("une tentative de démo produit un début et une fin, pas les retours ou le
     expect(counts()).toEqual([1, 1]);
     await demo.getByRole("button", { name: "Jouer", exact: true }).click();
     await expect.poll(counts).toEqual([2, 1]);
-    await demo.getByRole("button", { name: "Jouer maintenant" }).click();
+    await demo.getByRole("button", { name: "JOUER" }).click();
     await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
     await expect.poll(counts).toEqual([2, 2]);
     const packet = events.find(
@@ -252,7 +250,7 @@ test("absence, refus et retrait de consentement bloquent la démo sans replay de
   const ends = () =>
     events.filter((event) => event.event === "marketing_demo_completed").length;
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "Jouer maintenant" }).click();
+  await demo.getByRole("button", { name: "JOUER" }).click();
   await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
   expect(events).toEqual([]);
   await accept(page);
@@ -270,7 +268,7 @@ test("absence, refus et retrait de consentement bloquent la démo sans replay de
     .getByRole("region", { name: "Votre choix de mesure d’audience" })
     .getByRole("button", { name: "Continuer sans accepter", exact: true })
     .click();
-  await demo.getByRole("button", { name: "Jouer maintenant" }).click();
+  await demo.getByRole("button", { name: "JOUER" }).click();
   await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
   expect([starts(), ends()]).toEqual([1, 0]);
 });
@@ -371,9 +369,9 @@ test("accueil : CTA et mécanique après consentement", async ({ page }) => {
   const demo = page.locator("#demo");
   await demo.getByRole("button", { name: "Ticket à gratter", exact: true }).click();
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "Jouer maintenant" }).click();
+  await demo.getByRole("button", { name: "JOUER" }).click();
   await demo.getByRole("button", { name: "Révéler le ticket" }).click();
-  await demo.getByLabel("E-mail de démonstration").fill("demo-private@example.test");
+  await expect(demo.getByLabel("E-mail de démonstration")).toHaveValue("camille@domaine.com");
   await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
   for (const event of ["marketing_demo_started", "marketing_demo_completed"]) {
     await expect.poll(() => events.filter(item => item.event === event).map(item => item.properties.game_type)).toEqual(["scratch"]);

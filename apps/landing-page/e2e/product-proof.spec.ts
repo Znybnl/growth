@@ -24,7 +24,7 @@ test("la démo reste locale et ne propose plus de validation marchand", async ({
     const kpis = path === "/" ? null : await kpisSummary.innerText();
     const storage = await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage)]);
     await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-    await demo.getByRole("button", { name: "Jouer maintenant" }).click();
+    await demo.getByRole("button", { name: "JOUER" }).click();
     await demo.getByRole("button", { name: "Recevoir mon gain", exact: true }).click();
     await expect(demo.getByRole("button", { name: "Voir le retrait côté commerce" })).toHaveCount(0);
     await expect(demo.getByRole("heading", { name: "Votre gain est confirmé !" })).toBeFocused();

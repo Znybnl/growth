@@ -28,7 +28,7 @@ export function DemoMailPreview({
       <div className={styles.mailPreview}>
         <div className={styles.mailMeta}>
           <span>De : {businessName}</span>
-          <span>À : camille@exemple.test</span>
+          <span>À : camille@domaine.com</span>
         </div>
         <h4>Félicitations Camille&nbsp;!</h4>
         <p>

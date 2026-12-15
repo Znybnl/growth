@@ -357,13 +357,13 @@ test("la démonstration reste indépendante de l’avis et ne transmet aucune co
   ).toBeVisible();
   await page.getByRole("button", { name: "Jouer", exact: true }).click();
   await page
-    .getByRole("button", { name: "Jouer maintenant" })
+    .getByRole("button", { name: "JOUER" })
     .click();
   await expect(
     page.getByRole("button", { name: "Recevoir mon gain" }),
   ).toBeVisible();
-  await page.getByLabel("Prénom de démonstration").fill("Camille");
-  await page.getByLabel("E-mail de démonstration").fill("demo@example.com");
+  await expect(page.getByLabel("Prénom de démonstration")).toHaveValue("Camille");
+  await expect(page.getByLabel("E-mail de démonstration")).toHaveValue("camille@domaine.com");
   await page.getByRole("button", { name: "Recevoir mon gain" }).click();
   await expect(
     page.getByRole("heading", { name: "Votre gain est confirmé !", exact: true }),

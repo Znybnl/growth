@@ -109,8 +109,7 @@ export function LandingDemo({
   const id = useId();
   const [step, setStep] = useState<DemoStep>("intro");
   const [rotation, setRotation] = useState(0);
-  const [firstName, setFirstName] = useState("");
-  const [email, setEmail] = useState("");
+  const screen = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
@@ -145,6 +144,7 @@ export function LandingDemo({
     [],
   );
   useEffect(() => {
+    screen.current?.scrollTo({ top: 0, left: 0 });
     if (hasPanel) panelHeading.current?.focus({ preventScroll: true });
     if (step === "intro" && previousStep.current !== "intro")
       playButton.current?.focus({ preventScroll: true });
@@ -158,8 +158,6 @@ export function LandingDemo({
   function resetDemo() {
     if (timer.current) clearTimeout(timer.current);
     setStep("intro");
-    setFirstName("");
-    setEmail("");
     setRotation(0);
   }
 
@@ -235,7 +233,7 @@ export function LandingDemo({
               <span className={styles.speaker} />
               <span>•••</span>
             </div>
-            <div className={styles.screen} data-testid="demo-screen">
+            <div ref={screen} className={styles.screen} data-testid="demo-screen" data-screen-step={step}>
               <p className={styles.business} data-testid="demo-business">
                 <span
                   className={styles.businessMark}
@@ -288,18 +286,17 @@ export function LandingDemo({
                     </h3>
                     {step === "action" ? (
                       <>
-                        <p>
-                          {isTravel
-                            ? "Cette simulation ne crée aucune participation réelle."
-                            : "Le marchand peut proposer sa fiche Google. Publier un avis ou choisir une note reste facultatif et indépendant du jeu comme du gain."}
-                        </p>
+                        <p>Publier un avis reste facultatif et indépendant du jeu.</p>
+                        <div className={styles.participationActions}>
+                        <button type="button" className={styles.reviewButton} disabled>ÉCRIRE UN AVIS</button>
                         <button
                           type="button"
                           onClick={startSpin}
-                          className={styles.secondary}
+                          className={styles.primary}
                         >
-                          Jouer maintenant
+                          JOUER
                         </button>
+                        </div>
                       </>
                     ) : step === "mail" ? (
                       <DemoMailPreview
@@ -311,17 +308,12 @@ export function LandingDemo({
                       />
                     ) : step === "form" ? (
                       <>
-                        <p>
-                          {isTravel ? "Saisissez des exemples : ces champs restent dans cette page et ne sont ni enregistrés ni envoyés." : "Vos informations sont nécessaires pour valider et envoyer votre gain."}
-                        </p>
                         <div className={styles.fields}>
                           <label>
                             <span className={styles.srOnly}>Prénom</span>
                             <input
-                              value={firstName}
-                              onChange={(event) =>
-                                setFirstName(event.target.value)
-                              }
+                              value="Camille"
+                              readOnly
                               placeholder="Prénom"
                               aria-label="Prénom de démonstration"
                               autoComplete="off"
@@ -330,8 +322,8 @@ export function LandingDemo({
                           <label>
                             <span className={styles.srOnly}>E-mail</span>
                             <input
-                              value={email}
-                              onChange={(event) => setEmail(event.target.value)}
+                              value="camille@domaine.com"
+                              readOnly
                               placeholder="E-mail"
                               aria-label="E-mail de démonstration"
                               type="email"
@@ -344,7 +336,7 @@ export function LandingDemo({
                           onClick={complete}
                           className={`${styles.primary} ${styles.receive}`}
                         >
-                          {isTravel ? "Afficher mon gain fictif" : "Recevoir mon gain"}
+                          Recevoir mon gain
                         </button>
                       </>
                     ) : (
@@ -371,6 +363,7 @@ export function LandingDemo({
                 )}
                 <div
                   className={styles.game}
+                  data-testid="demo-game-content"
                   data-hidden={hasPanel && !isTravel}
                   inert={hasPanel}
                   aria-hidden={hasPanel || undefined}
@@ -479,6 +472,7 @@ export function LandingDemo({
                         <button ref={playButton} type="button" onClick={beginDemo} className={styles.scratchStart} aria-label="Jouer"><Gift size={54} strokeWidth={1.2} aria-hidden="true" /><span>Jouer</span></button>
                       </div> : <div className={styles.wheel}>
                         <div className={styles.wheelFrame} aria-hidden="true" />
+                        <div className={styles.rotorClip}>
                         <div
                           className={styles.rotor}
                           data-testid="demo-wheel"
@@ -530,6 +524,7 @@ export function LandingDemo({
                               strokeWidth="6"
                             />
                           </svg>
+                        </div>
                         </div>
                         <svg
                           className={styles.pointer}

@@ -90,16 +90,16 @@ test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, 
   await expect(demo.getByRole("group", { name: "Format du jeu" })).toBeVisible();
   await expect(demo.getByRole("group", { name: "Modèle de voyage" })).toBeVisible();
   await expect(demo.getByRole("button", { name: "Roue", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(demo.getByRole("button", { name: "Écrire un avis" })).toHaveCount(0);
+  await expect(demo.getByRole("button", { name: "ÉCRIRE UN AVIS" })).toHaveCount(0);
   await expect(demo.getByTestId("demo-disclaimer")).toContainText("rien n’est transmis ni enregistré");
   if (testInfo.project.name === "desktop" || testInfo.project.name === "mobile")
     await demo.getByTestId("demo-travel-preview").screenshot({ path: testInfo.outputPath(`travel-demo-wheel-${testInfo.project.name}.png`) });
   await demo.getByTestId("demo-travel-play").click();
   await expect(demo.getByRole("heading", { name: "Avant de jouer" })).toBeFocused();
-  await demo.getByRole("button", { name: "Jouer maintenant" }).click();
+  await demo.getByRole("button", { name: "JOUER" }).click();
   await expect(demo.getByTestId("demo-wheel-rotor")).toHaveAttribute("style", /rotate\(1710deg\)/);
   await expect(demo.getByRole("heading", { name: /Félicitations ! Vous avez remporté/ })).toBeVisible();
-  await expect(demo.getByText(/ces champs restent dans cette page et ne sont ni enregistrés ni envoyés/)).toBeVisible();
+  await expect(demo.getByLabel("Prénom de démonstration")).toHaveValue("Camille");
   if (testInfo.project.name === "desktop")
     await demo.getByTestId("demo-phone").screenshot({ path: testInfo.outputPath("travel-demo-wheel-result.png") });
   await demo.getByRole("button", { name: "Vacances tropicales" }).click();
@@ -107,7 +107,7 @@ test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, 
   await demo.getByRole("button", { name: "Ticket à gratter" }).click();
   await expect(demo.locator("[data-travel-format='scratch']")).toBeVisible();
   await demo.getByTestId("demo-travel-play").click();
-  await demo.getByRole("button", { name: "Jouer maintenant" }).click();
+  await demo.getByRole("button", { name: "JOUER" }).click();
   await expect(demo.getByTestId("demo-scratch")).toBeVisible();
   await expect(demo.getByTestId("demo-scratch")).toHaveAttribute("width", "330");
   await expect(demo.getByTestId("demo-scratch")).toHaveAttribute("height", "212");
@@ -122,7 +122,7 @@ test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, 
   await page.mouse.move(scratchBounds!.x + scratchBounds!.width - 4, scratchY, { steps: 24 });
   await page.mouse.up();
   await expect(demo.getByRole("heading", { name: /un tote bag/ })).toBeVisible();
-  await expect(demo.getByText(/ces champs restent dans cette page et ne sont ni enregistrés ni envoyés/)).toBeVisible();
+  await expect(demo.getByLabel("Prénom de démonstration")).toHaveValue("Camille");
   const resultPanel = demo.locator('[data-step="form"]');
   await expect(resultPanel).toHaveCSS("background-color", "rgb(255, 255, 255)");
   const resultPanelBounds = await resultPanel.boundingBox();
@@ -136,14 +136,14 @@ test("agences voyage : modèles, formats, démo isolée et SEO", async ({ page, 
   await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
   await demo.getByTestId("demo-travel-play").focus();
   await page.keyboard.press("Enter");
-  await demo.getByRole("button", { name: "Jouer maintenant" }).focus();
+  await demo.getByRole("button", { name: "JOUER" }).focus();
   await page.keyboard.press("Enter");
   await demo.getByRole("button", { name: "Révéler le ticket" }).focus();
   await page.keyboard.press("Enter");
   await expect(demo.getByRole("heading", { name: /un tote bag/ })).toBeVisible();
-  await page.getByLabel("Prénom de démonstration").fill("Camille");
-  await page.getByLabel("E-mail de démonstration").fill("camille@example.test");
-  await demo.getByRole("button", { name: "Afficher mon gain fictif" }).click();
+  await expect(page.getByLabel("Prénom de démonstration")).toHaveValue("Camille");
+  await expect(page.getByLabel("E-mail de démonstration")).toHaveValue("camille@domaine.com");
+  await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
   await expect(demo.getByText(/aucun lot n’est attribué et aucun e-mail n’est envoyé/)).toBeVisible();
   await expect(demo.getByTestId("demo-redemption-qr")).toContainText("non utilisable");
   expect(mutations).toEqual([]);
