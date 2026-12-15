@@ -215,3 +215,7 @@ avec adhésion active et pagination des associations. Le contexte reste limité 
 requête ; aucun cache partagé de session ou de droits n’est ajouté. Les lots sont
 filtrés directement par la propriété de leur campagne, en parallèle des agrégats.
 Auth et calculs métier sont conservés. Voir [mesures et limites](releases/2026-11-05-merchant-page-loading-743.md).
+
+## Facturation Stripe
+
+La synchronisation et la livraison sont décrites dans le [rapport Stripe Billing](STRIPE_BILLING_IMPLEMENTATION.md).

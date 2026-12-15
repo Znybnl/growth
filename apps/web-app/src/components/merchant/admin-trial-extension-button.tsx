@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DialogShell } from "@/components/ui/dialog";
@@ -33,6 +33,7 @@ export function AdminTrialExtensionButton({
   canExtend,
 }: AdminTrialExtensionButtonProps) {
   const [days, setDays] = useState("");
+  const operationId = useRef<string>("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +75,7 @@ export function AdminTrialExtensionButton({
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ days: daysToAdd }),
+        body: JSON.stringify({ days: daysToAdd, operationId: operationId.current }),
       });
       const payload: unknown = await response.json().catch(() => null);
       const result = payload && typeof payload === "object"
@@ -178,6 +179,7 @@ export function AdminTrialExtensionButton({
           onClick={() => {
             setError(null);
             setSuccess(null);
+            operationId.current = crypto.randomUUID();
             setPreviewNow(Date.now());
             setIsFormOpen(true);
           }}

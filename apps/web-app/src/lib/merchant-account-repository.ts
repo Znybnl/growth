@@ -4,7 +4,8 @@ import { getStripeClient } from "@/lib/stripe";
 import { measureServerStage } from "@/lib/server-performance";
 import { readAllRows } from "@/lib/paginated-read";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
-import { assignEstablishmentBillingUser, getBillingDatesForEstablishment, getBillingUserIdForEstablishment, saveBillingDatesForUser } from "@/lib/merchant-user-billing";
+import { assignEstablishmentBillingUser, getBillingDatesForEstablishment, saveBillingDatesForUser } from "@/lib/merchant-user-billing";
+import { syncStripeSubscription } from "@/lib/stripe-billing";
 import { syncCampaignDefaultEmailSenderNames } from "@/lib/campaign-local-settings";
 import {
   Merchant,
@@ -60,6 +61,18 @@ type MerchantRow = {
   default_prize_cost: number | null;
   redemption_pin_hash?: string | null;
   redemption_pin_encrypted?: string | null;
+  stripe_synced_at?: string | null;
+  stripe_cancel_at?: string | null;
+  stripe_collection_paused?: boolean | null;
+  stripe_payment_method_present?: boolean | null;
+  stripe_latest_invoice_status?: string | null;
+  stripe_latest_payment_status?: string | null;
+  stripe_latest_invoice_currency?: string | null;
+  stripe_latest_invoice_excluding_tax?: number | null;
+  stripe_latest_invoice_tax?: number | null;
+  stripe_latest_invoice_total?: number | null;
+  stripe_latest_invoice_paid?: number | null;
+  stripe_last_paid_invoice_at?: string | null;
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   stripe_subscription_status: MerchantSubscriptionStatus | null;
@@ -363,6 +376,18 @@ function toMerchant(row: MerchantRow): Merchant {
     timeZone: row.time_zone ?? undefined,
     defaultPrizeCost: row.default_prize_cost ?? undefined,
     redemptionPinConfigured: Boolean(row.redemption_pin_hash || row.redemption_pin_encrypted),
+    stripeSyncedAt: row.stripe_synced_at ?? undefined,
+    stripeScheduledCancelAt: row.stripe_cancel_at ?? undefined,
+    stripeCollectionPaused: row.stripe_collection_paused ?? undefined,
+    stripePaymentMethodPresent: row.stripe_payment_method_present ?? undefined,
+    stripeLatestInvoiceStatus: row.stripe_latest_invoice_status ?? undefined,
+    stripeLatestPaymentStatus: row.stripe_latest_payment_status ?? undefined,
+    stripeLatestInvoiceCurrency: row.stripe_latest_invoice_currency ?? undefined,
+    stripeLatestInvoiceExcludingTax: row.stripe_latest_invoice_excluding_tax ?? undefined,
+    stripeLatestInvoiceTax: row.stripe_latest_invoice_tax ?? undefined,
+    stripeLatestInvoiceTotal: row.stripe_latest_invoice_total ?? undefined,
+    stripeLatestInvoicePaid: row.stripe_latest_invoice_paid ?? undefined,
+    stripeLastPaidInvoiceAt: row.stripe_last_paid_invoice_at ?? undefined,
     stripeCustomerId: row.stripe_customer_id ?? undefined,
     stripeSubscriptionId: row.stripe_subscription_id ?? undefined,
     stripeSubscriptionStatus: row.stripe_subscription_status ?? undefined,
@@ -566,16 +591,16 @@ export async function resolveMerchantSessionFromAuthUser(
   const billingDates = await getBillingDatesForEstablishment(activeLocation.id);
   const activeMerchant: Merchant = {
     ...activeLocation,
-    stripeCustomerId: activeLocation.stripeCustomerId ?? merchant.stripeCustomerId,
-    stripeSubscriptionId: activeLocation.stripeSubscriptionId ?? merchant.stripeSubscriptionId,
+    stripeCustomerId: workspaceContext.workspace?.stripeCustomerId ?? activeLocation.stripeCustomerId ?? merchant.stripeCustomerId,
+    stripeSubscriptionId: workspaceContext.workspace?.stripeSubscriptionId ?? activeLocation.stripeSubscriptionId ?? merchant.stripeSubscriptionId,
     stripeSubscriptionStatus:
-      activeLocation.stripeSubscriptionStatus ?? merchant.stripeSubscriptionStatus,
+      workspaceContext.workspace?.stripeSubscriptionStatus ?? activeLocation.stripeSubscriptionStatus ?? merchant.stripeSubscriptionStatus,
     trialStartDate: billingDates?.trial_start_date ?? undefined,
     trialEndDate: billingDates?.trial_end_date ?? undefined,
     subscriptionCurrentPeriodEnd:
       billingDates?.subscription_current_period_end ?? undefined,
     subscriptionCancelAtPeriodEnd:
-      activeLocation.subscriptionCancelAtPeriodEnd ?? merchant.subscriptionCancelAtPeriodEnd,
+      workspaceContext.workspace?.subscriptionCancelAtPeriodEnd ?? activeLocation.subscriptionCancelAtPeriodEnd ?? merchant.subscriptionCancelAtPeriodEnd,
   };
   const activeRole =
     workspaceContext.locations.find(({ merchant: location }) => location.id === activeLocation.id)?.role ??
@@ -1198,6 +1223,10 @@ type MerchantWorkspaceRow = {
   slug: string;
   default_time_zone: string;
   created_at: string;
+  stripe_customer_id?: string|null;
+  stripe_subscription_id?: string|null;
+  stripe_subscription_status?: MerchantSubscriptionStatus|null;
+  subscription_cancel_at_period_end?: boolean|null;
 };
 
 function toMerchantWorkspace(row: MerchantWorkspaceRow): MerchantWorkspace {
@@ -1207,6 +1236,10 @@ function toMerchantWorkspace(row: MerchantWorkspaceRow): MerchantWorkspace {
     slug: row.slug,
     defaultTimeZone: row.default_time_zone,
     createdAt: row.created_at,
+    stripeCustomerId: row.stripe_customer_id ?? undefined,
+    stripeSubscriptionId: row.stripe_subscription_id ?? undefined,
+    stripeSubscriptionStatus: row.stripe_subscription_status ?? undefined,
+    subscriptionCancelAtPeriodEnd: row.subscription_cancel_at_period_end ?? undefined,
   };
 }
 
@@ -1231,7 +1264,7 @@ async function readWorkspaceMembership(merchantUserId: string) {
   return getSupabaseAdmin().from("merchant_workspace_memberships")
     .select(`
       id, role,
-      workspace:merchant_workspaces(id, name, slug, default_time_zone, created_at),
+      workspace:merchant_workspaces(id, name, slug, default_time_zone, created_at, stripe_customer_id, stripe_subscription_id, stripe_subscription_status, subscription_cancel_at_period_end),
       locations:merchant_membership_locations(${membershipLocationColumns}),
       location_count:merchant_membership_locations(count)
     `)
@@ -1501,65 +1534,8 @@ export async function syncMerchantBillingFromStripeCustomerIdInSupabase(
   return getSupabaseMerchantProfile(merchant.id);
 }
 
-export async function updateMerchantBillingFromStripeSubscriptionInSupabase(
-  merchantId: string,
-  subscription: Stripe.Subscription,
-) {
-  const supabase = getSupabaseAdmin();
-  const customerId =
-    typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id;
-  const currentPeriodEndValue = subscription.items.data
-    .map((item) => item.current_period_end)
-    .filter((value): value is number => typeof value === "number")
-    .sort((left, right) => left - right)[0];
-  const currentPeriodEnd =
-    typeof currentPeriodEndValue === "number"
-      ? new Date(currentPeriodEndValue * 1000).toISOString()
-      : null;
-  const trialEnd =
-    typeof subscription.trial_end === "number"
-      ? new Date(subscription.trial_end * 1000).toISOString()
-      : null;
-  const trialStart =
-    typeof subscription.trial_start === "number"
-      ? new Date(subscription.trial_start * 1000).toISOString()
-      : null;
-
-  const billingUserId = await getBillingUserIdForEstablishment(merchantId);
-  await saveBillingDatesForUser(billingUserId, {
-    trial_start_date: trialStart,
-    trial_end_date: trialEnd,
-    subscription_current_period_end: currentPeriodEnd,
-  });
-
-  const { error } = await supabase
-    .from("merchants")
-    .update({
-      stripe_customer_id: customerId,
-      stripe_subscription_id: subscription.id,
-      stripe_subscription_status: subscription.status,
-      subscription_cancel_at_period_end: subscription.cancel_at_period_end,
-    })
-    .eq("id", merchantId);
-
-  if (error) {
-    throw new Error(`Synchronisation de l'abonnement Stripe impossible: ${error.message}`);
-  }
-}
-
-export async function markMerchantSubscriptionCanceledInSupabase(subscriptionId: string) {
-  const supabase = getSupabaseAdmin();
-  const { error } = await supabase
-    .from("merchants")
-    .update({
-      stripe_subscription_status: "canceled",
-      subscription_cancel_at_period_end: true,
-    })
-    .eq("stripe_subscription_id", subscriptionId);
-
-  if (error) {
-    throw new Error(`Résiliation Stripe impossible à enregistrer: ${error.message}`);
-  }
+export async function updateMerchantBillingFromStripeSubscriptionInSupabase(merchantId: string, subscription: Stripe.Subscription) {
+  await syncStripeSubscription(subscription.id, merchantId, typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id);
 }
 
 export function getMerchantBillingForAccount(merchant: Merchant): MerchantBillingSummary {

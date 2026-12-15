@@ -5,6 +5,7 @@ import { AdminLastSignInCell } from "@/components/merchant/admin-last-sign-in-ce
 import { formatDateTime } from "@/lib/format";
 import { MetricCard, PageHeader, ResponsiveTable } from "@/components/ui/workspace";
 import { StatusBadge as SharedStatusBadge } from "@/components/ui/status-badge";
+import { AdminBillingSyncButton } from "@/components/merchant/admin-billing-sync-button";
 import { AdminTrialExtensionButton } from "@/components/merchant/admin-trial-extension-button";
 import { canExtendMerchantTrial, getAdminSubscriptionDisplay } from "@/lib/admin-trial";
 
@@ -135,6 +136,9 @@ export function AdminDashboard({ overview, query = "" }: { overview: SaasAdminOv
                         {subscriptionDisplay.label}
                       </SharedStatusBadge>
                     )}
+                    <p className="mt-2 text-xs text-ash">Facture · {user.stripeInvoiceStatus ?? "Inconnue"}</p>
+                    <p className="text-xs text-ash">Moyen de paiement · {user.stripePaymentMethodPresent == null ? "Inconnu" : user.stripePaymentMethodPresent ? "Présent" : "Absent"}</p>
+                    <p className="text-xs text-ash">Synchronisation · {user.stripeSyncedAt ? formatDateTime(user.stripeSyncedAt) : "Inconnue"}</p>
                   </td>
                   <td className="px-3 py-4 text-ash">{user.campaignCount} jeu(x) · {user.leadCount} contact(s)</td>
                   <td className="px-3 py-4">
@@ -150,6 +154,7 @@ export function AdminDashboard({ overview, query = "" }: { overview: SaasAdminOv
                   </td>
                   <td className="px-3 py-4">
                     <div className="flex flex-wrap gap-2">
+                      {user.stripeSubscriptionId && <AdminBillingSyncButton merchantId={user.billingMerchantId} />}
                       <AdminEstablishmentProfileButton merchantId={user.merchantId} userId={user.id} />
                       <Link
                         href={`/admin/campaigns?merchantId=${encodeURIComponent(user.merchantId)}`}

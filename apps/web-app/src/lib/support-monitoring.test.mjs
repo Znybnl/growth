@@ -95,9 +95,9 @@ test("panne partielle : indisponible, sans zéro fictif ni divulgation ; dates i
   const invalid=await getSupportMonitoring(state.session.user.email,parseSupportFilters({from:"bad"}));
   assert.equal(state.calls.length,0);assert.equal(invalid.sections.emails.total,null);
 });
-test("rendu : cinq tableaux, compteurs exacts, états non trompeurs, acquittement et échappement",async()=>{
+test("rendu : six tableaux, compteurs exacts, états non trompeurs, acquittement et échappement",async()=>{
   const html=renderToStaticMarkup(await page({searchParams:Promise.resolve({q:"1",emailsPage:"2"})}));
-  assert.equal((html.match(/<table\b/g)??[]).length,5);
+  assert.equal((html.match(/<table\b/g)??[]).length,6);
   assert.match(html,/2 affichés sur 58 résultats/);assert.match(html,/Page 2 \/ 3/);
   assert.match(html,/Synthèse hebdomadaire|Synthèse hebdomadaire/);
   assert.match(html,/Intervention requise/);assert.match(html,/Marquer comme traité/);

@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { invoiceSubscriptionId } from "@/lib/stripe-billing";
 import { getAffiliateAccountDirectory, getAffiliateWorkspaceId } from "@/lib/affiliate-account-directory";
 import { readAllRows } from "@/lib/paginated-read";
 
@@ -133,7 +134,7 @@ function getInvoiceSubscriptionId(invoice: Stripe.Invoice) {
       ? invoice.parent.subscription_details.subscription
       : undefined;
 
-  return parentSubscription;
+  return parentSubscription ?? invoiceSubscriptionId(invoice);
 }
 
 async function fetchMerchantMap(merchantIds: string[]) {
@@ -305,7 +306,7 @@ export async function createAffiliateCommissionFromPaidInvoice(invoice: Stripe.I
   if (!referredMerchantId || !invoice.id || invoice.status !== "paid") return null;
   const amountCents = getInvoiceAmountExcludingTaxCents(invoice);
   if (amountCents <= 0) return null;
-  const { data, error } = await getSupabaseAdmin().rpc("record_affiliate_paid_invoice_677", {
+  const { data, error } = await getSupabaseAdmin().rpc("record_stripe_affiliate_paid_invoice", {
     p_merchant_id: referredMerchantId, p_invoice_id: invoice.id, p_paid_at: getInvoicePaidAt(invoice).toISOString(),
     p_amount_cents: amountCents, p_currency: invoice.currency ?? "eur", p_subscription_id: getInvoiceSubscriptionId(invoice) ?? null,
   });
@@ -348,27 +349,9 @@ export async function voidAffiliateCommissionByInvoice(
     return;
   }
 
-  const supabase = getSupabaseAdmin();
-  const { data, error } = await supabase
-    .from("affiliate_commissions")
-    .update({ status: "void", void_reason: reason, updated_at: new Date().toISOString() })
-    .eq("stripe_invoice_id", stripeInvoiceId)
-    .neq("status", "paid")
-    .select("affiliate_merchant_id, referred_merchant_id")
-    .maybeSingle<{ affiliate_merchant_id: string; referred_merchant_id: string }>();
+  const {error}=await getSupabaseAdmin().rpc("record_stripe_affiliate_reversal",{p_invoice:stripeInvoiceId,p_reason:reason});
+  if(error) throw new Error("Annulation de la commission affiliée impossible.");
 
-  if (error) {
-    throw new Error(`Annulation de la commission affiliée impossible: ${error.message}`);
-  }
-
-  if (data) {
-    logSupportEvent("info", "affiliate_commission_voided", {
-      merchantId: data.affiliate_merchant_id,
-      referredMerchantId: data.referred_merchant_id,
-      stripeInvoiceId,
-      reason,
-    });
-  }
 }
 
 export async function getAffiliateAdminOverview(input?: {
