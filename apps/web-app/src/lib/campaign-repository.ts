@@ -1356,7 +1356,7 @@ export async function getSupabaseMerchantLeads(
         ...lead,
         campaignTitle: campaignMap.get(lead.campaignId)?.title ?? "Campagne",
         goalType: campaignMap.get(lead.campaignId)?.goal_type ?? "lead_capture",
-        prizeLabel: lead.prizeId
+        prizeLabel: lead.contactPending ? "" : lead.prizeId
           ? lead.prizeLabelSnapshot ?? prizes.find((item) => item.id === lead.prizeId)?.label ?? "Lot inconnu"
           : "Perdu",
         prizeUsageConditions: lead.prizeId
@@ -1378,7 +1378,7 @@ export async function getSupabaseMerchantRecentLeads(
 ): Promise<MerchantRecentContact[]> {
   const normalizedQuery = query.trim().toLowerCase();
   const columns = [
-    "id", "campaign_id", "first_name", "email", "status", "created_at",
+    "id", "campaign_id", "first_name", "email", "status", "created_at", "contact_pending",
     "prize_id", "prize_label_snapshot",
     "campaign:campaigns!leads_campaign_id_fkey!inner(title)",
     "prize:prizes!leads_prize_id_fkey(label,campaign_id)",
@@ -1401,7 +1401,7 @@ export async function getSupabaseMerchantRecentLeads(
   }
 
   type ContactRow = Pick<LeadRow, "id" | "campaign_id" | "first_name" | "email" |
-    "status" | "created_at" | "prize_id" | "prize_label_snapshot"> & {
+    "status" | "created_at" | "prize_id" | "prize_label_snapshot" | "contact_pending"> & {
       campaign: { title: string };
       prize: { label: string; campaign_id: string } | null;
       redemption_code?: string | null;
@@ -1424,7 +1424,7 @@ export async function getSupabaseMerchantRecentLeads(
       email: row.email,
       status: row.status,
       createdAt: row.created_at,
-      prizeLabel: row.prize_label_snapshot ?? (row.prize_id
+      contactPending: row.contact_pending === true, prizeLabel: row.contact_pending ? "" : row.prize_label_snapshot ?? (row.prize_id
         ? (row.prize?.campaign_id === row.campaign_id ? row.prize.label : "Lot inconnu")
         : "Perdu"),
     }));
@@ -1559,7 +1559,7 @@ async function getSupabaseCampaignDataViewLegacy(
         ...lead,
         campaignTitle: performance.campaign.title,
         goalType: performance.campaign.goalType,
-        prizeLabel: lead.prizeId
+        prizeLabel: lead.contactPending ? "" : lead.prizeId
           ? lead.prizeLabelSnapshot ?? prizes.find((item) => item.id === lead.prizeId)?.label ?? "Lot inconnu"
           : "Perdu",
         prizeUsageConditions: lead.prizeId
@@ -1728,7 +1728,9 @@ async function readCampaignResultsContacts(
         ...lead,
         campaignTitle: row.title,
         goalType: row.goal_type,
-        prizeLabel: lead.prizeId ? lead.prizeLabelSnapshot ?? prize?.label ?? "Lot inconnu" : "Perdu",
+        prizeLabel: lead.contactPending
+          ? ""
+          : lead.prizeId ? lead.prizeLabelSnapshot ?? prize?.label ?? "Lot inconnu" : "Perdu",
         prizeUsageConditions: lead.prizeId
           ? lead.prizeUsageConditions ?? (prize && settings.prizeSettings?.[prize.id]?.usageConditions)
           : undefined,
@@ -3664,7 +3666,7 @@ export async function getSupabaseMerchantSupportOverview(
       reward_expires_at: string | null;
     }>
   )
-    .filter((row) => row.prize_id && row.redemption_code)
+    .filter((row): row is typeof row & { status: Exclude<Lead["status"], null> } => Boolean(row.prize_id && row.redemption_code && row.status))
     .map((row) => ({
       leadId: row.id,
       campaignId: row.campaign_id,

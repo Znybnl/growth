@@ -556,6 +556,7 @@ export function CampaignExperience({
   const isSignatureTemplate = pageTemplate === "restaurant-pop" || pageTemplate === "signature-glossy";
   const isRoseInstitutTemplate = isRoseInstitutWheelTemplate(pageTemplate);
   const isBeautyTemplate = isBeautyWheelTemplate(pageTemplate);
+  const centerBeautyEditorialTitle = campaign.gameType === "wheel" && pageTemplate === "beauty-editorial";
   const isCocoricoTemplate = isCocoricoWheelTemplate(pageTemplate);
   const isCocoricoDuoTemplate = pageTemplate === "cocorico-duo-wheel";
   const isCosmicTemplate = pageTemplate === "cosmic-orbit";
@@ -1181,6 +1182,8 @@ export function CampaignExperience({
               color: headingTextColor,
               fontSize: headingFontSize,
               fontWeight: isRoseInstitutTemplate ? 600 : campaign.presentation.heading.fontWeight ?? 600,
+              textAlign: centerBeautyEditorialTitle ? "center" : undefined,
+              marginInline: centerBeautyEditorialTitle ? "auto" : undefined,
             }}
           >
             {isSignatureTemplate

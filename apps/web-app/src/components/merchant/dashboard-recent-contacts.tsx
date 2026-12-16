@@ -80,7 +80,7 @@ async function RecentContactRows({ contacts, campaignIds }: Props) {
               </div>
               <span className="truncate text-ash">{lead.campaignTitle}</span>
               <span className="truncate text-graphite">{lead.prizeLabel}</span>
-              <StatusBadge tone={leadStatusTone(lead.status)}>{leadStatusLabel(lead.status)}</StatusBadge>
+              {!lead.contactPending && lead.status ? <StatusBadge tone={leadStatusTone(lead.status)}>{leadStatusLabel(lead.status)}</StatusBadge> : null}
               <span className="text-ash">{formatDateTime(lead.createdAt)}</span>
             </div>
           ))}
@@ -94,7 +94,7 @@ async function RecentContactRows({ contacts, campaignIds }: Props) {
                 <p className="truncate font-semibold text-carbon" data-replay-private>{lead.firstName}</p>
                 <p className="truncate text-sm text-ash" data-replay-private>{lead.email}</p>
               </div>
-              <StatusBadge tone={leadStatusTone(lead.status)}>{leadStatusLabel(lead.status)}</StatusBadge>
+              {!lead.contactPending && lead.status ? <StatusBadge tone={leadStatusTone(lead.status)}>{leadStatusLabel(lead.status)}</StatusBadge> : null}
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
               <div>

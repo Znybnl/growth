@@ -562,7 +562,7 @@ function LeadsExportSection({
                   <div className="break-all text-ash">{lead.email}</div>
                 </td>
                 <td data-label="Statut" className="border-b border-[#eef2f7] px-3 py-4 text-slate">
-                  <StatusBadge tone={leadStatusTone(lead.status)}>{lead.contactPending ? "Coordonnées enregistrées" : leadStatusLabel(lead.status)}</StatusBadge>
+                  {!lead.contactPending && lead.status ? <StatusBadge tone={leadStatusTone(lead.status)}>{leadStatusLabel(lead.status)}</StatusBadge> : null}
                 </td>
                 <td data-label="Lot" className="border-b border-[#eef2f7] px-3 py-4 text-slate">
                   {lead.prizeLabel}
@@ -576,6 +576,7 @@ function LeadsExportSection({
                   ) : null}
                 </td>
                 <td data-label="E-mail gain" className="w-[150px] max-w-[150px] border-b border-[#eef2f7] px-3 py-4 align-top text-slate">
+                  {!lead.contactPending ? (
                   <div className="w-[140px] max-w-[140px] overflow-hidden">
                     <StatusBadge
                       tone={rewardEmailTone(lead.emailDeliveryStatus)}
@@ -585,13 +586,14 @@ function LeadsExportSection({
                       {rewardEmailStatusLabel(lead.emailDeliveryStatus)}
                     </StatusBadge>
                   </div>
+                  ) : null}
                   {lead.emailDeliveredAt ? (
                     <div className="mt-1 truncate text-xs text-ash">Distribué le {formatDateTime(lead.emailDeliveredAt)}</div>
                   ) : lead.emailSentAt ? (
                     <div className="mt-1 truncate text-xs text-ash">Envoyé le {formatDateTime(lead.emailSentAt)}</div>
                   ) : null}
                   {lead.emailErrorMessage ? <EmailErrorDetail message={lead.emailErrorMessage} /> : null}
-                  {lead.prizeId ? (
+                  {lead.prizeId && !lead.contactPending && lead.status ? (
                     <RewardEmailActions
                       leadId={lead.id}
                       status={lead.status}
@@ -606,6 +608,7 @@ function LeadsExportSection({
                     status={lead.status}
                     hasPrize={Boolean(lead.prizeId)}
                     isExpired={isRewardExpired(lead.status, lead.rewardExpiresAt)}
+                    contactPending={lead.contactPending}
                   />
                 </td>
                 <td data-label="Consentement" className="border-b border-[#eef2f7] px-3 py-4 text-slate">
@@ -779,7 +782,7 @@ function eventLabel(eventType: CampaignEvent["eventType"]) {
   }
 }
 
-function isRewardExpired(status: string, rewardExpiresAt?: string) {
+function isRewardExpired(status: string | null, rewardExpiresAt?: string) {
   return status === "expired" || (rewardExpiresAt ? new Date(rewardExpiresAt).getTime() < Date.now() : false);
 }
 

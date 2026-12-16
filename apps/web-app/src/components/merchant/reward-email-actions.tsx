@@ -5,7 +5,7 @@ import { RotateCw } from "lucide-react";
 import type { LeadStatus, RewardEmailDeliveryStatus } from "@/lib/types";
 
 export function RewardEmailActions({ leadId, status, deliveryStatus, permanentBounce }: {
-  leadId: string; status: LeadStatus; deliveryStatus?: RewardEmailDeliveryStatus; permanentBounce: boolean;
+  leadId: string; status: LeadStatus | null; deliveryStatus?: RewardEmailDeliveryStatus; permanentBounce: boolean;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);

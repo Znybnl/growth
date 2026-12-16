@@ -794,7 +794,7 @@ function toLeadRow(lead: Lead): MerchantLeadRow {
     status: normalizedStatus,
     campaignTitle: campaign?.title ?? "Campagne",
     goalType: campaign?.goalType ?? "lead_capture",
-    prizeLabel: lead.prizeId ? prize?.label ?? "Lot inconnu" : "Perdu",
+    prizeLabel: lead.contactPending ? "" : lead.prizeId ? prize?.label ?? "Lot inconnu" : "Perdu",
     prizeUsageConditions: lead.prizeId ? prize?.usageConditions : undefined,
     emailDeliveryStatus: undefined,
     emailSentAt: undefined,
@@ -1703,7 +1703,7 @@ export async function capturePreGameContact(input: {
   const lead: Lead = {
     id: generateId("lead"), campaignId: input.campaignId, firstName: input.firstName, email: input.email,
     marketingConsent: input.marketingConsent, consentTimestamp: input.marketingConsent ? createdAt : undefined,
-    status: "lost", createdAt, actionConfirmed: false, contactPending: true,
+    status: null, createdAt, actionConfirmed: false, contactPending: true,
   };
   store.leads.push(lead);
   capturedContactIds.set(key, lead.id);
@@ -2712,7 +2712,7 @@ export const getMerchantSupportOverview = cache(async function getMerchantSuppor
   const campaignTitleById = new Map(campaigns.map((item) => [item.campaign.id, item.campaign.title]));
 
   const pendingClaims: MerchantSupportOverview["pendingClaims"] = leads
-    .filter((lead) => lead.status === "claimed" && lead.redemptionCode)
+    .filter((lead) => lead.status === "claimed" && Boolean(lead.redemptionCode))
     .slice(0, 30)
     .map((lead) => ({
       leadId: lead.id,
@@ -2722,7 +2722,7 @@ export const getMerchantSupportOverview = cache(async function getMerchantSuppor
       email: lead.email,
       prizeLabel: lead.prizeLabel,
       redemptionCode: lead.redemptionCode ?? "",
-      status: lead.status,
+      status: "claimed",
       availableAt: lead.rewardAvailableAt,
       expiresAt: lead.rewardExpiresAt,
     }));
