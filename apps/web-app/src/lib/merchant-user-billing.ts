@@ -59,3 +59,17 @@ export async function assignEstablishmentBillingUser(merchantId: string, userId:
     .maybeSingle();
   if (error || !data) throw new Error("Titulaire de facturation non enregistré.");
 }
+
+export async function getStripeBillingTarget(merchantId:string) {
+  const db=getSupabaseAdmin();
+  const {data:location,error}=await db.from("merchants").select("id,workspace_id,billing_user_id").eq("id",merchantId).maybeSingle();
+  if(error || !location?.billing_user_id) throw new Error("Titulaire de facturation introuvable.");
+  const {data:user,error:userError}=await db.from("merchant_users").select("merchant_id").eq("id",location.billing_user_id).maybeSingle();
+  if(userError || !user?.merchant_id) throw new Error("Titulaire de facturation introuvable.");
+  const {data:target,error:targetError}=await db.from("merchants")
+    .select("id,workspace_id,billing_user_id,stripe_customer_id,stripe_subscription_id,stripe_subscription_status,company_name")
+    .eq("id",user.merchant_id).maybeSingle();
+  if(targetError || !target || target.billing_user_id!==location.billing_user_id || target.workspace_id!==location.workspace_id)
+    throw new Error("Association de facturation incohérente.");
+  return target;
+}

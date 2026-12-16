@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/internal/stripe-billing",
+      "schedule": "0 5 * * *"
+    },
+    {
       "path": "/api/internal/maintenance",
       "schedule": "15 3 * * *"
     },

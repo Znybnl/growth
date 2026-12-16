@@ -1,8 +1,7 @@
 import { AffiliateAccountSettingsForm } from "@/components/merchant/affiliate-account-settings-form";
 import { ResponsiveTable } from "@/components/ui/workspace";
 import type { AffiliateAdminAccountItem } from "@/lib/types";
-
-const money = (value: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(value / 100);
+import { formatAffiliateAmounts } from "@/lib/affiliate-money";
 
 export function AffiliateAccountTable({ accounts }: { accounts: AffiliateAdminAccountItem[] }) {
   return <ResponsiveTable><table className="okado-data-table okado-affiliate-table okado-affiliate-account-table w-full text-left text-sm">
@@ -20,8 +19,8 @@ export function AffiliateAccountTable({ accounts }: { accounts: AffiliateAdminAc
       </td>
       <td className="px-5 py-4 font-mono text-xs">{account.id.startsWith("workspace:") ? <span className="font-sans text-ash">Après activation</span> : account.code}</td>
       <td data-align="right" className="px-5 py-4">{account.referralCount}</td>
-      <td data-align="right" className="px-5 py-4"><p>En attente : {money(account.pendingCommissionCents)}</p>
-        <p className="mt-1 text-xs text-ash">Payées : {money(account.paidCommissionCents)}</p></td>
+      <td data-align="right" className="px-5 py-4"><p>En attente : {formatAffiliateAmounts(account.amountsByCurrency,"outstanding",account.pendingCommissionCents)}</p>
+        <p className="mt-1 text-xs text-ash">Payées : {formatAffiliateAmounts(account.amountsByCurrency,"paid",account.paidCommissionCents)}</p></td>
       <td className="px-5 py-4"><AffiliateAccountSettingsForm accountId={account.id} status={account.status}
         commissionRateBps={account.commissionRateBps} commissionDurationMonths={account.commissionDurationMonths} /></td>
     </tr>)}</tbody>

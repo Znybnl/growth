@@ -140,6 +140,10 @@ export type MerchantLocationStatus = "active" | "archived";
 export type MerchantWorkspaceRole = "owner" | "admin" | "manager" | "cashier" | "analyst";
 
 export interface MerchantWorkspace {
+  stripeCustomerId?: string;
+  stripeSubscriptionId?: string;
+  stripeSubscriptionStatus?: MerchantSubscriptionStatus;
+  subscriptionCancelAtPeriodEnd?: boolean;
   id: string;
   name: string;
   slug: string;
@@ -218,6 +222,18 @@ export interface Merchant {
   trialEndDate?: string;
   subscriptionCurrentPeriodEnd?: string;
   subscriptionCancelAtPeriodEnd?: boolean;
+  stripeScheduledCancelAt?: string;
+  stripeSyncedAt?: string;
+  stripeCollectionPaused?: boolean;
+  stripePaymentMethodPresent?: boolean;
+  stripeLatestInvoiceStatus?: string;
+  stripeLatestPaymentStatus?: string;
+  stripeLatestInvoiceCurrency?: string;
+  stripeLatestInvoiceExcludingTax?: number;
+  stripeLatestInvoiceTax?: number;
+  stripeLatestInvoiceTotal?: number;
+  stripeLatestInvoicePaid?: number;
+  stripeLastPaidInvoiceAt?: string;
   createdAt: string;
 }
 
@@ -235,7 +251,18 @@ export interface MerchantBillingSummary {
   subscriptionCancelAtPeriodEnd: boolean;
   stripeCustomerId?: string;
   stripeSubscriptionId?: string;
-  hasPaymentMethodOnFile: boolean;
+  hasPaymentMethodOnFile: boolean | undefined;
+  stripeScheduledCancelAt?: string;
+  stripeSyncedAt?: string;
+  stripeCollectionPaused?: boolean;
+  stripeLatestInvoiceStatus?: string;
+  stripeLatestPaymentStatus?: string;
+  stripeLatestInvoiceCurrency?: string;
+  stripeLatestInvoiceExcludingTax?: number;
+  stripeLatestInvoiceTax?: number;
+  stripeLatestInvoiceTotal?: number;
+  stripeLatestInvoicePaid?: number;
+  stripeLastPaidInvoiceAt?: string;
   isTrialActive: boolean;
   isSubscribed: boolean;
   isPastDue: boolean;
@@ -262,6 +289,7 @@ export interface AffiliateAccount {
 }
 
 export interface AffiliateReferralItem {
+  amountsByCurrency?: import("@/lib/affiliate-money").AffiliateCurrencyAmounts[];
   id: string;
   affiliateMerchantId: string;
   referredMerchantId: string;
@@ -280,6 +308,7 @@ export interface AffiliateSummary {
   account: AffiliateAccount;
   referralLinkPath: string;
   totals: {
+    amountsByCurrency?: import("@/lib/affiliate-money").AffiliateCurrencyAmounts[];
     referrals: number;
     activeReferrals: number;
     pendingCommissionCents: number;
@@ -306,6 +335,7 @@ export interface AffiliateAdminCommissionItem {
 }
 
 export interface AffiliateAdminAccountItem {
+  amountsByCurrency?: import("@/lib/affiliate-money").AffiliateCurrencyAmounts[];
   id: string;
   merchantId: string;
   workspaceId: string;
@@ -325,6 +355,7 @@ export interface AffiliateAdminAccountItem {
 
 export interface AffiliateAdminOverview {
   totals: {
+    amountsByCurrency?: import("@/lib/affiliate-money").AffiliateCurrencyAmounts[];
     affiliates: number;
     activeAffiliates: number;
     referrals: number;

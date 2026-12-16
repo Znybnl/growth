@@ -1,4 +1,7 @@
 import type Stripe from "stripe";
+import { stripeAffiliateBase } from "@/lib/stripe-affiliate-base";
+import { affiliateAmounts } from "@/lib/affiliate-money";
+import { invoiceSubscriptionId } from "@/lib/stripe-billing";
 import { getAffiliateAccountDirectory, getAffiliateWorkspaceId } from "@/lib/affiliate-account-directory";
 import { readAllRows } from "@/lib/paginated-read";
 
@@ -101,20 +104,6 @@ function formatAffiliateCode(merchantId: string) {
   return `OKADO-${suffix || crypto.randomUUID().slice(0, 6).toUpperCase()}`;
 }
 
-function getInvoiceAmountExcludingTaxCents(invoice: Stripe.Invoice) {
-  const invoiceWithTaxFields = invoice as Stripe.Invoice & {
-    total_excluding_tax?: number | null;
-    subtotal_excluding_tax?: number | null;
-  };
-
-  return (
-    invoiceWithTaxFields.total_excluding_tax ??
-    invoiceWithTaxFields.subtotal_excluding_tax ??
-    invoice.amount_paid ??
-    0
-  );
-}
-
 function getInvoicePaidAt(invoice: Stripe.Invoice) {
   const paidAt =
     typeof invoice.status_transitions?.paid_at === "number"
@@ -133,7 +122,7 @@ function getInvoiceSubscriptionId(invoice: Stripe.Invoice) {
       ? invoice.parent.subscription_details.subscription
       : undefined;
 
-  return parentSubscription;
+  return parentSubscription ?? invoiceSubscriptionId(invoice);
 }
 
 async function fetchMerchantMap(merchantIds: string[]) {
@@ -251,17 +240,19 @@ export async function getAffiliateSummaryForMerchant(
   const referralItems: AffiliateReferralItem[] = (referrals ?? []).map((referral) => {
     const referredMerchant = merchantMap.get(referral.referred_merchant_id);
     const referralCommissions = commissionsByReferredMerchant.get(referral.referred_merchant_id) ?? [];
-    const totalCommissionCents = referralCommissions
+    const eurCommissions = referralCommissions.filter(commission => (commission.currency ?? "eur").toLowerCase() === "eur");
+    const totalCommissionCents = eurCommissions
       .filter((commission) => commission.status !== "void")
       .reduce((sum, commission) => sum + commission.commission_amount_cents, 0);
-    const paidCommissionCents = referralCommissions
+    const paidCommissionCents = eurCommissions
       .filter((commission) => commission.status === "paid")
       .reduce((sum, commission) => sum + commission.commission_amount_cents, 0);
-    const pendingCommissionCents = referralCommissions
+    const pendingCommissionCents = eurCommissions
       .filter((commission) => ["pending", "payable"].includes(commission.status))
       .reduce((sum, commission) => sum + commission.commission_amount_cents, 0);
 
     return {
+      amountsByCurrency: affiliateAmounts(referralCommissions),
       id: referral.id,
       affiliateMerchantId: referral.affiliate_merchant_id,
       referredMerchantId: referral.referred_merchant_id,
@@ -277,13 +268,14 @@ export async function getAffiliateSummaryForMerchant(
     };
   });
 
-  const pendingCommissionCents = (commissions ?? [])
+  const eurCommissions = (commissions ?? []).filter(commission => (commission.currency ?? "eur").toLowerCase() === "eur");
+  const pendingCommissionCents = eurCommissions
     .filter((commission) => ["pending", "payable"].includes(commission.status))
     .reduce((sum, commission) => sum + commission.commission_amount_cents, 0);
-  const paidCommissionCents = (commissions ?? [])
+  const paidCommissionCents = eurCommissions
     .filter((commission) => commission.status === "paid")
     .reduce((sum, commission) => sum + commission.commission_amount_cents, 0);
-  const totalCommissionCents = (commissions ?? [])
+  const totalCommissionCents = eurCommissions
     .filter((commission) => commission.status !== "void")
     .reduce((sum, commission) => sum + commission.commission_amount_cents, 0);
 
@@ -291,6 +283,7 @@ export async function getAffiliateSummaryForMerchant(
     account,
     referralLinkPath: `/inscription?ref=${encodeURIComponent(account.code)}`,
     totals: {
+      amountsByCurrency: affiliateAmounts(commissions),
       referrals: referralItems.length,
       activeReferrals: referralItems.filter((item) => item.status === "active").length,
       pendingCommissionCents,
@@ -303,11 +296,11 @@ export async function getAffiliateSummaryForMerchant(
 
 export async function createAffiliateCommissionFromPaidInvoice(invoice: Stripe.Invoice, referredMerchantId?: string) {
   if (!referredMerchantId || !invoice.id || invoice.status !== "paid") return null;
-  const amountCents = getInvoiceAmountExcludingTaxCents(invoice);
+  const amountCents = await stripeAffiliateBase(invoice);
   if (amountCents <= 0) return null;
-  const { data, error } = await getSupabaseAdmin().rpc("record_affiliate_paid_invoice_677", {
+  const { data, error } = await getSupabaseAdmin().rpc("record_stripe_affiliate_paid_invoice", {
     p_merchant_id: referredMerchantId, p_invoice_id: invoice.id, p_paid_at: getInvoicePaidAt(invoice).toISOString(),
-    p_amount_cents: amountCents, p_currency: invoice.currency ?? "eur", p_subscription_id: getInvoiceSubscriptionId(invoice) ?? null,
+    p_amount_cents: amountCents, p_currency: invoice.currency, p_subscription_id: getInvoiceSubscriptionId(invoice) ?? null,
   });
   if (error) throw new Error("Enregistrement de la commission affiliée impossible.");
   if (data) {
@@ -348,27 +341,9 @@ export async function voidAffiliateCommissionByInvoice(
     return;
   }
 
-  const supabase = getSupabaseAdmin();
-  const { data, error } = await supabase
-    .from("affiliate_commissions")
-    .update({ status: "void", void_reason: reason, updated_at: new Date().toISOString() })
-    .eq("stripe_invoice_id", stripeInvoiceId)
-    .neq("status", "paid")
-    .select("affiliate_merchant_id, referred_merchant_id")
-    .maybeSingle<{ affiliate_merchant_id: string; referred_merchant_id: string }>();
+  const {error}=await getSupabaseAdmin().rpc("record_stripe_affiliate_reversal",{p_invoice:stripeInvoiceId,p_reason:reason});
+  if(error) throw new Error("Annulation de la commission affiliée impossible.");
 
-  if (error) {
-    throw new Error(`Annulation de la commission affiliée impossible: ${error.message}`);
-  }
-
-  if (data) {
-    logSupportEvent("info", "affiliate_commission_voided", {
-      merchantId: data.affiliate_merchant_id,
-      referredMerchantId: data.referred_merchant_id,
-      stripeInvoiceId,
-      reason,
-    });
-  }
 }
 
 export async function getAffiliateAdminOverview(input?: {
@@ -426,13 +401,14 @@ export async function getAffiliateAdminOverview(input?: {
       ].some((value) => value.toLowerCase().includes(query));
     });
 
-  const pendingCommissionCents = (commissions ?? [])
+  const eurCommissions = (commissions ?? []).filter(commission => (commission.currency ?? "eur").toLowerCase() === "eur");
+  const pendingCommissionCents = eurCommissions
     .filter((commission) => commission.status === "pending")
     .reduce((sum, commission) => sum + commission.commission_amount_cents, 0);
-  const payableCommissionCents = (commissions ?? [])
+  const payableCommissionCents = eurCommissions
     .filter((commission) => commission.status === "payable")
     .reduce((sum, commission) => sum + commission.commission_amount_cents, 0);
-  const paidCommissionCents = (commissions ?? [])
+  const paidCommissionCents = eurCommissions
     .filter((commission) => commission.status === "paid")
     .reduce((sum, commission) => sum + commission.commission_amount_cents, 0);
   const accountItems: AffiliateAdminAccountItem[] = directory.map(owner => {
@@ -441,17 +417,19 @@ export async function getAffiliateAdminOverview(input?: {
     const ids = new Set(accountReferrals.map(ref => ref.id));
     const accountCommissions = commissions.filter(item => ids.has(item.referral_id));
     return {
+      amountsByCurrency: affiliateAmounts(accountCommissions),
       ...owner, id: account?.id ?? `workspace:${owner.workspaceId}`, code: account?.code ?? "À générer à l’activation",
       status: account?.status ?? "disabled", commissionRateBps: account?.commission_rate_bps ?? DEFAULT_COMMISSION_RATE_BPS,
       commissionDurationMonths: account?.commission_duration_months ?? DEFAULT_COMMISSION_DURATION_MONTHS,
       referralCount: accountReferrals.length,
-      pendingCommissionCents: accountCommissions.filter(item => ["pending", "payable"].includes(item.status)).reduce((sum, item) => sum + item.commission_amount_cents, 0),
-      paidCommissionCents: accountCommissions.filter(item => item.status === "paid").reduce((sum, item) => sum + item.commission_amount_cents, 0),
+      pendingCommissionCents: accountCommissions.filter(item => (item.currency ?? "eur").toLowerCase() === "eur" && ["pending", "payable"].includes(item.status)).reduce((sum, item) => sum + item.commission_amount_cents, 0),
+      paidCommissionCents: accountCommissions.filter(item => (item.currency ?? "eur").toLowerCase() === "eur" && item.status === "paid").reduce((sum, item) => sum + item.commission_amount_cents, 0),
     };
   }).filter(account => !query || [account.merchantName, account.merchantEmail, account.workspaceName, account.code, account.status].some(value => value?.toLowerCase().includes(query)));
 
   return {
     totals: {
+      amountsByCurrency: affiliateAmounts(commissions),
       affiliates: directory.length,
       activeAffiliates: directory.filter(owner => accounts.some(account => account.workspace_id === owner.workspaceId && account.status === "active")).length,
       referrals: referrals?.length ?? 0,

@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { SupportDashboard } from "@/components/merchant/support-dashboard";
 import { MerchantShell } from "@/components/merchant/merchant-shell";
 import { BrevoSyncButton } from "@/components/merchant/brevo-sync-button";
+import { StripeMonitoringPanel } from "@/components/merchant/stripe-monitoring-panel";
+import { stripeMonitorFilters } from "@/lib/stripe-monitoring";
 import { parseSupportFilters, unavailableSlice } from "@/lib/support-monitoring";
 import type { SupportMonitoring, SupportParams } from "@/lib/support-monitoring";
 
@@ -38,6 +40,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sup
   const content = <div className="min-w-0 space-y-6">
     <h1 className="okado-page-title">Supervision — démonstration synthétique</h1>
     <SupportDashboard data={data} filters={filters} base="/dev/support-monitoring" />
+    {params.stripeReview === "1" && <StripeMonitoringPanel filters={stripeMonitorFilters(params)} data={{
+      total:1,review:1,rows:[{id:"evt_fixture",event_type:"invoice.paid",emitted_at:"2026-10-11T12:00Z",
+        received_at:"2026-10-11T12:00Z",processed_at:"2026-10-11T12:01Z",merchant_id:null,
+        company_name:"Compte synthétique",customer_id:null,subscription_id:null,object_id:null,
+        status:"review",attempts:1,result:null,error_code:"affiliate_payment_ambiguous"}],
+    }}/>}
     <BrevoSyncButton />
   </div>;
   if (params.shell === "1") {

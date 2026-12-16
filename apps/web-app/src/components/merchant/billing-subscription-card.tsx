@@ -20,6 +20,14 @@ function formatDate(value?: string) {
   }).format(new Date(value));
 }
 
+function formatStripeAmount(value: number | undefined, currency?: string) {
+  if (value === undefined || !currency) return "Indisponible";
+  try { const format = new Intl.NumberFormat("fr-FR", {style:"currency", currency:currency.toUpperCase()});
+    const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
+    return format.format(value / 10 ** digits);
+  } catch { return "Indisponible"; }
+}
+
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("fr-FR", {
     style: "currency",
@@ -91,11 +99,11 @@ export function BillingSubscriptionCard({ billing }: BillingSubscriptionCardProp
                 <span className="font-semibold">
                   {formatDate(billing.nextBillingDate) || "bientôt"}
                 </span>{" "}
-                pour un montant de <span className="font-semibold">{priceLabel}</span>.
+                pour un montant indiqué dans votre portail Stripe.
               </p>
               {billing.subscriptionCancelAtPeriodEnd ? (
                 <p className="mt-1 text-[var(--okado-status-warning-text)]">
-                  La résiliation est programmée à la fin de la période en cours.
+                  Résiliation programmée {formatDate(billing.stripeScheduledCancelAt ?? billing.subscriptionCurrentPeriodEnd) || "à la fin de la période"}.
                 </p>
               ) : null}
             </StatusNotice>
@@ -108,7 +116,7 @@ export function BillingSubscriptionCard({ billing }: BillingSubscriptionCardProp
                 profiter pleinement de l’application.
               </p>
               <p className="mt-1 leading-6">
-                Prochain prélèvement : <span className="font-semibold">{priceLabel}</span> le{" "}
+                Fin de l’essai le{" "}
                 <span className="font-semibold">
                   {formatDate(billing.trialEndDate) || "à la fin de l’essai"}
                 </span>
@@ -141,31 +149,16 @@ export function BillingSubscriptionCard({ billing }: BillingSubscriptionCardProp
         <div className="border-t border-lavender-mist pt-5 lg:border-l lg:border-t-0 lg:pl-8">
           <p className="text-sm font-semibold text-carbon">Actions</p>
           <div className="mt-4 space-y-3">
-            {billing.isSubscribed ? (
-              <button
-                type="button"
-                onClick={() => redirectTo("/api/stripe/portal-session")}
-                disabled={isLoading !== null}
-                className="okado-filled-action w-full px-5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isLoading === "portal"
-                  ? "Ouverture du portail..."
-                  : "Gérer mon abonnement et mes factures"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => redirectTo("/api/stripe/checkout-session")}
-                disabled={isLoading !== null}
-                className="okado-filled-action w-full px-5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isLoading === "checkout"
-                  ? "Redirection vers le paiement..."
-                  : billing.isTrialActive
-                    ? "Activer l’abonnement dès maintenant"
-                     : "Passer à la version Pro (20 € HT/mois)"}
-              </button>
-            )}
+            {billing.stripeCustomerId && <button type="button" onClick={() => redirectTo("/api/stripe/portal-session")}
+              disabled={isLoading !== null} className="okado-filled-action w-full px-5 text-sm disabled:opacity-60">
+              {isLoading === "portal" ? "Ouverture du portail..." : "Gérer mon abonnement et mes factures"}
+            </button>}
+            {!billing.isSubscribed && (!billing.stripeSubscriptionId ||
+              ["canceled","incomplete_expired"].includes(billing.subscriptionStatus ?? "")) &&
+              <button type="button" onClick={() => redirectTo("/api/stripe/checkout-session")} disabled={isLoading !== null}
+                className="okado-secondary-action w-full px-5 text-sm disabled:opacity-60">
+                {isLoading === "checkout" ? "Redirection vers le paiement..." : "Souscrire à Pro (20 € HT/mois)"}
+              </button>}
           </div>
 
           <dl className="mt-5 space-y-3 text-sm text-charcoal">
@@ -180,9 +173,9 @@ export function BillingSubscriptionCard({ billing }: BillingSubscriptionCardProp
               </dd>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <dt>Carte enregistrée</dt>
+              <dt>Moyen de paiement enregistré</dt>
               <dd className="font-medium text-carbon">
-                {billing.hasPaymentMethodOnFile ? "Oui" : "Non"}
+                {billing.hasPaymentMethodOnFile === undefined ? "Inconnu" : billing.hasPaymentMethodOnFile ? "Oui" : "Non"}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-4">
@@ -193,6 +186,18 @@ export function BillingSubscriptionCard({ billing }: BillingSubscriptionCardProp
             </div>
           </dl>
 
+          <dl className="mt-5 space-y-2 text-sm text-charcoal">
+            {[["Dernière facture", billing.stripeLatestInvoiceStatus ?? "Inconnue"],
+              ["Dernier paiement", billing.stripeLatestPaymentStatus === "no_payment_due" ? "Aucun paiement requis" : billing.stripeLatestPaymentStatus ?? "Inconnu"],
+              ["Montant HT", formatStripeAmount(billing.stripeLatestInvoiceExcludingTax, billing.stripeLatestInvoiceCurrency)],
+              ["Taxes Stripe", formatStripeAmount(billing.stripeLatestInvoiceTax, billing.stripeLatestInvoiceCurrency)],
+              ["Total", formatStripeAmount(billing.stripeLatestInvoiceTotal, billing.stripeLatestInvoiceCurrency)],
+              ["Montant marqué payé", formatStripeAmount(billing.stripeLatestInvoicePaid, billing.stripeLatestInvoiceCurrency)],
+              ["Dernière facture non nulle marquée payée", formatDate(billing.stripeLastPaidInvoiceAt) || "Inconnue"],
+              ["Collecte suspendue", billing.stripeCollectionPaused === undefined ? "Inconnue" : billing.stripeCollectionPaused ? "Oui" : "Non"],
+              ["Dernière synchronisation", formatDate(billing.stripeSyncedAt) || "Inconnue"]].map(([label, value]) =>
+              <div key={label} className="flex justify-between gap-4"><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>
           {error ? (
             <StatusNotice tone="danger" className="mt-4">
               {error}

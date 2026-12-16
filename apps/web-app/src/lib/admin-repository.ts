@@ -3,10 +3,9 @@ import { buildAffiliateAccountDirectory } from "@/lib/affiliate-account-director
 import { readAdminLastSignIns, type AdminLastSignIn } from "@/lib/admin-last-sign-in";
 import { activeSubscriptionOrTrial } from "@/lib/metric-rules";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { updateMerchantBillingFromStripeSubscriptionInSupabase } from "@/lib/merchant-account-repository";
+import { stripeLiveMode, syncStripeSubscription } from "@/lib/stripe-billing";
 import { getStripeClient } from "@/lib/stripe";
-import { getBillingDatesForEstablishment } from "@/lib/merchant-user-billing";
-import { logSupportEvent } from "@/lib/support-log";
+import { assertStripeEnvironment } from "@/lib/stripe-environment";
 import {
   canExtendMerchantTrial,
   getTrialExtensionDate,
@@ -23,6 +22,9 @@ type MerchantRow = {
   stripe_subscription_status: string | null;
   stripe_subscription_id: string | null;
   subscription_cancel_at_period_end: boolean;
+  stripe_synced_at: string|null;
+  stripe_latest_invoice_status: string|null;
+  stripe_payment_method_present: boolean|null;
   created_at: string;
 };
 
@@ -64,6 +66,9 @@ export type SaasAdminUserRow = {
   trialEndDate: string | null;
   subscriptionCurrentPeriodEnd: string | null;
   subscriptionCancelAtPeriodEnd: boolean;
+  stripeSyncedAt?: string|null;
+  stripeInvoiceStatus?: string|null;
+  stripePaymentMethodPresent?: boolean|null;
   campaignCount: number;
   leadCount: number;
   lowStockCount: number;
@@ -96,7 +101,7 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
     : readAdminLastSignIns(supabase, (result.data as MerchantUserRow[] ?? []).map((user) => user.id)));
   const [merchantResult, userResult, campaignResult, metricResult, lastSignIns, membershipResult, workspaceResult, billingResult] =
     await Promise.all([
-      readAllRows((offset,end) => supabase.from("merchants").select("id, workspace_id, billing_user_id, company_name, location_status, onboarding_completed, stripe_subscription_status, stripe_subscription_id, subscription_cancel_at_period_end, created_at", { count: "exact" }).order("id").range(offset,end)),
+      readAllRows((offset,end) => supabase.from("merchants").select("id, workspace_id, billing_user_id, company_name, location_status, onboarding_completed, stripe_subscription_status, stripe_subscription_id, subscription_cancel_at_period_end, stripe_synced_at, stripe_latest_invoice_status, stripe_payment_method_present, created_at", { count: "exact" }).order("id").range(offset,end)),
       userRead,
       readAllRows((offset,end) => supabase.from("campaigns").select("id, merchant_id, is_active", { count: "exact" }).order("id").range(offset,end)),
       readAllRows((offset,end) => supabase.rpc("get_platform_operational_metrics", {}, { count: "exact" }).order("merchant_id").range(offset,end)),
@@ -183,6 +188,9 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
         trialEndDate: billingByUserId.get(billingMerchant?.billing_user_id ?? "")?.trial_end_date ?? null,
         subscriptionCurrentPeriodEnd: billingByUserId.get(billingMerchant?.billing_user_id ?? "")?.subscription_current_period_end ?? null,
         subscriptionCancelAtPeriodEnd: workspace?.subscription_cancel_at_period_end ?? billingMerchant?.subscription_cancel_at_period_end ?? false,
+        stripeSyncedAt: billingMerchant?.stripe_synced_at ?? null,
+        stripeInvoiceStatus: billingMerchant?.stripe_latest_invoice_status ?? null,
+        stripePaymentMethodPresent: billingMerchant?.stripe_payment_method_present ?? null,
         campaignCount: merchantCampaigns.length,
         leadCount: leadCounts.get(user.merchant_id) ?? 0,
         lowStockCount: lowStockCounts.get(user.merchant_id) ?? 0,
@@ -222,133 +230,75 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
 }
 
 export class AdminTrialExtensionError extends Error {
-  constructor(message: string, readonly status: 400 | 404 | 409) {
-    super(message);
-    this.name = "AdminTrialExtensionError";
-  }
+  readonly status: 400 | 404 | 409;
+  constructor(message: string, status: 400 | 404 | 409) { super(message); this.status=status; }
 }
 
 export async function extendMerchantTrial(
-  merchantId: string,
-  daysToAdd: number,
-  now = Date.now(),
+  merchantId:string, daysToAdd:number, actorId:string, operationId:string, now=Date.now(),
 ) {
-  if (
-    !Number.isInteger(daysToAdd) ||
-    daysToAdd < 1 ||
-    daysToAdd > MAX_TRIAL_EXTENSION_DAYS
-  ) {
-    throw new AdminTrialExtensionError(
-      `Saisissez un nombre entier de 1 à ${MAX_TRIAL_EXTENSION_DAYS} jours.`,
-      400,
-    );
-  }
-
-  const supabase = getSupabaseAdmin();
-  const { data: merchant, error: readError } = await supabase
-    .from("merchants")
-    .select("id, billing_user_id, stripe_subscription_status, stripe_subscription_id, subscription_cancel_at_period_end")
-    .eq("id", merchantId)
-    .maybeSingle();
-
-  if (readError) throw new Error("Lecture de la période d’essai impossible.");
-  if (!merchant) throw new AdminTrialExtensionError("Compte marchand introuvable.", 404);
-  if (!merchant.billing_user_id) {
-    throw new AdminTrialExtensionError("Titulaire de facturation introuvable.", 409);
-  }
-  const billingDates = await getBillingDatesForEstablishment(merchantId);
-  const currentTrialEnd = billingDates?.trial_end_date ?? null;
-  if (!canExtendMerchantTrial(
-    merchant.stripe_subscription_status,
-    currentTrialEnd,
-    merchant.subscription_cancel_at_period_end ?? false,
-    merchant.stripe_subscription_id,
-    now,
-  )) {
-    throw new AdminTrialExtensionError(
-      "Cette période d’essai ne peut pas être prolongée depuis le pilotage. Vérifiez le statut de l’abonnement et rechargez la page.",
-      409,
-    );
-  }
-
-  const previousTrialEnd = currentTrialEnd;
-  if (!previousTrialEnd) {
-    throw new AdminTrialExtensionError("Date de fin d’essai introuvable.", 409);
-  }
-  const nextTrialEnd = getTrialExtensionDate(previousTrialEnd, daysToAdd, now);
-
-  if (merchant.stripe_subscription_id) {
-    const stripe = getStripeClient();
-    const subscription = await stripe.subscriptions.retrieve(merchant.stripe_subscription_id);
-    const stripeTrialEnd = subscription.trial_end
-      ? new Date(subscription.trial_end * 1000).toISOString()
-      : null;
-
-    if (
-      merchant.stripe_subscription_status !== "trialing" ||
-      subscription.status !== "trialing" ||
-      subscription.cancel_at_period_end ||
-      !stripeTrialEnd ||
-      Math.abs(Date.parse(stripeTrialEnd) - Date.parse(previousTrialEnd)) > 1_000
-    ) {
-      throw new AdminTrialExtensionError(
-        "L’essai Stripe a changé ou n’est plus prolongeable. Rechargez le pilotage avant de réessayer.",
-        409,
-      );
-    }
-
-    const updatedSubscription = await stripe.subscriptions.update(merchant.stripe_subscription_id, {
-      trial_end: Math.floor(Date.parse(nextTrialEnd) / 1_000),
-      proration_behavior: "none",
+  if (!Number.isInteger(daysToAdd) || daysToAdd<1 || daysToAdd>MAX_TRIAL_EXTENSION_DAYS)
+    throw new AdminTrialExtensionError("Nombre de jours invalide.",400);
+  const db=getSupabaseAdmin();
+  const {data:merchant,error}=await db.from("merchants")
+    .select("id,billing_user_id,stripe_subscription_status,stripe_subscription_id,stripe_customer_id,subscription_cancel_at_period_end")
+    .eq("id",merchantId).maybeSingle();
+  if(error) throw new Error("storage_unavailable");
+  if(!merchant?.billing_user_id) throw new AdminTrialExtensionError("Titulaire de facturation introuvable.",409);
+  if(merchant.stripe_subscription_id) assertStripeEnvironment();
+  const {data:billing,error:billingError}=await db.from("merchant_user_billing")
+    .select("user_id,trial_end_date,stripe_sync_version").eq("user_id",merchant.billing_user_id).maybeSingle();
+  if(billingError) throw new Error("storage_unavailable");
+  if(!billing) throw new AdminTrialExtensionError("Échéances du titulaire introuvables.",409);
+  const {data:existing,error:lookupError}=await db.from("stripe_trial_operations").select("*").eq("id",operationId).maybeSingle();
+  if(lookupError) throw new Error("storage_unavailable");
+  if(existing && (existing.merchant_id!==merchantId || existing.billing_user_id!==merchant.billing_user_id ||
+    existing.actor_id!==actorId || existing.days!==daysToAdd))
+    throw new AdminTrialExtensionError("Demande de prolongation incohérente.",409);
+  if(existing?.status==="completed") return {merchantId,previousTrialEnd:existing.old_end,trialEndDate:existing.new_end};
+  if(!existing && !canExtendMerchantTrial(merchant.stripe_subscription_status,billing.trial_end_date,
+    merchant.subscription_cancel_at_period_end??false,merchant.stripe_subscription_id,now))
+    throw new AdminTrialExtensionError("Cet essai ne peut pas être prolongé. Rechargez Pilotage.",409);
+  const oldEnd=existing?.old_end??billing.trial_end_date;
+  const newEnd=existing?.new_end??getTrialExtensionDate(oldEnd,daysToAdd,now);
+  if(!existing){
+    const {error:insertError}=await db.from("stripe_trial_operations").insert({
+      id:operationId,merchant_id:merchantId,billing_user_id:merchant.billing_user_id,actor_id:actorId,days:daysToAdd,
+      subscription_id:merchant.stripe_subscription_id,old_end:oldEnd,new_end:newEnd,status:"pending",
     });
-    try {
-      await updateMerchantBillingFromStripeSubscriptionInSupabase(merchantId, updatedSubscription);
-    } catch {
-      logSupportEvent("error", "admin-trial-stripe-sync-failed", {
-        merchantId,
-        stripeSubscriptionId: merchant.stripe_subscription_id,
-        trialEndDate: updatedSubscription.trial_end
-          ? new Date(updatedSubscription.trial_end * 1_000).toISOString()
-          : nextTrialEnd,
-      });
-      throw new AdminTrialExtensionError(
-        "Stripe a accepté la prolongation, mais Okado n’a pas encore synchronisé la nouvelle échéance. Rechargez Pilotage avant toute nouvelle tentative.",
-        409,
-      );
+    if(insertError) throw new AdminTrialExtensionError("Une prolongation est déjà en cours. Rechargez Pilotage.",409);
+  }
+  if(existing && existing.subscription_id!==merchant.stripe_subscription_id)
+    throw new AdminTrialExtensionError("L’abonnement associé a changé.",409);
+  if(existing?.status==="error") throw new AdminTrialExtensionError("Cette demande nécessite une vérification.",409);
+  if(merchant.stripe_subscription_id){
+    const stripe=getStripeClient();
+    const sub=await stripe.subscriptions.retrieve(merchant.stripe_subscription_id);
+    const customer=typeof sub.customer==="string"?sub.customer:sub.customer.id;
+    const end=sub.trial_end?sub.trial_end*1000:NaN;
+    if(sub.livemode!==stripeLiveMode() || customer!==merchant.stripe_customer_id || (sub.metadata?.merchantId && sub.metadata.merchantId!==merchantId) ||
+      sub.status!=="trialing" || sub.cancel_at_period_end || sub.cancel_at || !Number.isFinite(end) ||
+      (Math.abs(end-Date.parse(oldEnd))>1000 && Math.abs(end-Date.parse(newEnd))>1000)){
+      await db.from("stripe_trial_operations").update({status:"error",updated_at:new Date().toISOString()}).eq("id",operationId);
+      throw new AdminTrialExtensionError("L’essai Stripe a changé. Vérifiez la demande avant de réessayer.",409);
     }
-
-    return {
-      merchantId,
-      previousTrialEnd,
-      trialEndDate: updatedSubscription.trial_end
-        ? new Date(updatedSubscription.trial_end * 1_000).toISOString()
-        : nextTrialEnd,
-    };
+    if(Math.abs(end-Date.parse(newEnd))>1000)
+      await stripe.subscriptions.update(sub.id,{trial_end:Math.floor(Date.parse(newEnd)/1000),proration_behavior:"none"},
+        {idempotencyKey:"okado-trial-"+operationId});
+    await syncStripeSubscription(sub.id,merchantId,customer);
+  } else {
+    if(merchant.stripe_subscription_status || (billing.trial_end_date!==oldEnd && billing.trial_end_date!==newEnd))
+      throw new AdminTrialExtensionError("Le statut de l’essai a changé.",409);
+    if(billing.trial_end_date!==newEnd){
+      const {data,error:updateError}=await db.from("merchant_user_billing")
+        .update({trial_end_date:newEnd,stripe_sync_version:Number(billing.stripe_sync_version)+1})
+        .eq("user_id",merchant.billing_user_id).eq("stripe_sync_version",billing.stripe_sync_version)
+        .eq("trial_end_date",oldEnd).select("user_id").maybeSingle();
+      if(updateError || !data) throw new Error("storage_unavailable");
+    }
   }
-
-  if (merchant.stripe_subscription_status === "trialing") {
-    throw new AdminTrialExtensionError(
-      "L’abonnement d’essai Stripe est introuvable. Rechargez le pilotage avant de réessayer.",
-      409,
-    );
-  }
-
-  const { data: updatedBilling, error: updateError } = await supabase
-    .from("merchant_user_billing")
-    .update({ trial_end_date: nextTrialEnd })
-    .eq("user_id", merchant.billing_user_id)
-    .eq("trial_end_date", previousTrialEnd)
-    .select("user_id,trial_end_date")
-    .maybeSingle();
-
-  if (updateError) throw new Error("La période d’essai n’a pas pu être prolongée.");
-  if (!updatedBilling) {
-    throw new AdminTrialExtensionError("Le statut d’abonnement a changé pendant l’opération. Rechargez la page avant de réessayer.", 409);
-  }
-
-  return {
-    merchantId,
-    previousTrialEnd,
-    trialEndDate: updatedBilling.trial_end_date,
-  };
+  const {error:finishError}=await db.from("stripe_trial_operations")
+    .update({status:"completed",last_error_code:null,updated_at:new Date().toISOString()}).eq("id",operationId);
+  if(finishError) throw new Error("storage_unavailable");
+  return {merchantId,previousTrialEnd:oldEnd,trialEndDate:newEnd};
 }
