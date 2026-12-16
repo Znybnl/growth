@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" fill="none">
+  <!-- Fond transparent : sur une section #D9EF98 -->
+  <path d="M146 96C237 12 390 4 520 45C653 87 710 184 674 300C637 421 483 459 343 431C214 405 85 332 82 219C80 170 101 137 146 96Z" fill="#EFF7CE"/>
+  <path d="M80 313C34 223 97 117 221 66" stroke="#F7FAE8" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Ombre graphique, sans filtre -->
+  <rect x="76" y="64" width="612" height="354" rx="25" fill="#81934E" opacity=".15"/>
+  <rect x="66" y="51" width="612" height="354" rx="25" fill="#211326" opacity=".07"/>
+  <!-- Fenêtre principale -->
+  <rect x="60" y="42" width="612" height="354" rx="25" fill="#FCFBF8" stroke="#E3DFE4" stroke-width="1.5"/>
+  <!-- Menu latéral intégré -->
+  <path d="M85 42H159V396H85C71 396 60 385 60 371V67C60 53 71 42 85 42Z" fill="#2D2037"/>
+  <g stroke="#D7C2FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="87" cy="79" r="9" stroke-width="4"/>
+    <path d="M107 79H137" stroke-width="5"/>
+    <rect x="80" y="124" width="15" height="15" rx="3"/>
+    <path d="M108 132H137"/>
+    <path d="M81 177V164M88 177V158M95 177V167M108 168H132"/>
+    <path d="M80 203H96V219H80ZM108 211H137"/>
+    <path d="M80 251L88 242L96 251L88 260ZM108 251H130"/>
+    <path d="M80 295H96M88 287V303M108 295H136"/>
+  </g>
+  <rect x="60" y="114" width="4" height="34" rx="2" fill="#DFFF65"/>
+  <rect x="71" y="114" width="78" height="34" rx="8" fill="#CBB5FA" opacity=".10"/>
+  <!-- En-tête et trois indicateurs abstraits -->
+  <path d="M184 73H309" stroke="#302039" stroke-width="8" stroke-linecap="round"/>
+  <path d="M184 91H247" stroke="#C8BDCE" stroke-width="4" stroke-linecap="round"/>
+  <g>
+    <rect x="182" y="110" width="145" height="69" rx="12" fill="#F0E9FC"/>
+    <rect x="340" y="110" width="145" height="69" rx="12" fill="#F0E9FC"/>
+    <rect x="498" y="110" width="145" height="69" rx="12" fill="#EDF3DC"/>
+    <g stroke="#A999B7" stroke-width="4" stroke-linecap="round">
+      <path d="M197 128H248M355 128H406M513 128H564"/>
+    </g>
+    <g fill="#49128C">
+      <rect x="197" y="145" width="35" height="17" rx="4"/>
+      <rect x="355" y="145" width="44" height="17" rx="4"/>
+    </g>
+    <rect x="513" y="145" width="31" height="17" rx="4" fill="#536438"/>
+    <g stroke="#9668E2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M269 157L279 151L287 155L308 143"/>
+      <path d="M427 157L437 148L446 153L466 140"/>
+    </g>
+    <path d="M579 150L589 158L607 140" stroke="#77944A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Graphique volontairement sans axes, valeurs ni quadrillage -->
+  <path d="M185 208H269" stroke="#302039" stroke-width="5" stroke-linecap="round"/>
+  <path d="M188 321C218 309 236 302 260 278S302 233 326 254S369 305 397 277S442 225 465 241S508 273 536 247S589 219 636 213V345H188Z" fill="#F0E9FC"/>
+  <path d="M188 321C218 309 236 302 260 278S302 233 326 254S369 305 397 277S442 225 465 241S508 273 536 247S589 219 636 213" stroke="#6C00F6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M188 345H642" stroke="#DED5E4" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Fenêtre flottante : aperçu abstrait, sans faux bouton ni pastille -->
+  <rect x="408" y="298" width="314" height="149" rx="20" fill="#81934E" opacity=".19"/>
+  <rect x="400" y="290" width="314" height="149" rx="20" fill="#211326" opacity=".06"/>
+  <rect x="394" y="282" width="314" height="149" rx="20" fill="#FFFFFF" stroke="#E9E1EC" stroke-width="1.5"/>
+  <path d="M416 305H496" stroke="#302039" stroke-width="6" stroke-linecap="round"/>
+  <g stroke="#EDE7F0" stroke-width="1.5"><path d="M416 320H686M416 354H686M416 388H686"/></g>
+  <g stroke="#A697B0" stroke-width="5" stroke-linecap="round"><path d="M416 337H510M416 371H485M416 405H520"/></g>
+  <g fill="#CBB5FA"><rect x="568" y="333" width="48" height="8" rx="2"/><rect x="568" y="367" width="30" height="8" rx="2"/><rect x="568" y="401" width="61" height="8" rx="2"/></g>
+  <g stroke="#65833E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M660 337L666 343L677 331M660 371L666 377L677 365M660 405L666 411L677 399"/></g>
+  <!-- Accent de marque discret -->
+  <path d="M698 69V91M687 80H709" stroke="#49128C" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="721" cy="105" r="3" fill="#6C00F6"/>
+</svg>

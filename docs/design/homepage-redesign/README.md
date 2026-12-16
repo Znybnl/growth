@@ -1,6 +1,8 @@
 # DA-00 — audit et maquettes de la page d’accueil OKADO
 
-**État :** V1/V2 conservées. La direction D est retenue et affinée en D+. Le Hero et la police de titre proposée sont soumis à validation.
+> **Archive historique.** Le référentiel actif est désormais [Creative Editorial V2](../creative-editorial/design_pongo.md). Les SFD, audits, maquettes, captures et preuves de recette de ce dossier sont conservés comme historique. La V1 du référentiel est archivée dans le dossier Creative Editorial V2. Ces documents n’autorisent pas à eux seuls une modification du site.
+
+**État historique au 2 décembre 2026 :** V1/V2 conservées. La direction D est retenue et affinée en D+. Le Hero et la police de titre proposée sont soumis à validation.
 **Issue :** [#914](https://github.com/Znybnl/growth/issues/914)  
 **PR de rattachement :** [#909](https://github.com/Znybnl/growth/pull/909)  
 **SHA candidat audité :** 3c38483d09537dca1bab41f366432847f624c876  
@@ -8,9 +10,9 @@
 
 Ce dossier traite uniquement DA-00. Il conserve l’audit, les directions V1/V2, l’inventaire VIS-01 à VIS-38 et les rendus antérieurs ; D+ est versionné séparément. Aucun composant, route, prix, simulateur, contenu commercial, événement analytique ou comportement de l’application n’a été modifié par les livrables DA-00. Aucune mise en production ni fusion n’a été effectuée. Les prévisualisations Vercel automatiques de la PR restent des contrôles de revue.
 
-## Référence actuelle — DA-00 D+
+## Références historiques — DA-00 D+
 
-La direction D — « Créativité professionnelle » — est retenue comme base artistique et affinée en D+. V2 reste disponible comme historique comparatif. Le jalon courant présente le Hero desktop/mobile et la comparaison Georgia / Playfair Display / DM Serif Display au propriétaire. La production des captures marchandes (#910), des photographies (#912) et de la maquette complète reste séquencée après validation du Hero.
+À la date de ce dossier, la direction D — « Créativité professionnelle » — était retenue comme base artistique et affinée en D+. V2 était disponible comme historique comparatif. Le jalon présentait le Hero desktop/mobile et la comparaison Georgia / Playfair Display / DM Serif Display au propriétaire. La production des captures marchandes (#910), des photographies (#912) et de la maquette complète était séquencée après validation du Hero. Creative Editorial V2 remplace ces indications comme référentiel actif.
 
 - [D+ — revue du Hero et des choix typographiques](d-plus/README.md)
 - [Ouvrir la planche statique D+](d-plus/index.html)
