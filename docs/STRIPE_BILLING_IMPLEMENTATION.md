@@ -2,15 +2,47 @@
 
 Suivi de l’[issue #1007](https://github.com/Znybnl/growth/issues/1007) et de la [PR #1008](https://github.com/Znybnl/growth/pull/1008).
 
-État de préparation au 16 décembre 2026. Aucune opération sur Supabase ou Stripe en production, aucun merge, aucune mise en production et aucun paiement réel n’ont été réalisés.
+État de préparation au 16 décembre 2026. Le propriétaire confirme avoir exécuté les deux migrations Supabase et configuré Stripe Tax, le code produit, les événements webhook et la variable Vercel. Aucun changement de production n’a été réalisé par l’agent ; aucun merge, déploiement, paiement réel ou rejeu n’a eu lieu.
 
 ## Conclusion
 
-**Le code de la PR est prêt pour la validation du propriétaire; le SHA final de la mise à jour documentaire doit encore passer le Quality Gate.** Le SHA de code `bd88e8c5ec2fbc703afc445052e4e2c41be5f965` a réussi les quatre jobs du Quality Gate #1600, dont le build Web, les suites métier, la confidentialité analytics et tous les parcours visuels. L’audit initial avait détecté des versions vulnérables de semver; le verrou a été corrigé vers 6.3.2 et 7.8.6 et les audits passent. La recette complète Checkout Sandbox a également réussi sur le candidat local.
+**Mise en production bloquée au préflight.** Le Quality Gate #1601 a réussi sur le SHA autorisé `1675c325e7d031ff870f0fb00d56c075e86c4a9f`, et le Quality Gate #1602 a réussi sur la tête actuelle de la PR, `82073bca09cd7c13fe9b472b7eaa650a8dca1dac`. Toutefois, l’autorisation fixe le SHA `1675c32…` alors que la tête a avancé par un commit documentaire sur `AGENTS.md`. La condition SHA exacte n’est donc pas satisfaite. `main` n’a pas avancé depuis la base observée `146e7ed3e8fca771f01c84174d22b218556242d7`.
 
-La branche existante a été poussée avec l’autorisation du propriétaire; la prévisualisation Vercel est Ready et reste sans promotion en production. La Preview n’a pas servi à la recette Stripe, car son environnement Supabase pointe vers Production et la garde de mode bloque son utilisation avec les clés de test. La présente mise à jour du rapport sera un commit documentaire sur la même PR et son SHA final doit lui aussi réussir les checks avant que la PR soit marquée prête pour revue.
+La branche existante a été poussée avec l’autorisation du propriétaire ; les deux SHA ont des contrôles distants verts et la prévisualisation Vercel reste sans promotion en production. La présente mise à jour documentaire constitue un nouveau commit sur la même PR ; son SHA devra passer le Quality Gate et devra être explicitement autorisé avant tout merge.
 
-Même après un Quality Gate vert, la mise en production dépendra de contrôles du propriétaire. La base Supabase de production est unique. Son état de migration et sa capacité de restauration n’ont pas pu être confirmés en lecture seule pendant cette intervention.
+Même après un Quality Gate vert, la mise en production dépendra de contrôles du propriétaire. Des objets de schéma sont visibles via l’API Supabase de Production, mais l’historique des migrations, les permissions RLS exactes et la possibilité de restauration n’ont pas pu être confirmés en lecture seule.
+
+## Préflight de mise en production — 16 décembre 2026
+
+Cette vérification est un **arrêt avant merge et déploiement**, conformément aux conditions de l’autorisation. Aucun abonnement, droit marchand, commission, webhook ou configuration de Production n’a été modifié.
+
+### Résultats confirmés
+
+- Le SHA explicitement autorisé `1675c325e7d031ff870f0fb00d56c075e86c4a9f` a un Quality Gate vert (#1601). La tête observée avant cette mise à jour documentaire est `82073bca09cd7c13fe9b472b7eaa650a8dca1dac`, avec un Quality Gate vert (#1602). Son unique différence depuis le SHA autorisé est le fichier `AGENTS.md`. Il ne s’agit pas du SHA final demandé ; aucun merge n’est autorisé par le contrôle conditionnel actuel.
+- `origin/main` et la base de fusion sont `146e7ed3e8fca771f01c84174d22b218556242d7`. Aucun changement incompatible de `main` n’a été observé.
+- Vercel Production contient `STRIPE_CHECKOUT_TAX_ENABLED` avec la valeur `true`. La valeur a été contrôlée sans exposer de secrets. Le projet Vercel est lié au dépôt GitHub `Znybnl/growth` et les déploiements Production récents proviennent de `main`. Les paramètres consultables ne révèlent pas explicitement le réglage de déclenchement automatique ; il reste à confirmer dans le projet Vercel avant merge.
+- Le dernier déploiement Production sain observé est `dpl_Fd7STY9cE5wkF8M4Af9X8rD4UoZN`, état `READY`, sur `main` à `146e7ed3e8fca771f01c84174d22b218556242d7`. Il constitue la cible applicative de retour arrière si nécessaire ; les migrations et registres doivent être conservés.
+- En lecture seule, l’API Supabase a répondu pour les tables, colonnes et fonctions des deux migrations. Cela confirme la présence de plusieurs objets, mais pas leur inscription dans l’historique ni les droits effectifs dans les catalogues PostgreSQL.
+- Le fichier `.env.local` du workspace principal fournit une URL Supabase correspondant à Production et une clé de service pour les lectures REST. Il ne contient pas d’URL PostgreSQL Production ; la CLI Supabase et `pg_dump` ne sont pas installés. La relation `supabase_migrations.schema_migrations` n’existe pas sur la cible interrogée. L’absence de cette relation ne permet pas de conclure que les migrations n’ont pas été appliquées ; le propriétaire confirme les avoir exécutées.
+- Le propriétaire indique qu’une sauvegarde automatique Supabase est disponible. La date de son point de restauration et sa procédure de restauration n’ont pas pu être vérifiées faute d’accès au tableau de bord de sauvegarde ou à l’API de gestion.
+- L’API Vercel n’a pas fourni les secrets Stripe déchiffrés ; aucun secret n’a été affiché. La destination et les livraisons Stripe n’ont pas pu être vérifiées indépendamment : aucun connecteur Stripe en lecture seule n’est disponible dans cette session et l’initialisation de l’outil d’interface a échoué. Les 14 événements configurés sont donc déclarés par le propriétaire, pas confirmés par cette vérification.
+
+### Contrôles non exécutés
+
+- `check:supabase` n’a pas été exécuté contre Production. Le script appelle `consume_public_rate_limit` avec une clé persistante temporaire et réclame puis libère un verrou de participation sur une campagne réelle ; une interruption peut laisser une écriture résiduelle. Ce n’est donc pas un contrôle sans effet en Production.
+- `smoke:security` n’a pas été exécuté contre Production. Il ouvre une session avec le compte marchand configuré et envoie des requêtes POST, PATCH et DELETE ; aucun serveur ni backend isolé de test n’a été établi pour cette exécution.
+- Aucun contrôle SQL des politiques RLS, rôles et privilèges sur les tables/fonctions ajoutées n’a pu être effectué sans accès PostgreSQL direct. Les requêtes REST et le document OpenAPI ne prouvent pas ces permissions.
+
+### Cokot’ Chicken Bar — lecture seule
+
+- L’enregistrement Okado correspond aux identifiants client et abonnement communiqués par le propriétaire. Le statut local est `trialing`; la date de fin d’essai et l’échéance enregistrée sont le 18 décembre 2026 à 21:16:34 UTC. La même échéance est présente sur l’enregistrement du titulaire de facturation.
+- La fiche marchand affiche `stripe_synced_at` nul et `stripe_sync_version` égal à 0. Le workspace associé ne contient pas les identifiants client/abonnement, le statut Stripe ni l’échéance. Le moyen de paiement et les montants de facture Stripe ne sont pas présents dans la fiche locale.
+- Le registre Supabase ne contient aucun événement pour l’abonnement ; aucune commission n’est enregistrée pour cet abonnement. Cela ne permet pas de vérifier les livraisons côté Stripe ni de confirmer le montant de la prochaine facture de 20 € HT + 4 € de TVA = 24 € TTC. Le propriétaire a observé ce montant dans Stripe.
+- Aucune resynchronisation ou modification de droit n’a été faite. La divergence du workspace doit être comparée avec les données Stripe avant de proposer une intervention.
+
+### Décision de livraison
+
+Le préflight est bloqué par quatre contrôles critiques incomplets : SHA différent de celui autorisé ; historique des migrations et permissions RLS non vérifiables ; date/restauration de sauvegarde non vérifiables ; destination et livraisons Stripe non vérifiables. La cohérence du workspace de Cokot’ est également à examiner. La livraison reste non mergée et non déployée. Obtenir une autorisation actualisée qui nomme le SHA final, puis terminer les contrôles avec accès SQL/Supabase et Stripe en lecture seule avant de réévaluer le merge.
 
 ## Corrections réalisées dans le candidat local
 
@@ -146,25 +178,19 @@ La version API du SDK attendue par le code est 2026-06-24.dahlia. Conserver la d
 
 ### 1. Sauvegarde et cible Supabase — propriétaire
 
-**Prérequis** — Autorisation distincte pour les opérations de production. Ouvrir le projet de production identifié dans le dossier. Vérifier sa référence avant toute action. Créer une sauvegarde horodatée selon docs/BACKUP_RESTORE.md et confirmer qu’elle est restaurable. Relever les versions de migration existantes, dont 20261215090000 et 20261216090000.
+**Prérequis** — Ouvrir le projet de Production identifié dans le dossier et vérifier sa référence. Le propriétaire confirme que les migrations `20261215090000_stripe_billing_reliability.sql` et `20261216090000_stripe_affiliate_review.sql` ont déjà été exécutées. Ne pas les rejouer. Le propriétaire confirme qu’une sauvegarde automatique existe ; vérifier son horodatage et sa restaurabilité dans le tableau de bord avant livraison.
 
-**Action** — Dans le SQL Editor du seul projet Production, après vérification de la sauvegarde, relever d’abord les migrations déjà appliquées. La requête de lecture seule est
+**Action** — Vérifier l’historique avec la vue de migrations du tableau de bord Supabase ou la CLI configurée sur la base de Production. La relation `supabase_migrations.schema_migrations` n’existait pas lors du contrôle de cette cible ; une erreur sur cette relation ne prouve ni l’absence ni la réussite d’une migration. Ne pas répéter cette requête ni relancer les migrations déjà déclarées exécutées. Contrôler ensuite dans les catalogues PostgreSQL les tables, colonnes, fonctions, politiques RLS et privilèges attendus par les deux fichiers versionnés. Le contrôle REST seul ne remplace pas cette vérification.
 
-    select version from supabase_migrations.schema_migrations
-    where version in ('20261215090000', '20261216090000')
-    order by version;
-
-Appliquer uniquement les migrations manquantes dans l’ordre 20261215090000 puis 20261216090000, en utilisant le contenu versionné dans le dépôt. Ne pas exécuter un ensemble global de migrations. Contrôler ensuite les tables, colonnes, fonctions et RLS avec les tests de sécurité prévus par le runbook.
-
-**Réussite** — Les migrations prévues sont enregistrées, les nouvelles tables existent, public, anon et authenticated sont refusés, et service_role possède uniquement les droits attendus. L’application actuellement en production continue de fonctionner avec le schéma étendu.
+**Réussite** — Les migrations prévues sont confirmées dans l’historique, les nouvelles tables existent, public, anon et authenticated sont refusés, et service_role possède uniquement les droits attendus. L’application actuellement en production continue de fonctionner avec le schéma étendu.
 
 **Arrêt et retour arrière** — Arrêter en cas de version inattendue, erreur SQL, permission trop large, sauvegarde non restaurable ou incompatibilité avec le code actif. Garder les ajouts de schéma en place lors d’un rollback applicatif. Ne lancer aucun rollback SQL destructif avant export et autorisation.
 
 ### 2. Vérification Vercel et préparation fiscale — propriétaire
 
-**Prérequis** — Quality Gate distant vert pour le SHA final. Aucune promotion de Preview en Production. Vérifier le réglage Git Vercel car la relation automatique entre merge et déploiement Production n’a pas été confirmée par lecture des paramètres du projet.
+**Prérequis** — Quality Gate distant vert pour le SHA final. Aucune promotion de Preview en Production. Le projet observé est lié au dépôt GitHub et ses déploiements Production proviennent de `main`. Vérifier dans les paramètres Vercel si le merge déclenchera le déploiement automatique avant de merger ; les outils en lecture disponibles n’exposent pas ce réglage.
 
-**Action** — Dans les variables du projet Vercel, préparer STRIPE_CHECKOUT_TAX_ENABLED=true pour l’environnement Production uniquement, avant le build qui servira le code. Vérifier les noms et la portée des variables Stripe et du cron sans révéler leurs valeurs. Si d’autres tarifs récurrents doivent ouvrir droit à commission, renseigner STRIPE_AFFILIATE_ELIGIBLE_PRICES avec leurs identifiants Stripe exacts en JSON. Sinon, le prix mensuel configuré reste seul éligible.
+**Action** — Le propriétaire a configuré `STRIPE_CHECKOUT_TAX_ENABLED=true` en Production ; cette valeur a été confirmée sans afficher les secrets. Vérifier que le déploiement construit reprend ce snapshot avant le build qui servira le code. Vérifier les noms et la portée des autres variables Stripe et du cron sans révéler leurs valeurs. Si d’autres tarifs récurrents doivent ouvrir droit à commission, renseigner `STRIPE_AFFILIATE_ELIGIBLE_PRICES` avec leurs identifiants Stripe exacts en JSON. Sinon, le prix mensuel configuré reste seul éligible.
 
 **Réussite** — Les clés live ne sont utilisées qu’en Production, la variable fiscale vaut true dans le snapshot du prochain build Production, les variables Preview ne permettent aucun accès Stripe de test à la base Production et le cron Stripe demeure planifié à 05 h UTC.
 
@@ -172,7 +198,7 @@ Appliquer uniquement les migrations manquantes dans l’ordre 20261215090000 pui
 
 ### 3. Préparation de la destination Stripe — propriétaire
 
-**Prérequis** — Schéma contrôlé et destination existante identifiée. Cette préparation est une lecture seule avant la mise en service.
+**Prérequis** — Schéma contrôlé et destination existante identifiée. Le propriétaire indique que la destination webhook existante a été mise à jour à 14 événements. Cette préparation demeure une lecture seule avant la mise en service ; vérifier la liste et les livraisons sans reconfigurer la destination.
 
 **Action** — Relever le mode live, la version de destination, le secret associé et la liste des événements. Ne rien modifier pendant cette préparation. Comparer les sélections aux 14 événements ci-dessus. Ne supprimer aucun événement d’affiliation. Prévoir d’ajouter un événement manquant seulement après mise en service de la route.
 
