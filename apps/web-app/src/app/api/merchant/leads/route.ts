@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
         lead.campaignTitle,
         lead.goalType,
         lead.prizeLabel,
-        lead.status,
+        lead.status ?? "",
         lead.emailDeliveryStatus ?? "",
         lead.emailSentAt ?? "",
         lead.emailDeliveredAt ?? "",

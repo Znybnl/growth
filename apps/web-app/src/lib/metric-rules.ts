@@ -22,12 +22,12 @@ export function stockState(remaining: number | null, initial: number | null) {
   }
   return "available" as const;
 }
-export function isPendingGain(lead: { prizeId?: string | null; status: string; rewardExpiresAt?: string | null }, now = Date.now()) {
+export function isPendingGain(lead: { prizeId?: string | null; status: string | null; rewardExpiresAt?: string | null }, now = Date.now()) {
   return Boolean(lead.prizeId) && lead.status === "claimed" &&
     (!lead.rewardExpiresAt || Date.parse(lead.rewardExpiresAt) >= now);
 }
 export function effectiveRedemptionDate(
-  lead: { id: string; status: string; createdAt: string; redeemedAt?: string | null },
+  lead: { id: string; status: string | null; createdAt: string; redeemedAt?: string | null },
   events: ReadonlyArray<{ leadId?: string; eventType: string; createdAt: string }>,
 ) {
   if (lead.status !== "redeemed") return undefined;

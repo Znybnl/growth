@@ -3,12 +3,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { LeadStatus } from "@/lib/types";
 
-export function LeadPrizeActions({ leadId, status, hasPrize, isExpired = false }: {
-  leadId: string; status: LeadStatus; hasPrize: boolean; isExpired?: boolean;
+export function LeadPrizeActions({ leadId, status, hasPrize, isExpired = false, contactPending = false }: {
+  leadId: string; status: LeadStatus | null; hasPrize: boolean; isExpired?: boolean; contactPending?: boolean;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  if (contactPending || status === null) return null;
   if (!hasPrize) return <span className="text-sm text-[#7b8496]">Aucun lot</span>;
   async function submit(action: "redeem" | "reset") {
     setPending(true); setError(null);

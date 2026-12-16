@@ -73,8 +73,10 @@ export function gameTypeLabel(gameType: GameType) {
   }
 }
 
-export function leadStatusLabel(status: LeadStatus) {
+export function leadStatusLabel(status: LeadStatus | null) {
   switch (status) {
+    case null:
+      return "";
     case "claimed":
       return "À retirer";
     case "redeemed":

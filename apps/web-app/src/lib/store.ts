@@ -794,7 +794,7 @@ function toLeadRow(lead: Lead): MerchantLeadRow {
     status: normalizedStatus,
     campaignTitle: campaign?.title ?? "Campagne",
     goalType: campaign?.goalType ?? "lead_capture",
-    prizeLabel: lead.prizeId ? prize?.label ?? "Lot inconnu" : "Perdu",
+    prizeLabel: lead.contactPending ? "" : lead.prizeId ? prize?.label ?? "Lot inconnu" : "Perdu",
     prizeUsageConditions: lead.prizeId ? prize?.usageConditions : undefined,
     emailDeliveryStatus: undefined,
     emailSentAt: undefined,
@@ -1703,7 +1703,7 @@ export async function capturePreGameContact(input: {
   const lead: Lead = {
     id: generateId("lead"), campaignId: input.campaignId, firstName: input.firstName, email: input.email,
     marketingConsent: input.marketingConsent, consentTimestamp: input.marketingConsent ? createdAt : undefined,
-    status: "lost", createdAt, actionConfirmed: false, contactPending: true,
+    status: null, createdAt, actionConfirmed: false, contactPending: true,
   };
   store.leads.push(lead);
   capturedContactIds.set(key, lead.id);

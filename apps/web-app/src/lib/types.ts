@@ -650,7 +650,7 @@ export interface Lead {
   redeemedByUserId?: string;
   purchaseVerified?: boolean;
   prizeId?: string;
-  status: LeadStatus;
+  status: LeadStatus | null;
   createdAt: string;
   actionConfirmed: boolean;
   redemptionCode?: string;
@@ -940,7 +940,7 @@ export interface MerchantLeadRow extends Lead {
 
 export type MerchantRecentContact = Pick<
   MerchantLeadRow,
-  "id" | "campaignId" | "campaignTitle" | "firstName" | "email" | "prizeLabel" | "status" | "createdAt"
+  "id" | "campaignId" | "campaignTitle" | "firstName" | "email" | "prizeLabel" | "status" | "createdAt" | "contactPending"
 >;
 
 export type CashierRedemptionStatus =
