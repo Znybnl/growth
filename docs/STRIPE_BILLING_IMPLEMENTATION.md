@@ -6,9 +6,9 @@ Suivi de l’[issue #1007](https://github.com/Znybnl/growth/issues/1007) et de l
 
 ## Conclusion
 
-**La PR n’est pas encore prête à être soumise à l’approbation finale.** Le code candidat a passé les contrôles ciblés locaux, le contrôle TypeScript et le parcours Checkout de test. Le build local s’est arrêté faute d’espace disque. Le premier Quality Gate distant de cette révision a détecté une nouvelle vulnérabilité npm dans semver. Les versions corrigées sont maintenant dans le verrou de dépendances, les audits locaux passent, et le Quality Gate d’après ce correctif reste à terminer. Le précédent SHA de la PR avait réussi les quatre jobs, mais cette preuve ne couvre pas les changements décrits ici.
+**Le code de la PR est prêt pour la validation du propriétaire; le SHA final de la mise à jour documentaire doit encore passer le Quality Gate.** Le SHA de code `bd88e8c5ec2fbc703afc445052e4e2c41be5f965` a réussi les quatre jobs du Quality Gate #1600, dont le build Web, les suites métier, la confidentialité analytics et tous les parcours visuels. L’audit initial avait détecté des versions vulnérables de semver; le verrou a été corrigé vers 6.3.2 et 7.8.6 et les audits passent. La recette complète Checkout Sandbox a également réussi sur le candidat local.
 
-Un push de la branche déclenche aussi une prévisualisation Vercel dans la configuration observée. La branche ne doit donc être poussée qu’après avoir clarifié que cette prévisualisation sans promotion en production est autorisée. Une fois la vérification distante terminée, la PR restera soumise à l’approbation du propriétaire avant toute opération de production.
+La branche existante a été poussée avec l’autorisation du propriétaire; la prévisualisation Vercel est Ready et reste sans promotion en production. La Preview n’a pas servi à la recette Stripe, car son environnement Supabase pointe vers Production et la garde de mode bloque son utilisation avec les clés de test. La présente mise à jour du rapport sera un commit documentaire sur la même PR et son SHA final doit lui aussi réussir les checks avant que la PR soit marquée prête pour revue.
 
 Même après un Quality Gate vert, la mise en production dépendra de contrôles du propriétaire. La base Supabase de production est unique. Son état de migration et sa capacité de restauration n’ont pas pu être confirmés en lecture seule pendant cette intervention.
 
@@ -69,7 +69,7 @@ Le propriétaire a confirmé les résultats précédemment obtenus du parcours C
 
 Cette recette utilisait le stockage local synthétique. Elle ne prouvait pas les écritures sur Supabase distant, les envois Brevo ni PostHog. Elle n’est pas une preuve d’exécution du nouveau SHA.
 
-Le Quality Gate GitHub du SHA 1ba15da712e4edb0ade2c641da60d1cf93fddd04 a réussi ses quatre jobs dans l’exécution [49660694226](https://github.com/Znybnl/growth/actions/runs/49660694226). Ce résultat est historique et devra être remplacé par le contrôle du dernier SHA candidat.
+Le Quality Gate GitHub a réussi ses quatre jobs pour le SHA de code `bd88e8c5ec2fbc703afc445052e4e2c41be5f965` dans l’exécution [#1600](https://github.com/Znybnl/growth/actions/runs/49678427053). Le build et les smoke tests sur serveur compilé, les audits de dépendances, la télémétrie fermée et la couverture analytique ont réussi. Les parcours visuels à 1280 px, mobile, Noël, Halloween et affiliation ont également réussi. Le commit documentaire qui met à jour ce rapport déclenche un contrôle complet sur le SHA final de la PR; le résultat de ce contrôle est consigné dans la PR.
 
 ### Preuves locales sur le candidat
 
@@ -87,11 +87,11 @@ Le Quality Gate GitHub du SHA 1ba15da712e4edb0ade2c641da60d1cf93fddd04 a réussi
 - Le premier audit distant a signalé semver 6.3.1 et 7.8.4/7.8.5, vulnérables selon l’avis npm courant. Le verrou package-lock.json est maintenant limité aux correctifs 6.3.2 et 7.8.6. Les audits production et complet, les 12 tests de politique d’audit et les comparaisons de cache npm restauré/vierge passent sans exception de vulnérabilité.
 - Playwright de l’action administrative de revue, 2 tests réussis à 390 px et 1280 px. La requête est appelée une fois et aucune sortie horizontale n’est constatée. Les captures à 1280 × 720 et 1280 × 600 ont été inspectées.
 - Le script Stripe d’essai de l’assiette a réussi dans le Sandbox avec un tarif récurrent remisé et une ligne annexe. Il a retenu 1 000 centimes sur un total HT de 1 500 centimes. Les objets créés étaient isolés en mode test et le script les a annulés ou archivés. Ce contrôle teste le calcul sur l’API Stripe, pas le parcours hébergé Checkout.
-- Le build local a échoué avec ENOSPC pendant l’écriture du cache Webpack. L’espace libre s’est épuisé. Le cache partiel créé par cet essai a été supprimé dans le worktree isolé. Le Quality Gate distant doit exécuter le build et les deux smoke tests compilés.
-- L’exécution distante 49677585282 a échoué uniquement à l’étape d’audit de dépendances après cette nouvelle vulnérabilité. Les jobs landing, consentement et visuel ont continué. Le commit de correction du verrou déclenche un nouveau Quality Gate qui doit encore valider le build et toutes les suites du job Web.
+- Le build local a échoué avec ENOSPC pendant l’écriture du cache Webpack. Le cache partiel a été supprimé dans le worktree isolé. Le build distant et les deux smoke tests sur le serveur compilé ont ensuite réussi dans le job source du Quality Gate #1600.
+- L’exécution distante [#1599](https://github.com/Znybnl/growth/actions/runs/49677585282) a échoué uniquement à l’étape d’audit de dépendances après la détection des versions de semver vulnérables. Le verrou corrigé a été audité sans exception; le Quality Gate #1600 a ensuite réussi 4 jobs sur 4 sur le SHA de code.
 - Le contrôle optionnel de configuration OTLP s’est arrêté faute de sa configuration privée locale. Aucune clé PostHog personnelle n’a été fournie et aucune requête ni capture PostHog n’a été effectuée. Ce contrôle n’est pas un job du Quality Gate.
 
-Les autres parcours Okado n’ont pas été rejoués localement. Les jobs visuels, analytiques, Web et landing du Quality Gate distant couvrent les régressions correspondantes. Le contrôle final distant n’a pas encore été déclenché sur ce candidat.
+Les autres parcours Okado n’ont pas tous été rejoués localement. Les jobs visuels, analytiques, Web et landing du Quality Gate distant couvrent les régressions correspondantes. Le dernier parcours Checkout a utilisé le stockage local synthétique; aucun test n’a écrit dans Supabase Production ni appelé Brevo ou PostHog.
 
 ## Configuration et événements Stripe
 
