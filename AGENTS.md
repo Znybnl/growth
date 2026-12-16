@@ -49,11 +49,14 @@ Pour une petite correction déjà parfaitement définie, l'implémentation direc
 
 Il n'existe pas à ce jour d'environnement de préproduction autonome. La prévisualisation d'un jeu est une fonctionnalité produit isolée, et non un environnement de déploiement.
 
-## Vérification des accès Supabase
+## Vérification des accès locaux et Supabase
 
-- Avant de conclure qu'une investigation Supabase est bloquée, vérifier les variables server-side présentes dans `apps/web-app/.env.local` du workspace principal. Un worktree isolé peut ne pas contenir ce fichier ; cela ne prouve pas que les accès du workspace soient absents.
-- Pour une lecture de production explicitement demandée, charger `NEXT_PUBLIC_SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` depuis cet environnement côté serveur, puis confirmer que l'URL désigne bien le projet attendu et non les variables `OKADO_REHEARSAL_SUPABASE_*`.
-- Limiter l'investigation à des lectures nécessaires, ne jamais afficher/copier les valeurs des variables et éviter de publier des données personnelles ou des identifiants de campagne dans les logs, Issues ou PR. Toute écriture reste soumise à une autorisation distincte.
+- Avant d'affirmer qu'un service ou un environnement est inaccessible, vérifier les variables pertinentes dans `apps/web-app/.env.local` du workspace principal, et pas seulement l'environnement du processus ou le worktree isolé. Un worktree peut ne pas contenir le fichier local ; cela ne prouve pas l'absence d'accès dans le workspace.
+- Commencer par vérifier les noms et la présence des variables sans afficher leur contenu. Ne jamais imprimer, copier dans le chat, journaliser ou committer les valeurs de `.env*`.
+- Distinguer les capacités : `NEXT_PUBLIC_SUPABASE_URL` avec `SUPABASE_SERVICE_ROLE_KEY` permet des lectures ciblées via l'API Supabase, mais ne fournit pas une connexion PostgreSQL directe ni l'accès à la gestion des sauvegardes. Un export avec `pg_dump` requiert une URL PostgreSQL comme `SUPABASE_DB_URL` ou un accès CLI adapté ; ne jamais utiliser une clé `SERVICE_ROLE` comme mot de passe PostgreSQL.
+- Pour tout accès disponible, confirmer la cible à partir de métadonnées non secrètes et effectuer une requête minimale non modificatrice si cela répond à la demande. Une variable présente ne prouve pas que son credential fonctionne : distinguer explicitement credential absent, cible inconnue et échec d'authentification (par exemple HTTP 401). Ne pas résumer ces états par « aucun accès ».
+- Pour une lecture de Production explicitement demandée, charger les variables côté serveur, confirmer que l'URL désigne le projet Production documenté et exclure les variables `OKADO_REHEARSAL_SUPABASE_*`. Limiter la lecture au besoin et ne pas publier de données personnelles ou d'identifiants de campagne dans les logs, Issues ou PR.
+- Toute écriture, migration, restauration ou modification de configuration reste soumise à une autorisation distincte.
 
 ## Changements sensibles
 
