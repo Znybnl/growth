@@ -2712,7 +2712,10 @@ export const getMerchantSupportOverview = cache(async function getMerchantSuppor
   const campaignTitleById = new Map(campaigns.map((item) => [item.campaign.id, item.campaign.title]));
 
   const pendingClaims: MerchantSupportOverview["pendingClaims"] = leads
-    .filter((lead) => lead.status === "claimed" && lead.redemptionCode)
+    .filter(
+      (lead): lead is Lead & { status: "claimed" } =>
+        lead.status === "claimed" && Boolean(lead.redemptionCode),
+    )
     .slice(0, 30)
     .map((lead) => ({
       leadId: lead.id,
