@@ -88,8 +88,8 @@ import {
   isCampaignSetupNetworkFailure,
   isDuplicateCampaignSetupError,
 } from "@/lib/campaign-setup-errors";
-import { beautyWheelFontOptions, beautyWheelLogoColor, beautyWheelTheme, isBeautyIndustry, isBeautyWheelTemplate } from "@/lib/beauty-wheel-themes";
-import { christmasWheelPalette, christmasWheelTheme, isChristmasWheelPaletteTemplate } from "@/lib/christmas-wheel-themes";
+import { beautyWheelDefaultBackground, beautyWheelFontOptions, beautyWheelLogoColor, beautyWheelTheme, isBeautyIndustry, isBeautyWheelTemplate } from "@/lib/beauty-wheel-themes";
+import { christmasWheelDefaultBackground, christmasWheelPalette, christmasWheelTheme, isChristmasWheelPaletteTemplate, isChristmasWheelTemplate } from "@/lib/christmas-wheel-themes";
 import { isTravelWheelTemplate, travelWheelTheme } from "@/lib/travel-wheel-themes";
 import { halloweenScratchTemplate, isHalloweenFixedPalette } from "@/lib/halloween-scratch-template";
 import { beautyScratchTemplate, scratchVisualTheme, isBeautyScratchTemplate, isImmersiveScratchTemplate } from "@/lib/beauty-scratch-templates";
@@ -112,6 +112,7 @@ import {
   defaultScratchTemplateForIndustry,
   defaultScratchTextColor,
   defaultScratchLogoColor,
+  scratchTemplateDefaultBackground,
   scratchTemplateDefaultPrimaryColor,
   scratchTemplateUsesFixedPrimaryColor,
   campaignSubtitleForGameTypeChange,
@@ -948,6 +949,16 @@ export function CampaignWizard({
       actions: createAdminWizardActions(merchant),
     };
   });
+  const selectedTemplateId = draft.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
+  const selectedBackground = draft.presentation.background;
+  const nativeBackground = selectedBackground.mode === "gradient" || (selectedBackground.mode === "image" && selectedBackground.imageUrl)
+    ? undefined
+    : draft.gameType === "wheel"
+      ? beautyWheelDefaultBackground(selectedTemplateId, selectedBackground)
+        ?? (isChristmasWheelTemplate(selectedTemplateId) ? christmasWheelDefaultBackground(selectedTemplateId, { color: selectedBackground.color }) : null)
+        ?? undefined
+      : scratchTemplateDefaultBackground(selectedTemplateId, selectedBackground)
+        ?? beautyScratchTemplate(selectedTemplateId)?.background;
   const stockBaseline = useRef(new Map(initialCampaign?.prizes.map((prize) => [prize.id, prize.remainingQuantity])));
   const [stepIndex, setStepIndex] = useState(0);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -1838,7 +1849,7 @@ export function CampaignWizard({
               {draft.id ? <>
                 <DropdownMenuItem onSelect={() => setDiffusionQrOpen(true)}>QR code de diffusion</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setQrPreviewOpen(true)}>QR code de prévisualisation</DropdownMenuItem>
-                <DropdownMenuItem asChild><Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/visuals`} prefetch={false}>Supports visuels</Link></DropdownMenuItem>
+                <DropdownMenuItem className="gap-2" asChild><Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/visuals`} prefetch={false}><ImageIcon className="h-4 w-4" aria-hidden="true" /> Supports visuels</Link></DropdownMenuItem>
                 <DropdownMenuItem className="gap-2" asChild>
                   <Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false}>
                     <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
@@ -1846,7 +1857,7 @@ export function CampaignWizard({
                 </DropdownMenuItem>
                 {!adminSaveEndpoint ? <DropdownMenuItem className="gap-2" asChild>
                   <Link href={`/campaigns/${encodeURIComponent(draft.id)}/email`} prefetch={false}>
-                    <Mail className="h-4 w-4" aria-hidden="true" /> Modifier l’e-mail de gain
+                    <Mail className="h-4 w-4" aria-hidden="true" /> Email de gain
                   </Link>
                 </DropdownMenuItem> : null}
               </> : null}
@@ -1871,7 +1882,7 @@ export function CampaignWizard({
                   <QrCode className="h-4 w-4" aria-hidden="true" /> QR code
                 </button>
                 <AdminCampaignQrDownload campaignId={draft.id} isActive={draft.isActive} />
-                <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/visuals`} prefetch={false} className="okado-secondary-action px-4 text-sm">Supports visuels</Link>
+                <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/visuals`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm"><ImageIcon className="h-4 w-4" aria-hidden="true" /> Supports visuels</Link>
                 <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
                   <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
                 </Link>
@@ -1895,12 +1906,12 @@ export function CampaignWizard({
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <Link href={`/campaigns/${draft.id}/visuals`} prefetch={false} className="okado-secondary-action px-4 text-sm">Supports visuels</Link>
+                <Link href={`/campaigns/${draft.id}/visuals`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm"><ImageIcon className="h-4 w-4" aria-hidden="true" /> Supports visuels</Link>
                 <Link href={`/campaigns/${draft.id}/poster`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
                   <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
                 </Link>
                 <Link href={`/campaigns/${draft.id}/email`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
-                  <Mail className="h-4 w-4" aria-hidden="true" /> Modifier l&apos;e-mail de gain
+                  <Mail className="h-4 w-4" aria-hidden="true" /> Email de gain
                 </Link>
               </>}
               {adminSaveEndpoint && !draft.isActive ? <p className="basis-full text-xs text-ash">Le QR de diffusion n’ouvre le jeu qu’après sa publication.</p> : null}
@@ -1970,10 +1981,10 @@ export function CampaignWizard({
                   onClick={() => canAccessStep && setStepIndex(index)}
                   disabled={!canAccessStep}
                   aria-current={active ? "step" : undefined}
-                  className={`flex w-full items-start gap-2 rounded-[4px] px-2 py-3 text-left transition ${active ? "bg-deep-plum text-white" : visited ? "text-[#18864b] hover:bg-purple-haze" : "text-[#a0a9b9]"}`}
+                  className={`flex w-full ${wizardLayout === "compact" ? "items-center" : "items-start"} gap-2 rounded-[4px] px-2 py-3 text-left transition ${active ? "bg-deep-plum text-white" : visited ? "text-[#18864b] hover:bg-purple-haze" : "text-[#a0a9b9]"}`}
                 >
                   <span
-                    className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-[10px] font-bold ${active ? "bg-white text-aubergine" : complete ? "bg-[#e9f8ec] text-[#18864b]" : visited ? "bg-purple-haze text-aubergine" : "bg-[#f2f4f7]"}`}
+                    className={`${wizardLayout === "compact" ? "" : "mt-0.5"} flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-[10px] font-bold ${active ? "bg-white text-aubergine" : complete ? "bg-[#e9f8ec] text-[#18864b]" : visited ? "bg-purple-haze text-aubergine" : "bg-[#f2f4f7]"}`}
                   >
                     {complete ? <Check className="h-3.5 w-3.5" /> : item.number}
                   </span>
@@ -2563,6 +2574,7 @@ export function CampaignWizard({
                       <span className="mt-1 block text-xs leading-5 text-[#716b78]">Le participant ne peut pas utiliser son gain le jour où il joue.</span>
                     </span>
                   </label>
+                  <p className="text-sm leading-6 text-[#716b78]">Activez la relance avant expiration dans la section E-mails aux gagnants de <a href="/account#account-user" target="_blank" rel="noopener noreferrer" className="font-semibold text-aubergine underline">Mon compte</a>.</p>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block text-sm">
                       <span className="mb-2 block font-semibold text-[#242126]">Durée de validité du gain (jours)</span>
@@ -2647,8 +2659,9 @@ export function CampaignWizard({
                  id="wizard-appearance-background-panel"
                  contentId="wizard-appearance-background"
                  title="Arrière-plan"
-                summary={draft.presentation.background.mode === "gradient" ? <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Dégradé ${draft.presentation.background.gradient?.primaryColor ?? "#F4E9FF"} vers ${draft.presentation.background.gradient?.secondaryColor ?? "#FFFFFF"}`} className="size-4 rounded-full border border-[#dbe3ed]" style={{ backgroundImage: userBackgroundGradientStyle(draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT) }} />Dégradé</span> : draft.presentation.background.mode === "image" ? draft.presentation.background.imageUrl ? `Image${(draft.presentation.background.darkenPercent ?? 0) > 0 ? ` · Assombrissement ${draft.presentation.background.darkenPercent}%` : ""}` : "Aucune image sélectionnée" : <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Couleur unie ${draft.presentation.background.color}`} className="size-4 rounded-full border border-[#cbd5e1]" style={{ backgroundColor: draft.presentation.background.color }} />Couleur unie</span>}
+                summary={nativeBackground ? "Image de fond du modèle" : draft.presentation.background.mode === "gradient" ? <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Dégradé ${draft.presentation.background.gradient?.primaryColor ?? "#F4E9FF"} vers ${draft.presentation.background.gradient?.secondaryColor ?? "#FFFFFF"}`} className="size-4 rounded-full border border-[#dbe3ed]" style={{ backgroundImage: userBackgroundGradientStyle(draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT) }} />Dégradé</span> : draft.presentation.background.mode === "image" ? draft.presentation.background.imageUrl ? `Image${(draft.presentation.background.darkenPercent ?? 0) > 0 ? ` · Assombrissement ${draft.presentation.background.darkenPercent}%` : ""}` : "Aucune image sélectionnée" : <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Couleur unie ${draft.presentation.background.color}`} className="size-4 rounded-full border border-[#cbd5e1]" style={{ backgroundColor: draft.presentation.background.color }} />Couleur unie</span>}
                >
+                 {nativeBackground ? <div className="mb-4 flex items-center gap-3" data-testid="wizard-template-background"><div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-fog"><Image src={nativeBackground} alt="" width={64} height={80} className="h-full w-full object-cover" /></div><p className="text-sm text-[#526078]"><span className="block font-semibold text-carbon">Image de fond du modèle</span>Cette image est utilisée par défaut. Choisissez un autre fond ci-dessous pour la remplacer.</p></div> : null}
                  {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <p className="text-sm text-[#526078]">Décor Halloween et palette fixes. Le logo, les textes, leurs tailles et espacements restent personnalisables.</p> : <>
                    <div className="okado-segmented-control inline-flex w-full rounded-[var(--okado-radius-control)] border border-[#dbe3ed] bg-[#f7f9fc] p-1 sm:w-auto" role="group" aria-label="Type de fond">
                      {([{ value: "color", label: "Couleur" }, { value: "gradient", label: "Dégradé" }, { value: "image", label: "Image" }] as const).map((mode) => <button key={mode.value} type="button" aria-pressed={draft.presentation.background.mode === mode.value} onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value, ...(mode.value === "gradient" ? { gradient: draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT } : {}) } } })} className={`min-h-10 min-w-0 flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition sm:flex-none sm:px-5 ${draft.presentation.background.mode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-[#526078] hover:bg-white"}`}>{mode.label}</button>)}
