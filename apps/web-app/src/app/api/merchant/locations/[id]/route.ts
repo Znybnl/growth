@@ -23,6 +23,9 @@ export async function DELETE(
       return NextResponse.json({ error: "Workspace introuvable." }, { status: 409 });
     }
     const { id } = await params;
+    if (!session.locations.some(({ merchant }) => merchant.id === id)) {
+      return NextResponse.json({ error: "Accès à ce site refusé." }, { status: 403 });
+    }
     const merchant = await archiveMerchantLocation({
       workspaceId: session.workspace.id,
       merchantUserId: session.user.id,

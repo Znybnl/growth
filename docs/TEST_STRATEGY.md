@@ -4,6 +4,10 @@
 
 La fixture de développement calcule ses échéances d’essai et d’expiration par rapport à la date de la requête ; les scénarios ne changent donc pas d’état lorsque le calendrier avance. `dashboard-activation.spec.ts` conserve les assertions de priorité du QR de diffusion, vérifie les états essai et accès expiré et produit des captures avec le cadre marchand à 1280 × 720 et 390 × 844. Les règles de facturation et données de production ne sont pas modifiées.
 
+## Permissions marchandes — #1019
+
+`test:merchant-permissions` vérifie les refus, les rôles relus, les deux workspaces et le diagnostic SQL avec données synthétiques. `test:gain-notifications` teste aussi la migration, les restrictions de fonctions privées et son rollback. `e2e/merchant-workspace-access.spec.ts` contrôle les messages de refus et le sélecteur avec le cadre marchand à 1280 × 720 et sur mobile. Les captures sont à inspecter par une personne ; le succès des assertions ne constitue pas une validation visuelle.
+
 ## Supports visuels — #990 (complément de #972)
 
 `test:visual-supports` vérifie les SVG portrait et carré, leurs dimensions,

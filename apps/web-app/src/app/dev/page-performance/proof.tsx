@@ -12,10 +12,11 @@ function Probe() {
 }
 
 // Synthetic data only. This route is unavailable in production.
-export function PerformanceProof({ children, initialAlerts, delayInitialAlerts }: {
+export function PerformanceProof({ children, initialAlerts, delayInitialAlerts, multipleWorkspaces }: {
   children?: ReactNode;
   initialAlerts?: Promise<MerchantAlerts | null>;
   delayInitialAlerts?: boolean;
+  multipleWorkspaces?: boolean;
 }) {
   const [site, setSite] = useState("demo");
   const [mounted, setMounted] = useState(false);
@@ -34,7 +35,7 @@ export function PerformanceProof({ children, initialAlerts, delayInitialAlerts }
   return <MerchantShell merchant={merchant} initialAlerts={site === "demo" ? snapshot : undefined}
     user={{id:"performance-proof",merchantId:"demo",firstName:"Camille",lastName:"Démo",
       email:"camille@example.test",password:"",createdAt:merchant.createdAt}}
-    locations={[{merchant,role:"owner"}]} activeLocationId={site} isSaasAdmin={false}>
+    locations={[{merchant,role:"owner"}, ...(multipleWorkspaces ? [{merchant:{...merchant,id:"second-workspace",companyName:"Second commerce"},role:"cashier" as const}] : [])]} activeLocationId={site} isSaasAdmin={false}>
     {children ?? <>
     <h1>Vérification des alertes partagées</h1>
     <Probe />
