@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     // The authenticated session already contains the locations accessible to
     // the user. Reusing it avoids querying the workspace and every location a
     // second time before setting the cookie.
-    const allowed = session.locations.some(({ merchant }) => merchant.id === locationId);
+    const allowed = session.switchableLocations.some(({ merchant }) => merchant.id === locationId);
     if (!allowed) return NextResponse.json({ error: "Accès à ce site refusé." }, { status: 403 });
     const response = NextResponse.json({ locationId });
     response.cookies.set("okado_active_location", locationId, {

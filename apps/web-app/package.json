@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:merchant-permissions": "node --experimental-strip-types --test src/lib/merchant-permissions-api.test.mjs src/lib/merchant-permissions-diagnostic.test.mjs src/lib/page-performance.test.mjs",
     "test:affiliates": "node --test src/lib/affiliate-accounts.test.mjs src/lib/affiliate-accounts-sql.test.mjs",
     "test:brevo-event-retries": "node --experimental-strip-types --test src/lib/brevo-event-retry-policy.test.mjs src/lib/brevo-event-retries-sql.test.mjs src/lib/brevo-event-retry-route.test.mjs src/lib/brevo-event-worker.test.mjs",
     "dev": "next dev",

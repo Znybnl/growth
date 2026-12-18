@@ -24,6 +24,8 @@ export function SignInForm() {
     if (reason === "session-expired") {
       return "Votre session a expiré pour des raisons de sécurité. Reconnectez-vous pour continuer.";
     }
+    if (reason === "access-unavailable") return "Accès temporairement indisponible. Réessayez plus tard.";
+    if (reason === "access-assistance") return "Votre accès nécessite une vérification. Contactez l’assistance.";
     return searchParams.get("error") === "google_oauth"
       ? reason || "La connexion Google a échoué. Vérifiez la configuration Supabase / Google puis réessayez."
       : null;

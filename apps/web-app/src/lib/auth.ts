@@ -3,7 +3,7 @@ import { cache } from "react";
 import { measureServerStage } from "@/lib/server-performance";
 import { cookies } from "next/headers";
 
-import { readMerchantReplayIdentity, resolveMerchantSessionFromAuthUser } from "@/lib/merchant-account-repository";
+import { MerchantAccessError, readMerchantReplayIdentity, resolveMerchantSessionFromAuthUser } from "@/lib/merchant-account-repository";
 import {
   SESSION_INACTIVITY_MS,
   SESSION_LAST_ACTIVITY_COOKIE,
@@ -77,6 +77,16 @@ export async function requireAuthenticatedSession() {
   const session = await getAuthenticatedSession();
 
   if (!session) {
+    const auth = await getValidatedMerchantAuth();
+    if (auth) {
+      let reason = "access-unavailable";
+      try {
+        await resolveMerchantSessionFromAuthUser(auth.user, auth.activeLocationId);
+      } catch (error) {
+        if (error instanceof MerchantAccessError && error.reason !== "unavailable") reason = "access-assistance";
+      }
+      redirect(`/connexion?reason=${reason}`);
+    }
     redirect("/connexion");
   }
 
