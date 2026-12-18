@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" fill="none">
+  <title>Illustration éditoriale des contacts et des états de consentement</title>
+  <!-- Fond transparent : les formes s'intègrent à la carte vert doux. -->
+  <path d="M113 101C167 32 279 17 380 36C491 57 608 34 658 133C717 250 624 388 499 403C378 417 300 368 206 385C94 404 34 327 48 231C55 180 77 146 113 101Z" fill="#CBB5FA"/>
+  <path d="M68 290C104 347 157 370 229 354" stroke="#F0E9FC" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M68 310C104 367 157 390 229 374" stroke="#F0E9FC" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+  <!-- Fenêtre principale et ombres vectorielles -->
+  <rect x="99" y="72" width="540" height="318" rx="25" fill="#211326" opacity=".09"/>
+  <rect x="94" y="65" width="540" height="318" rx="25" fill="#211326" opacity=".05"/>
+  <rect x="85" y="52" width="540" height="318" rx="25" fill="#FFFFFF"/>
+  <!-- Bandeau de liste -->
+  <path d="M110 52H600Q625 52 625 77V117H85V77Q85 52 110 52Z" fill="#211326"/>
+  <circle cx="122" cy="85" r="17" fill="#DFFF65"/>
+  <g stroke="#211326" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="122" cy="81" r="4"/><path d="M114 94V92C114 87 130 87 130 92V94"/>
+  </g>
+  <rect x="151" y="75" width="105" height="8" rx="4" fill="#FFFFFF"/>
+  <rect x="151" y="91" width="66" height="5" rx="2.5" fill="#CBB5FA"/>
+  <g fill="#CBB5FA"><circle cx="573" cy="85" r="3"/><circle cx="586" cy="85" r="3"/><circle cx="599" cy="85" r="3"/></g>
+  <!-- Trois contacts anonymes : aucune identité ni donnée chiffrée. -->
+  <g transform="translate(0 0)">
+    <circle cx="128" cy="157" r="23" fill="#F0E9FC"/>
+    <g fill="#7951AC"><circle cx="128" cy="151" r="6"/><path d="M116 170V167C116 157 140 157 140 167V170Z"/></g>
+    <rect x="164" y="145" width="116" height="8" rx="4" fill="#211326"/>
+    <rect x="164" y="161" width="80" height="5" rx="2.5" fill="#B8A7C6"/>
+    <rect x="323" y="148" width="87" height="7" rx="3.5" fill="#B8A7C6"/>
+    <circle cx="565" cy="157" r="14" fill="#D9EF98"/>
+    <path d="M558 157L563 162L572 151" stroke="#36582E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M110 194H600" stroke="#EDE6F2" stroke-width="1.5"/>
+  <g transform="translate(0 76)">
+    <circle cx="128" cy="157" r="23" fill="#F5E3ED"/>
+    <g fill="#A35985"><circle cx="128" cy="151" r="6"/><path d="M116 170V167C116 157 140 157 140 167V170Z"/></g>
+    <rect x="164" y="145" width="94" height="8" rx="4" fill="#211326"/>
+    <rect x="164" y="161" width="112" height="5" rx="2.5" fill="#B8A7C6"/>
+    <rect x="323" y="148" width="71" height="7" rx="3.5" fill="#B8A7C6"/>
+  </g>
+  <path d="M110 270H600" stroke="#EDE6F2" stroke-width="1.5"/>
+  <g transform="translate(0 152)">
+    <circle cx="128" cy="157" r="23" fill="#E7F1CC"/>
+    <g fill="#55703B"><circle cx="128" cy="151" r="6"/><path d="M116 170V167C116 157 140 157 140 167V170Z"/></g>
+    <rect x="164" y="145" width="126" height="8" rx="4" fill="#211326"/>
+    <rect x="164" y="161" width="69" height="5" rx="2.5" fill="#B8A7C6"/>
+    <rect x="323" y="148" width="79" height="7" rx="3.5" fill="#B8A7C6"/>
+  </g>
+  <!-- Fenêtre flottante : deux états, sans faux interrupteur interactif. -->
+  <rect x="415" y="224" width="286" height="174" rx="22" fill="#211326" opacity=".15"/>
+  <rect x="407" y="217" width="286" height="174" rx="22" fill="#211326" opacity=".06"/>
+  <rect x="398" y="207" width="286" height="174" rx="22" fill="#FAF7F2" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="422" y="227" width="103" height="7" rx="3.5" fill="#211326"/>
+  <rect x="419" y="245" width="244" height="53" rx="12" fill="#E6F1C5"/>
+  <circle cx="446" cy="271.5" r="16" fill="#D9EF98"/>
+  <path d="M438 271L444 277L455 265" stroke="#36582E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="474" y="263" width="126" height="7" rx="3.5" fill="#34472D"/>
+  <rect x="474" y="278" width="85" height="5" rx="2.5" fill="#869B68"/>
+  <rect x="419" y="308" width="244" height="53" rx="12" fill="#F0E9FC"/>
+  <circle cx="446" cy="334.5" r="16" fill="#E1D2F4"/>
+  <path d="M438 334.5H454" stroke="#59466F" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="474" y="326" width="105" height="7" rx="3.5" fill="#59466F"/>
+  <rect x="474" y="341" width="132" height="5" rx="2.5" fill="#AE9BC6"/>
+  <!-- Signatures graphiques discrètes -->
+  <path d="M665 66Q669 85 688 89Q669 93 665 112Q661 93 642 89Q661 85 665 66Z" fill="#6C00F6"/>
+  <path d="M43 125V149M31 137H55" stroke="#49128C" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="708" cy="186" r="5" fill="#6C00F6"/>
+</svg>
