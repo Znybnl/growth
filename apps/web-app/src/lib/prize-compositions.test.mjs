@@ -19,7 +19,7 @@ test("catalogue : chaque secteur conserve ses suggestions, y compris les alias r
  assert.deepEqual(filterCatalogForIndustry([hotel], "Agences de voyage"), []);
 });
 const contexts = [
- ...INDUSTRY_OPTIONS.filter(industry => industry !== "Beauté" && industry !== "Agences de voyage").map(industry => ({ industry })),
+ ...INDUSTRY_OPTIONS.filter(industry => industry !== "Beauté" && industry !== "Agences de voyage" && industry !== "Fleuriste").map(industry => ({ industry })),
  ...BEAUTY_SUBSECTOR_OPTIONS.map(industrySubsector => ({ industry: "Beauté", industrySubsector })),
  ...RESTAURANT_TYPE_OPTIONS.map(restaurantType => ({ industry: "Restauration", restaurantType })),
 ];
@@ -55,6 +55,7 @@ test("tous les secteurs/types connus, aliases et anciens Beauty",()=>{
  assert.equal(recipes.length,12);
  assert.deepEqual(Object.keys(restaurantCompositionVariants).sort(),[...RESTAURANT_TYPE_OPTIONS].sort());
  assert.deepEqual(buildPrizeCompositions(catalog,{industry:"Agences de voyage"}),[]);
+ assert.deepEqual(buildPrizeCompositions(catalog,{industry:"Fleuriste"}),[]);
  for(const industrySubsector of [undefined,"Institut & soins","Ongles & cils","Massage & spa"])
   assert.equal(buildPrizeCompositions(catalog,{industry:"Beauté",industrySubsector}).length,3);
  assert.deepEqual(buildPrizeCompositions(catalog,{industry:"Inconnu"}),[]);
