@@ -13,13 +13,13 @@ export function SeasonalScratchThumbnail({ templateId, card = false }: { templat
   const brushClipPath = isFestiveBrush ? SMOOTH_FESTIVE_BRUSH_CLIP_PATH : BRUSH_CLIP_PATH;
   return <div aria-hidden="true" data-testid={`scratch-template-thumbnail-${templateId}`} style={{ position: "relative" }} className={`relative flex items-center justify-center overflow-hidden p-2 ${card ? "h-full" : "mb-3 h-[148px] rounded-xl"}`}>
     <Image src={theme.background} alt="" fill sizes="240px" className="object-cover" />
-      <div style={{ position: "relative" }} className={`relative flex flex-col items-center overflow-hidden rounded-xl border border-white/70 px-2 pb-2 pt-3 text-center shadow-lg ${card ? "h-[82%] w-[62%]" : "h-[144px] w-[96px]"}`}>
+      <div style={{ position: "relative" }} className={`relative flex flex-col items-center overflow-hidden px-2 pb-2 pt-3 text-center ${card ? "h-full w-full" : "h-[144px] w-[96px] rounded-xl border border-white/70 shadow-lg"}`}>
       <Image src={theme.background} alt="" fill sizes="96px" className="object-cover" />
       <div className="relative z-10 flex h-full min-h-0 w-full flex-col items-center" style={{ color: theme.text }}>
         <span data-testid="template-sample-brand" className={`font-cormorant ${card ? galleryMetrics.brand : "text-[6px]"}`} style={{ color: theme.logo }}>Votre établissement</span>
         <span data-testid="template-sample-copy" className={card ? "flex min-h-0 w-full flex-1 flex-col items-center justify-center" : "contents"}>
-          <span data-testid="template-sample-heading" className={`${theme.fontClass} max-w-full ${card ? galleryMetrics.ticketTitle : "mt-2 text-[13px] leading-[.96]"}`}>{card ? "JOUEZ & GAGNEZ" : theme.sampleHeadline}</span>
-          {halloween ? <Image data-testid="template-sample-subtitle-art" src="/images/templates/halloween-gold/wordmark-v3.webp" alt="" width={900} height={196} className={`${card ? "mt-2" : "mt-1"} h-auto w-[74px]`} /> : <span data-testid="template-sample-subtitle" className={`max-w-full font-cormorant leading-tight ${card ? galleryMetrics.ticketSubtitle : "mt-1 text-[5px]"}`}>{theme.sampleSubline}</span>}
+          <span data-testid="template-sample-heading" className={`${theme.fontClass} max-w-full ${card ? galleryMetrics.wheelTitle : "mt-2 text-[13px] leading-[.96]"}`}>{card ? "JOUEZ & GAGNEZ" : theme.sampleHeadline}</span>
+          {halloween ? <Image data-testid="template-sample-subtitle-art" src="/images/templates/halloween-gold/wordmark-v3.webp" alt="" width={900} height={196} className={`${card ? "mt-2" : "mt-1"} h-auto w-[74px]`} /> : <span data-testid="template-sample-subtitle" className={`max-w-full font-cormorant leading-tight ${card ? galleryMetrics.wheelSubtitle : "mt-1 text-[5px]"}`}>{theme.sampleSubline}</span>}
         </span>
         <span
           data-testid={card ? "template-sample-ticket" : undefined}

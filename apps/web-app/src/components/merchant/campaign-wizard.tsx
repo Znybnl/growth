@@ -318,7 +318,7 @@ const TEMPLATE_GALLERY_LABELS: Partial<Record<GamePageTemplateId, string>> = {
   "cosmic-orbit": "Orbit néon",
   "sunburst-festival": "Soleil pop",
   "scratch-vault": "Coffre néon",
-  "scratch-coral": "Corail joyeux",
+  "scratch-coral": "Corail",
   "scratch-lilac": "Cadeau lilas",
   "scratch-confetti": "Carte confettis",
   "scratch-sunburst": "Rayons soleil",
@@ -394,7 +394,7 @@ function createWizardDraft(merchant: Merchant): WizardDraft {
       background: { mode: "color", color: defaultTravelTheme?.background ?? beautyTheme?.background ?? "#ffffff", imageUrl: "" },
       heading: {
         textColor: defaultTravelTheme?.text ?? beautyTheme?.text ?? "#1f2937",
-        fontSizePx: 40,
+        fontSizePx: 44,
         fontFamily: defaultTravelTheme ? "dm-sans" : beautyTheme?.font ?? "fredoka",
         fontWeight: 600,
         align: "center",
@@ -411,6 +411,7 @@ function createWizardDraft(merchant: Merchant): WizardDraft {
         blockSpacingPx: DEFAULT_WHEEL_SPACING_PX,
         templateId: defaultTemplateId,
         wheelSubtitle: "Tournez la roue pour tenter de gagner de nombreuses surprises !",
+        scratchSubtitle: "Grattez pour tenter de gagner de nombreuses surprises !",
         subtitleSpacingPx: defaultWheelSubtitleSpacingForTemplate(DEFAULT_GAME_PAGE_TEMPLATE_ID),
       },
       wheel,
@@ -896,6 +897,7 @@ function WizardBackgroundLibraryDialog({
                 key={item.id}
                 type="button"
                 onClick={() => { onSelect(item); onClose(); }}
+                aria-pressed={selectedImageUrl === item.imageUrl}
                 className={`cursor-pointer overflow-hidden rounded-[12px] border text-left ${selectedImageUrl === item.imageUrl ? "border-aubergine ring-2 ring-lavender-mist/70" : "border-fog"}`}
               >
                 <div className="relative aspect-[4/3]">
@@ -949,6 +951,7 @@ export function CampaignWizard({
       actions: createAdminWizardActions(merchant),
     };
   });
+  const [backgroundColorOverride, setBackgroundColorOverride] = useState<string | null>(null);
   const selectedTemplateId = draft.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
   const selectedBackground = draft.presentation.background;
   const nativeBackground = selectedBackground.mode === "gradient" || (selectedBackground.mode === "image" && selectedBackground.imageUrl)
@@ -959,6 +962,8 @@ export function CampaignWizard({
         ?? undefined
       : scratchTemplateDefaultBackground(selectedTemplateId, selectedBackground)
         ?? beautyScratchTemplate(selectedTemplateId)?.background;
+  const effectiveBackgroundMode = nativeBackground && backgroundColorOverride !== selectedTemplateId ? "image" : selectedBackground.mode;
+  const effectiveBackgroundImageUrl = selectedBackground.mode === "image" ? selectedBackground.imageUrl : nativeBackground;
   const stockBaseline = useRef(new Map(initialCampaign?.prizes.map((prize) => [prize.id, prize.remainingQuantity])));
   const [stepIndex, setStepIndex] = useState(0);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -1228,7 +1233,7 @@ export function CampaignWizard({
             fontSizePx: templateId === "rose-institut" && [34, 40, 42].includes(current.presentation.heading.fontSizePx)
               ? DEFAULT_WHEEL_HEADING_FONT_SIZE_PX
               : current.presentation.heading.fontSizePx,
-            fontFamily: remembered?.headingFontFamily ?? (current.gameType === "scratch"
+            fontFamily: remembered?.headingFontFamily ?? (!initialCampaign && ["restaurant-pop", "signature-glossy", "scratch-vault", "scratch-coral", "scratch-lilac"].includes(templateId) ? "poppins" : current.gameType === "scratch"
               ? defaultScratchTemplateFont(templateId) ?? current.presentation.heading.fontFamily
               : templateId === "rose-institut"
                 ? DEFAULT_ROSE_INSTITUT_HEADING_FONT_FAMILY
@@ -2659,20 +2664,20 @@ export function CampaignWizard({
                  id="wizard-appearance-background-panel"
                  contentId="wizard-appearance-background"
                  title="Arrière-plan"
-                summary={nativeBackground ? "Image de fond du modèle" : draft.presentation.background.mode === "gradient" ? <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Dégradé ${draft.presentation.background.gradient?.primaryColor ?? "#F4E9FF"} vers ${draft.presentation.background.gradient?.secondaryColor ?? "#FFFFFF"}`} className="size-4 rounded-full border border-[#dbe3ed]" style={{ backgroundImage: userBackgroundGradientStyle(draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT) }} />Dégradé</span> : draft.presentation.background.mode === "image" ? draft.presentation.background.imageUrl ? `Image${(draft.presentation.background.darkenPercent ?? 0) > 0 ? ` · Assombrissement ${draft.presentation.background.darkenPercent}%` : ""}` : "Aucune image sélectionnée" : <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Couleur unie ${draft.presentation.background.color}`} className="size-4 rounded-full border border-[#cbd5e1]" style={{ backgroundColor: draft.presentation.background.color }} />Couleur unie</span>}
+                summary={effectiveBackgroundMode === "image" && effectiveBackgroundImageUrl ? "Image" : draft.presentation.background.mode === "gradient" ? <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Dégradé ${draft.presentation.background.gradient?.primaryColor ?? "#F4E9FF"} vers ${draft.presentation.background.gradient?.secondaryColor ?? "#FFFFFF"}`} className="size-4 rounded-full border border-[#dbe3ed]" style={{ backgroundImage: userBackgroundGradientStyle(draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT) }} />Dégradé</span> : draft.presentation.background.mode === "image" ? draft.presentation.background.imageUrl ? `Image${(draft.presentation.background.darkenPercent ?? 0) > 0 ? ` · Assombrissement ${draft.presentation.background.darkenPercent}%` : ""}` : "Aucune image sélectionnée" : <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Couleur unie ${draft.presentation.background.color}`} className="size-4 rounded-full border border-[#cbd5e1]" style={{ backgroundColor: draft.presentation.background.color }} />Couleur unie</span>}
                >
-                 {nativeBackground ? <div className="mb-4 flex items-center gap-3" data-testid="wizard-template-background"><div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-fog"><Image src={nativeBackground} alt="" width={64} height={80} className="h-full w-full object-cover" /></div><p className="text-sm text-[#526078]"><span className="block font-semibold text-carbon">Image de fond du modèle</span>Cette image est utilisée par défaut. Choisissez un autre fond ci-dessous pour la remplacer.</p></div> : null}
+
                  {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <p className="text-sm text-[#526078]">Décor Halloween et palette fixes. Le logo, les textes, leurs tailles et espacements restent personnalisables.</p> : <>
                    <div className="okado-segmented-control inline-flex w-full rounded-[var(--okado-radius-control)] border border-[#dbe3ed] bg-[#f7f9fc] p-1 sm:w-auto" role="group" aria-label="Type de fond">
-                     {([{ value: "color", label: "Couleur" }, { value: "gradient", label: "Dégradé" }, { value: "image", label: "Image" }] as const).map((mode) => <button key={mode.value} type="button" aria-pressed={draft.presentation.background.mode === mode.value} onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value, ...(mode.value === "gradient" ? { gradient: draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT } : {}) } } })} className={`min-h-10 min-w-0 flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition sm:flex-none sm:px-5 ${draft.presentation.background.mode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-[#526078] hover:bg-white"}`}>{mode.label}</button>)}
+                     {([{ value: "color", label: "Couleur" }, { value: "gradient", label: "Dégradé" }, { value: "image", label: "Image" }] as const).map((mode) => <button key={mode.value} type="button" aria-pressed={effectiveBackgroundMode === mode.value} onClick={() => { setBackgroundColorOverride(mode.value === "color" ? selectedTemplateId : null); if (mode.value === "image" && nativeBackground) return; patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value, ...(mode.value === "gradient" ? { gradient: draft.presentation.background.gradient ?? { ...DEFAULT_BACKGROUND_GRADIENT, direction: "diagonal-up" } } : {}) } } }); }} className={`min-h-10 min-w-0 flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition sm:flex-none sm:px-5 ${effectiveBackgroundMode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-[#526078] hover:bg-white"}`}>{mode.label}</button>)}
                    </div>
-                   {draft.presentation.background.mode === "color" ? <div className="mt-3"><CampaignColorControl id="wizard-background-color" label="Couleur de fond" value={draft.presentation.background.color} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color } } })} /></div> : null}
+                   {effectiveBackgroundMode === "color" ? <div className="mt-3"><CampaignColorControl id="wizard-background-color" label="Couleur de fond" value={draft.presentation.background.color} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color } } })} /></div> : null}
                    {draft.presentation.background.mode === "gradient" ? <BackgroundGradientControls background={draft.presentation.background} onChange={(background) => patchDraft({ presentation: { ...draft.presentation, background: { ...background, mode: "gradient" } } })} /> : null}
-                   {draft.presentation.background.mode === "image" ? <div className="mt-3" role="group" aria-label="Choisir une image de fond">
+                   {effectiveBackgroundMode === "image" ? <div className="mt-3" role="group" aria-label="Choisir une image de fond">
                      <CampaignImageControl
                        kind="background"
                        accent="aubergine"
-                       imageUrl={draft.presentation.background.imageUrl}
+                       imageUrl={effectiveBackgroundImageUrl}
                        metadata={backgroundImageMetadata}
                        uploading={imageUploads.background}
                        error={imageUploadErrors.background}
@@ -2680,7 +2685,7 @@ export function CampaignWizard({
                        onOpenLibrary={() => setBackgroundLibraryOpen(true)}
                        onRemove={() => { setBackgroundImageMetadata(undefined); setImageUploadErrors((current) => ({ ...current, background: undefined })); patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, imageUrl: undefined } } }); }}
                      />
-                     {draft.presentation.background.imageUrl ? <CampaignAdjustmentControl id="wizard-background-darken" label="Assombrissement du fond" compactLabel="Assombrissement" help="Assombrissez uniquement l’image de fond pour améliorer la lisibilité. Réglage de 0 à 100 %." value={clampBackgroundDarkenPercent(draft.presentation.background.darkenPercent)} min={0} max={100} defaultValue={0} onChange={(darkenPercent) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, darkenPercent } } })} /> : null}
+                     {effectiveBackgroundImageUrl ? <CampaignAdjustmentControl id="wizard-background-darken" label="Assombrissement du fond" compactLabel="Assombrissement" help="Assombrissez uniquement l’image de fond pour améliorer la lisibilité. Réglage de 0 à 100 %." value={clampBackgroundDarkenPercent(draft.presentation.background.darkenPercent)} min={0} max={100} defaultValue={0} onChange={(darkenPercent) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: "image", imageUrl: effectiveBackgroundImageUrl, darkenPercent } } })} /> : null}
                    </div> : null}
                  </>}
                </CampaignAppearanceSection>
@@ -2719,7 +2724,7 @@ export function CampaignWizard({
                      <CampaignColorControl id="wizard-logo-text-color" label={draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive" ? "Couleur du logo" : "Couleur du logo et du sous-titre"} pickerLabel={draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive" ? "Couleur du logo" : "Couleur du logo et du sous-titre"} disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive"} value={isHalloweenFixedPalette(draft.presentation.layout.templateId) ? "#ffffff" : (draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#fff0d6" : draft.presentation.logo.textColor ?? draft.presentation.heading.textColor} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, textColor: color } } })} />
                    </div>
                    </div>
-                   <CampaignAdjustmentControl id="wizard-heading-size" label="Taille de la police" help="Ajustez la taille du titre en pixels." value={draft.presentation.heading.fontSizePx} min={18} max={72} defaultValue={40} unit="px" onChange={(fontSizePx) => { headingSizeManuallyEdited.current = true; patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, fontSizePx } } }); }} />
+                   <CampaignAdjustmentControl id="wizard-heading-size" label="Taille de la police" help="Ajustez la taille du titre en pixels." value={draft.presentation.heading.fontSizePx} min={18} max={72} defaultValue={44} unit="px" onChange={(fontSizePx) => { headingSizeManuallyEdited.current = true; patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, fontSizePx } } }); }} />
                  </div>
                </CampaignAppearanceSection>
 
@@ -2910,8 +2915,9 @@ export function CampaignWizard({
         items={backgroundLibrary}
         isLoading={backgroundLibraryLoading}
         error={backgroundLibraryError}
-        selectedImageUrl={draft.presentation.background.imageUrl}
+        selectedImageUrl={effectiveBackgroundImageUrl}
         onSelect={(asset) => {
+          setBackgroundColorOverride(null);
           setBackgroundImageMetadata({ imageUrl: asset.imageUrl, name: asset.label, width: asset.width, height: asset.height, source: "Bibliothèque Okado" });
           setImageUploadErrors((current) => ({ ...current, background: undefined }));
           patchDraft({

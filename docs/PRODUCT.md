@@ -40,9 +40,13 @@ par format et à côté des paramètres existants du jeu. Modifier la couleur ou
 l’image d’un modèle n’affecte ni les autres modèles ni l’ancien éditeur
 d’affiches A4/A5, qui reste accessible depuis la PLV. La PLV ne modifie pas la
 page du jeu.
+## Nouveaux jeux et galeries de modèles — #1017 et #1018
+
+Les miniatures des tickets utilisent le même format que celles des roues. Coffre néon, Corail et Cadeau lilas figurent dans Généralistes. Les nouveaux tickets utilisent le sous-titre « Grattez pour tenter de gagner de nombreuses surprises ! ». Le texte principal des nouveaux jeux commence à 44 px ; Signature, Signature Glossy, Coffre néon, Corail et Cadeau lilas utilisent Poppins par défaut. Les paramètres des jeux enregistrés restent inchangés. Un nouveau dégradé commence en diagonale ascendante.
+
 ## Lisibilité du Wizard — #1015 et #1016
 
-La navigation horizontale aligne les numéros et leurs libellés. Dans Apparence, le fond natif actif d’un modèle est identifié et prévisualisé dans Arrière-plan, sans remplacer les fonds personnalisés enregistrés. Les champs de couleur gardent leur bordure visible. Le lien de relance ouvre Mon compte dans un nouvel onglet.
+La navigation horizontale aligne les numéros et leurs libellés. Dans Apparence, le fond natif actif d’un modèle est affiché comme image sélectionnée dans Arrière-plan, sans remplacer les fonds personnalisés enregistrés. Les champs de couleur gardent leur bordure visible. Le lien de relance ouvre Mon compte dans un nouvel onglet.
 
 ## Valeurs initiales du Wizard — #1012 et #1013
 

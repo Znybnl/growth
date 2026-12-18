@@ -34,3 +34,9 @@ test("l’assombrissement suit le fond personnalisé dans les aperçus et les je
     }
   }
 });
+
+
+test("l’aperçu voyage assombrit aussi une image sélectionnée", async ({ page }) => {
+  await page.goto("/dev/template-rendering-proof?mode=preview&template=travel-elegant&background=image&darken=35");
+  await expect(page.getByTestId("christmas-wheel-scene").locator("img").first()).toHaveCSS("filter", "brightness(0.65)");
+});

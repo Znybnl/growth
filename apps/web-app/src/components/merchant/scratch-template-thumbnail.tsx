@@ -22,7 +22,7 @@ const SCRATCH_THUMBNAILS = {
     motif: "vault",
   },
   "scratch-coral": {
-    name: "Corail joyeux",
+    name: "Corail",
     eyebrow: "UNE PETITE SURPRISE",
     headline: "Un cadeau vous attend",
     background: "radial-gradient(ellipse at 20% 0%, #fff5e9, #ffe1d4 70%, #ffcdbf)",
@@ -126,8 +126,8 @@ export function ScratchTemplateThumbnail({ templateId, card = false }: { templat
         <span className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_13%_22%,#ec8b55_0_2px,transparent_2.5px),radial-gradient(circle_at_83%_24%,#f0bf45_0_2px,transparent_2.5px),radial-gradient(circle_at_20%_77%,#8a9b70_0_2px,transparent_2.5px),radial-gradient(circle_at_84%_73%,#df8875_0_2px,transparent_2.5px)]" />
       ) : null}
       <span
-        className={`relative flex flex-col items-center overflow-hidden rounded-[11px] border border-white/80 px-2.5 pb-2.5 pt-3 shadow-[0_9px_22px_rgba(33,28,41,.2)] ${card ? "h-[92%] w-[68%]" : "h-full w-[91px]"}`}
-        style={{ background: template.ticket }}
+        className={`relative flex flex-col items-center overflow-hidden px-2.5 pb-2.5 pt-3 ${card ? "h-full w-full" : "h-full w-[91px] rounded-[11px] border border-white/80 shadow-[0_9px_22px_rgba(33,28,41,.2)]"}`}
+        style={card ? undefined : { background: template.ticket }}
       >
         {isVault ? (
           <span className="pointer-events-none absolute inset-0 opacity-20 [background:radial-gradient(ellipse_at_50%_38%,#75eaff,transparent_68%)]" />
@@ -136,10 +136,10 @@ export function ScratchTemplateThumbnail({ templateId, card = false }: { templat
           Votre logo
         </span>
         <span data-testid="template-sample-copy" className={card ? "relative flex min-h-0 w-full flex-1 flex-col items-center justify-center" : "contents"}>
-          <span data-testid="template-sample-heading" className={`relative line-clamp-2 text-center font-serif ${card ? galleryMetrics.ticketTitle : "mt-2 text-[10px] leading-[1.05]"}`} style={{ color: template.ink }}>
+          <span data-testid="template-sample-heading" className={`relative line-clamp-2 text-center font-serif ${card ? galleryMetrics.wheelTitle : "mt-2 text-[10px] leading-[1.05]"}`} style={{ color: template.ink }}>
             {card ? "JOUEZ & GAGNEZ" : template.headline}
           </span>
-          <span data-testid="template-sample-subtitle" className={`relative text-center font-semibold uppercase tracking-[0.12em] ${card ? galleryMetrics.ticketSubtitle : "mt-1.5 text-[4px]"}`} style={{ color: template.muted }}>
+          <span data-testid="template-sample-subtitle" className={`relative text-center font-semibold uppercase tracking-[0.12em] ${card ? galleryMetrics.wheelSubtitle : "mt-1.5 text-[4px]"}`} style={{ color: template.muted }}>
             {card ? "De belles surprises pour votre prochaine visite" : template.eyebrow}
           </span>
         </span>
