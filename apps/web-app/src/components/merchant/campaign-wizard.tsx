@@ -114,7 +114,6 @@ import {
   defaultScratchLogoColor,
   scratchTemplateDefaultPrimaryColor,
   scratchTemplateUsesFixedPrimaryColor,
-  DEFAULT_WHEEL_SUBTITLE,
   campaignSubtitleForGameTypeChange,
   DEFAULT_GAME_PAGE_TEMPLATE_ID,
   DEFAULT_COCORICO_PRIMARY_COLOR,
@@ -373,7 +372,7 @@ function createWizardDraft(merchant: Merchant): WizardDraft {
   return {
     merchantId: merchant.id,
     title: "",
-    subtitle: DEFAULT_WHEEL_SUBTITLE,
+    subtitle: "JOUEZ &\nGAGNEZ",
     goalType: "review_prompt",
     emailCaptureEnabled: false,
     ctaLabel: "Je participe",
@@ -400,7 +399,7 @@ function createWizardDraft(merchant: Merchant): WizardDraft {
         align: "center",
       },
       button: {
-        backgroundColor: defaultTravelTheme?.button ?? beautyTheme?.primary ?? DEFAULT_COCORICO_PRIMARY_COLOR,
+        backgroundColor: defaultTravelTheme?.button ?? (beautyTheme?.id === "beauty-nude" ? beautyTheme.secondary : beautyTheme?.primary) ?? DEFAULT_COCORICO_PRIMARY_COLOR,
         textColor: "#ffffff",
         borderColor: "#f4c14a",
         size: "sm",
@@ -410,7 +409,7 @@ function createWizardDraft(merchant: Merchant): WizardDraft {
       layout: {
         blockSpacingPx: DEFAULT_WHEEL_SPACING_PX,
         templateId: defaultTemplateId,
-        wheelSubtitle: "",
+        wheelSubtitle: "Tournez la roue pour tenter de gagner de nombreuses surprises !",
         subtitleSpacingPx: defaultWheelSubtitleSpacingForTemplate(DEFAULT_GAME_PAGE_TEMPLATE_ID),
       },
       wheel,
@@ -1125,7 +1124,7 @@ export function CampaignWizard({
           wheel: remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings()),
           heading: { ...current.presentation.heading, fontFamily: remembered?.headingFontFamily ?? theme.font, textColor: remembered?.headingTextColor ?? theme.text, align: remembered?.headingAlign ?? "center" },
           logo: { ...current.presentation.logo, marginBottomPx: wheelLogoGapForTemplateSelection(templateId, previousId, current.presentation.logo.marginBottomPx, remembered?.logoBottomSpacingPx), textColor: remembered?.logoTextColor ?? beautyWheelLogoColor(theme.id), align: remembered?.logoAlign ?? "center" },
-          button: { ...current.presentation.button, backgroundColor: remembered?.buttonBackgroundColor ?? theme.primary },
+          button: { ...current.presentation.button, backgroundColor: remembered?.buttonBackgroundColor ?? (theme.id === "beauty-nude" ? theme.secondary : theme.primary) },
         },
       };
     });
@@ -2652,7 +2651,7 @@ export function CampaignWizard({
                >
                  {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <p className="text-sm text-[#526078]">Décor Halloween et palette fixes. Le logo, les textes, leurs tailles et espacements restent personnalisables.</p> : <>
                    <div className="okado-segmented-control inline-flex w-full rounded-[var(--okado-radius-control)] border border-[#dbe3ed] bg-[#f7f9fc] p-1 sm:w-auto" role="group" aria-label="Type de fond">
-                     {([{ value: "color", label: "Couleur" }, { value: "image", label: "Image" }, { value: "gradient", label: "Dégradé" }] as const).map((mode) => <button key={mode.value} type="button" aria-pressed={draft.presentation.background.mode === mode.value} onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value, ...(mode.value === "gradient" ? { gradient: draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT } : {}) } } })} className={`min-h-10 min-w-0 flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition sm:flex-none sm:px-5 ${draft.presentation.background.mode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-[#526078] hover:bg-white"}`}>{mode.label}</button>)}
+                     {([{ value: "color", label: "Couleur" }, { value: "gradient", label: "Dégradé" }, { value: "image", label: "Image" }] as const).map((mode) => <button key={mode.value} type="button" aria-pressed={draft.presentation.background.mode === mode.value} onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value, ...(mode.value === "gradient" ? { gradient: draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT } : {}) } } })} className={`min-h-10 min-w-0 flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition sm:flex-none sm:px-5 ${draft.presentation.background.mode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-[#526078] hover:bg-white"}`}>{mode.label}</button>)}
                    </div>
                    {draft.presentation.background.mode === "color" ? <div className="mt-3"><CampaignColorControl id="wizard-background-color" label="Couleur de fond" value={draft.presentation.background.color} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color } } })} /></div> : null}
                    {draft.presentation.background.mode === "gradient" ? <BackgroundGradientControls background={draft.presentation.background} onChange={(background) => patchDraft({ presentation: { ...draft.presentation, background: { ...background, mode: "gradient" } } })} /> : null}

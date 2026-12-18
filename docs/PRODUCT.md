@@ -40,6 +40,10 @@ par format et à côté des paramètres existants du jeu. Modifier la couleur ou
 l’image d’un modèle n’affecte ni les autres modèles ni l’ancien éditeur
 d’affiches A4/A5, qui reste accessible depuis la PLV. La PLV ne modifie pas la
 page du jeu.
+## Valeurs initiales du Wizard — #1012 et #1013
+
+Les nouveaux jeux commencent avec le titre « JOUEZ & » puis « GAGNEZ » sur la ligne suivante et le sous-titre « Tournez la roue pour tenter de gagner de nombreuses surprises ! ». Le bouton du modèle Nude & Or utilise sa couleur secondaire #F8F3EA. Les textes et couleurs enregistrés des jeux existants sont conservés. Dans Arrière-plan, les choix sont présentés dans l’ordre Couleur, Dégradé, Image.
+
 ## Personnalisation de l’apparence des jeux — #998 à #1001
 
 Dans l’étape Apparence du Wizard, les réglages sont regroupés par tâche dans

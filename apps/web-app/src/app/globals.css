@@ -5,6 +5,7 @@
 /* Workspace preferences stay available in its navigation, without a reserved
    footer or a floating control over forms. Public/auth pages retain their launcher. */
 .okado-workspace-shell { height: 100dvh; }
+body:has(.okado-workspace-shell .okado-wizard) { overflow: hidden; }
 body:has(.okado-workspace-shell) .okado-cookie-floating-trigger { display: none; }
 
 @media (width < 768px) {
