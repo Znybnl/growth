@@ -88,8 +88,8 @@ import {
   isCampaignSetupNetworkFailure,
   isDuplicateCampaignSetupError,
 } from "@/lib/campaign-setup-errors";
-import { beautyWheelFontOptions, beautyWheelLogoColor, beautyWheelTheme, isBeautyIndustry, isBeautyWheelTemplate } from "@/lib/beauty-wheel-themes";
-import { christmasWheelPalette, christmasWheelTheme, isChristmasWheelPaletteTemplate } from "@/lib/christmas-wheel-themes";
+import { beautyWheelDefaultBackground, beautyWheelFontOptions, beautyWheelLogoColor, beautyWheelTheme, isBeautyIndustry, isBeautyWheelTemplate } from "@/lib/beauty-wheel-themes";
+import { christmasWheelDefaultBackground, christmasWheelPalette, christmasWheelTheme, isChristmasWheelPaletteTemplate, isChristmasWheelTemplate } from "@/lib/christmas-wheel-themes";
 import { isTravelWheelTemplate, travelWheelTheme } from "@/lib/travel-wheel-themes";
 import { halloweenScratchTemplate, isHalloweenFixedPalette } from "@/lib/halloween-scratch-template";
 import { beautyScratchTemplate, scratchVisualTheme, isBeautyScratchTemplate, isImmersiveScratchTemplate } from "@/lib/beauty-scratch-templates";
@@ -112,9 +112,9 @@ import {
   defaultScratchTemplateForIndustry,
   defaultScratchTextColor,
   defaultScratchLogoColor,
+  scratchTemplateDefaultBackground,
   scratchTemplateDefaultPrimaryColor,
   scratchTemplateUsesFixedPrimaryColor,
-  DEFAULT_WHEEL_SUBTITLE,
   campaignSubtitleForGameTypeChange,
   DEFAULT_GAME_PAGE_TEMPLATE_ID,
   DEFAULT_COCORICO_PRIMARY_COLOR,
@@ -318,7 +318,7 @@ const TEMPLATE_GALLERY_LABELS: Partial<Record<GamePageTemplateId, string>> = {
   "cosmic-orbit": "Orbit néon",
   "sunburst-festival": "Soleil pop",
   "scratch-vault": "Coffre néon",
-  "scratch-coral": "Corail joyeux",
+  "scratch-coral": "Corail",
   "scratch-lilac": "Cadeau lilas",
   "scratch-confetti": "Carte confettis",
   "scratch-sunburst": "Rayons soleil",
@@ -373,7 +373,7 @@ function createWizardDraft(merchant: Merchant): WizardDraft {
   return {
     merchantId: merchant.id,
     title: "",
-    subtitle: DEFAULT_WHEEL_SUBTITLE,
+    subtitle: "JOUEZ &\nGAGNEZ",
     goalType: "review_prompt",
     emailCaptureEnabled: false,
     ctaLabel: "Je participe",
@@ -394,13 +394,13 @@ function createWizardDraft(merchant: Merchant): WizardDraft {
       background: { mode: "color", color: defaultTravelTheme?.background ?? beautyTheme?.background ?? "#ffffff", imageUrl: "" },
       heading: {
         textColor: defaultTravelTheme?.text ?? beautyTheme?.text ?? "#1f2937",
-        fontSizePx: 40,
+        fontSizePx: 44,
         fontFamily: defaultTravelTheme ? "dm-sans" : beautyTheme?.font ?? "fredoka",
         fontWeight: 600,
         align: "center",
       },
       button: {
-        backgroundColor: defaultTravelTheme?.button ?? beautyTheme?.primary ?? DEFAULT_COCORICO_PRIMARY_COLOR,
+        backgroundColor: defaultTravelTheme?.button ?? (beautyTheme?.id === "beauty-nude" ? beautyTheme.secondary : beautyTheme?.primary) ?? DEFAULT_COCORICO_PRIMARY_COLOR,
         textColor: "#ffffff",
         borderColor: "#f4c14a",
         size: "sm",
@@ -410,7 +410,8 @@ function createWizardDraft(merchant: Merchant): WizardDraft {
       layout: {
         blockSpacingPx: DEFAULT_WHEEL_SPACING_PX,
         templateId: defaultTemplateId,
-        wheelSubtitle: "",
+        wheelSubtitle: "Tournez la roue pour tenter de gagner de nombreuses surprises !",
+        scratchSubtitle: "Grattez pour tenter de gagner de nombreuses surprises !",
         subtitleSpacingPx: defaultWheelSubtitleSpacingForTemplate(DEFAULT_GAME_PAGE_TEMPLATE_ID),
       },
       wheel,
@@ -896,6 +897,7 @@ function WizardBackgroundLibraryDialog({
                 key={item.id}
                 type="button"
                 onClick={() => { onSelect(item); onClose(); }}
+                aria-pressed={selectedImageUrl === item.imageUrl}
                 className={`cursor-pointer overflow-hidden rounded-[12px] border text-left ${selectedImageUrl === item.imageUrl ? "border-aubergine ring-2 ring-lavender-mist/70" : "border-fog"}`}
               >
                 <div className="relative aspect-[4/3]">
@@ -949,6 +951,19 @@ export function CampaignWizard({
       actions: createAdminWizardActions(merchant),
     };
   });
+  const [backgroundColorOverride, setBackgroundColorOverride] = useState<string | null>(null);
+  const selectedTemplateId = draft.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
+  const selectedBackground = draft.presentation.background;
+  const nativeBackground = selectedBackground.mode === "gradient" || (selectedBackground.mode === "image" && selectedBackground.imageUrl)
+    ? undefined
+    : draft.gameType === "wheel"
+      ? beautyWheelDefaultBackground(selectedTemplateId, selectedBackground)
+        ?? (isChristmasWheelTemplate(selectedTemplateId) ? christmasWheelDefaultBackground(selectedTemplateId, { color: selectedBackground.color }) : null)
+        ?? undefined
+      : scratchTemplateDefaultBackground(selectedTemplateId, selectedBackground)
+        ?? beautyScratchTemplate(selectedTemplateId)?.background;
+  const effectiveBackgroundMode = nativeBackground && backgroundColorOverride !== selectedTemplateId ? "image" : selectedBackground.mode;
+  const effectiveBackgroundImageUrl = selectedBackground.mode === "image" ? selectedBackground.imageUrl : nativeBackground;
   const stockBaseline = useRef(new Map(initialCampaign?.prizes.map((prize) => [prize.id, prize.remainingQuantity])));
   const [stepIndex, setStepIndex] = useState(0);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -1125,7 +1140,7 @@ export function CampaignWizard({
           wheel: remembered?.wheel ?? wheelPaletteForTemplate(templateId, createDefaultWheelSettings()),
           heading: { ...current.presentation.heading, fontFamily: remembered?.headingFontFamily ?? theme.font, textColor: remembered?.headingTextColor ?? theme.text, align: remembered?.headingAlign ?? "center" },
           logo: { ...current.presentation.logo, marginBottomPx: wheelLogoGapForTemplateSelection(templateId, previousId, current.presentation.logo.marginBottomPx, remembered?.logoBottomSpacingPx), textColor: remembered?.logoTextColor ?? beautyWheelLogoColor(theme.id), align: remembered?.logoAlign ?? "center" },
-          button: { ...current.presentation.button, backgroundColor: remembered?.buttonBackgroundColor ?? theme.primary },
+          button: { ...current.presentation.button, backgroundColor: remembered?.buttonBackgroundColor ?? (theme.id === "beauty-nude" ? theme.secondary : theme.primary) },
         },
       };
     });
@@ -1218,7 +1233,7 @@ export function CampaignWizard({
             fontSizePx: templateId === "rose-institut" && [34, 40, 42].includes(current.presentation.heading.fontSizePx)
               ? DEFAULT_WHEEL_HEADING_FONT_SIZE_PX
               : current.presentation.heading.fontSizePx,
-            fontFamily: remembered?.headingFontFamily ?? (current.gameType === "scratch"
+            fontFamily: remembered?.headingFontFamily ?? (!initialCampaign && ["restaurant-pop", "signature-glossy", "scratch-vault", "scratch-coral", "scratch-lilac"].includes(templateId) ? "poppins" : current.gameType === "scratch"
               ? defaultScratchTemplateFont(templateId) ?? current.presentation.heading.fontFamily
               : templateId === "rose-institut"
                 ? DEFAULT_ROSE_INSTITUT_HEADING_FONT_FAMILY
@@ -1839,7 +1854,7 @@ export function CampaignWizard({
               {draft.id ? <>
                 <DropdownMenuItem onSelect={() => setDiffusionQrOpen(true)}>QR code de diffusion</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setQrPreviewOpen(true)}>QR code de prévisualisation</DropdownMenuItem>
-                <DropdownMenuItem asChild><Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/visuals`} prefetch={false}>Supports visuels</Link></DropdownMenuItem>
+                <DropdownMenuItem className="gap-2" asChild><Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/visuals`} prefetch={false}><ImageIcon className="h-4 w-4" aria-hidden="true" /> Supports visuels</Link></DropdownMenuItem>
                 <DropdownMenuItem className="gap-2" asChild>
                   <Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false}>
                     <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
@@ -1847,7 +1862,7 @@ export function CampaignWizard({
                 </DropdownMenuItem>
                 {!adminSaveEndpoint ? <DropdownMenuItem className="gap-2" asChild>
                   <Link href={`/campaigns/${encodeURIComponent(draft.id)}/email`} prefetch={false}>
-                    <Mail className="h-4 w-4" aria-hidden="true" /> Modifier l’e-mail de gain
+                    <Mail className="h-4 w-4" aria-hidden="true" /> Email de gain
                   </Link>
                 </DropdownMenuItem> : null}
               </> : null}
@@ -1872,7 +1887,7 @@ export function CampaignWizard({
                   <QrCode className="h-4 w-4" aria-hidden="true" /> QR code
                 </button>
                 <AdminCampaignQrDownload campaignId={draft.id} isActive={draft.isActive} />
-                <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/visuals`} prefetch={false} className="okado-secondary-action px-4 text-sm">Supports visuels</Link>
+                <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/visuals`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm"><ImageIcon className="h-4 w-4" aria-hidden="true" /> Supports visuels</Link>
                 <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
                   <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
                 </Link>
@@ -1896,12 +1911,12 @@ export function CampaignWizard({
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <Link href={`/campaigns/${draft.id}/visuals`} prefetch={false} className="okado-secondary-action px-4 text-sm">Supports visuels</Link>
+                <Link href={`/campaigns/${draft.id}/visuals`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm"><ImageIcon className="h-4 w-4" aria-hidden="true" /> Supports visuels</Link>
                 <Link href={`/campaigns/${draft.id}/poster`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
                   <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
                 </Link>
                 <Link href={`/campaigns/${draft.id}/email`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
-                  <Mail className="h-4 w-4" aria-hidden="true" /> Modifier l&apos;e-mail de gain
+                  <Mail className="h-4 w-4" aria-hidden="true" /> Email de gain
                 </Link>
               </>}
               {adminSaveEndpoint && !draft.isActive ? <p className="basis-full text-xs text-ash">Le QR de diffusion n’ouvre le jeu qu’après sa publication.</p> : null}
@@ -1971,10 +1986,10 @@ export function CampaignWizard({
                   onClick={() => canAccessStep && setStepIndex(index)}
                   disabled={!canAccessStep}
                   aria-current={active ? "step" : undefined}
-                  className={`flex w-full items-start gap-2 rounded-[4px] px-2 py-3 text-left transition ${active ? "bg-deep-plum text-white" : visited ? "text-[#18864b] hover:bg-purple-haze" : "text-[#a0a9b9]"}`}
+                  className={`flex w-full ${wizardLayout === "compact" ? "items-center" : "items-start"} gap-2 rounded-[4px] px-2 py-3 text-left transition ${active ? "bg-deep-plum text-white" : visited ? "text-[#18864b] hover:bg-purple-haze" : "text-[#a0a9b9]"}`}
                 >
                   <span
-                    className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-[10px] font-bold ${active ? "bg-white text-aubergine" : complete ? "bg-[#e9f8ec] text-[#18864b]" : visited ? "bg-purple-haze text-aubergine" : "bg-[#f2f4f7]"}`}
+                    className={`${wizardLayout === "compact" ? "" : "mt-0.5"} flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-[10px] font-bold ${active ? "bg-white text-aubergine" : complete ? "bg-[#e9f8ec] text-[#18864b]" : visited ? "bg-purple-haze text-aubergine" : "bg-[#f2f4f7]"}`}
                   >
                     {complete ? <Check className="h-3.5 w-3.5" /> : item.number}
                   </span>
@@ -2564,6 +2579,7 @@ export function CampaignWizard({
                       <span className="mt-1 block text-xs leading-5 text-[#716b78]">Le participant ne peut pas utiliser son gain le jour où il joue.</span>
                     </span>
                   </label>
+                  <p className="text-sm leading-6 text-[#716b78]">Activez la relance avant expiration dans la section E-mails aux gagnants de <a href="/account#account-user" target="_blank" rel="noopener noreferrer" className="font-semibold text-aubergine underline">Mon compte</a>.</p>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block text-sm">
                       <span className="mb-2 block font-semibold text-[#242126]">Durée de validité du gain (jours)</span>
@@ -2648,19 +2664,20 @@ export function CampaignWizard({
                  id="wizard-appearance-background-panel"
                  contentId="wizard-appearance-background"
                  title="Arrière-plan"
-                summary={draft.presentation.background.mode === "gradient" ? <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Dégradé ${draft.presentation.background.gradient?.primaryColor ?? "#F4E9FF"} vers ${draft.presentation.background.gradient?.secondaryColor ?? "#FFFFFF"}`} className="size-4 rounded-full border border-[#dbe3ed]" style={{ backgroundImage: userBackgroundGradientStyle(draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT) }} />Dégradé</span> : draft.presentation.background.mode === "image" ? draft.presentation.background.imageUrl ? `Image${(draft.presentation.background.darkenPercent ?? 0) > 0 ? ` · Assombrissement ${draft.presentation.background.darkenPercent}%` : ""}` : "Aucune image sélectionnée" : <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Couleur unie ${draft.presentation.background.color}`} className="size-4 rounded-full border border-[#cbd5e1]" style={{ backgroundColor: draft.presentation.background.color }} />Couleur unie</span>}
+                summary={effectiveBackgroundMode === "image" && effectiveBackgroundImageUrl ? "Image" : draft.presentation.background.mode === "gradient" ? <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Dégradé ${draft.presentation.background.gradient?.primaryColor ?? "#F4E9FF"} vers ${draft.presentation.background.gradient?.secondaryColor ?? "#FFFFFF"}`} className="size-4 rounded-full border border-[#dbe3ed]" style={{ backgroundImage: userBackgroundGradientStyle(draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT) }} />Dégradé</span> : draft.presentation.background.mode === "image" ? draft.presentation.background.imageUrl ? `Image${(draft.presentation.background.darkenPercent ?? 0) > 0 ? ` · Assombrissement ${draft.presentation.background.darkenPercent}%` : ""}` : "Aucune image sélectionnée" : <span className="inline-flex items-center gap-2"><span role="img" aria-label={`Couleur unie ${draft.presentation.background.color}`} className="size-4 rounded-full border border-[#cbd5e1]" style={{ backgroundColor: draft.presentation.background.color }} />Couleur unie</span>}
                >
+
                  {isHalloweenFixedPalette(draft.presentation.layout.templateId) ? <p className="text-sm text-[#526078]">Décor Halloween et palette fixes. Le logo, les textes, leurs tailles et espacements restent personnalisables.</p> : <>
                    <div className="okado-segmented-control inline-flex w-full rounded-[var(--okado-radius-control)] border border-[#dbe3ed] bg-[#f7f9fc] p-1 sm:w-auto" role="group" aria-label="Type de fond">
-                     {([{ value: "color", label: "Couleur" }, { value: "image", label: "Image" }, { value: "gradient", label: "Dégradé" }] as const).map((mode) => <button key={mode.value} type="button" aria-pressed={draft.presentation.background.mode === mode.value} onClick={() => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value, ...(mode.value === "gradient" ? { gradient: draft.presentation.background.gradient ?? DEFAULT_BACKGROUND_GRADIENT } : {}) } } })} className={`min-h-10 min-w-0 flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition sm:flex-none sm:px-5 ${draft.presentation.background.mode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-[#526078] hover:bg-white"}`}>{mode.label}</button>)}
+                     {([{ value: "color", label: "Couleur" }, { value: "gradient", label: "Dégradé" }, { value: "image", label: "Image" }] as const).map((mode) => <button key={mode.value} type="button" aria-pressed={effectiveBackgroundMode === mode.value} onClick={() => { setBackgroundColorOverride(mode.value === "color" ? selectedTemplateId : null); if (mode.value === "image" && nativeBackground) return; patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: mode.value, ...(mode.value === "gradient" ? { gradient: draft.presentation.background.gradient ?? { ...DEFAULT_BACKGROUND_GRADIENT, direction: "diagonal-up" } } : {}) } } }); }} className={`min-h-10 min-w-0 flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition sm:flex-none sm:px-5 ${effectiveBackgroundMode === mode.value ? "bg-aubergine text-white shadow-sm" : "text-[#526078] hover:bg-white"}`}>{mode.label}</button>)}
                    </div>
-                   {draft.presentation.background.mode === "color" ? <div className="mt-3"><CampaignColorControl id="wizard-background-color" label="Couleur de fond" value={draft.presentation.background.color} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color } } })} /></div> : null}
+                   {effectiveBackgroundMode === "color" ? <div className="mt-3"><CampaignColorControl id="wizard-background-color" label="Couleur de fond" value={draft.presentation.background.color} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, color } } })} /></div> : null}
                    {draft.presentation.background.mode === "gradient" ? <BackgroundGradientControls background={draft.presentation.background} onChange={(background) => patchDraft({ presentation: { ...draft.presentation, background: { ...background, mode: "gradient" } } })} /> : null}
-                   {draft.presentation.background.mode === "image" ? <div className="mt-3" role="group" aria-label="Choisir une image de fond">
+                   {effectiveBackgroundMode === "image" ? <div className="mt-3" role="group" aria-label="Choisir une image de fond">
                      <CampaignImageControl
                        kind="background"
                        accent="aubergine"
-                       imageUrl={draft.presentation.background.imageUrl}
+                       imageUrl={effectiveBackgroundImageUrl}
                        metadata={backgroundImageMetadata}
                        uploading={imageUploads.background}
                        error={imageUploadErrors.background}
@@ -2668,7 +2685,7 @@ export function CampaignWizard({
                        onOpenLibrary={() => setBackgroundLibraryOpen(true)}
                        onRemove={() => { setBackgroundImageMetadata(undefined); setImageUploadErrors((current) => ({ ...current, background: undefined })); patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, imageUrl: undefined } } }); }}
                      />
-                     {draft.presentation.background.imageUrl ? <CampaignAdjustmentControl id="wizard-background-darken" label="Assombrissement du fond" compactLabel="Assombrissement" help="Assombrissez uniquement l’image de fond pour améliorer la lisibilité. Réglage de 0 à 100 %." value={clampBackgroundDarkenPercent(draft.presentation.background.darkenPercent)} min={0} max={100} defaultValue={0} onChange={(darkenPercent) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, darkenPercent } } })} /> : null}
+                     {effectiveBackgroundImageUrl ? <CampaignAdjustmentControl id="wizard-background-darken" label="Assombrissement du fond" compactLabel="Assombrissement" help="Assombrissez uniquement l’image de fond pour améliorer la lisibilité. Réglage de 0 à 100 %." value={clampBackgroundDarkenPercent(draft.presentation.background.darkenPercent)} min={0} max={100} defaultValue={0} onChange={(darkenPercent) => patchDraft({ presentation: { ...draft.presentation, background: { ...draft.presentation.background, mode: "image", imageUrl: effectiveBackgroundImageUrl, darkenPercent } } })} /> : null}
                    </div> : null}
                  </>}
                </CampaignAppearanceSection>
@@ -2707,7 +2724,7 @@ export function CampaignWizard({
                      <CampaignColorControl id="wizard-logo-text-color" label={draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive" ? "Couleur du logo" : "Couleur du logo et du sous-titre"} pickerLabel={draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive" ? "Couleur du logo" : "Couleur du logo et du sous-titre"} disabled={isHalloweenFixedPalette(draft.presentation.layout.templateId) || draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive"} value={isHalloweenFixedPalette(draft.presentation.layout.templateId) ? "#ffffff" : (draft.presentation.layout.templateId === "travel-sunset-drive" || draft.presentation.layout.templateId === "travel-scratch-sunset-drive") ? "#fff0d6" : draft.presentation.logo.textColor ?? draft.presentation.heading.textColor} onValueChange={(color) => patchDraft({ presentation: { ...draft.presentation, logo: { ...draft.presentation.logo, textColor: color } } })} />
                    </div>
                    </div>
-                   <CampaignAdjustmentControl id="wizard-heading-size" label="Taille de la police" help="Ajustez la taille du titre en pixels." value={draft.presentation.heading.fontSizePx} min={18} max={72} defaultValue={40} unit="px" onChange={(fontSizePx) => { headingSizeManuallyEdited.current = true; patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, fontSizePx } } }); }} />
+                   <CampaignAdjustmentControl id="wizard-heading-size" label="Taille de la police" help="Ajustez la taille du titre en pixels." value={draft.presentation.heading.fontSizePx} min={18} max={72} defaultValue={44} unit="px" onChange={(fontSizePx) => { headingSizeManuallyEdited.current = true; patchDraft({ presentation: { ...draft.presentation, heading: { ...draft.presentation.heading, fontSizePx } } }); }} />
                  </div>
                </CampaignAppearanceSection>
 
@@ -2898,8 +2915,9 @@ export function CampaignWizard({
         items={backgroundLibrary}
         isLoading={backgroundLibraryLoading}
         error={backgroundLibraryError}
-        selectedImageUrl={draft.presentation.background.imageUrl}
+        selectedImageUrl={effectiveBackgroundImageUrl}
         onSelect={(asset) => {
+          setBackgroundColorOverride(null);
           setBackgroundImageMetadata({ imageUrl: asset.imageUrl, name: asset.label, width: asset.width, height: asset.height, source: "Bibliothèque Okado" });
           setImageUploadErrors((current) => ({ ...current, background: undefined }));
           patchDraft({

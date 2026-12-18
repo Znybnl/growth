@@ -24,6 +24,8 @@ test("le Wizard place le fond avant le logo et prévisualise un dégradé modifi
   await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&template=classic");
   await selectWizardStep(page, 2);
 
+  await page.locator("#wizard-appearance-background-panel summary").click();
+  await page.locator("#wizard-appearance-logo-panel summary").click();
   const backgroundSection = page.locator("#wizard-appearance-background");
   const logoSection = page.locator("#wizard-appearance-logo");
   await expect(backgroundSection).toBeVisible();

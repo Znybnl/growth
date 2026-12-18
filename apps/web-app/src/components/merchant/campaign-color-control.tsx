@@ -85,7 +85,7 @@ export function CampaignColorControl({
           aria-invalid={invalid}
           aria-describedby={invalid ? `${controlId}-error` : undefined}
           maxLength={7}
-          className={`h-9 min-w-0 flex-1 border-0 bg-transparent px-1 font-mono text-sm text-[#182033] outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55`}
+          className={`okado-color-hex h-9 min-w-0 flex-1 border-0 bg-transparent px-1 font-mono text-sm text-[#182033] outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55`}
         />
         {onReset && resetValue ? (
           <button type="button" onClick={onReset} disabled={disabled || color === resetValue.toLowerCase()} aria-label={`Réinitialiser ${displayLabel.toLocaleLowerCase("fr-FR")}`} title="Réinitialiser" className={`inline-flex size-9 shrink-0 items-center justify-center rounded-[8px] text-[#526078] hover:bg-[#f7f9fc] focus-visible:outline-none focus-visible:ring-2 ${focusColor} disabled:cursor-not-allowed disabled:opacity-40`}>

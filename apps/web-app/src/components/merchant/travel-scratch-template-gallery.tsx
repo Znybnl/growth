@@ -42,11 +42,11 @@ export function TravelScratchTemplateArtwork({ templateId, card = false }: { tem
   return (
     <div aria-hidden="true" className="relative flex h-full items-center justify-center overflow-hidden bg-cover bg-center p-2" style={{ backgroundImage: `url("${theme.artwork}")` }}>
       <div className="absolute inset-0 bg-black/5" />
-      <div className="relative flex h-[84%] w-[66%] shrink-0 flex-col items-center overflow-hidden rounded-[11px] border border-white/80 bg-cover bg-center px-2 pb-2 pt-3 text-center shadow-[0_9px_22px_rgba(33,28,41,.28)]" style={{ backgroundImage: `url("${theme.artwork}")`, color: theme.text }}>
+      <div className={`relative flex shrink-0 flex-col items-center overflow-hidden bg-cover bg-center px-2 pb-2 pt-3 text-center ${card ? "h-full w-full" : "h-[84%] w-[66%] rounded-[11px] border border-white/80 shadow-[0_9px_22px_rgba(33,28,41,.28)]"}`} style={{ backgroundImage: `url("${theme.artwork}")`, color: theme.text }}>
         <span data-testid="template-sample-brand" className={`${theme.fontClass} max-w-full truncate font-semibold ${card ? galleryMetrics.brand : "text-[5px]"}`}>Votre établissement</span>
         <span data-testid="template-sample-copy" className={card ? "flex min-h-0 w-full flex-1 flex-col items-center justify-center" : "contents"}>
-          <span data-testid="template-sample-heading" className={`${theme.fontClass} line-clamp-2 max-w-full font-semibold ${card ? galleryMetrics.ticketTitle : "mt-2 text-[11px] leading-[1.05]"}`}>{card ? "JOUEZ & GAGNEZ" : theme.sampleHeadline}</span>
-          <span data-testid="template-sample-subtitle" className={`line-clamp-2 max-w-full leading-tight ${card ? galleryMetrics.ticketSubtitle : "mt-1 text-[4px]"}`}>{card ? "De belles surprises pour votre prochaine visite" : theme.sampleSubline}</span>
+          <span data-testid="template-sample-heading" className={`${theme.fontClass} line-clamp-2 max-w-full font-semibold ${card ? galleryMetrics.wheelTitle : "mt-2 text-[11px] leading-[1.05]"}`}>{card ? "JOUEZ & GAGNEZ" : theme.sampleHeadline}</span>
+          <span data-testid="template-sample-subtitle" className={`line-clamp-2 max-w-full leading-tight ${card ? galleryMetrics.wheelSubtitle : "mt-1 text-[4px]"}`}>{card ? "De belles surprises pour votre prochaine visite" : theme.sampleSubline}</span>
         </span>
         <span data-testid={card ? "template-sample-ticket" : undefined} className={`relative mt-auto flex h-[43px] w-[62px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border shadow-sm ${card ? "mb-3" : ""}`} style={{ background: `linear-gradient(135deg, ${theme.scratch.base}, ${theme.scratch.highlight} 48%, ${theme.scratch.base})`, borderColor: theme.scratch.edge }}>
           <Image src="/images/scratch-templates/beauty-foil-nude.webp" alt="" fill sizes="64px" className="object-cover opacity-25 mix-blend-soft-light" />

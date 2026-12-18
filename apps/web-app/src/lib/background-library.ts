@@ -3,6 +3,7 @@ import { CHRISTMAS_WHEEL_THEMES, christmasWheelArtwork } from "@/lib/christmas-w
 import { TRAVEL_WHEEL_THEMES } from "@/lib/travel-wheel-themes";
 
 export const builtInBackgroundAssets: BackgroundLibraryAsset[] = [
+  { id: "builtin-wheel-beauty-rose-satin", label: "Rose poudré", category: "Beauté & bien-être", imageUrl: "/images/wheel-templates/beauty-rose-satin.webp", thumbnailUrl: "/images/wheel-templates/beauty-rose-satin.webp", source: "built-in" },
   ...TRAVEL_WHEEL_THEMES.map(theme => ({ id: `builtin-wheel-${theme.id}`, label: theme.name, category: "Voyage", imageUrl: theme.artwork, thumbnailUrl: theme.artwork, source: "built-in" as const, width: 941, height: 1672 })),
   {
     id: "builtin-scratch-gift-wrap",

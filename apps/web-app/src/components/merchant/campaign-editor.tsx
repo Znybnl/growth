@@ -476,7 +476,7 @@ const scratchPageTemplateOptions: Array<{
   },
   {
     value: "scratch-coral",
-    title: "Corail joyeux",
+    title: "Corail",
     description: "Une carte claire avec un espace de révélation orange, inspirée des tickets cadeaux.",
   },
   {

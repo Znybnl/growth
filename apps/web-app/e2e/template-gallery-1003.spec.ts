@@ -140,7 +140,7 @@ test("toutes les miniatures de ticket harmonisent la typographie et les espaceme
     const art = card.getByTestId("game-template-art");
     await expect(art.getByTestId("template-sample-brand")).toHaveCSS("font-size", "9px");
     const heading = art.getByTestId("template-sample-heading");
-    await expect(heading).toHaveCSS("font-size", "18px");
+    await expect(heading).toHaveCSS("font-size", "20px");
     await expect(heading).toHaveCSS("margin-top", "0px");
     const subtitleArt = art.getByTestId("template-sample-subtitle-art");
     const subtitle = art.getByTestId("template-sample-subtitle");
@@ -155,7 +155,7 @@ test("toutes les miniatures de ticket harmonisent la typographie et les espaceme
       expect(Math.abs((headingBounds!.y + subtitleBounds!.y + subtitleBounds!.height) / 2 - targetCenter)).toBeLessThanOrEqual(5);
       continue;
     }
-    await expect(subtitle).toHaveCSS("font-size", "9px");
+    await expect(subtitle).toHaveCSS("font-size", "10px");
     await expect(subtitle).toHaveCSS("margin-top", "8px");
     const [brandBounds, headingBounds, subtitleBounds, ticketBounds] = await Promise.all([art.getByTestId("template-sample-brand").boundingBox(), heading.boundingBox(), subtitle.boundingBox(), art.getByTestId("template-sample-ticket").boundingBox()]);
     const targetCenter = (brandBounds!.y + brandBounds!.height + ticketBounds!.y) / 2;

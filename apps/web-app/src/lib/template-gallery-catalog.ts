@@ -35,10 +35,7 @@ const SIGNATURE_TEMPLATE_IDS = new Set<GamePageTemplateId>([
 const THEMATIC_TEMPLATE_IDS = new Set<GamePageTemplateId>([
   "cosmic-orbit",
   "sunburst-festival",
-  "scratch-vault",
   "scratch-confetti",
-  "scratch-coral",
-  "scratch-lilac",
   "scratch-sunburst",
 ]);
 
@@ -63,7 +60,7 @@ const WHEEL_GENERAL_TEMPLATES: ReadonlyArray<Omit<TemplateGalleryOption, "catego
 const SCRATCH_GENERAL_TEMPLATES: ReadonlyArray<Omit<TemplateGalleryOption, "category">> = [
   { id: "scratch-nude-classic", label: "Nude", description: "Un fond doux et neutre, personnalisable avec votre image." },
   { id: "scratch-vault", label: "Coffre néon", description: "Un univers nocturne avec une illustration de coffre-fort." },
-  { id: "scratch-coral", label: "Corail joyeux", description: "Une carte claire et chaleureuse, inspirée des tickets cadeaux." },
+  { id: "scratch-coral", label: "Corail", description: "Une carte claire et chaleureuse, inspirée des tickets cadeaux." },
   { id: "scratch-lilac", label: "Cadeau lilas", description: "Un univers lilas doux, avec un cadeau clair et contrasté." },
 ];
 
