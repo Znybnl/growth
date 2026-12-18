@@ -7,6 +7,7 @@ export const INDUSTRY_OPTIONS = [
   "Services",
   "Hôtellerie",
   "Agences de voyage",
+  "Fleuriste",
 ] as const;
 
 export const BEAUTY_INDUSTRY = "Beauté" as const;
