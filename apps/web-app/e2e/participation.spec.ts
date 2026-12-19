@@ -148,3 +148,23 @@ for(const width of [320,390,1280]) {
     expect(clicks).toHaveLength(2);expect(errors).toEqual([]);
   });
 }
+
+
+test("reprise du contact et du clic Google sans nouveau formulaire", async ({ page }) => {
+  await page.route("**/api/**", async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.includes("/campaign/")) return route.fulfill({ json: { campaign: { actions: [{id:"fixture-google",kind:"google",label:"Avis",url:"https://example.test"}] }, contact: { firstName:"Fictif",email:"player@example.test",marketingConsent:true }, clickToken:"existing-click" } });
+    throw Error("Unexpected request: " + path);
+  });
+  await page.goto("/dev/participation-proof?capture=1&google=1");
+  await page.locator("canvas").first().click();
+  await expect(page.getByRole("dialog").getByRole("button", {name: "Jouer", exact:true})).toBeVisible();
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+});
+
+test("participation reconnue au chargement : message avant formulaire", async ({ page }) => {
+  await page.route("**/api/**", route => route.fulfill({json:{campaign:{actions:[]},blockedMessage:"Vous avez déjà participé à cette animation."}}));
+  await page.goto("/dev/participation-proof?capture=1");
+  await expect(page.getByText("Vous avez déjà participé à cette animation.")).toBeVisible();
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+});

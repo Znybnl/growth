@@ -488,6 +488,7 @@ export function CampaignExperience({
     "Une seule participation est possible par jour. Revenez demain pour tenter votre chance à nouveau.",
   );
   const [drawSession, setDrawSession] = useState<DrawSession | null>(null);
+  const resumeState = useRef({ blocked: false, captured: false, failed: false });
   const openingRequest = useRef<{ url: string; promise: Promise<void> } | null>(null);
   const submittingContact = useRef(false);
   const marketingVisitId = useRef<string | null>(null);
@@ -637,19 +638,26 @@ export function CampaignExperience({
       const response = await fetch(url);
 
       if (!response.ok) {
+        resumeState.current.failed = true;
         return;
       }
 
       const payload = (await response.json()) as {
         campaign: Pick<PublicCampaign, "actions">;
+        blockedMessage?: string;
+        contact?: { firstName: string; email: string; marketingConsent: boolean } | null;
+        clickToken?: string;
       };
       setCampaign((currentCampaign) => ({
         ...currentCampaign,
         actions: payload.campaign.actions,
       }));
+      if (payload.blockedMessage) { resumeState.current.blocked = true; setBlockedMessage(payload.blockedMessage); setStage("blocked"); return; }
+      if (payload.contact) { resumeState.current.captured = true; setFirstName(payload.contact.firstName); setEmail(payload.contact.email); setMarketingConsent(payload.contact.marketingConsent); setContactCaptured(true); }
+      if (payload.clickToken) { marketingClickToken.current = payload.clickToken; setMarketingClickRecorded(true); setMarketingClickDelayElapsed(true); setActionVisited(true); }
     }
 
-    openingRequest.current = { url, promise: loadCampaign().catch(() => undefined) };
+    openingRequest.current = { url, promise: loadCampaign().catch(() => { resumeState.current.failed = true; }) };
   }, [campaignId, isPreview, previewToken]);
 
   useEffect(() => () => {
@@ -790,10 +798,12 @@ export function CampaignExperience({
   }
 
   async function openActionAndTrack() {
-    setActionVisited(false);
+    await openingRequest.current?.promise;
     setError(null);
 
-    if (requiresContactCapture && !contactCaptured) {
+    if (resumeState.current.blocked) return;
+    if (resumeState.current.failed) { setError("Impossible de reprendre votre visite. Rechargez la page pour réessayer."); setStage("intro"); return; }
+    if (requiresContactCapture && !contactCaptured && !resumeState.current.captured) {
       setStage("collect");
       await trackEvent("form_started");
       return;
@@ -904,6 +914,7 @@ export function CampaignExperience({
           });
           if (!response.ok) {
             const failure = await response.json().catch(() => null);
+            if (failure?.code === "participation_cooldown") { setBlockedMessage(failure.error); setStage("blocked"); return; }
             throw new Error(failure?.error ?? "Impossible d’enregistrer vos coordonnées.");
           }
         } catch (failure) {
@@ -1470,7 +1481,7 @@ export function CampaignExperience({
               }
               void launchPreparedGame();
             }}
-            disabled={isLoading}
+            disabled={isLoading || resumeState.current.failed}
             style={actionVisited ? { fontSize: "24px", fontWeight: 700, lineHeight: "28px" } : undefined}
             className={
               actionVisited

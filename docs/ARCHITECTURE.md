@@ -219,3 +219,10 @@ Auth et calculs métier sont conservés. Voir [mesures et limites](releases/2026
 ## Facturation Stripe
 
 La synchronisation et la livraison sont décrites dans le [rapport Stripe Billing](STRIPE_BILLING_IMPLEMENTATION.md).
+
+
+### Reprise du parcours public — #1026
+
+Le cookie de visite signé, propre à la campagne et valable six heures, permet de reprendre un contact avant jeu encore en attente et un clic Google enregistré pour la même action. La réponse est privée et non mise en cache ; elle ne repose sur aucun identifiant de visite non signé fourni par le navigateur. Le clic est réémis sous forme de capacité courte après vérification serveur. La collecte vérifie le délai de participation par e-mail sous le verrou existant de campagne ; la vérification à la finalisation reste en place.
+
+Pour les nouveaux contacts avant jeu, `lead_created` est enregistré à la validation du formulaire et rattaché ensuite à la session sans second événement. Les contacts créés après jeu gardent leur événement à la finalisation ; les événements historiques ne sont pas réécrits. Les participations restent comptées selon #496. La migration `20261219160000_resume_participation_1026.sql` est annulable avec son script dans `supabase/rollback/` ; les événements déjà créés restent en place lors du retour arrière. Après rollback, la finalisation ultérieure d’un contact déjà capturé peut produire un second événement de création ; identifier et rapprocher ces doublons avant toute exploitation chronologique.

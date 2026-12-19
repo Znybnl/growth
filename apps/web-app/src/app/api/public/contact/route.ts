@@ -38,6 +38,9 @@ export async function POST(request: Request) {
     await capturePreGameContact({ campaignId, visitId, firstName, email, marketingConsent: true });
     return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
+    if (error instanceof Error && error.message.startsWith("Vous avez déjà participé")) {
+      return NextResponse.json({ error: error.message, code: "participation_cooldown" }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
     const retryAfter = getPublicRetryAfter(error);
     return NextResponse.json({ error: "Impossible d’enregistrer vos coordonnées. Réessayez." }, {
       status: retryAfter ? 429 : 503,

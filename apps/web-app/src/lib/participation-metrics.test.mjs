@@ -179,6 +179,7 @@ test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain su
       values('legacy-contact','scratch','Legacy','legacy@example.test',true,'lost','00000000-0000-4000-8000-000000000002',true)`);
     const leadsBeforeBackfill = (await summary(db, "scratch")).leads_count;
     await db.exec(source("20261216160000_pending_contact_without_outcome_981.sql"));
+    await db.exec(source("20261219160000_resume_participation_1026.sql"));
     const [legacyContact] = (await db.query("select status, contact_pending, prize_id from leads where id = 'legacy-contact'")).rows;
     assert.equal(legacyContact.status, null);
     assert.equal(legacyContact.contact_pending, true);
@@ -205,6 +206,8 @@ test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain su
     await assert.rejects(prepare, /Validez vos coordonnées/);
     const capture = id => db.query("select capture_pre_game_contact('scratch',$1,$2,'Fictif','player@example.test',true)", [visit, id]);
     await Promise.all([capture("contact"), capture("duplicate")]);
+    const creationEvents = (await db.query("select event_type from campaign_events where lead_id='contact' order by event_type")).rows.map(row => row.event_type);
+    assert.deepEqual(creationEvents, ["form_validated", "lead_created"]);
     const [captured] = (await db.query("select id, consent_timestamp, contact_pending, status from leads where id = 'contact'")).rows;
     assert.equal(captured.contact_pending, true);
     assert.equal(captured.status, null);
@@ -219,6 +222,7 @@ test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain su
       "select record_marketing_click_with_visit('scratch','click','review_clicked','google','client',$1) event",
       [visit],
     )).rows[0].event;
+    await db.query("update campaign_events set created_at=now()-interval '1 hour' where id=$1", [click.id]);
     await db.query("select * from create_draw_session_with_visit('scratch','ticket',$1,'google',$2)", [click.id, visit]);
     assert.equal((await summary(db, "scratch")).games_count, 0);
     const result = await db.query("select * from finalize_draw_session_and_create_lead('ticket','new-id','Autre','player@example.test',true)");
@@ -232,6 +236,9 @@ test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain su
     assert.equal((await summary(db, "scratch")).wins_count, 1);
     const [lead] = (await db.query("select * from leads where id = 'contact'")).rows;
     assert.equal(lead.contact_pending, false);
+    assert.equal((await db.query("select count(*)::int n from campaign_events where lead_id='contact' and event_type='lead_created'")).rows[0].n, 1);
+    assert.equal((await db.query("select metadata->>'sessionId' session from campaign_events where lead_id='contact' and event_type='lead_created'")).rows[0].session, "ticket");
+    await assert.rejects(() => db.query("select capture_pre_game_contact('scratch',$1,'repeat','Fictif','player@example.test',true)", ["00000000-0000-4000-8000-000000000003"]), /OKADO_PARTICIPATION_COOLDOWN/);
     assert.equal(lead.status, "claimed");
     assert.deepEqual(lead.consent_timestamp, captured.consent_timestamp);
     assert.equal(lead.prize_label_snapshot, "Lot fictif");
@@ -244,6 +251,11 @@ test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain su
       assert.doesNotMatch(JSON.stringify(event.metadata), /player@example.test|Fictif/);
     }
     assert.equal((await db.query("select marketing_action_clicked from campaign_participation_marketing")).rows[0].marketing_action_clicked, true);
+    for (const role of ["anon", "authenticated"]) {
+      await db.exec("set role " + role);
+      await assert.rejects(() => db.query("select check_pre_game_cooldown_1026()"), /permission denied/);
+      await db.exec("reset role");
+    }
     const secondClick = (await db.query(
       "select record_marketing_click_with_visit('scratch','click-2','review_clicked','google','client',$1) event",
       [visit],
@@ -266,5 +278,7 @@ test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain su
       ["00000000-0000-4000-8000-000000000002"]);
     assert.equal((await summary(db, "scratch")).scans_count, 2);
     assert.equal((await db.query("select sum(scans)::int n from get_merchant_participation_activity('m')")).rows[0].n, 2);
+    await db.exec(readFileSync(new URL("../../../../supabase/rollback/20261219160000_resume_participation_1026.sql", import.meta.url), "utf8"));
+    assert.equal((await db.query("select count(*)::int n from pg_trigger where tgname='pre_game_cooldown_1026'")).rows[0].n, 0);
   } finally { await db.close(); }
 });

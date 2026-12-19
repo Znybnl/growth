@@ -65,7 +65,7 @@ test("validation du formulaire : cookie de visite signé, refus des entrées inv
   const visit = load("./public-visit.ts", { "./participation-token": tokens });
   const visitId = "00000000-0000-4000-8000-000000000001";
   const cookie = visit.publicVisitCookieName("campaign-test") + "=" + visit.publicVisitCookieValue("campaign-test", visitId);
-  let enabled = true, failed = false;
+  let enabled = true, failed = false, cooldown = false;
   const inputs = [];
   const { POST } = load("../app/api/public/contact/route.ts", {
     "next/server": { NextResponse: Object.assign(function (body, options) { return new Response(body, options); }, {
@@ -78,6 +78,7 @@ test("validation du formulaire : cookie de visite signé, refus des entrées inv
       getPublicCampaign: async () => ({ emailCaptureEnabled: enabled }),
       capturePreGameContact: async input => {
         if (failed) throw Error("Internal exception player@example.test");
+        if (cooldown) throw Error("Vous avez déjà participé à cette animation. Revenez plus tard pour rejouer.");
         inputs.push(input);
       },
     },
@@ -97,6 +98,11 @@ test("validation du formulaire : cookie de visite signé, refus des entrées inv
   assert.equal(failure.status, 503);
   assert.doesNotMatch(await failure.text(), /player@example.test/);
   failed = false;
+  cooldown = true;
+  const blocked = await submit(data);
+  assert.equal(blocked.status, 409);
+  assert.equal((await blocked.json()).code, "participation_cooldown");
+  cooldown = false;
   assert.equal((await submit(data)).status, 204);
   assert.equal(inputs.length, 1);
   assert.equal(inputs[0].visitId, visitId);
@@ -121,6 +127,7 @@ test("ouverture et clic réel partagent la visite émise par le serveur", async 
     "@/lib/public-security-store": { assertPersistentPublicRateLimit: async () => {} },
     "@/lib/store": {
       getPublicCampaign: async () => ({ actions: [{ id: "action-test", kind: "google" }] }),
+      getPublicVisitState: async () => ({ contact: { firstName: "Fictif", email: "player@example.test", marketingConsent: true }, clickId: "click-test" }),
       recordEvent: async (...args) => { calls.push(args); return { id: "event-test" }; },
     },
   };
@@ -130,7 +137,7 @@ test("ouverture et clic réel partagent la visite émise par le serveur", async 
   const open = (query = "", cookie = "") => {
     const url = new URL("https://example.test/api/public/campaign/" + campaignId + query);
     const request = Object.assign(new Request(url, { headers: { cookie } }), {
-      nextUrl: url, cookies: { get: () => undefined },
+      nextUrl: url, cookies: { get: name => { const part = cookie.split("; ").find(item => item.startsWith(name + "=")); return part ? { value: part.slice(name.length + 1) } : undefined; } },
     });
     return GET(request, { params: Promise.resolve({ id: campaignId }) });
   };
@@ -138,8 +145,20 @@ test("ouverture et clic réel partagent la visite émise par le serveur", async 
   const cookie = opening.headers.get("set-cookie");
   const visitId = calls[0][3].visitId;
   assert.ok(cookie);
-  assert.equal((await open("", cookie)).headers.get("set-cookie"), null);
+  const resumed = await open("", cookie);
+  assert.equal(resumed.status, 200);
+  assert.equal(resumed.headers.get("set-cookie"), null);
+  const state = await resumed.json();
+  assert.equal(state.contact.firstName, "Fictif");
+  assert.equal(tokens.verifyMarketingClickToken(state.clickToken, campaignId).eventId, "click-test");
+  assert.equal(resumed.headers.get("cache-control"), "no-store");
   assert.equal((await open("?preview=1")).headers.get("set-cookie"), null);
+  const lockCookie = publicApi.getDailyParticipationCookieName(campaignId) + "=" + publicApi.getDailyParticipationCookieValue(campaignId);
+  const blocked = await open("", cookie + "; " + lockCookie);
+  const blockedBody = await blocked.json();
+  assert.match(blockedBody.blockedMessage, /déjà participé/);
+  assert.equal(blockedBody.contact, undefined);
+  assert.equal(blockedBody.clickToken, undefined);
   const click = await event.POST(new Request("https://example.test/api/public/event", {
     method: "POST", headers: { cookie },
     body: JSON.stringify({ campaignId, eventType: "review_clicked",
