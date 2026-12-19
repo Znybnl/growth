@@ -41,7 +41,7 @@ export const publicContent: PublicContent[] = [
       {
         title: "3. Le client participe sur son téléphone",
         paragraphs: [
-          "Aucune application ni compte joueur à créer. Selon votre configuration, des liens marketing peuvent être proposés avant le jeu. Une invitation à laisser un avis reste facultative : ni l’accès au jeu ni le gain ne dépendent d’un avis ou de sa note.",
+          "Aucune application ni compte joueur à créer. Selon votre configuration, des liens vers Google, Instagram, Facebook, Tripadvisor, TikTok, votre site web ou un lien personnalisé peuvent être proposés. Ces actions restent facultatives pour participer au jeu. Une invitation à laisser un avis reste facultative : ni l’accès au jeu ni le gain ne dépendent d’un avis ou de sa note.",
           "La collecte d’e-mail avant le jeu est un réglage indépendant. Sinon, les coordonnées nécessaires à l’envoi du gain sont demandées aux gagnants. L’accord pour recevoir de la prospection reste distinct et facultatif.",
         ],
       },
@@ -574,13 +574,13 @@ export const publicContent: PublicContent[] = [
     description:
       "Okado aide les commerces locaux à créer des jeux mobiles par QR code. Retrouvez l’éditeur du service et les moyens de nous contacter.",
     intro:
-      "Okado est un logiciel de création et de pilotage de jeux en point de vente. Il associe une roue ou un ticket à gratter, des supports QR et un suivi des gains et des retraits.",
+      "Okado est un outil de fidélisation par gamification pour les commerces. Il associe des jeux par QR code au suivi des gains, des retraits et à la gestion des contacts collectés, dans le respect du RGPD.",
     sections: [
       {
         title: "Pour les équipes de terrain",
         paragraphs: [
           "Le service s’adresse notamment aux commerces, restaurants et établissements beauté/bien-être. L’objectif est de mettre en place une animation mobile sans développement spécifique, avec des lots et des conditions définis par le marchand.",
-          "Okado n’est ni une caisse, ni un logiciel de prise de rendez-vous, ni un programme généraliste de points de fidélité. Les liens vers Google et les réseaux sociaux redirigent le client sans connexion à vos comptes tiers.",
+          "Okado n’est ni une caisse, ni un logiciel de prise de rendez-vous. Les liens vers Google et les réseaux sociaux redirigent le client sans connexion à vos comptes tiers.",
         ],
       },
       {
