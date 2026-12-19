@@ -130,6 +130,20 @@ test("@visual-1280 : diffusion prioritaire sur l'action de création", async ({ 
   await expect(page.getByTestId("dashboard-guidance").getByRole("button", { name: "Afficher mon QR code" }))
     .toHaveAttribute("class", /okado-filled-action/);
   await captureVisualAt1280(page, info, "dashboard-diffusion-prioritaire");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openScenario(page, "published-empty");
+  await expect(page.getByRole("main").getByRole("link", { name: "Créer un jeu" })).toHaveAttribute("class", /okado-secondary-action/);
+  await expect(page.getByTestId("dashboard-guidance").getByRole("button", { name: "Afficher mon QR code" })).toHaveAttribute("class", /okado-filled-action/);
+  await assertNoPageOverflow(page);
+  await page.screenshot({ path: info.outputPath("dashboard-diffusion-mobile.png"), fullPage: false });
+  await openScenario(page, "expired-access");
+  await expect(page.getByTestId("dashboard-guidance")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Afficher mon QR code" })).toHaveCount(0);
+  await openScenario(page, "trial");
+  await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+  await expect(page.getByText(/Essai gratuit/)).toBeVisible();
+  await page.getByRole("button", { name: "Fermer le menu" }).first().click();
+  await expect(page.getByTestId("dashboard-guidance")).toBeVisible();
 });
 
 test("captures les principaux états avec la vraie interface et des fixtures locales", async ({ page }, info) => {

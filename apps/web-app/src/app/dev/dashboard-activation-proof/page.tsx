@@ -95,19 +95,22 @@ export default async function DashboardActivationProofPage({ searchParams }: {
   const requestedScenario = params.scenario ?? "current";
   if (!scenarios.includes(requestedScenario as Scenario)) notFound();
   const scenario = requestedScenario as Scenario;
+  // Keep the synthetic billing states stable as the calendar advances.
+  const dayMs = 24 * 60 * 60 * 1000;
+  const now = new Date().getTime();
   const baseMerchant: Merchant = {
     id: "dashboard-fixture-location",
     companyName: "Maison Botanique",
     logoText: "Maison Botanique",
     industry: "Beauté",
     onboardingCompleted: true,
-    trialEndDate: "2026-12-19T12:00:00.000Z",
+    trialEndDate: new Date(now + 30 * dayMs).toISOString(),
     createdAt: "2026-10-15T00:00:00.000Z",
   };
   const merchant: Merchant = scenario === "trial"
-    ? { ...baseMerchant, trialEndDate: "2026-12-02T12:00:00.000Z" }
+    ? { ...baseMerchant, trialEndDate: new Date(now + 7 * dayMs).toISOString() }
     : scenario === "expired-access"
-      ? { ...baseMerchant, trialEndDate: "2026-11-07T00:00:00.000Z" }
+      ? { ...baseMerchant, trialEndDate: new Date(now - 30 * dayMs).toISOString() }
     : scenario === "current"
       ? { ...baseMerchant, trialEndDate: "2026-11-07T00:00:00.000Z" }
       : scenario === "regular"
