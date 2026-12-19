@@ -10,7 +10,45 @@ Une migration additive remplace deux fonctions de notifications de gains : les p
 
 Il n'existe pas de préproduction autonome. Avant toute lecture de production, obtenir une autorisation distincte, confirmer la cible documentée et utiliser un accès PostgreSQL en lecture seule. Exécuter `scripts/diagnostic-merchant-permissions-1019.sql` depuis le commit candidat, sans consigner de résultat nominatif ; il retourne des comptages qui peuvent se chevaucher et termine sa transaction par `rollback`. La suite `npm run test:merchant-permissions -w @okado/web-app` teste ce SQL sur des fixtures synthétiques. Le diagnostic détecte des cas à examiner, pas la légitimité d'un accès ni toutes les erreurs temporelles de lecture. Un rôle ou un rattachement historiquement légitime doit être établi par une enquête ciblée autorisée ; toute correction de données nécessite une autorisation séparée.
 
-Le propriétaire a communiqué le résultat de la version initiale : 47 comptes, aucun compte sans adhésion active, avec suspension, sans site valide ou avec droits non établis selon cette version. Le script candidat ajoute des contrôles sur le site historique, les associations incohérentes et les sites auparavant implicites pour les notifications : le résultat initial ne suffit pas à valider ces nouvelles colonnes. Avant production, exécuter et analyser la version finale après autorisation, traiter tout cas identifié individuellement et obtenir la validation du propriétaire. Ne pas supposer que zéro garantit l'absence de problème entre le diagnostic et la mise en service.
+Le 19 décembre 2026, le propriétaire indique avoir exécuté le diagnostic final en lecture seule sur Supabase Production et valide les résultats agrégés suivants : **47 comptes**, et **0** pour chacun des huit indicateurs : sans adhésion active, avec suspension, sans site valide, droits non établis, accès historique à vérifier, données incohérentes, adhésion sans site valide et notifications sur sites implicites à vérifier. Aucun compte n'a été régularisé. Ce résultat est communiqué par le propriétaire ; l'agent n'a pas exécuté la requête ni vérifié directement sa cible. Il ne garantit pas l'absence de changement ultérieur entre le diagnostic et la mise en service.
+
+## Contrôle en lecture seule des fonctions avant/après migration
+
+Sur la cible Production confirmée et après autorisation de lecture, exécuter la requête ci-dessous dans le SQL Editor. Elle lit uniquement les catalogues PostgreSQL et affiche deux lignes, y compris si une fonction manque. Le champ `definition` contient le code des fonctions : vérifier qu'il ne contient pas de secret avant de le partager. Aucun identifiant de compte ni donnée de joueur n'est requis.
+
+```sql
+begin transaction read only;
+with expected(signature, expected_result) as (
+  values
+    ('public.can_receive_merchant_gain_notification(text,text)', 'boolean'),
+    ('public.set_merchant_gain_notification_user_preferences(text,text[])',
+     'public.merchant_gain_notification_user_preferences')
+), resolved as (
+  select e.*, to_regprocedure(e.signature)::oid as function_oid from expected e
+)
+select r.signature,
+  p.oid is not null as presente,
+  pg_get_function_identity_arguments(p.oid) as arguments,
+  pg_get_function_result(p.oid) as type_retour,
+  case when p.oid is null then false
+    else p.prorettype = to_regtype(r.expected_result)::oid end as retour_attendu,
+  pg_get_userbyid(p.proowner) as proprietaire,
+  p.prosecdef as security_definer,
+  p.proconfig as configuration,
+  case when p.oid is null then null else exists (
+    select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+    where a.grantee = 0 and a.privilege_type = 'EXECUTE'
+  ) end as execute_public,
+  case when p.oid is null then null else has_function_privilege('anon', p.oid, 'EXECUTE') end as execute_anon,
+  case when p.oid is null then null else has_function_privilege('authenticated', p.oid, 'EXECUTE') end as execute_authenticated,
+  case when p.oid is null then null else has_function_privilege('service_role', p.oid, 'EXECUTE') end as execute_service_role,
+  case when p.oid is null then null else pg_get_functiondef(p.oid) end as definition
+from resolved r left join pg_proc p on p.oid = r.function_oid
+order by r.signature;
+rollback;
+```
+
+Arrêter si une fonction est absente, si le type de retour ou la définition diffère de la version attendue, si `security_definer` ou le `search_path` attendu a changé, si PUBLIC/anon/authenticated peut exécuter ou si service_role ne le peut pas. Avant migration, comparer les définitions aux migrations `20261006_merchant_gain_notifications_473.sql` et `20261205_user_gain_notification_preferences_928.sql` et vérifier qu'aucune évolution ultérieure n'est écrasée ; après migration, comparer avec `20261218230000_merchant_notification_access_1019.sql` et confirmer les mêmes propriétaires et privilèges. Une création de fonction absente ne conserve pas les anciens privilèges : ne pas appliquer la migration dans ce cas. Le contrôle par `to_regprocedure` ne prouve pas l'absence d'autres surcharges ; toute surcharge inattendue nécessite analyse.
 
 ## Tests et retour arrière
 
