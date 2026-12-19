@@ -2,7 +2,9 @@ import { randomUUID } from "node:crypto";
 import { publicVisitCookieName, publicVisitCookieValue, publicVisitId } from "@/lib/public-visit";
 import { NextRequest, NextResponse } from "next/server";
 
-import { getCampaignPreview, getPublicCampaign, recordEvent } from "@/lib/store";
+import { getCampaignPreview, getPublicCampaign, recordEvent, getPublicVisitState } from "@/lib/store";
+import { assertDailyParticipationCookie, getDailyParticipationCookieName, isDailyParticipationError } from "@/lib/public-api";
+import { issueMarketingClickToken } from "@/lib/participation-token";
 import { verifyPreviewAccessToken } from "@/lib/preview-token";
 
 type RouteProps = {
@@ -55,9 +57,19 @@ export async function GET(request: NextRequest, { params }: RouteProps) {
     await recordEvent(id, "scan", undefined, { visitId: newVisit });
   }
 
+  let blockedMessage: string | undefined;
+  if (!isPreview) {
+    try { assertDailyParticipationCookie(request.cookies.get(getDailyParticipationCookieName(id))?.value, id); }
+    catch (error) { if (isDailyParticipationError(error)) blockedMessage = (error as Error).message; else throw error; }
+  }
+  let resume: Awaited<ReturnType<typeof getPublicVisitState>> | undefined;
+  try { if (existingVisit && !blockedMessage) resume = await getPublicVisitState(id, existingVisit, campaign.actions[0]?.kind === "google" ? campaign.actions[0].id : undefined); }
+  catch { return NextResponse.json({ error: "Impossible de reprendre votre visite. Rechargez la page." }, { status: 503, headers: { "Cache-Control": "no-store" } }); }
+  const clickToken = resume?.clickId && campaign.actions[0] ? issueMarketingClickToken(id, resume.clickId, campaign.actions[0].id) : undefined;
+
   // The page already received its full game configuration in the server-rendered
   // payload. This request only refreshes the participant-specific action list.
-  const response = NextResponse.json({ campaign: { actions: campaign.actions } }, {
+  const response = NextResponse.json({ campaign: { actions: campaign.actions }, blockedMessage, contact: resume?.contact, clickToken }, {
     headers: { "Cache-Control": "no-store" },
   });
   if (newVisit) {

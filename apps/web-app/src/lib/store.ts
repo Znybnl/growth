@@ -1686,7 +1686,10 @@ export async function capturePreGameContact(input: {
       p_email: input.email,
       p_marketing_consent: input.marketingConsent,
     });
-    if (error) throw new Error("Impossible d’enregistrer le contact.");
+    if (error) {
+      if (error.message.includes("OKADO_PARTICIPATION_COOLDOWN")) throw new Error("Vous avez déjà participé à cette animation. Revenez plus tard pour rejouer.");
+      throw new Error("Impossible d’enregistrer le contact.");
+    }
     return;
   }
 
@@ -1699,6 +1702,11 @@ export async function capturePreGameContact(input: {
     }
     return;
   }
+  const campaign = getCampaign(input.campaignId);
+  const days = campaign?.rewardRules.participationIntervalDays ?? 1;
+  if (store.leads.some(item => item.campaignId === input.campaignId && !item.contactPending && item.email.toLowerCase() === input.email.toLowerCase() && Date.parse(item.createdAt) > Date.now() - days * 86400000)) {
+    throw new Error("Vous avez déjà participé à cette animation. Revenez plus tard pour rejouer.");
+  }
   const createdAt = new Date().toISOString();
   const lead: Lead = {
     id: generateId("lead"), campaignId: input.campaignId, firstName: input.firstName, email: input.email,
@@ -1708,6 +1716,26 @@ export async function capturePreGameContact(input: {
   store.leads.push(lead);
   capturedContactIds.set(key, lead.id);
   recordEventInMemory(input.campaignId, "form_validated", lead.id, { visitId: input.visitId });
+  recordEventInMemory(input.campaignId, "lead_created", lead.id, { visitId: input.visitId });
+}
+
+export async function getPublicVisitState(campaignId: string, visitId: string, actionId?: string) {
+  if (getDataBackend("la reprise de visite") === "supabase") {
+    const db = getSupabaseAdmin();
+    const opening = await db.from("campaign_events").select("id").eq("campaign_id", campaignId).eq("event_type", "scan").contains("metadata", { visitId }).gte("created_at", new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString()).limit(1).maybeSingle();
+    if (opening.error) throw new Error("Reprise de visite indisponible.");
+    if (!opening.data) return { contact: null, clickId: null };
+    const contact = await db.from("leads").select("first_name,email,marketing_consent").eq("campaign_id", campaignId).eq("contact_visit_id", visitId).eq("contact_pending", true).maybeSingle();
+    if (contact.error) throw new Error("Reprise de visite indisponible.");
+    const click = actionId ? await db.from("campaign_events").select("id").eq("campaign_id", campaignId).eq("event_type", "review_clicked").contains("metadata", { visitId, actionId }).gte("created_at", new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle() : null;
+    if (click?.error) throw new Error("Reprise de visite indisponible.");
+    return { contact: contact.data ? { firstName: contact.data.first_name, email: contact.data.email, marketingConsent: contact.data.marketing_consent } : null, clickId: click?.data?.id ?? null };
+  }
+  const opening = store.events.find(e => e.campaignId === campaignId && e.eventType === "scan" && e.metadata?.visitId === visitId && Date.parse(e.createdAt) > Date.now() - 6 * 60 * 60 * 1000);
+  if (!opening) return { contact: null, clickId: null };
+  const lead = store.leads.find(l => l.id === capturedContactIds.get(campaignId + ":" + visitId) && l.contactPending);
+  const click = store.events.find(e => e.campaignId === campaignId && e.eventType === "review_clicked" && e.metadata?.visitId === visitId && e.metadata?.actionId === actionId && Date.parse(e.createdAt) > Date.now() - 6 * 60 * 60 * 1000);
+  return { contact: lead ? { firstName: lead.firstName, email: lead.email, marketingConsent: lead.marketingConsent } : null, clickId: click?.id ?? null };
 }
 
 const marketingContextBySession = new Map<string, NonNullable<CampaignEvent["metadata"]>>();
@@ -2047,7 +2075,10 @@ function finalizeDrawSessionFromMemory(input: FinalizeDrawSessionRequest): DrawR
   if (captured) Object.assign(captured, lead, { contactPending: false });
   else store.leads.push(lead);
   session.status = "completed";
-  recordEventInMemory(campaign.id, "lead_created", lead.id, { sessionId: session.id, ...marketingContextBySession.get(session.id) });
+  if (captured) {
+    const event = store.events.find(e => e.eventType === "lead_created" && e.leadId === lead.id);
+    if (event) event.metadata = { ...event.metadata, sessionId: session.id, ...context };
+  } else recordEventInMemory(campaign.id, "lead_created", lead.id, { sessionId: session.id, ...context });
 
   if (prize) {
     recordEventInMemory(campaign.id, "prize_won", lead.id, { prizeId: prize.id, sessionId: session.id, ...context });
