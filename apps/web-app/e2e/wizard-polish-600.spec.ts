@@ -27,13 +27,13 @@ test("@visual-1280 : illustrations pleines, trois lignes et actions accessibles 
       await actions.getByRole("button", { name: "Plus d’actions du jeu" }).click();
       await expect(page.getByRole("menuitem", { name: "QR code de prévisualisation" })).toBeVisible();
       await expect(page.getByRole("menuitem", { name: "Affiche" })).toBeVisible();
-      await expect(page.getByRole("menuitem", { name: "Modifier l’e-mail de gain" })).toBeVisible();
+      await expect(page.getByRole("menuitem", { name: "Email de gain" })).toBeVisible();
       await page.keyboard.press("Escape");
     } else {
       await expect(toolbar.getByRole("button", { name: "Prévisualiser" })).toBeVisible();
       await expect(toolbar.getByRole("button", { name: "Options du QR code" })).toBeVisible();
       await expect(toolbar.getByRole("link", { name: "Affiche" })).toBeVisible();
-      await expect(toolbar.getByRole("link", { name: "Modifier l'e-mail de gain" })).toBeVisible();
+      await expect(toolbar.getByRole("link", { name: "Email de gain" })).toBeVisible();
     }
     const headerRect = await appHeader.boundingBox();
     const toolbarRect = await toolbar.boundingBox();
@@ -183,7 +183,7 @@ test("@visual-1280 : tickets cohérents et typographie du brouillon à la résol
       const bounds = await art.boundingBox();
       expect(bounds!.width / bounds!.height).toBeCloseTo(9 / 16, 1);
     }
-    await galleryPanel.getByTestId("template-filter-thematic").click();
+    await galleryPanel.getByTestId("template-filter-general").click();
     const lilacTemplate = galleryPanel.getByTestId("template-gallery-grid").getByRole("button", { name: /Cadeau lilas/ });
     await lilacTemplate.click();
     await expect(lilacTemplate).toHaveAttribute("aria-pressed", "true");
