@@ -1,5 +1,9 @@
 # Architecture — Okado
 
+## Permissions marchandes — #1019
+
+La session relit les adhésions et sites associés, vérifie le statut, le rôle et la cohérence du workspace, et ne crée aucun droit propriétaire par défaut. Le sélecteur peut présenter les sites associés de plusieurs workspaces ; les données et opérations restent limitées au workspace sélectionné. Les fonctions privées de notifications de gains exigent également une association explicite, y compris pour owner/admin. La migration est additive et ne réécrit pas les données. [Diagnostic, préflight et retour arrière](releases/issue-1019-merchant-permissions.md).
+
 ## Formulaire de contact marchand — #813
 
 La page authentifiée `/contact` envoie objet et message à une route serveur.

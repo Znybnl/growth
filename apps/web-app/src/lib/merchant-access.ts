@@ -4,8 +4,7 @@ export function canAccessMerchantRole(
   role: MerchantWorkspaceRole | undefined,
   allowed: MerchantWorkspaceRole[],
 ) {
-  // Legacy single-site accounts predate memberships and remain owners.
-  return !role || allowed.includes(role);
+  return role !== undefined && allowed.includes(role);
 }
 
 export function assertMerchantRole(

@@ -529,7 +529,8 @@ async function readSessionUser(field: "id" | "email", value: string) {
   const { data, error } = await getSupabaseAdmin().from("merchant_users")
     .select("*, merchant:merchants!merchant_users_merchant_id_fkey(*)")
     .eq(field, value).maybeSingle<MerchantUserRow & { merchant: MerchantRow | null }>();
-  return error || !data ? null : data;
+  if (error) throw new MerchantAccessError("unavailable");
+  return data ?? null;
 }
 
 // Replay policy is account-scoped and needs neither a site selection nor workspace roles.
@@ -563,17 +564,6 @@ export async function resolveMerchantSessionFromAuthUser(
     throw new Error("Compte marchand introuvable.");
   }
 
-  if (!merchantUserId || merchantUserId !== merchantUser.id) {
-    await ensureSupabaseAuthUser({
-      email: merchantUser.email,
-      firstName: merchantUser.firstName,
-      lastName: merchantUser.lastName,
-      merchantId: merchantUser.merchantId,
-      merchantUserId: merchantUser.id,
-      existingAuthUserId: authUser.id,
-    });
-  }
-
   const merchant = userRow?.merchant ? toMerchant(userRow.merchant) : null;
   // An email fallback may resolve a different ID; never reuse its predecessor's rights.
   const membershipQuery = initialUser && initialMembership
@@ -583,28 +573,32 @@ export async function resolveMerchantSessionFromAuthUser(
     throw new Error("Marchand introuvable.");
   }
 
-  const workspaceContext = await getSupabaseMerchantWorkspaceContext(merchantUser.id, merchant, membershipQuery);
+  const workspaceContext = await getSupabaseMerchantWorkspaceContext(merchantUser.id, merchant, membershipQuery, activeLocationId, true);
   const activeLocation =
     workspaceContext.locations.find(({ merchant: location }) => location.id === activeLocationId)?.merchant ??
     workspaceContext.locations.find(({ merchant: location }) => location.id === merchant.id)?.merchant ??
-    merchant;
+    workspaceContext.locations[0]?.merchant;
+  if (!activeLocation) {
+    throw new Error("Votre accès nécessite une vérification. Contactez l’assistance.");
+  }
   const billingDates = await getBillingDatesForEstablishment(activeLocation.id);
   const activeMerchant: Merchant = {
     ...activeLocation,
-    stripeCustomerId: workspaceContext.workspace?.stripeCustomerId ?? activeLocation.stripeCustomerId ?? merchant.stripeCustomerId,
-    stripeSubscriptionId: workspaceContext.workspace?.stripeSubscriptionId ?? activeLocation.stripeSubscriptionId ?? merchant.stripeSubscriptionId,
+    stripeCustomerId: workspaceContext.workspace?.stripeCustomerId ?? activeLocation.stripeCustomerId,
+    stripeSubscriptionId: workspaceContext.workspace?.stripeSubscriptionId ?? activeLocation.stripeSubscriptionId,
     stripeSubscriptionStatus:
-      workspaceContext.workspace?.stripeSubscriptionStatus ?? activeLocation.stripeSubscriptionStatus ?? merchant.stripeSubscriptionStatus,
+      workspaceContext.workspace?.stripeSubscriptionStatus ?? activeLocation.stripeSubscriptionStatus,
     trialStartDate: billingDates?.trial_start_date ?? undefined,
     trialEndDate: billingDates?.trial_end_date ?? undefined,
     subscriptionCurrentPeriodEnd:
       billingDates?.subscription_current_period_end ?? undefined,
     subscriptionCancelAtPeriodEnd:
-      workspaceContext.workspace?.subscriptionCancelAtPeriodEnd ?? activeLocation.subscriptionCancelAtPeriodEnd ?? merchant.subscriptionCancelAtPeriodEnd,
+      workspaceContext.workspace?.subscriptionCancelAtPeriodEnd ?? activeLocation.subscriptionCancelAtPeriodEnd,
   };
-  const activeRole =
-    workspaceContext.locations.find(({ merchant: location }) => location.id === activeLocation.id)?.role ??
-    "owner";
+  const activeRole = workspaceContext.locations.find(({ merchant: location }) => location.id === activeLocation.id)?.role;
+  if (!activeRole) {
+    throw new Error("Votre accès nécessite une vérification. Contactez l’assistance.");
+  }
 
   const authProvider: MerchantUser["authProvider"] =
     authUser.app_metadata?.auth_provider === "google" ||
@@ -631,6 +625,7 @@ export async function resolveMerchantSessionFromAuthUser(
     merchant: activeMerchant,
     workspace: workspaceContext.workspace,
     locations: workspaceContext.locations,
+    switchableLocations: workspaceContext.switchableLocations,
     activeLocationId: activeMerchant.id,
   };
 }
@@ -1250,6 +1245,8 @@ type MembershipLocationRow = {
 
 type WorkspaceMembershipRow = {
   id: string;
+  workspace_id: string;
+  status: "active" | "suspended";
   role: MerchantWorkspaceRole;
   workspace: MerchantWorkspaceRow | null;
   locations: MembershipLocationRow[];
@@ -1261,81 +1258,107 @@ const membershipLocationColumns =
   "merchant_id, merchant:merchants!merchant_membership_locations_merchant_id_fkey(*)";
 
 async function readWorkspaceMembership(merchantUserId: string) {
-  return getSupabaseAdmin().from("merchant_workspace_memberships")
+  let total: number | null | undefined;
+  const result = await readAllRows(async (start, end) => {
+    const page = await getSupabaseAdmin().from("merchant_workspace_memberships")
     .select(`
-      id, role,
+      id, role, status, workspace_id,
       workspace:merchant_workspaces(id, name, slug, default_time_zone, created_at, stripe_customer_id, stripe_subscription_id, stripe_subscription_status, subscription_cancel_at_period_end),
       locations:merchant_membership_locations(${membershipLocationColumns}),
       location_count:merchant_membership_locations(count)
-    `)
-    .eq("merchant_user_id", merchantUserId).eq("status", "active")
-    .order("created_at", { ascending: true }).limit(1)
+    `, { count: "exact" })
+    .eq("merchant_user_id", merchantUserId)
+    .order("created_at", { ascending: true }).order("id").range(start, end)
     .order("merchant_id", { referencedTable: "locations" })
     .limit(EMBEDDED_MEMBERSHIP_LOCATIONS_LIMIT, { referencedTable: "locations" })
-    .maybeSingle<WorkspaceMembershipRow>();
+    .overrideTypes<WorkspaceMembershipRow[], { merge: false }>();
+    if (total != null && page.count !== total) return { data: null, error: { message: "membership count changed" } };
+    total = page.count;
+    return page;
+  });
+  if (!result.error && (total == null || result.data?.length !== total)) return { data: null, error: { message: "incomplete memberships" } };
+  return result;
 }
 
 export async function getSupabaseMerchantWorkspaceContext(
   merchantUserId: string,
   fallbackMerchant: Merchant,
   existingMembership?: Awaited<ReturnType<typeof readWorkspaceMembership>>,
+  activeLocationId?: string,
+  allowOtherWorkspace = false,
 ) {
   return measureServerStage("auth.workspace", () =>
-    resolveMerchantWorkspaceContext(merchantUserId, fallbackMerchant, existingMembership));
+    resolveMerchantWorkspaceContext(merchantUserId, fallbackMerchant, existingMembership, activeLocationId, allowOtherWorkspace));
+}
+
+type MerchantAccessFailure = "suspended" | "absent" | "inconsistent" | "unavailable";
+export class MerchantAccessError extends Error {
+  readonly status: number;
+  constructor(readonly reason: MerchantAccessFailure) {
+    super(reason === "unavailable"
+      ? "Accès temporairement indisponible. Réessayez plus tard."
+      : "Votre accès nécessite une vérification. Contactez l’assistance.");
+    this.name = "MerchantAccessError";
+    this.status = reason === "unavailable" ? 503 : 403;
+  }
 }
 
 async function resolveMerchantWorkspaceContext(
   merchantUserId: string,
   fallbackMerchant: Merchant,
   existingMembership?: Awaited<ReturnType<typeof readWorkspaceMembership>>,
+  activeLocationId?: string,
+  allowOtherWorkspace = false,
 ) {
-  if (!isSupabaseConfigured()) {
-    return {
-      workspace: undefined,
-      locations: [{ merchant: fallbackMerchant, role: "owner" as const }],
-    };
-  }
+  if (!isSupabaseConfigured()) throw new MerchantAccessError("unavailable");
 
   try {
     const supabase = getSupabaseAdmin();
     const membershipQuery = existingMembership ?? await readWorkspaceMembership(merchantUserId);
 
-    if (membershipQuery.error || !membershipQuery.data) {
-      return {
-        workspace: undefined,
-        locations: [{ merchant: fallbackMerchant, role: "owner" as const }],
-      };
+    if (membershipQuery.error || !membershipQuery.data) throw new MerchantAccessError("unavailable");
+    const memberships = membershipQuery.data;
+    if (memberships.some(m => m.status !== "active" && m.status !== "suspended")) throw new MerchantAccessError("inconsistent");
+    const active = memberships.filter(m => m.status === "active");
+    if (!active.length) throw new MerchantAccessError(memberships.some(m => m.status === "suspended") ? "suspended" : "absent");
+    const contexts = [];
+    for (const membership of active) {
+      if (!membership.workspace || membership.workspace.id !== membership.workspace_id || !["owner", "admin", "manager", "cashier", "analyst"].includes(membership.role)) {
+        throw new MerchantAccessError("inconsistent");
+      }
+      // Compare with the exact count so a PostgREST row cap cannot hide an authorized site.
+      const complete = membership.locations.length === membership.location_count[0]?.count;
+      const allLocations = complete ? null : await readAllRows((start, end) =>
+        supabase.from("merchant_membership_locations")
+          .select(membershipLocationColumns, { count: "exact" })
+          .eq("membership_id", membership.id).order("merchant_id").range(start, end)
+          .overrideTypes<MembershipLocationRow[], { merge: false }>());
+      if (allLocations?.error || (allLocations && !allLocations.data)) throw new MerchantAccessError("unavailable");
+      const locationRows = complete ? membership.locations : allLocations?.data;
+      if (!locationRows || locationRows.length !== membership.location_count[0]?.count) throw new MerchantAccessError("inconsistent");
+
+      // PostgREST joins only profiles explicitly associated with this membership.
+      const profiles = (locationRows ?? []).map(row => row.merchant && row.merchant.id === row.merchant_id && row.merchant.workspace_id === membership.workspace?.id && ["active", "archived"].includes(row.merchant.location_status ?? "")
+        ? toMerchant(row.merchant) : undefined);
+      const locations = profiles
+        .filter((merchant): merchant is Merchant => Boolean(merchant))
+        .filter((merchant) => merchant.locationStatus !== "archived")
+        .map((merchant) => ({ merchant, role: membership.role }));
+
+      if (profiles.some(profile => !profile)) throw new MerchantAccessError("inconsistent");
+      contexts.push({ workspace: toMerchantWorkspace(membership.workspace), locations });
     }
-
-    const membership = membershipQuery.data;
-    // Compare with the exact count so a PostgREST row cap cannot hide an authorized site.
-    const complete = membership.locations.length === membership.location_count[0]?.count;
-    const locationRows = complete ? membership.locations : (await readAllRows((start, end) =>
-      supabase.from("merchant_membership_locations")
-        .select(membershipLocationColumns, { count: "exact" })
-        .eq("membership_id", membership.id).order("merchant_id").range(start, end)
-        .overrideTypes<MembershipLocationRow[], { merge: false }>())).data;
-
-    // PostgREST joins only profiles explicitly associated with this membership.
-    const profiles = (locationRows ?? []).map(row => row.merchant_id === fallbackMerchant.id
-      ? fallbackMerchant : row.merchant ? toMerchant(row.merchant) : undefined);
-    const locations = profiles
-      .filter((merchant): merchant is Merchant => Boolean(merchant))
-      .filter((merchant) => merchant.locationStatus !== "archived")
-      .map((merchant) => ({ merchant, role: membership.role }));
-
-    return {
-      workspace: membership.workspace ? toMerchantWorkspace(membership.workspace) : undefined,
-      locations:
-        locations.length > 0
-          ? locations
-          : [{ merchant: fallbackMerchant, role: membership.role }],
-    };
-  } catch {
-    return {
-      workspace: undefined,
-      locations: [{ merchant: fallbackMerchant, role: "owner" as const }],
-    };
+    const requested = activeLocationId && contexts.find(context => context.locations.some(location => location.merchant.id === activeLocationId));
+    if (!requested && activeLocationId && memberships.some(m => m.status === "suspended" && m.locations.some(l => l.merchant_id === activeLocationId))) throw new MerchantAccessError("suspended");
+    const preferred = fallbackMerchant.workspaceId ? contexts.find(context => context.workspace.id === fallbackMerchant.workspaceId) : contexts.find(context => context.locations.some(location => location.merchant.id === fallbackMerchant.id));
+    const selected = requested || (preferred?.locations.length ? preferred : undefined) ||
+      (allowOtherWorkspace && contexts.find(context => context.locations.length));
+    if (!selected) throw new MerchantAccessError(memberships.some(m => m.workspace_id === fallbackMerchant.workspaceId && m.status === "suspended") ? "suspended" : "absent");
+    if (!selected.locations.length) throw new MerchantAccessError("absent");
+    return { ...selected, switchableLocations: contexts.flatMap(context => context.locations) };
+  } catch (error) {
+    if (error instanceof MerchantAccessError) throw error;
+    throw new MerchantAccessError("unavailable");
   }
 }
 
@@ -1448,14 +1471,18 @@ export async function archiveSupabaseMerchantLocation(input: {
   const supabase = getSupabaseAdmin();
   const membership = await supabase
     .from("merchant_workspace_memberships")
-    .select("role")
+    .select("id, role")
     .eq("workspace_id", input.workspaceId)
     .eq("merchant_user_id", input.merchantUserId)
     .eq("status", "active")
-    .maybeSingle<{ role: MerchantWorkspaceRole }>();
+    .maybeSingle<{ id: string; role: MerchantWorkspaceRole }>();
   if (membership.error || !membership.data || !["owner", "admin"].includes(membership.data.role)) {
     throw new Error("Vous n'avez pas les droits pour archiver un site.");
   }
+  const association = await supabase.from("merchant_membership_locations")
+    .select("merchant_id").eq("membership_id", membership.data.id)
+    .eq("merchant_id", input.merchantId).maybeSingle();
+  if (association.error || !association.data) throw new Error("Accès à ce site refusé.");
 
   const activeCount = await supabase
     .from("merchants")

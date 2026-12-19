@@ -1,5 +1,9 @@
 # Stratégie de test — Okado
 
+## Permissions marchandes — #1019
+
+`test:merchant-permissions` vérifie les refus, les rôles relus, les deux workspaces et le diagnostic SQL avec données synthétiques. `test:gain-notifications` teste aussi la migration, les restrictions de fonctions privées et son rollback. `e2e/merchant-workspace-access.spec.ts` contrôle les messages de refus et le sélecteur avec le cadre marchand à 1280 × 720 et sur mobile. Les captures sont à inspecter par une personne ; le succès des assertions ne constitue pas une validation visuelle.
+
 ## Supports visuels — #990 (complément de #972)
 
 `test:visual-supports` vérifie les SVG portrait et carré, leurs dimensions,
