@@ -188,8 +188,8 @@ test("@visual-1280 captures la page complète et chaque section d’apparence au
     await expect(headingNumber).toHaveValue("72");
     await expect(headingSize).toHaveValue("72");
     await expect(text.locator("summary")).toContainText("72 px");
-    await text.getByRole("button", { name: "Réinitialiser taille de la police à 40 px" }).click();
-    await expect(headingNumber).toHaveValue("40");
+    await text.getByRole("button", { name: "Réinitialiser taille de la police à 44 px" }).click();
+    await expect(headingNumber).toHaveValue("44");
     await expect(text.getByLabel("Couleur du texte principal", { exact: true })).toBeVisible();
     const logoSize = logo.getByRole("slider", { name: "Taille du logo" });
     await expect(logoSize).toBeVisible();

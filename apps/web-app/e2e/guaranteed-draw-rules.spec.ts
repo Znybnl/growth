@@ -65,8 +65,10 @@ test("@visual-1280 sections d’apparence ordonnées, espacements en dernier et 
     await page.locator("#wizard-appearance-background-panel > summary").click();
     await page.locator("#wizard-appearance-background").getByRole("button", { name: "Image", exact: true }).click();
     const backgroundChoices = page.locator("#wizard-appearance-background").getByRole("group", { name: "Choisir une image de fond" });
-    await expect(backgroundChoices.getByRole("button", { name: "Importer une image", exact: true })).toBeVisible();
-    await expect(backgroundChoices.getByRole("button", { name: "Bibliothèque Okado", exact: true })).toBeVisible();
+    await backgroundChoices.getByRole("button", { name: "Remplacer l’image de fond" }).click();
+    await expect(page.getByRole("menuitem", { name: "Importer une image", exact: true })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Bibliothèque Okado", exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
     await assertNoPageOverflow(page);
     if (size.width === 1280) await captureVisualAt1280(page, info, "wizard-appearance-scratch-spacing");
     else await page.screenshot({ path: info.outputPath("wizard-appearance-mobile.png"), fullPage: true });

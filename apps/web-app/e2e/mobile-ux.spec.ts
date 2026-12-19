@@ -124,7 +124,7 @@ test("@visual-1280 barre compacte, accès Plus et cookies sans rangée réservé
       await expect(toolbar.getByRole("button", { name: "Enregistrer", exact: true })).toBeVisible();
       await expect(toolbar.getByRole("button", { name: "Aperçu", exact: true })).toBeVisible();
       await toolbar.getByRole("button", { name: "Plus d’actions du jeu" }).click();
-      for (const name of ["QR code de diffusion", "QR code de prévisualisation", "Affiche", "Modifier l’e-mail de gain", "Publier le jeu", "Retour aux jeux"]) await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
+      for (const name of ["QR code de diffusion", "QR code de prévisualisation", "Affiche", "Email de gain", "Publier le jeu", "Retour aux jeux"]) await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Ouvrir le menu", exact: true }).click();
     }
