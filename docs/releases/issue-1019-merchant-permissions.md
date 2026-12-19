@@ -35,6 +35,14 @@ select r.signature,
   pg_get_userbyid(p.proowner) as proprietaire,
   p.prosecdef as security_definer,
   p.proconfig as configuration,
+  case when p.oid is null then null else (
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'beneficiaire', case when a.grantee = 0 then 'PUBLIC' else pg_get_userbyid(a.grantee) end,
+      'accorde_par', pg_get_userbyid(a.grantor), 'peut_retransmettre', a.is_grantable
+    ) order by a.grantee), '[]'::jsonb)
+    from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+    where a.privilege_type = 'EXECUTE'
+  ) end as privileges_execute,
   case when p.oid is null then null else exists (
     select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
     where a.grantee = 0 and a.privilege_type = 'EXECUTE'
