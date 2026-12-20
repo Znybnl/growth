@@ -12,8 +12,10 @@ test('consent: tenant isolation, evidence, replay, opposition, ACL and rollback'
       create table merchant_workspaces(id text primary key);
       create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id));
       insert into merchant_workspaces values ('wa'),('wb');`);
-    for (const migration of ['20261219170000_customer_scope_foundation_1022.sql','20261220170000_crm_contacts_1033.sql','20261220180000_crm_consent_1033.sql'])
+    for (const migration of ['20261219170000_customer_scope_foundation_1022.sql','20261220170000_crm_contacts_1033.sql'])
       await db.exec(await readFile(file(`supabase/migrations/${migration}`),'utf8'));
+    await db.exec(await readFile(file('scripts/precheck-crm-consent-1033.sql'),'utf8'));
+    await db.exec(await readFile(file('supabase/migrations/20261220180000_crm_consent_1033.sql'),'utf8'));
     await db.exec(await readFile(file('scripts/check-crm-consent-1033.sql'),'utf8'));
     const [{id: a},{id: b},{id: a2}] = (await db.query("insert into customer_scopes(workspace_id,display_name,legal_controller_label) values ('wa','A','A'),('wb','B','B'),('wa','A2','A2') returning id")).rows;
     const [{id: contact}] = (await db.query("insert into crm_contacts(workspace_id,scope_id) values ('wa',$1) returning id",[a])).rows;
@@ -34,6 +36,10 @@ test('consent: tenant isolation, evidence, replay, opposition, ACL and rollback'
     await assert.rejects(() => db.query("select nextval('crm_consent_events_event_sequence_seq')"),{code:'42501'});
     await db.query(call,args);
     await db.query(call,args);
+    await assert.rejects(() => db.query("update crm_contact_points set value='new@example.test' where id=$1",[point]),{code:'23514'});
+    const [{id: replacement}] = (await db.query("insert into crm_contact_points(workspace_id,scope_id,contact_id,kind,value) values ('wa',$1,$2,'email','new@example.test') returning id",[a,contact])).rows;
+    assert.equal((await db.query('select count(*)::int n from crm_consent_preferences where contact_point_id=$1',[replacement])).rows[0].n,0);
+    await db.query("update crm_contact_points set value='other@example.test' where id=$1",[replacement]);
     await assert.rejects(() => db.query(call,[...args.slice(0,5),'refused',...args.slice(6)]),{code:'23505'});
     await assert.rejects(() => db.query('delete from crm_consent_events'),{code:'42501'});
     await assert.rejects(() => db.query('update crm_consent_events set action=action'),{code:'42501'});

@@ -33,6 +33,25 @@ revoke all on public.crm_consent_events from public, anon, authenticated, servic
 revoke all on sequence public.crm_consent_events_event_sequence_seq from public, anon, authenticated, service_role;
 grant select on public.crm_consent_events to service_role;
 
+-- A consent belongs to the actual address, not merely to a mutable point ID.
+-- UPDATE locks the point row; recording an event takes the same lock.
+create function public.protect_crm_contact_point_value_1033() returns trigger
+language plpgsql security definer set search_path = pg_catalog, public as $$
+begin
+  if new.value is distinct from old.value and exists (
+    select 1 from public.crm_consent_events
+    where workspace_id = old.workspace_id and scope_id = old.scope_id
+      and contact_id = old.contact_id and contact_point_id = old.id
+  ) then
+    raise exception 'Une adresse avec historique de consentement ne peut pas être remplacée' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+revoke all on function public.protect_crm_contact_point_value_1033() from public, anon, authenticated;
+create trigger crm_contact_point_value_guard_1033
+before update of value on public.crm_contact_points
+for each row execute function public.protect_crm_contact_point_value_1033();
+
 -- Projection is computed from the append-only log, never an eligibility decision.
 -- An opposition remains visible regardless of later grants.
 create view public.crm_consent_preferences with (security_invoker = true) as

@@ -30,6 +30,9 @@ select p.proname, p.prosecdef, p.proconfig,
  has_function_privilege('service_role',p.oid,'execute') service_execute
 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
 where n.nspname='public' and p.proname='record_crm_consent_1033';
+select t.tgname, t.tgenabled, pg_get_triggerdef(t.oid) definition
+from pg_trigger t where t.tgrelid='public.crm_contact_points'::regclass
+  and t.tgname='crm_contact_point_value_guard_1033' and not t.tgisinternal;
 select c.conname,pg_get_constraintdef(c.oid) definition from pg_constraint c
 where c.conrelid='public.crm_consent_events'::regclass order by c.conname;
 select tablename,indexname,indexdef from pg_indexes where schemaname='public'
