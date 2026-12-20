@@ -16,6 +16,13 @@ select c.relname, c.reloptions,
  exists(select 1 from aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) a where a.grantee=0) public_grant
 from pg_class c join pg_namespace n on n.oid=c.relnamespace
 where n.nspname='public' and c.relname='crm_consent_preferences';
+select c.relname,
+ has_sequence_privilege('anon', c.oid, 'usage') anon_usage,
+ has_sequence_privilege('authenticated', c.oid, 'usage') authenticated_usage,
+ has_sequence_privilege('service_role', c.oid, 'usage') service_usage,
+ exists(select 1 from aclexplode(coalesce(c.relacl,acldefault('S',c.relowner))) a where a.grantee=0) public_grant
+from pg_class c join pg_namespace n on n.oid=c.relnamespace
+where n.nspname='public' and c.relname='crm_consent_events_event_sequence_seq';
 select p.polname,p.polcmd from pg_policy p where p.polrelid='public.crm_consent_events'::regclass;
 select p.proname, p.prosecdef, p.proconfig,
  has_function_privilege('anon',p.oid,'execute') anon_execute,

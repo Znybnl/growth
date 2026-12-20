@@ -31,6 +31,7 @@ test('consent: tenant isolation, evidence, replay, opposition, ACL and rollback'
       await db.exec('reset role');
     }
     await db.exec('set role service_role');
+    await assert.rejects(() => db.query("select nextval('crm_consent_events_event_sequence_seq')"),{code:'42501'});
     await db.query(call,args);
     await db.query(call,args);
     await assert.rejects(() => db.query(call,[...args.slice(0,5),'refused',...args.slice(6)]),{code:'23505'});

@@ -8,6 +8,7 @@ create unique index crm_contact_points_tenant_id_1033_idx
 -- Evidence references are opaque identifiers, never evidence contents or secrets.
 create table public.crm_consent_events (
   id uuid primary key,
+  event_sequence bigint generated always as identity unique,
   workspace_id text not null,
   scope_id uuid not null,
   contact_id uuid not null,
@@ -18,17 +19,18 @@ create table public.crm_consent_events (
   source text not null check (length(btrim(source)) between 1 and 200),
   evidence_ref text check (evidence_ref is null or length(btrim(evidence_ref)) between 1 and 200),
   occurred_at timestamptz not null,
-  recorded_at timestamptz not null default now(),
+  recorded_at timestamptz not null default clock_timestamp(),
   constraint crm_consent_grant_evidence_1033 check (action <> 'granted' or evidence_ref is not null),
   constraint crm_consent_point_fk_1033 foreign key (workspace_id, scope_id, contact_id, contact_point_id)
     references public.crm_contact_points(workspace_id, scope_id, contact_id, id) on delete restrict
 );
 
 create index crm_consent_events_point_1033_idx
-  on public.crm_consent_events(workspace_id, scope_id, contact_id, contact_point_id, purpose, recorded_at desc, id);
+  on public.crm_consent_events(workspace_id, scope_id, contact_id, contact_point_id, purpose, occurred_at desc, event_sequence desc);
 
 alter table public.crm_consent_events enable row level security;
 revoke all on public.crm_consent_events from public, anon, authenticated, service_role;
+revoke all on sequence public.crm_consent_events_event_sequence_seq from public, anon, authenticated, service_role;
 grant select on public.crm_consent_events to service_role;
 
 -- Projection is computed from the append-only log, never an eligibility decision.
@@ -39,7 +41,7 @@ select distinct on (workspace_id, scope_id, contact_id, contact_point_id, purpos
   action as latest_action, occurred_at as latest_occurred_at,
   bool_or(action = 'opposed') over (partition by workspace_id, scope_id, contact_id, contact_point_id, purpose) as has_opposition
 from public.crm_consent_events
-order by workspace_id, scope_id, contact_id, contact_point_id, purpose, occurred_at desc, recorded_at desc, id desc;
+order by workspace_id, scope_id, contact_id, contact_point_id, purpose, occurred_at desc, event_sequence desc;
 revoke all on public.crm_consent_preferences from public, anon, authenticated, service_role;
 grant select on public.crm_consent_preferences to service_role;
 
