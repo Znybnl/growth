@@ -12,7 +12,7 @@ import { CONTACTS_EXPORT_MAX_ROWS, serializeContactsCsv } from './contacts-expor
 const require = createRequire(import.meta.url);
 function load(path, dependencies, env) {
   const mod = {exports:{}};
-  const source = ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  const source = ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), {fileName:path,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   vm.runInNewContext(source, {module:mod,exports:mod.exports,Request,Response,URL,URLSearchParams,console,process:{env},Error,TypeError,require:name => dependencies[name] ?? (name.startsWith('@/') || name === 'server-only' ? {} : require(name))});
   return mod.exports;
 }
@@ -34,7 +34,9 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     await db.query("insert into customer_scope_locations(workspace_id,scope_id,location_id,valid_from) values ('wa',$1,'site-a',now()-interval '1 day')", [scope]);
     const state = {role:'owner',status:'active',verified:true,workspace:'wa',location:'site-a'};
     const env = {OKADO_CRM_UI_ENABLED:'true'};
+    let dbCalls = 0;
     function from(table) {
+      dbCalls++;
       const filters = {}; let columns = '';
       const result = () => {
         const selected = table === 'merchant_workspace_memberships' ? (filters.workspace_id === 'wa' && filters.merchant_user_id === 'user-a' ? [{id:'member-a',workspace_id:'wa',merchant_user_id:'user-a',role:state.role,status:state.status}] : [])
@@ -48,6 +50,7 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
       return builder;
     }
     const admin = {from,async rpc(name,p){
+      dbCalls++;
       const args = name === 'create_crm_contact_1044' ? [p.p_user,p.p_workspace,p.p_location,p.p_scope,p.p_email] : [p.p_user,p.p_workspace,p.p_location,p.p_scope,p.p_query,p.p_source,p.p_marketing,p.p_page,p.p_limit,p.p_manage,p.p_contact];
       const result = await db.query(`select ${name}(${args.map((_,i)=>`$${i+1}`).join(',')}) result`,args);
       return {data:result.rows[0].result,error:null};
@@ -77,6 +80,39 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     state.verified=false; assert.equal(await repo.listContacts(q),null); state.verified=true;
     state.role='analyst'; assert.equal(await repo.listContacts(q),null);
     state.role='owner'; state.status='suspended'; assert.equal(await repo.listContacts(q),null);
-    state.status='active'; env.OKADO_CRM_UI_ENABLED='false'; assert.equal(await repo.listContacts(q),null);
+    state.status='active';
+
+    // Exercise the real page/handler entry points with an otherwise valid,
+    // authenticated fixture. A disabled CRM must not even consult the DB.
+    const navigation = {notFound:()=>{throw new Error('NOT_FOUND');}};
+    const pageDeps = {'next/navigation':navigation,'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-repository':repo,'@/lib/customer-scope-server':scopeServer};
+    const listPage = load('../app/(merchant)/contacts/page.tsx',pageDeps,env);
+    const detailPage = load('../app/(merchant)/contacts/[id]/page.tsx',pageDeps,env);
+    const newPage = load('../app/(merchant)/contacts/new/page.tsx',pageDeps,env);
+    const layout = load('../app/(merchant)/layout.tsx',{
+      'next/navigation':navigation,
+      '@/lib/auth':{requireAuthenticatedSession:async()=>({user:{id:'user-a',email:'merchant@example.test'},merchant:{id:'site-a',onboardingCompleted:true},activeLocationId:'site-a',switchableLocations:[]})},
+      '@/lib/customer-scope-server':scopeServer,
+      '@/lib/merchant-alerts-repository':{getMerchantOperationalAlerts:async()=>null},
+      '@/lib/admin':{isSaasAdminEmail:()=>false},
+      '@/components/merchant/merchant-shell':{MerchantShell:()=>null},
+      '@/components/merchant/beta-replay-boundary':{BetaReplayBoundary:()=>null},
+    },env);
+    for (const disabled of [undefined,'false','TRUE','1']) {
+      if (disabled === undefined) delete env.OKADO_CRM_UI_ENABLED; else env.OKADO_CRM_UI_ENABLED=disabled;
+      env.OKADO_CRM_IMPORT_ENABLED='true';
+      const before = dbCalls;
+      assert.equal(await scopeServer.resolveContactsContext('contacts_read'),null);
+      assert.equal(await scopeServer.resolveContactsContext('contacts_manage'),null);
+      assert.equal(await repo.listContacts(q),null);
+      await assert.rejects(()=>listPage.default({searchParams:Promise.resolve({})}),/NOT_FOUND/);
+      await assert.rejects(()=>detailPage.default({params:Promise.resolve({id})}),/NOT_FOUND/);
+      await assert.rejects(()=>newPage.default({searchParams:Promise.resolve({})}),/NOT_FOUND/);
+      assert.equal((await create.POST(post())).status,404);
+      assert.equal((await exportRoute.GET(new Request('https://app.example.test/contacts/export'))).status,404);
+      const shell = await layout.default({children:null});
+      assert.equal(shell.props.contactsVisible,false);
+      assert.equal(dbCalls,before,'disabled CRM must not read or write the database');
+    }
   } finally { await db.close(); }
 });
