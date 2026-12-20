@@ -101,7 +101,7 @@ export default function PricingPage() {
           <h2 className="text-xl font-semibold">
             Vous gérez plusieurs établissements ?
           </h2>
-          <p className="mt-3 leading-7 text-[#475569]">
+          <p className="mt-3 leading-7 text-[#211326]">
             Okado permet de gérer plusieurs établissements. La tarification
             multi-établissements est disponible sur demande : contactez{" "}
             <a
