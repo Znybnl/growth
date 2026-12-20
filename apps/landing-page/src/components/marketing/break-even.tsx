@@ -70,11 +70,11 @@ export function BreakEven({ simulatorOnly = false }: { simulatorOnly?: boolean }
   }
 
   return (
-    <section id={simulatorOnly ? "simulateur" : "tarifs"} className={`${styles.section} ${styles.economicsSection}`} aria-labelledby="pricing-title">
+    <section id={simulatorOnly ? "simulateur" : "tarifs"} className={`${styles.section} ${styles.economicsSection}`} aria-labelledby="pricing-title" style={simulatorOnly ? { paddingBlock: "3rem" } : undefined}>
       <div className={styles.container}>
         <header className={styles.economicsHeader}>
           <p className={styles.eyebrow}>Rentabilité · Tarifs</p>
-          <h2 id="pricing-title" className={`${styles.heading} ${styles.dplusHeading}`}>Une offre simple. Des coûts explicites.</h2>
+          <h2 id="pricing-title" className={`${styles.heading} ${styles.dplusHeading}`}>{simulatorOnly ? "Calculez votre seuil de rentabilité." : "Une offre simple. Des coûts explicites."}</h2>
         </header>
 
         <div className={styles.economicsGrid} style={simulatorOnly ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>

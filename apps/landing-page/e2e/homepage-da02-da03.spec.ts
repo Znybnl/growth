@@ -36,7 +36,7 @@ test("DA-02/DA-03 : Header, Hero et cadrage restent cohérents sur les largeurs 
 
   const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
   const heading = hero.getByRole("heading", { level: 1 });
-  const heroImage = hero.getByRole("img", { name: /Commerçante souriante qui consulte son téléphone dans un café chaleureux/ });
+  const heroImage = hero.getByRole("img", { name: /Cliente souriante qui consulte son téléphone dans un café chaleureux/ });
   const brandName = page.locator('[data-site-header] a[aria-label="Retour à l\'accueil Okado"]').getByText("Okado", { exact: true });
   const mobileHeroSources = hero.locator('picture source[media="(max-width: 767px)"]');
   await expect(mobileHeroSources).toHaveCount(2);

@@ -69,7 +69,7 @@ export function HomeHero() {
       </div>
       <figure
         className={styles.heroVisualDplus}
-        aria-label="Commerçante souriante consultant son téléphone dans sa boutique"
+        aria-label="Cliente souriante consultant son téléphone dans un café"
       >
         <svg className={styles.heroClipDefinitionsDplus} aria-hidden="true" focusable="false">
           <defs>
@@ -93,7 +93,7 @@ export function HomeHero() {
           />
           <Image
             src={heroHeaderPhoto}
-            alt="Commerçante souriante qui consulte son téléphone dans un café chaleureux."
+            alt="Cliente souriante qui consulte son téléphone dans un café chaleureux."
             fill
             sizes="(min-width: 1024px) 48vw, 100vw"
             className={styles.heroPhotoDplus}

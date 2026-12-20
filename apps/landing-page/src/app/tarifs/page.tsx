@@ -4,6 +4,7 @@ import { BreakEven } from "@/components/marketing/break-even";
 import { LocalizedPrice } from "@/components/marketing/localized-price";
 import { PrimaryButton } from "@/components/marketing/primary-button";
 import { PageSchema } from "@/components/marketing/structured-data";
+import styles from "@/components/marketing/showcase.module.css";
 import { APP_URL, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata(
@@ -27,7 +28,7 @@ const faqs = [
 
 export default function PricingPage() {
   return (
-    <main id="contenu" className="bg-[#fcfbff] px-5 py-14 text-[#0f172b]">
+    <main id="contenu" className="bg-[#FAF7F2] px-5 py-14 text-[#211326]">
       <PageSchema path="/tarifs" name="Tarifs Okado" faqs={faqs} />
       <div className="mx-auto max-w-[1000px]">
         <div className="max-w-3xl">
@@ -96,7 +97,7 @@ export default function PricingPage() {
           </article>
         </section>
         <BreakEven simulatorOnly />
-        <aside className="mt-8 rounded-2xl bg-[#f0eafb] p-7">
+        <aside className="mt-8 rounded-2xl bg-[#CBB5FA] p-7">
           <h2 className="text-xl font-semibold">
             Vous gérez plusieurs établissements ?
           </h2>
@@ -112,7 +113,7 @@ export default function PricingPage() {
             .
           </p>
         </aside>
-        <section className="mt-14"><h2 className="text-3xl font-bold">Questions sur les tarifs</h2><div className="mt-6 divide-y divide-[#ded4f3]">{faqs.map(item => <details key={item.question} className="py-5"><summary className="cursor-pointer font-semibold">{item.question}</summary><p className="mt-3 leading-7 text-[#475569]">{item.answer}</p></details>)}</div><div className="mt-8"><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="pricing_footer">Créer mon premier jeu</PrimaryButton></div></section>
+        <section className="mt-14"><h2 className="text-3xl font-bold">Questions sur les tarifs</h2><div className={`${styles.faqList} mt-6`}>{faqs.map(item => <details key={item.question} className={styles.faqItem}><summary className={styles.faqSummary}><span>{item.question}</span><span className={styles.faqIcon} aria-hidden="true" /></summary><p className={styles.faqAnswer}>{item.answer}</p></details>)}</div><div className="mt-8"><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="pricing_footer">Créer mon premier jeu</PrimaryButton></div></section>
       </div>
     </main>
   );
