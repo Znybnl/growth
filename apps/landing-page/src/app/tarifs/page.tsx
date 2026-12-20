@@ -13,7 +13,7 @@ export const metadata = pageMetadata(
 );
 const included = [
   { title: "Créer", items: ["Roue de la fortune et ticket à gratter", "Modèles personnalisables, logo et textes"] },
-  { title: "Animer", items: ["Jeux et participations illimités", "Affiches A4/A5 et QR codes téléchargeables", "Configuration des lots, probabilités et stocks"] },
+  { title: "Animer", items: ["Jeux, scans, participations et contacts illimités", "Affiches A4/A5 et QR codes téléchargeables", "Configuration des lots, probabilités et stocks"] },
   { title: "Piloter", items: ["Scans, participations, gains et retraits", "Validation des retraits par QR et PIN", "Notifications et synthèses configurables", "Export CSV des contacts et résultats"] },
 ];
 const faqs = [
@@ -95,6 +95,7 @@ export default function PricingPage() {
             </Link>
           </article>
         </section>
+        <BreakEven simulatorOnly />
         <aside className="mt-8 rounded-2xl bg-[#f0eafb] p-7">
           <h2 className="text-xl font-semibold">
             Vous gérez plusieurs établissements ?
@@ -113,7 +114,6 @@ export default function PricingPage() {
         </aside>
         <section className="mt-14"><h2 className="text-3xl font-bold">Questions sur les tarifs</h2><div className="mt-6 divide-y divide-[#ded4f3]">{faqs.map(item => <details key={item.question} className="py-5"><summary className="cursor-pointer font-semibold">{item.question}</summary><p className="mt-3 leading-7 text-[#475569]">{item.answer}</p></details>)}</div><div className="mt-8"><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="pricing_footer">Créer mon premier jeu</PrimaryButton></div></section>
       </div>
-      <BreakEven />
     </main>
   );
 }
