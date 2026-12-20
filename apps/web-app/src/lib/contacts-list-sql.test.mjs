@@ -8,6 +8,10 @@ const migration = path => readFile(new URL(`../../../../supabase/migrations/${pa
 test("list enforces scope, roles and historical location authorization in the data query", async () => {
   const db = new PGlite({ extensions: { btree_gist } });
   try {
+    const diagnostic = await readFile(new URL('../../../../scripts/diagnose-contacts-1044.sql', import.meta.url), 'utf8');
+    const [empty] = (await db.query(diagnostic)).rows;
+    assert.equal(empty.migration_schema_exists, false);
+    assert.equal(empty.migration_history_exists, false);
     await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
       create table merchant_workspaces(id text primary key);
       create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id),location_status text not null default 'active');
@@ -18,9 +22,17 @@ test("list enforces scope, roles and historical location authorization in the da
       insert into merchant_workspace_memberships values ('m','wa','u','manager','active');
       insert into merchant_membership_locations values ('m','a');`);
     for (const name of ["20261219170000_customer_scope_foundation_1022.sql", "20261220170000_crm_contacts_1033.sql", "20261220180000_crm_consent_1033.sql"]) await db.exec(await migration(name));
+    const [before] = (await db.query(diagnostic)).rows;
+    assert.equal(before.migration_history_exists, true);
+    assert.equal(before.migration_history_readable, true);
+    assert.equal(before.contacts_source_present, false);
     const precheck = await readFile(new URL('../../../../scripts/precheck-contacts-1044.sql', import.meta.url), 'utf8');
     await db.exec(precheck);
     await db.exec(await migration('20261221000000_contacts_list_1044.sql'));
+    const [after] = (await db.query(diagnostic)).rows;
+    assert.equal(after.contacts_source_present, true);
+    assert.equal(after.list_function_present, true);
+    assert.equal(after.create_function_present, true);
     await assert.rejects(() => db.exec(precheck), /Objets Contacts déjà présents/);
     await db.exec('rollback');
     const check = await readFile(new URL('../../../../scripts/check-contacts-1044.sql', import.meta.url), 'utf8');
