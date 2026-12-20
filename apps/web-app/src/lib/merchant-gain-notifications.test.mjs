@@ -9,6 +9,8 @@ const schemaCompatibilityMigration = readFileSync(new URL("../../../../supabase/
 const multiNotificationMigration = readFileSync(new URL("../../../../supabase/migrations/20261007_multi_gain_notifications_484.sql",import.meta.url),"utf8");
 const digestContextMigration = readFileSync(new URL("../../../../supabase/migrations/20261007110000_gain_notification_digest_context_484.sql",import.meta.url),"utf8");
 const userPreferenceMigration = readFileSync(new URL("../../../../supabase/migrations/20261205_user_gain_notification_preferences_928.sql",import.meta.url),"utf8");
+const accessMigration = readFileSync(new URL("../../../../supabase/migrations/20261218230000_merchant_notification_access_1019.sql",import.meta.url),"utf8");
+const accessRollback = readFileSync(new URL("../../../../supabase/rollback/20261218230000_merchant_notification_access_1019.sql",import.meta.url),"utf8");
 const digestContextRollback = readFileSync(new URL("../../../../supabase/rollback/20261007110000_gain_notification_digest_context_484.sql",import.meta.url),"utf8");
 const rollback = readFileSync(new URL("../../../../supabase/rollback/20261006_merchant_gain_notifications_473.sql",import.meta.url),"utf8");
 async function database(applyChannelMigration = true) {
@@ -53,6 +55,34 @@ async function claim(db,date,lead=null) {
 }
 const finish = (db,job,sent=true,date="2026-10-06T07:00:00Z") =>
   db.query("select finish_merchant_gain_notification($1,$2,$3,$4,$5)",[job.id,job.lease_token,sent,sent?"provider-demo":null,date]);
+
+test("#1019 notifications : association obligatoire même pour owner, isolation et rollback",async()=>{
+  const db=await database();
+  try {
+    await db.exec(accessMigration);
+    const allowed=async (user,site)=>(await db.query("select can_receive_merchant_gain_notification($1,$2) ok",[user,site])).rows[0].ok;
+    assert.equal(await allowed("u","a"),false);
+    await assert.rejects(()=>prefs(db,["daily"],"u","a"),/Access denied/);
+    await db.exec("insert into merchant_membership_locations values ('wu','a'),('wu','b')");
+    assert.equal(await allowed("u","a"),true);
+    assert.equal(await allowed("u","a2"),false);
+    assert.equal(await allowed("u","b"),false);
+    await prefs(db,["daily"],"u","a");
+    assert.deepEqual((await db.query("select merchant_id from merchant_gain_notification_preferences where user_id='u' order by merchant_id")).rows,[{merchant_id:"a"}]);
+    await db.exec("update merchant_workspace_memberships set status='suspended' where id='wu'");
+    assert.equal(await allowed("u","a"),false);
+    await db.exec("update merchant_workspace_memberships set status='active' where id='wu'; delete from merchant_membership_locations where membership_id='wu'");
+    for (const role of ["anon","authenticated"]) {
+      await db.exec(`set role ${role}`);
+      await assert.rejects(()=>allowed("u","a"),/permission denied/);
+      await assert.rejects(()=>db.query("select set_merchant_gain_notification_user_preferences('u',array['daily'])"),/permission denied/);
+      await db.exec("reset role");
+    }
+    await db.exec(accessRollback);
+    assert.equal(await allowed("u","a"),true);
+    assert.deepEqual((await db.query("select enabled_frequencies from merchant_gain_notification_user_preferences where user_id='u'")).rows[0].enabled_frequencies,["daily"]);
+  } finally { await db.close(); }
+});
 
 test("migration : conserve les sélections et associe l'outbox existant à son canal",async()=>{
   const db=await database(false);

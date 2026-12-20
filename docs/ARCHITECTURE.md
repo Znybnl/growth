@@ -4,6 +4,10 @@
 
 La migration additive `20261219170000_customer_scope_foundation_1022.sql` introduit les scopes et leurs associations historisées aux établissements, sans créer de mapping ni contact. Les FK composites imposent le même workspace et une contrainte d'exclusion interdit les périodes d'association qui se chevauchent pour un établissement. Les tables sont privées et ne constituent pas une autorisation applicative : aucun adaptateur de production ni accès CRM n'est ajouté. Prérequis, contrôles RLS/grants et retour arrière : [livraison des scopes](releases/customer-scopes-1022.md).
 
+## Permissions marchandes — #1019
+
+La session relit les adhésions et sites associés, vérifie le statut, le rôle et la cohérence du workspace, et ne crée aucun droit propriétaire par défaut. Le sélecteur peut présenter les sites associés de plusieurs workspaces ; les données et opérations restent limitées au workspace sélectionné. Les fonctions privées de notifications de gains exigent également une association explicite, y compris pour owner/admin. La migration est additive et ne réécrit pas les données. [Diagnostic, préflight et retour arrière](releases/issue-1019-merchant-permissions.md).
+
 ## Formulaire de contact marchand — #813
 
 La page authentifiée `/contact` envoie objet et message à une route serveur.

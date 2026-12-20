@@ -176,7 +176,7 @@ export function AccountSettingsForm({
     `/api/account/details?section=pin&locationId=${encodeURIComponent(selectedMerchant.id)}`);
   const selectedPinState = initialPin ?? pinRead.data?.pin;
 
-  const showAffiliate = ["owner", "admin"].includes(user.role ?? "owner");
+  const showAffiliate = user.role !== undefined && ["owner", "admin"].includes(user.role);
   const loadAffiliate = showAffiliate && affiliateSummary === undefined && activeTab === "user";
   const affiliation = useAccountDetails<{ summary: AffiliateSummary | null }>(
     loadAffiliate ? "/api/account/details?section=affiliate" : null,

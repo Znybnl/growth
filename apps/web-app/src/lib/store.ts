@@ -3078,15 +3078,18 @@ export async function duplicateCampaignToLocations(
   const uniqueTargetIds = [...new Set(targetLocationIds)].filter((locationId) => locationId !== sourceMerchant.id);
   if (!uniqueTargetIds.length) throw new Error("Sélectionnez au moins un autre site.");
 
-  const context = sourceMerchant.workspaceId
+  const usesSupabase = getDataBackend("la duplication multi-site") === "supabase";
+  const context = usesSupabase || sourceMerchant.workspaceId
     ? await getMerchantWorkspaceContext(userId, sourceMerchant)
     : { locations: [{ merchant: sourceMerchant, role: "owner" as const }] };
+  const sourceAccess = context.locations.find(({ merchant }) => merchant.id === sourceMerchant.id);
+  if (!sourceAccess || !["owner", "admin", "manager"].includes(sourceAccess.role)) throw new Error("Accès à la campagne source refusé.");
   const targetMerchants = context.locations
     .map(({ merchant }) => merchant)
     .filter((merchant) => uniqueTargetIds.includes(merchant.id));
   if (targetMerchants.length !== uniqueTargetIds.length) throw new Error("Un site sélectionné n'est pas accessible.");
 
-  if (getDataBackend("la duplication multi-site") === "supabase") {
+  if (usesSupabase) {
     const duplicatedIds = [];
     for (const targetMerchant of targetMerchants) {
       duplicatedIds.push(await duplicateCampaignToMerchantInSupabase(id, sourceMerchant, targetMerchant));

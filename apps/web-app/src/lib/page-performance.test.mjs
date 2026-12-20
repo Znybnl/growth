@@ -18,11 +18,11 @@ function load(path, dependencies = {}, globals = {}) {
     require: name => dependencies[name] ?? (name.startsWith("@/") ? {} : require(name)), ...globals });
   return testModule.exports;
 }
-function workspace({ count = 8, cap = 500, archived = false, fail = false, hold = async () => {}, legacy = false, profileName = () => "Commerce" } = {}) {
+function workspace({ count = 8, cap = 500, archived = false, fail = false, hold = async () => {}, legacy = false, profileName = () => "Commerce", state = {} } = {}) {
   const ids = Array.from({length:count},(_,i)=>"site-"+i);
   const reads = [];
   const repairs = [];
-  const fallback = {id:ids[0],companyName:"Commerce",locationStatus:"active"};
+  const fallback = {id:ids[0],workspaceId:"workspace",companyName:"Commerce",locationStatus:"active"};
   const db = { auth:{admin:{updateUserById:async(id,payload)=>{repairs.push({id,payload});return {error:null}}}}, from(table) {
     const filters = {}; let start=0,end=Infinity,embeddedLimit=Infinity;
     const q = {
@@ -32,7 +32,7 @@ function workspace({ count = 8, cap = 500, archived = false, fail = false, hold 
       async then(resolve,reject) {
         reads.push({table,filters,start});
         await hold(table);
-        const profile = id => ({id,company_name:profileName(),logo_text:"Logo",created_at:"2026-01-01",
+        const profile = id => ({id,workspace_id:"workspace",company_name:profileName(),logo_text:"Logo",created_at:"2026-01-01",
           location_status:archived&&id===ids.at(-1)?"archived":"active"});
         let data;
         if(table==="merchant_users") {
@@ -41,14 +41,14 @@ function workspace({ count = 8, cap = 500, archived = false, fail = false, hold 
             merchant:profile(fallback.id)};
         } else if(table==="merchant_workspace_memberships") {
           assert.ok(["user","stale"].includes(filters.merchant_user_id));
-          assert.equal(filters.status,"active");
           const foreign=filters.merchant_user_id==="stale";
           const allowedIds=foreign?["foreign"]:ids;
-          data={id:foreign?"foreign-member":"member",role:foreign?"owner":"viewer",
+          data=[{id:foreign?"foreign-member":"member",workspace_id:foreign?"foreign-workspace":"workspace",status:"active",role:foreign?"owner":"manager",
             workspace:{id:foreign?"foreign-workspace":"workspace",name:"Groupe",created_at:"2026-01-01"},
             locations:fail?[]:allowedIds.slice(0,Math.min(embeddedLimit,cap))
               .map(merchant_id=>({merchant_id,merchant:profile(merchant_id)})),
-            location_count:[{count:allowedIds.length}]};
+            location_count:[{count:allowedIds.length}]}];
+          if (state.memberships) data=state.memberships;
         } else if(table==="merchant_membership_locations") {
           assert.equal(filters.membership_id,"member");
           data=fail?null:ids.slice(start,Math.min(end+1,start+cap))
@@ -64,8 +64,8 @@ function workspace({ count = 8, cap = 500, archived = false, fail = false, hold 
           if(!Array.isArray(filters.id))data=data[0];
         }
         return Promise.resolve({data:fail&&table==="merchants"?null:data,
-          error:fail&&["merchants","merchant_membership_locations"].includes(table)?{message:"private DB error"}:null,
-          count:table==="merchant_membership_locations"?ids.length:table==="merchants"?filters.id.length:undefined}).then(resolve,reject);
+          error:(fail&&["merchants","merchant_membership_locations"].includes(table))||(state.failMembership && table==="merchant_workspace_memberships")?{message:"private DB error"}:null,
+          count:table==="merchant_membership_locations"?ids.length:table==="merchant_workspace_memberships"?data.length:table==="merchants"?filters.id.length:undefined}).then(resolve,reject);
       },
     }; return q;
   }};
@@ -82,7 +82,7 @@ test("#743 workspace : profils joints aux sites autorisés, rôles et archivage 
   const {repo,fallback,reads}=workspace({archived:true});
   const result=await repo.getSupabaseMerchantWorkspaceContext("user",fallback);
   assert.equal(result.locations.length,7);
-  assert.ok(result.locations.every(l=>l.role==="viewer"));
+  assert.ok(result.locations.every(l=>l.role==="manager"));
   assert.equal(reads.filter(r=>r.table==="merchants").length,0);
   assert.equal(result.locations[0].merchant.id,fallback.id);
 });
@@ -93,7 +93,7 @@ test("#500 session complète : deux lectures, site actif autorisé, substitution
       id:"auth",email:"test@example.test",app_metadata:{merchant_user_id:"user"},user_metadata:{},
     },requested);
     assert.equal(session.merchant.id,requested==="foreign"?"site-0":"site-4");
-    assert.equal(session.user.role,"viewer");
+    assert.equal(session.user.role,"manager");
     assert.equal(reads.length,2);
     assert.equal(session.user.workspaceId,"workspace");
     assert.equal(reads.filter(r=>r.table==="merchant_workspace_memberships").length,1);
@@ -114,10 +114,48 @@ test("#753 workspace : le plafond des relations imbriquées ne tronque pas les s
 });
 test("#500 workspace : lecture défaillante ne donne pas accès à un site supplémentaire",async()=>{
   const {repo,fallback}=workspace({fail:true});
-  const result=await repo.getSupabaseMerchantWorkspaceContext("user",fallback);
-  assert.equal(result.locations.length,1);
-  assert.equal(result.locations[0].merchant.id,fallback.id);
-  assert.equal(result.locations[0].role,"viewer");
+  await assert.rejects(repo.getSupabaseMerchantWorkspaceContext("user",fallback), /temporairement indisponible/);
+});
+function membership1019({ workspaceId = "workspace", site = "site-0", role = "owner", status = "active", siteWorkspace = workspaceId, siteStatus = "active", includeSite = true } = {}) {
+  return { id:`m-${workspaceId}`, workspace_id:workspaceId, status, role,
+    workspace:{id:workspaceId,name:"Commerce",created_at:"2026-01-01"},
+    locations:includeSite?[{merchant_id:site,merchant:{id:site,workspace_id:siteWorkspace,location_status:siteStatus,company_name:"Commerce",logo_text:"Logo",created_at:"2026-01-01"}}]:[],
+    location_count:[{count:includeSite?1:0}] };
+}
+test("#1019 refus distingués : absence, suspension, incohérence et panne", async () => {
+  for (const [state,reason] of [
+    [{memberships:[]},"absent"],
+    [{memberships:[membership1019({status:"suspended"})]},"suspended"],
+    [{memberships:[membership1019({role:null})]},"inconsistent"],
+    [{memberships:[membership1019({siteWorkspace:"foreign"})]},"inconsistent"],
+    [{memberships:[membership1019({includeSite:false})]},"absent"],
+    [{memberships:[membership1019({siteStatus:"archived"})]},"absent"],
+    [{failMembership:true},"unavailable"],
+  ]) {
+    const {repo,fallback}=workspace({state});
+    await assert.rejects(repo.getSupabaseMerchantWorkspaceContext("user",fallback), e=>e.reason===reason && !e.message.includes("private DB error"));
+  }
+});
+test("#1019 deux workspaces : rôle et site vérifiés à chaque résolution", async () => {
+  const state={memberships:[membership1019(),membership1019({workspaceId:"other",site:"other-site",role:"cashier"})]};
+  const {repo}=workspace({state});
+  const auth={id:"auth",app_metadata:{merchant_user_id:"user"},user_metadata:{}};
+  let session=await repo.resolveMerchantSessionFromAuthUser(auth,"other-site");
+  assert.equal(session.workspace.id,"other");
+  assert.equal(session.user.role,"cashier");
+  assert.deepEqual(Array.from(session.locations,l=>l.merchant.id),["other-site"]);
+  session=await repo.resolveMerchantSessionFromAuthUser(auth,"forged");
+  assert.equal(session.merchant.id,"site-0");
+  state.memberships[0].role="analyst";
+  session=await repo.resolveMerchantSessionFromAuthUser(auth,"site-0");
+  assert.equal(session.user.role,"analyst");
+  state.memberships[0].status="suspended";
+  await assert.rejects(repo.resolveMerchantSessionFromAuthUser(auth,"site-0"), e=>e.reason==="suspended");
+  session=await repo.resolveMerchantSessionFromAuthUser(auth);
+  assert.equal(session.merchant.id,"other-site");
+  state.memberships[0]=membership1019({includeSite:false});
+  session=await repo.resolveMerchantSessionFromAuthUser(auth);
+  assert.equal(session.merchant.id,"other-site");
 });
 test("#500 alertes : agrégat lié à la session, réponse privée et erreur sans détail",async()=>{
   const calls=[];
@@ -273,13 +311,12 @@ test("#743 session : rapprochement par e-mail, droits relus pour le bon utilisat
   const {repo,reads,repairs}=workspace({legacy:true});
   const session=await repo.resolveMerchantSessionFromAuthUser({id:"auth",email:"TEST@example.test",app_metadata:{merchant_user_id:"stale"},user_metadata:{}});
   assert.equal(session.user.id,"user");
-  assert.equal(session.user.role,"viewer");
+  assert.equal(session.user.role,"manager");
   assert.equal(session.locations.length,8);
   assert.deepEqual(reads.filter(r=>r.table==="merchant_workspace_memberships").map(r=>r.filters.merchant_user_id),["stale","user"]);
   assert.equal(session.user.workspaceId,"workspace");
   assert.ok(session.locations.every(location=>location.merchant.id!=="foreign"));
-  assert.equal(repairs[0].id,"auth");
-  assert.equal(repairs[0].payload.app_metadata.merchant_user_id,"user");
+  assert.equal(repairs.length,0);
 });
 
 test("#743 session : une navigation suivante relit les profils sans cache partagé", async () => {
