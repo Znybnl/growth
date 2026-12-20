@@ -43,6 +43,8 @@ test('consent: tenant isolation, evidence, replay, opposition, ACL and rollback'
     assert.equal((await db.query('select count(*)::int n from crm_consent_events')).rows[0].n,3);
     await db.query(call,['00000000-0000-4000-8000-000000000004',...args.slice(1,5),'withdrawn','v1','form',null,'2026-01-04T00:00:00Z']);
     assert.deepEqual((await db.query('select latest_action,has_opposition from crm_consent_preferences')).rows,[{latest_action:'withdrawn',has_opposition:true}]);
+    await db.query(call,['00000000-0000-4000-8000-000000000005',...args.slice(1,5),'refused','v1','form',null,'2025-12-01T00:00:00Z']);
+    assert.deepEqual((await db.query('select latest_action,has_opposition from crm_consent_preferences')).rows,[{latest_action:'withdrawn',has_opposition:true}]);
     await db.exec('reset role');
     const rollback = await readFile(file('supabase/rollback/20261220180000_crm_consent_1033.sql'),'utf8');
     await assert.rejects(() => db.exec(rollback),/Rollback refusé/);
