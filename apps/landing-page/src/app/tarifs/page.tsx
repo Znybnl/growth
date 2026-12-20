@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { BreakEven } from "@/components/marketing/break-even";
 import { LocalizedPrice } from "@/components/marketing/localized-price";
 import { PrimaryButton } from "@/components/marketing/primary-button";
 import { PageSchema } from "@/components/marketing/structured-data";
@@ -11,21 +12,23 @@ export const metadata = pageMetadata(
   "Okado Pro : 20 € HT par mois en France, sans engagement. Découvrez les fonctionnalités incluses, les coûts des lots et l’essai de 30 jours sans carte bancaire.",
 );
 const included = [
-  "Roue de la fortune et ticket à gratter",
-  "Jeux, scans, participations et contacts illimités",
-  "Personnalisation du logo, des textes et des modèles",
-  "Affiches A4/A5 et téléchargement du QR code",
-  "Configuration des lots, probabilités et stocks",
-  "E-mail de gain et retrait unique par QR et PIN",
-  "Résultats, export CSV et suivi des retraits",
-  "Notifications et synthèses configurables",
-  "Portail de facturation et résiliation en autonomie",
+  { title: "Créer", items: ["Roue de la fortune et ticket à gratter", "Modèles personnalisables, logo et textes"] },
+  { title: "Animer", items: ["Jeux et participations illimités", "Affiches A4/A5 et QR codes téléchargeables", "Configuration des lots, probabilités et stocks"] },
+  { title: "Piloter", items: ["Scans, participations, gains et retraits", "Validation des retraits par QR et PIN", "Notifications et synthèses configurables", "Export CSV des contacts et résultats"] },
+];
+const faqs = [
+  { question: "Comment fonctionne l’essai gratuit ?", answer: "Vous disposez de 30 jours pour essayer Okado sans carte bancaire. Un abonnement est nécessaire pour poursuivre après l’essai." },
+  { question: "Y a-t-il un engagement ?", answer: "L’abonnement mensuel est sans engagement. La résiliation se fait depuis le portail de facturation et prend effet à la fin de la période payée." },
+  { question: "Combien de jeux et de participations sont inclus ?", answer: "L’offre comprend des jeux, scans, participations et contacts illimités." },
+  { question: "Les récompenses et l’impression sont-elles incluses ?", answer: "Non. Vous choisissez et financez les lots et l’impression de vos supports, ainsi que les éventuels autres coûts propres à votre établissement." },
+  { question: "Quelles fonctionnalités sont incluses ?", answer: "Les jeux personnalisables, affiches et QR codes, gestion des lots, suivi des gains et retraits, notifications et exports sont inclus dans l’offre présentée." },
+  { question: "Comment gérer plusieurs établissements ?", answer: "Okado permet de gérer plusieurs établissements. Contactez-nous pour connaître les conditions et la tarification multi-établissements." },
 ];
 
 export default function PricingPage() {
   return (
     <main id="contenu" className="bg-[#fcfbff] px-5 py-14 text-[#0f172b]">
-      <PageSchema path="/tarifs" name="Tarifs Okado" />
+      <PageSchema path="/tarifs" name="Tarifs Okado" faqs={faqs} />
       <div className="mx-auto max-w-[1000px]">
         <div className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#6c00f6]">
@@ -56,17 +59,7 @@ export default function PricingPage() {
               </PrimaryButton>
             </div>
           </div>
-          <ul className="space-y-4">
-            {included.map((item) => (
-              <li key={item} className="flex gap-3 text-sm leading-6">
-                <Check
-                  aria-hidden="true"
-                  className="mt-1 h-4 w-4 shrink-0 text-[#6c00f6]"
-                />
-                {item}
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-6">{included.map(group => <section key={group.title}><h3 className="font-bold text-[#49128C]">{group.title}</h3><ul className="mt-3 space-y-3">{group.items.map(item => <li key={item} className="flex gap-3 text-sm leading-6"><Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-[#6c00f6]" />{item}</li>)}</ul></section>)}</div>
         </div>
         <section className="mt-12 grid gap-7 md:grid-cols-2">
           <article className="rounded-2xl border border-[#e5e7eb] bg-white p-7">
@@ -118,7 +111,9 @@ export default function PricingPage() {
             .
           </p>
         </aside>
+        <section className="mt-14"><h2 className="text-3xl font-bold">Questions sur les tarifs</h2><div className="mt-6 divide-y divide-[#ded4f3]">{faqs.map(item => <details key={item.question} className="py-5"><summary className="cursor-pointer font-semibold">{item.question}</summary><p className="mt-3 leading-7 text-[#475569]">{item.answer}</p></details>)}</div><div className="mt-8"><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="pricing_footer">Créer mon premier jeu</PrimaryButton></div></section>
       </div>
+      <BreakEven />
     </main>
   );
 }

@@ -442,8 +442,8 @@ export function SectorExamples() {
     {
       title: "Boutiques & commerces",
       text: "Un produit découverte ou un petit cadeau pour accompagner un prochain achat.",
-      href: "#demo-retail",
-      action: "Essayer le ticket boutique",
+      href: "/boutiques-commerces",
+      action: "Découvrir les boutiques",
       image: retailSectorDesktop,
       mobileImageProps: retailSectorMobileImageProps,
       alt: "Boutique de vêtements avec portants et présentoirs dans un espace bleu contemporain.",
@@ -657,7 +657,7 @@ export function CompactTracking() {
           </article>
         </div>
         <div className={styles.trackingAction}>
-          <Link href="/comment-ca-marche" className={styles.link}>
+          <Link href="/guides/mesurer-jeu-qr-code" className={styles.link}>
             Découvrir le suivi des gains{" "}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>

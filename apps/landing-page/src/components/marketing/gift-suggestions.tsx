@@ -37,6 +37,7 @@ const examples: Record<DemoSector, { title: string; note: string; guide?: string
   },
   retail: {
     title: "Boutiques & commerces",
+    guide: "/guides/cout-jeu-marketing",
     note: "Valeurs indicatives à adapter à vos produits, coûts et stocks. Elles ne constituent pas une composition de jeu.",
     suggestions: [
       { name: "Produit découverte", probability: "10 %", cost: "3\u00a0€", condition: "Un produit de votre sélection, dans la limite du stock prévu." },
