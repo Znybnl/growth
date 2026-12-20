@@ -132,7 +132,7 @@ test("l’accueil expose son parcours, les secteurs et un tableau de suivi expli
   await expect(page.locator("#demo").getByRole("heading", { level: 2 })).toHaveText("À vous de jouer !");
   await expect(page.locator("#demo").getByTestId("demo-phone")).toHaveCount(1);
   const sectors = page.locator("#cas-usage");
-  for (const [label, href] of [["Explorer la beauté", "/instituts-beaute"], ["Explorer la restauration", "/restaurants"], ["Essayer le ticket boutique", "#demo-retail"]]) {
+  for (const [label, href] of [["Explorer la beauté", "/instituts-beaute"], ["Explorer la restauration", "/restaurants"], ["Découvrir les boutiques", "/boutiques-commerces"]]) {
     await expect(sectors.getByRole("link", { name: label })).toHaveAttribute("href", href);
   }
   await expect(page.locator("#suivi dt")).toHaveText(["Probabilité", "Stock", "Coût estimé"]);

@@ -147,7 +147,10 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
     if (hash !== "beauty") await expect(gifts).not.toContainText("15 %");
   }
   await gifts.screenshot({ path: info.outputPath("retail-gifts.png") });
-  await page.locator("#cas-usage").getByRole("link", { name: "Essayer le ticket boutique" }).click();
+  await page.locator("#cas-usage").getByRole("link", { name: "Découvrir les boutiques" }).click();
+  await expect(page).toHaveURL(/\/boutiques-commerces(?:\?.*)?$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Faites jouer vos clients");
+  await page.goto("/?utm_source=fixture#demo-retail");
   await expect(page).toHaveURL(/utm_source=fixture.*#demo-retail$/);
   await expect(demo.getByTestId("demo-phone")).toContainText("La petite boutique");
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
