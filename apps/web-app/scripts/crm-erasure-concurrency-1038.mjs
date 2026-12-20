@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
+import { realpathSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { calculateErasureHead, loadErasureGuard, historyReplayDisposition } from '../src/lib/crm-history-erasure-guard.mjs';
 
@@ -8,7 +10,11 @@ import { calculateErasureHead, loadErasureGuard, historyReplayDisposition } from
 let connection;
 try { connection = new URL(process.env.P103_TEST_DATABASE_URL ?? ''); } catch { throw new Error('Local test database configuration required'); }
 if (!['postgres:','postgresql:'].includes(connection.protocol) || connection.hostname !== '127.0.0.1' || connection.pathname !== '/okado_p103_test' || connection.search || connection.hash || !connection.username || !/^\d{1,5}$/.test(connection.port || '5432') || Number(connection.port || '5432') > 65535) throw new Error('Only 127.0.0.1/okado_p103_test without URL options is allowed');
-const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^PG/i.test(name) && name !== 'P103_TEST_DATABASE_URL'));
+const dataDirectory = process.env.P103_TEST_DATA_DIRECTORY;
+if (!dataDirectory || !isAbsolute(dataDirectory)) throw new Error('Absolute local PostgreSQL test data directory required');
+let expectedDataDirectory;
+try { expectedDataDirectory = realpathSync(dataDirectory); } catch { throw new Error('Local PostgreSQL test data directory unavailable'); }
+const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^PG/i.test(name) && !['P103_TEST_DATABASE_URL','P103_TEST_DATA_DIRECTORY'].includes(name)));
 Object.assign(baseEnv,{PGHOST:'127.0.0.1',PGPORT:connection.port || '5432',PGDATABASE:'okado_p103_test',PGUSER:decodeURIComponent(connection.username),PGPASSWORD:decodeURIComponent(connection.password)});
 const suffix = randomUUID();
 const workspace = `p103-${suffix}`;
@@ -54,6 +60,10 @@ async function waitFor(sql) {
 }
 
 try {
+  let actualDataDirectory;
+  try { actualDataDirectory = realpathSync(await check("select current_setting('data_directory')")); } catch { throw new Error('Local PostgreSQL data directory verification failed'); }
+  const normalize = value => process.platform === 'win32' ? value.toLowerCase() : value;
+  if (normalize(actualDataDirectory) !== normalize(expectedDataDirectory)) throw new Error('Local PostgreSQL data directory mismatch');
   if (await check('select revision from public.crm_erasure_journal_head where singleton') !== '0') throw new Error('Disposable test journal must be empty');
   await check(`insert into public.merchant_workspaces(id,name,slug) values ('${workspace}','fixture','${workspace}');
     insert into public.customer_scopes(id,workspace_id,display_name,legal_controller_label) values ('${scope}','${workspace}','fixture','fixture');`);

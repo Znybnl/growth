@@ -21,6 +21,12 @@ test('real-session test refuses nonlocal databases and connection overrides with
     assert.match(result.stderr,/Only 127\.0\.0\.1/);
     assert.doesNotMatch(result.stdout + result.stderr,/syntheticsecret/);
   }
+  const env = {...process.env,P103_TEST_DATABASE_URL:'postgresql://fixture:syntheticsecret@127.0.0.1:5432/okado_p103_test'};
+  delete env.P103_TEST_DATA_DIRECTORY;
+  const missingDirectory = spawnSync(process.execPath,[script],{env,encoding:'utf8'});
+  assert.notEqual(missingDirectory.status,0);
+  assert.match(missingDirectory.stderr,/test data directory required/);
+  assert.doesNotMatch(missingDirectory.stdout + missingDirectory.stderr,/syntheticsecret/);
 });
 
 test('keyed opaque tokens are scoped, distinguish token types, and group local-case variants conservatively', () => {
