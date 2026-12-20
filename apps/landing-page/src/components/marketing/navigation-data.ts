@@ -3,6 +3,7 @@ export const siteNavigation = [
     type: "group",
     label: "Fonctionnalités",
     links: [
+      { label: "Toutes les fonctionnalités", href: "/fonctionnalites" },
       { label: "Roue de la fortune", href: "/roue-de-la-fortune" },
       { label: "Ticket à gratter", href: "/ticket-a-gratter" },
       { label: "Modèles", href: "/#modeles" },

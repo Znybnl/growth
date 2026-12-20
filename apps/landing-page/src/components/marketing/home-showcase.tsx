@@ -553,7 +553,7 @@ export function CompactTracking() {
               <header className={styles.merchantDashboardCopy}>
                 <p>01 · Vue d’ensemble</p>
                 <h3>Vos jeux en un regard</h3>
-                <p className={styles.merchantDashboardDescription}>Indicateurs clés, évolution de l’activité et jeux récents.</p>
+                <p className={styles.merchantDashboardDescription}>Indicateurs actualisés à l’ouverture, évolution de l’activité et jeux récents.</p>
               </header>
               <figure className={styles.merchantDashboardFigure}>
                 <Image src="/images/homepage/creative-editorial/dashboard-editorial-premium.svg" alt="" width={760} height={480} sizes="(min-width: 1200px) 65vw, 100vw" data-testid="merchant-dashboard-illustration" />
@@ -598,7 +598,7 @@ export function CompactTracking() {
                     <p className={styles.merchantPrizeConditions} data-testid="merchant-prize-conditions">Conditions de retrait définies par l’établissement.</p>
                   </div>
                 </div>
-                <p className={styles.merchantCardCaption}>Vous choisissez les lots réellement proposés et leurs conditions.</p>
+                <p className={styles.merchantCardCaption}>Vous choisissez les lots, leurs probabilités, stocks, coûts estimés et conditions.</p>
               </section>
 
               <section className={styles.merchantPostersCard} aria-labelledby="merchant-posters-title">

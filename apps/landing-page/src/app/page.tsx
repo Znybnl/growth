@@ -59,18 +59,6 @@ export default function IndexPage() {
     <HowItWorks />
     <TemplateGallery multisector />
     <CompactTracking />
-    <section className={styles.faq} aria-labelledby="features-title">
-      <div className={styles.faqInner}>
-        <div className={styles.faqHeading}><p className={styles.faqEyebrow}>Fonctionnalités</p><h2 id="features-title" className={styles.faqTitle}>Fidélisez et pilotez vos jeux.</h2></div>
-        <div className={styles.faqContent}>
-          <p>Proposez des actions facultatives vers Google, Instagram, Facebook, Tripadvisor, TikTok, votre site web ou un lien personnalisé. Elles ne conditionnent pas la participation.</p>
-          <p>Configurez les lots, probabilités et stocks, renseignez leurs coûts estimés et consultez les résultats actualisés à l’ouverture du tableau de bord. Activez une relance automatique avant expiration pour les gains éligibles non retirés : elle est distincte de la prospection marketing soumise à opt-in.</p>
-          <p>Choisissez vos notifications par e-mail : à chaque gain, récapitulatif quotidien, hebdomadaire ou mensuel.</p>
-          <h3>Multi-établissements</h3><p>Gérez plusieurs établissements avec Okado. La tarification multi-établissements est disponible sur demande : <a href="mailto:contact@okado.app">contactez-nous</a>.</p>
-          <h3>Prochainement</h3><p>La gestion de campagnes e-mail automatiques et à la demande arrivera prochainement, distinctement des relances de gain.</p>
-        </div>
-      </div>
-    </section>
     <GiftSuggestions />
     <SectorExamples />
     <BreakEven />

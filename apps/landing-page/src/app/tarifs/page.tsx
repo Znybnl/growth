@@ -107,8 +107,8 @@ export default function PricingPage() {
             Vous gérez plusieurs établissements ?
           </h2>
           <p className="mt-3 leading-7 text-[#475569]">
-            Okado dispose de fonctions multi-sites. Pour préciser le périmètre
-            de votre compte et les conditions applicables, contactez{" "}
+            Okado permet de gérer plusieurs établissements. La tarification
+            multi-établissements est disponible sur demande : contactez{" "}
             <a
               href="mailto:contact@okado.app"
               className="font-semibold underline"

@@ -17,6 +17,24 @@ export type PublicContent = {
 
 export const publicContent: PublicContent[] = [
   {
+    path: "/fonctionnalites",
+    title: "Fonctionnalités Okado : fidélisation et jeux QR code",
+    eyebrow: "Fonctionnalités",
+    description: "Découvrez les jeux de fidélisation Okado : actions facultatives, gestion des contacts, suivi des lots, notifications et multi-établissements.",
+    intro: "Okado aide les commerces à fidéliser leurs clients grâce à des jeux par QR code, à gérer les contacts collectés et à suivre les gains et les retraits.",
+    sections: [
+      { title: "Créez un jeu à votre image", paragraphs: ["Choisissez une roue de la fortune ou un ticket à gratter, personnalisez votre jeu et diffusez-le grâce à une affiche ou un QR code. La prévisualisation permet de tester le parcours sans modifier les résultats réels."] },
+      { title: "Choisissez vos lots et maîtrisez leur coût", paragraphs: ["Définissez pour chaque lot sa probabilité, son stock, ses conditions et son coût estimé. Suivez les gains et les retraits séparément ; les coûts affichés sont des estimations et ne remplacent pas votre comptabilité."] },
+      { title: "Proposez des actions facultatives", paragraphs: ["Proposez des liens vers Google, Instagram, Facebook, Tripadvisor, TikTok, votre site web ou un lien personnalisé. Ces actions ne sont pas obligatoires pour participer. Un clic ne prouve pas qu’un avis a été publié ou qu’un client s’est abonné."] },
+      { title: "Gérez les contacts et les consentements", paragraphs: ["Consultez et exportez les contacts collectés et leurs préférences. L’accord marketing est distinct, facultatif et décoché par défaut ; participer ou recevoir un gain ne vaut pas inscription à une liste de prospection. Le marchand reste responsable de l’usage des données dans le cadre du RGPD."] },
+      { title: "Suivez les résultats et recevez vos notifications", paragraphs: ["Consultez les scans, participations, contacts, gains et retraits dans le tableau de bord, actualisé à son ouverture. Activez les notifications par e-mail à chaque gain et les synthèses quotidiennes, hebdomadaires ou mensuelles selon vos besoins."] },
+      { title: "Relancez les gagnants avant expiration", paragraphs: ["Vous pouvez activer une relance automatique par e-mail et choisir le délai avant expiration. Elle concerne les gains réels éligibles, encore valides et non retirés, dont la validité initiale est d’au moins 20 jours. Cette relance de service est distincte de la prospection marketing."] },
+      { title: "Gérez plusieurs établissements", paragraphs: ["Okado permet de gérer plusieurs établissements et de consulter leurs jeux et leurs résultats. La tarification multi-établissements est disponible sur demande auprès de contact@okado.app."] },
+      { title: "Prochainement : campagnes e-mail", paragraphs: ["La gestion de campagnes e-mail automatiques et à la demande est prévue prochainement. Elle sera distincte des relances de gain déjà disponibles."] },
+    ],
+    related: ["/comment-ca-marche", "/roue-de-la-fortune", "/ticket-a-gratter", "/guides/collecte-email-jeu", "/guides/mesurer-jeu-qr-code", "/aide/notifications-et-relances", "/tarifs"],
+  },
+  {
     path: "/comment-ca-marche",
     title: "Comment fonctionne un jeu QR code avec Okado ?",
     eyebrow: "Le parcours complet",
@@ -54,7 +72,7 @@ export const publicContent: PublicContent[] = [
       {
         title: "5. Suivez ce qui s’est réellement passé",
         paragraphs: [
-          "Les scans, les parties commencées, les contacts collectés, les gains et les retraits sont des événements différents. Une partie perdue sans coordonnées compte comme participation. Un clic vers Google ou Instagram ne prouve ni un avis publié ni un abonnement. Les résultats aident à ajuster vos lots et vos supports, sans attribuer automatiquement un chiffre d’affaires à chaque retour.",
+          "Les scans, les parties commencées, les contacts collectés, les gains et les retraits sont des événements différents. Une partie perdue sans coordonnées compte comme participation. Le tableau de bord est actualisé à son ouverture. Des notifications à chaque gain et des synthèses quotidiennes, hebdomadaires ou mensuelles sont paramétrables par e-mail. Un clic vers Google ou Instagram ne prouve ni un avis publié ni un abonnement. Les résultats aident à ajuster vos lots et vos supports, sans attribuer automatiquement un chiffre d’affaires à chaque retour.",
         ],
       },
     ],
@@ -63,6 +81,8 @@ export const publicContent: PublicContent[] = [
       "/ticket-a-gratter",
       "/affiches-qr-code",
       "/guides/mesurer-jeu-qr-code",
+      "/aide/notifications-et-relances",
+      "/fonctionnalites",
       "/tarifs",
     ],
   },
@@ -83,9 +103,9 @@ export const publicContent: PublicContent[] = [
         ],
       },
       {
-        title: "Des probabilités et des stocks explicites",
+        title: "Des probabilités, stocks et coûts maîtrisés",
         paragraphs: [
-          "Vous définissez les probabilités des lots et leurs stocks. Si vous activez le mode 100 % gagnant, les probabilités doivent totaliser 100 % pour publier le jeu. Le stock reste à surveiller pendant l’opération ; une probabilité n’est pas une garantie de nombre de retraits.",
+          "Vous définissez les probabilités des lots, leurs stocks et leur coût estimé pour suivre le budget des gains. Si vous activez le mode 100 % gagnant, les probabilités doivent totaliser 100 % pour publier le jeu. Le stock reste à surveiller pendant l’opération ; une probabilité n’est pas une garantie de nombre de retraits.",
           "Un lot peut être disponible plus tard et avoir une date d’expiration. Indiquez clairement toute condition d’achat applicable à son utilisation, sans conditionner l’accès au jeu à un avis Google.",
         ],
       },
@@ -143,7 +163,7 @@ export const publicContent: PublicContent[] = [
       {
         title: "Préparez les lots et leurs conditions",
         paragraphs: [
-          "Pour chaque lot, définissez son libellé, sa probabilité, son stock et ses conditions de retrait. Une prestation complémentaire ou une remise peut être valable lors d’une prochaine visite. Le coût et la condition d’achat doivent être compréhensibles avant la remise du gain.",
+          "Pour chaque lot, définissez son libellé, sa probabilité, son stock, son coût estimé et ses conditions de retrait. Une prestation complémentaire ou une remise peut être valable lors d’une prochaine visite. Le coût et la condition d’achat doivent être compréhensibles avant la remise du gain.",
           "La collecte d’e-mail peut être activée avant le jeu ou intervenir pour recevoir un gain. Le consentement marketing ne doit pas conditionner la participation ou la remise d’un lot.",
         ],
       },
@@ -365,7 +385,7 @@ export const publicContent: PublicContent[] = [
       {
         title: "Séparez le service et la prospection",
         paragraphs: [
-          "L’e-mail de gain sert à transmettre le lot, ses conditions et le code de retrait. Le consentement à recevoir des offres marketing a une autre finalité. La case correspondante est distincte, décochée par défaut et facultative : elle ne conditionne ni le jeu ni le gain.",
+          "L’e-mail de gain sert à transmettre le lot, ses conditions et le code de retrait. Une relance automatique peut rappeler au gagnant éligible d’utiliser son lot avant expiration ; elle relève du suivi du gain. Le consentement à recevoir des offres marketing a une autre finalité. La case correspondante est distincte, décochée par défaut et facultative : elle ne conditionne ni le jeu ni le gain.",
           "Expliquez les finalités, les destinataires et les droits à partir de votre situation réelle. Consultez les recommandations CNIL : les règles varient notamment entre prospection de particuliers et de professionnels.",
         ],
       },
@@ -386,6 +406,8 @@ export const publicContent: PublicContent[] = [
     related: [
       "/confidentialite",
       "/cgv",
+      "/fonctionnalites",
+      "/aide/notifications-et-relances",
       "/guides/mesurer-jeu-qr-code",
       "/comment-ca-marche",
     ],
@@ -550,7 +572,7 @@ export const publicContent: PublicContent[] = [
       {
         title: "Rappeler au gagnant qu’un lot expire",
         paragraphs: [
-          "La relance d’expiration est un réglage commun au compte marchand et à ses établissements, désactivé par défaut. Vous pouvez personnaliser le nombre de jours avant expiration, avec 7 jours proposés initialement. Le rappel vise un gain réel non retiré et respecte les règles d’éligibilité, dont une validité initiale d’au moins 20 jours.",
+          "Cette relance automatique par e-mail est un message de service distinct de la prospection marketing, qui nécessite un accord distinct et facultatif. La relance d’expiration est un réglage commun au compte marchand et à ses établissements, désactivé par défaut. Vous pouvez personnaliser le nombre de jours avant expiration, avec 7 jours proposés initialement. Le rappel vise un gain réel non retiré et respecte les règles d’éligibilité, dont une validité initiale d’au moins 20 jours.",
           "Il n’y a pas de rattrapage d’une journée passée. Le passage est quotidien à heure approximative, et une relance déjà tentée ou transmise n’est pas rejouée par un changement de délai. Ce rappel ne modifie ni les conditions ni la date d’expiration du lot.",
         ],
       },
@@ -572,7 +594,7 @@ export const publicContent: PublicContent[] = [
     title: "À propos d’Okado et contact",
     eyebrow: "L’outil et son éditeur",
     description:
-      "Okado aide les commerces locaux à créer des jeux mobiles par QR code. Retrouvez l’éditeur du service et les moyens de nous contacter.",
+      "Okado accompagne la fidélisation des commerces avec des jeux QR code et la gestion des contacts. Découvrez notre solution et son éditeur.",
     intro:
       "Okado est un outil de fidélisation par gamification pour les commerces. Il associe des jeux par QR code au suivi des gains, des retraits et à la gestion des contacts collectés, dans le respect du RGPD.",
     sections: [
@@ -596,7 +618,7 @@ export const publicContent: PublicContent[] = [
         ],
       },
     ],
-    related: ["/comment-ca-marche", "/tarifs", "/cgv", "/securite-et-donnees"],
+    related: ["/fonctionnalites", "/comment-ca-marche", "/guides/collecte-email-jeu", "/tarifs", "/cgv", "/securite-et-donnees"],
   },
   {
     path: "/securite-et-donnees",

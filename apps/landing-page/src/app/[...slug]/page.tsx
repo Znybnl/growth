@@ -31,6 +31,7 @@ export default async function ContentPage({ params }: Props) {
       <PageSchema
         path={page.path}
         name={page.title}
+        description={page.description}
         article={page.path.startsWith("/guides/")}
       />
       <div className="mx-auto max-w-[1100px]">
