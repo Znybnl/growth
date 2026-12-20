@@ -4,7 +4,7 @@
 
 La projection conserve séparément la dernière action par date déclarée et l'existence d'une opposition, qui reste présente même après une nouvelle acceptation ; elle ne constitue jamais une autorisation d'envoi. Cette règle conservatrice n'établit pas de procédure de levée d'opposition. La fonction est réservée à service_role et sérialise par point de contact ; seuls les identifiants de preuve opaques y sont conservés. Une preuve référencée n'est pas considérée automatiquement comme juridiquement valable. Une procédure de suppression et de conservation adaptée reste à définir avant ingestion ; le refus de modification directe du registre n'annule pas les obligations de suppression.
 
-Une adresse associée à un historique de consentement ne peut pas être remplacée sur le même point de contact. Une nouvelle adresse exige un nouveau point, sans transfert automatique de consentement. Les écritures de consentement et les modifications de point sont sérialisées par le verrou de la ligne concernée.
+L'adresse d'un point de contact est immuable, même sans historique. Une nouvelle adresse exige un nouveau point, sans transfert automatique de consentement. Les écritures de consentement sont sérialisées par le verrou de la ligne du point concerné.
 
 ## Migration et contrôle
 

@@ -39,7 +39,7 @@ test('consent: tenant isolation, evidence, replay, opposition, ACL and rollback'
     await assert.rejects(() => db.query("update crm_contact_points set value='new@example.test' where id=$1",[point]),{code:'23514'});
     const [{id: replacement}] = (await db.query("insert into crm_contact_points(workspace_id,scope_id,contact_id,kind,value) values ('wa',$1,$2,'email','new@example.test') returning id",[a,contact])).rows;
     assert.equal((await db.query('select count(*)::int n from crm_consent_preferences where contact_point_id=$1',[replacement])).rows[0].n,0);
-    await db.query("update crm_contact_points set value='other@example.test' where id=$1",[replacement]);
+    await assert.rejects(() => db.query("update crm_contact_points set value='other@example.test' where id=$1",[replacement]),{code:'23514'});
     await assert.rejects(() => db.query(call,[...args.slice(0,5),'refused',...args.slice(6)]),{code:'23505'});
     await assert.rejects(() => db.query('delete from crm_consent_events'),{code:'42501'});
     await assert.rejects(() => db.query('update crm_consent_events set action=action'),{code:'42501'});

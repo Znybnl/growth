@@ -33,17 +33,12 @@ revoke all on public.crm_consent_events from public, anon, authenticated, servic
 revoke all on sequence public.crm_consent_events_event_sequence_seq from public, anon, authenticated, service_role;
 grant select on public.crm_consent_events to service_role;
 
--- A consent belongs to the actual address, not merely to a mutable point ID.
--- UPDATE locks the point row; recording an event takes the same lock.
+-- A point's address is immutable: a replacement must receive a new point ID.
 create function public.protect_crm_contact_point_value_1033() returns trigger
 language plpgsql security definer set search_path = pg_catalog, public as $$
 begin
-  if new.value is distinct from old.value and exists (
-    select 1 from public.crm_consent_events
-    where workspace_id = old.workspace_id and scope_id = old.scope_id
-      and contact_id = old.contact_id and contact_point_id = old.id
-  ) then
-    raise exception 'Une adresse avec historique de consentement ne peut pas être remplacée' using errcode = '23514';
+  if new.value is distinct from old.value then
+    raise exception 'Une adresse ne peut pas être remplacée sur le même point de contact' using errcode = '23514';
   end if;
   return new;
 end $$;
