@@ -17,7 +17,7 @@ export async function GET(request: Request) {
 
     const params = new URL(request.url).searchParams;
     if (params.get("section") === "affiliate") {
-      if (!["owner", "admin"].includes(session.user.role ?? "owner")) {
+      if (!session.user.role || !["owner", "admin"].includes(session.user.role)) {
         return respond({ error: "Accès à l’affiliation refusé." }, 403);
       }
       const summary = await measureServerStage("data.account-affiliate", () => getAffiliateSummaryForMerchant(session.merchant));

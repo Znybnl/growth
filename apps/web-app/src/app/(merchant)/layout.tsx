@@ -21,7 +21,7 @@ export default async function MerchantLayout({
       initialAlerts={getMerchantOperationalAlerts(session.merchant.id).catch(() => null)}
       merchant={session.merchant}
       user={session.user}
-      locations={session.locations}
+      locations={session.switchableLocations}
       activeLocationId={session.activeLocationId}
       isSaasAdmin={isSaasAdminEmail(session.user.email)}
     >
