@@ -26,7 +26,7 @@ function displayRangeValue(value: string, max: number, unit: string, fallback: n
     : `${formatted} ${unit}`;
 }
 
-export function BreakEven() {
+export function BreakEven({ simulatorOnly = false }: { simulatorOnly?: boolean }) {
   const country = useMarketCountry();
   const isCanada = country === "CA";
   const monthlyPrice = isCanada ? canadaMonthlyPrice : franceMonthlyPrice;
@@ -70,14 +70,14 @@ export function BreakEven() {
   }
 
   return (
-    <section id="tarifs" className={`${styles.section} ${styles.economicsSection}`} aria-labelledby="pricing-title">
+    <section id={simulatorOnly ? "simulateur" : "tarifs"} className={`${styles.section} ${styles.economicsSection}`} aria-labelledby="pricing-title" style={simulatorOnly ? { paddingBlock: "3rem" } : undefined}>
       <div className={styles.container}>
         <header className={styles.economicsHeader}>
           <p className={styles.eyebrow}>Rentabilité · Tarifs</p>
-          <h2 id="pricing-title" className={`${styles.heading} ${styles.dplusHeading}`}>Une offre simple. Des coûts explicites.</h2>
+          <h2 id="pricing-title" className={`${styles.heading} ${styles.dplusHeading}`}>{simulatorOnly ? "Calculez votre seuil de rentabilité." : "Une offre simple. Des coûts explicites."}</h2>
         </header>
 
-        <div className={styles.economicsGrid}>
+        <div className={styles.economicsGrid} style={simulatorOnly ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>
           <section className={styles.calculatorCard} aria-labelledby="break-even-title">
             <p className={styles.eyebrow}>Simulation · Tarifs localisés</p>
             <h3 id="break-even-title">À partir de combien de ventes Okado devient-il rentable pour vous ?</h3>
@@ -140,18 +140,18 @@ export function BreakEven() {
               </output>
               {valid && margin > 0 && Number.isSafeInteger(purchases) ? <p className={styles.calcContribution}>Chaque achat supplémentaire au-delà du seuil contribue à votre marge estimée de {money.format(margin)}, cadeau déduit.</p> : null}
               <p className={styles.calcCaveat}>Cette simulation est indicative et ne constitue pas une garantie de résultat. Seuls les achats réellement supplémentaires doivent être comptabilisés. Intégrez également les coûts d’impression et les récompenses distribuées sans achat additionnel.</p>
-              <PrimaryButton href={APP_URL + "/inscription"} trackingName="start_trial" trackingLocation="break_even">Essayer Okado gratuitement</PrimaryButton>
+              <PrimaryButton href={APP_URL + "/inscription"} trackingName="start_trial" trackingLocation={simulatorOnly ? "pricing_simulator" : "break_even"}>Essayer Okado gratuitement</PrimaryButton>
             </div>
           </section>
 
-          <section className={styles.priceCard} data-testid="localized-offer" aria-labelledby="price-title">
+          {!simulatorOnly && <section className={styles.priceCard} data-testid="localized-offer" aria-labelledby="price-title">
             <p className={styles.priceEyebrow}>Okado Pro</p>
             <h3 id="price-title">Tous les outils pour lancer votre jeu.</h3>
             <LocalizedPrice inverse />
             <div className={styles.priceAction}><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="pricing" className={styles.pricePrimary}>Essayer gratuitement</PrimaryButton></div>
             <Link href="/tarifs" className={styles.priceDetails}>Voir tous les tarifs et conditions</Link>
             <ul className={styles.includedList}>{["Roue et ticket à gratter personnalisables", "Jeux et participations illimités, affiches A4/A5 et QR", "E-mails de gain, suivi des retraits et export CSV", "30 jours sans carte, puis sans engagement", "Les lots et l’impression de vos supports restent à votre charge."].map(item => <li key={item}>{item}</li>)}</ul>
-          </section>
+          </section>}
         </div>
       </div>
     </section>

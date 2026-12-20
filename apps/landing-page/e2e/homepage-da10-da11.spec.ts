@@ -33,9 +33,9 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     const giftActions = giftSection.getByTestId("gift-actions");
     await expect(rewardImages).toHaveCount(3);
     for (const [index, alt] of [
-      "Table de soin aménagée dans un institut de beauté.",
-      "Salle lumineuse avec tables dressées dans un café.",
-      "Allée et présentoirs d’une boutique indépendante.",
+      "Espace d’un institut de beauté avec postes de manucure et une esthéticienne à son travail.",
+      "Salle de restaurant avec banquette et cuisine ouverte, prête à accueillir les clients.",
+      "Boutique de vêtements avec portants et présentoirs dans un espace bleu contemporain.",
     ].entries()) {
       const image = images.nth(index);
       await expect(image).toHaveAttribute("alt", alt);
@@ -44,7 +44,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     }
     await expect(sectors.getByRole("link", { name: /Explorer la beauté/ })).toHaveAttribute("href", "/instituts-beaute");
     await expect(sectors.getByRole("link", { name: /Explorer la restauration/ })).toHaveAttribute("href", "/restaurants");
-    await expect(sectors.getByRole("link", { name: /Essayer le ticket boutique/ })).toHaveAttribute("href", "#demo-retail");
+    await expect(sectors.getByRole("link", { name: /Découvrir les boutiques/ })).toHaveAttribute("href", "/boutiques-commerces");
     await expect(sectors).toContainText("visibilité locale");
     await expect(sectors).toContainText("Les avis restent facultatifs. Ils ne conditionnent ni la participation au jeu ni l’obtention d’un cadeau.");
     const localVisibility = sectors.locator("[aria-labelledby='local-visibility-title']");
@@ -60,7 +60,10 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await demo.getByRole("button", { name: "Ticket à gratter", exact: true }).click();
     await expect(demo.getByRole("button", { name: "Ticket à gratter", exact: true })).toHaveAttribute("aria-pressed", "true");
     await page.goto("/#cas-usage");
-    await sectors.getByRole("link", { name: /Essayer le ticket boutique/ }).click();
+    await sectors.getByRole("link", { name: /Découvrir les boutiques/ }).click();
+    await expect(page).toHaveURL(/\/boutiques-commerces$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Faites jouer vos clients");
+    await page.goto("/#demo-retail");
     await expect(page).toHaveURL(/#demo-retail$/);
     await expect(demo.getByRole("navigation", { name: "Activité de la démo" }).getByRole("link", { name: "Boutiques & commerces" })).toHaveAttribute("aria-current", "true");
     await expect(demo.getByRole("button", { name: "Ticket à gratter", exact: true })).toHaveAttribute("aria-pressed", "true");
@@ -76,7 +79,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
       expect(await sectors.evaluate(section => section.scrollWidth), `débordement de la section secteur à ${width}px`).toBeLessThanOrEqual(await sectors.evaluate(section => section.clientWidth) + 1);
       if (width <= 600) {
         const mobileSources = await images.evaluateAll(nodes => nodes.map(node => (node as HTMLImageElement).currentSrc));
-        expect(mobileSources.every(src => src.includes("vis-3")), `source mobile du secteur à ${width}px`).toBe(true);
+        expect(mobileSources.every((src, index) => src.includes(["activity-beauty-v2", "activity-restaurant-v2", "activity-retail-v2"][index])), `source mobile du secteur à ${width}px`).toBe(true);
         await expect(rewardImages.first()).toHaveCSS("object-position", "50% 78%");
       }
       if (width === 768) {

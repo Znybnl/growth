@@ -39,7 +39,7 @@ const faqs = [
   { question: "Le joueur a-t-il besoin d’une application ou d’un compte ?", answer: "Non. Le QR code ouvre le jeu dans le navigateur du téléphone. La collecte d’e-mail avant le jeu est optionnelle ; sinon les coordonnées nécessaires sont demandées au gagnant pour lui transmettre son gain." },
   { question: "Comment mes clients récupèrent-ils leur gain ?", answer: "Le gagnant reçoit son gain par e-mail. Dans votre établissement, l’équipe ouvre son QR individuel, vérifie les dates et conditions, puis valide le retrait avec le PIN. Un gain déjà retiré ne peut pas être remis une deuxième fois." },
   { question: "Puis-je utiliser Okado sans demander d’avis Google ?", answer: "Oui. Vous pouvez créer un jeu sans action Google. " + reviewIndependence + " Un clic vers Google ne prouve pas qu’un avis a été publié." },
-  { question: "Quelles actions puis-je proposer à mes clients ?", answer: "Vous pouvez proposer des liens vers Google, Instagram, Facebook, Tripadvisor, TikTok, votre site web ou un lien personnalisé. Ces actions restent facultatives pour participer au jeu." },
+  { question: "Quelles actions puis-je proposer à mes clients ?", answer: "Vous pouvez proposer des liens vers Google, Instagram, Facebook, Tripadvisor, TikTok, votre site web ou un lien personnalisé. Le marchand peut choisir de demander un clic vers Google avant de jouer ; publier un avis ou s’abonner reste facultatif." },
   { question: "Puis-je relancer un gagnant ?", answer: "Oui, vous pouvez activer une relance automatique par e-mail avant expiration pour les gains éligibles non retirés et choisir le délai. Cette relance de service est distincte de la prospection marketing, soumise à un accord distinct et facultatif." },
   { question: "Comment suivre mes lots et mes résultats ?", answer: "Vous configurez les probabilités, stocks et coûts estimés de vos lots et consultez les résultats actualisés à l’ouverture de votre espace marchand. Vous pouvez activer par e-mail une notification à chaque gain et des récapitulatifs quotidiens, hebdomadaires ou mensuels." },
   { question: "Okado convient-il à plusieurs établissements ?", answer: "Oui, Okado permet de gérer plusieurs établissements. Contactez-nous pour connaître la tarification multi-établissements sur demande." },
@@ -59,18 +59,6 @@ export default function IndexPage() {
     <HowItWorks />
     <TemplateGallery multisector />
     <CompactTracking />
-    <section className={styles.faq} aria-labelledby="features-title">
-      <div className={styles.faqInner}>
-        <div className={styles.faqHeading}><p className={styles.faqEyebrow}>Fonctionnalités</p><h2 id="features-title" className={styles.faqTitle}>Fidélisez et pilotez vos jeux.</h2></div>
-        <div className={styles.faqContent}>
-          <p>Proposez des actions facultatives vers Google, Instagram, Facebook, Tripadvisor, TikTok, votre site web ou un lien personnalisé. Elles ne conditionnent pas la participation.</p>
-          <p>Configurez les lots, probabilités et stocks, renseignez leurs coûts estimés et consultez les résultats actualisés à l’ouverture du tableau de bord. Activez une relance automatique avant expiration pour les gains éligibles non retirés : elle est distincte de la prospection marketing soumise à opt-in.</p>
-          <p>Choisissez vos notifications par e-mail : à chaque gain, récapitulatif quotidien, hebdomadaire ou mensuel.</p>
-          <h3>Multi-établissements</h3><p>Gérez plusieurs établissements avec Okado. La tarification multi-établissements est disponible sur demande : <a href="mailto:contact@okado.app">contactez-nous</a>.</p>
-          <h3>Prochainement</h3><p>La gestion de campagnes e-mail automatiques et à la demande arrivera prochainement, distinctement des relances de gain.</p>
-        </div>
-      </div>
-    </section>
     <GiftSuggestions />
     <SectorExamples />
     <BreakEven />

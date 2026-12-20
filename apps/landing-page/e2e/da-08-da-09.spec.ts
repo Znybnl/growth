@@ -27,7 +27,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   const gifts = page.locator("#fonctionnalites");
   await expect(merchant.getByRole("heading", { level: 2 })).toHaveText("Toute votre opération, sous contrôle.");
   await expect(merchant).not.toContainText("INDICATEURS ILLUSTRATIFS");
-  await expect(merchant.getByText("Indicateurs clés, évolution de l’activité et jeux récents.", { exact: true })).toBeVisible();
+  await expect(merchant.getByText("Indicateurs actualisés à l’ouverture, évolution de l’activité et jeux récents.", { exact: true })).toBeVisible();
   await expect(merchant.getByTestId("merchant-dashboard-illustration")).toHaveAttribute("src", "/images/homepage/creative-editorial/dashboard-editorial-premium.svg");
   await expect(merchant.getByTestId("merchant-dashboard-illustration")).toHaveAttribute("alt", "");
   await expect(merchant.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /Manrope/i);
@@ -76,7 +76,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await expect(redemptionFlow).toContainText("Contrôlez les conditions avec le PIN");
   await expect(redemptionFlow).toContainText("Le retrait est enregistré et le suivi actualisé");
   await expect(merchant).not.toContainText(/Adresse de démon|nextjs-portal|Exemple fictif|données de démonstration/i);
-  await expect(merchant.getByRole("link", { name: "Découvrir le suivi des gains" })).toHaveAttribute("href", "/comment-ca-marche");
+  await expect(merchant.getByRole("link", { name: "Découvrir le suivi des gains" })).toHaveAttribute("href", "/guides/mesurer-jeu-qr-code");
   await expect(merchant).toContainText("Le consentement à recevoir des offres reste facultatif et indépendant du jeu et des gains.");
   await expect(merchant).toContainText("Accord enregistré");
   await expect(merchant).toContainText("Sans accord");

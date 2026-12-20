@@ -69,7 +69,7 @@ export function HomeHero() {
       </div>
       <figure
         className={styles.heroVisualDplus}
-        aria-label="Commerçante souriante consultant son téléphone dans sa boutique"
+        aria-label="Cliente souriante consultant son téléphone dans un café"
       >
         <svg className={styles.heroClipDefinitionsDplus} aria-hidden="true" focusable="false">
           <defs>
@@ -93,7 +93,7 @@ export function HomeHero() {
           />
           <Image
             src={heroHeaderPhoto}
-            alt="Commerçante souriante qui consulte son téléphone dans un café chaleureux."
+            alt="Cliente souriante qui consulte son téléphone dans un café chaleureux."
             fill
             sizes="(min-width: 1024px) 48vw, 100vw"
             className={styles.heroPhotoDplus}
@@ -442,8 +442,8 @@ export function SectorExamples() {
     {
       title: "Boutiques & commerces",
       text: "Un produit découverte ou un petit cadeau pour accompagner un prochain achat.",
-      href: "#demo-retail",
-      action: "Essayer le ticket boutique",
+      href: "/boutiques-commerces",
+      action: "Découvrir les boutiques",
       image: retailSectorDesktop,
       mobileImageProps: retailSectorMobileImageProps,
       alt: "Boutique de vêtements avec portants et présentoirs dans un espace bleu contemporain.",
@@ -553,7 +553,7 @@ export function CompactTracking() {
               <header className={styles.merchantDashboardCopy}>
                 <p>01 · Vue d’ensemble</p>
                 <h3>Vos jeux en un regard</h3>
-                <p className={styles.merchantDashboardDescription}>Indicateurs clés, évolution de l’activité et jeux récents.</p>
+                <p className={styles.merchantDashboardDescription}>Indicateurs actualisés à l’ouverture, évolution de l’activité et jeux récents.</p>
               </header>
               <figure className={styles.merchantDashboardFigure}>
                 <Image src="/images/homepage/creative-editorial/dashboard-editorial-premium.svg" alt="" width={760} height={480} sizes="(min-width: 1200px) 65vw, 100vw" data-testid="merchant-dashboard-illustration" />
@@ -598,7 +598,7 @@ export function CompactTracking() {
                     <p className={styles.merchantPrizeConditions} data-testid="merchant-prize-conditions">Conditions de retrait définies par l’établissement.</p>
                   </div>
                 </div>
-                <p className={styles.merchantCardCaption}>Vous choisissez les lots réellement proposés et leurs conditions.</p>
+                <p className={styles.merchantCardCaption}>Vous choisissez les lots, leurs probabilités, stocks, coûts estimés et conditions.</p>
               </section>
 
               <section className={styles.merchantPostersCard} aria-labelledby="merchant-posters-title">
@@ -657,7 +657,7 @@ export function CompactTracking() {
           </article>
         </div>
         <div className={styles.trackingAction}>
-          <Link href="/comment-ca-marche" className={styles.link}>
+          <Link href="/guides/mesurer-jeu-qr-code" className={styles.link}>
             Découvrir le suivi des gains{" "}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>

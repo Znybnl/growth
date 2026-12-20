@@ -1498,7 +1498,7 @@
 .sectorArt img { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .sectorCopy { display: flex; flex: 1; flex-direction: column; padding: 17px 0 0; }
 .sectorCopy h3 { margin: 0; color: #211326; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: clamp(1.2rem, 1.65vw, 1.45rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.22; }
-.sectorCopy p { margin: 8px 0 0; color: #5d5064; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .9375rem; line-height: 1.6; }
+.sectorCopy p { margin: 8px 0 0; color: #493d50; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .9375rem; line-height: 1.6; }
 .sectorCopy > a { align-self: flex-start; min-height: 44px; margin-top: 8px; color: #49128c; font-family: var(--font-hero-manrope), "Manrope", sans-serif; font-size: .875rem; }
 
 .sectorVisibilityCard { display: block; width: 100%; margin: clamp(72px, 9vw, 116px) 0 0; padding: clamp(42px, 7vw, 90px) 20px; border: 0; border-radius: 0; background: #d9ef98; box-shadow: none; }
