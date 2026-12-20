@@ -141,6 +141,8 @@ jobs:
         run: npm run test:crm-consent-sql -w @okado/web-app
       - name: Test CRM history simulation
         run: npm run test:crm-history-dry-run -w @okado/web-app
+      - name: Test CRM history replay fixture
+        run: npm run test:crm-history-replay-fixture -w @okado/web-app
       - name: Test administrator campaign permissions
         run: npm run test:admin-campaigns -w @okado/web-app
       - name: Test authenticated preview QR and scoped test tokens
