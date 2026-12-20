@@ -9,6 +9,9 @@ select to_regclass('public.crm_contacts') as contacts,
 select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace
 where n.nspname='public' and c.relname in ('crm_contacts','crm_contact_points','customer_scopes')
 order by c.relname;
+select c.relname, pg_has_role(current_user, c.relowner, 'USAGE') as can_modify_point_table
+from pg_class c join pg_namespace n on n.oid=c.relnamespace
+where n.nspname='public' and c.relname='crm_contact_points';
 select conname, pg_get_constraintdef(oid) as definition from pg_constraint
 where conname in ('crm_contacts_scope_fk_1033','crm_contacts_scope_id_1033','crm_contact_points_contact_fk_1033')
 and conrelid in (to_regclass('public.crm_contacts'),to_regclass('public.crm_contact_points')) order by conname;
