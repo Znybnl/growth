@@ -10,6 +10,7 @@
     "test:crm-history-dry-run": "node --test src/lib/crm-history-dry-run.test.mjs",
     "test:crm-history-replay-fixture": "node --test src/lib/crm-history-replay-fixture.test.mjs src/lib/crm-history-erasure-guard.test.mjs src/lib/crm-history-erasure-durable-fixture.test.mjs",
     "test:crm-history-erasure-postgres": "node --test src/lib/crm-history-erasure-postgres.test.mjs src/lib/crm-history-active-source.test.mjs",
+    "test:crm-history-bridge-integration": "node --test src/lib/crm-history-bridge-integration.test.mjs src/lib/crm-erasure-precheck.test.mjs src/lib/crm-erasure-idempotent.test.mjs src/lib/crm-history-recovery-gate.test.mjs",
     "test:crm-history-erasure-concurrency-local": "node scripts/crm-erasure-concurrency-1038.mjs",
     "demo:crm-history-dry-run": "node scripts/crm-history-dry-run-fixture.mjs",
     "test:merchant-permissions": "node --experimental-strip-types --test src/lib/merchant-permissions-api.test.mjs src/lib/merchant-permissions-diagnostic.test.mjs src/lib/page-performance.test.mjs",

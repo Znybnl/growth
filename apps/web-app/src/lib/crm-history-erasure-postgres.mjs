@@ -22,6 +22,16 @@ export function deriveErasureTokens({key,workspaceId,scopeId,sourceId,email}) {
 export function createPostgresErasureJournal({query}) {
   if (typeof query !== 'function') throw new TypeError('Missing database query');
   return {
+    async recordIdempotently(entry) {
+      if (entry?.kind !== 'erasure' || !text(entry.workspaceId) || !canonicalScope(entry.scopeId) || !TOKEN.test(entry.sourceToken ?? '') || !TOKEN.test(entry.identityToken ?? '')) throw new TypeError('Invalid erasure journal entry');
+      let result;
+      try {
+        result = await query('select public.record_crm_erasure_idempotent_1038($1,$2,$3,$4)::text as revision',[entry.workspaceId,entry.scopeId,entry.sourceToken,entry.identityToken]);
+      } catch { throw new Error('Erasure journal append failed'); }
+      const value = Number(result?.rows?.[0]?.revision);
+      if (!Number.isSafeInteger(value) || value < 1) throw new Error('Erasure journal append not confirmed');
+      return value;
+    },
     async read() {
       let result;
       try {
