@@ -42,7 +42,7 @@ begin
   end if;
   return new;
 end $$;
-revoke all on function public.protect_crm_contact_point_value_1033() from public, anon, authenticated;
+revoke all on function public.protect_crm_contact_point_value_1033() from public, anon, authenticated, service_role;
 create trigger crm_contact_point_value_guard_1033
 before update of value on public.crm_contact_points
 for each row execute function public.protect_crm_contact_point_value_1033();
