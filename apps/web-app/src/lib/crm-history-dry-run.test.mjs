@@ -41,6 +41,13 @@ test('same-scope duplicate and local-case variants are held; distinct scopes rem
   assert.equal(separate.counts.eligible,2);
 });
 
+test('identical addresses in different workspaces do not form a collision', () => {
+  const second = {workspaceId:'wb',locationId:'site-b',scopeId:'other',validFrom:'2020-01-01T00:00:00Z',validUntil:null,verified:true};
+  const result = planHistoricalBridge({facts:[fact('a','a@example.test'),fact('b','a@example.test',undefined,{workspaceId:'wb',locationId:'site-b'})],associations:[history[1],second]});
+  assert.equal(result.counts.eligible,2);
+  assert.equal(result.counts.held,0);
+});
+
 test('unknown deletion/test/archive state and repeated source identifiers are held', () => {
   const result = planHistoricalBridge({facts:[fact('x','x@example.test'),fact('x','different@example.test'),fact('z','z@example.test',undefined,{deleted:undefined}),fact('t','t@example.test',undefined,{test:true})],associations:history});
   assert.deepEqual(result.counts.reasons,{duplicate_source_id:2,excluded_or_unknown_state:2});
