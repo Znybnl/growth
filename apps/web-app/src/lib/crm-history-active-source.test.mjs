@@ -17,14 +17,28 @@ test('active source only, historical scope in microseconds, missing test proof h
       create table leads(id text primary key,campaign_id text not null references campaigns(id),email text not null,created_at timestamptz not null,status text);
       create table archived_leads(id text primary key);
       create table preview_participations(id text primary key);
+      create table fixture_rewards(id text primary key, lead_id text, status text);
+      create table fixture_redemptions(id text primary key, lead_id text, status text);
+      create table fixture_consents(id text primary key, lead_id text, value boolean);
+      create table fixture_metrics(id text primary key, participations integer, gains integer, retraits integer);
       insert into merchant_workspaces values ('wa'); insert into merchants values ('site','wa');
       insert into campaigns values ('game','site');
       insert into leads values ('active','game','a@example.test','2026-01-01T00:00:00.000499Z','redeemed'),('archived','game','b@example.test','2026-01-01T00:00:00Z',null);
-      insert into archived_leads values ('archived');`);
+      insert into archived_leads values ('archived');
+      insert into fixture_rewards values ('reward','active','won');
+      insert into fixture_redemptions values ('redemption','active','redeemed');
+      insert into fixture_consents values ('consent','active',false);
+      insert into fixture_metrics values ('game',17,3,2);`);
     await db.exec(await readFile(migration,'utf8'));
+    await db.exec(await readFile(new URL('../../../../supabase/migrations/20261220190000_crm_erasure_journal_1038.sql',import.meta.url),'utf8'));
     await db.exec(await readFile(new URL('../../../../supabase/migrations/20261220220000_crm_lead_qualification_1038.sql',import.meta.url),'utf8'));
     const [{id:oldScope},{id:newScope}] = (await db.query("insert into customer_scopes(workspace_id,display_name,legal_controller_label,verified_config_at) values ('wa','old','old',now()),('wa','new','new',now()) returning id")).rows;
     await db.query("insert into customer_scope_locations(workspace_id,scope_id,location_id,valid_from,valid_until) values ('wa',$1,'site','2025-01-01','2026-01-01T00:00:00.000500Z'),('wa',$2,'site','2026-01-01T00:00:00.000500Z',null)",[oldScope,newScope]);
+    const snapshot = async () => {
+      const tables = ['leads','archived_leads','fixture_rewards','fixture_redemptions','fixture_consents','fixture_metrics'];
+      return Promise.all(tables.map(async table => (await db.query(`select * from ${table} order by id`)).rows));
+    };
+    const before = await snapshot();
     const reader = createActiveLeadReader({query:(sql,params)=>db.query(sql,params)});
     const row = await reader.read('active');
     assert.equal(row.fact.occurredAt,'2026-01-01T00:00:00.000499Z');
@@ -41,6 +55,8 @@ test('active source only, historical scope in microseconds, missing test proof h
     assert.equal(await reader.read('active'),null);
     assert.equal(await reader.read('archived'),null);
     assert.equal(await reader.read('missing'),null);
+    assert.deepEqual(await snapshot(),before);
+    assert.equal((await db.query('select count(*)::int as n from crm_erasure_journal')).rows[0].n,0);
     assert.deepEqual((await db.query('select id,status from leads order by id')).rows,[{id:'active',status:'redeemed'},{id:'archived',status:null}]);
     const fail = createActiveLeadReader({query:async()=>{throw new Error('fixture-private');}});
     await assert.rejects(() => fail.read('active'),error => error.message === 'Active source read failed');
