@@ -133,6 +133,8 @@ jobs:
         run: npm run test:onboarding-tracking -w @okado/web-app
       - name: Test historical personal data lifecycle in isolated PostgreSQL
         run: npm run test:data-lifecycle -w @okado/web-app
+      - name: Test customer scope isolation and migration
+        run: npm run test:customer-scope-sql -w @okado/web-app
       - name: Test administrator campaign permissions
         run: npm run test:admin-campaigns -w @okado/web-app
       - name: Test authenticated preview QR and scoped test tokens

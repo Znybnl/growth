@@ -1,5 +1,9 @@
 # Architecture — Okado
 
+## Fondations des scopes clients — #1022
+
+La migration additive `20261219170000_customer_scope_foundation_1022.sql` introduit les scopes et leurs associations historisées aux établissements, sans créer de mapping ni contact. Les FK composites imposent le même workspace et une contrainte d'exclusion interdit les périodes d'association qui se chevauchent pour un établissement. Les tables sont privées et ne constituent pas une autorisation applicative : aucun adaptateur de production ni accès CRM n'est ajouté. Prérequis, contrôles RLS/grants et retour arrière : [livraison des scopes](releases/customer-scopes-1022.md).
+
 ## Formulaire de contact marchand — #813
 
 La page authentifiée `/contact` envoie objet et message à une route serveur.
