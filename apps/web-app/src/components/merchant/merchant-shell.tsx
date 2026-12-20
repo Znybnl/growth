@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, CircleAlert, CircleCheck, CircleDollarSign, CircleHelp, Clock3, Cookie, Gamepad2, LayoutDashboard, MailWarning, PackageX, Plus, Star, TriangleAlert, UserRound, X } from "lucide-react";
+import { BarChart3, CircleAlert, CircleCheck, CircleDollarSign, CircleHelp, Clock3, Cookie, Gamepad2, LayoutDashboard, MailWarning, PackageX, Plus, Star, TriangleAlert, UserRound, UsersRound, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
@@ -29,6 +29,7 @@ type MerchantShellProps = {
   locations: MerchantLocationAccess[];
   activeLocationId: string;
   isSaasAdmin: boolean;
+  contactsVisible?: boolean;
 };
 
 const navItems: Array<{ href: string; label: string; icon: LucideIcon }> = [
@@ -61,7 +62,7 @@ export function MerchantShell(props: MerchantShellProps) {
   );
 }
 
-function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin }: MerchantShellProps) {
+function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin, contactsVisible }: MerchantShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const adminNavItems = getPlatformAdminNavigationItems(isSaasAdmin);
@@ -209,7 +210,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
           </Button>
 
           <nav aria-label="Navigation marchand" className="mt-1.5 space-y-0.5">
-            {navItems.map(({ href, label, icon: Icon }) => (
+            {(contactsVisible ? [...navItems.slice(0, 3), { href: "/contacts", label: "Contacts", icon: UsersRound }, ...navItems.slice(3)] : navItems).map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 href={href === "/campaigns" && campaignsVersion ? `/campaigns?updated=${campaignsVersion}` : href}

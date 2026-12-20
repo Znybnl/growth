@@ -4,6 +4,7 @@ import { getAuthenticatedSession } from "@/lib/auth";
 import { authorizeCustomerScopeSnapshot } from "@/lib/customer-scope-context";
 import type { CustomerCapability } from "@/lib/customer-scope-policy";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 
 type ScopeContext = { workspaceId: string; locationId: string; scopeId: string; userId: string };
 
@@ -18,6 +19,10 @@ export async function resolveContactsContext(capability: CustomerCapability): Pr
     const locationId = session?.activeLocationId;
     const userId = session?.user.id;
     if (!workspaceId || !locationId || !userId) return null;
+    // The legacy session resolver can fall back to an email match. CRM must
+    // instead require an explicit, server-managed Auth-to-merchant link.
+    const auth = await (await createAppRouterSupabaseServerClient()).auth.getUser();
+    if (auth.error || auth.data.user?.app_metadata?.merchant_user_id !== userId) return null;
     const db = getSupabaseAdmin();
     const now = new Date().toISOString();
     const [membership, location, activeLinks] = await Promise.all([
