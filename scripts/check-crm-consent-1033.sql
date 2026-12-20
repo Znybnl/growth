@@ -1,0 +1,31 @@
+begin transaction read only;
+select c.relname, c.relrowsecurity,
+ has_table_privilege('anon', c.oid, 'select') anon_select,
+ has_table_privilege('authenticated', c.oid, 'select') authenticated_select,
+ has_table_privilege('service_role', c.oid, 'select') service_select,
+ has_table_privilege('service_role', c.oid, 'insert') service_insert,
+ has_table_privilege('service_role', c.oid, 'update') service_update,
+ has_table_privilege('service_role', c.oid, 'delete') service_delete,
+ exists(select 1 from aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) a where a.grantee=0) public_grant
+from pg_class c join pg_namespace n on n.oid=c.relnamespace
+where n.nspname='public' and c.relname='crm_consent_events';
+select c.relname, c.reloptions,
+ has_table_privilege('anon', c.oid, 'select') anon_select,
+ has_table_privilege('authenticated', c.oid, 'select') authenticated_select,
+ has_table_privilege('service_role', c.oid, 'select') service_select,
+ exists(select 1 from aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) a where a.grantee=0) public_grant
+from pg_class c join pg_namespace n on n.oid=c.relnamespace
+where n.nspname='public' and c.relname='crm_consent_preferences';
+select p.polname,p.polcmd from pg_policy p where p.polrelid='public.crm_consent_events'::regclass;
+select p.proname, p.prosecdef, p.proconfig,
+ has_function_privilege('anon',p.oid,'execute') anon_execute,
+ has_function_privilege('authenticated',p.oid,'execute') authenticated_execute,
+ has_function_privilege('service_role',p.oid,'execute') service_execute
+from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+where n.nspname='public' and p.proname='record_crm_consent_1033';
+select c.conname,pg_get_constraintdef(c.oid) definition from pg_constraint c
+where c.conrelid='public.crm_consent_events'::regclass order by c.conname;
+select tablename,indexname,indexdef from pg_indexes where schemaname='public'
+and (tablename='crm_consent_events' or indexname='crm_contact_points_tenant_id_1033_idx');
+select count(*) events from public.crm_consent_events;
+rollback;

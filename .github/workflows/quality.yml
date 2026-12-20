@@ -137,6 +137,8 @@ jobs:
         run: npm run test:customer-scope-sql -w @okado/web-app
       - name: Test CRM contacts SQL
         run: npm run test:crm-contacts-sql -w @okado/web-app
+      - name: Test CRM consent SQL
+        run: npm run test:crm-consent-sql -w @okado/web-app
       - name: Test administrator campaign permissions
         run: npm run test:admin-campaigns -w @okado/web-app
       - name: Test authenticated preview QR and scoped test tokens
