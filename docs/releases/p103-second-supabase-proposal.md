@@ -25,3 +25,9 @@ Le plan gratuit autorise au plus deux projets gratuits selon le quota applicable
 ## Prérequis avant toute activation
 
 Vérifier le plan et le devis effectifs, région et contrat, sauvegardes, accès et capacité d'isolation des projets. Implémenter la transaction privée et les adaptateurs, l'effacement conditionnel et le raccordement des leads actifs ; tester deux vraies bases isolées, courses, interruptions à chaque frontière, redémarrage, retry ambigu, restauration du principal et du second, perte de clé, refus et détection de données de test. L'absence de registre historique exhaustif n'est pas requalifiée en preuve de consentement. Aucune souscription, création de projet, configuration, migration ou reprise réelle sans autorisation du propriétaire.
+
+## État de cette branche et restauration simultanée
+
+Le témoin secondaire et l'ordre journal avant effacement sont des composants préparatoires : les callbacks de lecture et suppression ne sont pas branchés aux parcours de production et le verrou de remise en service n'est pas encore implémenté. Les tests PGlite ne démontrent pas les courses entre deux serveurs PostgreSQL. Aucun de ces éléments ne permet une reprise réelle.
+
+Pour une restauration des deux projets, désactiver les fonctions CRM et interdire la reprise avant toute restauration. La remise en service exige la comparaison du journal restauré avec une preuve authentifiée de sa dernière borne, conservée hors des deux domaines de restauration. En l'absence de preuve indépendante, si elle est plus récente que le journal, si sa fraîcheur ne peut être démontrée ou si sa vérification échoue, maintenir le blocage et ne jamais réinitialiser automatiquement la borne. La conservation durable et la vérification effective de cette preuve externe restent à réaliser et éprouver ; une simple variable d'environnement modifiable ne prouve pas la fraîcheur du journal.
