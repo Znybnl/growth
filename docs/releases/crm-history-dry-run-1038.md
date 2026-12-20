@@ -1,0 +1,13 @@
+# P1-03 — simulation historique (#1038)
+
+Le propriétaire valide les deux PR, l'isolation, les règles conservatrices de normalisation et de déduplication, la détection des variantes de casse de la partie locale sans fusion, et la résolution du scope par date du fait et association historisée. Si le lien n'est pas démontrable, placer en attente.
+
+Cette première PR fournit un moteur pur de simulation et une démonstration **uniquement synthétique**. Elle n'ouvre aucune route, ne lit aucune base ou variable d'environnement et n'écrit aucune donnée. `npm run demo:crm-history-dry-run -w @okado/web-app` n'accepte aucun fichier ni argument et affiche uniquement les comptages agrégés d'un jeu de fixtures intégré. Les actions internes contiennent des identifiants et adresses : ne jamais les journaliser ou les exporter dans des logs/artefacts. Aucun appel de production n'est autorisé.
+
+L'adresse conserve sa partie locale, abaisse uniquement le domaine ASCII et supprime les espaces ASCII aux extrémités. Adresses non ASCII, domaines IDN encodés, formes invalides ou ambiguës : attente. Les points et suffixes ne sont jamais normalisés selon un fournisseur. Les collisions exactes ou de casse dans un scope et workspace sont toutes placées en attente, sans fusion ; aucune collision n'est propagée entre scopes. Aucun consentement n'est lu, créé ou déduit.
+
+Le fait fournit un instant explicite avec fuseau ; l'association prouvée doit être unique au moment du fait, sur l'intervalle `[valid_from, valid_until)`, avec le même workspace et établissement. L'absence de date ou d'association, une association incohérente/non prouvée, un contexte ambigu, une suppression, un archivage ou un état de test non établi entraînent l'attente. Le moteur ne prouve pas l'authenticité d'un instant, d'un site, d'un scope ou du marqueur `verified` : le futur adaptateur devra les établir depuis les sources canoniques et refuser les contextes incomplets.
+
+Le plan ne prouve ni l'unicité face aux points CRM existants, ni l'absence de suppression à une date ultérieure, ni une concordance d'identité ; la seconde PR doit revalider ces éléments transactionnellement avant toute écriture. L'entrée complète d'un lot est nécessaire pour détecter les collisions ; un découpage sans état partagé peut masquer les doublons. Les sources de jeu et leurs métriques ne sont jamais modifiées ; les consentements restent séparés. Une simulation n'autorise ni ingestion, ni import, ni exposition CRM ; flags désactivés.
+
+Tests : `npm run test:crm-history-dry-run -w @okado/web-app`. Toute utilisation de données réelles ou reprise effective requiert un plan de sécurité et l'autorisation distincte du propriétaire.
