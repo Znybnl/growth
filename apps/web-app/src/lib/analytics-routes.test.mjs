@@ -28,3 +28,11 @@ test("dynamic campaign/redemption identifiers become placeholders, never raw seg
     assert.equal(safeApplicationAnalyticsPage(path), undefined);
   }
 });
+
+test("contacts routes classify static pages before IDs without emitting personal values", () => {
+  assert.equal(safeApplicationAnalyticsPage("/contacts"), "/contacts");
+  assert.equal(safeApplicationAnalyticsPage("/contacts/new"), "/contacts/new");
+  assert.equal(safeApplicationAnalyticsPage("/contacts/client@example.test"), "/contacts/[id]");
+  assert.equal(safeApplicationAnalyticsPage("/contacts/export"), undefined);
+  assert.equal(safeApplicationAnalyticsPage("/contacts/create"), undefined);
+});

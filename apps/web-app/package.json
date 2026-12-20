@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test:contacts": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/customer-scope-context.test.mjs src/lib/customer-scope-policy.test.mjs src/lib/contacts-query.test.mjs src/lib/contacts-export.test.mjs src/lib/contacts-list-sql.test.mjs",
+    "test:contacts": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/customer-scope-context.test.mjs src/lib/customer-scope-policy.test.mjs src/lib/contacts-query.test.mjs src/lib/contacts-export.test.mjs src/lib/contacts-list-sql.test.mjs src/lib/contacts-routes-integration.test.mjs",
+    "test:contacts-concurrency-local": "node scripts/contacts-concurrency-local.mjs",
     "test:customer-scope": "node --experimental-strip-types --test src/lib/customer-scope-policy.test.mjs",
     "test:customer-scope-sql": "node --test src/lib/customer-scope-sql.test.mjs",
     "test:crm-contacts-sql": "node --test src/lib/crm-contacts-sql.test.mjs",

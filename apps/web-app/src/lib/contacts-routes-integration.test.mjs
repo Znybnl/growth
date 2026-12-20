@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import test from 'node:test';
+import vm from 'node:vm';
+import ts from 'typescript';
+import { PGlite } from '@electric-sql/pglite';
+import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
+import { parseContactsQuery } from './contacts-query.mjs';
+import { CONTACTS_EXPORT_MAX_ROWS, serializeContactsCsv } from './contacts-export.mjs';
+
+const require = createRequire(import.meta.url);
+function load(path, dependencies, env) {
+  const mod = {exports:{}};
+  const source = ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  vm.runInNewContext(source, {module:mod,exports:mod.exports,Request,Response,URL,URLSearchParams,console,process:{env},Error,TypeError,require:name => dependencies[name] ?? (name.startsWith('@/') || name === 'server-only' ? {} : require(name))});
+  return mod.exports;
+}
+const migration = path => readFileSync(new URL(`../../../../supabase/migrations/${path}`, import.meta.url), 'utf8');
+
+test('real Contacts handlers and SQL with simulated verified Auth, scope changes and roles', async () => {
+  const db = new PGlite({extensions:{btree_gist}});
+  try {
+    await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+      create table merchant_workspaces(id text primary key);
+      create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id),location_status text default 'active');
+      create table merchant_workspace_memberships(id text primary key,workspace_id text,merchant_user_id text,role text,status text);
+      create table merchant_membership_locations(membership_id text,merchant_id text);
+      insert into merchant_workspaces values ('wa'),('wb'); insert into merchants values ('site-a','wa','active'),('site-b','wb','active');
+      insert into merchant_workspace_memberships values ('member-a','wa','user-a','owner','active');
+      insert into merchant_membership_locations values ('member-a','site-a');`);
+    for (const f of ['20261219170000_customer_scope_foundation_1022.sql','20261220170000_crm_contacts_1033.sql','20261220180000_crm_consent_1033.sql','20261221000000_contacts_list_1044.sql']) await db.exec(migration(f));
+    const [{id:scope}] = (await db.query("insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wa','A','A','active',now()) returning id")).rows;
+    await db.query("insert into customer_scope_locations(workspace_id,scope_id,location_id,valid_from) values ('wa',$1,'site-a',now()-interval '1 day')", [scope]);
+    const state = {role:'owner',status:'active',verified:true,workspace:'wa',location:'site-a'};
+    const env = {OKADO_CRM_UI_ENABLED:'true'};
+    function from(table) {
+      const filters = {}; let columns = '';
+      const result = () => {
+        const selected = table === 'merchant_workspace_memberships' ? (filters.workspace_id === 'wa' && filters.merchant_user_id === 'user-a' ? [{id:'member-a',workspace_id:'wa',merchant_user_id:'user-a',role:state.role,status:state.status}] : [])
+          : table === 'merchants' ? (filters.id === 'site-a' && filters.workspace_id === 'wa' ? [{id:'site-a',workspace_id:'wa',location_status:'active'}] : [])
+          : table === 'customer_scopes' ? (filters.workspace_id === 'wa' && filters.id === scope ? [{id:scope,workspace_id:'wa',status:'active'}] : [])
+          : table === 'merchant_membership_locations' ? (filters.membership_id === 'member-a' ? [{merchant_id:'site-a'}] : [])
+          : table === 'customer_scope_locations' ? (filters.workspace_id === 'wa' && (!filters.location_id || filters.location_id === 'site-a') && (!filters.scope_id || filters.scope_id === scope) ? [columns === 'scope_id' ? {scope_id:scope} : {location_id:'site-a'}] : []) : [];
+        return {data:selected,error:null,count:selected.length};
+      };
+      const builder = {select(value){columns=value;return this;},eq(key,value){filters[key]=value;return this;},lte(){return this;},or(){return this;},limit(){return this;},maybeSingle(){const r=result();return Promise.resolve({...r,data:r.data[0] ?? null});},then(ok,fail){return Promise.resolve(result()).then(ok,fail);}};
+      return builder;
+    }
+    const admin = {from,async rpc(name,p){
+      const args = name === 'create_crm_contact_1044' ? [p.p_user,p.p_workspace,p.p_location,p.p_scope,p.p_email] : [p.p_user,p.p_workspace,p.p_location,p.p_scope,p.p_query,p.p_source,p.p_marketing,p.p_page,p.p_limit,p.p_manage,p.p_contact];
+      const result = await db.query(`select ${name}(${args.map((_,i)=>`$${i+1}`).join(',')}) result`,args);
+      return {data:result.rows[0].result,error:null};
+    }};
+    const policy = load('./customer-scope-policy.ts',{},env);
+    const scopePolicy = load('./customer-scope-context.ts',{'@/lib/customer-scope-policy':policy},env);
+    const auth = {getAuthenticatedSession:async()=>({workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'user-a'}})};
+    const scopeServer = load('./customer-scope-server.ts',{'@/lib/auth':auth,'@/lib/customer-scope-context':scopePolicy,'@/lib/supabase':{getSupabaseAdmin:()=>admin},'@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:{merchant_user_id:state.verified?'user-a':'other'}}}})}})}},env);
+    const repo = load('./contacts-repository.ts',{'@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
+    const create = load('../app/(merchant)/contacts/create/route.ts',{'@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
+    const exportRoute = load('../app/(merchant)/contacts/export/route.ts',{'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-export.mjs':{CONTACTS_EXPORT_MAX_ROWS,serializeContactsCsv},'@/lib/contacts-repository':repo},env);
+    const q={q:'',source:'all',marketing:'all',page:1,perPage:25};
+    const post = (origin='https://app.example.test') => new Request('https://app.example.test/contacts/create',{method:'POST',headers:{origin,'content-type':'application/x-www-form-urlencoded','content-length':'26'},body:'email=alice%40example.test'});
+    assert.equal((await create.POST(post('https://other.example.test'))).status,403);
+    const added = await create.POST(post());
+    assert.equal(added.status,303);
+    const id = new URL(added.headers.get('location')).pathname.split('/').at(-1);
+    assert.equal((await repo.listContacts({...q,q:'alice'})).total,1);
+    assert.equal((await repo.listContacts(q,{contactId:id})).rows[0].marketing,'unknown');
+    const csv = await exportRoute.GET(new Request('https://app.example.test/contacts/export'));
+    assert.equal(csv.status,200); assert.match(await csv.text(),/alice@example\.test/);
+    state.role='manager'; await db.exec("update merchant_workspace_memberships set role='manager'");
+    assert.equal((await repo.listContacts(q)).total,1);
+    assert.equal((await create.POST(post())).status,404);
+    assert.equal((await exportRoute.GET(new Request('https://app.example.test/contacts/export'))).status,404);
+    state.location='site-b'; assert.equal(await repo.listContacts(q),null); state.location='site-a';
+    state.verified=false; assert.equal(await repo.listContacts(q),null); state.verified=true;
+    state.role='analyst'; assert.equal(await repo.listContacts(q),null);
+    state.role='owner'; state.status='suspended'; assert.equal(await repo.listContacts(q),null);
+    state.status='active'; env.OKADO_CRM_UI_ENABLED='false'; assert.equal(await repo.listContacts(q),null);
+  } finally { await db.close(); }
+});

@@ -13,10 +13,19 @@ test("list enforces scope, roles and historical location authorization in the da
       create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id),location_status text not null default 'active');
       create table merchant_workspace_memberships(id text primary key,workspace_id text,merchant_user_id text,role text,status text);
       create table merchant_membership_locations(membership_id text,merchant_id text);
+      create schema supabase_migrations; create table supabase_migrations.schema_migrations(version text primary key);
       insert into merchant_workspaces values ('wa'),('wb'); insert into merchants values ('a','wa','active'),('b','wa','active'),('x','wb','active');
       insert into merchant_workspace_memberships values ('m','wa','u','manager','active');
       insert into merchant_membership_locations values ('m','a');`);
-    for (const name of ["20261219170000_customer_scope_foundation_1022.sql", "20261220170000_crm_contacts_1033.sql", "20261220180000_crm_consent_1033.sql", "20261220210000_contacts_list_1044.sql"]) await db.exec(await migration(name));
+    for (const name of ["20261219170000_customer_scope_foundation_1022.sql", "20261220170000_crm_contacts_1033.sql", "20261220180000_crm_consent_1033.sql"]) await db.exec(await migration(name));
+    const precheck = await readFile(new URL('../../../../scripts/precheck-contacts-1044.sql', import.meta.url), 'utf8');
+    await db.exec(precheck);
+    await db.exec(await migration('20261221000000_contacts_list_1044.sql'));
+    await assert.rejects(() => db.exec(precheck), /Objets Contacts déjà présents/);
+    await db.exec('rollback');
+    const check = await readFile(new URL('../../../../scripts/check-contacts-1044.sql', import.meta.url), 'utf8');
+    const [checks] = (await db.query(check)).rows;
+    assert.ok(Object.values(checks).every(Boolean));
     const [{ id: scope }] = (await db.query("insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wa','A','A','active',now()) returning id")).rows;
     const [{ id: foreignScope }] = (await db.query("insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wb','B','B','active',now()) returning id")).rows;
     const [{ id: otherScope }] = (await db.query("insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wa','A2','A2','active',now()) returning id")).rows;
@@ -60,7 +69,7 @@ test("list enforces scope, roles and historical location authorization in the da
     }
     await db.exec("update merchant_workspace_memberships set status='suspended'");
     assert.equal((await query()).authorized, false);
-    const rollback = await readFile(new URL('../../../../supabase/rollback/20261220210000_contacts_list_1044.sql', import.meta.url), 'utf8');
+    const rollback = await readFile(new URL('../../../../supabase/rollback/20261221000000_contacts_list_1044.sql', import.meta.url), 'utf8');
     await assert.rejects(() => db.exec(rollback), /Rollback refusé/);
     await db.exec('rollback');
     await db.exec("set role authenticated");
