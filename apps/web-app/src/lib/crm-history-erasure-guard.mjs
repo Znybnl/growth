@@ -51,8 +51,10 @@ export function restoredContactDisposition({ guard, workspaceId, scopeId, source
 // protected watermark. Any failure or version discrepancy closes the gate.
 export async function recordErasure({ journalStore, watermarkStore, integrityKey, workspaceId, scopeId, sourceToken, identityToken }) {
   if (![workspaceId,scopeId,sourceToken,identityToken].every(token)) throw new TypeError('Invalid erasure record');
-  const before = await watermarkStore.read();
-  const journal = await journalStore.read();
+  let before;
+  let journal;
+  try { before = await watermarkStore.read(); journal = await journalStore.read(); }
+  catch { throw new Error('Erasure protection store unavailable'); }
   if (!loadErasureGuard({journal,protectedHead:before,integrityKey})) throw new Error('Erasure journal unavailable or inconsistent');
   const existing = journal.entries.find(row => row.workspaceId === workspaceId && row.scopeId === scopeId && row.sourceToken === sourceToken && row.identityToken === identityToken);
   if (existing) return before.revision;
@@ -60,7 +62,9 @@ export async function recordErasure({ journalStore, watermarkStore, integrityKey
   if (!revision(next)) throw new Error('Erasure journal revision exhausted');
   const entry = {revision:next,kind:'erasure',workspaceId,scopeId,sourceToken,identityToken};
   const nextHead = calculateErasureHead({journal:{revision:next,entries:[...journal.entries,entry]},integrityKey});
-  await journalStore.appendDurably(entry, before.revision);
-  await watermarkStore.advanceDurably(nextHead, before);
+  try {
+    await journalStore.appendDurably(entry, before.revision);
+    await watermarkStore.advanceDurably(nextHead, before);
+  } catch { throw new Error('Erasure protection persistence failed'); }
   return next;
 }
