@@ -12,6 +12,8 @@ Le second projet détient le journal et sa borne dans **une seule transaction Po
 
 Les deux projets n'ont pas de transaction distribuée atomique. Ordre recommandé : commit durable dans le second projet, écriture idempotente dans le journal du principal, puis suppression conditionnelle transactionnelle après revalidation du scope et de la version de la cible. Tant que les révisions ou les HMAC divergent, le bridge et l'exposition restent bloqués. Après interruption ou restauration de l'ancien principal, authentifier le journal et la borne du second projet, vérifier que le journal principal en est un préfixe et réappliquer les événements manquants avant tout accès CRM ou reprise. Une divergence, une clé perdue, un second projet indisponible ou une restauration simultanée sans témoin plus récent ferment la barrière ; ne jamais réinitialiser automatiquement la borne.
 
+Le contrat générique de #1042 traite actuellement la réplique et la borne comme deux écritures séparées. Il ne faut pas le raccorder tel quel au second projet : l'adaptateur et l'orchestration doivent être adaptés afin que l'append et l'avancement de la borne soient une unique transaction distante, puis testés avec des pannes à chaque frontière. Les prototypes de cette branche sont non raccordés et n'autorisent aucune écriture de production.
+
 La lecture utilise uniquement les leads actifs du principal ; archives, exports et sauvegardes ne sont pas des sources. Un effacement doit être enregistré avant toute suppression ; retrait du consentement, opposition marketing et archivage ne sont pas des effacements. L'absence d'opposition n'est pas un consentement. Les suppressions ou oppositions antérieures inconnues restent une limite historique documentée.
 
 ## Coût et limites à confirmer
