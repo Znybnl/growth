@@ -53,7 +53,7 @@ create view public.crm_consent_preferences with (security_invoker = true) as
 select distinct on (workspace_id, scope_id, contact_id, contact_point_id, purpose)
   workspace_id, scope_id, contact_id, contact_point_id, purpose,
   action as latest_action, occurred_at as latest_occurred_at,
-  bool_or(action = 'opposed') over (partition by workspace_id, scope_id, contact_id, contact_point_id, purpose) as has_opposition
+  bool_or(action = 'opposed') over (partition by workspace_id, scope_id, contact_id, purpose) as has_opposition
 from public.crm_consent_events
 order by workspace_id, scope_id, contact_id, contact_point_id, purpose, occurred_at desc, event_sequence desc;
 revoke all on public.crm_consent_preferences from public, anon, authenticated, service_role;
