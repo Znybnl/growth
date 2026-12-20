@@ -8,7 +8,7 @@
     "test:crm-contacts-sql": "node --test src/lib/crm-contacts-sql.test.mjs",
     "test:crm-consent-sql": "node --test src/lib/crm-consent-sql.test.mjs",
     "test:crm-history-dry-run": "node --test src/lib/crm-history-dry-run.test.mjs",
-    "test:crm-history-replay-fixture": "node --test src/lib/crm-history-replay-fixture.test.mjs",
+    "test:crm-history-replay-fixture": "node --test src/lib/crm-history-replay-fixture.test.mjs src/lib/crm-history-erasure-guard.test.mjs src/lib/crm-history-erasure-durable-fixture.test.mjs",
     "demo:crm-history-dry-run": "node scripts/crm-history-dry-run-fixture.mjs",
     "test:merchant-permissions": "node --experimental-strip-types --test src/lib/merchant-permissions-api.test.mjs src/lib/merchant-permissions-diagnostic.test.mjs src/lib/page-performance.test.mjs",
     "test:affiliates": "node --test src/lib/affiliate-accounts.test.mjs src/lib/affiliate-accounts-sql.test.mjs",
