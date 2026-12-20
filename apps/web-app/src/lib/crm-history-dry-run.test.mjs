@@ -20,6 +20,13 @@ test('fact time selects historical association with half-open intervals', () => 
   assert.equal(result.actions.find(x => x.sourceId === 'gap').reason,'missing_scope');
 });
 
+test('microsecond boundaries cannot shift a fact into the next scope', () => {
+  const links = [association('old','2025-01-01T00:00:00Z','2026-01-01T00:00:00.000500Z'),association('new','2026-01-01T00:00:00.000500Z')];
+  const result = planHistoricalBridge({facts:[fact('before','a@example.test','2026-01-01T00:00:00.000499Z'),fact('at','b@example.test','2026-01-01T00:00:00.000500Z')],associations:links});
+  assert.equal(result.actions.find(x => x.sourceId === 'before').scopeId,'old');
+  assert.equal(result.actions.find(x => x.sourceId === 'at').scopeId,'new');
+});
+
 test('ambiguous and unverified association never creates a link', () => {
   assert.equal(planHistoricalBridge({facts:[fact('a','x@example.test')],associations:[history[1],association('other','2026-01-01T00:00:00Z')]}).actions[0].reason,'ambiguous_scope');
   assert.equal(planHistoricalBridge({facts:[fact('a','x@example.test')],associations:[{...history[1],verified:false}]}).actions[0].reason,'unverified_association');

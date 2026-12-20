@@ -10,7 +10,12 @@ function instant(value) {
   const day = Date.parse(`${value.slice(0, 10)}T00:00:00Z`);
   if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== value.slice(0, 10)) return null;
   const parsed = Date.parse(value);
-  return Number.isFinite(parsed) ? parsed : null;
+  if (!Number.isFinite(parsed)) return null;
+  // PostgreSQL timestamps retain microseconds; millisecond truncation could
+  // assign a fact to the wrong side of a historical scope boundary.
+  const fraction = value.match(/\.(\d{1,6})/)?.[1] ?? '';
+  const submillis = Number((fraction + '000000').slice(3, 6));
+  return BigInt(parsed) * 1000n + BigInt(submillis);
 }
 
 export function normalizeHistoricalEmail(value) {
