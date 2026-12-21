@@ -99,6 +99,15 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       defaultSecondaryColor: "#FFFFFF", usesSecondaryColor: false,
       supportsImageCustomization: false,
     })),
+    {
+      id: "affiche-jeu-ticket", label: "Affiche jeu ticket",
+      assetPath: "/visual-supports/affiche-jeu-ticket.svg",
+      maxHeadlineLines: 2, maxHeadlineCharacters: 34,
+      defaultHeadline: "TIRAGE IMMÉDIAT · REPAS OFFERT,\nGOODIES & SURPRISES",
+      showPrizeLabels: false, defaultPrimaryColor: "#10243B",
+      defaultSecondaryColor: "#D5FA40", usesSecondaryColor: true,
+      supportsImageCustomization: false,
+    },
   ],
   square: [
     {
@@ -148,6 +157,7 @@ export function createDefaultVisualSupportSettings(
     templateId: template.id,
     primaryColor: template.defaultPrimaryColor,
     templateColors: { [template.id]: template.defaultPrimaryColor },
+    templateSecondaryColors: { [template.id]: template.defaultSecondaryColor },
     templateHeadlines: { [template.id]: template.defaultHeadline },
     templateImageUrls: {},
     secondaryColor: template.defaultSecondaryColor,
@@ -340,6 +350,15 @@ export function normalizeVisualSupportSettings(
   // template's color independent from the other templates in the same format.
   templateColors[template.id] = primaryColor;
 
+  const templateSecondaryColors: Partial<Record<VisualSupportTemplateId, string>> = {};
+  if (isRecord(value.templateSecondaryColors)) {
+    for (const availableTemplate of VISUAL_SUPPORT_TEMPLATES[format]) {
+      const color = value.templateSecondaryColors[availableTemplate.id];
+      if (isColor(color)) templateSecondaryColors[availableTemplate.id] = color.toUpperCase();
+    }
+  }
+  templateSecondaryColors[template.id] = secondaryColor;
+
   const templateHeadlines: Partial<Record<VisualSupportTemplateId, string>> = {};
   if (isRecord(value.templateHeadlines)) {
     for (const availableTemplate of VISUAL_SUPPORT_TEMPLATES[format]) {
@@ -372,6 +391,7 @@ export function normalizeVisualSupportSettings(
     templateId: template.id,
     primaryColor,
     templateColors,
+    templateSecondaryColors,
     templateHeadlines,
     templateImageUrls,
     secondaryColor,

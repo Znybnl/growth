@@ -4,13 +4,18 @@
 
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).
 Le portrait propose la PLV personnalisable, le flyer Poké, le flyer repas,
-l’affiche cadeau, Botanique et Élégance ; le carré propose la PLV personnalisable et le flyer Poké carré.
+l’affiche cadeau, Botanique, Élégance et l’affiche jeu ticket ; le carré propose la PLV personnalisable et le flyer Poké carré.
 Botanique reprend les feuillages de l’affiche Botanique éditorial et propose un
 texte de bulle personnalisable. Élégance reprend son fond ivoire et champagne.
 Les deux modèles reprennent le pied de page et la zone de logo de l’affiche
 cadeau, avec une typographie à empattements agrandie et des couleurs distinctes.
 Le QR de Botanique est centré ; celui d’Élégance est aligné à gauche. Le titre
 de l’affiche cadeau est centré.
+L’affiche jeu ticket reprend le SVG fourni et son titre fixe « Jouez & gagnez » ;
+le texte en bas est personnalisable. La couleur principale colore les textes et
+la couleur secondaire le panneau de fond. Le macaron indique « Scannez le QR code ».
+Le QR de campagne conserve un fond blanc et la couleur secondaire est mémorisée
+pour chaque modèle, y compris après changement de modèle et enregistrement.
 Les modèles portrait se parcourent par pages de trois dans un carrousel ; les
 points permettent de passer d’une page à l’autre. Les miniatures gardent le
 dimensionnement de la grille précédente et s’adaptent à l’espace disponible.

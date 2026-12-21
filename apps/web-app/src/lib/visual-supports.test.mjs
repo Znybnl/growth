@@ -23,6 +23,21 @@ const settings = createDefaultVisualSupportSettings();
 const qrDataUrl = "data:image/png;base64,ZmFrZQ==";
 const giftTemplate = await readFile(new URL("../../public/visual-supports/affiche-cadeau-v9.svg", import.meta.url), "utf8");
 
+test("l’affiche ticket personnalise son texte, ses couleurs et le QR de la campagne", async () => {
+  const templateSvg = await readFile(new URL("../../public/visual-supports/affiche-jeu-ticket.svg", import.meta.url), "utf8");
+  const draft = { ...createDefaultVisualSupportSettings("portrait", "affiche-jeu-ticket"), headline: "UN REPAS OFFERT\nET DES CADEAUX", primaryColor: "#112233", secondaryColor: "#AABBCC", templateSecondaryColors: { "affiche-jeu-ticket": "#AABBCC" } };
+  const saved = normalizeVisualSupportSettings(draft);
+  assert.equal(saved.templateSecondaryColors["affiche-jeu-ticket"], "#AABBCC");
+  const svg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings: saved, qrDataUrl });
+  assert.match(svg, /style="color:#112233"/);
+  assert.match(svg, /id="panneau"[^>]*fill="#AABBCC"/);
+  assert.match(svg, /UN REPAS OFFERT/);
+  assert.match(svg, /ET DES CADEAUX/);
+  assert.match(svg, /id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
+  assert.doesNotMatch(svg, /À TABLE|id="qr-modules"/);
+  assert.match(svg, /LE QR CODE/);
+});
+
 test("Botanique et Élégance conservent le logo et la bulle est enregistrable", async () => {
   for (const id of ["affiche-botanique", "affiche-elegance"]) {
     const templateSvg = await readFile(new URL(`../../public/visual-supports/${id}.svg`, import.meta.url), "utf8");

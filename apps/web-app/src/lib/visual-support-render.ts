@@ -220,6 +220,13 @@ function setRootAttributes(svg: string, width: number, height: number, color: st
 }
 
 function setHeadline(svg: string, settings: VisualSupportSettings, format: "portrait" | "square") {
+  if (settings.templateId === "affiche-jeu-ticket") {
+    const textLines = lines(settings.headline, 2);
+    for (let index = 0; index < 2; index += 1) {
+      svg = replaceAutoWrappedTextElement(svg, `headline-${index + 1}`, textLines[index] ?? "", 831 + (index - (textLines.length - 1) / 2) * 40, 38, 559);
+    }
+    return svg;
+  }
   const isPokeFlyer = settings.templateId.startsWith("flyer-poke-");
   const isMealFlyer = settings.templateId === "flyer-repas-okado-g700-assombri";
   const isEditorialPoster = settings.templateId === "affiche-botanique" || settings.templateId === "affiche-elegance";
@@ -458,6 +465,7 @@ export function buildVisualSupportSvg(input: {
   const isEditorialPoster = input.settings.templateId === "affiche-botanique" || input.settings.templateId === "affiche-elegance";
   const isGiftPoster = input.settings.templateId === "affiche-cadeau-v9" || isEditorialPoster;
   const isPlv = input.settings.templateId === "plv-personnalisable";
+  const isTicketPoster = input.settings.templateId === "affiche-jeu-ticket";
   const headlineLines = isPlv ? [input.settings.headline] : isGiftPoster
     ? wrapVisualSupportHeadline(input.settings.headline, input.format, input.settings.templateId).slice(0, 3)
     : lines(input.settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
@@ -466,7 +474,9 @@ export function buildVisualSupportSvg(input: {
     (_match, opening: string, closing: string) => `${opening}${escapeXml(headlineLines.join(" ").toLocaleUpperCase("fr-FR"))}${closing}`,
   );
   svg = setRootAttributes(svg, dimensions.width, dimensions.height, input.settings.primaryColor);
-  if (isGiftPoster) {
+  if (isTicketPoster) {
+    svg = setElementFill(svg, "panneau", input.settings.secondaryColor);
+  } else if (isGiftPoster) {
     if (!isEditorialPoster) svg = setElementOpacity(svg, "photo", 0.65);
   } else {
     svg = tintBackground(svg, input.settings.primaryColor, isPokeFlyer);

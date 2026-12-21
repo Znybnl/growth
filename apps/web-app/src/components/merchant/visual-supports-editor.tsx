@@ -25,7 +25,7 @@ type VisualSupportsEditorProps = {
 type PreviewImage = { blob: Blob; url: string; key: string };
 type LoadedAssets = Partial<Record<VisualSupportFormat, Partial<Record<VisualSupportTemplateId, string>>>>;
 type LoadedQr = { templateId: VisualSupportTemplateId; primaryColor: string; secondaryColor: string; dataUrl: string };
-type ModelQr = { dataUrl?: string; whiteDataUrl?: string; giftDataUrl?: string; botanicalDataUrl?: string; eleganceDataUrl?: string; error?: boolean };
+type ModelQr = { dataUrl?: string; whiteDataUrl?: string; giftDataUrl?: string; botanicalDataUrl?: string; eleganceDataUrl?: string; ticketDataUrl?: string; error?: boolean };
 type LoadedLogo = { imageUrl: string; dataUrl?: string; error?: string };
 type LoadedFlyerImage = { imageUrl: string; dataUrl?: string; error?: string };
 type AssetFailure = { format: VisualSupportFormat; message: string };
@@ -155,21 +155,24 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     const giftQrDataUrl = modelQr?.giftDataUrl;
     const botanicalQrDataUrl = modelQr?.botanicalDataUrl;
     const eleganceQrDataUrl = modelQr?.eleganceDataUrl;
-    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl || !giftQrDataUrl || !botanicalQrDataUrl || !eleganceQrDataUrl || !plvFontReady) return {};
+    const ticketQrDataUrl = modelQr?.ticketDataUrl;
+    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl || !giftQrDataUrl || !botanicalQrDataUrl || !eleganceQrDataUrl || !ticketQrDataUrl || !plvFontReady) return {};
     return Object.fromEntries(templates.flatMap((template) => {
       const asset = loadedAssets[format]?.[template.id];
       if (!asset) return [];
       const isGiftPoster = template.id === "affiche-cadeau-v9" || template.id === "affiche-botanique" || template.id === "affiche-elegance";
+      const isTicketPoster = template.id === "affiche-jeu-ticket";
       const previewSvg = buildVisualSupportSvg({
         format,
         templateSvg: asset,
         settings: {
           ...createDefaultVisualSupportSettings(format, template.id),
-          primaryColor: isGiftPoster ? template.defaultPrimaryColor : MODEL_PREVIEW_COLOR,
-          ...(template.usesSecondaryColor ? { secondaryColor: "#FFF8E0" } : {}),
+          primaryColor: isGiftPoster || isTicketPoster ? template.defaultPrimaryColor : MODEL_PREVIEW_COLOR,
+          ...(template.usesSecondaryColor && !isTicketPoster ? { secondaryColor: "#FFF8E0" } : {}),
         },
         qrDataUrl: template.id === "affiche-botanique" ? botanicalQrDataUrl
           : template.id === "affiche-elegance" ? eleganceQrDataUrl
+          : isTicketPoster ? ticketQrDataUrl
           : isGiftPoster
           ? giftQrDataUrl
           : template.usesSecondaryColor ? warmBackgroundQrDataUrl : whiteBackgroundQrDataUrl,
@@ -212,7 +215,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       width: 360,
       margin: 4,
       errorCorrectionLevel: "H",
-      color: { dark: settings.primaryColor, light: usesSecondaryColor ? settings.secondaryColor : "#FFFFFF" },
+      color: { dark: settings.primaryColor, light: usesSecondaryColor && settings.templateId !== "affiche-jeu-ticket" ? settings.secondaryColor : "#FFFFFF" },
     }).then((dataUrl) => {
       if (active) {
         setLoadedQr({ templateId: settings.templateId, primaryColor: settings.primaryColor, secondaryColor: settings.secondaryColor, dataUrl });
@@ -257,11 +260,11 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: MODEL_PREVIEW_COLOR, light: "#FFF8E0" } }),
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: MODEL_PREVIEW_COLOR, light: "#FFFFFF" } }),
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: giftPosterColor, light: "#FFFFFF" } }),
-      ...["affiche-botanique", "affiche-elegance"].map((id) => QRCode.toDataURL("OKADO MODELE PLV", {
+      ...["affiche-botanique", "affiche-elegance", "affiche-jeu-ticket"].map((id) => QRCode.toDataURL("OKADO MODELE PLV", {
         ...options, color: { dark: VISUAL_SUPPORT_TEMPLATES.portrait.find((template) => template.id === id)!.defaultPrimaryColor, light: "#FFFFFF" },
       })),
-    ]).then(([dataUrl, whiteDataUrl, giftDataUrl, botanicalDataUrl, eleganceDataUrl]) => {
-      if (active) setModelQr({ dataUrl, whiteDataUrl, giftDataUrl, botanicalDataUrl, eleganceDataUrl });
+    ]).then(([dataUrl, whiteDataUrl, giftDataUrl, botanicalDataUrl, eleganceDataUrl, ticketDataUrl]) => {
+      if (active) setModelQr({ dataUrl, whiteDataUrl, giftDataUrl, botanicalDataUrl, eleganceDataUrl, ticketDataUrl });
     }).catch(() => {
       if (active) setModelQr({ dataUrl: "", error: true });
     });
@@ -357,6 +360,9 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     const templateColors = { ...settings.templateColors, [selectedTemplate.id]: settings.primaryColor };
     const primaryColor = templateColors[nextTemplate.id] ?? nextTemplate.defaultPrimaryColor;
     templateColors[nextTemplate.id] = primaryColor;
+    const templateSecondaryColors = { ...settings.templateSecondaryColors, [selectedTemplate.id]: settings.secondaryColor };
+    const secondaryColor = templateSecondaryColors[nextTemplate.id] ?? nextTemplate.defaultSecondaryColor;
+    templateSecondaryColors[nextTemplate.id] = secondaryColor;
     const templateImageUrls = { ...settings.templateImageUrls };
     if (selectedTemplate.supportsImageCustomization && settings.backgroundImageUrl) {
       templateImageUrls[selectedTemplate.id] = settings.backgroundImageUrl;
@@ -370,9 +376,10 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       templateHeadlines,
       primaryColor,
       templateColors,
+      templateSecondaryColors,
       backgroundImageUrl,
       templateImageUrls,
-      secondaryColor: settings.secondaryColor === selectedTemplate.defaultSecondaryColor ? nextTemplate.defaultSecondaryColor : settings.secondaryColor,
+      secondaryColor,
     });
   }
 
@@ -533,7 +540,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
               {selectedTemplate.usesSecondaryColor ? <label htmlFor="plv-secondary-color" className="block text-sm font-medium text-charcoal">
                 <span className="inline-flex items-center gap-2"><Palette size={16} className="text-aubergine" aria-hidden="true" /> Couleur secondaire</span>
                 <span className="mt-1.5 flex h-11 items-center gap-3 rounded-xl border border-[var(--okado-border-control)] bg-white px-2.5">
-                  <input id="plv-secondary-color" type="color" aria-label="Couleur secondaire" value={settings.secondaryColor} onChange={(event) => updateSettings({ secondaryColor: event.target.value.toUpperCase() })} className="size-8 cursor-pointer rounded border-0 bg-transparent p-0" />
+                  <input id="plv-secondary-color" type="color" aria-label="Couleur secondaire" value={settings.secondaryColor} onChange={(event) => { const secondaryColor = event.target.value.toUpperCase(); updateSettings({ secondaryColor, templateSecondaryColors: { ...settings.templateSecondaryColors, [selectedTemplate.id]: secondaryColor } }); }} className="size-8 cursor-pointer rounded border-0 bg-transparent p-0" />
                   <span className="font-mono text-xs uppercase text-ash">{settings.secondaryColor}</span>
                 </span>
               </label> : null}
@@ -564,7 +571,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
               </div> : null}
 
               <label htmlFor="plv-headline" className="block text-sm font-medium text-charcoal">
-                <span className="inline-flex items-center gap-2"><Type size={16} className="text-aubergine" aria-hidden="true" /> Titre principal</span>
+                <span className="inline-flex items-center gap-2"><Type size={16} className="text-aubergine" aria-hidden="true" /> {selectedTemplate.id === "affiche-jeu-ticket" ? "Texte du bas" : "Titre principal"}</span>
                 <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={selectedTemplate.maxHeadlineLines} maxLength={(selectedTemplate.maxHeadlineTotalCharacters ?? selectedTemplate.maxHeadlineLines * selectedTemplate.maxHeadlineCharacters) + selectedTemplate.maxHeadlineLines - 1} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value, templateHeadlines: { ...settings.templateHeadlines, [selectedTemplate.id]: event.target.value } })} aria-describedby="plv-headline-help" />
                 <span id="plv-headline-help" className="mt-1 block text-xs font-normal text-ash">{selectedTemplate.autoWrapHeadline ? `${selectedTemplate.maxHeadlineLines} lignes maximum, retours à la ligne automatiques (${selectedTemplate.maxHeadlineTotalCharacters} caractères maximum).` : `${selectedTemplate.maxHeadlineLines} lignes maximum, ${selectedTemplate.maxHeadlineCharacters} caractères par ligne.`}</span>
               </label>
