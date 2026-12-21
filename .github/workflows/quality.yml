@@ -181,6 +181,8 @@ jobs:
         working-directory: apps/web-app
       - name: Test merchant Contacts
         run: npm run test:contacts -w @okado/web-app
+      - name: Test merchant loyalty configuration and registry integration
+        run: npm run test:loyalty-configuration -w @okado/web-app
       - name: Test team access and invitations
         run: |
           npm run test:team-policy -w @okado/web-app

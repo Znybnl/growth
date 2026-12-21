@@ -5,6 +5,7 @@ import { isSaasAdminEmail } from "@/lib/admin";
 import { redirect } from "next/navigation";
 import { BetaReplayBoundary } from "@/components/merchant/beta-replay-boundary";
 import { resolveContactsContext } from "@/lib/customer-scope-server";
+import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 
 export default async function MerchantLayout({
   children,
@@ -26,6 +27,7 @@ export default async function MerchantLayout({
       activeLocationId={session.activeLocationId}
       isSaasAdmin={isSaasAdminEmail(session.user.email)}
       contactsVisible={Boolean(await resolveContactsContext("contacts_read"))}
+      loyaltyVisible={Boolean(await resolveLoyaltyContext())}
       teamVisible={process.env.OKADO_TEAMS_ENABLED === "true" && ["owner", "admin"].includes(session.user.role ?? "")}
     >
       <BetaReplayBoundary subject={`${session.user.merchantId}:${session.user.id}`} />

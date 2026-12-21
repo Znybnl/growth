@@ -1,0 +1,65 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import vm from 'node:vm';
+import ts from 'typescript';
+const require=createRequire(import.meta.url);
+function load(path, dependencies, env) {
+ const mod={exports:{}};
+ const source=ts.transpileModule(readFileSync(new URL(path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ vm.runInNewContext(source,{module:mod,exports:mod.exports,Request,Response,URL,console,process:{env},Error,TypeError,require:name=>dependencies[name] ?? (name.startsWith('@/') || name==='server-only'?{}:require(name))});
+ return mod.exports;
+}
+test('le dépôt utilise le flag et les preuves serveur à chaque requête',async()=>{
+ const env={OKADO_LOYALTY_ENABLED:'true'};
+ const state={role:'owner',verified:true,status:'active',workspace:'w',location:'a',calls:0};
+ const scope='00000000-0000-0000-0000-000000000001';
+ function from(table){
+  state.calls++; const filters={}; let columns='';
+  const result=()=>{ const rows=table==='merchant_workspace_memberships'?(filters.workspace_id==='w'?[{id:'m',workspace_id:'w',merchant_user_id:'u',role:state.role,status:state.status}]:[]):
+   table==='merchants'?(filters.id==='a'&&filters.workspace_id==='w'?[{id:'a',workspace_id:'w',location_status:'active'}]:[]):
+   table==='customer_scopes'?[{id:scope,workspace_id:'w',status:'active'}]:
+   table==='merchant_membership_locations'?[{merchant_id:'a'}]:
+   table==='customer_scope_locations'?(columns==='scope_id'?[{scope_id:scope}]:[{location_id:'a'}]):[];
+   return {data:rows,error:null,count:rows.length}; };
+  return {select(c){columns=c;return this;},eq(k,v){filters[k]=v;return this;},lte(){return this;},or(){return this;},limit(){return this;},maybeSingle(){const r=result();return Promise.resolve({...r,data:r.data[0]??null});},then(ok,fail){return Promise.resolve(result()).then(ok,fail);}};
+ }
+ const admin={from,async rpc(){state.calls++;return {data:'00000000-0000-0000-0000-000000000002',error:null};}};
+ const policy=load('./customer-scope-policy.ts',{},env);
+ const resolver=load('./loyalty-scope-server.ts',{
+  '@/lib/customer-scope-policy':policy,
+  '@/lib/auth':{getAuthenticatedSession:async()=>({workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'u'}})},
+  '@/lib/supabase':{getSupabaseAdmin:()=>admin},
+  '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:{merchant_user_id:state.verified?'u':'other'}}}})}})},
+  '@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>null},
+ },env);
+ const repo=load('./loyalty-repository.ts',{'@/lib/loyalty-scope-server':resolver,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
+ const value={threshold:10,reward:'Café',conditions:'',locationIds:['a']};
+ assert.ok(await repo.saveLoyaltyProgram(value,null));
+ state.role='manager'; assert.equal(await repo.saveLoyaltyProgram(value,null),null);
+ state.role='owner';state.verified=false; assert.equal(await repo.saveLoyaltyProgram(value,null),null);
+ state.verified=true;state.status='suspended'; assert.equal(await repo.saveLoyaltyProgram(value,null),null);
+ state.status='active';state.location='other'; assert.equal(await repo.saveLoyaltyProgram(value,null),null);
+ state.location='a';env.OKADO_LOYALTY_ENABLED='false'; const calls=state.calls;
+ assert.equal(await repo.saveLoyaltyProgram(value,null),null); assert.equal(state.calls,calls);
+});
+
+test('la route refuse les origines étrangères et les données invalides', async () => {
+ const env={NODE_ENV:'production'}; let calls=0;
+ const security=load('./request-security.ts',{},env);
+ const validation=load('./loyalty-program.ts',{},env);
+ const route=load('../app/api/loyalty/program/route.ts',{
+  '@/lib/request-security':security, '@/lib/loyalty-program':validation,
+  '@/lib/loyalty-repository':{saveLoyaltyProgram:async()=>{calls++;return '00000000-0000-0000-0000-000000000002';}},
+ },env);
+ const post=(origin,threshold)=>new Request('https://app.example.test/api/loyalty/program',{
+  method:'POST',headers:{origin,'content-type':'application/json'},
+  body:JSON.stringify({programId:null,threshold,reward:'Café',conditions:'',locationIds:['a']}),
+ });
+ assert.equal((await route.POST(post('https://elsewhere.test',10))).status,403);
+ assert.equal((await route.POST(post('https://app.example.test',21))).status,400);
+ assert.equal(calls,0);
+ assert.equal((await route.POST(post('https://app.example.test',10))).status,200);
+ assert.equal(calls,1);
+});
