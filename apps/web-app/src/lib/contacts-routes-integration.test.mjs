@@ -97,6 +97,7 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
       'next/navigation':navigation,
       '@/lib/auth':{requireAuthenticatedSession:async()=>({user:{id:'user-a',email:'merchant@example.test'},merchant:{id:'site-a',onboardingCompleted:true},activeLocationId:'site-a',switchableLocations:[]})},
       '@/lib/customer-scope-server':scopeServer,
+      '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>null},
       '@/lib/merchant-alerts-repository':{getMerchantOperationalAlerts:async()=>null},
       '@/lib/admin':{isSaasAdminEmail:()=>false},
       '@/components/merchant/merchant-shell':{MerchantShell:()=>null},

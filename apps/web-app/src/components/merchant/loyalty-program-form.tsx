@@ -1,0 +1,74 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { Gift } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PageHeader, SectionCard } from "@/components/ui/workspace";
+import { parseLoyaltyProgram, type LoyaltyProgramInput } from "@/lib/loyalty-program";
+
+export type LoyaltyLocation = { id: string; name: string };
+
+export function LoyaltyProgramForm({ locations, initial, programId, currentLocationId }: {
+  locations: LoyaltyLocation[];
+  initial: LoyaltyProgramInput;
+  programId?: string;
+  currentLocationId: string;
+}) {
+  const router = useRouter();
+  const [threshold, setThreshold] = useState(initial.threshold);
+  const [reward, setReward] = useState(initial.reward);
+  const [conditions, setConditions] = useState(initial.conditions);
+  const [locationIds, setLocationIds] = useState(initial.locationIds);
+  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const input = parseLoyaltyProgram({ threshold, reward, conditions, locationIds });
+    if (!input || !input.locationIds.includes(currentLocationId)) { setMessage("Vérifiez le seuil, la récompense et sélectionnez l’établissement courant."); return; }
+    setSaving(true); setMessage("");
+    try {
+      const response = await fetch("/api/loyalty/program", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...input, programId: programId ?? null }),
+      });
+      if (!response.ok) throw new Error();
+      const result = await response.json() as { id: string };
+      router.push(`/loyalty?program=${encodeURIComponent(result.id)}`);
+      router.refresh();
+    } catch { setMessage("L’enregistrement a échoué. Vérifiez vos accès et réessayez."); }
+    finally { setSaving(false); }
+  }
+
+  const field = "mt-2 w-full rounded border border-fog bg-white px-3 py-2 font-normal";
+  return <div className="space-y-6">
+    <PageHeader title="Fidélité" icon={<Gift />} description="Configurez votre programme et choisissez les établissements participants." />
+    <form onSubmit={save} className="grid items-start gap-6 xl:grid-cols-2">
+      <SectionCard className="space-y-5">
+        <div><h2 className="okado-section-title">{programId ? "Modifier le programme" : "Créer un programme"}</h2>{!programId && <p className="mt-2 text-sm text-ash">Le programme est créé inactif.</p>}</div>
+        <label className="block text-sm font-medium">Nombre de tampons pour obtenir la récompense
+          <input className={field} type="number" min={3} max={20} step={1} required value={threshold} onChange={event => setThreshold(event.target.valueAsNumber)} />
+          <span className="mt-1 block font-normal text-ash">Entre 3 et 20 tampons.</span>
+        </label>
+        <label className="block text-sm font-medium">Récompense
+          <input className={field} required maxLength={200} value={reward} onChange={event => setReward(event.target.value)} placeholder="Ex. : un café offert" />
+        </label>
+        <label className="block text-sm font-medium">Conditions de la récompense
+          <textarea className={field} maxLength={2000} rows={3} value={conditions} onChange={event => setConditions(event.target.value)} placeholder="Précisez les conditions applicables" />
+        </label>
+        <fieldset><legend className="text-sm font-medium">Établissements participants</legend><p className="mt-1 text-sm text-ash">Sélectionnez l’établissement courant et, si souhaité, les autres établissements qui partagent ce programme. Leur sélection ne les active pas.</p>
+          <div className="mt-3 space-y-2">{locations.map(location => <label key={location.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={locationIds.includes(location.id)} onChange={event => setLocationIds(ids => event.target.checked ? [...ids, location.id] : ids.filter(id => id !== location.id))} />{location.name}</label>)}</div>
+        </fieldset>
+        <p className="text-sm text-ash">Les cycles déjà commencés et les récompenses acquises conservent leurs conditions initiales.</p>
+        {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
+        <Button type="submit" variant="primary" disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer le programme"}</Button>
+      </SectionCard>
+      <SectionCard className="space-y-4" aria-label="Prévisualisation du programme">
+        <h2 className="okado-section-title">Prévisualisation</h2>
+        <p className="text-sm text-ash">Aperçu de votre carte de fidélité.</p>
+        <div className="rounded border border-fog p-5"><p className="font-medium">Votre carte de fidélité</p><p className="mt-2 text-sm">{Number.isInteger(threshold) && threshold >= 3 && threshold <= 20 ? threshold : "—"} tampons pour obtenir :</p><p className="mt-2 break-words text-lg font-semibold">{reward.trim() || "Votre récompense"}</p>{conditions.trim() && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-ash">{conditions}</p>}<div aria-hidden="true" className="mt-5 flex flex-wrap gap-2">{Array.from({ length: Number.isInteger(threshold) && threshold >= 3 && threshold <= 20 ? threshold : 0 }, (_, index) => <span key={index} className="h-8 w-8 rounded-full border-2 border-fog" />)}</div></div>
+      </SectionCard>
+    </form>
+  </div>;
+}

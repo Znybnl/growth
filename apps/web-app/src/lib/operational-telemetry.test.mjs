@@ -32,6 +32,7 @@ test('closed registry covers all API files and preserves static routes',()=>{
  assert.equal(schema.operationalRoute('/api/campaigns/setup'),'/api/campaigns/setup');assert.equal(schema.operationalRoute('/api/admin/merchants/private/profile?token=secret'),'/api/admin/merchants/[merchantId]/profile');
  assert.equal(schema.operationalRoute('/api/admin/merchants/private/billing-sync?token=secret'),'/api/admin/merchants/[merchantId]/billing-sync');
  assert.equal(schema.operationalRoute('/api/internal/stripe-billing?secret=private'),'/api/internal/stripe-billing');
+ assert.equal(schema.operationalRoute('/api/loyalty/program?private=secret'),'/api/loyalty/program');
  assert.equal(schema.operationalRoute('/api/team/confirm?code=private'),'/api/team/confirm');
  assert.equal(schema.operationalRoute('/api/loyalty/identity?code=private'),'/api/loyalty/identity');
  assert.equal(schema.operationalRoute('/fidelite/private-scope?code=private'),'/fidelite/[scope]');

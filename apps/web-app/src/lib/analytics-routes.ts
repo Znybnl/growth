@@ -6,7 +6,7 @@ export const APPLICATION_ANALYTICS_PAGES = [
   "/campaigns", "/campaigns/new", "/campaigns/new/guided",
   "/campaigns/[id]/edit", "/campaigns/[id]/edit/guided", "/campaigns/[id]/poster", "/campaigns/[id]/visuals", "/campaigns/[id]/email",
   "/data", "/account", "/contact", "/locations", "/backgrounds", "/affiliates", "/caisse", "/support",
-  "/contacts", "/contacts/new", "/contacts/[id]",
+  "/contacts", "/contacts/new", "/contacts/[id]", "/loyalty",
   "/team", "/team/accept", "/team/verified", "/fidelite/[scope]",
   "/admin", "/admin/campaigns", "/admin/campaigns/new", "/admin/campaigns/[id]/edit", "/admin/campaigns/[id]/poster", "/admin/campaigns/[id]/visuals", "/admin/prize-suggestions",
   "/campaign/[id]", "/campaign/[id]/preview-embed", "/redeem/[code]",
