@@ -1,0 +1,13 @@
+{
+  "topic": "Maillage de l’article attirer des clients chez un fleuriste",
+  "intent": "Relier l’article existant à la présentation sectorielle d’Okado",
+  "audience": "Responsables de boutiques de fleurs",
+  "decision": "update",
+  "overlap_analysis": "L’article traite de plusieurs méthodes d’acquisition ; la page sectorielle décrit les fonctions d’Okado. Aucun nouvel article n’est créé.",
+  "outline": "Ajouter un lien pertinent dans les ressources liées sans modifier les affirmations de l’article.",
+  "cta": "Jeux et fidélisation pour fleuristes",
+  "status": "NEEDS_EDITS",
+  "sources": [{"url": "https://developers.google.com/search/docs/crawling-indexing/links-crawlable", "accessed_at": "2026-12-21", "claim": "Un lien interne descriptif peut aider à découvrir la page associée.", "evidence": "Documentation Google sur les liens explorables et leur texte ; source méthodologique, pas preuve des fonctionnalités."}],
+  "checks": [{"item": "Vérifier le lien rendu et sa destination", "result": "unknown", "evidence": "Vérification de rendu à effectuer sur le build final."}],
+  "review_notes": "Le hero affiche une photographie provisoire ; le couple produit floral et la disponibilité du modèle Botanique nécessitent vérification avant validation humaine."
+}

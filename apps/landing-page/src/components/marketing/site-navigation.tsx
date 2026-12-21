@@ -58,6 +58,7 @@ const footerGroups = [
       ["Instituts de beauté", "/instituts-beaute"],
       ["Restaurants", "/restaurants"],
       ["Boutiques et commerces", "/boutiques-commerces"],
+      ["Fleuristes", "/fleuristes"],
       ["Agences de voyage", "/agences-voyages"],
       ["Guides pratiques", "/guides"],
       ["Blog marketing", "/blog"],
