@@ -14,8 +14,10 @@ test("la page fleuristes expose son parcours, sa FAQ et ses liens", async ({ pag
   await expect(demo).toContainText("Exemple fictif L’Atelier Floral");
   await expect(demo.getByRole("button", { name: "Ticket à gratter" })).toHaveCount(0);
   await expect(demo.getByTestId("demo-wheel")).toContainText("Bouquet");
-  await demo.getByTestId("demo-play").click();
-  await demo.getByRole("button", { name: "JOUER", exact: true }).click();
+  const play = demo.getByTestId("demo-play");
+  const launch = demo.getByRole("button", { name: "JOUER", exact: true });
+  if (test.info().project.use.hasTouch) { await play.tap(); await launch.tap(); }
+  else { await play.click(); await launch.click(); }
   // The first segment (Bouquet) is centred at 22.5°, so -22.5° places it under the pointer.
   await expect(demo.getByTestId("demo-wheel")).toHaveAttribute("style", /rotate\(1777\.5deg\)/);
   await expect(demo.getByText("« un bouquet »")).toBeVisible();
