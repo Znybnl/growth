@@ -1,5 +1,6 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
+import { Resend } from "resend";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { createLoyaltyIdentityService, type LoyaltyStore } from "@/lib/loyalty-identity-service";
 import { digestLoyaltySessionToken } from "@/lib/loyalty-identity-crypto";
@@ -8,15 +9,20 @@ import { digestLoyaltySessionToken } from "@/lib/loyalty-identity-crypto";
 const testInbox = new Map<string, { text: string; expires: number }>();
 export function takeSimulatedMessage(id: string, key: string) {
   const expected = process.env.OKADO_LOYALTY_TEST_MAILBOX_KEY || "";
-  if (!loyaltyEnabled() || Buffer.byteLength(expected) < 32 || Buffer.byteLength(key) !== Buffer.byteLength(expected) || !timingSafeEqual(Buffer.from(key), Buffer.from(expected))) return null;
+  if (!loyaltyEnabled() || !simulatedLoyaltyEmail() || Buffer.byteLength(expected) < 32 || Buffer.byteLength(key) !== Buffer.byteLength(expected) || !timingSafeEqual(Buffer.from(key), Buffer.from(expected))) return null;
   const item = testInbox.get(id);
   testInbox.delete(id);
   return item && item.expires > Date.now() ? item.text : null;
 }
-// A real mail transport is deliberately unavailable in this iteration. The
-// simulated transport accepts only synthetic addresses, without logging codes.
+// Production stays closed until an operator explicitly enables both the
+// feature and the Resend transport. The test mailbox is never enabled there.
 export function loyaltyEnabled() {
-  return process.env.NODE_ENV !== "production" && process.env.OKADO_LOYALTY_ENABLED === "true" && process.env.OKADO_LOYALTY_SIMULATE_EMAIL === "true" && Buffer.byteLength(process.env.OKADO_LOYALTY_TEST_MAILBOX_KEY || "") >= 32 && Buffer.byteLength(process.env.OKADO_LOYALTY_CODE_SECRET || "") >= 32;
+  if (process.env.OKADO_LOYALTY_ENABLED !== "true" || Buffer.byteLength(process.env.OKADO_LOYALTY_CODE_SECRET || "") < 32) return false;
+  if (process.env.OKADO_LOYALTY_EMAIL_MODE === "resend") return !!process.env.RESEND_API_KEY && !!process.env.RESEND_FROM_EMAIL;
+  return process.env.NODE_ENV !== "production" && process.env.OKADO_LOYALTY_SIMULATE_EMAIL === "true" && Buffer.byteLength(process.env.OKADO_LOYALTY_TEST_MAILBOX_KEY || "") >= 32;
+}
+export function simulatedLoyaltyEmail() {
+  return process.env.NODE_ENV !== "production" && process.env.OKADO_LOYALTY_EMAIL_MODE !== "resend" && process.env.OKADO_LOYALTY_SIMULATE_EMAIL === "true";
 }
 export function loyaltyService() {
   if (!loyaltyEnabled()) throw new Error("Fidélité indisponible");
@@ -33,15 +39,18 @@ export function loyaltyService() {
       return data === true;
     },
   };
-  const resend = { emails: { async send(message: { to: string; text: string }, context: { challengeId: string }) {
+  const simulated = simulatedLoyaltyEmail();
+  const resend = simulated ? { emails: { async send(message: { to: string; text: string }, context: { challengeId: string }) {
     if (!message.to.endsWith(".test")) throw new Error("Adresse de test requise");
-    // A separate test-only key is needed to retrieve the simulated message.
-    if (Buffer.byteLength(process.env.OKADO_LOYALTY_TEST_MAILBOX_KEY || "") < 32) throw new Error("Boîte de test non configurée");
     const now = Date.now();
     for (const [id, item] of testInbox) if (item.expires <= now) testInbox.delete(id);
     testInbox.set(context.challengeId, { text: message.text, expires: now + 600_000 });
+  } } } : { emails: { async send(message: { from: string; to: string; subject: string; text: string }) {
+    const result = await new Resend(process.env.RESEND_API_KEY).emails.send(message);
+    if (result.error) throw new Error("Envoi indisponible");
   } } };
-  return createLoyaltyIdentityService(store, resend, process.env.OKADO_LOYALTY_CODE_SECRET || "");
+  return createLoyaltyIdentityService(store, resend, process.env.OKADO_LOYALTY_CODE_SECRET || "", simulated ? undefined : process.env.RESEND_FROM_EMAIL);
+
 }
 export async function readLoyaltySession(scope: string, token: string) {
   if (!loyaltyEnabled()) return null;

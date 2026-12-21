@@ -38,6 +38,9 @@ create table public.loyalty_sessions (
     references public.loyalty_identities(workspace_id, scope_id, id)
 );
 
+create index loyalty_challenges_scope_email_created_idx on public.loyalty_challenges(scope_id, email, created_at);
+create index loyalty_challenges_scope_created_idx on public.loyalty_challenges(scope_id, created_at);
+
 alter table public.loyalty_identities enable row level security;
 alter table public.loyalty_challenges enable row level security;
 alter table public.loyalty_sessions enable row level security;

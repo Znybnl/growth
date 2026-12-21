@@ -46,6 +46,12 @@ test("parcours synthétique avec boîte Resend simulée, session isolée et plaf
     const wrong = blockedCode === "000000" ? "000001" : "000000";
     for (let i = 0; i < 5; i++) assert.equal(await service.verify(scope, blocked.challengeId, wrong), null);
     assert.equal(await service.verify(scope, blocked.challengeId, blockedCode), null);
+    const previous = await service.requestCode(scope, "resend@example.test");
+    const previousCode = inbox.at(-1).text.match(/\b\d{6}\b/)[0];
+    const renewed = await service.requestCode(scope, "resend@example.test");
+    const renewedCode = inbox.at(-1).text.match(/\b\d{6}\b/)[0];
+    assert.equal(await service.verify(scope, previous.challengeId, previousCode), null);
+    assert.ok(await service.verify(scope, renewed.challengeId, renewedCode));
     const expired = await service.requestCode(scope, "expired@example.test");
     const expiredCode = inbox.at(-1).text.match(/\b\d{6}\b/)[0];
     await db.query("update loyalty_challenges set expires_at = now() - interval '1 second' where id = $1", [expired.challengeId]);

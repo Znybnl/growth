@@ -17,6 +17,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
     await expect(page.getByRole("heading", { name: "Retrouvez vos avantages" })).toBeVisible();
     await page.getByLabel("Adresse e-mail").fill("client@example.test");
     await page.getByRole("button", { name: "Recevoir mon code" }).click();
+    if (process.env.OKADO_LOYALTY_CAPTURE === "true") {
+      await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+      await page.screenshot({ path: `../../docs/design/loyalty-identity-1049/${viewport.width}.png`, fullPage: true });
+    }
     await page.getByLabel("Code à 6 chiffres").fill("000000");
     await page.getByRole("button", { name: "Vérifier mon code" }).click();
     await expect(page.getByRole("status")).toContainText("Code invalide");

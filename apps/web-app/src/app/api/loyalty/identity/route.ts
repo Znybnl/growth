@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { loyaltyEnabled, loyaltyService, readLoyaltySession, revokeLoyaltySession, takeSimulatedMessage } from "@/lib/loyalty-identity-server";
+import { loyaltyEnabled, loyaltyService, readLoyaltySession, revokeLoyaltySession, takeSimulatedMessage, simulatedLoyaltyEmail } from "@/lib/loyalty-identity-server";
 import { isLoyaltyScope } from "@/lib/loyalty-identity-service";
 
 const cookieName = process.env.NODE_ENV === "production" ? "__Host-okado-loyalty" : "okado-loyalty";
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       const message = takeSimulatedMessage(body.challengeId, request.headers.get("x-okado-test-key") || "");
       return message ? json({ message }) : json({ error: "Indisponible" }, 404);
     }
-    if (body.action === "request" && typeof body.email === "string" && body.email.length <= 254 && /^[^\s@]+@[^\s@]+\.test$/i.test(body.email.trim())) {
+    if (body.action === "request" && typeof body.email === "string" && body.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(body.email.trim()) && (!simulatedLoyaltyEmail() || body.email.trim().toLowerCase().endsWith(".test"))) {
       const result = await loyaltyService().requestCode(body.scope, body.email);
       return json(result);
     }
