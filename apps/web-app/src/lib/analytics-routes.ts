@@ -6,6 +6,7 @@ export const APPLICATION_ANALYTICS_PAGES = [
   "/campaigns", "/campaigns/new", "/campaigns/new/guided",
   "/campaigns/[id]/edit", "/campaigns/[id]/edit/guided", "/campaigns/[id]/poster", "/campaigns/[id]/visuals", "/campaigns/[id]/email",
   "/data", "/account", "/contact", "/locations", "/backgrounds", "/affiliates", "/caisse", "/support",
+  "/contacts", "/contacts/new", "/contacts/[id]",
   "/admin", "/admin/campaigns", "/admin/campaigns/new", "/admin/campaigns/[id]/edit", "/admin/campaigns/[id]/poster", "/admin/campaigns/[id]/visuals", "/admin/prize-suggestions",
   "/campaign/[id]", "/campaign/[id]/preview-embed", "/redeem/[code]",
 ] as const;
@@ -17,5 +18,6 @@ const routes = APPLICATION_ANALYTICS_PAGES.map(route => ({
 
 export function safeApplicationAnalyticsPage(pathname: string) {
   if (/[?#]/.test(pathname)) return undefined;
+  if (pathname === "/contacts/create" || pathname === "/contacts/export") return undefined;
   return routes.find(({ pattern }) => pattern.test(pathname))?.route;
 }

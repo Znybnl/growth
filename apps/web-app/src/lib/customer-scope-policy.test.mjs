@@ -12,6 +12,17 @@ test("verified same-scope access requires the independent feature flag", () => {
   assert.equal(isCustomerAccessAllowed({ ...request, capability: "contacts_import" }, evidence(), { crm_ui: true }), false);
 });
 
+test("disabled or unknown capabilities never call the evidence reader", async () => {
+  let calls = 0;
+  const reader = { readVerifiedEvidence: async () => { calls++; return evidence(); } };
+  assert.equal(await resolveCustomerAccess(request, reader, {}), false);
+  assert.equal(await resolveCustomerAccess(request, reader, { crm_ui: false }), false);
+  assert.equal(await resolveCustomerAccess({ ...request, capability: "unknown" }, reader, flags), false);
+  assert.equal(calls, 0);
+  assert.equal(await resolveCustomerAccess(request, reader, flags), true);
+  assert.equal(calls, 1);
+});
+
 test("rejects workspace, site and scope substitution", () => {
   for (const change of [{ workspaceId: "workspace-b" }, { locationId: "site-b" }, { scopeId: "scope-b" }]) assert.equal(isCustomerAccessAllowed({ ...request, ...change }, evidence(), flags), false);
   const foreignSite = evidence(); foreignSite.location.workspaceId = "workspace-b";

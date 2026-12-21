@@ -59,6 +59,10 @@ export async function resolveCustomerAccess(
   reader: CustomerAccessReader,
   enabled: Partial<Record<CustomerFeature, boolean>>,
 ): Promise<boolean> {
+  // An inactive or unknown capability must not trigger an evidence lookup.
+  // In particular, a disabled CRM must not contact a future data adapter.
+  const flag = flags[request.capability];
+  if (!flag || enabled[flag] !== true) return false;
   try {
     return isCustomerAccessAllowed(request, await reader.readVerifiedEvidence(request), enabled);
   } catch {

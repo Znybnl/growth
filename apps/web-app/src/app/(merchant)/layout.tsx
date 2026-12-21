@@ -4,6 +4,7 @@ import { requireAuthenticatedSession } from "@/lib/auth";
 import { isSaasAdminEmail } from "@/lib/admin";
 import { redirect } from "next/navigation";
 import { BetaReplayBoundary } from "@/components/merchant/beta-replay-boundary";
+import { resolveContactsContext } from "@/lib/customer-scope-server";
 
 export default async function MerchantLayout({
   children,
@@ -24,6 +25,7 @@ export default async function MerchantLayout({
       locations={session.switchableLocations}
       activeLocationId={session.activeLocationId}
       isSaasAdmin={isSaasAdminEmail(session.user.email)}
+      contactsVisible={Boolean(await resolveContactsContext("contacts_read"))}
     >
       <BetaReplayBoundary subject={`${session.user.merchantId}:${session.user.id}`} />
       {children}
