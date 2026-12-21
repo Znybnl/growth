@@ -1154,3 +1154,13 @@
     transition: none !important;
   }
 }
+
+.demo[data-variant="florist"] { --demo-accent: #8da480; --demo-soft: #f6f7f1; --demo-deep: #254238; --demo-highlight: #bdc9ae; --demo-stage: #eef2eb; }
+.demo[data-variant="florist"] .screen { background: url('/images/fleuristes/fond-botanique-produit.webp') center / cover no-repeat; }
+.demo[data-variant="florist"] .business { color: #254238; font-family: var(--font-sans), sans-serif; font-weight: 700; }
+.demo[data-variant="florist"] .businessMark, .demo[data-variant="florist"] .business small { display: none; }
+.demo[data-variant="florist"] .gameTitle { color: #254238; font-family: var(--font-dplus-playfair, Georgia, serif); font-weight: 700; }
+.demo[data-variant="florist"] .gameHint { color: #493d37; }
+.demo[data-variant="florist"] .play { color: #191919; border-color: #b4b4b4; background: radial-gradient(circle at 30% 20%, #fff, #eee); }
+.demo[data-variant="florist"] .wheelFrame { border-color: #8da480; }
+.floristRules { display: inline-block; margin-top: 16px; padding: 5px 12px; border-radius: 999px; background: #fffffff0; color: #254238; font: 14px Georgia, serif; text-decoration: underline; }

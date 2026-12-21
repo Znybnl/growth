@@ -23,6 +23,7 @@ export const siteNavigation = [
       { label: "Restaurants et cafés", href: "/restaurants" },
       { label: "Beauté et bien-être", href: "/instituts-beaute" },
       { label: "Boutiques et commerces", href: "/boutiques-commerces" },
+      { label: "Fleuristes", href: "/fleuristes" },
       { label: "Agences de voyage", href: "/agences-voyages" },
     ],
   },

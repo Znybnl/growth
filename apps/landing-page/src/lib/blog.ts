@@ -5574,6 +5574,7 @@ export const blogPosts: BlogPost[] = [
       },
     ],
     related: [
+      "/fleuristes",
       "/blog/attirer-clients-commerce-local",
       "/blog/animer-periode-creuse-commerce-local",
       "/blog/cout-animation-commerciale-commerce",

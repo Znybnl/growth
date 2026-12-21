@@ -19,6 +19,7 @@ function relatedTitle(path: string) {
       "/comment-ca-marche": "Comment fonctionne un jeu QR code ?",
       "/affiches-qr-code": "Créer une affiche et tester son QR code",
       "/restaurants": "Jeu QR code pour restaurant",
+      "/fleuristes": "Jeux et fidélisation pour fleuristes",
       "/instituts-beaute": "Animation pour institut de beauté",
       "/agences-voyages": "Jeu-concours pour agence de voyages",
       "/roue-de-la-fortune": "Roue de la fortune personnalisée",
