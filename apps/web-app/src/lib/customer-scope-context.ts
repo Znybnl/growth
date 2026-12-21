@@ -1,4 +1,4 @@
-import { isCustomerAccessAllowed, type CustomerAccessEvidence, type CustomerCapability } from "@/lib/customer-scope-policy";
+import { isCustomerAccessAllowed, type CustomerAccessEvidence, type ContactsCapability } from "@/lib/customer-scope-policy";
 
 /** CRM contacts currently have scope, but no per-location provenance. */
 export type CustomerScopeSnapshot = {
@@ -10,7 +10,7 @@ export type CustomerScopeSnapshot = {
 };
 
 export function authorizeCustomerScopeSnapshot(
-  context: { workspaceId: string; locationId: string; scopeId: string; capability: CustomerCapability },
+  context: { workspaceId: string; locationId: string; scopeId: string; capability: ContactsCapability },
   snapshot: CustomerScopeSnapshot | null,
   enabled: boolean,
 ): boolean {
