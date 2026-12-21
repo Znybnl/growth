@@ -2,7 +2,7 @@ import "server-only";
 
 import { getAuthenticatedSession } from "@/lib/auth";
 import { authorizeCustomerScopeSnapshot } from "@/lib/customer-scope-context";
-import type { CustomerCapability } from "@/lib/customer-scope-policy";
+import type { ContactsCapability } from "@/lib/customer-scope-policy";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 
@@ -11,8 +11,8 @@ type ScopeContext = { workspaceId: string; locationId: string; scopeId: string; 
 /** Resolve selectors only from the verified session and authoritative database rows.
  * No result or permission is cached across requests. Fail closed on partial reads.
  */
-export async function resolveContactsContext(capability: CustomerCapability): Promise<ScopeContext | null> {
-  if (process.env.OKADO_CRM_UI_ENABLED !== "true" || capability === "contacts_import") return null;
+export async function resolveContactsContext(capability: ContactsCapability): Promise<ScopeContext | null> {
+  if (process.env.OKADO_CRM_UI_ENABLED !== "true" || (capability !== "contacts_read" && capability !== "contacts_manage")) return null;
   try {
     const session = await getAuthenticatedSession();
     const workspaceId = session?.workspace?.id;

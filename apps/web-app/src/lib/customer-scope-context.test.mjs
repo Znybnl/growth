@@ -23,4 +23,8 @@ test("disabled flag, incomplete reads, substituted context and restricted roles 
   const suspended = fixture(); suspended.evidence.membership.status = "suspended";
   assert.equal(authorizeCustomerScopeSnapshot(request, suspended, true), false);
   assert.equal(authorizeCustomerScopeSnapshot({ ...request, capability: "contacts_manage" }, fixture(), true), false);
+  // The Contacts flag and snapshot must never enable future module capabilities.
+  for (const capability of ["loyalty_card_read", "marketing_prepare", "statistics_aggregate_read"]) {
+    assert.equal(authorizeCustomerScopeSnapshot({ ...request, capability }, fixture(), true), false);
+  }
 });
