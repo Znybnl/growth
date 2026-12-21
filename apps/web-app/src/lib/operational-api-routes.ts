@@ -55,6 +55,7 @@ export const OPERATIONAL_API_ROUTES = [
   "/api/internal/stripe-billing",
   "/api/loyalty/identity",
   "/api/loyalty/program",
+  "/api/loyalty/card",
   "/api/merchant/cashier/lookup",
   "/api/merchant/cashier/redeem",
   "/api/merchant/contact",
