@@ -1,9 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
 const file = path => new URL(`../../../../${path}`, import.meta.url);
+
+test('la version de migration P1-09 déjà exécutée reste unique', async () => {
+ const names=(await readdir(file('supabase/migrations/'))).filter(name=>name.startsWith('20261222110000_'));
+ assert.deepEqual(names,['20261222110000_loyalty_configuration_1054.sql']);
+});
 
 test('intégration registre #1052 : modification après premier tampon conserve les droits', async () => {
  const db=new PGlite({extensions:{btree_gist}});
@@ -40,7 +45,14 @@ test('intégration registre #1052 : modification après premier tampon conserve 
   await db.exec('rollback');
   await db.exec("delete from supabase_migrations.schema_migrations where version='20261222110000'");
   assert.equal((await check('scripts/precheck-loyalty-1054.sql')).historique,'present_version_absente');
+  // Match environments that grant EXECUTE to service_role on new functions.
+  await db.exec('alter default privileges in schema public grant execute on functions to service_role');
   await db.exec(await readFile(file('supabase/migrations/20261222110000_loyalty_configuration_1054.sql'),'utf8'));
+  const beforeFix=await check('scripts/check-loyalty-1054.sql');
+  assert.equal(beforeFix.droits_execution_conformes,false);
+  const correction=await readFile(file('supabase/migrations/20261222111000_loyalty_configuration_access_1054.sql'),'utf8');
+  await db.exec(correction);
+  await db.exec(correction); // Safe when the targeted REVOKE was already applied manually.
   const post=await check('scripts/check-loyalty-1054.sql');
   assert.ok(Object.entries(post).filter(([,v])=>typeof v==='boolean').every(([,v])=>v),JSON.stringify(post));
   const after=await check('scripts/precheck-loyalty-1054.sql');
