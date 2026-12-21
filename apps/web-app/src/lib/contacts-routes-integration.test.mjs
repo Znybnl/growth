@@ -32,7 +32,7 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     for (const f of ['20261219170000_customer_scope_foundation_1022.sql','20261220170000_crm_contacts_1033.sql','20261220180000_crm_consent_1033.sql','20261221000000_contacts_list_1044.sql']) await db.exec(migration(f));
     const [{id:scope}] = (await db.query("insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wa','A','A','active',now()) returning id")).rows;
     await db.query("insert into customer_scope_locations(workspace_id,scope_id,location_id,valid_from) values ('wa',$1,'site-a',now()-interval '1 day')", [scope]);
-    const state = {role:'owner',status:'active',verified:true,workspace:'wa',location:'site-a'};
+    const state = {role:'owner',status:'active',verified:true,teamLinked:false,workspace:'wa',location:'site-a'};
     const env = {OKADO_CRM_UI_ENABLED:'true'};
     let dbCalls = 0;
     function from(table) {
@@ -58,7 +58,7 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     const policy = load('./customer-scope-policy.ts',{},env);
     const scopePolicy = load('./customer-scope-context.ts',{'@/lib/customer-scope-policy':policy},env);
     const auth = {getAuthenticatedSession:async()=>({workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'user-a'}})};
-    const scopeServer = load('./customer-scope-server.ts',{'@/lib/auth':auth,'@/lib/customer-scope-context':scopePolicy,'@/lib/supabase':{getSupabaseAdmin:()=>admin},'@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:{merchant_user_id:state.verified?'user-a':'other'}}}})}})}},env);
+    const scopeServer = load('./customer-scope-server.ts',{'@/lib/auth':auth,'@/lib/customer-scope-context':scopePolicy,'@/lib/supabase':{getSupabaseAdmin:()=>admin},'@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>state.teamLinked?'user-a':null},'@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:state.verified?{merchant_user_id:'user-a'}:state.teamLinked?{}:{merchant_user_id:'other'}}}})}})}},env);
     const repo = load('./contacts-repository.ts',{'@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
     const create = load('../app/(merchant)/contacts/create/route.ts',{'@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
     const exportRoute = load('../app/(merchant)/contacts/export/route.ts',{'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-export.mjs':{CONTACTS_EXPORT_MAX_ROWS,serializeContactsCsv},'@/lib/contacts-repository':repo},env);
@@ -78,6 +78,10 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     assert.equal((await exportRoute.GET(new Request('https://app.example.test/contacts/export'))).status,404);
     state.location='site-b'; assert.equal(await repo.listContacts(q),null); state.location='site-a';
     state.verified=false; assert.equal(await repo.listContacts(q),null); state.verified=true;
+    state.verified=false; state.teamLinked=true; env.OKADO_TEAMS_ENABLED='true';
+    assert.equal((await repo.listContacts(q)).total,1);
+    delete env.OKADO_TEAMS_ENABLED; assert.equal(await repo.listContacts(q),null);
+    state.verified=true; state.teamLinked=false;
     state.role='analyst'; assert.equal(await repo.listContacts(q),null);
     state.role='owner'; state.status='suspended'; assert.equal(await repo.listContacts(q),null);
     state.status='active';

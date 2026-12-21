@@ -5,6 +5,7 @@ import { authorizeCustomerScopeSnapshot } from "@/lib/customer-scope-context";
 import type { ContactsCapability } from "@/lib/customer-scope-policy";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
+import { getVerifiedTeamMerchantUserId } from "@/lib/team-identity-server";
 
 type ScopeContext = { workspaceId: string; locationId: string; scopeId: string; userId: string };
 
@@ -22,7 +23,10 @@ export async function resolveContactsContext(capability: ContactsCapability): Pr
     // The legacy session resolver can fall back to an email match. CRM must
     // instead require an explicit, server-managed Auth-to-merchant link.
     const auth = await (await createAppRouterSupabaseServerClient()).auth.getUser();
-    if (auth.error || auth.data.user?.app_metadata?.merchant_user_id !== userId) return null;
+    if (auth.error || !auth.data.user) return null;
+    const linkedUserId = auth.data.user.app_metadata?.merchant_user_id ??
+      (process.env.OKADO_TEAMS_ENABLED === "true" ? await getVerifiedTeamMerchantUserId(auth.data.user) : null);
+    if (linkedUserId !== userId) return null;
     const db = getSupabaseAdmin();
     const now = new Date().toISOString();
     const [membership, location, activeLinks] = await Promise.all([

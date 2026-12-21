@@ -9,24 +9,47 @@ const rollback = new URL("../../../../supabase/rollback/20261222000000_team_invi
 test("private invitation storage enforces scope, lifetime, uniqueness and safe rollback", async () => {
   const db = new PGlite();
   try {
-    await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+    await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key);
       create table merchant_workspaces(id text primary key);
-      create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id),location_status text not null);
-      create table merchant_users(id text primary key,email text not null);
+      create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id),location_status text not null,company_name text not null);
+      create table merchant_users(id text primary key,email text not null,merchant_id text,first_name text not null default '',last_name text not null default '',password_hash text not null default 'fixture',created_at timestamptz not null default now());
       create table merchant_workspace_memberships(id text primary key,workspace_id text not null,merchant_user_id text not null,role text not null,status text not null,created_at timestamptz not null default now(),unique(workspace_id,merchant_user_id));
       create table merchant_membership_locations(membership_id text not null,merchant_id text not null);
       insert into merchant_workspaces values ('wa'),('wb');
-      insert into merchants values ('site-a','wa','active'),('site-a2','wa','active'),('site-b','wb','active');
-      insert into merchant_users values ('owner-a','owner@example.test'),('admin-a','admin@example.test'),('new-user','fresh@example.test'),('wrong-user','wrong@example.test');
+      insert into merchants values ('site-a','wa','active','Site A'),('site-a2','wa','active','Site A2'),('site-b','wb','active','Site B');
+      insert into merchant_users(id,email) values ('owner-a','owner@example.test'),('admin-a','admin@example.test'),('new-user','fresh@example.test'),('wrong-user','wrong@example.test');
       insert into merchant_workspace_memberships(id,workspace_id,merchant_user_id,role,status) values ('member-owner','wa','owner-a','owner','active'),('member-admin','wa','admin-a','admin','active');
       insert into merchant_membership_locations values ('member-owner','site-a'),('member-owner','site-a2'),('member-admin','site-a');`);
+    const precheck = await db.exec(await readFile(new URL("../../../../scripts/precheck-team-1048.sql", import.meta.url), "utf8"));
+    const pre = precheck.find(result => result.rows?.length)?.rows[0];
+    assert.equal(Object.keys(pre ?? {}).length, 6);
+    assert.ok(Object.values(pre).every(value => value === true), JSON.stringify(pre));
     await db.exec(await readFile(migration, "utf8"));
+    const postcheck = await db.exec(await readFile(new URL("../../../../scripts/check-team-1048.sql", import.meta.url), "utf8"));
+    const post = postcheck.find(result => result.rows?.length)?.rows[0];
+    assert.equal(Object.keys(post ?? {}).length, 9);
+    assert.ok(Object.values(post).every(value => value === true), JSON.stringify(post));
+    await db.exec("grant select on merchant_team_invitations to anon");
+    const unsafe = (await db.exec(await readFile(new URL("../../../../scripts/check-team-1048.sql", import.meta.url), "utf8"))).find(result => result.rows?.length).rows[0];
+    assert.equal(unsafe.tables_privees, false); assert.equal(unsafe.aucun_grant_inattendu, false);
+    await db.exec("revoke select on merchant_team_invitations from anon");
     const insert = `insert into merchant_team_invitations(workspace_id,issued_by,email,role,token_digest,created_at,expires_at)
       values ('wa','owner-a','user@example.test','manager',repeat('a',64),'2026-01-01','2026-01-08') returning id`;
     const id = (await db.query(insert)).rows[0].id;
     await assert.rejects(() => db.query(insert), { code: "23505" });
     await assert.rejects(() => db.query("insert into merchant_team_invitation_locations values ('wa',$1,'site-b')", [id]), { code: "23503" });
     await db.query("insert into merchant_team_invitation_locations values ('wa',$1,'site-a')", [id]);
+    const listing = (await db.query("select list_team_1048('owner-a','wa',0) result")).rows[0].result;
+    assert.equal(listing.role, "owner");
+    assert.equal(listing.locations.length, 2);
+    assert.equal(listing.members.length, 1);
+    assert.equal(listing.members[0].role, "admin");
+    assert.equal(listing.invitations.length, 0); // fixture is expired
+    await db.exec("update merchants set location_status='archived' where id='site-a'");
+    assert.equal((await db.query("select list_team_1048('owner-a','wa',0) result")).rows[0].result.members.length, 0);
+    await db.exec("update merchants set location_status='active' where id='site-a'");
+    await assert.rejects(() => db.query("select list_team_1048('owner-a','wb',0)"), { code: "42501" });
+    assert.equal((await db.query("select has_function_privilege('authenticated','public.list_team_1048(text,text,integer)','execute') as allowed")).rows[0].allowed, false);
     await assert.rejects(() => db.query(`insert into merchant_team_invitations(workspace_id,issued_by,email,role,token_digest,created_at,expires_at)
       values ('wa','owner-a','x@example.test','owner',repeat('b',64),'2026-01-01','2026-01-08')`), { code: "23514" });
     await assert.rejects(() => db.query(`insert into merchant_team_invitations(workspace_id,issued_by,email,role,token_digest,created_at,expires_at)
@@ -49,6 +72,10 @@ test("private invitation storage enforces scope, lifetime, uniqueness and safe r
     assert.notEqual(first, second);
     assert.equal((await db.query("select revoked_at is not null revoked from merchant_team_invitations where id=$1", [first])).rows[0].revoked, true);
     assert.equal((await db.query("select revoked_at is null active from merchant_team_invitations where id=$1", [second])).rows[0].active, true);
+    assert.equal((await db.query("select team_invitation_email_1048($1,$2) email", [first,digest("c")])).rows[0].email, null);
+    assert.equal((await db.query("select team_invitation_email_1048($1,$2) email", [second,digest("c")])).rows[0].email, null);
+    assert.equal((await db.query("select team_invitation_email_1048($1,$2) email", [second,digest("d")])).rows[0].email, "fresh@example.test");
+    assert.equal((await db.query("select has_function_privilege('authenticated','public.team_invitation_email_1048(uuid,text)','execute') as allowed")).rows[0].allowed, false);
     assert.equal((await db.query("select has_function_privilege('authenticated','public.issue_team_invitation_1048(text,text,text,text,text[],text)','execute') as allowed")).rows[0].allowed, false);
     const accept = "select accept_team_invitation_1048($1,$2,$3) id";
     await assert.rejects(() => db.query(accept, [first,digest("c"),"new-user"]), { code: "42501" });
@@ -80,6 +107,8 @@ test("private invitation storage enforces scope, lifetime, uniqueness and safe r
     await db.exec("update merchant_workspace_memberships set role='admin' where id='member-admin'");
     await db.query(change, ["admin-a","new-user","suspend",null,[]]);
     assert.equal((await db.query("select status from merchant_workspace_memberships where id=$1", [membership])).rows[0].status, "suspended");
+    await db.query(change, ["admin-a","new-user","reactivate",null,[]]);
+    assert.equal((await db.query("select status from merchant_workspace_memberships where id=$1", [membership])).rows[0].status, "active");
     await db.query(change, ["admin-a","new-user","revoke",null,[]]);
     assert.equal((await db.query("select count(*)::int n from merchant_workspace_memberships where id=$1", [membership])).rows[0].n, 0);
     assert.equal((await db.query("select has_function_privilege('authenticated','public.change_team_access_1048(text,text,text,text,text,text[])','execute') as allowed")).rows[0].allowed, false);
@@ -88,14 +117,39 @@ test("private invitation storage enforces scope, lifetime, uniqueness and safe r
     const restricted = (await db.query(fn, ["owner-a", "restricted@example.test", "manager", ["site-a2"], digest("f")])).rows[0].id;
     await assert.rejects(() => db.query(fn, ["admin-a", "restricted@example.test", "manager", ["site-a"], digest("0")]), { code: "42501" });
     assert.equal((await db.query("select revoked_at is null active from merchant_team_invitations where id=$1", [restricted])).rows[0].active, true);
+    const adminView = (await db.query("select list_team_1048('admin-a','wa',0) result")).rows[0].result;
+    assert.equal(adminView.invitations.some(row => row.id === restricted || row.id === adminInvitation), false);
+    assert.equal(JSON.stringify(adminView).includes("token_digest"), false);
+    assert.equal(adminView.locations.length, 1);
     const revokeInvitation = "select revoke_team_invitation_1048($1,'wa',$2)";
     await assert.rejects(() => db.query(revokeInvitation, ["admin-a",adminInvitation]), { code: "42501" });
     await db.query(revokeInvitation, ["owner-a",adminInvitation]);
     await assert.rejects(() => db.query(revokeInvitation, ["owner-a",adminInvitation]), { code: "42501" });
     assert.equal((await db.query("select has_function_privilege('authenticated','public.revoke_team_invitation_1048(text,text,uuid)','execute') as allowed")).rows[0].allowed, false);
+    const newInvite = (await db.query(fn, ["owner-a", "brand-new@example.test", "cashier", ["site-a"], digest("1")])).rows[0].id;
+    const authId = "11111111-1111-4111-8111-111111111111";
+    await db.query("insert into auth.users(id) values ($1)",[authId]);
+    const newAccept = "select accept_new_team_invitation_1048($1,$2,$3,$4) id";
+    await assert.rejects(() => db.query(newAccept, [newInvite,digest("1"),authId,"wrong@example.test"]), { code: "42501" });
+    const newMembership = (await db.query(newAccept, [newInvite,digest("1"),authId,"brand-new@example.test"])).rows[0].id;
+    const created = (await db.query("select u.email,u.password_hash,m.role from merchant_team_auth_links a join merchant_users u on u.id=a.merchant_user_id join merchant_workspace_memberships m on m.merchant_user_id=u.id where a.auth_user_id=$1 and m.id=$2", [authId,newMembership])).rows[0];
+    assert.deepEqual(created, { email:"brand-new@example.test",password_hash:"supabase-auth-only",role:"cashier" });
+    await assert.rejects(() => db.query(newAccept, [newInvite,digest("1"),authId,"brand-new@example.test"]), { code: "42501" });
+    const legacyInvite = (await db.query(fn, ["owner-a", "wrong@example.test", "cashier", ["site-a"], digest("2")])).rows[0].id;
+    await assert.rejects(() => db.query(newAccept, [legacyInvite,digest("2"),"22222222-2222-4222-8222-222222222222","wrong@example.test"]), { code: "42501" });
+    assert.equal((await db.query("select has_table_privilege('authenticated','public.merchant_team_auth_links','select') as allowed")).rows[0].allowed, false);
+    await db.exec(`insert into auth.users values ('44444444-4444-4444-8444-444444444444'),('55555555-5555-4555-8555-555555555555');
+      insert into merchant_users(id,email) values ('erase-user','erase@example.test');
+      insert into merchant_team_auth_links(auth_user_id,merchant_user_id) values ('44444444-4444-4444-8444-444444444444','erase-user');
+      delete from auth.users where id='44444444-4444-4444-8444-444444444444';`);
+    assert.equal((await db.query("select count(*)::int n from merchant_team_auth_links where merchant_user_id='erase-user'")).rows[0].n, 0);
+    await db.exec("insert into merchant_team_auth_links(auth_user_id,merchant_user_id) values ('55555555-5555-4555-8555-555555555555','erase-user'); delete from merchant_users where id='erase-user'");
+    assert.equal((await db.query("select count(*)::int n from merchant_team_auth_links where auth_user_id='55555555-5555-4555-8555-555555555555'")).rows[0].n, 0);
+    await db.exec("delete from merchant_users where id='owner-a'");
+    assert.equal((await db.query("select count(*)::int n from merchant_team_invitations where issued_by is not null")).rows[0].n, 0);
     const undo = await readFile(rollback, "utf8");
     await assert.rejects(() => db.exec(undo), /not empty/);
-    await db.exec("rollback; delete from merchant_team_invitation_locations; delete from merchant_team_invitations;");
+    await db.exec("rollback; delete from merchant_team_auth_links; delete from merchant_team_invitation_locations; delete from merchant_team_invitations;");
     await db.exec(undo);
     assert.equal((await db.query("select to_regclass('public.merchant_team_invitations') name")).rows[0].name, null);
   } finally { await db.close(); }

@@ -8,7 +8,7 @@ create unique index merchants_workspace_id_id_1048
 create table public.merchant_team_invitations (
   id uuid primary key default gen_random_uuid(),
   workspace_id text not null references public.merchant_workspaces(id),
-  issued_by text not null references public.merchant_users(id),
+  issued_by text references public.merchant_users(id) on delete set null,
   email text not null check (length(email) between 3 and 320 and email = lower(btrim(email))),
   role text not null check (role in ('admin', 'manager', 'cashier', 'analyst')),
   token_digest text not null unique check (token_digest ~ '^[0-9a-f]{64}$'),
@@ -37,10 +37,21 @@ create table public.merchant_team_invitation_locations (
     references public.merchants(workspace_id, id)
 );
 
+-- Explicit identity bindings are created only when a new invited merchant
+-- identity is provisioned. Existing merchant identities are never re-linked.
+create table public.merchant_team_auth_links (
+  auth_user_id uuid primary key references auth.users(id) on delete cascade,
+  merchant_user_id text not null unique references public.merchant_users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
 alter table public.merchant_team_invitations enable row level security;
 alter table public.merchant_team_invitation_locations enable row level security;
+alter table public.merchant_team_auth_links enable row level security;
 revoke all on public.merchant_team_invitations, public.merchant_team_invitation_locations from public, anon, authenticated;
+revoke all on public.merchant_team_auth_links from public, anon, authenticated, service_role;
 grant select, insert, update, delete on public.merchant_team_invitations, public.merchant_team_invitation_locations to service_role;
+grant select on public.merchant_team_auth_links to service_role;
 
 -- Service-only: the server supplies a freshly verified Auth-linked actor ID.
 -- Lock the membership and serialize competing issuance for this recipient.
@@ -119,6 +130,17 @@ end;
 $$;
 revoke all on function public.issue_team_invitation_1048(text,text,text,text,text[],text) from public, anon, authenticated;
 grant execute on function public.issue_team_invitation_1048(text,text,text,text,text[],text) to service_role;
+
+-- Token-bound lookup for the server-side Auth verification flow.
+create function public.team_invitation_email_1048(p_invitation uuid, p_digest text)
+returns text language sql security definer set search_path = pg_catalog, public
+as $$
+  select email from public.merchant_team_invitations
+  where id=p_invitation and token_digest=p_digest and accepted_at is null and revoked_at is null
+    and created_at<=clock_timestamp() and expires_at>clock_timestamp();
+$$;
+revoke all on function public.team_invitation_email_1048(uuid,text) from public, anon, authenticated;
+grant execute on function public.team_invitation_email_1048(uuid,text) to service_role;
 
 create function public.revoke_team_invitation_1048(p_actor text, p_workspace text, p_invitation uuid)
 returns boolean language plpgsql security definer set search_path = pg_catalog, public
@@ -212,6 +234,39 @@ $$;
 revoke all on function public.accept_team_invitation_1048(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.accept_team_invitation_1048(uuid,text,text) to service_role;
 
+-- Caller must supply the ID and confirmed email returned by Auth.getUser().
+-- Never attach an existing merchant record based on email alone.
+create function public.accept_new_team_invitation_1048(p_invitation uuid, p_digest text, p_auth_user uuid, p_email text)
+returns text language plpgsql security definer set search_path = pg_catalog, public
+as $$
+declare v_inv public.merchant_team_invitations%rowtype; v_site text; v_user text; v_membership text;
+begin
+  select * into v_inv from public.merchant_team_invitations where id=p_invitation for update;
+  if not found or p_auth_user is null or p_email is null or p_email <> lower(btrim(p_email)) or
+    v_inv.email <> p_email or p_digest is null or v_inv.token_digest <> p_digest or
+    v_inv.revoked_at is not null or v_inv.accepted_at is not null or
+    v_inv.created_at > clock_timestamp() or v_inv.expires_at <= clock_timestamp() then
+    raise exception 'Invitation unavailable' using errcode = '42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended('team-auth:' || p_email, 1048));
+  if exists (select 1 from public.merchant_team_auth_links where auth_user_id=p_auth_user) or
+     exists (select 1 from public.merchant_users where lower(btrim(email))=p_email) then
+    raise exception 'Invitation unavailable' using errcode = '42501';
+  end if;
+  select merchant_id into v_site from public.merchant_team_invitation_locations
+    where invitation_id=v_inv.id order by merchant_id limit 1;
+  if v_site is null then raise exception 'Invitation unavailable' using errcode = '42501'; end if;
+  v_user := 'user-' || gen_random_uuid()::text;
+  insert into public.merchant_users(id,merchant_id,first_name,last_name,email,password_hash,created_at)
+    values (v_user,v_site,'','',p_email,'supabase-auth-only',clock_timestamp());
+  v_membership := public.accept_team_invitation_1048(p_invitation,p_digest,v_user);
+  insert into public.merchant_team_auth_links(auth_user_id,merchant_user_id) values (p_auth_user,v_user);
+  return v_membership;
+end;
+$$;
+revoke all on function public.accept_new_team_invitation_1048(uuid,text,uuid,text) from public, anon, authenticated;
+grant execute on function public.accept_new_team_invitation_1048(uuid,text,uuid,text) to service_role;
+
 -- Service-only: all identity inputs are resolved from verified server state.
 create function public.change_team_access_1048(
   p_actor text, p_workspace text, p_target text, p_action text, p_role text, p_locations text[]
@@ -220,7 +275,7 @@ as $$
 declare v_actor record; v_target record;
 begin
   if p_actor is null or p_workspace is null or p_target is null or p_actor = p_target or
-     p_action is null or p_action not in ('update','suspend','revoke') then
+     p_action is null or p_action not in ('update','suspend','reactivate','revoke') then
     raise exception 'Access change denied' using errcode = '42501';
   end if;
   perform 1 from public.merchant_workspace_memberships
@@ -265,6 +320,9 @@ begin
     insert into public.merchant_membership_locations(membership_id,merchant_id) select v_target.id,site from unnest(p_locations) site;
   elsif p_action = 'suspend' then
     update public.merchant_workspace_memberships set status = 'suspended' where id = v_target.id;
+  elsif p_action = 'reactivate' then
+    if v_target.status <> 'suspended' then raise exception 'Access change denied' using errcode = '42501'; end if;
+    update public.merchant_workspace_memberships set status = 'active' where id = v_target.id;
   else
     delete from public.merchant_membership_locations where membership_id = v_target.id;
     delete from public.merchant_workspace_memberships where id = v_target.id;
@@ -274,5 +332,57 @@ end;
 $$;
 revoke all on function public.change_team_access_1048(text,text,text,text,text,text[]) from public, anon, authenticated;
 grant execute on function public.change_team_access_1048(text,text,text,text,text,text[]) to service_role;
+
+create function public.list_team_1048(p_actor text, p_workspace text, p_offset integer)
+returns jsonb language plpgsql security definer set search_path = pg_catalog, public
+as $$
+declare v_actor record;
+begin
+  select id,role,status into v_actor from public.merchant_workspace_memberships
+    where workspace_id = p_workspace and merchant_user_id = p_actor for share;
+  if not found or v_actor.status <> 'active' or v_actor.role not in ('owner','admin') or
+     p_offset is null or p_offset < 0 or p_offset > 100000 then
+    raise exception 'Access denied' using errcode = '42501';
+  end if;
+  perform 1 from public.merchant_membership_locations ml join public.merchants l on l.id = ml.merchant_id
+    where ml.membership_id = v_actor.id for share of ml, l;
+  if (select count(*) from public.merchant_membership_locations ml join public.merchants l on l.id=ml.merchant_id
+      where ml.membership_id=v_actor.id and l.workspace_id=p_workspace and l.location_status='active') > 1000 then
+    raise exception 'Access unavailable' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
+    'role',v_actor.role,
+    'locations',coalesce((select jsonb_agg(jsonb_build_object('id',id,'name',company_name) order by company_name,id) from (
+      select l.id,l.company_name from public.merchants l join public.merchant_membership_locations ml on ml.merchant_id=l.id
+      where ml.membership_id=v_actor.id and l.workspace_id=p_workspace and l.location_status='active' order by l.company_name,l.id limit 1000
+    ) sites),'[]'::jsonb),
+    'members',coalesce((select jsonb_agg(jsonb_build_object('userId',merchant_user_id,'email',email,'role',role,'status',status,'locations',sites) order by email) from (
+      select m.merchant_user_id,u.email,m.role,m.status,
+        coalesce((select jsonb_agg(ml.merchant_id order by ml.merchant_id) from public.merchant_membership_locations ml where ml.membership_id=m.id),'[]'::jsonb) sites
+      from public.merchant_workspace_memberships m join public.merchant_users u on u.id=m.merchant_user_id
+      where m.workspace_id=p_workspace and m.merchant_user_id<>p_actor and m.role in ('admin','manager','cashier','analyst')
+        and (v_actor.role='owner' or m.role<>'admin')
+        and not exists (select 1 from public.merchant_membership_locations target_site where target_site.membership_id=m.id and not exists (
+          select 1 from public.merchant_membership_locations actor_site join public.merchants l on l.id=actor_site.merchant_id
+          where actor_site.membership_id=v_actor.id and l.id=target_site.merchant_id and l.workspace_id=p_workspace and l.location_status='active'))
+      order by u.email,m.id limit 101 offset p_offset
+    ) visible),'[]'::jsonb),
+    'invitations',coalesce((select jsonb_agg(jsonb_build_object('id',id,'email',email,'role',role,'expiresAt',expires_at,'locations',sites) order by email) from (
+      select i.id,i.email,i.role,i.expires_at,
+        coalesce((select jsonb_agg(il.merchant_id order by il.merchant_id) from public.merchant_team_invitation_locations il where il.invitation_id=i.id),'[]'::jsonb) sites
+      from public.merchant_team_invitations i
+      where i.workspace_id=p_workspace and i.revoked_at is null and i.accepted_at is null and i.expires_at>clock_timestamp()
+        and (v_actor.role='owner' or i.role<>'admin')
+        and exists (select 1 from public.merchant_team_invitation_locations il where il.invitation_id=i.id)
+        and not exists (select 1 from public.merchant_team_invitation_locations il where il.invitation_id=i.id and not exists (
+          select 1 from public.merchant_membership_locations ml join public.merchants l on l.id=ml.merchant_id
+          where ml.membership_id=v_actor.id and l.id=il.merchant_id and l.workspace_id=p_workspace and l.location_status='active'))
+      order by i.email,i.id limit 101 offset p_offset
+    ) visible),'[]'::jsonb)
+  );
+end;
+$$;
+revoke all on function public.list_team_1048(text,text,integer) from public, anon, authenticated;
+grant execute on function public.list_team_1048(text,text,integer) to service_role;
 
 commit;

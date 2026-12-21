@@ -30,6 +30,7 @@ type MerchantShellProps = {
   activeLocationId: string;
   isSaasAdmin: boolean;
   contactsVisible?: boolean;
+  teamVisible?: boolean;
 };
 
 const navItems: Array<{ href: string; label: string; icon: LucideIcon }> = [
@@ -62,7 +63,7 @@ export function MerchantShell(props: MerchantShellProps) {
   );
 }
 
-function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin, contactsVisible }: MerchantShellProps) {
+function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin, contactsVisible, teamVisible }: MerchantShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const adminNavItems = getPlatformAdminNavigationItems(isSaasAdmin);
@@ -210,7 +211,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
           </Button>
 
           <nav aria-label="Navigation marchand" className="mt-1.5 space-y-0.5">
-            {(contactsVisible ? [...navItems.slice(0, 3), { href: "/contacts", label: "Contacts", icon: UsersRound }, ...navItems.slice(3)] : navItems).map(({ href, label, icon: Icon }) => (
+            {(contactsVisible ? [...navItems.slice(0, 3), { href: "/contacts", label: "Contacts", icon: UsersRound }, ...navItems.slice(3)] : navItems).concat(teamVisible ? [{ href: "/team", label: "Équipe", icon: UsersRound }] : []).map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 href={href === "/campaigns" && campaignsVersion ? `/campaigns?updated=${campaignsVersion}` : href}
