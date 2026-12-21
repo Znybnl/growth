@@ -25,7 +25,7 @@ type VisualSupportsEditorProps = {
 type PreviewImage = { blob: Blob; url: string; key: string };
 type LoadedAssets = Partial<Record<VisualSupportFormat, Partial<Record<VisualSupportTemplateId, string>>>>;
 type LoadedQr = { templateId: VisualSupportTemplateId; primaryColor: string; secondaryColor: string; dataUrl: string };
-type ModelQr = { dataUrl?: string; whiteDataUrl?: string; giftDataUrl?: string; error?: boolean };
+type ModelQr = { dataUrl?: string; whiteDataUrl?: string; giftDataUrl?: string; botanicalDataUrl?: string; eleganceDataUrl?: string; error?: boolean };
 type LoadedLogo = { imageUrl: string; dataUrl?: string; error?: string };
 type LoadedFlyerImage = { imageUrl: string; dataUrl?: string; error?: string };
 type AssetFailure = { format: VisualSupportFormat; message: string };
@@ -153,11 +153,13 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     const warmBackgroundQrDataUrl = modelQr?.dataUrl;
     const whiteBackgroundQrDataUrl = modelQr?.whiteDataUrl;
     const giftQrDataUrl = modelQr?.giftDataUrl;
-    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl || !giftQrDataUrl || !plvFontReady) return {};
+    const botanicalQrDataUrl = modelQr?.botanicalDataUrl;
+    const eleganceQrDataUrl = modelQr?.eleganceDataUrl;
+    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl || !giftQrDataUrl || !botanicalQrDataUrl || !eleganceQrDataUrl || !plvFontReady) return {};
     return Object.fromEntries(templates.flatMap((template) => {
       const asset = loadedAssets[format]?.[template.id];
       if (!asset) return [];
-      const isGiftPoster = template.id === "affiche-cadeau-v9";
+      const isGiftPoster = template.id === "affiche-cadeau-v9" || template.id === "affiche-botanique" || template.id === "affiche-elegance";
       const previewSvg = buildVisualSupportSvg({
         format,
         templateSvg: asset,
@@ -166,7 +168,9 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
           primaryColor: isGiftPoster ? template.defaultPrimaryColor : MODEL_PREVIEW_COLOR,
           ...(template.usesSecondaryColor ? { secondaryColor: "#FFF8E0" } : {}),
         },
-        qrDataUrl: isGiftPoster
+        qrDataUrl: template.id === "affiche-botanique" ? botanicalQrDataUrl
+          : template.id === "affiche-elegance" ? eleganceQrDataUrl
+          : isGiftPoster
           ? giftQrDataUrl
           : template.usesSecondaryColor ? warmBackgroundQrDataUrl : whiteBackgroundQrDataUrl,
         logoText: "Votre enseigne",
@@ -253,8 +257,11 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: MODEL_PREVIEW_COLOR, light: "#FFF8E0" } }),
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: MODEL_PREVIEW_COLOR, light: "#FFFFFF" } }),
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: giftPosterColor, light: "#FFFFFF" } }),
-    ]).then(([dataUrl, whiteDataUrl, giftDataUrl]) => {
-      if (active) setModelQr({ dataUrl, whiteDataUrl, giftDataUrl });
+      ...["affiche-botanique", "affiche-elegance"].map((id) => QRCode.toDataURL("OKADO MODELE PLV", {
+        ...options, color: { dark: VISUAL_SUPPORT_TEMPLATES.portrait.find((template) => template.id === id)!.defaultPrimaryColor, light: "#FFFFFF" },
+      })),
+    ]).then(([dataUrl, whiteDataUrl, giftDataUrl, botanicalDataUrl, eleganceDataUrl]) => {
+      if (active) setModelQr({ dataUrl, whiteDataUrl, giftDataUrl, botanicalDataUrl, eleganceDataUrl });
     }).catch(() => {
       if (active) setModelQr({ dataUrl: "", error: true });
     });
@@ -561,6 +568,12 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
                 <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={selectedTemplate.maxHeadlineLines} maxLength={(selectedTemplate.maxHeadlineTotalCharacters ?? selectedTemplate.maxHeadlineLines * selectedTemplate.maxHeadlineCharacters) + selectedTemplate.maxHeadlineLines - 1} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value, templateHeadlines: { ...settings.templateHeadlines, [selectedTemplate.id]: event.target.value } })} aria-describedby="plv-headline-help" />
                 <span id="plv-headline-help" className="mt-1 block text-xs font-normal text-ash">{selectedTemplate.autoWrapHeadline ? `${selectedTemplate.maxHeadlineLines} lignes maximum, retours à la ligne automatiques (${selectedTemplate.maxHeadlineTotalCharacters} caractères maximum).` : `${selectedTemplate.maxHeadlineLines} lignes maximum, ${selectedTemplate.maxHeadlineCharacters} caractères par ligne.`}</span>
               </label>
+
+              {selectedTemplate.id === "affiche-botanique" ? <label htmlFor="plv-bubble" className="block text-sm font-medium text-charcoal">
+                Texte de la bulle
+                <textarea id="plv-bubble" className={textareaClass} rows={3} maxLength={56} value={settings.bubbleText ?? ""} onChange={(event) => updateSettings({ bubbleText: event.target.value })} aria-describedby="plv-bubble-help" />
+                <span id="plv-bubble-help" className="mt-1 block text-xs font-normal text-ash">3 lignes maximum, 18 caractères par ligne.</span>
+              </label> : null}
 
               {selectedTemplate.showPrizeLabels ? <>
                 <div className="grid gap-4 sm:grid-cols-2">

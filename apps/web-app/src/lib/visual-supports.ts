@@ -87,6 +87,18 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       usesSecondaryColor: false,
       supportsImageCustomization: false,
     },
+    ...([
+      ["affiche-botanique", "Botanique", "#405237"],
+      ["affiche-elegance", "Élégance", "#806047"],
+    ] as const).map(([id, label, defaultPrimaryColor]) => ({
+      id, label, assetPath: `/visual-supports/${id}.svg`,
+      maxHeadlineLines: 3, maxHeadlineCharacters: 20,
+      maxHeadlineTotalCharacters: 60, autoWrapHeadline: true,
+      defaultHeadline: "SCANNEZ, JOUEZ, RÉCUPÉREZ VOTRE CADEAU !",
+      showPrizeLabels: false, defaultPrimaryColor,
+      defaultSecondaryColor: "#FFFFFF", usesSecondaryColor: false,
+      supportsImageCustomization: false,
+    })),
   ],
   square: [
     {
@@ -141,6 +153,7 @@ export function createDefaultVisualSupportSettings(
     secondaryColor: template.defaultSecondaryColor,
     backgroundImageUrl: "",
     headline: template.defaultHeadline,
+    bubbleText: "De jolis\ncadeaux\nà gagner !",
     leftLabel: "TOTEBAGS",
     rightLabel: "BATTERIE\nEXTERNE",
     bottomLabel: "ET PLEIN DE\nSURPRISES",
@@ -170,10 +183,11 @@ export function wrapVisualSupportHeadline(
   format: VisualSupportFormat,
   templateId?: VisualSupportTemplateId,
 ) {
-  const isGiftPoster = templateId === "affiche-cadeau-v9";
-  const fontSize = isGiftPoster ? 92 : format === "square" ? 96 : 125;
+  const isEditorialPoster = templateId === "affiche-botanique" || templateId === "affiche-elegance";
+  const isGiftPoster = templateId === "affiche-cadeau-v9" || isEditorialPoster;
+  const fontSize = isEditorialPoster ? 60 : isGiftPoster ? 92 : format === "square" ? 96 : 125;
   const letterSpacing = templateId === "plv-personnalisable" ? 0 : -2;
-  const maxWidth = isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.95;
+  const maxWidth = isEditorialPoster ? 560 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.95;
   const glyphWidths: Record<string, number> = {
     A: 0.667, B: 0.667, C: 0.722, D: 0.722, E: 0.611, F: 0.556, G: 0.778,
     H: 0.722, I: 0.278, J: 0.5, K: 0.667, L: 0.556, M: 0.833, N: 0.722,
@@ -281,6 +295,7 @@ export function normalizeVisualSupportSettings(
   const leftLabel = normalizeTextLines(value.leftLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
   const rightLabel = normalizeTextLines(value.rightLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
   const bottomLabel = normalizeTextLines(value.bottomLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
+  const bubbleText = normalizeTextLines(value.bubbleText ?? "De jolis\ncadeaux\nà gagner !", 3, 18);
 
   if (
     !template ||
@@ -291,6 +306,7 @@ export function normalizeVisualSupportSettings(
     leftLabel === null ||
     rightLabel === null ||
     bottomLabel === null
+    || bubbleText === null
   ) {
     return null;
   }
@@ -352,6 +368,7 @@ export function normalizeVisualSupportSettings(
     secondaryColor,
     backgroundImageUrl,
     headline,
+    bubbleText,
     leftLabel,
     rightLabel,
     bottomLabel,

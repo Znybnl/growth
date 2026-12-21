@@ -23,6 +23,22 @@ const settings = createDefaultVisualSupportSettings();
 const qrDataUrl = "data:image/png;base64,ZmFrZQ==";
 const giftTemplate = await readFile(new URL("../../public/visual-supports/affiche-cadeau-v9.svg", import.meta.url), "utf8");
 
+test("Botanique et Élégance conservent le QR et le logo de l’affiche cadeau et la bulle est enregistrable", async () => {
+  for (const id of ["affiche-botanique", "affiche-elegance"]) {
+    const templateSvg = await readFile(new URL(`../../public/visual-supports/${id}.svg`, import.meta.url), "utf8");
+    const draft = { ...createDefaultVisualSupportSettings("portrait", id), bubbleText: "Votre\nCADEAU & VOUS" };
+    const saved = normalizeVisualSupportSettings(draft);
+    assert.equal(saved.bubbleText, draft.bubbleText);
+    assert.equal(normalizeVisualSupportSettings({ ...draft, bubbleText: "x".repeat(19) }), null);
+    const svg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings: saved, qrDataUrl, logoText: "Ma boutique" });
+    assert.match(svg, /id="merchant-logo"/);
+    assert.equal(svg.match(/<svg\b[^>]*id="qr-viewport"[^>]*>/)?.[0], giftTemplate.match(/<svg\b[^>]*id="qr-viewport"[^>]*>/)?.[0]);
+    assert.match(svg, /id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
+    assert.match(svg, /id="footer-bg" x="0" y="938"/);
+    if (id === "affiche-botanique") assert.match(svg, /CADEAU &amp; VOUS/);
+  }
+});
+
 test("les paramètres valident les textes, les limites et la couleur principale", () => {
   assert.deepEqual(normalizeVisualSupportSettings(settings), settings);
   assert.equal(normalizeVisualSupportSettings({ ...settings, primaryColor: "\" onload=\"alert(1)" }), null);

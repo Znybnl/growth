@@ -1,0 +1,18 @@
+# Supports Botanique et Élégance — #1060
+
+Botanique reprend le fond de Botanique éditorial et une bulle dont le texte est
+enregistré avec les réglages du support. Élégance reprend le fond premium.
+Leur QR et leur logo occupent les zones de l’affiche cadeau et leur pied de page
+reprend les trois étapes de celle-ci. Chaque modèle conserve sa couleur propre.
+
+Contrôle dans le cadre marchand avec les données fictives de la page de preuve :
+sélection des deux modèles, saisie et enregistrement de la bulle, aperçu,
+téléchargement et retour sur Botanique. Les captures ont été inspectées pour
+les débordements, les chevauchements et la disponibilité des actions :
+
+- [Botanique 1280 × 720](botanique-1280x720.png), [bulle](botanique-bulle.png), [1280 × 600](botanique-1280x600.png), [mobile](botanique-mobile.png).
+- [Élégance 1280 × 720](elegance-1280x720.png), [1280 × 600](elegance-1280x600.png), [mobile](elegance-mobile.png).
+
+Le test navigateur intercepte la sauvegarde ; il ne valide pas une écriture en
+production. Un scan sur téléphone et une impression de contrôle restent à faire
+avant diffusion réelle.
