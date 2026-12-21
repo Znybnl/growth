@@ -3,7 +3,7 @@
 import posthog from "posthog-js";
 import { betaReplaySessionId } from "@/lib/beta-replay-client";
 import { isPublicGamePage } from "@/lib/cookie-preferences-visibility";
-import { safeApplicationAnalyticsPage } from "@/lib/analytics-routes";
+import { isTeamInvitationPage, safeApplicationAnalyticsPage } from "@/lib/analytics-routes";
 import {
   ANALYTICS_CONSENT_EVENT, ANALYTICS_CONSENT_VERSION,
   analyticsCookieDomain, hasAnalyticsConsent, readAnalyticsConsent, saveAnalyticsConsent,
@@ -187,6 +187,8 @@ export function syncAnalyticsConsent() {
         }
         if (
           isPublicGamePage(currentPath) ||
+          isTeamInvitationPage(window.location.pathname) ||
+          isTeamInvitationPage(currentPath) ||
           window.location.pathname === "/reinitialiser-mot-de-passe" ||
           currentPath === "/reinitialiser-mot-de-passe"
         ) return null;

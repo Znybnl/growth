@@ -184,6 +184,8 @@ for (const app of ["web-app", "landing-page"]) {
       assert.equal(client.captureCookielessPageView("https://app.okado.app/campaign/private-id"), false);
       assert.equal(client.captureCookielessPageView("https://app.okado.app/redeem/private-code"), false);
       assert.equal(config.before_send({ event: "$pageview", properties: { page: "/redeem/[code]" } }), null);
+      assert.equal(client.captureCookielessPageView("https://app.okado.app/team/accept#secret"), false);
+      assert.equal(config.before_send({ event: "$pageview", properties: { page: "/team/accept" } }), null);
     } else {
       assert.equal(client.captureCookielessPageView("https://www.okado.app/campaign/private-id"), false);
     }
@@ -271,6 +273,12 @@ for (const app of ["web-app", "landing-page"]) {
     assert.equal(config.before_send({ event: "$pageview", properties: {} }), null,
       "aucun événement PostHog côté navigateur n'est transmis depuis une page de jeu");
     window.location.pathname = "/inscription";
+    if (app === "web-app") {
+      assert.equal(config.before_send({ event: "$pageview", properties: { $current_url: "https://app.okado.app/team/accept#secret" } }), null);
+      window.location.pathname = "/team/accept";
+      assert.equal(config.before_send({ event: "$pageview", properties: {} }), null);
+      window.location.pathname = "/inscription";
+    }
     assert.equal(config.before_send({ event: "$pageview", properties: {
       $current_url: "https://app.okado.app/campaign/public-fixture",
     } }), null, "un événement différé venant d'une page de jeu reste bloqué après navigation");
