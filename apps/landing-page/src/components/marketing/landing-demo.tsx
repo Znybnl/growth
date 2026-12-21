@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
   Check,
@@ -52,6 +53,7 @@ const retailWheelSegments = [
   { label: "Échantillon", dark: false },
   { label: "Perdu", dark: true },
 ];
+const floralWheelSegments = ["Bouquet", "−10 %", "Une rose", "Mini vase", "Fleurs", "−15 %", "Plante", "Surprise"].map((label, index) => ({ label, dark: index % 2 === 0 }));
 const demoChartData = [
   { day: "Lun.", scans: 22, leads: 7 },
   { day: "Mar.", scans: 34, leads: 11 },
@@ -97,7 +99,7 @@ export function LandingDemo({
   travelFormat = "wheel",
   travelTheme = "elegant",
 }: {
-  variant?: DemoSector | "travel";
+  variant?: DemoSector | "travel" | "florist";
   specialty?: BeautyDemoSpecialty;
   hideHeading?: boolean;
   homepage?: boolean;
@@ -114,6 +116,7 @@ export function LandingDemo({
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
   const previousStep = useRef<DemoStep>("intro");
+  const isFlorist = variant === "florist";
   const isBeauty = variant === "beauty";
   const isRetail = variant === "retail";
   const isTravel = variant === "travel";
@@ -121,7 +124,7 @@ export function LandingDemo({
   const isScratchGame = isTravel ? travelFormat === "scratch" : isScratch;
   const selectedTravelModel = travelModels.find((model) => model.palette === travelTheme) ?? travelModels[0];
   const beautyReward = isBeauty && specialty ? beautyDemoRewards[specialty] : undefined;
-  const segments = isBeauty
+  const segments = isFlorist ? floralWheelSegments : isBeauty
     ? beautyWheelSegments.map((segment, index) => beautyReward && !segment.dark
       ? { ...segment, label: index === 0 ? beautyReward.wheelLabel : beautyReward.otherLabels[index / 2 - 1] }
       : segment)
@@ -129,10 +132,10 @@ export function LandingDemo({
   const segmentDegrees = 360 / segments.length;
   const winningSegmentCenterDegrees = segmentDegrees / 2;
   const winningRotationDegrees = isTravel ? 270 : 360 - winningSegmentCenterDegrees;
-  const wheelDarkStart = homepage && !isBeauty && !isRetail ? "var(--demo-accent)" : isBeauty ? (homepage ? "#e4d4bb" : "#ad6078") : isRetail ? "#866143" : "#916337";
-  const wheelDarkEnd = homepage && !isBeauty && !isRetail ? "var(--demo-deep)" : isBeauty ? (homepage ? "#d2ba92" : "#62304a") : isRetail ? "#563f54" : "#49351e";
-  const businessName = isTravel ? "Bleu Voyages" : isRetail ? "La petite boutique" : isBeauty ? (homepage ? "L’Institut" : "L’atelier beauté") : homepage ? "Le Comptoir" : "Le bistro";
-  const rewardLabel = isTravel ? "un tote bag (exemple fictif)" : isRetail ? "un produit découverte" : isBeauty ? beautyReward?.reward ?? "un soin découverte" : "1 dessert";
+  const wheelDarkStart = isFlorist ? "#b0c1a5" : homepage && !isBeauty && !isRetail ? "var(--demo-accent)" : isBeauty ? (homepage ? "#e4d4bb" : "#ad6078") : isRetail ? "#866143" : "#916337";
+  const wheelDarkEnd = isFlorist ? "#a2b795" : homepage && !isBeauty && !isRetail ? "var(--demo-deep)" : isBeauty ? (homepage ? "#d2ba92" : "#62304a") : isRetail ? "#563f54" : "#49351e";
+  const businessName = isFlorist ? "L’Atelier Floral" : isTravel ? "Bleu Voyages" : isRetail ? "La petite boutique" : isBeauty ? (homepage ? "L’Institut" : "L’atelier beauté") : homepage ? "Le Comptoir" : "Le bistro";
+  const rewardLabel = isFlorist ? "un bouquet" : isTravel ? "un tote bag (exemple fictif)" : isRetail ? "un produit découverte" : isBeauty ? beautyReward?.reward ?? "un soin découverte" : "1 dessert";
   const hasPanel = step !== "intro" && step !== "spinning" && step !== "scratching";
   const stage =
     step === "done" || step === "mail" ? 2 : step === "form" ? 1 : 0;
@@ -240,12 +243,12 @@ export function LandingDemo({
                   data-testid="demo-business-mark"
                   aria-hidden="true"
                 >
-                  {isTravel ? "ae" : isRetail ? "pb" : isBeauty ? (homepage ? "li" : "ab") : homepage ? "lc" : "lb"}
+                  {isFlorist ? "af" : isTravel ? "ae" : isRetail ? "pb" : isBeauty ? (homepage ? "li" : "ab") : homepage ? "lc" : "lb"}
                 </span>
                 <span>
                   {businessName}
                   <small>
-                    {isTravel ? "Agence de voyages" : isRetail ? "Boutique & cadeaux" : isBeauty ? "Institut de beauté" : "Café · restaurant"}
+                    {isFlorist ? "Fleuriste" : isTravel ? "Agence de voyages" : isRetail ? "Boutique & cadeaux" : isBeauty ? "Institut de beauté" : "Café · restaurant"}
                   </small>
                 </span>
               </p>
@@ -463,10 +466,10 @@ export function LandingDemo({
                   ) : (
                     <>
                       <p className={styles.gameTitle}>
-                        {isScratchGame ? <>Une surprise<br />vous attend.</> : isBeauty ? <>Prenez soin<br />de vous.</> : <>Jouez<br />et gagnez.</>}
+                        {isFlorist ? <>JOUEZ &amp;<br />GAGNEZ</> : isScratchGame ? <>Une surprise<br />vous attend.</> : isBeauty ? <>Prenez soin<br />de vous.</> : <>Jouez<br />et gagnez.</>}
                       </p>
                       <p className={styles.gameHint}>
-                        {isScratchGame ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
+                        {isFlorist ? "Tentez de gagner un bouquet et bien d’autres surprises fleuries." : isScratchGame ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
                       </p>
                       {isScratchGame ? step === "scratching" ? <DemoScratchCard onReveal={() => setStep("form")} /> : <div className={styles.scratchGame}>
                         <button ref={playButton} type="button" onClick={beginDemo} className={styles.scratchStart} aria-label="Jouer"><Gift size={54} strokeWidth={1.2} aria-hidden="true" /><span>Jouer</span></button>
@@ -485,8 +488,8 @@ export function LandingDemo({
                           <svg viewBox="0 0 300 300" aria-hidden="true">
                             <defs>
                               <linearGradient id={`${id}-light`} x1="0" y1="0" x2="1" y2="1">
-                                <stop stopColor={homepage && isBeauty ? "#fbf7f0" : homepage && !isRetail && !isTravel ? "#fff0dc" : isBeauty ? "#fff9f5" : "#fffdf5"} />
-                                <stop offset="1" stopColor={homepage && isBeauty ? "#ece2d2" : homepage && !isRetail && !isTravel ? "#edc69c" : isBeauty ? "#f2d6dc" : homepage && !isRetail ? "#e8def5" : "#e7d0a9"} />
+                                <stop stopColor={isFlorist ? "#f6f7f1" : homepage && isBeauty ? "#fbf7f0" : homepage && !isRetail && !isTravel ? "#fff0dc" : isBeauty ? "#fff9f5" : "#fffdf5"} />
+                                <stop offset="1" stopColor={isFlorist ? "#f6f7f1" : homepage && isBeauty ? "#ece2d2" : homepage && !isRetail && !isTravel ? "#edc69c" : isBeauty ? "#f2d6dc" : homepage && !isRetail ? "#e8def5" : "#e7d0a9"} />
                               </linearGradient>
                               <linearGradient id={`${id}-dark`} x1="0" y1="0" x2="1" y2="1">
                                 <stop stopColor={wheelDarkStart} />
@@ -507,7 +510,7 @@ export function LandingDemo({
                                   textAnchor="middle"
                                   dominantBaseline="middle"
                                   transform={`rotate(${index * segmentDegrees + winningSegmentCenterDegrees} 150 150)`}
-                                  fill={homepage && isBeauty ? "#4e3b2d" : segment.dark ? (homepage && !isBeauty && !isRetail && !isTravel ? "#fff7e9" : "#ffffff") : isBeauty ? "#512d3b" : homepage && !isRetail && !isTravel ? "#2d1d19" : "#49351e"}
+                                  fill={isFlorist ? "#254238" : homepage && isBeauty ? "#4e3b2d" : segment.dark ? (homepage && !isBeauty && !isRetail && !isTravel ? "#fff7e9" : "#ffffff") : isBeauty ? "#512d3b" : homepage && !isRetail && !isTravel ? "#2d1d19" : "#49351e"}
                                   fontSize="14"
                                   fontWeight="700"
                                 >
@@ -532,7 +535,7 @@ export function LandingDemo({
                           aria-hidden="true"
                           viewBox="0 0 32 42"
                         >
-                          <path d="M5 3 Q2 3 3 7 L13 36 Q16 42 19 36 L29 7 Q30 3 27 3 Z" fill="currentColor" stroke="#fffaf2" strokeWidth="3" strokeLinejoin="round" />
+                          <path d={isFlorist ? "M16 3 C7 3 4 9 5 15 C6 22 11 31 16 39 C21 31 26 22 27 15 C28 9 25 3 16 3 Z" : "M5 3 Q2 3 3 7 L13 36 Q16 42 19 36 L29 7 Q30 3 27 3 Z"} fill="currentColor" stroke="#fffaf2" strokeWidth="3" strokeLinejoin="round" />
                         </svg>
                         <button
                           ref={playButton}
@@ -548,6 +551,7 @@ export function LandingDemo({
                       </div>}
                     </>
                   )}
+                  {isFlorist && <Link className={styles.floristRules} href="/campaign/reglement">Règlement</Link>}
                   <p className={styles.wheelHint}>
                     {step === "spinning" ? "La roue tourne…" : ""}
                   </p>

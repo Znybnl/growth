@@ -15,8 +15,8 @@ function subscribe(onChange: () => void) {
 
 // Native fragment links preserve attribution and static rendering. Only known
 // editorial IDs can change the simulation; nothing is saved or sent to an API.
-export function DemoExplorer({ sector, compact = false }: { sector?: DemoSector; compact?: boolean }) {
-  const [choice, setChoice] = useState<{ sector: DemoSector; mechanic: "wheel" | "scratch" }>();
+export function DemoExplorer({ sector, compact = false }: { sector?: DemoSector | "florist"; compact?: boolean }) {
+  const [choice, setChoice] = useState<{ sector: DemoSector | "florist"; mechanic: "wheel" | "scratch" }>();
   const [flow, setFlow] = useState<{ scenario: string; stage: 0 | 1 | 2 }>({ scenario: "", stage: 0 });
   const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => "");
   const requested = hash.replace(/^#demo-/, "");
@@ -39,17 +39,17 @@ export function DemoExplorer({ sector, compact = false }: { sector?: DemoSector;
       <div className={styles.homeControls}>
         <header className={styles.homeHeading}>
           <h2>À vous de jouer !</h2>
-          <p>Essayez une roue ou un ticket, puis découvrez votre gain.</p>
+          <p>{sector === "florist" ? "Essayez la roue et découvrez votre surprise fleurie." : "Essayez une roue ou un ticket, puis découvrez votre gain."}</p>
         </header>
         {sectorChoices}
-        <div role="group" aria-label="Type de jeu" className={styles.mechanicChoices}>
+        {sector !== "florist" && <div role="group" aria-label="Type de jeu" className={styles.mechanicChoices}>
           {(["wheel", "scratch"] as const).map(type => (
             <button key={type} type="button" aria-pressed={mechanic === type}
               onClick={() => { setChoice({ sector: variant, mechanic: type }); reportStage(0); }}>
               {type === "wheel" ? "Roue de la fortune" : "Ticket à gratter"}
             </button>
           ))}
-        </div>
+        </div>}
         <aside className={`${styles.homeStory}${stage === 2 ? "" : ` ${styles.homeStoryIntro}`}`} data-testid="demo-context-card" aria-live="polite" aria-atomic="true">
           {stage === 2 ? <>
             <p className={styles.homeStoryEyebrow}>Le parcours de vos clients</p>
