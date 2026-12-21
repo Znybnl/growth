@@ -19,7 +19,7 @@ test("every application page family is explicitly classified; future untracked p
 });
 test("dynamic campaign/redemption identifiers become placeholders, never raw segments", () => {
   for (const template of APPLICATION_ANALYTICS_PAGES) {
-    const path = template.replace(/\[(id|code)\]/g, "private-code@example.test");
+    const path = template.replace(/\[(id|code|scope)\]/g, "private-code@example.test");
     assert.equal(safeApplicationAnalyticsPage(path), template);
     assert.equal(safeApplicationAnalyticsPage(path + "?email=private"), undefined);
     assert.equal(safeApplicationAnalyticsPage(path + "#private"), undefined);
