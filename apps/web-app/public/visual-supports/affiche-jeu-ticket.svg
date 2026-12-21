@@ -117,8 +117,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <rect id="fond" data-color="background" width="635" height="889" fill="#F0EFDF"/>
   <rect id="panneau" data-color="accent" x="37" y="44" width="559" height="716" fill="#D5FA40"/>
 
-  <circle id="logo-background" cx="82" cy="84" r="26" fill="#F0EFDF"/>
-
   <!-- Inclinaison de la ligne de base, sans compression horizontale. -->
   <g id="bloc-titre" transform="translate(317.5 0) skewY(-9.5)">
     <text id="texte-principal" data-color="ink" data-max-width="559" data-max-lines="2"

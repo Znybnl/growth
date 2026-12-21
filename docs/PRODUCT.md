@@ -4,7 +4,7 @@
 
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).
 Le portrait propose la PLV personnalisable, le flyer Poké, le flyer repas,
-l’affiche cadeau, Botanique, Élégance et l’affiche jeu ticket ; le carré propose la PLV personnalisable et le flyer Poké carré.
+l’affiche cadeau, Botanique et l’affiche jeu ticket ; le carré propose la PLV personnalisable et le flyer Poké carré. Élégance est masqué dans la galerie ; ses réglages déjà enregistrés restent lisibles.
 Botanique reprend les feuillages de l’affiche Botanique éditorial et propose un
 texte de bulle personnalisable. Élégance reprend son fond ivoire et champagne.
 Les deux modèles reprennent le pied de page et la zone de logo de l’affiche
@@ -45,7 +45,7 @@ modifiable dans le formulaire. Le marchand peut remplacer
 l’image du flyer repas dans « Image principale » ; son image et son titre restent
 indépendants des autres modèles. Son QR code et la couleur secondaire restent
 inchangés.
-Le logo du jeu est placé automatiquement lorsqu’il est disponible. Les six versions de modèles partagent un même rendu : logo image agrandi de 15 %, recadré dans le médaillon circulaire ; logo texte Impact/Anton en graisse 700, agrandi et sans étirement horizontal. Le QR code
+Le logo du jeu est placé automatiquement lorsqu’il est disponible, sauf sur l’affiche jeu ticket qui ne comporte pas de logo. Les autres modèles partagent un même rendu : logo image agrandi de 15 %, recadré dans le médaillon circulaire ; logo texte Impact/Anton en graisse 700, agrandi et sans étirement horizontal. Le QR code
 renvoie toujours à la page de diffusion du jeu. Les réglages restent séparés
 par format et à côté des paramètres existants du jeu. Modifier la couleur ou
 l’image d’un modèle n’affecte ni les autres modèles ni l’ancien éditeur

@@ -36,6 +36,8 @@ test("l’affiche ticket personnalise son texte, ses couleurs et le QR de la cam
   assert.match(svg, /id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
   assert.doesNotMatch(svg, /À TABLE|id="qr-modules"/);
   assert.match(svg, /LE QR CODE/);
+  const withLogo = buildVisualSupportSvg({ format: "portrait", templateSvg, settings: saved, qrDataUrl, logoText: "Votre enseigne", logoDataUrl: "data:image/png;base64,ZmFrZQ==" });
+  assert.doesNotMatch(withLogo, /id="(?:merchant-logo|logo-image|logo-background)"/);
 });
 
 test("Botanique et Élégance conservent le logo et la bulle est enregistrable", async () => {
@@ -53,7 +55,10 @@ test("Botanique et Élégance conservent le logo et la bulle est enregistrable",
     assert.match(svg, /id="headline-text"[^>]*style="font-size:72px"/);
     assert.match(svg, /id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
     assert.match(svg, /id="footer-bg" x="0" y="938"/);
-    if (id === "affiche-botanique") assert.match(svg, /CADEAU &amp; VOUS/);
+    if (id === "affiche-botanique") {
+      assert.match(svg, /CADEAU &amp; VOUS/);
+      assert.match(svg, /font-size="32" text-anchor="middle"><text id="bubble-1"/);
+    }
   }
 });
 
@@ -148,9 +153,10 @@ test("l’affiche cadeau utilise la zone image du SVG comme emplacement du logo"
   assert.match(svg, /<image id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
 });
 
-test("tous les modèles appliquent la même taille et le même masque aux logos", async () => {
+test("les modèles avec logo appliquent la même taille et le même masque", async () => {
   for (const [format, entries] of Object.entries(VISUAL_SUPPORT_TEMPLATES)) {
     for (const template of entries) {
+      if (template.id === "affiche-jeu-ticket") continue;
       const source = await readFile(new URL(`../../public${template.assetPath}`, import.meta.url), "utf8");
       const base = createDefaultVisualSupportSettings(format, template.id);
       const withText = buildVisualSupportSvg({ format, templateSvg: source, settings: base, qrDataUrl, logoText: "Votre enseigne", plvMeasure: measure });

@@ -12,7 +12,8 @@ test("@visual-1280 affiche ticket : texte, couleurs et export", async ({ page, c
   });
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/dev/visual-supports-proof");
-  await page.getByRole("button", { name: /Page 3 : modèles/ }).click();
+  await page.getByRole("button", { name: /Page 2 : modèles/ }).click();
+  await page.getByRole("button", { name: "Sélectionner le modèle Affiche jeu ticket" }).click();
   await expect(page.getByRole("button", { name: "Sélectionner le modèle Affiche jeu ticket" })).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Texte du bas").fill("UN REPAS OFFERT\nET DES CADEAUX");
   await page.getByLabel("Couleur principale").fill("#123456");
@@ -31,8 +32,8 @@ test("@visual-1280 affiche ticket : texte, couleurs et export", async ({ page, c
   await page.getByRole("button", { name: "Télécharger le PNG" }).click();
   expect((await download).suggestedFilename()).toContain("1024x1453.png");
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.getByRole("button", { name: /Page 2 : modèles/ }).click();
-  await page.getByRole("button", { name: /Page 3 : modèles/ }).click();
+  await page.getByRole("button", { name: "Sélectionner le modèle Botanique" }).click();
+  await page.getByRole("button", { name: "Sélectionner le modèle Affiche jeu ticket" }).click();
   await expect(page.getByLabel("Texte du bas")).toHaveValue("UN REPAS OFFERT\nET DES CADEAUX");
   await expect(page.getByLabel("Couleur secondaire")).toHaveValue("#e3ef95");
 });

@@ -107,11 +107,12 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const dimensions = VISUAL_SUPPORT_FORMATS[format];
   const templates = VISUAL_SUPPORT_TEMPLATES[format];
   const selectedTemplate = templates.find((template) => template.id === settings.templateId) ?? templates[0]!;
-  const selectedTemplateIndex = templates.findIndex((template) => template.id === selectedTemplate.id);
+  const selectableTemplates = templates.filter((template) => template.id !== "affiche-elegance");
+  const selectedTemplateIndex = Math.max(0, selectableTemplates.findIndex((template) => template.id === selectedTemplate.id));
   const portraitModelsPerPage = 3;
-  const portraitPageCount = Math.ceil(templates.length / portraitModelsPerPage);
+  const portraitPageCount = Math.ceil(selectableTemplates.length / portraitModelsPerPage);
   const currentPortraitPage = Math.floor(selectedTemplateIndex / portraitModelsPerPage);
-  const visiblePortraitTemplates = templates.slice(
+  const visiblePortraitTemplates = selectableTemplates.slice(
     currentPortraitPage * portraitModelsPerPage,
     (currentPortraitPage + 1) * portraitModelsPerPage,
   );
@@ -138,7 +139,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     !isUploadingImage;
 
   const svg = useMemo(() => {
-    if (!templateSvg || !qrDataUrl || (settings.templateId === "plv-personnalisable" && !plvFontReady) || logoPending || (selectedTemplate.supportsImageCustomization && customImagePending) || isUploadingImage) return null;
+    if (!templateSvg || !qrDataUrl || (settings.templateId === "plv-personnalisable" && !plvFontReady) || (settings.templateId !== "affiche-jeu-ticket" && logoPending) || (selectedTemplate.supportsImageCustomization && customImagePending) || isUploadingImage) return null;
     return buildVisualSupportSvg({
       format,
       templateSvg,
@@ -422,7 +423,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   }
 
   function choosePortraitPage(page: number) {
-    const firstTemplate = templates[page * portraitModelsPerPage];
+    const firstTemplate = selectableTemplates[page * portraitModelsPerPage];
     if (firstTemplate) chooseTemplate(firstTemplate.id);
   }
 
@@ -512,13 +513,13 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
                 {Array.from({ length: portraitPageCount }, (_unused, page) => {
                   const current = currentPortraitPage === page;
                   const firstModel = page * portraitModelsPerPage + 1;
-                  const lastModel = Math.min(firstModel + portraitModelsPerPage - 1, templates.length);
+                  const lastModel = Math.min(firstModel + portraitModelsPerPage - 1, selectableTemplates.length);
                   return <button key={page} type="button" onClick={() => choosePortraitPage(page)} aria-label={`Page ${page + 1} : modèles ${firstModel} à ${lastModel}`} aria-pressed={current} className="group flex size-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine">
                     <span className={current ? "h-2.5 w-6 rounded-full bg-aubergine transition-all duration-200" : "h-2.5 w-2.5 rounded-full bg-[#d6d3dc] transition-all duration-200 group-hover:bg-[#a879b3]"} />
                   </button>;
                 })}
               </div>
-              <p className="sr-only" aria-live="polite">{selectedTemplate.label}, modèle {templates.findIndex((template) => template.id === selectedTemplate.id) + 1} sur {templates.length}</p>
+              <p className="sr-only" aria-live="polite">{selectedTemplate.label}{selectableTemplates.some((template) => template.id === selectedTemplate.id) ? `, modèle ${selectedTemplateIndex + 1} sur ${selectableTemplates.length}` : ", modèle masqué"}</p>
             </div> : <div role="group" aria-label="Sélection du modèle" className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
               {templates.map((template) => renderModelCard(template))}
             </div>}

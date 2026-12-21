@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 
-test("@visual-1280 modèles Botanique et Élégance : personnalisation et export", async ({ page, context, baseURL }, info) => {
+test("@visual-1280 modèles Botanique et cadeau : personnalisation et export", async ({ page, context, baseURL }, info) => {
   await rejectAnalyticsForVisualTests(context, baseURL!);
   let saved: Record<string, unknown> | undefined;
   await page.route("**/api/**", async (route) => {
@@ -13,6 +13,7 @@ test("@visual-1280 modèles Botanique et Élégance : personnalisation et export
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/dev/visual-supports-proof");
   await page.getByRole("button", { name: /Page 2 : modèles/ }).click();
+  await expect(page.getByRole("button", { name: "Sélectionner le modèle Élégance" })).toHaveCount(0);
   await page.getByRole("button", { name: "Sélectionner le modèle Affiche cadeau" }).click();
   await expect(page.getByRole("button", { name: "Télécharger le PNG" })).toBeEnabled({ timeout: 20000 });
   await page.getByRole("heading", { name: "Personnalisation" }).scrollIntoViewIfNeeded();
@@ -22,7 +23,7 @@ test("@visual-1280 modèles Botanique et Élégance : personnalisation et export
   await assertNoPageOverflow(page);
   await page.screenshot({ path: info.outputPath("modele-cadeau-mobile.png"), animations: "disabled" });
   await page.setViewportSize({ width: 1280, height: 720 });
-  for (const name of ["Botanique", "Élégance"]) {
+  for (const name of ["Botanique"]) {
     await page.getByRole("button", { name: `Sélectionner le modèle ${name}` }).click();
     await expect(page.getByTestId("visual-support-preview")).toBeVisible({ timeout: 20000 });
     await expect(page.getByRole("button", { name: "Télécharger le PNG" })).toBeEnabled({ timeout: 20000 });

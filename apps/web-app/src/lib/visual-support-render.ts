@@ -494,11 +494,11 @@ export function buildVisualSupportSvg(input: {
       const bubbleLines = lines(input.settings.bubbleText ?? "De jolis\ncadeaux\nà gagner !", 3);
       for (let index = 0; index < 3; index += 1) {
         const id = `bubble-${index + 1}`;
-        svg = replaceAutoWrappedTextElement(svg, id, bubbleLines[index] ?? "", 695 + (index - (bubbleLines.length - 1) / 2) * 28, 23, 190);
+        svg = replaceAutoWrappedTextElement(svg, id, bubbleLines[index] ?? "", 695 + (index - (bubbleLines.length - 1) / 2) * 36, 32, 190);
       }
     }
   }
-  svg = setLogo(svg, input.logoDataUrl, input.logoText, 1.15);
+  if (!isTicketPoster) svg = setLogo(svg, input.logoDataUrl, input.logoText, 1.15);
   svg = setQrCode(svg, input.qrDataUrl, input.settings.templateId === "plv-personnalisable" ? 12 : 5);
   return svg;
 }
