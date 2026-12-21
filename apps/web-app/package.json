@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:team-policy": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/team-access-policy.test.mjs src/lib/team-invitation-policy.test.mjs",
+    "test:team-invitations-sql": "node --test src/lib/team-invitations-sql.test.mjs",
+    "test:team-access-server": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/team-access-server.test.mjs",
+    "test:team-concurrency-local": "node scripts/team-concurrency-local.mjs",
     "test:contacts": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/customer-scope-context.test.mjs src/lib/customer-scope-policy.test.mjs src/lib/contacts-query.test.mjs src/lib/contacts-export.test.mjs src/lib/contacts-list-sql.test.mjs src/lib/contacts-routes-integration.test.mjs",
     "test:contacts-concurrency-local": "node scripts/contacts-concurrency-local.mjs",
     "test:customer-scope": "node --experimental-strip-types --test src/lib/customer-scope-policy.test.mjs",

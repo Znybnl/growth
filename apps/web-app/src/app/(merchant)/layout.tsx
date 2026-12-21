@@ -26,6 +26,7 @@ export default async function MerchantLayout({
       activeLocationId={session.activeLocationId}
       isSaasAdmin={isSaasAdminEmail(session.user.email)}
       contactsVisible={Boolean(await resolveContactsContext("contacts_read"))}
+      teamVisible={process.env.OKADO_TEAMS_ENABLED === "true" && ["owner", "admin"].includes(session.user.role ?? "")}
     >
       <BetaReplayBoundary subject={`${session.user.merchantId}:${session.user.id}`} />
       {children}

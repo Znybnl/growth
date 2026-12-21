@@ -91,6 +91,10 @@ export const OPERATIONAL_API_ROUTES = [
   "/api/public/redeem/[code]/qr",
   "/api/stripe/checkout-session",
   "/api/stripe/portal-session",
+  "/api/team",
+  "/api/team/confirm",
+  "/api/team/session",
+  "/api/team/verify-email",
   "/api/webhooks/resend",
   "/api/webhooks/stripe"
 ] as const;

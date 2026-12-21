@@ -139,6 +139,11 @@ jobs:
         run: npm run test:crm-contacts-sql -w @okado/web-app
       - name: Test merchant Contacts
         run: npm run test:contacts -w @okado/web-app
+      - name: Test team access and invitations
+        run: |
+          npm run test:team-policy -w @okado/web-app
+          npm run test:team-invitations-sql -w @okado/web-app
+          npm run test:team-access-server -w @okado/web-app
       - name: Test CRM consent SQL
         run: npm run test:crm-consent-sql -w @okado/web-app
       - name: Test CRM history simulation

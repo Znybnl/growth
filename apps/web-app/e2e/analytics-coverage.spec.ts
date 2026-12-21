@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { gunzipSync } from "node:zlib";
-import { APPLICATION_ANALYTICS_PAGES } from "../src/lib/analytics-routes";
+import { APPLICATION_ANALYTICS_PAGES, isTeamInvitationPage } from "../src/lib/analytics-routes";
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 import { selectWizardStep } from "./helpers/wizard-step";
 import { captureVisualAt1280 } from "./helpers/visual-1280";
@@ -51,7 +51,7 @@ test("measured page families have safe SDK pageviews; game previews are excluded
     if (template.startsWith("/campaign/")) continue;
     // The recovery route belongs to the closed registry, but before_send
     // intentionally drops its pageviews because the URL can contain a token.
-    if (template === "/reinitialiser-mot-de-passe") continue;
+    if (template === "/reinitialiser-mot-de-passe" || isTeamInvitationPage(template)) continue;
     const before = events(page, "$pageview").length;
     const path = template.replace(/\[(id|code)\]/g, "private-entity@example.test");
     await page.evaluate(path => window.history.pushState({}, "", path + "?email=private-email@example.test&previewToken=private-token#private-fragment"), path);
@@ -60,6 +60,13 @@ test("measured page families have safe SDK pageviews; game previews are excluded
   }
   const payloads = JSON.stringify(events(page, "$pageview"));
   expect(payloads).not.toMatch(/private-entity|private-email|private-token|private-fragment/);
+  for (const path of ["/team/accept", "/team/verified"]) {
+    const before = events(page, "$pageview").length;
+    await page.evaluate(path => window.history.pushState({}, "", path + "#private-token"), path);
+    await page.waitForTimeout(1200);
+    expect(events(page, "$pageview")).toHaveLength(before);
+    expect(JSON.stringify(events(page, "$pageview"))).not.toMatch(/private-token|team\/accept|team\/verified/);
+  }
   const beforeRecovery = events(page, "$pageview").length;
   await page.evaluate(() => window.history.pushState({}, "", "/reinitialiser-mot-de-passe?email=private-email@example.test#token_hash=private-token"));
   await page.waitForTimeout(1200);
