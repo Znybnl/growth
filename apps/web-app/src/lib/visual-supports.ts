@@ -182,10 +182,11 @@ export function wrapVisualSupportHeadline(
   value: string,
   format: VisualSupportFormat,
   templateId?: VisualSupportTemplateId,
+  editorialFontSize?: number,
 ) {
   const isEditorialPoster = templateId === "affiche-botanique" || templateId === "affiche-elegance";
   const isGiftPoster = templateId === "affiche-cadeau-v9" || isEditorialPoster;
-  const fontSize = isEditorialPoster ? 60 : isGiftPoster ? 92 : format === "square" ? 96 : 125;
+  const fontSize = isEditorialPoster ? editorialFontSize ?? getEditorialHeadlineFontSize(value, format, templateId) : isGiftPoster ? 92 : format === "square" ? 96 : 125;
   const letterSpacing = templateId === "plv-personnalisable" ? 0 : -2;
   const maxWidth = isEditorialPoster ? 560 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.95;
   const glyphWidths: Record<string, number> = {
@@ -236,6 +237,14 @@ export function wrapVisualSupportHeadline(
   }
 
   return wrapped;
+}
+
+/** Enlarge the default title while keeping previously saved longer titles visible. */
+export function getEditorialHeadlineFontSize(value: string, format: VisualSupportFormat, templateId: VisualSupportTemplateId) {
+  for (let size = 72; size > 40; size -= 2) {
+    if (wrapVisualSupportHeadline(value, format, templateId, size).length <= 3) return size;
+  }
+  return 40;
 }
 
 function normalizeHeadline(

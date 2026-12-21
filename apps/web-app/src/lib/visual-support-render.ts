@@ -1,6 +1,6 @@
 import { createPlvCanvasMeasure, layoutPlvText, PLV_FONT, PLV_WEIGHT, PLV_MARGIN, PLV_LINE_HEIGHT, type Measure } from "@/lib/plv-typographie";
 import type { VisualSupportSettings } from "@/lib/types";
-import { VISUAL_SUPPORT_FORMATS, wrapVisualSupportHeadline } from "@/lib/visual-supports";
+import { getEditorialHeadlineFontSize, VISUAL_SUPPORT_FORMATS, wrapVisualSupportHeadline } from "@/lib/visual-supports";
 
 function escapeXml(value: string) {
   return value
@@ -230,11 +230,12 @@ function setHeadline(svg: string, settings: VisualSupportSettings, format: "port
     : lines(settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   const headlineIds = ["headline-1", "headline-2", "headline-3"].filter((id) => hasText(svg, id));
   const baselineValues = headlineIds.map((id) => templateY(svg, id)).filter((value): value is number => value !== null);
-  const fontSize = isEditorialPoster ? 60 : isGiftPoster ? 92 : autoWrapHeadline ? format === "square" ? 96 : 125 : isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
+  const fontSize = isEditorialPoster ? getEditorialHeadlineFontSize(settings.headline, format, settings.templateId) : isGiftPoster ? 92 : autoWrapHeadline ? format === "square" ? 96 : 125 : isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
+  if (isEditorialPoster) svg = svg.replace(/(<g id="headline-text"[^>]*)(>)/, `$1 style="font-size:${fontSize}px"$2`);
   const baseLineCenter = baselineValues.length
     ? baselineValues.reduce((total, baseline) => total + baseline, 0) / baselineValues.length
     : 0;
-  const baseLineHeight = isEditorialPoster ? 64 : isGiftPoster ? 92 : fontSize * 0.94;
+  const baseLineHeight = isEditorialPoster ? fontSize * 1.06 : isGiftPoster ? 92 : fontSize * 0.94;
   const baselines = autoWrapHeadline
     ? headlineLines.map((_line, index) => baseLineCenter + (index - (headlineLines.length - 1) / 2) * baseLineHeight)
     : positionsForLineCount(baselineValues, headlineLines.length);

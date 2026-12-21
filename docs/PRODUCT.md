@@ -7,8 +7,10 @@ Le portrait propose la PLV personnalisable, le flyer Poké, le flyer repas,
 l’affiche cadeau, Botanique et Élégance ; le carré propose la PLV personnalisable et le flyer Poké carré.
 Botanique reprend les feuillages de l’affiche Botanique éditorial et propose un
 texte de bulle personnalisable. Élégance reprend son fond ivoire et champagne.
-Les deux modèles reprennent le pied de page, la zone de logo et le QR de
-l’affiche cadeau, avec une typographie à empattements et des couleurs distinctes.
+Les deux modèles reprennent le pied de page et la zone de logo de l’affiche
+cadeau, avec une typographie à empattements agrandie et des couleurs distinctes.
+Le QR de Botanique est centré ; celui d’Élégance est aligné à gauche. Le titre
+de l’affiche cadeau est centré.
 Les modèles portrait se parcourent par pages de trois dans un carrousel ; les
 points permettent de passer d’une page à l’autre. Les miniatures gardent le
 dimensionnement de la grille précédente et s’adaptent à l’espace disponible.

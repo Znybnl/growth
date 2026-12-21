@@ -13,6 +13,15 @@ test("@visual-1280 modèles Botanique et Élégance : personnalisation et export
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/dev/visual-supports-proof");
   await page.getByRole("button", { name: /Page 2 : modèles/ }).click();
+  await page.getByRole("button", { name: "Sélectionner le modèle Affiche cadeau" }).click();
+  await expect(page.getByRole("button", { name: "Télécharger le PNG" })).toBeEnabled({ timeout: 20000 });
+  await page.getByRole("heading", { name: "Personnalisation" }).scrollIntoViewIfNeeded();
+  await captureVisualAt1280(page, info, "modele-cadeau");
+  await captureVisualAt1280(page, info, "modele-cadeau-dense", 600);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await assertNoPageOverflow(page);
+  await page.screenshot({ path: info.outputPath("modele-cadeau-mobile.png"), animations: "disabled" });
+  await page.setViewportSize({ width: 1280, height: 720 });
   for (const name of ["Botanique", "Élégance"]) {
     await page.getByRole("button", { name: `Sélectionner le modèle ${name}` }).click();
     await expect(page.getByTestId("visual-support-preview")).toBeVisible({ timeout: 20000 });
