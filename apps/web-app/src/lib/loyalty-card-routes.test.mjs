@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import test from "node:test";
+import vm from "node:vm";
+import ts from "typescript";
+const require = createRequire(import.meta.url);
+const { NextRequest } = require("next/server");
+const scope = "00000000-0000-4000-8000-000000000001";
+
+test("card route refuses disabled, invalid and unauthenticated requests before returning any card", async () => {
+  let enabled = false, calls = 0;
+  const dependencies = {
+    "@/lib/loyalty-identity-server": { loyaltyEnabled: () => enabled },
+    "@/lib/loyalty-identity-service": { isLoyaltyScope: value => value === scope },
+    "@/lib/loyalty-card-server": { readLoyaltyCard: async (s, token) => { calls++; return s === scope && token === "valid" ? { reconnect: false, programs: [] } : null; } },
+  };
+  const mod = { exports: {} };
+  const source = ts.transpileModule(readFileSync(new URL("../app/api/loyalty/card/route.ts", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  vm.runInNewContext(source, { module: mod, exports: mod.exports, process: { env: { NODE_ENV: "test" } }, require: name => dependencies[name] ?? require(name) });
+  const get = (s, cookie = "") => mod.exports.GET(new NextRequest(`http://localhost/api/loyalty/card?scope=${s}`, { headers: { cookie } }));
+  assert.equal((await get(scope, "okado-loyalty=valid")).status, 404); assert.equal(calls, 0);
+  enabled = true;
+  assert.equal((await get("bad")).status, 401); assert.equal(calls, 0);
+  assert.equal((await get(scope)).status, 401);
+  const response = await get(scope, "okado-loyalty=valid");
+  assert.equal(response.status, 200); assert.match(response.headers.get("cache-control"), /no-store/);
+});
+
+test("loyalty page refuses access when the flag is disabled", async () => {
+  let scopeChecks = 0;
+  const dependencies = {
+    "next/navigation": { notFound: () => { throw new Error("NOT_FOUND"); } },
+    "@/lib/loyalty-identity-server": { loyaltyEnabled: () => false },
+    "@/lib/loyalty-identity-service": { isLoyaltyScope: () => { scopeChecks++; return true; } },
+    "./loyalty-login": { LoyaltyLogin: () => null },
+  };
+  const mod = { exports: {} };
+  const source = ts.transpileModule(readFileSync(new URL("../app/fidelite/[scope]/page.tsx", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  vm.runInNewContext(source, { module: mod, exports: mod.exports, require: name => dependencies[name] ?? require(name) });
+  await assert.rejects(() => mod.exports.default({ params: Promise.resolve({ scope }) }), /NOT_FOUND/);
+  assert.equal(scopeChecks, 0);
+});

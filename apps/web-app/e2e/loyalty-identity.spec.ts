@@ -26,7 +26,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
     await expect(page.getByRole("status")).toContainText("Code invalide");
     await page.getByLabel("Code à 6 chiffres").fill("123456");
     await page.getByRole("button", { name: "Vérifier mon code" }).click();
-    await expect(page.getByRole("heading", { name: "Vous êtes connecté" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Votre carte de fidélité" })).toBeVisible();
     await page.getByRole("button", { name: "Se déconnecter" }).click();
     await expect(page.getByRole("heading", { name: "Retrouvez vos avantages" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
