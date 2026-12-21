@@ -1,0 +1,63 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
+const file = path => new URL(`../../../../${path}`, import.meta.url);
+
+test('agrégats SQL : périodes, périmètres, unicité et autorisations', async () => {
+ const db=new PGlite({extensions:{btree_gist}});
+ try {
+  await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+    create table merchant_workspaces(id text primary key);
+    create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id),location_status text,company_name text);
+    create table merchant_workspace_memberships(id text primary key,workspace_id text,merchant_user_id text,status text,role text);
+    create table merchant_membership_locations(membership_id text,merchant_id text);
+    insert into merchant_workspaces values ('wa'),('wb');
+    insert into merchants values ('a','wa','active','A'),('b','wa','active','B'),('z','wb','active','Z');
+    insert into merchant_workspace_memberships values ('m','wa','u','active','analyst'),('n','wa','partial','active','manager'),('c','wa','cashier','active','cashier'),('other','wb','v','active','owner');
+    insert into merchant_membership_locations values ('m','a'),('m','b'),('n','a'),('c','a'),('c','b'),('other','z');`);
+  for(const name of ['20261219170000_customer_scope_foundation_1022.sql','20261220170000_crm_contacts_1033.sql','20261222100000_loyalty_1051.sql']) await db.exec(await readFile(file(`supabase/migrations/${name}`),'utf8'));
+  const check=async path => { const result=await db.exec(await readFile(file(path),'utf8')); assert.ok(Object.values(result[0].rows[0]).every(Boolean),path); };
+  await check('scripts/precheck-loyalty-statistics-1063.sql');
+  await db.exec(await readFile(file('supabase/migrations/20261224140000_loyalty_statistics_1063.sql'),'utf8'));
+  await check('scripts/check-loyalty-statistics-1063.sql');
+  const scope=(await db.query(`insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wa','A','A','active',now()) returning id`)).rows[0].id;
+  const otherScope=(await db.query(`insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wb','Z','Z','active',now()) returning id`)).rows[0].id;
+  await db.query(`insert into customer_scope_locations(workspace_id,scope_id,location_id,valid_from) values ('wa',$1,'a','2020-01-01'),('wa',$1,'b','2020-01-01'),('wb',$2,'z','2020-01-01')`,[scope,otherScope]);
+  const program=(await db.query(`insert into loyalty_programs_1051(workspace_id,scope_id,active,threshold,reward_terms) values ('wa',$1,true,10,'{}') returning id`,[scope])).rows[0].id;
+  const p2=(await db.query(`insert into loyalty_programs_1051(workspace_id,scope_id,active,threshold,reward_terms) values ('wa',$1,true,10,'{}') returning id`,[scope])).rows[0].id;
+  await db.query(`insert into loyalty_program_sites_1051(workspace_id,scope_id,program_id,location_id,active) values ('wa',$1,$2,'a',true),('wa',$1,$2,'b',true),('wa',$1,$3,'a',false)`,[scope,program,p2]);
+  const contacts=[];
+  for(let i=0;i<3;i++) contacts.push((await db.query(`insert into crm_contacts(workspace_id,scope_id) values ('wa',$1) returning id`,[scope])).rows[0].id);
+  const stamp=async(c,site,key,date,p=program)=>{
+   await db.query(`select loyalty_stamp_1051('wa',$1,$2,$3,$4,$5)`,[scope,p,c,site,key]);
+   await db.query(`update loyalty_stamps_1051 set created_at=$1 where action_key=$2`,[date,key]);
+  };
+  const stats=async({user='u',workspace='wa',anchor='a',s=scope,start='2026-01-01T00:00:00Z',end='2026-02-01T00:00:00Z',p=program,sites=null}={}) => (await db.query(`select loyalty_statistics_1063($1,$2,$3,$4,$5,$6,$7,$8) result`,[user,workspace,anchor,s,start,end,p,sites])).rows[0].result;
+  assert.deepEqual(await stats(),{stamps:0,activeClients:0,newClients:0});
+  await stamp(contacts[0],'a','old','2025-12-31T23:59:59Z');
+  await stamp(contacts[0],'a','one','2026-01-01T00:00:00Z');
+  await stamp(contacts[0],'b','two','2026-01-02T00:00:00Z');
+  await stamp(contacts[1],'b','three','2026-01-03T00:00:00Z');
+  await stamp(contacts[2],'a','end','2026-02-01T00:00:00Z');
+  await db.query(`select loyalty_stamp_1051('wa',$1,$2,$3,'b','three')`,[scope,program,contacts[1]]);
+  assert.deepEqual(await stats(),{stamps:3,activeClients:2,newClients:1});
+  assert.deepEqual(await stats({sites:['a']}),{stamps:1,activeClients:1,newClients:0});
+  assert.deepEqual(await stats({sites:['b']}),{stamps:2,activeClients:2,newClients:1});
+  assert.deepEqual(await stats({sites:['a','b']}),{stamps:3,activeClients:2,newClients:1});
+  assert.deepEqual(await stats({p:p2}),{stamps:0,activeClients:0,newClients:0});
+  assert.deepEqual(await stats({start:'2026-02-01T00:00:00Z',end:'2026-02-02T00:00:00Z'}),{stamps:1,activeClients:1,newClients:1});
+  assert.equal(await stats({user:'partial'}),null);
+  assert.equal(await stats({user:'cashier'}),null);
+  assert.equal(await stats({workspace:'wb',s:otherScope}),null);
+  await assert.rejects(()=>stats({sites:['z']}),/invalid sites/);
+  await assert.rejects(()=>stats({start:'2026-02-01T00:00:00Z',end:'2026-01-01T00:00:00Z'}),/invalid period/);
+  const grants=(await db.query(`select has_function_privilege('anon','public.loyalty_statistics_1063(text,text,text,uuid,timestamptz,timestamptz,uuid,text[])','execute') anon, has_function_privilege('authenticated','public.loyalty_statistics_1063(text,text,text,uuid,timestamptz,timestamptz,uuid,text[])','execute') authenticated, has_function_privilege('service_role','public.loyalty_statistics_1063(text,text,text,uuid,timestamptz,timestamptz,uuid,text[])','execute') service`)).rows[0];
+  assert.deepEqual(grants,{anon:false,authenticated:false,service:true});
+  await db.query(`insert into loyalty_stamps_1051(workspace_id,scope_id,program_id,contact_id,cycle_id,location_id,action_key,created_at) select 'wa',$1,$2,$3,c.id,'a','bulk-' || n,'2026-01-15'::timestamptz from loyalty_cycles_1051 c cross join generate_series(1,10000) n where c.contact_id=$3 and c.program_id=$2 limit 10000`,[scope,program,contacts[0]]);
+  assert.deepEqual(await stats(),{stamps:10003,activeClients:2,newClients:1});
+  await db.exec(await readFile(file('supabase/rollback/20261224140000_loyalty_statistics_1063.sql'),'utf8'));
+  assert.equal((await db.query(`select to_regprocedure('public.loyalty_statistics_1063(text,text,text,uuid,timestamptz,timestamptz,uuid,text[])') is null gone`)).rows[0].gone,true);
+ } finally { await db.close(); }
+});

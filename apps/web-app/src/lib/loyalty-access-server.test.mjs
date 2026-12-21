@@ -35,6 +35,23 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
   '@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>null},
  },env);
  const repo=load('./loyalty-repository.ts',{'@/lib/loyalty-scope-server':resolver,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
+ const statistics=load('./loyalty-statistics-server.ts',{'@/lib/loyalty-scope-server':resolver,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
+ const filter={start:'2026-01-01T00:00:00Z',end:'2026-02-01T00:00:00Z',programId:null,locationIds:null};
+ let initialCalls=state.calls;
+ assert.equal(await statistics.readLoyaltyStatistics(filter),null);
+ assert.equal(state.calls,initialCalls);
+ env.OKADO_CUSTOMER_STATISTICS_ENABLED='true';
+ for (const role of ['owner','admin','manager','analyst']) {
+  state.role=role; assert.ok(await statistics.readLoyaltyStatistics(filter));
+ }
+ state.role='cashier'; assert.equal(await statistics.readLoyaltyStatistics(filter),null);
+ state.role='owner'; state.verified=false; assert.equal(await statistics.readLoyaltyStatistics(filter),null);
+ state.verified=true; state.status='suspended'; assert.equal(await statistics.readLoyaltyStatistics(filter),null);
+ state.status='active'; state.role='owner';
+ env.OKADO_LOYALTY_ENABLED='false'; initialCalls=state.calls;
+ assert.equal(await statistics.readLoyaltyStatistics(filter),null);
+ assert.equal(state.calls,initialCalls);
+ env.OKADO_LOYALTY_ENABLED='true';
  const value={threshold:10,reward:'Café',conditions:'',locationIds:['a']};
  assert.ok(await repo.saveLoyaltyProgram(value,null));
  state.role='manager'; assert.equal(await repo.saveLoyaltyProgram(value,null),null);

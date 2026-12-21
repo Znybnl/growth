@@ -7,13 +7,13 @@ import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 import { getVerifiedTeamMerchantUserId } from "@/lib/team-identity-server";
 
 type ScopeContext = { workspaceId: string; locationId: string; scopeId: string; userId: string };
-type LoyaltyCapability = "loyalty_configure" | "loyalty_card_read" | "loyalty_stamp" | "loyalty_reward_validate";
+type LoyaltyCapability = "loyalty_configure" | "loyalty_card_read" | "loyalty_stamp" | "loyalty_reward_validate" | "statistics_aggregate_read";
 
 /** Resolve selectors only from the verified session and authoritative database rows.
  * No result or permission is cached across requests. Fail closed on partial reads.
  */
 export async function resolveLoyaltyContext(capability: LoyaltyCapability = "loyalty_configure"): Promise<ScopeContext | null> {
-  if (process.env.OKADO_LOYALTY_ENABLED !== "true") return null;
+  if (process.env.OKADO_LOYALTY_ENABLED !== "true" || (capability === "statistics_aggregate_read" && process.env.OKADO_CUSTOMER_STATISTICS_ENABLED !== "true")) return null;
   try {
     const session = await getAuthenticatedSession();
     const workspaceId = session?.workspace?.id;
@@ -58,7 +58,7 @@ export async function resolveLoyaltyContext(capability: LoyaltyCapability = "loy
         membership: { userId: membership.data.merchant_user_id, workspaceId: membership.data.workspace_id, role: membership.data.role, status: membership.data.status },
         location: { id: location.data.id, workspaceId: location.data.workspace_id, status: location.data.location_status, memberAuthorized: authorizedLocationIds.includes(locationId) },
         scope: { id: scope.data.id, workspaceId: scope.data.workspace_id, status: scope.data.status, locationIds: scopeLocationIds },
-    }, { loyalty: true });
+    }, { loyalty: true, statistics: true });
     return allowed ? { workspaceId, locationId, scopeId, userId } : null;
   } catch {
     return null;

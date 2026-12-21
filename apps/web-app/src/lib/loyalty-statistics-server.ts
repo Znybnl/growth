@@ -1,0 +1,18 @@
+import "server-only";
+import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
+import { getSupabaseAdmin } from "@/lib/supabase";
+
+export type LoyaltyStatistics = { stamps: number; activeClients: number; newClients: number };
+export type LoyaltyStatisticsFilter = { start: string; end: string; programId: string | null; locationIds: string[] | null };
+
+/** No selectors for workspace, scope, user or active location come from the caller. */
+export async function readLoyaltyStatistics(filter: LoyaltyStatisticsFilter): Promise<LoyaltyStatistics | null> {
+  const context = await resolveLoyaltyContext("statistics_aggregate_read");
+  if (!context) return null;
+  const { data, error } = await getSupabaseAdmin().rpc("loyalty_statistics_1063", {
+    p_user: context.userId, p_workspace: context.workspaceId, p_location: context.locationId, p_scope: context.scopeId,
+    p_start: filter.start, p_end: filter.end, p_program: filter.programId, p_sites: filter.locationIds,
+  });
+  if (error) throw new Error("Lecture des statistiques de fidélité indisponible.");
+  return data as LoyaltyStatistics | null;
+}
