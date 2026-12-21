@@ -13,6 +13,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
       if (body.action === "verify" && body.code !== "123456") return route.fulfill({ status: 400, json: { error: "Code invalide ou expiré." } });
       return route.fulfill({ json: { authenticated: body.action === "verify" } });
     });
+    await page.route("**/api/loyalty/card**", route => route.fulfill({ json: { reconnect: false, programs: [] } }));
     await page.goto("/fidelite/00000000-0000-4000-8000-000000000001");
     await expect(page.getByRole("heading", { name: "Retrouvez vos avantages" })).toBeVisible();
     await page.getByLabel("Adresse e-mail").fill("client@example.test");
