@@ -11,7 +11,7 @@ test('loyalty registry: frozen cycle, idempotency, scope and privileges', async 
     create table merchant_workspaces(id text primary key);
     create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id));
     insert into merchant_workspaces values ('wa'),('wb'); insert into merchants values ('a','wa'),('b','wb');`);
-  for (const migration of ['20261219170000_customer_scope_foundation_1022.sql','20261220170000_crm_contacts_1033.sql','20261221180000_loyalty_1051.sql']) await db.exec(await readFile(file(`supabase/migrations/${migration}`),'utf8'));
+  for (const migration of ['20261219170000_customer_scope_foundation_1022.sql','20261220170000_crm_contacts_1033.sql','20261222100000_loyalty_1051.sql']) await db.exec(await readFile(file(`supabase/migrations/${migration}`),'utf8'));
   const a=(await db.query(`insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wa','A','A','active',now()) returning id`)).rows[0].id;
   const b=(await db.query(`insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wb','B','B','active',now()) returning id`)).rows[0].id;
   await db.query(`insert into customer_scope_locations(workspace_id,scope_id,location_id,valid_from) values ('wa',$1,'a',now()),('wb',$2,'b',now())`,[a,b]);
@@ -45,7 +45,7 @@ test('loyalty registry: frozen cycle, idempotency, scope and privileges', async 
   await db.exec('set role service_role');
   await assert.rejects(()=>db.query(`delete from loyalty_rewards_1051`),{code:'42501'});
   await db.exec('reset role');
-  const rollback=await readFile(file('supabase/rollback/20261221180000_loyalty_1051.sql'),'utf8');
+  const rollback=await readFile(file('supabase/rollback/20261222100000_loyalty_1051.sql'),'utf8');
   await assert.rejects(()=>db.exec(rollback),/Rollback refusé/);
   await db.exec('rollback');
   await db.exec('delete from loyalty_rewards_1051; delete from loyalty_stamps_1051; delete from loyalty_cycles_1051; delete from loyalty_program_sites_1051; delete from loyalty_programs_1051');

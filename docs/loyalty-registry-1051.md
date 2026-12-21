@@ -8,4 +8,4 @@ Le rollback SQL refuse toute suppression si des données existent ; après créa
 
 La clé d'action doit être produite par une source autorisée et stable : deux clés différentes pour la même action physique ne peuvent pas être reconnues comme des doublons par le registre. Aucun flux de caisse ni contrôle d'éligibilité métier n'est exposé par ce lot.
 
-La preuve PGlite couvre les contraintes, les rejeux séquentiels, les scopes, les droits et le rollback. Elle ne démontre pas les courses entre sessions PostgreSQL ; une recette concurrente sur instance locale jetable est nécessaire avant validation de la PR.
+La preuve PGlite couvre les contraintes, les rejeux séquentiels, les scopes, les droits et le rollback. Le script `apps/web-app/scripts/loyalty-concurrency-local.mjs` lance aussi PostgreSQL 17 local jetable et vérifie le verrouillage de deux sessions lors d'un rejeu et du franchissement du seuil. Installer séparément `embedded-postgres@17.12.0-beta.19` dans un répertoire temporaire, définir `P1051_PG_PACKAGE_DIR` vers ce répertoire absolu, puis lancer le script depuis la racine. Aucune base existante n'est utilisée.
