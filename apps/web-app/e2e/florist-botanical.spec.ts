@@ -52,8 +52,9 @@ test("un fleuriste choisit, personnalise et enregistre Botanical pour son jeu", 
   await page.getByRole("button", { name: "Jouer à la roue" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /^Jouer$/i }).click();
   await expect(page.getByPlaceholder("Prénom", { exact: true })).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole("dialog").getByText(/PROCHAINE VISITE/i)).toBeVisible();
   await page.getByPlaceholder("Prénom", { exact: true }).fill("Camille");
   await page.getByPlaceholder("E-mail", { exact: true }).fill("camille@example.test");
   await page.getByRole("button", { name: "Recevoir mon gain", exact: true }).click();
-  await expect(page.getByText(/PROCHAINE VISITE/i).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Votre gain est confirmé !" })).toBeVisible();
 });
