@@ -54,11 +54,20 @@ test("private invitation storage enforces scope, lifetime, uniqueness and safe r
     await assert.rejects(() => db.query(accept, [first,digest("c"),"new-user"]), { code: "42501" });
     await assert.rejects(() => db.query(accept, [second,digest("c"),"new-user"]), { code: "42501" });
     await assert.rejects(() => db.query(accept, [second,digest("d"),"wrong-user"]), { code: "42501" });
+    await db.exec("update merchant_workspace_memberships set status='suspended' where id='member-owner'");
+    await assert.rejects(() => db.query(accept, [second,digest("d"),"new-user"]), { code: "42501" });
+    await db.exec("update merchant_workspace_memberships set status='active' where id='member-owner'; delete from merchant_membership_locations where membership_id='member-owner' and merchant_id='site-a'");
+    await assert.rejects(() => db.query(accept, [second,digest("d"),"new-user"]), { code: "42501" });
+    await db.exec("insert into merchant_membership_locations values ('member-owner','site-a')");
     const membership = (await db.query(accept, [second,digest("d"),"new-user"])).rows[0].id;
     assert.deepEqual((await db.query("select workspace_id,role,status from merchant_workspace_memberships where id=$1", [membership])).rows[0], { workspace_id:"wa",role:"cashier",status:"active" });
     assert.equal((await db.query("select count(*)::int n from merchant_membership_locations where membership_id=$1 and merchant_id='site-a'", [membership])).rows[0].n, 1);
     await assert.rejects(() => db.query(accept, [second,digest("d"),"new-user"]), { code: "42501" });
     assert.equal((await db.query("select has_function_privilege('authenticated','public.accept_team_invitation_1048(uuid,text,text)','execute') as allowed")).rows[0].allowed, false);
+    const expired = (await db.query(`insert into merchant_team_invitations(workspace_id,issued_by,email,role,token_digest,created_at,expires_at)
+      values ('wa','owner-a','wrong@example.test','manager',repeat('9',64),'2020-01-01','2020-01-08') returning id`)).rows[0].id;
+    await db.query("insert into merchant_team_invitation_locations values ('wa',$1,'site-a')", [expired]);
+    await assert.rejects(() => db.query(accept, [expired,digest("9"),"wrong-user"]), { code: "42501" });
     const change = "select change_team_access_1048($1,'wa',$2,$3,$4,$5)";
     await assert.rejects(() => db.query(change, ["admin-a","new-user","update","admin",["site-a"]]), { code: "42501" });
     await assert.rejects(() => db.query(change, ["admin-a","admin-a","update","manager",["site-a"]]), { code: "42501" });
@@ -66,6 +75,9 @@ test("private invitation storage enforces scope, lifetime, uniqueness and safe r
     await assert.rejects(() => db.query(change, ["owner-a","new-user","update","manager",["site-b"]]), { code: "42501" });
     await db.query(change, ["admin-a","new-user","update","analyst",["site-a"]]);
     assert.equal((await db.query("select role from merchant_workspace_memberships where id=$1", [membership])).rows[0].role, "analyst");
+    await db.exec("update merchant_workspace_memberships set role='cashier' where id='member-admin'");
+    await assert.rejects(() => db.query(change, ["admin-a","new-user","suspend",null,[]]), { code: "42501" });
+    await db.exec("update merchant_workspace_memberships set role='admin' where id='member-admin'");
     await db.query(change, ["admin-a","new-user","suspend",null,[]]);
     assert.equal((await db.query("select status from merchant_workspace_memberships where id=$1", [membership])).rows[0].status, "suspended");
     await db.query(change, ["admin-a","new-user","revoke",null,[]]);
