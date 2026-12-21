@@ -25,7 +25,7 @@ try {
  create table merchant_team_auth_links(auth_user_id uuid primary key references auth.users(id),merchant_user_id text not null unique references merchant_users(id));
  create table merchant_workspaces(id text primary key,stripe_subscription_status text);
  create table merchant_user_billing(user_id text primary key,trial_end_date timestamptz,subscription_current_period_end timestamptz);
- create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id),location_status text not null,billing_user_id text,stripe_subscription_status text);
+ create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id),location_status text not null,billing_user_id text,stripe_subscription_status text,company_name text default 'Maison');
  create table merchant_workspace_memberships(id text primary key,workspace_id text,merchant_user_id text,status text,role text);
  create table merchant_membership_locations(membership_id text,merchant_id text,primary key(membership_id,merchant_id));
  insert into merchant_users values('u'); insert into merchant_workspaces values('wa','active');
@@ -76,6 +76,22 @@ try {
  assert.equal((await api(a,'redeem',redemptionKey,reward)).rows[0].result.rewards[0].status,'used');
  assert.equal((await api(a,'redeem',redemptionKey,reward)).rows[0].result.result.replayed,true);
  assert.equal((await a.query('select count(*)::int n from loyalty_reward_redemptions_1062')).rows[0].n,1);
+ assert.equal((await api(a,'redeem',randomUUID(),reward)).rows[0].result.result.status,'already_used');
+ // Read the real P1-10 server projection from this synthetic PostgreSQL fixture.
+ const tables=new Set(['loyalty_identity_contacts_1058','customer_scopes','loyalty_programs_1051','loyalty_cycles_1051','loyalty_rewards_1051','loyalty_program_sites_1051','loyalty_stamps_1051','customer_scope_locations','merchants','loyalty_reward_redemptions_1062']);
+ let readQueue=Promise.resolve();
+ const db={from(table){assert.ok(tables.has(table)); let columns='*', order='', params=[], clauses=[];
+  async function execute(single=false){const sql=`select ${columns} from public.${table}${clauses.length?' where '+clauses.join(' and '):''}${order}`;const task=readQueue.then(()=>a.query(sql,params));readQueue=task.then(()=>undefined,()=>undefined);const rows=(await task).rows;return {data:single?(rows[0]??null):rows,error:null};}
+  const q={select(value){assert.match(value,/^[a-z_,]+$/);columns=value;return this;},eq(key,value){assert.match(key,/^[a-z_]+$/);params.push(value);clauses.push(`${key}=$${params.length}`);return this;},in(key,value){assert.match(key,/^[a-z_]+$/);params.push(value);clauses.push(`${key}=any($${params.length})`);return this;},order(key,options){assert.match(key,/^[a-z_]+$/);order=` order by ${key} ${options?.ascending===false?'desc':'asc'}`;return this;},maybeSingle(){return execute(true);},then(ok,fail){return execute().then(ok,fail);}};return q;
+ }};
+ const cardSource=ts.transpileModule(await readFile(join(root,'apps/web-app/src/lib/loyalty-card-server.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+ const cardModule={exports:{}}; const cardDeps={'server-only':{},'@/lib/supabase':{getSupabaseAdmin:()=>db},'@/lib/loyalty-identity-server':{readLoyaltySession:async(s,t)=>s===scope&&t==='synthetic-session'?{workspace_id:'wa',identity_id:identity}:null}};
+ vm.runInNewContext(cardSource,{module:cardModule,exports:cardModule.exports,process:{env:{OKADO_LOYALTY_CHECKOUT_ENABLED:'true'}},require:name=>cardDeps[name]});
+ let customerCard=await cardModule.exports.readLoyaltyCard(scope,'synthetic-session');
+ assert.equal(customerCard.programs[0].rewards[0].status,'used');
+ assert.equal((await api(a,'stamp',randomUUID())).rows[0].result.program.stamps,1);
+ customerCard=await cardModule.exports.readLoyaltyCard(scope,'synthetic-session');
+ assert.equal(customerCard.programs[0].stamps,1); assert.equal(customerCard.programs[0].rewards[0].status,'used');
  // A second customer in the same scope cannot read or redeem the first reward.
  const otherIdentity=randomUUID(), otherSession='c'.repeat(64), otherDigest='d'.repeat(64);
  const otherContact=(await a.query(`insert into crm_contacts(workspace_id,scope_id) values ('wa',$1) returning id`,[scope])).rows[0].id;
