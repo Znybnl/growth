@@ -35,7 +35,7 @@ test("la correction des grants retire les privilèges implicites sans toucher au
     const check = await readFile(new URL("../../../../supabase/checks/20261221130000_loyalty_identity_grants_supplement.sql", import.meta.url), "utf8");
     await assert.rejects(() => db.exec(check), /Unexpected table ACL/);
     await db.exec("insert into loyalty_identities(workspace_id,scope_id,email) values ('a','00000000-0000-0000-0000-000000000001','fixture@example.test')");
-    const correction = await readFile(new URL("../../../../supabase/migrations/20261222110000_loyalty_identity_grants_1056.sql", import.meta.url), "utf8");
+    const correction = await readFile(new URL("../../../../supabase/migrations/20261222112000_loyalty_identity_grants_1056.sql", import.meta.url), "utf8");
     await db.exec(correction);
     await db.exec(check);
     assert.equal((await db.query("select count(*)::int as n from loyalty_identities")).rows[0].n, 1);
