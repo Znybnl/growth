@@ -11,7 +11,11 @@ test('loyalty registry: frozen cycle, idempotency, scope and privileges', async 
     create table merchant_workspaces(id text primary key);
     create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id));
     insert into merchant_workspaces values ('wa'),('wb'); insert into merchants values ('a','wa'),('b','wb');`);
-  for (const migration of ['20261219170000_customer_scope_foundation_1022.sql','20261220170000_crm_contacts_1033.sql','20261222100000_loyalty_1051.sql']) await db.exec(await readFile(file(`supabase/migrations/${migration}`),'utf8'));
+  for (const migration of ['20261219170000_customer_scope_foundation_1022.sql','20261220170000_crm_contacts_1033.sql']) await db.exec(await readFile(file(`supabase/migrations/${migration}`),'utf8'));
+  const check=async path=>{ const results=await db.exec(await readFile(file(path),'utf8')); const row=results.find(result=>result.rows?.length)?.rows[0]; assert.ok(row); assert.ok(Object.values(row).every(value=>value===true),JSON.stringify(row)); };
+  await check('scripts/precheck-loyalty-1051.sql');
+  await db.exec(await readFile(file('supabase/migrations/20261222100000_loyalty_1051.sql'),'utf8'));
+  await check('scripts/check-loyalty-1051.sql');
   const a=(await db.query(`insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wa','A','A','active',now()) returning id`)).rows[0].id;
   const b=(await db.query(`insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wb','B','B','active',now()) returning id`)).rows[0].id;
   await db.query(`insert into customer_scope_locations(workspace_id,scope_id,location_id,valid_from) values ('wa',$1,'a',now()),('wb',$2,'b',now())`,[a,b]);
