@@ -7,7 +7,7 @@ import ts from 'typescript';
 const require=createRequire(import.meta.url);
 function load(path, dependencies, env) {
  const mod={exports:{}};
- const source=ts.transpileModule(readFileSync(new URL(path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ const source=ts.transpileModule(readFileSync(new URL(path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
  vm.runInNewContext(source,{module:mod,exports:mod.exports,Request,Response,URL,console,process:{env},Error,TypeError,require:name=>dependencies[name] ?? (name.startsWith('@/') || name==='server-only'?{}:require(name))});
  return mod.exports;
 }
@@ -41,8 +41,37 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
  state.role='owner';state.verified=false; assert.equal(await repo.saveLoyaltyProgram(value,null),null);
  state.verified=true;state.status='suspended'; assert.equal(await repo.saveLoyaltyProgram(value,null),null);
  state.status='active';state.location='other'; assert.equal(await repo.saveLoyaltyProgram(value,null),null);
- state.location='a';env.OKADO_LOYALTY_ENABLED='false'; const calls=state.calls;
- assert.equal(await repo.saveLoyaltyProgram(value,null),null); assert.equal(state.calls,calls);
+ state.location='a';
+ const route=load('../app/api/loyalty/program/route.ts',{
+  '@/lib/request-security':load('./request-security.ts',{},env),
+  '@/lib/loyalty-program':load('./loyalty-program.ts',{},env),
+  '@/lib/loyalty-repository':repo,
+ },env);
+ const page=load('../app/(merchant)/loyalty/page.tsx',{
+  'next/navigation':{notFound:()=>{throw new Error('NOT_FOUND');}},
+  '@/lib/loyalty-repository':repo,'@/lib/loyalty-scope-server':resolver,
+ },env);
+ const layout=load('../app/(merchant)/layout.tsx',{
+  'next/navigation':{redirect:()=>{throw new Error('REDIRECT');}},
+  '@/lib/auth':{requireAuthenticatedSession:async()=>({user:{id:'u',email:'synthetic@example.test'},merchant:{id:'a',onboardingCompleted:true},activeLocationId:'a',switchableLocations:[]})},
+  '@/lib/customer-scope-server':{resolveContactsContext:async()=>null},
+  '@/lib/loyalty-scope-server':resolver,
+  '@/lib/merchant-alerts-repository':{getMerchantOperationalAlerts:async()=>null},
+  '@/lib/admin':{isSaasAdminEmail:()=>false},
+  '@/components/merchant/merchant-shell':{MerchantShell:()=>null},
+  '@/components/merchant/beta-replay-boundary':{BetaReplayBoundary:()=>null},
+ },env);
+ for(const disabled of [undefined,'false','TRUE','1','']) {
+  if(disabled===undefined) delete env.OKADO_LOYALTY_ENABLED; else env.OKADO_LOYALTY_ENABLED=disabled;
+  const calls=state.calls;
+  assert.equal(await repo.saveLoyaltyProgram(value,null),null);
+  assert.equal(await repo.loyaltyOverview(),null);
+  await assert.rejects(()=>page.default({searchParams:Promise.resolve({})}),/NOT_FOUND/);
+  const shell=await layout.default({children:null}); assert.equal(shell.props.loyaltyVisible,false);
+  const request=new Request('https://app.example.test/api/loyalty/program',{method:'POST',headers:{origin:'https://app.example.test','content-type':'application/json'},body:JSON.stringify({...value,programId:null})});
+  assert.equal((await route.POST(request)).status,403);
+  assert.equal(state.calls,calls,'flag désactivé : aucune lecture ni écriture de stockage fidélité');
+ }
 });
 
 test('la route refuse les origines étrangères et les données invalides', async () => {

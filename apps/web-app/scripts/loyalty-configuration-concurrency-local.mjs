@@ -28,7 +28,15 @@ try {
  const root=process.cwd();
  for(const name of ['20261219170000_customer_scope_foundation_1022.sql','20261220170000_crm_contacts_1033.sql']) await a.query(await readFile(join(root,'supabase/migrations',name),'utf8'));
  await a.query(await readFile(process.env.P1051_MIGRATION_PATH || join(root,'supabase/migrations/20261222100000_loyalty_1051.sql'),'utf8'));
+ const verifyChecks=async name=>{
+  const results=await a.query(await readFile(join(root,'scripts',name),'utf8'));
+  const row=(Array.isArray(results)?results:[results]).find(result=>result.rows?.length)?.rows[0];
+  assert.ok(row,`Missing results from ${name}`);
+  assert.ok(Object.entries(row).filter(([,value])=>typeof value==='boolean').every(([,value])=>value),JSON.stringify(row));
+ };
+ await verifyChecks('precheck-loyalty-1054.sql');
  await a.query(await readFile(join(root,'supabase/migrations/20261222110000_loyalty_configuration_1054.sql'),'utf8'));
+ await verifyChecks('check-loyalty-1054.sql');
  const scope=(await a.query(`insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wa','A','A','active',now()) returning id`)).rows[0].id;
  await a.query(`insert into customer_scope_locations(workspace_id,scope_id,location_id,valid_from) values ('wa',$1,'a',now())`,[scope]);
  const save=client=>client.query(`select loyalty_save_1054('u','wa','a',$1,null,10,'Café','',array['a']) id`,[scope]);

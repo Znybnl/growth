@@ -34,7 +34,7 @@ begin
  'locations', coalesce((select jsonb_agg(jsonb_build_object('id',l.id,'name',l.company_name) order by l.company_name,l.id)
  from public.merchants l join public.customer_scope_locations sl on sl.workspace_id=l.workspace_id and sl.location_id=l.id
  where l.workspace_id=p_workspace and sl.scope_id=p_scope and l.location_status='active' and sl.valid_from<=now() and (sl.valid_until is null or sl.valid_until>now())), '[]'::jsonb),
- 'programs',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'threshold',p.threshold,'reward',p.reward_terms->>'reward','conditions',p.reward_terms->>'conditions','active',p.active,
+ 'programs',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'threshold',p.threshold,'reward',coalesce(p.reward_terms->>'reward',''),'conditions',coalesce(p.reward_terms->>'conditions',''),'active',p.active,
  'locationIds',(select coalesce(jsonb_agg(ps.location_id order by ps.location_id),'[]'::jsonb) from public.loyalty_program_sites_1051 ps where ps.program_id=p.id and ps.selected)) order by p.id)
  from public.loyalty_programs_1051 p where p.workspace_id=p_workspace and p.scope_id=p_scope and exists(select 1 from public.loyalty_program_sites_1051 ps where ps.program_id=p.id and ps.location_id=p_location and ps.selected)), '[]'::jsonb));
 end $$;
