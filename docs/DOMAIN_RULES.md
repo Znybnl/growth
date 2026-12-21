@@ -338,3 +338,9 @@ Décisions propriétaire du 12 octobre 2026 : préférence commune au compte mar
 - Décision propriétaire du 25 octobre 2026 (#609) : dans « Mes lots », la dernière utilisation correspond à la dernière réutilisation enregistrée dans un jeu. La date est produite côté serveur et sauvegardée atomiquement avec la copie ; annuler un ajout ou sauvegarder sans nouvelle réutilisation ne l'avance pas. Les preuves du jeu courant contribuent au classement, mais ses lots restent exclus des choix. Sans preuve historique, conserver la date de création connue sans inventer de date de réutilisation. Voir `docs/releases/2026-10-25-prize-last-reuse-609.md`.
 
 Toute modification de ce document exige une Issue non triviale, une analyse d'impact et les tests adaptés. Les changements de ce document priment sur les comportements implicites du code existant.
+
+## Fidélité — décisions P1-08 (#1051)
+
+Décisions du propriétaire : un seul programme actif par établissement ; le partage entre établissements est toujours explicite. Une action éligible donne un tampon, sans intégration aux logiciels de caisse externes dans la première version. Le seuil est configurable de 3 à 20 tampons, avec 10 par défaut ; les tampons d’un cycle en cours n’expirent pas.
+
+Le seuil et les conditions du cycle sont figés au démarrage de celui-ci. Les conditions de la récompense sont conservées lors de son attribution. Une modification ultérieure du programme ne retire ni les tampons ni les récompenses déjà acquis. Le registre de fidélité est indépendant des jeux et de leurs gains existants.
