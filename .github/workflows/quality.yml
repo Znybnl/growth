@@ -10,6 +10,34 @@ permissions:
   contents: read
 
 jobs:
+  loyalty-concurrency:
+    name: Verify loyalty concurrency on PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: synthetic-only
+          POSTGRES_DB: okado_loyalty_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d okado_loyalty_ci"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test two independent sessions on an empty synthetic database
+        run: node apps/web-app/scripts/loyalty-concurrency-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
   visual-1280:
     name: Visual checks at 1280px
     runs-on: ubuntu-24.04
@@ -28,6 +56,15 @@ jobs:
         env:
           NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
           NEXT_PUBLIC_POSTHOG_ENABLED: "true"
+      - name: Verify synthetic loyalty identity interface
+        run: npx playwright test e2e/loyalty-identity.spec.ts --project=chromium
+        working-directory: apps/web-app
+        env:
+          OKADO_LOYALTY_E2E: "true"
+          OKADO_LOYALTY_ENABLED: "true"
+          OKADO_LOYALTY_SIMULATE_EMAIL: "true"
+          OKADO_LOYALTY_CODE_SECRET: synthetic-code-key-not-for-production-0001
+          OKADO_LOYALTY_TEST_MAILBOX_KEY: synthetic-mailbox-key-not-for-production-0001
       - name: Verify mobile filters and separate preview windows
         run: npx playwright test e2e/mobile-ux.spec.ts e2e/wizard-mobile-navigation.spec.ts e2e/campaign-list-mobile-pagination.spec.ts --grep-invert @visual-1280 --output=test-results/mobile-ux
         working-directory: apps/web-app
@@ -133,6 +170,8 @@ jobs:
         run: npm run test:onboarding-tracking -w @okado/web-app
       - name: Test historical personal data lifecycle in isolated PostgreSQL
         run: npm run test:data-lifecycle -w @okado/web-app
+      - name: Test loyalty identity routes, storage and isolation
+        run: npm run test:loyalty-identity -w @okado/web-app
       - name: Test customer scope isolation and migration
         run: npm run test:customer-scope-sql -w @okado/web-app
       - name: Test CRM contacts SQL

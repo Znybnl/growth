@@ -186,6 +186,7 @@ for (const app of ["web-app", "landing-page"]) {
       assert.equal(config.before_send({ event: "$pageview", properties: { page: "/redeem/[code]" } }), null);
       assert.equal(client.captureCookielessPageView("https://app.okado.app/team/accept#secret"), false);
       assert.equal(config.before_send({ event: "$pageview", properties: { page: "/team/accept" } }), null);
+      assert.equal(config.before_send({ event: "$pageview", properties: { page: "/fidelite/private-scope" } }), null);
     } else {
       assert.equal(client.captureCookielessPageView("https://www.okado.app/campaign/private-id"), false);
     }
@@ -275,6 +276,7 @@ for (const app of ["web-app", "landing-page"]) {
     window.location.pathname = "/inscription";
     if (app === "web-app") {
       assert.equal(config.before_send({ event: "$pageview", properties: { $current_url: "https://app.okado.app/team/accept#secret" } }), null);
+      assert.equal(config.before_send({ event: "$pageview", properties: { $current_url: "https://app.okado.app/fidelite/private-scope" } }), null);
       window.location.pathname = "/team/accept";
       assert.equal(config.before_send({ event: "$pageview", properties: {} }), null);
       window.location.pathname = "/inscription";

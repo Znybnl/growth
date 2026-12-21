@@ -33,6 +33,8 @@ test('closed registry covers all API files and preserves static routes',()=>{
  assert.equal(schema.operationalRoute('/api/admin/merchants/private/billing-sync?token=secret'),'/api/admin/merchants/[merchantId]/billing-sync');
  assert.equal(schema.operationalRoute('/api/internal/stripe-billing?secret=private'),'/api/internal/stripe-billing');
  assert.equal(schema.operationalRoute('/api/team/confirm?code=private'),'/api/team/confirm');
+ assert.equal(schema.operationalRoute('/api/loyalty/identity?code=private'),'/api/loyalty/identity');
+ assert.equal(schema.operationalRoute('/fidelite/private-scope?code=private'),'/fidelite/[scope]');
  assert.equal(schema.operationalRoute('/campaigns/private/edit/guided'),'/campaigns/[id]/edit/guided');assert.equal(schema.operationalRoute('/(merchant)/account'),'/account');assert.equal(schema.operationalRoute('/private@example.test'),'/unmatched');assert.equal(schema.operationalRoute('/_not-found'),'/not-found');assert.equal(schema.operationalRoute('/_next/static/private'),undefined);
 });
 test('safe status, duration, RSC and prefetch; arbitrary attributes are excluded',()=>{

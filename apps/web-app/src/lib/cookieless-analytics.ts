@@ -1,7 +1,7 @@
 "use client";
 
 import { isPublicGamePage } from "@/lib/cookie-preferences-visibility";
-import { isTeamInvitationPage, safeApplicationAnalyticsPage } from "@/lib/analytics-routes";
+import { isLoyaltyIdentityPage, isTeamInvitationPage, safeApplicationAnalyticsPage } from "@/lib/analytics-routes";
 import {
   safeAnalyticsReferringDomain,
   safeAnalyticsReferringDomainValue,
@@ -26,7 +26,7 @@ let client: PostHogClient | null = null;
 let loading: Promise<PostHogClient | null> | null = null;
 
 function isRestrictedCookielessPath(pathname: string) {
-  return isPublicGamePage(pathname) || isTeamInvitationPage(pathname) || pathname.startsWith("/redeem/");
+  return isPublicGamePage(pathname) || isLoyaltyIdentityPage(pathname) || isTeamInvitationPage(pathname) || pathname.startsWith("/redeem/");
 }
 
 function safeSlug(value: unknown) {
@@ -81,7 +81,7 @@ function initialize() {
             if (!event || !allowedEvents.has(event.event)) return null;
             const properties = event.properties ?? {};
             const page = safeApplicationAnalyticsPage(typeof properties.page === "string" ? properties.page : "");
-            if (!page || page === "/redeem/[code]" || isPublicGamePage(page) || isTeamInvitationPage(page)) return null;
+            if (!page || page === "/redeem/[code]" || isPublicGamePage(page) || isLoyaltyIdentityPage(page) || isTeamInvitationPage(page)) return null;
             const safeProperties: Record<string, string> = {
               page,
               source: "client",

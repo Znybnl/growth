@@ -7,7 +7,7 @@ export const APPLICATION_ANALYTICS_PAGES = [
   "/campaigns/[id]/edit", "/campaigns/[id]/edit/guided", "/campaigns/[id]/poster", "/campaigns/[id]/visuals", "/campaigns/[id]/email",
   "/data", "/account", "/contact", "/locations", "/backgrounds", "/affiliates", "/caisse", "/support",
   "/contacts", "/contacts/new", "/contacts/[id]",
-  "/team", "/team/accept", "/team/verified",
+  "/team", "/team/accept", "/team/verified", "/fidelite/[scope]",
   "/admin", "/admin/campaigns", "/admin/campaigns/new", "/admin/campaigns/[id]/edit", "/admin/campaigns/[id]/poster", "/admin/campaigns/[id]/visuals", "/admin/prize-suggestions",
   "/campaign/[id]", "/campaign/[id]/preview-embed", "/redeem/[code]",
 ] as const;
@@ -16,9 +16,13 @@ export function isTeamInvitationPage(pathname: string | null) {
   return pathname === "/team/accept" || pathname === "/team/verified";
 }
 
+export function isLoyaltyIdentityPage(pathname: string | null) {
+  return pathname !== null && /^\/fidelite\/[^/?#]+$/.test(pathname);
+}
+
 const routes = APPLICATION_ANALYTICS_PAGES.map(route => ({
   route,
-  pattern: new RegExp("^" + route.replace(/\[(?:id|code)\]/g, "[^/?#]+") + "$"),
+  pattern: new RegExp("^" + route.replace(/\[(?:id|code|scope)\]/g, "[^/?#]+") + "$"),
 }));
 
 export function safeApplicationAnalyticsPage(pathname: string) {
