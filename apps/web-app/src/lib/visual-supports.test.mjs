@@ -29,7 +29,7 @@ test("l’affiche basique conserve l’encre et le QR et personnalise son contou
   assert.equal(defaults.primaryColor, "#000000");
   const settings = { ...defaults, primaryColor: "#A02538", headline: "JOUEZ\nET GAGNEZ" };
   assert.ok(normalizeVisualSupportSettings(settings));
-  const svg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings, qrDataUrl, logoText: "Votre enseigne" });
+  const svg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings, qrDataUrl, logoText: "Votre enseigne", plvMeasure: measure });
   assert.match(svg, /id="cadre-qr"[^>]*stroke="#A02538"/);
   assert.match(svg, /style="color:#171717"/);
   assert.match(svg, /id="merchant-logo"/);
@@ -37,6 +37,28 @@ test("l’affiche basique conserve l’encre et le QR et personnalise son contou
   assert.match(svg, /JOUEZ/);
   assert.match(svg, /Okado Oswald/);
   assert.doesNotMatch(svg, /L'Institut|id="qr-modules"/);
+});
+
+test("l’affiche basique partage le médaillon et la typographie du modèle 1, avec un titre centré entre logo et QR", async () => {
+  const templateSvg = await readFile(new URL("../../public/visual-supports/affiche-basique.svg", import.meta.url), "utf8");
+  const settings = { ...createDefaultVisualSupportSettings("portrait", "affiche-basique"), headline: "JOUEZ POUR GAGNER DE TRÈS BEAUX CADEAUX EN BOUTIQUE" };
+  const svg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings, qrDataUrl, logoText: "Votre enseigne", plvMeasure: measure });
+  assert.ok(normalizeVisualSupportSettings(settings));
+  assert.match(svg, /text:not\(#merchant-logo\)/);
+  assert.match(svg, /id="top-circle" cx="397" cy="109\.35" r="58\.15"/);
+  assert.ok(Math.abs(58.15 / 794 - 75 / 1024) < 0.0001);
+  assert.match(svg, /id="merchant-logo"[^>]*font-family="Anton, Impact/);
+  const headline = [...svg.matchAll(/<text id="headline-\d"[^>]*>/g)].map((item) => item[0]).filter((tag) => !tag.includes('display="none"'));
+  assert.ok(headline.length >= 2 && headline.length <= 3);
+  assert.ok(headline.every((tag) => /font-family:Impact/.test(tag) && /font-weight:500/.test(tag) && !/textLength|lengthAdjust/.test(tag)));
+  const ys = headline.map((tag) => Number(tag.match(/\by="([\d.]+)"/)[1]));
+  const fontSize = Number(headline[0].match(/font-size:([\d.]+)px/)[1]);
+  const centerY = (ys[0] - fontSize * 0.7 + ys.at(-1) + fontSize * 0.1) / 2;
+  assert.ok(Math.abs(centerY - (167.5 + 637) / 2) < 0.001);
+  const imageSvg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings, qrDataUrl, logoDataUrl: "data:image/png;base64,ZmFrZQ==", plvMeasure: measure });
+  assert.match(imageSvg, /<image id="merchant-logo"[^>]*clip-path="url\(#merchant-logo-clip\)"/);
+  const noLogoSvg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings, qrDataUrl, plvMeasure: measure });
+  assert.doesNotMatch(noLogoSvg, /id="merchant-logo"/);
 });
 
 test("l’affiche ticket personnalise son texte, ses couleurs et le QR de la campagne", async () => {

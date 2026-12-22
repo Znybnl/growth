@@ -398,7 +398,7 @@ function setQrCode(svg: string, qrDataUrl: string, insetPx: number) {
   return cleanedSvg.replace(pattern, (_match, start: string, end: string) => `${start}${image}${end}`);
 }
 
-/** PLV uniquement : mesurer les glyphes, puis composer le SVG sans étirement. */
+/** Titres PLV et basique : mesurer les glyphes, puis composer sans étirement. */
 function setNaturalPlvText(svg: string, settings: VisualSupportSettings, format: "portrait" | "square", measure: Measure) {
   const root = svg.match(/<svg\b[^>]*>/)?.[0] ?? "";
   const vb = root.match(/\bviewBox="([^"]+)"/)?.[1].trim().split(/[ ,]+/).map(Number);
@@ -407,10 +407,12 @@ function setNaturalPlvText(svg: string, settings: VisualSupportSettings, format:
   }
   const [vx, vy, width] = vb;
   const centerX = vx + width / 2;
-  const nominalSize = format === "square" ? 96 : 125;
+  const isBasicPoster = settings.templateId === "affiche-basique";
+  const nominalSize = isBasicPoster ? 125 * width / 1024 : format === "square" ? 96 : 125;
   const layout = layoutPlvText(settings.headline, measure, {
-    width: width - 2 * PLV_MARGIN,
-    centerY: vy + (format === "square" ? 300 : 480) * width / 1024,
+    width: width - 2 * (isBasicPoster ? PLV_MARGIN * width / 1024 : PLV_MARGIN),
+    // Basique : milieu entre le bas du médaillon (167,5) et le cadre QR (637).
+    centerY: isBasicPoster ? (167.5 + 637) / 2 : vy + (format === "square" ? 300 : 480) * width / 1024,
     nominalSize, maxLines: 3, lineHeight: PLV_LINE_HEIGHT,
   });
   function write(id: string, values: string[], ys: number[], size: number, x?: number) {
@@ -468,7 +470,7 @@ export function buildVisualSupportSvg(input: {
   const isPlv = input.settings.templateId === "plv-personnalisable";
   const isTicketPoster = input.settings.templateId === "affiche-jeu-ticket";
   const isBasicPoster = input.settings.templateId === "affiche-basique";
-  const headlineLines = isPlv ? [input.settings.headline] : isGiftPoster || isBasicPoster
+  const headlineLines = isPlv || isBasicPoster ? [input.settings.headline] : isGiftPoster
     ? wrapVisualSupportHeadline(input.settings.headline, input.format, input.settings.templateId).slice(0, 3)
     : lines(input.settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   let svg = input.templateSvg.replace(
@@ -489,7 +491,7 @@ export function buildVisualSupportSvg(input: {
     if (isPokeFlyer) svg = setPokeFlyerColors(svg, input.settings);
     svg = setPhoto(svg, input.backgroundImageDataUrl);
   }
-  if (isPlv) {
+  if (isPlv || isBasicPoster) {
     svg = setNaturalPlvText(svg, input.settings, input.format, input.plvMeasure ?? createPlvCanvasMeasure());
   } else {
     svg = setHeadline(svg, input.settings, input.format);

@@ -111,7 +111,7 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
     {
       id: "affiche-basique", label: "Affiche basique",
       assetPath: "/visual-supports/affiche-basique.svg",
-      maxHeadlineLines: 3, maxHeadlineCharacters: 20, maxHeadlineTotalCharacters: 60,
+      maxHeadlineLines: 3, maxHeadlineCharacters: 20, maxHeadlineTotalCharacters: 150,
       autoWrapHeadline: true,
       defaultHeadline: "SCANNEZ, JOUEZ,\nRÉCUPÉREZ\nVOTRE CADEAU !",
       showPrizeLabels: false, defaultPrimaryColor: "#000000",
@@ -291,7 +291,7 @@ function normalizeHeadline(
   if (
     lines.length > template.maxHeadlineLines ||
     characterCount > (template.maxHeadlineTotalCharacters ?? template.maxHeadlineLines * template.maxHeadlineCharacters) ||
-    (template.id !== "plv-personnalisable" && wrapVisualSupportHeadline(normalized, format, template.id).length > template.maxHeadlineLines) ||
+    (template.id !== "plv-personnalisable" && template.id !== "affiche-basique" && wrapVisualSupportHeadline(normalized, format, template.id).length > template.maxHeadlineLines) ||
     (required && !normalized)
   ) {
     return null;

@@ -139,7 +139,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     !isUploadingImage;
 
   const svg = useMemo(() => {
-    if (!templateSvg || !qrDataUrl || (settings.templateId === "plv-personnalisable" && !plvFontReady) || (settings.templateId !== "affiche-jeu-ticket" && logoPending) || (selectedTemplate.supportsImageCustomization && customImagePending) || isUploadingImage) return null;
+    if (!templateSvg || !qrDataUrl || ((settings.templateId === "plv-personnalisable" || settings.templateId === "affiche-basique") && !plvFontReady) || (settings.templateId !== "affiche-jeu-ticket" && logoPending) || (selectedTemplate.supportsImageCustomization && customImagePending) || isUploadingImage) return null;
     return buildVisualSupportSvg({
       format,
       templateSvg,

@@ -16,9 +16,12 @@ le texte en bas est personnalisable. La couleur principale colore les textes et
 la couleur secondaire le panneau de fond. Le macaron indique « Scannez le QR code ».
 Le QR de campagne conserve un fond blanc et la couleur secondaire est mémorisée
 pour chaque modèle, y compris après changement de modèle et enregistrement.
-L’affiche basique utilise Oswald et le logo du jeu au format habituel. Sa couleur
-principale, noire par défaut, modifie le contour du QR, dont les modules restent
-foncés sur fond blanc. Son titre est personnalisable.
+L’affiche basique utilise le même médaillon de logo et le même traitement du
+titre que la PLV personnalisable : Impact en graisse 500, sans étirement, avec
+répartition automatique sur trois lignes et réduction si nécessaire. Le titre
+est centré entre le bas du logo et le cadre QR. Sa couleur principale, noire par
+défaut, modifie le contour du QR, dont les modules restent foncés sur fond blanc.
+Son titre est personnalisable.
 Dans l’en-tête du wizard et le menu d’actions des jeux, l’entrée « Affiche »
 est masquée ; « Supports visuels » reste disponible.
 Les modèles portrait se parcourent par pages de trois dans un carrousel ; les
