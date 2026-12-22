@@ -26,3 +26,14 @@ export async function saveLoyaltyProgram(input: LoyaltyProgramInput, programId: 
   if (error) throw new Error("Enregistrement du programme indisponible.");
   return typeof data === "string" ? data : null;
 }
+
+export async function transitionLoyaltyProgram(programId: string, activate: boolean): Promise<string | null> {
+  const context = await resolveLoyaltyContext();
+  if (!context) return null;
+  const { data, error } = await getSupabaseAdmin().rpc("loyalty_program_transition_1066", {
+    p_user: context.userId, p_workspace: context.workspaceId, p_location: context.locationId,
+    p_scope: context.scopeId, p_program: programId, p_activate: activate,
+  });
+  if (error) throw new Error("Modification indisponible.");
+  return typeof data === "string" ? data : null;
+}
