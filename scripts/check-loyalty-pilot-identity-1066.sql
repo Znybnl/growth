@@ -1,0 +1,11 @@
+select to_regprocedure('public.loyalty_pilot_public_scope_1066(uuid,boolean)') is not null as public_guard_present,
+ has_function_privilege('service_role','public.loyalty_pilot_public_scope_1066(uuid,boolean)','execute') as service_allowed,
+ not has_function_privilege('anon','public.loyalty_pilot_public_scope_1066(uuid,boolean)','execute') as anon_denied,
+ not has_function_privilege('authenticated','public.loyalty_pilot_public_scope_1066(uuid,boolean)','execute') as authenticated_denied,
+ not has_function_privilege('anon','public.issue_loyalty_challenge(uuid,uuid,text,text)','execute') as issue_anon_denied,
+ not has_function_privilege('authenticated','public.consume_loyalty_challenge(uuid,uuid,text,text)','execute') as consume_authenticated_denied,
+ not has_table_privilege('service_role','public.loyalty_identities','insert,update,delete') as identity_writes_denied,
+ not has_table_privilege('service_role','public.loyalty_challenges','insert,update,delete') as challenge_writes_denied,
+ not has_table_privilege('service_role','public.loyalty_sessions','insert,delete') as session_creation_denied,
+ not has_column_privilege('service_role','public.loyalty_sessions','expires_at','update') as session_expiry_write_denied,
+ has_column_privilege('service_role','public.loyalty_sessions','revoked_at','update') as logout_write_allowed;

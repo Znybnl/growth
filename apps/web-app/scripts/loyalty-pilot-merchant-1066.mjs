@@ -108,7 +108,38 @@ try {
  assert.equal((await a.query("select has_function_privilege('service_role','public.loyalty_stamp_1051(text,uuid,uuid,uuid,text,text)','execute') ok")).rows[0].ok,false);
  assert.equal((await a.query("select has_function_privilege('service_role','public.loyalty_checkout_stamp_1062(text,text,text,uuid,uuid,uuid,uuid)','execute') ok")).rows[0].ok,false);
  assert.equal((await a.query("select has_table_privilege('service_role','public.loyalty_programs_1051','update') ok")).rows[0].ok,false);
+ // Presentation issuance takes pilot locks in the same transaction as the
+ // existing session and token rotation checks; reads never mutate stamps.
+ await verifyChecks('precheck-loyalty-pilot-presentation-1066.sql');
+ await a.query(await readFile(join(root,'supabase/migrations/20261225123000_loyalty_pilot_presentation_1066.sql'),'utf8'));
+ await verifyChecks('check-loyalty-pilot-presentation-1066.sql');
+ const present=(client,token)=>client.query('select loyalty_present_1062($1,$2,$3) result',[secret,scope,token]);
+ const token1='c'.repeat(64),token2='d'.repeat(64),token3='e'.repeat(64);
+ assert.ok((await present(a,token1)).rows[0].result);
+ await a.query(`update loyalty_pilot_authorizations_1066 set state='suspended' where location_id='b'`);
+ assert.equal((await present(a,token2)).rows[0].result,null);
+ assert.equal((await a.query('select digest from loyalty_presentations_1062 where session_digest=$1',[secret])).rows[0].digest,token1);
+ await a.query(`update loyalty_pilot_authorizations_1066 set state='active' where location_id='b'`);
+ await a.query('begin'); await a.query(`update loyalty_pilot_authorizations_1066 set state='revoked' where location_id='a'`);
+ let presentDone=false; const revokedPresent=present(b,token2).then(x=>{presentDone=true;return x});
+ await waitLock(); assert.equal(presentDone,false); await a.query('commit'); assert.equal((await revokedPresent).rows[0].result,null);
+ await a.query(`update loyalty_pilot_authorizations_1066 set state='active' where location_id='a'`);
+ await a.query('begin'); assert.ok((await present(a,token2)).rows[0].result);
+ presentDone=false; const revokeAfter=b.query(`update loyalty_pilot_authorizations_1066 set state='revoked' where location_id='a'`).then(x=>{presentDone=true;return x});
+ await waitLock(); assert.equal(presentDone,false); await a.query('commit'); await revokeAfter;
+ assert.equal((await present(a,token3)).rows[0].result,null);
+ assert.equal((await a.query('select digest from loyalty_presentations_1062 where session_digest=$1',[secret])).rows[0].digest,token2);
+ await a.query(`update loyalty_pilot_authorizations_1066 set state='active' where location_id='a'`);
+ await a.query('begin'); await a.query(`update loyalty_pilot_authorizations_1066 set state='active' where location_id='a'`);
+ await a.query(`update loyalty_sessions set revoked_at=clock_timestamp() where token_digest=$1`,[secret]);
+ const sessionRevoked=present(b,token3); await waitLock(); await a.query('commit'); assert.equal((await sessionRevoked).rows[0].result,null);
+ assert.equal(await count(),4);
+ const presentationRollback=await readFile(join(root,'scripts/rollback-loyalty-pilot-presentation-1066.sql'),'utf8');
+ await assert.rejects(a.query(presentationRollback),/Rollback refused/); await a.query('rollback');
+ await a.query(`set okado.pilot_rollback_confirmed='flags_off_and_drained'`); await a.query(presentationRollback);
+ await verifyChecks('precheck-loyalty-pilot-presentation-1066.sql');
  const rollback=await readFile(join(root,'scripts/rollback-loyalty-pilot-merchant-1066.sql'),'utf8');
+ await a.query('reset okado.pilot_rollback_confirmed');
  await assert.rejects(a.query(rollback),/Rollback refused/); await a.query('rollback');
  await a.query(`set okado.pilot_rollback_confirmed='flags_off_and_drained'`); await a.query(rollback);
  assert.equal((await a.query("select to_regprocedure('public.loyalty_pilot_scope_allowed_1066(text,uuid)') is null ok")).rows[0].ok,true);

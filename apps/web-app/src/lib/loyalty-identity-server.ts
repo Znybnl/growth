@@ -52,6 +52,13 @@ export function loyaltyService() {
   return createLoyaltyIdentityService(store, resend, process.env.OKADO_LOYALTY_CODE_SECRET || "", simulated ? undefined : process.env.RESEND_FROM_EMAIL);
 
 }
+export async function loyaltyPublicScopeAllowed(scope: string, readOnly = false) {
+  if (!loyaltyEnabled()) return false;
+  try {
+    const { data, error } = await getSupabaseAdmin().rpc("loyalty_pilot_public_scope_1066", { p_scope: scope, p_read_only: readOnly });
+    return !error && data === true;
+  } catch { return false; }
+}
 export async function readLoyaltySession(scope: string, token: string) {
   if (!loyaltyEnabled()) return null;
   let digest: string;
@@ -62,7 +69,8 @@ export async function readLoyaltySession(scope: string, token: string) {
     .gt("expires_at", new Date().toISOString()).maybeSingle();
   if (error || !data) return null;
   const active = await db.from("customer_scopes").select("id").eq("id", scope).eq("workspace_id", data.workspace_id).eq("status", "active").maybeSingle();
-  return active.error || !active.data ? null : data;
+  if (active.error || !active.data || !await loyaltyPublicScopeAllowed(scope, true)) return null;
+  return data;
 }
 export async function revokeLoyaltySession(scope: string, token: string) {
   if (!loyaltyEnabled()) return;

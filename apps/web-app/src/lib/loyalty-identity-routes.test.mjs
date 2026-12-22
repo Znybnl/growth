@@ -30,6 +30,7 @@ test("routes réelles et SQL isolé : identité cliente, refus inter-scope, expi
     const admin = {
       async rpc(name, args) {
         dbCalls++;
+        if (name === "loyalty_pilot_public_scope_1066") return { data: args.p_scope === scope, error: null };
         const values = name === "issue_loyalty_challenge" ? [args.p_id,args.p_scope,args.p_email,args.p_digest] : [args.p_id,args.p_scope,args.p_digest,args.p_session_digest];
         const result = await db.query(`select ${name}($1,$2,$3,$4) value`, values);
         return { data: result.rows[0].value, error: null };
