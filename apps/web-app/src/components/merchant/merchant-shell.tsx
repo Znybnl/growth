@@ -31,6 +31,7 @@ type MerchantShellProps = {
   isSaasAdmin: boolean;
   contactsVisible?: boolean;
   loyaltyVisible?: boolean;
+  loyaltyStatisticsVisible?: boolean;
   teamVisible?: boolean;
 };
 
@@ -64,7 +65,7 @@ export function MerchantShell(props: MerchantShellProps) {
   );
 }
 
-function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin, contactsVisible, loyaltyVisible, teamVisible }: MerchantShellProps) {
+function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin, contactsVisible, loyaltyVisible, loyaltyStatisticsVisible, teamVisible }: MerchantShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const adminNavItems = getPlatformAdminNavigationItems(isSaasAdmin);
@@ -155,6 +156,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
 
   function isActive(href: string) {
     if (href === "/") return pathname === "/";
+    if (href === "/loyalty") return pathname === href;
     // The administration overview must not remain active on its child pages.
     return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
   }
@@ -212,7 +214,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
           </Button>
 
           <nav aria-label="Navigation marchand" className="mt-1.5 space-y-0.5">
-            {[...navItems.slice(0, 3), ...(contactsVisible ? [{ href: "/contacts", label: "Contacts", icon: UsersRound }] : []), ...(loyaltyVisible ? [{ href: "/loyalty", label: "Fidélité", icon: Gift }] : []), ...navItems.slice(3), ...(teamVisible ? [{ href: "/team", label: "Équipe", icon: UsersRound }] : [])].map(({ href, label, icon: Icon }) => (
+            {[...navItems.slice(0, 3), ...(contactsVisible ? [{ href: "/contacts", label: "Contacts", icon: UsersRound }] : []), ...(loyaltyVisible ? [{ href: "/loyalty", label: "Fidélité", icon: Gift }] : []), ...(loyaltyStatisticsVisible ? [{ href: "/loyalty/statistics", label: "Statistiques fidélité", icon: BarChart3 }] : []), ...navItems.slice(3), ...(teamVisible ? [{ href: "/team", label: "Équipe", icon: UsersRound }] : [])].map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 href={href === "/campaigns" && campaignsVersion ? `/campaigns?updated=${campaignsVersion}` : href}

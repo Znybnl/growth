@@ -278,6 +278,9 @@ for (const app of ["web-app", "landing-page"]) {
       assert.equal(config.before_send({ event: "$pageview", properties: { $current_url: "https://app.okado.app/team/accept#secret" } }), null);
       assert.equal(config.before_send({ event: "$pageview", properties: { $current_url: "https://app.okado.app/fidelite/private-scope" } }), null);
       assert.equal(config.before_send({ event: "$pageview", properties: { $current_url: "https://app.okado.app/caisse/fidelite?token=private" } }), null);
+      assert.equal(config.before_send({ event: "$pageview", properties: { $current_url: "https://app.okado.app/loyalty/statistics?site=private" } }), null);
+      window.location.pathname = "/loyalty/statistics";
+      assert.equal(config.before_send({ event: "$pageview", properties: {} }), null);
       window.location.pathname = "/caisse/fidelite";
       assert.equal(config.before_send({ event: "$pageview", properties: {} }), null);
       window.location.pathname = "/inscription";

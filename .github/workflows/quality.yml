@@ -65,6 +65,9 @@ jobs:
           OKADO_LOYALTY_SIMULATE_EMAIL: "true"
           OKADO_LOYALTY_CODE_SECRET: synthetic-code-key-not-for-production-0001
           OKADO_LOYALTY_TEST_MAILBOX_KEY: synthetic-mailbox-key-not-for-production-0001
+      - name: Verify loyalty statistics on mobile and tablet
+        run: npx playwright test e2e/loyalty-statistics-1063.spec.ts --project=chromium --grep-invert @visual-1280
+        working-directory: apps/web-app
       - name: Verify mobile filters and separate preview windows
         run: npx playwright test e2e/mobile-ux.spec.ts e2e/wizard-mobile-navigation.spec.ts e2e/campaign-list-mobile-pagination.spec.ts --grep-invert @visual-1280 --output=test-results/mobile-ux
         working-directory: apps/web-app
@@ -185,6 +188,9 @@ jobs:
         run: npm run test:contacts -w @okado/web-app
       - name: Test merchant loyalty configuration and registry integration
         run: npm run test:loyalty-configuration -w @okado/web-app
+      - name: Test loyalty statistics, access and redemption integration
+        run: node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/loyalty-statistics-sql.test.mjs src/lib/loyalty-statistics-cycles-sql.test.mjs src/lib/loyalty-access-server.test.mjs
+        working-directory: apps/web-app
       - name: Test team access and invitations
         run: |
           npm run test:team-policy -w @okado/web-app

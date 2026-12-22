@@ -1,0 +1,10 @@
+begin;
+set local search_path=pg_catalog,public;
+drop function public.loyalty_dashboard_1063(text,text,text,uuid,date,date,uuid,text,text);
+alter function public.loyalty_dashboard_b_1063(text,text,text,uuid,date,date,uuid,text,text) rename to loyalty_dashboard_1063;
+grant execute on function public.loyalty_dashboard_1063(text,text,text,uuid,date,date,uuid,text,text) to service_role;
+drop function public.loyalty_statistics_1063(text,text,text,uuid,timestamptz,timestamptz,uuid,text[]);
+alter function public.loyalty_statistics_a2_1063(text,text,text,uuid,timestamptz,timestamptz,uuid,text[]) rename to loyalty_statistics_1063;
+grant execute on function public.loyalty_statistics_1063(text,text,text,uuid,timestamptz,timestamptz,uuid,text[]) to service_role;
+drop index public.loyalty_stats_redemptions_1063;
+commit;
