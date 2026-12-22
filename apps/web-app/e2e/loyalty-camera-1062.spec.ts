@@ -1,0 +1,27 @@
+import { expect, test } from "@playwright/test";
+import QRCode from "qrcode";
+
+test("@visual-1280 lecture caméra synthétique d’un QR fidélité", async ({ page }) => {
+  const token = "x".repeat(43);
+  const qr = await QRCode.toDataURL(token, { width: 480, margin: 4 });
+  await page.addInitScript(async imageData => {
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: {
+      async getUserMedia() {
+        const image = new Image(); image.src = imageData; await image.decode();
+        const canvas = document.createElement("canvas"); canvas.width = 480; canvas.height = 480;
+        canvas.getContext("2d")!.drawImage(image, 0, 0);
+        return canvas.captureStream(10);
+      },
+    } });
+  }, qr);
+  await page.route("**/api/**", route => route.fulfill({ json: { frequencies: [], enabled: false, days: 7, canEdit: true, updatedAt: null, counters: {}, items: [] } }));
+  let received = "";
+  await page.route("**/api/loyalty/checkout", route => {
+    received = route.request().postDataJSON().token;
+    return route.fulfill({ json: { program: { threshold: 3, stamps: 1, reward: "Un café", conditions: "" }, rewards: [], result: null } });
+  });
+  await page.goto("/dev/loyalty-checkout");
+  await page.getByRole("button", { name: "Ouvrir la caméra" }).click();
+  await expect(page.getByText("1 / 3 tampons")).toBeVisible({ timeout: 15000 });
+  expect(received).toBe(token);
+});

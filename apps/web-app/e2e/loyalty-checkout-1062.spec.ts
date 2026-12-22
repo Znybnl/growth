@@ -1,0 +1,60 @@
+import { expect, test } from "@playwright/test";
+import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
+
+test("@visual-1280 caisse fidélité : scan, confirmation, récompense et reprise réseau", async ({ page, context, baseURL }, info) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  await page.route(/https:\/\//, route => route.abort());
+  await page.route("**/api/**", route => route.fulfill({ json: { frequencies: [], enabled: false, days: 7, canEdit: true, updatedAt: null, counters: {}, items: [] } }));
+  const id = "11111111-1111-4111-8111-111111111111";
+  let stamps = 2, used = false, firstFailure = true;
+  const actionKeys: string[] = [];
+  await page.route("**/api/loyalty/checkout", async route => {
+    const request = route.request().postDataJSON();
+    if (request.operation !== "scan") actionKeys.push(request.actionId);
+    if (request.operation === "stamp" && firstFailure) { firstFailure = false; await route.abort("failed"); return; }
+    if (request.operation === "stamp") stamps = 0;
+    if (request.operation === "redeem") used = true;
+    await route.fulfill({ json: { program: { threshold: 3, stamps, reward: "Un café offert", conditions: "Sur place" },
+      rewards: [{ id, reward: "Une boisson offerte", conditions: "Sur présentation de la carte", status: used ? "used" : "available", awardedAt: "2026-01-02T00:00:00Z", usedAt: used ? "2026-01-03T00:00:00Z" : null }],
+      result: request.operation === "stamp" ? { status: "stamped", rewardCreated: true } : request.operation === "redeem" ? { status: "used" } : null } });
+  });
+  await page.goto("/dev/loyalty-checkout");
+  await expect(page.getByRole("heading", { name: "Carte de fidélité", exact: true })).toBeVisible();
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await captureVisualAt1280(page, info, "caisse-scan");
+  await captureVisualAt1280(page, info, "caisse-scan", 600);
+  await expect(page.getByLabel("Ou utiliser un lecteur de code")).toHaveAttribute("type", "password");
+  await expect(page.locator("form[data-replay-private]")).toBeVisible();
+  await page.getByLabel("Ou utiliser un lecteur de code").fill("invalid");
+  await page.getByRole("button", { name: "Vérifier la carte" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "ne correspond pas" })).toBeVisible();
+  await captureVisualAt1280(page, info, "caisse-erreur");
+  await page.getByLabel("Ou utiliser un lecteur de code").fill("x".repeat(43));
+  await page.getByRole("button", { name: "Vérifier la carte" }).click();
+  await expect(page.getByText("2 / 3 tampons")).toBeVisible();
+  await expect(page.getByText("Disponible", { exact: true })).toBeVisible();
+  await captureVisualAt1280(page, info, "caisse-reconnue");
+  await captureVisualAt1280(page, info, "caisse-reconnue", 600);
+  const stampButton = await page.getByRole("button", { name: "Ajouter un tampon" }).boundingBox();
+  expect(stampButton && stampButton.y + stampButton.height).toBeLessThanOrEqual(600);
+  await page.getByRole("button", { name: "Ajouter un tampon" }).click();
+  await expect(page.getByRole("heading", { name: "Confirmer l’attribution ?" })).toBeFocused();
+  await page.getByRole("button", { name: "Confirmer le tampon" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "résultat n’est pas confirmé" })).toBeVisible();
+  await captureVisualAt1280(page, info, "caisse-erreur-reseau");
+  await page.getByRole("button", { name: "Réessayer la même opération" }).click();
+  await expect(page.getByRole("status")).toContainText("une récompense est disponible");
+  expect(actionKeys[0]).toBe(actionKeys[1]);
+  await captureVisualAt1280(page, info, "caisse-tampon");
+  await page.getByRole("button", { name: "Utiliser cette récompense" }).click();
+  await page.getByRole("button", { name: "Confirmer l’utilisation" }).click();
+  await expect(page.getByRole("status")).toContainText("Récompense fidélité validée");
+  await expect(page.getByText("Utilisée", { exact: true })).toBeVisible();
+  await captureVisualAt1280(page, info, "caisse-recompense-utilisee");
+  for (const [name, width, height] of [["tablette",768,1024],["mobile",390,844]] as const) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(500); await assertNoPageOverflow(page);
+    const path = info.outputPath(`caisse-${name}.png`); await page.screenshot({ path, fullPage: true }); await info.attach(name, { path, contentType: "image/png" });
+  }
+  await page.getByRole("button", { name: "Scanner un autre client" }).click();
+  await expect(page.getByRole("heading", { name: "Scanner la carte" })).toBeVisible();
+});

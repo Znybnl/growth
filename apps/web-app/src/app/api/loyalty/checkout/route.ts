@@ -1,0 +1,47 @@
+import { readLoyaltyJson } from "@/lib/loyalty-request";
+import { NextResponse, type NextRequest } from "next/server";
+import { loyaltyEnabled } from "@/lib/loyalty-identity-server";
+import { digestLoyaltySessionToken } from "@/lib/loyalty-identity-crypto";
+import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
+
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const json = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+
+export async function POST(request: NextRequest) {
+  // Refuse before session, authorization, or loyalty storage access.
+  if (process.env.OKADO_LOYALTY_CHECKOUT_ENABLED !== "true" || !loyaltyEnabled()) return json({ error: "Indisponible" }, 404);
+  if (request.headers.get("origin") !== request.nextUrl.origin) return json({ error: "Origine refusée" }, 403);
+  if (Number(request.headers.get("content-length") || 0) > 2048) return json({ error: "Requête invalide" }, 400);
+  const input: unknown = await readLoyaltyJson(request);
+  if (!input || typeof input !== "object" || Array.isArray(input)) return json({ error: "Requête invalide" }, 400);
+  const body = input as Record<string, unknown>;
+  if (Object.keys(body).some(k => !["operation", "token", "actionId", "rewardId"].includes(k))) return json({ error: "Requête invalide" }, 400);
+  const { operation, token, actionId, rewardId } = body;
+  if ((operation !== "scan" && operation !== "stamp" && operation !== "redeem") ||
+      typeof token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(token) ||
+      (operation === "scan" && (actionId != null || rewardId != null)) ||
+      (operation !== "scan" && (typeof actionId !== "string" || !uuid.test(actionId))) ||
+      (operation === "stamp" && rewardId != null) ||
+      (operation === "redeem" && (typeof rewardId !== "string" || !uuid.test(rewardId)))) return json({ error: "Requête invalide" }, 400);
+  try {
+    const capability = operation === "scan" ? "loyalty_card_read" : operation === "stamp" ? "loyalty_stamp" : "loyalty_reward_validate";
+    const context = await resolveLoyaltyContext(capability);
+    if (!context) return json({ error: "Accès refusé" }, 403);
+    const auth = await (await createAppRouterSupabaseServerClient()).auth.getUser();
+    if (auth.error || !auth.data.user?.id) return json({ error: "Session expirée" }, 401);
+    const { data, error } = await getSupabaseAdmin().rpc("loyalty_checkout_api_1062", {
+      p_auth: auth.data.user.id, p_workspace: context.workspaceId, p_location: context.locationId,
+      p_digest: digestLoyaltySessionToken(token), p_operation: operation,
+      p_action: operation === "scan" ? null : actionId, p_reward: operation === "redeem" ? rewardId : null,
+    });
+    if (error) return json({ error: "Service momentanément indisponible" }, 503);
+    if (data?.error === "rate_limited") return json({ error: "Trop de tentatives. Réessayez dans une minute." }, 429);
+    if (!data) return json({ error: "Carte ou opération indisponible" }, 403);
+    if (data.error) return json({ error: "Service momentanément indisponible" }, 503);
+    return json(data);
+  } catch {
+    return json({ error: "Service momentanément indisponible" }, 503);
+  }
+}

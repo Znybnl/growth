@@ -13,6 +13,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
       if (body.action === "verify" && body.code !== "123456") return route.fulfill({ status: 400, json: { error: "Code invalide ou expiré." } });
       return route.fulfill({ json: { authenticated: body.action === "verify" } });
     });
+    await page.route("**/api/loyalty/card**", route => route.fulfill({ json: { reconnect: false, programs: [] } }));
     await page.goto("/fidelite/00000000-0000-4000-8000-000000000001");
     await expect(page.getByRole("heading", { name: "Retrouvez vos avantages" })).toBeVisible();
     await page.getByLabel("Adresse e-mail").fill("client@example.test");
@@ -26,7 +27,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
     await expect(page.getByRole("status")).toContainText("Code invalide");
     await page.getByLabel("Code à 6 chiffres").fill("123456");
     await page.getByRole("button", { name: "Vérifier mon code" }).click();
-    await expect(page.getByRole("heading", { name: "Vous êtes connecté" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Votre carte de fidélité" })).toBeVisible();
     await page.getByRole("button", { name: "Se déconnecter" }).click();
     await expect(page.getByRole("heading", { name: "Retrouvez vos avantages" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

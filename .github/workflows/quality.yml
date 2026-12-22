@@ -57,7 +57,7 @@ jobs:
           NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
           NEXT_PUBLIC_POSTHOG_ENABLED: "true"
       - name: Verify synthetic loyalty identity interface
-        run: npx playwright test e2e/loyalty-identity.spec.ts --project=chromium
+        run: npx playwright test e2e/loyalty-identity.spec.ts e2e/loyalty-card-1058.spec.ts --project=chromium
         working-directory: apps/web-app
         env:
           OKADO_LOYALTY_E2E: "true"
@@ -172,6 +172,8 @@ jobs:
         run: npm run test:data-lifecycle -w @okado/web-app
       - name: Test loyalty identity routes, storage and isolation
         run: npm run test:loyalty-identity -w @okado/web-app
+      - name: Test loyalty card reads, isolation and identity association
+        run: npm run test:loyalty-card -w @okado/web-app
       - name: Test customer scope isolation and migration
         run: npm run test:customer-scope-sql -w @okado/web-app
       - name: Test CRM contacts SQL
@@ -181,6 +183,8 @@ jobs:
         working-directory: apps/web-app
       - name: Test merchant Contacts
         run: npm run test:contacts -w @okado/web-app
+      - name: Test merchant loyalty configuration and registry integration
+        run: npm run test:loyalty-configuration -w @okado/web-app
       - name: Test team access and invitations
         run: |
           npm run test:team-policy -w @okado/web-app

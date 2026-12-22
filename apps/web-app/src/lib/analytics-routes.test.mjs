@@ -36,3 +36,12 @@ test("contacts routes classify static pages before IDs without emitting personal
   assert.equal(safeApplicationAnalyticsPage("/contacts/export"), undefined);
   assert.equal(safeApplicationAnalyticsPage("/contacts/create"), undefined);
 });
+
+test("loyalty classification does not accept a program identifier or query", () => {
+  assert.equal(safeApplicationAnalyticsPage("/loyalty"), "/loyalty");
+  assert.equal(safeApplicationAnalyticsPage("/loyalty?program=private"), undefined);
+  assert.equal(safeApplicationAnalyticsPage("/loyalty/private"), undefined);
+  assert.equal(safeApplicationAnalyticsPage("/caisse/fidelite"), "/caisse/fidelite");
+  assert.equal(safeApplicationAnalyticsPage("/caisse/fidelite?token=private"), undefined);
+  assert.equal(safeApplicationAnalyticsPage("/caisse/fidelite/private"), undefined);
+});

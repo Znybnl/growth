@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:loyalty-configuration": "node --experimental-strip-types --test src/lib/loyalty-program.test.mjs src/lib/loyalty-access-server.test.mjs src/lib/loyalty-configuration-sql.test.mjs src/lib/loyalty-registry-integration-1054.test.mjs",
     "test:team-policy": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/team-access-policy.test.mjs src/lib/team-invitation-policy.test.mjs",
     "test:team-invitations-sql": "node --test src/lib/team-invitations-sql.test.mjs",
     "test:team-access-server": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/team-access-server.test.mjs",
@@ -92,7 +93,8 @@
     "report:operational-telemetry": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs scripts/report-operational-telemetry.mjs",
     "check:operational-telemetry": "node scripts/check-operational-telemetry-config.mjs",
     "test:stripe-billing": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/stripe-billing.test.mjs src/lib/stripe-billing-sql.test.mjs src/lib/stripe-webhook.test.mjs src/lib/stripe-trial.test.mjs src/lib/stripe-reconciliation.test.mjs src/lib/stripe-billing-target.test.mjs src/lib/stripe-affiliate-base.test.mjs src/lib/stripe-admin-route.test.mjs src/lib/stripe-affiliate-review.test.mjs",
-    "test:loyalty-identity": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/loyalty-identity-crypto.test.mjs src/lib/loyalty-identity-sql.test.mjs src/lib/loyalty-identity-flow.test.mjs src/lib/loyalty-identity-routes.test.mjs"
+    "test:loyalty-identity": "node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/loyalty-identity-crypto.test.mjs src/lib/loyalty-identity-sql.test.mjs src/lib/loyalty-identity-flow.test.mjs src/lib/loyalty-identity-routes.test.mjs",
+    "test:loyalty-card": "node --test src/lib/loyalty-card-sql.test.mjs src/lib/loyalty-card-routes.test.mjs src/lib/loyalty-card-server.test.mjs"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",
@@ -106,6 +108,7 @@
     "@supabase/supabase-js": "^2.108.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/functions": "3.6.1",
+    "@zxing/browser": "^0.2.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "html-to-image": "^1.11.13",
