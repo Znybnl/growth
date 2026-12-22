@@ -2,7 +2,12 @@ import "server-only";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
-export type LoyaltyStatistics = { stamps: number; activeClients: number; newClients: number };
+export type LoyaltyStatistics = {
+  stamps: number; activeClients: number; newClients: number;
+  completedCycles: number | null; ongoingCycles: number | null; awardedRewards: number | null;
+  stampsPerActiveClient: number | null; multipleActionClients: number;
+  restartedCycleClients: number | null; recurrentClientShare: number | null;
+};
 export type LoyaltyStatisticsFilter = { start: string; end: string; programId: string | null; locationIds: string[] | null };
 
 /** No selectors for workspace, scope, user or active location come from the caller. */
