@@ -32,7 +32,7 @@ export type BackgroundMode = "color" | "image" | "gradient";
 export type StaticBackgroundMode = "color" | "image";
 export type BackgroundGradientDirection = "horizontal" | "vertical" | "diagonal-up" | "diagonal-down";
 export type VisualSupportFormat = "portrait" | "square";
-export type VisualSupportTemplateId = "plv-personnalisable" | "flyer-poke-graisse-700" | "flyer-poke-carre-v2" | "flyer-repas-okado-g700-assombri" | "affiche-cadeau-v9" | "affiche-botanique" | "affiche-elegance" | "affiche-jeu-ticket";
+export type VisualSupportTemplateId = "plv-personnalisable" | "flyer-poke-graisse-700" | "flyer-poke-carre-v2" | "flyer-repas-okado-g700-assombri" | "affiche-cadeau-v9" | "affiche-botanique" | "affiche-elegance" | "affiche-jeu-ticket" | "affiche-basique";
 
 export interface VisualSupportSettings {
   templateId: VisualSupportTemplateId;

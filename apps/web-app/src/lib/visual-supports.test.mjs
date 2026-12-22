@@ -23,6 +23,22 @@ const settings = createDefaultVisualSupportSettings();
 const qrDataUrl = "data:image/png;base64,ZmFrZQ==";
 const giftTemplate = await readFile(new URL("../../public/visual-supports/affiche-cadeau-v9.svg", import.meta.url), "utf8");
 
+test("l’affiche basique conserve l’encre et le QR et personnalise son contour et son logo", async () => {
+  const templateSvg = await readFile(new URL("../../public/visual-supports/affiche-basique.svg", import.meta.url), "utf8");
+  const defaults = createDefaultVisualSupportSettings("portrait", "affiche-basique");
+  assert.equal(defaults.primaryColor, "#000000");
+  const settings = { ...defaults, primaryColor: "#A02538", headline: "JOUEZ\nET GAGNEZ" };
+  assert.ok(normalizeVisualSupportSettings(settings));
+  const svg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings, qrDataUrl, logoText: "Votre enseigne" });
+  assert.match(svg, /id="cadre-qr"[^>]*stroke="#A02538"/);
+  assert.match(svg, /style="color:#171717"/);
+  assert.match(svg, /id="merchant-logo"/);
+  assert.match(svg, /id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
+  assert.match(svg, /JOUEZ/);
+  assert.match(svg, /Okado Oswald/);
+  assert.doesNotMatch(svg, /L'Institut|id="qr-modules"/);
+});
+
 test("l’affiche ticket personnalise son texte, ses couleurs et le QR de la campagne", async () => {
   const templateSvg = await readFile(new URL("../../public/visual-supports/affiche-jeu-ticket.svg", import.meta.url), "utf8");
   const draft = { ...createDefaultVisualSupportSettings("portrait", "affiche-jeu-ticket"), headline: "UN REPAS OFFERT\nET DES CADEAUX", primaryColor: "#112233", secondaryColor: "#AABBCC", templateSecondaryColors: { "affiche-jeu-ticket": "#AABBCC" } };

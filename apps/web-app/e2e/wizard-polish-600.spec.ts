@@ -26,13 +26,15 @@ test("@visual-1280 : illustrations pleines, trois lignes et actions accessibles 
       await expect(actions.getByRole("button", { name: "Enregistrer", exact: true })).toBeVisible();
       await actions.getByRole("button", { name: "Plus d’actions du jeu" }).click();
       await expect(page.getByRole("menuitem", { name: "QR code de prévisualisation" })).toBeVisible();
-      await expect(page.getByRole("menuitem", { name: "Affiche" })).toBeVisible();
+      await expect(page.getByRole("menuitem", { name: "Supports visuels" })).toBeVisible();
+      await expect(page.getByRole("menuitem", { name: "Affiche", exact: true })).toHaveCount(0);
       await expect(page.getByRole("menuitem", { name: "Email de gain" })).toBeVisible();
       await page.keyboard.press("Escape");
     } else {
       await expect(toolbar.getByRole("button", { name: "Prévisualiser" })).toBeVisible();
       await expect(toolbar.getByRole("button", { name: "Options du QR code" })).toBeVisible();
-      await expect(toolbar.getByRole("link", { name: "Affiche" })).toBeVisible();
+      await expect(toolbar.getByRole("link", { name: "Supports visuels" })).toBeVisible();
+      await expect(toolbar.getByRole("link", { name: "Affiche", exact: true })).toHaveCount(0);
       await expect(toolbar.getByRole("link", { name: "Email de gain" })).toBeVisible();
     }
     const headerRect = await appHeader.boundingBox();

@@ -108,6 +108,16 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       defaultSecondaryColor: "#D5FA40", usesSecondaryColor: true,
       supportsImageCustomization: false,
     },
+    {
+      id: "affiche-basique", label: "Affiche basique",
+      assetPath: "/visual-supports/affiche-basique.svg",
+      maxHeadlineLines: 3, maxHeadlineCharacters: 20, maxHeadlineTotalCharacters: 60,
+      autoWrapHeadline: true,
+      defaultHeadline: "SCANNEZ, JOUEZ,\nRÉCUPÉREZ\nVOTRE CADEAU !",
+      showPrizeLabels: false, defaultPrimaryColor: "#000000",
+      defaultSecondaryColor: "#FFFFFF", usesSecondaryColor: false,
+      supportsImageCustomization: false,
+    },
   ],
   square: [
     {
@@ -195,10 +205,11 @@ export function wrapVisualSupportHeadline(
   editorialFontSize?: number,
 ) {
   const isEditorialPoster = templateId === "affiche-botanique" || templateId === "affiche-elegance";
+  const isBasicPoster = templateId === "affiche-basique";
   const isGiftPoster = templateId === "affiche-cadeau-v9" || isEditorialPoster;
-  const fontSize = isEditorialPoster ? editorialFontSize ?? getEditorialHeadlineFontSize(value, format, templateId) : isGiftPoster ? 92 : format === "square" ? 96 : 125;
+  const fontSize = isEditorialPoster ? editorialFontSize ?? getEditorialHeadlineFontSize(value, format, templateId) : isBasicPoster ? 100 : isGiftPoster ? 92 : format === "square" ? 96 : 125;
   const letterSpacing = templateId === "plv-personnalisable" ? 0 : -2;
-  const maxWidth = isEditorialPoster ? 560 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.95;
+  const maxWidth = isEditorialPoster ? 560 : isBasicPoster ? 694 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.95;
   const glyphWidths: Record<string, number> = {
     A: 0.667, B: 0.667, C: 0.722, D: 0.722, E: 0.611, F: 0.556, G: 0.778,
     H: 0.722, I: 0.278, J: 0.5, K: 0.667, L: 0.556, M: 0.833, N: 0.722,
@@ -213,6 +224,7 @@ export function wrapVisualSupportHeadline(
   };
   const estimatedWidth = (text: string) => {
     const characters = Array.from(text);
+    if (isBasicPoster) return characters.length * fontSize * 0.38;
     if (isGiftPoster) return characters.length * fontSize * 0.49;
     const glyphWidth = characters.reduce((width, character) => width + (glyphWidths[character] ?? 0.722), 0);
     return glyphWidth * fontSize + Math.max(0, characters.length - 1) * letterSpacing;

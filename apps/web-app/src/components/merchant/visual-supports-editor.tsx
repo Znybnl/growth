@@ -25,7 +25,7 @@ type VisualSupportsEditorProps = {
 type PreviewImage = { blob: Blob; url: string; key: string };
 type LoadedAssets = Partial<Record<VisualSupportFormat, Partial<Record<VisualSupportTemplateId, string>>>>;
 type LoadedQr = { templateId: VisualSupportTemplateId; primaryColor: string; secondaryColor: string; dataUrl: string };
-type ModelQr = { dataUrl?: string; whiteDataUrl?: string; giftDataUrl?: string; botanicalDataUrl?: string; eleganceDataUrl?: string; ticketDataUrl?: string; error?: boolean };
+type ModelQr = { dataUrl?: string; whiteDataUrl?: string; giftDataUrl?: string; botanicalDataUrl?: string; eleganceDataUrl?: string; ticketDataUrl?: string; basicDataUrl?: string; error?: boolean };
 type LoadedLogo = { imageUrl: string; dataUrl?: string; error?: string };
 type LoadedFlyerImage = { imageUrl: string; dataUrl?: string; error?: string };
 type AssetFailure = { format: VisualSupportFormat; message: string };
@@ -157,23 +157,26 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     const botanicalQrDataUrl = modelQr?.botanicalDataUrl;
     const eleganceQrDataUrl = modelQr?.eleganceDataUrl;
     const ticketQrDataUrl = modelQr?.ticketDataUrl;
-    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl || !giftQrDataUrl || !botanicalQrDataUrl || !eleganceQrDataUrl || !ticketQrDataUrl || !plvFontReady) return {};
+    const basicQrDataUrl = modelQr?.basicDataUrl;
+    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl || !giftQrDataUrl || !botanicalQrDataUrl || !eleganceQrDataUrl || !ticketQrDataUrl || !basicQrDataUrl || !plvFontReady) return {};
     return Object.fromEntries(templates.flatMap((template) => {
       const asset = loadedAssets[format]?.[template.id];
       if (!asset) return [];
       const isGiftPoster = template.id === "affiche-cadeau-v9" || template.id === "affiche-botanique" || template.id === "affiche-elegance";
       const isTicketPoster = template.id === "affiche-jeu-ticket";
+      const isBasicPoster = template.id === "affiche-basique";
       const previewSvg = buildVisualSupportSvg({
         format,
         templateSvg: asset,
         settings: {
           ...createDefaultVisualSupportSettings(format, template.id),
-          primaryColor: isGiftPoster || isTicketPoster ? template.defaultPrimaryColor : MODEL_PREVIEW_COLOR,
+          primaryColor: isGiftPoster || isTicketPoster || isBasicPoster ? template.defaultPrimaryColor : MODEL_PREVIEW_COLOR,
           ...(template.usesSecondaryColor && !isTicketPoster ? { secondaryColor: "#FFF8E0" } : {}),
         },
         qrDataUrl: template.id === "affiche-botanique" ? botanicalQrDataUrl
           : template.id === "affiche-elegance" ? eleganceQrDataUrl
           : isTicketPoster ? ticketQrDataUrl
+          : isBasicPoster ? basicQrDataUrl
           : isGiftPoster
           ? giftQrDataUrl
           : template.usesSecondaryColor ? warmBackgroundQrDataUrl : whiteBackgroundQrDataUrl,
@@ -216,7 +219,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       width: 360,
       margin: 4,
       errorCorrectionLevel: "H",
-      color: { dark: settings.primaryColor, light: usesSecondaryColor && settings.templateId !== "affiche-jeu-ticket" ? settings.secondaryColor : "#FFFFFF" },
+      color: { dark: settings.templateId === "affiche-basique" ? "#171717" : settings.primaryColor, light: usesSecondaryColor && settings.templateId !== "affiche-jeu-ticket" ? settings.secondaryColor : "#FFFFFF" },
     }).then((dataUrl) => {
       if (active) {
         setLoadedQr({ templateId: settings.templateId, primaryColor: settings.primaryColor, secondaryColor: settings.secondaryColor, dataUrl });
@@ -261,11 +264,12 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: MODEL_PREVIEW_COLOR, light: "#FFF8E0" } }),
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: MODEL_PREVIEW_COLOR, light: "#FFFFFF" } }),
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: giftPosterColor, light: "#FFFFFF" } }),
+      QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: "#171717", light: "#FFFFFF" } }),
       ...["affiche-botanique", "affiche-elegance", "affiche-jeu-ticket"].map((id) => QRCode.toDataURL("OKADO MODELE PLV", {
         ...options, color: { dark: VISUAL_SUPPORT_TEMPLATES.portrait.find((template) => template.id === id)!.defaultPrimaryColor, light: "#FFFFFF" },
       })),
-    ]).then(([dataUrl, whiteDataUrl, giftDataUrl, botanicalDataUrl, eleganceDataUrl, ticketDataUrl]) => {
-      if (active) setModelQr({ dataUrl, whiteDataUrl, giftDataUrl, botanicalDataUrl, eleganceDataUrl, ticketDataUrl });
+    ]).then(([dataUrl, whiteDataUrl, giftDataUrl, basicDataUrl, botanicalDataUrl, eleganceDataUrl, ticketDataUrl]) => {
+      if (active) setModelQr({ dataUrl, whiteDataUrl, giftDataUrl, basicDataUrl, botanicalDataUrl, eleganceDataUrl, ticketDataUrl });
     }).catch(() => {
       if (active) setModelQr({ dataUrl: "", error: true });
     });

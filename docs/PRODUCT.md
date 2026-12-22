@@ -4,7 +4,7 @@
 
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).
 Le portrait propose la PLV personnalisable, le flyer Poké, le flyer repas,
-l’affiche cadeau, Botanique et l’affiche jeu ticket ; le carré propose la PLV personnalisable et le flyer Poké carré. Élégance est masqué dans la galerie ; ses réglages déjà enregistrés restent lisibles.
+l’affiche cadeau, Botanique, l’affiche jeu ticket et l’affiche basique ; le carré propose la PLV personnalisable et le flyer Poké carré. Élégance est masqué dans la galerie ; ses réglages déjà enregistrés restent lisibles.
 Botanique reprend les feuillages de l’affiche Botanique éditorial et propose un
 texte de bulle personnalisable. Élégance reprend son fond ivoire et champagne.
 Les deux modèles reprennent le pied de page et la zone de logo de l’affiche
@@ -16,6 +16,11 @@ le texte en bas est personnalisable. La couleur principale colore les textes et
 la couleur secondaire le panneau de fond. Le macaron indique « Scannez le QR code ».
 Le QR de campagne conserve un fond blanc et la couleur secondaire est mémorisée
 pour chaque modèle, y compris après changement de modèle et enregistrement.
+L’affiche basique utilise Oswald et le logo du jeu au format habituel. Sa couleur
+principale, noire par défaut, modifie le contour du QR, dont les modules restent
+foncés sur fond blanc. Son titre est personnalisable.
+Dans l’en-tête du wizard et le menu d’actions des jeux, l’entrée « Affiche »
+est masquée ; « Supports visuels » reste disponible.
 Les modèles portrait se parcourent par pages de trois dans un carrousel ; les
 points permettent de passer d’une page à l’autre. Les miniatures gardent le
 dimensionnement de la grille précédente et s’adaptent à l’espace disponible.

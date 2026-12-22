@@ -229,24 +229,25 @@ function setHeadline(svg: string, settings: VisualSupportSettings, format: "port
   }
   const isPokeFlyer = settings.templateId.startsWith("flyer-poke-");
   const isMealFlyer = settings.templateId === "flyer-repas-okado-g700-assombri";
+  const isBasicPoster = settings.templateId === "affiche-basique";
   const isEditorialPoster = settings.templateId === "affiche-botanique" || settings.templateId === "affiche-elegance";
-  const isGiftPoster = settings.templateId === "affiche-cadeau-v9" || isEditorialPoster;
+  const isGiftPoster = settings.templateId === "affiche-cadeau-v9" || isEditorialPoster || isBasicPoster;
   const autoWrapHeadline = settings.templateId === "plv-personnalisable" || isGiftPoster;
   const headlineLines = autoWrapHeadline
     ? wrapVisualSupportHeadline(settings.headline, format, settings.templateId).slice(0, 3)
     : lines(settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   const headlineIds = ["headline-1", "headline-2", "headline-3"].filter((id) => hasText(svg, id));
   const baselineValues = headlineIds.map((id) => templateY(svg, id)).filter((value): value is number => value !== null);
-  const fontSize = isEditorialPoster ? getEditorialHeadlineFontSize(settings.headline, format, settings.templateId) : isGiftPoster ? 92 : autoWrapHeadline ? format === "square" ? 96 : 125 : isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
+  const fontSize = isEditorialPoster ? getEditorialHeadlineFontSize(settings.headline, format, settings.templateId) : isBasicPoster ? 100 : isGiftPoster ? 92 : autoWrapHeadline ? format === "square" ? 96 : 125 : isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
   if (isEditorialPoster) svg = svg.replace(/(<g id="headline-text"[^>]*)(>)/, `$1 style="font-size:${fontSize}px"$2`);
   const baseLineCenter = baselineValues.length
     ? baselineValues.reduce((total, baseline) => total + baseline, 0) / baselineValues.length
     : 0;
-  const baseLineHeight = isEditorialPoster ? fontSize * 1.06 : isGiftPoster ? 92 : fontSize * 0.94;
+  const baseLineHeight = isEditorialPoster ? fontSize * 1.06 : isBasicPoster ? 105 : isGiftPoster ? 92 : fontSize * 0.94;
   const baselines = autoWrapHeadline
     ? headlineLines.map((_line, index) => baseLineCenter + (index - (headlineLines.length - 1) / 2) * baseLineHeight)
     : positionsForLineCount(baselineValues, headlineLines.length);
-  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : isEditorialPoster ? 560 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.95;
+  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : isEditorialPoster ? 560 : isBasicPoster ? 694 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.95;
   const verticalOffset = isPokeFlyer ? format === "portrait" ? -30 : -24 : 0;
 
   for (let index = 0; index < headlineIds.length; index += 1) {
@@ -466,16 +467,19 @@ export function buildVisualSupportSvg(input: {
   const isGiftPoster = input.settings.templateId === "affiche-cadeau-v9" || isEditorialPoster;
   const isPlv = input.settings.templateId === "plv-personnalisable";
   const isTicketPoster = input.settings.templateId === "affiche-jeu-ticket";
-  const headlineLines = isPlv ? [input.settings.headline] : isGiftPoster
+  const isBasicPoster = input.settings.templateId === "affiche-basique";
+  const headlineLines = isPlv ? [input.settings.headline] : isGiftPoster || isBasicPoster
     ? wrapVisualSupportHeadline(input.settings.headline, input.format, input.settings.templateId).slice(0, 3)
     : lines(input.settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   let svg = input.templateSvg.replace(
     /(<title\b[^>]*>)[\s\S]*?(<\/title>)/,
     (_match, opening: string, closing: string) => `${opening}${escapeXml(headlineLines.join(" ").toLocaleUpperCase("fr-FR"))}${closing}`,
   );
-  svg = setRootAttributes(svg, dimensions.width, dimensions.height, input.settings.primaryColor);
+  svg = setRootAttributes(svg, dimensions.width, dimensions.height, isBasicPoster ? "#171717" : input.settings.primaryColor);
   if (isTicketPoster) {
     svg = setElementFill(svg, "panneau", input.settings.secondaryColor);
+  } else if (isBasicPoster) {
+    svg = setElementFill(svg, "cadre-qr", input.settings.primaryColor, ["stroke"]);
   } else if (isGiftPoster) {
     if (!isEditorialPoster) svg = setElementOpacity(svg, "photo", 0.65);
   } else {
