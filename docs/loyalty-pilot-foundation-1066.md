@@ -1,0 +1,9 @@
+# P1-13A.1 — socle expérimental des habilitations (#1066)
+
+**Incomplet, ne pas appliquer en production.** La migration crée uniquement un registre privé vide, avec RLS, aucune permission directe pour les rôles applicatifs, un enregistrement par workspace/scope/établissement et un état initial suspendu. Les clés étrangères imposent que scope et établissement appartiennent au workspace ; elles ne prouvent pas à elles seules que l'établissement est rattaché au scope. Le futur contrôle doit le vérifier avec la période de validité et les verrous nécessaires.
+
+La table n'est reliée à aucun parcours et n'habilite ni ne protège aucun commerçant. Restent notamment : gestion interne autorisée, contrôle des flags et habilitations sur toutes les entrées, distinction consultation/suspension, verrouillage transactionnel et révocation concurrente, activation de programme et contrôle d'abonnement, navigation, tests de concurrence, non-régression et intégration P1-12. Ne pas fusionner cette préparation isolément en la présentant comme une protection fonctionnelle.
+
+Test synthétique : définir `P1051_PG_PACKAGE_DIR` vers l'installation temporaire de `embedded-postgres` existante, puis `node apps/web-app/scripts/loyalty-pilot-foundation-1066.mjs` depuis la racine. Il crée un PostgreSQL jetable et vérifie pré/postcontrôles, ACL même avec privilèges par défaut favorables au service, isolation inter-workspace, état suspendu et rollback protégé. Il ne valide pas les transactions métier ni la révocation concurrente.
+
+Précontrôle : `scripts/precheck-loyalty-pilot-1066.sql` ; postcontrôle initial : `scripts/check-loyalty-pilot-1066.sql` ; rollback : `scripts/rollback-loyalty-pilot-1066.sql` refuse toute ligne présente et tout objet dépendant empêche le `DROP` sans cascade. Ces scripts ne sont pas une autorisation d'intervenir en production.
