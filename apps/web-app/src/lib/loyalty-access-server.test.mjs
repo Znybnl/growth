@@ -37,8 +37,10 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
  const repo=load('./loyalty-repository.ts',{'@/lib/loyalty-scope-server':resolver,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
  const statistics=load('./loyalty-statistics-server.ts',{'@/lib/loyalty-scope-server':resolver,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
  const filter={start:'2026-01-01T00:00:00Z',end:'2026-02-01T00:00:00Z',programId:null,locationIds:null};
+ const boardFilter={period:'30d',from:null,until:null,program:null,site:null};
  let initialCalls=state.calls;
  assert.equal(await statistics.readLoyaltyStatistics(filter),null);
+ assert.equal(await statistics.readLoyaltyDashboard(boardFilter),null);
  assert.equal(state.calls,initialCalls);
  env.OKADO_CUSTOMER_STATISTICS_ENABLED='true';
  for (const role of ['owner','admin','manager','analyst']) {
@@ -50,6 +52,7 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
  state.status='active'; state.role='owner';
  env.OKADO_LOYALTY_ENABLED='false'; initialCalls=state.calls;
  assert.equal(await statistics.readLoyaltyStatistics(filter),null);
+ assert.equal(await statistics.readLoyaltyDashboard(boardFilter),null);
  assert.equal(state.calls,initialCalls);
  env.OKADO_LOYALTY_ENABLED='true';
  const value={threshold:10,reward:'Café',conditions:'',locationIds:['a']};
@@ -95,6 +98,20 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
   assert.equal((await route.POST(request)).status,403);
   assert.equal(state.calls,calls,'flag désactivé : aucune lecture ni écriture de stockage fidélité');
  }
+});
+
+test('statistiques : validation des filtres, refus et absence de cache', async () => {
+ let calls=0, allowed=true;
+ const route=load('../app/api/loyalty/statistics/route.ts',{
+  '@/lib/loyalty-statistics-server':{readLoyaltyDashboard:async()=>{calls++;return allowed ? { totals:{stamps:0} } : null;}},
+ },{});
+ const get=query=>route.GET(new Request(`https://app.example.test/api/loyalty/statistics${query}`));
+ assert.equal((await get('?period=custom&from=invalid&until=2026-01-01')).status,400);
+ assert.equal((await get('?program=invalid')).status,400);
+ assert.equal(calls,0);
+ const response=await get('?period=7d');
+ assert.equal(response.status,200); assert.equal(response.headers.get('cache-control'),'no-store');
+ allowed=false; assert.equal((await get('?period=today')).status,403);
 });
 
 test('la route refuse les origines étrangères et les données invalides', async () => {

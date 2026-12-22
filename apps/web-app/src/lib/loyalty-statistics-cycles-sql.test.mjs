@@ -63,6 +63,36 @@ test('cycles, recompenses et recurrence : faits historiques, bornes et isolation
   await db.exec('reset role');
   assert.deepEqual((await db.query(`select threshold,reward_terms from loyalty_cycles_1051 where id=$1`,[first])).rows[0],{threshold:3,reward_terms:{reward:'old'}});
   assert.deepEqual((await db.query(`select threshold,reward_terms from loyalty_rewards_1051 where cycle_id=$1`,[first])).rows[0],{threshold:3,reward_terms:{reward:'old'}});
+  await db.exec("alter table merchants add column time_zone text default 'Europe/Paris'");
+  await check('scripts/precheck-loyalty-dashboard-1063.sql');
+  await db.exec(await readFile(file('supabase/migrations/20261224160000_loyalty_dashboard_1063.sql'),'utf8'));
+  await check('scripts/check-loyalty-dashboard-1063.sql');
+  const dashboard=async(user='u',site=null)=> (await db.query(`select loyalty_dashboard_1063($1,'wa','a',$2,'2026-01-01','2026-01-31',$3,$4,'custom') result`,[user,scope,program,site])).rows[0].result;
+  const board=await dashboard();
+  assert.equal(board.totals.stamps,5); // Midnight UTC on 1 January is local 01:00; 30 December is outside.
+  assert.equal(board.totals.activeClients,3);
+  assert.equal(board.sites.length,2);
+  assert.deepEqual(board.sites.map(row=>row.stamps),[3,2]);
+  assert.equal(board.series.reduce((sum,row)=>sum+row.stamps,0),board.totals.stamps);
+  assert.equal((await dashboard('limited')),null);
+  assert.equal((await dashboard('u','b')).totals.completedCycles,null);
+  await assert.rejects(()=>dashboard('u','z'),/invalid sites/);
+  await db.exec('set role service_role');
+  assert.equal((await dashboard()).totals.stamps,5);
+  assert.equal(await dashboard('limited'),null);
+  await db.exec('reset role');
+  for (const [period,length] of [['today',1],['7d',7],['30d',30]]) {
+   const preset=(await db.query(`select loyalty_dashboard_1063('u','wa','a',$1,null,null,$2,null,$3) result`,[scope,program,period])).rows[0].result;
+   assert.equal((Date.parse(preset.until)-Date.parse(preset.from))/86400000+1,length);
+  }
+  const month=(await db.query(`select loyalty_dashboard_1063('u','wa','a',$1,null,null,$2,null,'month') result`,[scope,program])).rows[0].result;
+  assert.equal(month.from.slice(-2),'01');
+  await stamp(contacts[0],second,'a','dst','2026-03-29T22:30:00Z');
+  const dst=async(date)=>(await db.query(`select loyalty_dashboard_1063('u','wa','a',$1,$2,$2,$3,null,'custom') result`,[scope,date,program])).rows[0].result;
+  assert.equal((await dst('2026-03-29')).totals.stamps,0);
+  assert.equal((await dst('2026-03-30')).totals.stamps,1);
+  await db.exec(await readFile(file('supabase/rollback/20261224160000_loyalty_dashboard_1063.sql'),'utf8'));
+  await check('scripts/precheck-loyalty-dashboard-1063.sql');
   await db.exec(await readFile(file('supabase/rollback/20261224150000_loyalty_statistics_cycles_1063.sql'),'utf8'));
   await check('scripts/precheck-loyalty-statistics-cycles-1063.sql');
   assert.deepEqual(await stats(),{stamps:5,activeClients:3,newClients:2});

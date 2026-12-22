@@ -28,6 +28,7 @@ export default async function MerchantLayout({
       isSaasAdmin={isSaasAdminEmail(session.user.email)}
       contactsVisible={Boolean(await resolveContactsContext("contacts_read"))}
       loyaltyVisible={Boolean(await resolveLoyaltyContext())}
+      loyaltyStatisticsVisible={Boolean(await resolveLoyaltyContext("statistics_aggregate_read"))}
       teamVisible={process.env.OKADO_TEAMS_ENABLED === "true" && ["owner", "admin"].includes(session.user.role ?? "")}
     >
       <BetaReplayBoundary subject={`${session.user.merchantId}:${session.user.id}`} />
