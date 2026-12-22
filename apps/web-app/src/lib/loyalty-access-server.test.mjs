@@ -38,6 +38,12 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
  const value={threshold:10,reward:'Café',conditions:'',locationIds:['a']};
  assert.ok(await repo.saveLoyaltyProgram(value,null));
  state.role='manager'; assert.equal(await repo.saveLoyaltyProgram(value,null),null);
+ for (const role of ['owner','admin','manager','cashier']) {
+  state.role=role;
+  for (const capability of ['loyalty_card_read','loyalty_stamp','loyalty_reward_validate']) assert.ok(await resolver.resolveLoyaltyContext(capability));
+ }
+ state.role='analyst';
+ for (const capability of ['loyalty_card_read','loyalty_stamp','loyalty_reward_validate']) assert.equal(await resolver.resolveLoyaltyContext(capability),null);
  state.role='owner';state.verified=false; assert.equal(await repo.saveLoyaltyProgram(value,null),null);
  state.verified=true;state.status='suspended'; assert.equal(await repo.saveLoyaltyProgram(value,null),null);
  state.status='active';state.location='other'; assert.equal(await repo.saveLoyaltyProgram(value,null),null);

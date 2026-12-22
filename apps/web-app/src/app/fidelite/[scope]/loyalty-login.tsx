@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import Image from "next/image";
 
-type Card = { reconnect: boolean; commerce?: string; programs: { active: boolean; threshold: number; stamps: number; reward: string; conditions: string; locations: string[]; rewards: { terms: { reward?: string; conditions?: string }; awardedAt: string }[] }[] };
+type Card = { reconnect: boolean; commerce?: string; programs: { active: boolean; threshold: number; stamps: number; reward: string; conditions: string; locations: string[]; rewards: { terms: { reward?: string; conditions?: string }; awardedAt: string; status?: "used" | "available"; usedAt?: string | null }[] }[] };
 
-export function LoyaltyLogin({ scope }: { scope: string }) {
+export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string; checkoutEnabled?: boolean }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [challenge, setChallenge] = useState("");
@@ -11,17 +12,58 @@ export function LoyaltyLogin({ scope }: { scope: string }) {
   const [card, setCard] = useState<Card | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [presenting, setPresenting] = useState(false);
+  const [qr, setQr] = useState("");
+  const [qrError, setQrError] = useState("");
+  const [qrAttempt, setQrAttempt] = useState(0);
   useEffect(() => { fetch(`/api/loyalty/identity?scope=${encodeURIComponent(scope)}`, { cache: "no-store" }).then(r => r.json()).then(data => setAuthenticated(data.authenticated === true)).catch(() => setMessage("Service momentanément indisponible.")); }, [scope]);
   useEffect(() => {
     if (!authenticated) return;
     let active = true;
-    fetch(`/api/loyalty/card?scope=${encodeURIComponent(scope)}`, { cache: "no-store" }).then(async r => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    function refreshCard() { void fetch(`/api/loyalty/card?scope=${encodeURIComponent(scope)}`, { cache: "no-store" }).then(async r => {
       if (r.status === 401) { if (active) { setCard(null); setAuthenticated(false); setMessage("Votre session a expiré. Connectez-vous à nouveau."); } return null; }
       if (!r.ok) throw new Error();
       return r.json();
-    }).then(data => { if (active && data) setCard(data); }).catch(() => { if (active) setMessage("Carte momentanément indisponible."); });
-    return () => { active = false; };
-  }, [scope, authenticated]);
+    }).then(data => { if (active && data) setCard(data); }).catch(() => { if (active) setMessage("Carte momentanément indisponible."); }).finally(() => {
+      if (active && checkoutEnabled) timer = setTimeout(refreshCard, 15_000);
+    }); }
+    refreshCard();
+    return () => { active = false; if (timer) clearTimeout(timer); };
+  }, [scope, authenticated, checkoutEnabled]);
+  useEffect(() => {
+    if (!authenticated || !checkoutEnabled || !presenting) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let expiresAt = 0;
+    let inFlight = false;
+    async function refreshPresentation() {
+      if (inFlight) return;
+      inFlight = true;
+      setQr("");
+      try {
+        const response = await fetch("/api/loyalty/presentation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scope }), cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (!active) return;
+        if (typeof data.qr !== "string" || !data.qr.startsWith("data:image/png;base64,") || typeof data.validForSeconds !== "number") throw new Error();
+        setQr(data.qr); setQrError("");
+        expiresAt = Date.now() + data.validForSeconds * 1000;
+        timer = setTimeout(refreshPresentation, Math.max(1, Math.min(100, data.validForSeconds - 5)) * 1000);
+      } catch {
+        if (active) { setQr(""); setQrError("Code indisponible. Réessayez dans un instant."); }
+      } finally { inFlight = false; }
+    }
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible" && expiresAt && Date.now() >= expiresAt - 10_000) {
+        if (timer) clearTimeout(timer);
+        void refreshPresentation();
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    void refreshPresentation();
+    return () => { active = false; if (timer) clearTimeout(timer); document.removeEventListener("visibilitychange", onVisibilityChange); };
+  }, [scope, authenticated, checkoutEnabled, presenting, qrAttempt]);
   async function send(action: string) {
     setBusy(true); setMessage("");
     try {
@@ -30,7 +72,7 @@ export function LoyaltyLogin({ scope }: { scope: string }) {
       if (!res.ok) throw new Error(data.error || "Service momentanément indisponible.");
       if (action === "request") { setChallenge(data.challengeId); setCode(""); setMessage("Si cette adresse est éligible, un code lui a été envoyé. Il est valable 10 minutes."); }
       if (action === "verify") { setAuthenticated(true); setCode(""); setMessage("Votre adresse est vérifiée."); }
-      if (action === "logout") { setCard(null); setAuthenticated(false); setChallenge(""); setCode(""); setMessage("Vous êtes déconnecté."); }
+      if (action === "logout") { setPresenting(false); setQr(""); setQrError(""); setCard(null); setAuthenticated(false); setChallenge(""); setCode(""); setMessage("Vous êtes déconnecté."); }
     } catch (error) { setMessage(error instanceof Error ? error.message : "Service momentanément indisponible."); }
     finally { setBusy(false); }
   }
@@ -44,6 +86,14 @@ export function LoyaltyLogin({ scope }: { scope: string }) {
     {authenticated ? <>
       {!card && !message && <p className="mt-6 text-sm text-slate-600">Chargement de votre carte…</p>}
       {card?.commerce && <p className="mt-5 text-lg font-bold">{card.commerce}</p>}
+      {checkoutEnabled && card && !card.reconnect && <section className="mt-6 rounded-2xl border border-violet-100 p-4 text-center" aria-label="Code de présentation en caisse">
+        <p className="text-sm font-semibold">Présentez votre code au personnel</p>
+        {!presenting ? <button type="button" className="mt-3 rounded-xl bg-violet-700 px-5 py-3 font-semibold text-white" onClick={() => setPresenting(true)}>Afficher mon code</button> : <>
+          {qr ? <Image className="mx-auto mt-3" src={qr} alt="Code de fidélité à présenter en caisse" width={224} height={224} unoptimized /> : <p className="mt-3 text-sm text-slate-600">{qrError || "Chargement du code…"}</p>}
+          {qrError && <button type="button" className="mt-3 text-sm font-semibold text-violet-700 underline" onClick={() => setQrAttempt(value => value + 1)}>Réessayer</button>}
+          <button type="button" className="mt-3 block w-full text-sm font-semibold text-violet-700 underline" onClick={() => { setPresenting(false); setQr(""); setQrError(""); }}>Masquer le code</button>
+        </>}
+      </section>}
       {card?.reconnect && <p className="mt-6 text-sm text-slate-700">Pour retrouver votre carte, déconnectez-vous puis vérifiez à nouveau votre adresse.</p>}
       {card && !card.reconnect && card.programs.length === 0 && <p className="mt-6 text-sm text-slate-700">Aucun programme de fidélité disponible pour le moment.</p>}
       {card?.programs.map((program, index) => <section key={index} className="mt-6 rounded-2xl bg-violet-50 p-5">
@@ -54,7 +104,7 @@ export function LoyaltyLogin({ scope }: { scope: string }) {
         <p className="mt-4 text-sm">Encore {Math.max(0, program.threshold - program.stamps)} tampon(s) pour votre récompense.</p>
         <p className="mt-3 font-semibold">{program.reward}</p>
         {program.conditions && <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{program.conditions}</p>}
-        {program.rewards.length > 0 && <><h3 className="mt-6 font-bold">Récompenses acquises</h3><ul className="mt-2 space-y-3">{program.rewards.map((reward, i) => <li key={i} className="rounded-xl bg-white p-3 text-sm"><strong>{reward.terms.reward || "Récompense acquise"}</strong>{reward.terms.conditions && <p className="mt-1 whitespace-pre-wrap text-slate-600">{reward.terms.conditions}</p>}<p className="mt-1 text-slate-500">Acquise le {new Date(reward.awardedAt).toLocaleDateString("fr-FR")}</p></li>)}</ul></>}
+        {program.rewards.length > 0 && <><h3 className="mt-6 font-bold">Récompenses acquises</h3><ul className="mt-2 space-y-3">{program.rewards.map((reward, i) => <li key={i} className="rounded-xl bg-white p-3 text-sm"><strong>{reward.terms.reward || "Récompense acquise"}</strong>{reward.terms.conditions && <p className="mt-1 whitespace-pre-wrap text-slate-600">{reward.terms.conditions}</p>}<p className="mt-1 text-slate-500">Acquise le {new Date(reward.awardedAt).toLocaleDateString("fr-FR")}</p>{reward.status && <p className="mt-1 font-semibold">{reward.status === "used" ? "Récompense utilisée" : "Récompense disponible"}</p>}</li>)}</ul></>}
       </section>)}
       <button disabled={busy} onClick={() => void send("logout")} className="mt-8 w-full rounded-xl border border-violet-700 px-4 py-3 font-semibold text-violet-700 disabled:opacity-50">Se déconnecter</button>
     </> : <form onSubmit={submit} className="mt-8 space-y-5">

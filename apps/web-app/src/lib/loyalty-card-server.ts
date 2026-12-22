@@ -25,9 +25,19 @@ export async function readLoyaltyCard(scope: string, token: string) {
     db.from("customer_scopes").select("display_name").eq("workspace_id", session.workspace_id).eq("id", scope).maybeSingle(),
     db.from("loyalty_programs_1051").select("id,active,threshold,reward_terms").eq("workspace_id", session.workspace_id).eq("scope_id", scope),
     db.from("loyalty_cycles_1051").select("id,program_id,threshold,reward_terms,completed_at").eq("workspace_id", session.workspace_id).eq("scope_id", scope).eq("contact_id", contact),
-    db.from("loyalty_rewards_1051").select("program_id,reward_terms,awarded_at").eq("workspace_id", session.workspace_id).eq("scope_id", scope).eq("contact_id", contact).order("awarded_at", { ascending: false }),
+    db.from("loyalty_rewards_1051").select("id,program_id,reward_terms,awarded_at").eq("workspace_id", session.workspace_id).eq("scope_id", scope).eq("contact_id", contact).order("awarded_at", { ascending: false }),
   ]);
   if (scopeInfo.error || !scopeInfo.data || programs.error || cycles.error || rewards.error) throw new Error("Carte indisponible");
+  // The disabled checkout flag must not touch the new storage. Do not expose
+  // identifiers or operator details; only query rewards already scoped above.
+  const rewardIds = (rewards.data || []).map(r => r.id);
+  const usedAtByReward = new Map<string, string>();
+  if (process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" && rewardIds.length) {
+    const redemptions = await db.from("loyalty_reward_redemptions_1062")
+      .select("reward_id,used_at").in("reward_id", rewardIds);
+    if (redemptions.error) throw new Error("Carte indisponible");
+    for (const row of redemptions.data || []) usedAtByReward.set(row.reward_id, row.used_at);
+  }
   const visible = (programs.data || []).filter(p => p.active || (cycles.data || []).some(c => c.program_id === p.id));
   const result = [];
   for (const program of visible) {
@@ -49,7 +59,8 @@ export async function readLoyaltyCard(scope: string, token: string) {
       stamps: cycle ? (stamps.data || []).filter(s => s.cycle_id === cycle.id).length : 0,
       reward: terms.reward || "", conditions: terms.conditions || "",
       locations: (locations.data || []).map(l => l.company_name).filter(Boolean),
-      rewards: (rewards.data || []).filter(r => r.program_id === program.id).map(r => ({ terms: publicTerms(r.reward_terms), awardedAt: r.awarded_at })) });
+      rewards: (rewards.data || []).filter(r => r.program_id === program.id).map(r => ({ terms: publicTerms(r.reward_terms), awardedAt: r.awarded_at,
+        ...(process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" ? { status: usedAtByReward.has(r.id) ? "used" : "available", usedAt: usedAtByReward.get(r.id) ?? null } : {}) })) });
   }
   return { reconnect: false, commerce: scopeInfo.data.display_name, programs: result };
 }
