@@ -23,6 +23,77 @@ const settings = createDefaultVisualSupportSettings();
 const qrDataUrl = "data:image/png;base64,ZmFrZQ==";
 const giftTemplate = await readFile(new URL("../../public/visual-supports/affiche-cadeau-v9.svg", import.meta.url), "utf8");
 
+test("l’affiche basique conserve l’encre et le QR et personnalise son contour et son logo", async () => {
+  const templateSvg = await readFile(new URL("../../public/visual-supports/affiche-basique.svg", import.meta.url), "utf8");
+  const defaults = createDefaultVisualSupportSettings("portrait", "affiche-basique");
+  assert.equal(defaults.primaryColor, "#000000");
+  const settings = { ...defaults, primaryColor: "#A02538", headline: "JOUEZ\nET GAGNEZ" };
+  assert.ok(normalizeVisualSupportSettings(settings));
+  const svg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings, qrDataUrl, logoText: "Votre enseigne" });
+  assert.match(svg, /id="cadre-qr"[^>]*stroke="#A02538"/);
+  assert.match(svg, /style="color:#171717"/);
+  assert.match(svg, /id="merchant-logo"/);
+  assert.match(svg, /id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
+  assert.match(svg, /JOUEZ/);
+  assert.match(svg, /Okado Oswald/);
+  assert.doesNotMatch(svg, /L'Institut|id="qr-modules"/);
+});
+
+test("l’affiche ticket personnalise son texte, ses couleurs et le QR de la campagne", async () => {
+  const templateSvg = await readFile(new URL("../../public/visual-supports/affiche-jeu-ticket.svg", import.meta.url), "utf8");
+  const draft = { ...createDefaultVisualSupportSettings("portrait", "affiche-jeu-ticket"), headline: "UN REPAS OFFERT\nET DES CADEAUX", primaryColor: "#112233", secondaryColor: "#AABBCC", templateSecondaryColors: { "affiche-jeu-ticket": "#AABBCC" } };
+  const saved = normalizeVisualSupportSettings(draft);
+  assert.equal(saved.templateSecondaryColors["affiche-jeu-ticket"], "#AABBCC");
+  const svg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings: saved, qrDataUrl });
+  assert.match(svg, /style="color:#112233"/);
+  assert.match(svg, /id="panneau"[^>]*fill="#AABBCC"/);
+  assert.match(svg, /UN REPAS OFFERT/);
+  assert.match(svg, /ET DES CADEAUX/);
+  assert.match(svg, /id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
+  assert.doesNotMatch(svg, /À TABLE|id="qr-modules"/);
+  assert.match(svg, /LE QR CODE/);
+  const withLogo = buildVisualSupportSvg({ format: "portrait", templateSvg, settings: saved, qrDataUrl, logoText: "Votre enseigne", logoDataUrl: "data:image/png;base64,ZmFrZQ==" });
+  assert.doesNotMatch(withLogo, /id="(?:merchant-logo|logo-image|logo-background)"/);
+});
+
+test("Botanique et Élégance conservent le logo et la bulle est enregistrable", async () => {
+  for (const id of ["affiche-botanique", "affiche-elegance"]) {
+    const templateSvg = await readFile(new URL(`../../public/visual-supports/${id}.svg`, import.meta.url), "utf8");
+    const draft = { ...createDefaultVisualSupportSettings("portrait", id), bubbleText: "Votre\nCADEAU & VOUS" };
+    const saved = normalizeVisualSupportSettings(draft);
+    assert.equal(saved.bubbleText, draft.bubbleText);
+    assert.equal(normalizeVisualSupportSettings({ ...draft, bubbleText: "x".repeat(19) }), null);
+    const svg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings: saved, qrDataUrl, logoText: "Ma boutique" });
+    assert.match(svg, /id="merchant-logo"/);
+    assert.equal(svg.match(/<svg\b[^>]*id="qr-viewport"[^>]*>/)?.[0], giftTemplate.match(/<svg\b[^>]*id="qr-viewport"[^>]*>/)?.[0]);
+    if (id === "affiche-elegance") assert.match(svg, /id="qr-card" transform="translate\(-190 0\)"/);
+    else assert.match(svg, /<g id="qr-card">/);
+    assert.match(svg, /id="headline-text"[^>]*style="font-size:72px"/);
+    assert.match(svg, /id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
+    assert.match(svg, /id="footer-bg" x="0" y="938"/);
+    if (id === "affiche-botanique") {
+      assert.match(svg, /CADEAU &amp; VOUS/);
+      assert.match(svg, /font-size="32" text-anchor="middle"><text id="bubble-1"/);
+    }
+  }
+});
+
+test("l’affiche cadeau centre chaque ligne du titre", () => {
+  assert.match(giftTemplate, /id="headline-text"[^>]*text-anchor="middle"/);
+  for (const id of [1, 2, 3]) assert.match(giftTemplate, new RegExp(`<text id="headline-${id}" x="397"`));
+});
+
+test("les titres longs des deux modèles restent enregistrables et tiennent sur trois lignes", async () => {
+  for (const id of ["affiche-botanique", "affiche-elegance"]) {
+    const templateSvg = await readFile(new URL(`../../public/visual-supports/${id}.svg`, import.meta.url), "utf8");
+    const draft = { ...createDefaultVisualSupportSettings("portrait", id), headline: "UN MERVEILLEUX CADEAU POUR TOUS LES CLIENTS DE LA BOUTIQUE" };
+    const saved = normalizeVisualSupportSettings(draft);
+    assert.ok(saved);
+    const svg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings: saved, qrDataUrl });
+    assert.match(svg, /BOUTIQUE/);
+  }
+});
+
 test("les paramètres valident les textes, les limites et la couleur principale", () => {
   assert.deepEqual(normalizeVisualSupportSettings(settings), settings);
   assert.equal(normalizeVisualSupportSettings({ ...settings, primaryColor: "\" onload=\"alert(1)" }), null);
@@ -98,9 +169,10 @@ test("l’affiche cadeau utilise la zone image du SVG comme emplacement du logo"
   assert.match(svg, /<image id="qr-image" href="data:image\/png;base64,ZmFrZQ=="/);
 });
 
-test("tous les modèles appliquent la même taille et le même masque aux logos", async () => {
+test("les modèles avec logo appliquent la même taille et le même masque", async () => {
   for (const [format, entries] of Object.entries(VISUAL_SUPPORT_TEMPLATES)) {
     for (const template of entries) {
+      if (template.id === "affiche-jeu-ticket") continue;
       const source = await readFile(new URL(`../../public${template.assetPath}`, import.meta.url), "utf8");
       const base = createDefaultVisualSupportSettings(format, template.id);
       const withText = buildVisualSupportSvg({ format, templateSvg: source, settings: base, qrDataUrl, logoText: "Votre enseigne", plvMeasure: measure });

@@ -3,8 +3,24 @@
 ## Supports visuels — #990 (complément de #972)
 
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).
-Le portrait propose la PLV personnalisable, le flyer Poké, le flyer repas et
-l’affiche cadeau ; le carré propose la PLV personnalisable et le flyer Poké carré.
+Le portrait propose la PLV personnalisable, le flyer Poké, le flyer repas,
+l’affiche cadeau, Botanique, l’affiche jeu ticket et l’affiche basique ; le carré propose la PLV personnalisable et le flyer Poké carré. Élégance est masqué dans la galerie ; ses réglages déjà enregistrés restent lisibles.
+Botanique reprend les feuillages de l’affiche Botanique éditorial et propose un
+texte de bulle personnalisable. Élégance reprend son fond ivoire et champagne.
+Les deux modèles reprennent le pied de page et la zone de logo de l’affiche
+cadeau, avec une typographie à empattements agrandie et des couleurs distinctes.
+Le QR de Botanique est centré ; celui d’Élégance est aligné à gauche. Le titre
+de l’affiche cadeau est centré.
+L’affiche jeu ticket reprend le SVG fourni et son titre fixe « Jouez & gagnez » ;
+le texte en bas est personnalisable. La couleur principale colore les textes et
+la couleur secondaire le panneau de fond. Le macaron indique « Scannez le QR code ».
+Le QR de campagne conserve un fond blanc et la couleur secondaire est mémorisée
+pour chaque modèle, y compris après changement de modèle et enregistrement.
+L’affiche basique utilise Oswald et le logo du jeu au format habituel. Sa couleur
+principale, noire par défaut, modifie le contour du QR, dont les modules restent
+foncés sur fond blanc. Son titre est personnalisable.
+Dans l’en-tête du wizard et le menu d’actions des jeux, l’entrée « Affiche »
+est masquée ; « Supports visuels » reste disponible.
 Les modèles portrait se parcourent par pages de trois dans un carrousel ; les
 points permettent de passer d’une page à l’autre. Les miniatures gardent le
 dimensionnement de la grille précédente et s’adaptent à l’espace disponible.
@@ -34,7 +50,7 @@ modifiable dans le formulaire. Le marchand peut remplacer
 l’image du flyer repas dans « Image principale » ; son image et son titre restent
 indépendants des autres modèles. Son QR code et la couleur secondaire restent
 inchangés.
-Le logo du jeu est placé automatiquement lorsqu’il est disponible. Les six versions de modèles partagent un même rendu : logo image agrandi de 15 %, recadré dans le médaillon circulaire ; logo texte Impact/Anton en graisse 700, agrandi et sans étirement horizontal. Le QR code
+Le logo du jeu est placé automatiquement lorsqu’il est disponible, sauf sur l’affiche jeu ticket qui ne comporte pas de logo. Les autres modèles partagent un même rendu : logo image agrandi de 15 %, recadré dans le médaillon circulaire ; logo texte Impact/Anton en graisse 700, agrandi et sans étirement horizontal. Le QR code
 renvoie toujours à la page de diffusion du jeu. Les réglages restent séparés
 par format et à côté des paramètres existants du jeu. Modifier la couleur ou
 l’image d’un modèle n’affecte ni les autres modèles ni l’ancien éditeur

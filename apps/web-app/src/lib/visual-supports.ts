@@ -87,6 +87,37 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       usesSecondaryColor: false,
       supportsImageCustomization: false,
     },
+    ...([
+      ["affiche-botanique", "Botanique", "#405237"],
+      ["affiche-elegance", "Élégance", "#806047"],
+    ] as const).map(([id, label, defaultPrimaryColor]) => ({
+      id, label, assetPath: `/visual-supports/${id}.svg`,
+      maxHeadlineLines: 3, maxHeadlineCharacters: 20,
+      maxHeadlineTotalCharacters: 60, autoWrapHeadline: true,
+      defaultHeadline: "SCANNEZ, JOUEZ, RÉCUPÉREZ VOTRE CADEAU !",
+      showPrizeLabels: false, defaultPrimaryColor,
+      defaultSecondaryColor: "#FFFFFF", usesSecondaryColor: false,
+      supportsImageCustomization: false,
+    })),
+    {
+      id: "affiche-jeu-ticket", label: "Affiche jeu ticket",
+      assetPath: "/visual-supports/affiche-jeu-ticket.svg",
+      maxHeadlineLines: 2, maxHeadlineCharacters: 34,
+      defaultHeadline: "TIRAGE IMMÉDIAT · REPAS OFFERT,\nGOODIES & SURPRISES",
+      showPrizeLabels: false, defaultPrimaryColor: "#10243B",
+      defaultSecondaryColor: "#D5FA40", usesSecondaryColor: true,
+      supportsImageCustomization: false,
+    },
+    {
+      id: "affiche-basique", label: "Affiche basique",
+      assetPath: "/visual-supports/affiche-basique.svg",
+      maxHeadlineLines: 3, maxHeadlineCharacters: 20, maxHeadlineTotalCharacters: 60,
+      autoWrapHeadline: true,
+      defaultHeadline: "SCANNEZ, JOUEZ,\nRÉCUPÉREZ\nVOTRE CADEAU !",
+      showPrizeLabels: false, defaultPrimaryColor: "#000000",
+      defaultSecondaryColor: "#FFFFFF", usesSecondaryColor: false,
+      supportsImageCustomization: false,
+    },
   ],
   square: [
     {
@@ -136,11 +167,13 @@ export function createDefaultVisualSupportSettings(
     templateId: template.id,
     primaryColor: template.defaultPrimaryColor,
     templateColors: { [template.id]: template.defaultPrimaryColor },
+    templateSecondaryColors: { [template.id]: template.defaultSecondaryColor },
     templateHeadlines: { [template.id]: template.defaultHeadline },
     templateImageUrls: {},
     secondaryColor: template.defaultSecondaryColor,
     backgroundImageUrl: "",
     headline: template.defaultHeadline,
+    bubbleText: "De jolis\ncadeaux\nà gagner !",
     leftLabel: "TOTEBAGS",
     rightLabel: "BATTERIE\nEXTERNE",
     bottomLabel: "ET PLEIN DE\nSURPRISES",
@@ -169,11 +202,14 @@ export function wrapVisualSupportHeadline(
   value: string,
   format: VisualSupportFormat,
   templateId?: VisualSupportTemplateId,
+  editorialFontSize?: number,
 ) {
-  const isGiftPoster = templateId === "affiche-cadeau-v9";
-  const fontSize = isGiftPoster ? 92 : format === "square" ? 96 : 125;
+  const isEditorialPoster = templateId === "affiche-botanique" || templateId === "affiche-elegance";
+  const isBasicPoster = templateId === "affiche-basique";
+  const isGiftPoster = templateId === "affiche-cadeau-v9" || isEditorialPoster;
+  const fontSize = isEditorialPoster ? editorialFontSize ?? getEditorialHeadlineFontSize(value, format, templateId) : isBasicPoster ? 100 : isGiftPoster ? 92 : format === "square" ? 96 : 125;
   const letterSpacing = templateId === "plv-personnalisable" ? 0 : -2;
-  const maxWidth = isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.95;
+  const maxWidth = isEditorialPoster ? 560 : isBasicPoster ? 694 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.95;
   const glyphWidths: Record<string, number> = {
     A: 0.667, B: 0.667, C: 0.722, D: 0.722, E: 0.611, F: 0.556, G: 0.778,
     H: 0.722, I: 0.278, J: 0.5, K: 0.667, L: 0.556, M: 0.833, N: 0.722,
@@ -188,6 +224,7 @@ export function wrapVisualSupportHeadline(
   };
   const estimatedWidth = (text: string) => {
     const characters = Array.from(text);
+    if (isBasicPoster) return characters.length * fontSize * 0.38;
     if (isGiftPoster) return characters.length * fontSize * 0.49;
     const glyphWidth = characters.reduce((width, character) => width + (glyphWidths[character] ?? 0.722), 0);
     return glyphWidth * fontSize + Math.max(0, characters.length - 1) * letterSpacing;
@@ -222,6 +259,14 @@ export function wrapVisualSupportHeadline(
   }
 
   return wrapped;
+}
+
+/** Enlarge the default title while keeping previously saved longer titles visible. */
+export function getEditorialHeadlineFontSize(value: string, format: VisualSupportFormat, templateId: VisualSupportTemplateId) {
+  for (let size = 72; size > 40; size -= 2) {
+    if (wrapVisualSupportHeadline(value, format, templateId, size).length <= 3) return size;
+  }
+  return 40;
 }
 
 function normalizeHeadline(
@@ -281,6 +326,7 @@ export function normalizeVisualSupportSettings(
   const leftLabel = normalizeTextLines(value.leftLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
   const rightLabel = normalizeTextLines(value.rightLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
   const bottomLabel = normalizeTextLines(value.bottomLabel, MAX_LABEL_LINES, MAX_LABEL_LINE_LENGTH);
+  const bubbleText = normalizeTextLines(value.bubbleText ?? "De jolis\ncadeaux\nà gagner !", 3, 18);
 
   if (
     !template ||
@@ -291,6 +337,7 @@ export function normalizeVisualSupportSettings(
     leftLabel === null ||
     rightLabel === null ||
     bottomLabel === null
+    || bubbleText === null
   ) {
     return null;
   }
@@ -314,6 +361,15 @@ export function normalizeVisualSupportSettings(
   // The active color is authoritative for older saved settings and keeps this
   // template's color independent from the other templates in the same format.
   templateColors[template.id] = primaryColor;
+
+  const templateSecondaryColors: Partial<Record<VisualSupportTemplateId, string>> = {};
+  if (isRecord(value.templateSecondaryColors)) {
+    for (const availableTemplate of VISUAL_SUPPORT_TEMPLATES[format]) {
+      const color = value.templateSecondaryColors[availableTemplate.id];
+      if (isColor(color)) templateSecondaryColors[availableTemplate.id] = color.toUpperCase();
+    }
+  }
+  templateSecondaryColors[template.id] = secondaryColor;
 
   const templateHeadlines: Partial<Record<VisualSupportTemplateId, string>> = {};
   if (isRecord(value.templateHeadlines)) {
@@ -347,11 +403,13 @@ export function normalizeVisualSupportSettings(
     templateId: template.id,
     primaryColor,
     templateColors,
+    templateSecondaryColors,
     templateHeadlines,
     templateImageUrls,
     secondaryColor,
     backgroundImageUrl,
     headline,
+    bubbleText,
     leftLabel,
     rightLabel,
     bottomLabel,

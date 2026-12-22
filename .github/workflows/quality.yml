@@ -206,6 +206,8 @@ jobs:
         run: npm run test:poster-defaults -w @okado/web-app
       - name: Test poster subtitle layout and centered Botanical QR
         run: npm run test:poster-composition -w @okado/web-app
+      - name: Test visual support settings and rendering
+        run: npm run test:visual-supports -w @okado/web-app
       - name: Test merchant gain notifications and RLS
         run: npm run test:gain-notifications -w @okado/web-app
       - name: Test merchant contact delivery and reply address

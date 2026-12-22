@@ -1855,11 +1855,6 @@ export function CampaignWizard({
                 <DropdownMenuItem onSelect={() => setDiffusionQrOpen(true)}>QR code de diffusion</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setQrPreviewOpen(true)}>QR code de prévisualisation</DropdownMenuItem>
                 <DropdownMenuItem className="gap-2" asChild><Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/visuals`} prefetch={false}><ImageIcon className="h-4 w-4" aria-hidden="true" /> Supports visuels</Link></DropdownMenuItem>
-                <DropdownMenuItem className="gap-2" asChild>
-                  <Link href={`${adminSaveEndpoint ? "/admin" : ""}/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false}>
-                    <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
-                  </Link>
-                </DropdownMenuItem>
                 {!adminSaveEndpoint ? <DropdownMenuItem className="gap-2" asChild>
                   <Link href={`/campaigns/${encodeURIComponent(draft.id)}/email`} prefetch={false}>
                     <Mail className="h-4 w-4" aria-hidden="true" /> Email de gain
@@ -1888,9 +1883,6 @@ export function CampaignWizard({
                 </button>
                 <AdminCampaignQrDownload campaignId={draft.id} isActive={draft.isActive} />
                 <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/visuals`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm"><ImageIcon className="h-4 w-4" aria-hidden="true" /> Supports visuels</Link>
-                <Link href={`/admin/campaigns/${encodeURIComponent(draft.id)}/poster`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
-                  <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
-                </Link>
               </> : <>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -1912,9 +1904,6 @@ export function CampaignWizard({
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Link href={`/campaigns/${draft.id}/visuals`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm"><ImageIcon className="h-4 w-4" aria-hidden="true" /> Supports visuels</Link>
-                <Link href={`/campaigns/${draft.id}/poster`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
-                  <ImageIcon className="h-4 w-4" aria-hidden="true" /> Affiche
-                </Link>
                 <Link href={`/campaigns/${draft.id}/email`} prefetch={false} className="okado-secondary-action gap-2 px-4 text-sm">
                   <Mail className="h-4 w-4" aria-hidden="true" /> Email de gain
                 </Link>
