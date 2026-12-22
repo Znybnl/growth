@@ -7,12 +7,13 @@ export type LoyaltyStatistics = {
   completedCycles: number | null; ongoingCycles: number | null; awardedRewards: number | null;
   stampsPerActiveClient: number | null; multipleActionClients: number;
   restartedCycleClients: number | null; recurrentClientShare: number | null;
+  usedRewards: number; availableRewards: number | null; rewardUsageRate: number | null;
 };
 export type LoyaltyStatisticsFilter = { start: string; end: string; programId: string | null; locationIds: string[] | null };
 export type LoyaltyDashboard = {
   totals: LoyaltyStatistics; timeZone: string; from: string; until: string; bucketDays: number;
-  series: { date: string; stamps: number; clients: number; rewards: number | null }[];
-  sites: { id: string; name: string; stamps: number; clients: number }[];
+  series: { date: string; stamps: number; clients: number; rewards: number | null; usedRewards: number }[];
+  sites: { id: string; name: string; stamps: number; clients: number; usedRewards: number }[];
   locations: { id: string; name: string }[];
   programs: { id: string; active: boolean }[];
 };
@@ -38,5 +39,12 @@ export async function readLoyaltyDashboard(filter: LoyaltyDashboardFilter): Prom
     p_from: filter.from, p_until: filter.until, p_program: filter.program, p_site: filter.site, p_period: filter.period,
   });
   if (error) throw new Error("Lecture du tableau de bord indisponible.");
+  if (data !== null && (typeof data?.totals?.usedRewards !== "number" ||
+      !(data.totals.availableRewards === null || typeof data.totals.availableRewards === "number") ||
+      !(data.totals.rewardUsageRate === null || typeof data.totals.rewardUsageRate === "number") ||
+      !Array.isArray(data.series) || data.series.some((row: { usedRewards?: unknown }) => typeof row.usedRewards !== "number") ||
+      !Array.isArray(data.sites) || data.sites.some((row: { usedRewards?: unknown }) => typeof row.usedRewards !== "number"))) {
+    throw new Error("Lecture du tableau de bord indisponible.");
+  }
   return data as LoyaltyDashboard | null;
 }

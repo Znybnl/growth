@@ -1,0 +1,10 @@
+select to_regclass('public.loyalty_reward_redemptions_1062') is not null as registre_utilisations_present,
+ to_regclass('public.loyalty_stats_redemptions_1063') is not null as index_present,
+ not has_function_privilege('anon','public.loyalty_statistics_1063(text,text,text,uuid,timestamptz,timestamptz,uuid,text[])','execute') as stat_anon_refuse,
+ not has_function_privilege('authenticated','public.loyalty_statistics_1063(text,text,text,uuid,timestamptz,timestamptz,uuid,text[])','execute') as stat_auth_refuse,
+ has_function_privilege('service_role','public.loyalty_statistics_1063(text,text,text,uuid,timestamptz,timestamptz,uuid,text[])','execute') as stat_service_autorise,
+ not has_function_privilege('service_role','public.loyalty_statistics_a2_1063(text,text,text,uuid,timestamptz,timestamptz,uuid,text[])','execute') as stat_interne_privee,
+ not has_function_privilege('anon','public.loyalty_dashboard_1063(text,text,text,uuid,date,date,uuid,text,text)','execute') as tableau_anon_refuse,
+ not has_function_privilege('authenticated','public.loyalty_dashboard_1063(text,text,text,uuid,date,date,uuid,text,text)','execute') as tableau_auth_refuse,
+ has_function_privilege('service_role','public.loyalty_dashboard_1063(text,text,text,uuid,date,date,uuid,text,text)','execute') as tableau_service_autorise,
+ not has_function_privilege('service_role','public.loyalty_dashboard_b_1063(text,text,text,uuid,date,date,uuid,text,text)','execute') as tableau_interne_prive;
