@@ -175,6 +175,8 @@ jobs:
         run: npm run test:data-lifecycle -w @okado/web-app
       - name: Test loyalty identity routes, storage and isolation
         run: npm run test:loyalty-identity -w @okado/web-app
+      - name: Test Google Wallet synthetic components
+        run: npm run test:google-wallet -w @okado/web-app
       - name: Test loyalty card reads, isolation and identity association
         run: npm run test:loyalty-card -w @okado/web-app
       - name: Test customer scope isolation and migration
