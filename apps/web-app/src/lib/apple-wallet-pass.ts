@@ -9,6 +9,7 @@ export type ApplePassInput = {
   brand: { workspaceId: string; scopeId: string; name: string; logoImage: Uint8Array; backgroundColor: string; foregroundColor: string };
   projection: { workspaceId: string; scopeId: string; card: WalletPassProjection };
   reference: string;
+  update?: { webServiceURL: string; authenticationToken: string };
 };
 
 export function applePassConfiguration(env: Readonly<Record<string, string | undefined>>): ApplePassConfiguration {
@@ -43,6 +44,11 @@ export async function createAppleWalletPass(input: ApplePassInput, config: Apple
   const digest = /^[A-Za-z0-9_-]{43}$/.test(reference) ? createHash("sha256").update(reference).digest("hex") : "";
   if (!association.active || association.provider !== "apple" || !sameScope || !association.workspaceId || !association.scopeId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(association.id) || !/^[0-9a-f]{64}$/.test(association.referenceDigest) || digest !== association.referenceDigest || !brand.name.trim() || brand.name.length > 100 || !brand.logoImage.length || brand.logoImage.length > 2_000_000 || !Number.isSafeInteger(projection.stamps) || !Number.isSafeInteger(projection.threshold) || projection.stamps < 0 || projection.threshold < 1 || projection.stamps >= projection.threshold || !Number.isSafeInteger(projection.availableRewards) || projection.availableRewards < 0) throw new Error("Apple Wallet content unavailable");
   const backgroundColor = color(brand.backgroundColor), foregroundColor = color(brand.foregroundColor);
+  if (input.update) {
+    let url: URL;
+    try { url = new URL(input.update.webServiceURL); } catch { throw new Error("Apple Wallet content unavailable"); }
+    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || !/^[A-Za-z0-9_-]{1,32}\.[A-Za-z0-9_-]{43}$/.test(input.update.authenticationToken)) throw new Error("Apple Wallet content unavailable");
+  }
   try {
     const logo = sharp(Buffer.from(brand.logoImage), { limitInputPixels: 16_000_000, failOn: "error" });
     const metadata = await logo.metadata();
@@ -55,7 +61,8 @@ export async function createAppleWalletPass(input: ApplePassInput, config: Apple
     const pass = new PKPass({ "icon.png":icon, "icon@2x.png":icon2, "icon@3x.png":icon3, "logo.png":logo1, "logo@2x.png":logo2 },
       { wwdr:config.wwdrCertificate, signerCert:config.signerCertificate, signerKey:config.signerKey, signerKeyPassphrase:config.signerKeyPassphrase },
       { formatVersion:1, passTypeIdentifier:config.passTypeIdentifier, teamIdentifier:config.teamIdentifier, serialNumber:association.id,
-        organizationName:brand.name, description:"Carte de fidélité", logoText:brand.name, backgroundColor, foregroundColor });
+        organizationName:brand.name, description:"Carte de fidélité", logoText:brand.name, backgroundColor, foregroundColor,
+        ...(input.update ? { webServiceURL:input.update.webServiceURL, authenticationToken:input.update.authenticationToken } : {}) });
     const fields = new PassType("storeCard");
     fields.primaryFields.push({ key:"progress", label:"TAMPONS", value:`${projection.stamps} / ${projection.threshold}` });
     fields.secondaryFields.push({ key:"available", label:"RÉCOMPENSES DISPONIBLES", value:projection.availableRewards });

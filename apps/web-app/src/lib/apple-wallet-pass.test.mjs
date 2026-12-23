@@ -41,6 +41,11 @@ test('synthetic signed pass preserves scoped projection, manifest and stable bar
   assert.throws(()=>run('cms','-verify','-binary','-inform','DER','-in','signature','-content','altered.json','-noverify','-out','bad'));
   const again=unzipSync(await createAppleWalletPass({...input,projection:{...input.projection,card:{...input.projection.card,stamps:3}}},config));
   const updated=JSON.parse(strFromU8(again['pass.json'])); assert.equal(updated.serialNumber,pass.serialNumber); assert.equal(updated.barcodes[0].message,pass.barcodes[0].message);
+  const serviceToken=`v1.${'a'.repeat(43)}`;
+  const servicePass=JSON.parse(strFromU8(unzipSync(await createAppleWalletPass({...input,update:{webServiceURL:'https://wallet.example.test/api/wallet',authenticationToken:serviceToken}},config))['pass.json']));
+  assert.equal(servicePass.authenticationToken,serviceToken); assert.equal(servicePass.webServiceURL,'https://wallet.example.test/api/wallet');
+  assert.notEqual(servicePass.authenticationToken,reference);
+  await assert.rejects(()=>createAppleWalletPass({...input,update:{webServiceURL:'http://wallet.example.test',authenticationToken:serviceToken}},config),/content unavailable/);
   await assert.rejects(()=>createAppleWalletPass({...input,brand:{...input.brand,workspaceId:'other'}},config),/content unavailable/);
   await assert.rejects(()=>createAppleWalletPass({...input,projection:{...input.projection,scopeId:'other'}},config),/content unavailable/);
   await assert.rejects(()=>createAppleWalletPass({...input,association:{...input.association,active:false}},config),/content unavailable/);

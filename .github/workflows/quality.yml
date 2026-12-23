@@ -114,6 +114,17 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_LOYALTY_CI: "true"
+      - name: Test Apple Wallet registration and revocation concurrency
+        run: |
+          createdb okado_apple_updates_ci
+          PGDATABASE=okado_apple_updates_ci node apps/web-app/scripts/apple-wallet-updates-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
       - name: Test P1-13 transactions on independent PostgreSQL connections
         run: |
           createdb okado_loyalty_ci_p113
@@ -288,6 +299,8 @@ jobs:
         run: node --experimental-strip-types --test apps/web-app/src/lib/apple-wallet-pass.test.mjs
       - name: Test Apple Wallet reference protection and storage
         run: node --experimental-strip-types --test apps/web-app/src/lib/apple-wallet-reference.test.mjs apps/web-app/src/lib/apple-wallet-material-sql.test.mjs apps/web-app/src/lib/apple-wallet-route.test.mjs
+      - name: Test Apple Wallet update service and protected device registration
+        run: node --experimental-strip-types --test apps/web-app/src/lib/apple-wallet-service-auth.test.mjs apps/web-app/src/lib/apple-wallet-updates-sql.test.mjs apps/web-app/src/lib/apple-wallet-updates.test.mjs
       - name: Test wallet registry projection
         run: node --test apps/web-app/src/lib/wallet-registry-projection-sql.test.mjs
       - name: Test customer scope isolation and migration

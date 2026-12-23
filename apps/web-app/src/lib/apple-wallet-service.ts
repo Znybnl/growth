@@ -6,6 +6,7 @@ import { getMerchantPosterLogoDataUrl, isOwnedMerchantImageUrl } from "@/lib/mer
 import { applePassConfiguration, createAppleWalletPass } from "@/lib/apple-wallet-pass-server";
 import { appleReferenceKeyring, prepareAppleReference, recoverAppleReference } from "@/lib/apple-wallet-reference";
 import type { WalletPassProjection } from "@/lib/wallet-pass-projection";
+import { appleUpdateConfiguration, appleUpdateForCard } from "@/lib/apple-wallet-update-server";
 
 type Option = { programId: string; merchantId: string; name: string; logoUrl: string };
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -24,7 +25,7 @@ export function appleWalletBadge(): string | null {
 
 export function appleWalletConfigured() {
   if (process.env.OKADO_LOYALTY_APPLE_WALLET_ENABLED!=="true" || process.env.OKADO_LOYALTY_CHECKOUT_ENABLED!=="true" || !loyaltyEnabled()) return false;
-  try { applePassConfiguration(process.env); appleReferenceKeyring(process.env); return !!appleWalletBadge(); } catch { return false; }
+  try { applePassConfiguration(process.env); appleReferenceKeyring(process.env); if (process.env.OKADO_LOYALTY_APPLE_WALLET_UPDATES_ENABLED==="true") appleUpdateConfiguration(); return !!appleWalletBadge(); } catch { return false; }
 }
 
 export async function appleWalletOptions(scope: string, token: string): Promise<Option[] | null> {
@@ -60,9 +61,10 @@ export async function issueAppleWalletPass(scope: string, token: string, program
   const current=await db.rpc("wallet_read_1076",{p_workspace:session.workspace_id,p_scope:scope,p_program:programId,p_provider:"apple",p_digest:data.referenceDigest,p_session_digest:sessionDigest});
   if (current.error) throw new Error("Carte Wallet indisponible");
   if (!current.data) return null;
+  const update=process.env.OKADO_LOYALTY_APPLE_WALLET_UPDATES_ENABLED==="true" ? await appleUpdateForCard(data.cardId) : undefined;
   const pass=await createAppleWalletPass({ association:{id:data.cardId,workspaceId:session.workspace_id,scopeId:scope,provider:"apple",referenceDigest:data.referenceDigest,active:true},
     brand:{workspaceId:session.workspace_id,scopeId:scope,name:brand.name,logoImage:Buffer.from(logo.slice("data:image/png;base64,".length),"base64"),backgroundColor:"#611f69",foregroundColor:"#ffffff"},
-    projection:{workspaceId:session.workspace_id,scopeId:scope,card:current.data as WalletPassProjection},reference },config);
+    projection:{workspaceId:session.workspace_id,scopeId:scope,card:current.data as WalletPassProjection},reference,update },config);
   const recheck=await db.rpc("wallet_read_1076",{p_workspace:session.workspace_id,p_scope:scope,p_program:programId,p_provider:"apple",p_digest:data.referenceDigest,p_session_digest:sessionDigest});
   if (recheck.error) throw new Error("Carte Wallet indisponible");
   return recheck.data ? pass : null;
