@@ -12,11 +12,18 @@ test('Apple context binds the operator and rechecks authorization before every a
   assert.ok(Object.values((await db.query(await read('scripts/precheck-wallet-checkout-1076.sql'))).rows[0]).every(Boolean));
   await db.exec(await read('supabase/migrations/20261225200000_wallet_checkout_context_1076.sql'));
   assert.ok(Object.values((await db.query(await read('scripts/check-wallet-checkout-1076.sql'))).rows[0]).every(Boolean));
+  assert.ok(Object.values((await db.query(await read('scripts/precheck-wallet-checkout-scan-1076.sql'))).rows[0]).every(Boolean));
+  await db.exec(await read('supabase/migrations/20261225220000_wallet_checkout_scan_1076.sql'));
+  assert.ok(Object.values((await db.query(await read('scripts/check-wallet-checkout-scan-1076.sql'))).rows[0]).every(Boolean));
   const scope='00000000-0000-0000-0000-000000000001',program='00000000-0000-0000-0000-000000000003',auth='00000000-0000-0000-0000-000000000099';
   await db.query('insert into wallet_cards_1076(workspace_id,scope_id,identity_id,program_id,provider,reference_digest) values ($1,$2,$3,$4,$5,$6)',['w',scope,'00000000-0000-0000-0000-000000000002',program,'apple','c'.repeat(64)]);
   const begin='select wallet_checkout_begin_1076($1,$2,$3,$4,$5,$6,$7,$8) ok', start=[auth,'w','site',scope,program,'c'.repeat(64),'d'.repeat(64),300];
   assert.equal((await db.query(begin,start)).rows[0].ok,true);
   assert.equal((await db.query(begin,start)).rows[0].ok,true);
+  const discover='select wallet_checkout_scan_1076($1,$2,$3,$4,$5,$6,$7) ok';
+  assert.equal((await db.query(discover,[auth,'w','site',scope,'c'.repeat(64),'e'.repeat(64),300])).rows[0].ok,true);
+  assert.equal((await db.query(discover,[auth,'w','site','00000000-0000-0000-0000-000000000011','c'.repeat(64),'f'.repeat(64),300])).rows[0].ok,false);
+  assert.equal((await db.query(discover,[auth,'w','site',scope,'f'.repeat(64),'f'.repeat(64),300])).rows[0].ok,false);
   assert.equal((await db.query(begin,[auth,'w','site','00000000-0000-0000-0000-000000000011',program,'c'.repeat(64),'e'.repeat(64),300])).rows[0].ok,false);
   assert.equal((await db.query(begin,[auth,'w','site',scope,'00000000-0000-0000-0000-000000000013','c'.repeat(64),'e'.repeat(64),300])).rows[0].ok,false);
   await db.exec('set role service_role');

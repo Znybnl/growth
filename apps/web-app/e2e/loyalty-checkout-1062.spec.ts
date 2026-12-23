@@ -58,3 +58,33 @@ test("@visual-1280 caisse fidélité : scan, confirmation, récompense et repris
   await page.getByRole("button", { name: "Scanner un autre client" }).click();
   await expect(page.getByRole("heading", { name: "Scanner la carte" })).toBeVisible();
 });
+
+test("@visual-1280 caisse fidélité : carte Wallet synthétique", async ({ page, context, baseURL }, info) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  await page.route(/https:\/\//, route => route.abort());
+  await page.route("**/api/**", route => route.fulfill({ json: { frequencies: [], enabled: false, days: 7, canEdit: true, updatedAt: null, counters: {}, items: [] } }));
+  const contextToken = `okc1.${"z".repeat(43)}`;
+  const seen: Array<{ operation: string; token: string }> = [];
+  let stamps = 1;
+  await page.route("**/api/loyalty/checkout", async route => {
+    const body = route.request().postDataJSON(); seen.push(body);
+    if (body.operation === "stamp") stamps++;
+    await route.fulfill({ json: { program: { threshold: 5, stamps, reward: "Un café offert", conditions: "Sur place" }, rewards: [], result: body.operation === "stamp" ? { status: "stamped" } : null, ...(body.token.startsWith("oka1.") ? { contextToken } : {}) } });
+  });
+  await page.goto("/dev/loyalty-checkout");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await page.getByLabel("Ou utiliser un lecteur de code").fill(`oka1.${"a".repeat(43)}`);
+  await page.getByRole("button", { name: "Vérifier la carte" }).click();
+  await expect(page.getByText("1 / 5 tampons")).toBeVisible();
+  await captureVisualAt1280(page, info, "wallet-caisse-carte");
+  await captureVisualAt1280(page, info, "wallet-caisse-carte", 600);
+  await page.getByRole("button", { name: "Ajouter un tampon" }).click();
+  await captureVisualAt1280(page, info, "wallet-caisse-confirmation");
+  await page.getByRole("button", { name: "Confirmer le tampon" }).click();
+  await expect(page.getByRole("status")).toContainText("Tampon ajouté");
+  expect(seen[1].token).toBe(contextToken);
+  for (const [name, width, height] of [["tablette",768,1024],["mobile",390,844]] as const) {
+    await page.setViewportSize({ width, height }); await assertNoPageOverflow(page);
+    const path=info.outputPath(`wallet-caisse-${name}.png`); await page.screenshot({path,fullPage:true}); await info.attach(name,{path,contentType:"image/png"});
+  }
+});

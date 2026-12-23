@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import ts from 'typescript';
 const require=createRequire(import.meta.url);
@@ -44,6 +45,35 @@ test('checkout flags, proof, input and stable retry',async()=>{
  assert.equal((await api.POST(request({operation:'redeem',token,actionId:id,rewardId:reward}))).status,200);
  assert.equal(state.args[3].p_reward,reward); state.limited=true;
  assert.equal((await api.POST(request({operation:'scan',token}))).status,429);
+});
+
+test('Apple scan creates a scoped context and actions reuse it; web and Google remain separate',async()=>{
+ const env={OKADO_LOYALTY_CHECKOUT_ENABLED:'true',OKADO_LOYALTY_APPLE_WALLET_ENABLED:'false'};
+ const calls=[]; let allowed=true, signedIn=true, denied=false, expired=false;
+ const api=load('../app/api/loyalty/checkout/route.ts',{
+  '@/lib/loyalty-request':load('./loyalty-request.ts',{},env),
+  '@/lib/loyalty-identity-server':{loyaltyEnabled:()=>true},
+  '@/lib/loyalty-identity-crypto':{digestLoyaltySessionToken:()=> 'f'.repeat(64)},
+  '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>allowed?{workspaceId:'w',locationId:'site',scopeId:'scope'}:null},
+  '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>signedIn?{error:null,data:{user:{id:'auth'}}}:{error:true,data:{user:null}}}})},
+  '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args}); return name==='wallet_checkout_scan_1076'?{data:!denied,error:null}:{data:expired?null:{projection:{stamps:1,threshold:3},rewards:[],result:null},error:null};}})},
+ },env);
+ const apple='oka1.'+'a'.repeat(43), id='11111111-1111-4111-8111-111111111111';
+ assert.equal((await api.POST(request({operation:'scan',token:apple}))).status,404); assert.equal(calls.length,0);
+ env.OKADO_LOYALTY_APPLE_WALLET_ENABLED='true';
+ allowed=false; assert.equal((await api.POST(request({operation:'scan',token:apple}))).status,403); assert.equal(calls.length,0); allowed=true;
+ signedIn=false; assert.equal((await api.POST(request({operation:'scan',token:apple}))).status,401); assert.equal(calls.length,0); signedIn=true;
+ denied=true; assert.equal((await api.POST(request({operation:'scan',token:apple}))).status,403); denied=false; calls.length=0;
+ const response=await api.POST(request({operation:'scan',token:apple})); assert.equal(response.status,200);
+ const body=await response.json(); assert.match(body.contextToken,/^okc1\.[A-Za-z0-9_-]{43}$/);
+ assert.equal(calls[0].name,'wallet_checkout_scan_1076'); assert.equal(calls[0].args.p_scope,'scope');
+ assert.equal(calls[0].args.p_card_digest,createHash('sha256').update('a'.repeat(43)).digest('hex')); assert.equal(calls[1].name,'wallet_checkout_apply_1076');
+ assert.equal(calls[0].args.p_context_digest,createHash('sha256').update(`wallet-context\0${body.contextToken.slice(5)}`).digest('hex'));
+ assert.equal((await api.POST(request({operation:'stamp',token:body.contextToken,actionId:id}))).status,200);
+ assert.equal(calls[2].args.p_context_digest,calls[1].args.p_context_digest); assert.equal(calls[2].args.p_action,id);
+ expired=true; assert.equal((await api.POST(request({operation:'stamp',token:body.contextToken,actionId:id}))).status,403); expired=false;
+ assert.equal((await api.POST(request({operation:'stamp',token:apple,actionId:id}))).status,400);
+ assert.equal((await api.POST(request({operation:'scan',token:'okg1.'+'a'.repeat(43)}))).status,400);
 });
 
 test('presentation creates only a separate opaque token, never the session',async()=>{

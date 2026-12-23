@@ -148,13 +148,13 @@ try {
  assert.equal((await a.query('select count(*)::int n from loyalty_rewards_1051')).rows[0].n,1);
  assert.equal((await a.query('select count(*)::int n from loyalty_reward_redemptions_1062')).rows[0].n,1);
  // Real P1-11 ledger and P1-13 permissions, with a second Wallet identity.
- for(const name of ['20261225100000_wallet_cards_1076.sql','20261225110000_wallet_projection_1076.sql','20261225170000_wallet_resolve_1076.sql','20261225190000_wallet_sync_1076.sql','20261225200000_wallet_checkout_context_1076.sql']) await a.query(await readFile(join(root,'supabase/migrations',name),'utf8'));
+ for(const name of ['20261225100000_wallet_cards_1076.sql','20261225110000_wallet_projection_1076.sql','20261225170000_wallet_resolve_1076.sql','20261225190000_wallet_sync_1076.sql','20261225200000_wallet_checkout_context_1076.sql','20261225220000_wallet_checkout_scan_1076.sql']) await a.query(await readFile(join(root,'supabase/migrations',name),'utf8'));
  const walletIdentity=randomUUID(), walletContact=(await a.query("insert into crm_contacts(workspace_id,scope_id) values ('wa',$1) returning id",[scope])).rows[0].id;
  await a.query("insert into loyalty_identities(id,workspace_id,scope_id,email) values ($1,'wa',$2,'wallet@example.test')",[walletIdentity,scope]);
  await a.query("insert into loyalty_identity_contacts_1058 values ('wa',$1,$2,$3)",[scope,walletIdentity,walletContact]);
  const walletDigest='8'.repeat(64),contextDigest='9'.repeat(64);
  await a.query("insert into wallet_cards_1076(workspace_id,scope_id,identity_id,program_id,provider,reference_digest) values ('wa',$1,$2,$3,'apple',$4)",[scope,walletIdentity,program,walletDigest]);
- assert.equal((await a.query('select wallet_checkout_begin_1076($1,$2,$3,$4,$5,$6,$7,$8) ok',[auth,'wa','a',scope,program,walletDigest,contextDigest,300])).rows[0].ok,true);
+ assert.equal((await a.query('select wallet_checkout_scan_1076($1,$2,$3,$4,$5,$6,$7) ok',[auth,'wa','a',scope,walletDigest,contextDigest,300])).rows[0].ok,true);
  const wallet=(client,operation,action=null,reward=null)=>client.query('select wallet_checkout_apply_1076($1,$2,$3,$4,$5,$6,$7) result',[auth,'wa','a',contextDigest,operation,action,reward]);
  assert.ok((await wallet(a,'scan')).rows[0].result);
  assert.equal((await a.query('select count(*)::int n from loyalty_stamps_1051 where contact_id=$1',[walletContact])).rows[0].n,0);
