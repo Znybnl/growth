@@ -4,12 +4,26 @@ Ce document prépare la PR #1067 liée à #1066. Il ne donne aucun accord de mig
 
 ## Migration : ordre unique à préparer, exécution séparément autorisée
 
-1. Confirmer la cible et l'inventaire exact des migrations déjà appliquées, la sauvegarde et le plan de retour arrière. Une collision historique sur `main` utilise `20261211120000` pour `backfill_user_billing_dates_979` et `pre_game_contacts_and_visits_981`. **Bloquant :** établir l'état réellement appliqué et une stratégie compatible avec l'historique Supabase avant toute commande de migration ; ne pas renommer ni réexécuter une migration historique déjà appliquée sur simple hypothèse. Les versions P1-13 ci-dessous sont distinctes localement.
+1. Confirmer la cible, la sauvegarde et le plan de retour arrière. Les migrations sont exécutées manuellement dans le SQL Editor. La collision historique `20261211120000` est suivie dans [#1075](https://github.com/Znybnl/growth/issues/1075) : les neuf migrations P1-13 ne dépendent pas de ce numéro, mais l'activation dépend notamment des objets de facturation marchande. Vérifier leurs objets, contraintes et privilèges sur la cible ; ne pas renommer ni rejouer les migrations historiques ni créer d'historique artificiel. Arrêter si les prérequis réels sont absents ou incertains.
 2. Garder `OKADO_LOYALTY_ENABLED` et `OKADO_LOYALTY_CHECKOUT_ENABLED` désactivés dans l'environnement visé, vérifier le refus effectif sur la version servie et attendre la fin des requêtes. Le réglage Vercel et sa propagation exigent une intervention autorisée : voir [procédure de restauration](loyalty-lifecycle-1066.md).
 3. En ordre chronologique, préparer les neuf migrations `20261225120000_loyalty_pilot_authorizations_1066.sql`, `20261225121000_loyalty_pilot_guard_1066.sql`, `20261225122000_loyalty_pilot_merchant_1066.sql`, `20261225123000_loyalty_pilot_presentation_1066.sql`, `20261225124000_loyalty_pilot_identity_1066.sql`, `20261225125000_loyalty_pilot_card_1066.sql`, `20261225130000_loyalty_pilot_admin_1066.sql`, `20261225140000_loyalty_program_transition_1066.sql` et `20261225150000_loyalty_identity_restriction_1066.sql`. Les migrations P1-07 à P1-12 sont des prérequis, à confirmer par l'historique réel.
-4. Pour chaque lot disposant d'un précontrôle `scripts/precheck-loyalty-…-1066.sql`, l'exécuter juste avant sa migration et arrêter sur tout résultat inattendu ; exécuter son `scripts/check-loyalty-…-1066.sql` immédiatement après et arrêter si un résultat est faux. La primitive `121000` accompagne le registre `120000` et possède son rollback propre ; ses ACL et son comportement sont vérifiés par les tests isolés. Conserver les preuves sans données personnelles.
+4. Exécuter les contrôles en lecture seule et les migrations dans l'ordre ci-dessous, uniquement après autorisation. Chaque contrôle doit retourner `true` pour chaque colonne ; une erreur, une valeur `false` ou `null` impose l'arrêt. Conserver les preuves sans données personnelles. Le premier précontrôle de facturation est `scripts/precheck-loyalty-prerequisites-1066.sql`.
 5. Déployer l'application correspondante uniquement après accord et succès des contrôles SQL, flags toujours arrêtés. Vérifier les droits, l'absence d'habilitation initiale inattendue et le refus des routes. La migration de restriction doit précéder le code applicatif qui appelle sa RPC, sinon les sessions sont refusées par défaut.
 6. La réouverture, l'habilitation de commerces et l'activation des programmes exigent chacune une autorisation explicite. Aucun état de recette synthétique ne constitue un GO terrain.
+
+| Version | Précontrôle immédiatement avant | Postcontrôle immédiatement après |
+|---|---|---|
+| 20261225120000 | `precheck-loyalty-pilot-1066.sql` | `check-loyalty-pilot-1066.sql` |
+| 20261225121000 | `precheck-loyalty-pilot-guard-1066.sql` | `check-loyalty-pilot-guard-1066.sql` |
+| 20261225122000 | `precheck-loyalty-pilot-merchant-1066.sql` | `check-loyalty-pilot-merchant-1066.sql` |
+| 20261225123000 | `precheck-loyalty-pilot-presentation-1066.sql` | `check-loyalty-pilot-presentation-1066.sql` |
+| 20261225124000 | `precheck-loyalty-pilot-identity-1066.sql` | `check-loyalty-pilot-identity-1066.sql` |
+| 20261225125000 | `precheck-loyalty-pilot-card-1066.sql` | `check-loyalty-pilot-card-1066.sql` |
+| 20261225130000 | `precheck-loyalty-pilot-admin-1066.sql` | `check-loyalty-pilot-admin-1066.sql` |
+| 20261225140000 | `precheck-loyalty-program-transition-1066.sql` | `check-loyalty-program-transition-1066.sql` |
+| 20261225150000 | `precheck-loyalty-restriction-1066.sql` | `check-loyalty-restriction-1066.sql` |
+
+Tous ces contrôles SQL sont dans `scripts/`. Le contrôle du registre vide doit précéder toute habilitation ; aucun contrôle n'active de flag ni de programme.
 
 En cas d'échec, arrêter les flags et les requêtes, ne pas effacer de données et examiner les scripts `scripts/rollback-loyalty-*-1066.sql` en ordre inverse, avec leurs gardes et dépendances. Les marqueurs de restriction, habilitations et programmes actifs peuvent interdire le rollback ; ne pas les supprimer pour forcer le retour arrière. Les scripts ne prouvent pas à eux seuls l'état Vercel. Un retour arrière réel nécessite son propre plan et son autorisation.
 

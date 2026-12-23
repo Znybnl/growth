@@ -45,7 +45,12 @@ try {
  await a.query(await readFile(join(root,'supabase/migrations/20261224100000_loyalty_presentation_1062.sql'),'utf8'));
  await a.query(await readFile(join(root,'supabase/migrations/20261224130000_loyalty_checkout_api_1062.sql'),'utf8'));
  await verifyChecks('check-loyalty-checkout-api-1062.sql');
- for (const name of ['20261224140000_loyalty_statistics_1063.sql','20261224150000_loyalty_statistics_cycles_1063.sql','20261224160000_loyalty_dashboard_1063.sql','20261224170000_loyalty_redemption_statistics_1063.sql','20261225120000_loyalty_pilot_authorizations_1066.sql','20261225121000_loyalty_pilot_guard_1066.sql','20261225122000_loyalty_pilot_merchant_1066.sql','20261225123000_loyalty_pilot_presentation_1066.sql','20261225124000_loyalty_pilot_identity_1066.sql','20261225125000_loyalty_pilot_card_1066.sql']) await a.query(await readFile(join(root,'supabase/migrations',name),'utf8'));
+ for (const name of ['20261224140000_loyalty_statistics_1063.sql','20261224150000_loyalty_statistics_cycles_1063.sql','20261224160000_loyalty_dashboard_1063.sql','20261224170000_loyalty_redemption_statistics_1063.sql','20261225120000_loyalty_pilot_authorizations_1066.sql','20261225121000_loyalty_pilot_guard_1066.sql','20261225122000_loyalty_pilot_merchant_1066.sql','20261225123000_loyalty_pilot_presentation_1066.sql','20261225124000_loyalty_pilot_identity_1066.sql','20261225125000_loyalty_pilot_card_1066.sql']) {
+  if(name.startsWith('20261225120000')) await verifyChecks('precheck-loyalty-prerequisites-1066.sql');
+  if(name.startsWith('20261225121000')) await verifyChecks('precheck-loyalty-pilot-guard-1066.sql');
+  await a.query(await readFile(join(root,'supabase/migrations',name),'utf8'));
+  if(name.startsWith('20261225121000')) await verifyChecks('check-loyalty-pilot-guard-1066.sql');
+ }
 
  assert.equal((await a.query("select has_function_privilege('service_role','public.loyalty_checkout_access_1062(text,text,text,uuid)','execute') allowed")).rows[0].allowed,false);
  assert.equal((await a.query("select has_table_privilege('service_role','public.loyalty_stamp_actors_1062','select') allowed")).rows[0].allowed,false);
