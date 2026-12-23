@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 
-type Card = { reconnect: boolean; commerce?: string; programs: { active: boolean; threshold: number; stamps: number; reward: string; conditions: string; locations: string[]; rewards: { terms: { reward?: string; conditions?: string }; awardedAt: string; status?: "used" | "available"; usedAt?: string | null }[] }[] };
+type Card = { reconnect: boolean; commerce?: string; appleWalletBadge?: string; appleWalletPrograms?: { id: string; name: string }[]; programs: { active: boolean; threshold: number; stamps: number; reward: string; conditions: string; locations: string[]; rewards: { terms: { reward?: string; conditions?: string }; awardedAt: string; status?: "used" | "available"; usedAt?: string | null }[] }[] };
 
 export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string; checkoutEnabled?: boolean }) {
   const [email, setEmail] = useState("");
@@ -16,6 +16,9 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
   const [qr, setQr] = useState("");
   const [qrError, setQrError] = useState("");
   const [qrAttempt, setQrAttempt] = useState(0);
+  const [appleProgram, setAppleProgram] = useState("");
+  const [appleBusy, setAppleBusy] = useState(false);
+  const [appleError, setAppleError] = useState("");
   useEffect(() => { fetch(`/api/loyalty/identity?scope=${encodeURIComponent(scope)}`, { cache: "no-store" }).then(r => r.json()).then(data => setAuthenticated(data.authenticated === true)).catch(() => setMessage("Service momentanément indisponible.")); }, [scope]);
   useEffect(() => {
     if (!authenticated) return;
@@ -72,11 +75,25 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
       if (!res.ok) throw new Error(data.error || "Service momentanément indisponible.");
       if (action === "request") { setChallenge(data.challengeId); setCode(""); setMessage("Si cette adresse est éligible, un code lui a été envoyé. Il est valable 10 minutes."); }
       if (action === "verify") { setAuthenticated(true); setCode(""); setMessage("Votre adresse est vérifiée."); }
-      if (action === "logout") { setPresenting(false); setQr(""); setQrError(""); setCard(null); setAuthenticated(false); setChallenge(""); setCode(""); setMessage("Vous êtes déconnecté."); }
+      if (action === "logout") { setPresenting(false); setQr(""); setQrError(""); setAppleError(""); setAppleProgram(""); setCard(null); setAuthenticated(false); setChallenge(""); setCode(""); setMessage("Vous êtes déconnecté."); }
     } catch (error) { setMessage(error instanceof Error ? error.message : "Service momentanément indisponible."); }
     finally { setBusy(false); }
   }
   function submit(e: FormEvent) { e.preventDefault(); void send(challenge ? "verify" : "request"); }
+  async function addAppleWallet() {
+    const options=card?.appleWalletPrograms || [];
+    const programId=options.length===1 ? options[0].id : appleProgram;
+    if (!programId || appleBusy) return;
+    setAppleBusy(true); setAppleError("");
+    try {
+      const response=await fetch("/api/loyalty/apple-wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scope,programId}),cache:"no-store"});
+      if (!response.ok || !response.headers.get("content-type")?.startsWith("application/vnd.apple.pkpass")) throw new Error();
+      const url=URL.createObjectURL(await response.blob());
+      const link=document.createElement("a"); link.href=url; link.download="carte-fidelite.pkpass"; document.body.append(link); link.click(); link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(url),60_000);
+    } catch { setAppleError("Carte Apple Wallet indisponible. Réessayez ou utilisez votre carte web."); }
+    finally { setAppleBusy(false); }
+  }
   const input = "mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-200";
   return <main className="flex min-h-screen items-center justify-center bg-[#f7f5ff] px-4 py-10 text-slate-900"><section className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl shadow-violet-100 sm:p-10">
     <div className="mb-8 text-xl font-black tracking-tight text-violet-700">okado<span className="text-orange-500">.</span></div>
@@ -95,6 +112,15 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
         </>}
       </section>}
       {card?.reconnect && <p className="mt-6 text-sm text-slate-700">Pour retrouver votre carte, déconnectez-vous puis vérifiez à nouveau votre adresse.</p>}
+      {card && !card.reconnect && !!card.appleWalletBadge && !!card.appleWalletPrograms?.length && <section className="mt-6" aria-label="Apple Wallet">
+        {card.appleWalletPrograms.length>1 && <label className="mb-3 block text-sm font-semibold">Choisissez votre programme<select className={input} value={appleProgram} onChange={event=>setAppleProgram(event.target.value)}><option value="">Sélectionner</option>{card.appleWalletPrograms.map(program=><option key={program.id} value={program.id}>{program.name}</option>)}</select></label>}
+        <button type="button" disabled={appleBusy || (card.appleWalletPrograms.length>1 && !appleProgram)} onClick={()=>void addAppleWallet()} aria-label="Ajouter à Apple Wallet" className="block">
+          <Image src={card.appleWalletBadge} alt="" width={190} height={60} unoptimized className="h-auto w-[190px] max-w-full" />
+        </button>
+        {appleBusy && <p role="status" className="mt-2 text-sm text-slate-600">Préparation de votre carte…</p>}
+        <p className="mt-2 text-xs leading-5 text-slate-600">Pour ajouter la carte, ouvrez cette page sur votre iPhone ou Mac.</p>
+        {appleError && <p role="alert" className="mt-3 rounded-xl bg-violet-50 p-3 text-sm text-slate-700">{appleError}</p>}
+      </section>}
       {card && !card.reconnect && card.programs.length === 0 && <p className="mt-6 text-sm text-slate-700">Aucun programme de fidélité disponible pour le moment.</p>}
       {card?.programs.map((program, index) => <section key={index} className="mt-6 rounded-2xl bg-violet-50 p-5">
         <h2 className="text-lg font-bold">{program.locations.join(" · ") || "Programme de fidélité"}</h2>
