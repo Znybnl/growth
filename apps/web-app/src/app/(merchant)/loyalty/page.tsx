@@ -16,6 +16,6 @@ export default async function LoyaltyPage({ searchParams }: { searchParams: Prom
       <Link href="/loyalty" className="text-primary underline">Nouveau programme</Link>
       {overview.programs.map((item, index) => <Link key={item.id} className="text-primary underline" href={`/loyalty?program=${encodeURIComponent(item.id)}`}>Programme {index + 1} {item.active ? "(actif)" : "(inactif)"}</Link>)}
     </nav>}
-    <LoyaltyProgramForm key={program?.id ?? "new"} locations={overview.locations} currentLocationId={context.locationId} programId={program?.id} initial={program ?? { threshold: 10, reward: "", conditions: "", locationIds: [] }} />
+    <LoyaltyProgramForm key={program?.id ?? "new"} locations={overview.locations} currentLocationId={context.locationId} programId={program?.id} active={program?.active} initial={program ?? { threshold: 10, reward: "", conditions: "", locationIds: [] }} />
   </div>;
 }

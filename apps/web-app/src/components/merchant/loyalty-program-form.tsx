@@ -9,11 +9,12 @@ import { parseLoyaltyProgram, type LoyaltyProgramInput } from "@/lib/loyalty-pro
 
 export type LoyaltyLocation = { id: string; name: string };
 
-export function LoyaltyProgramForm({ locations, initial, programId, currentLocationId }: {
+export function LoyaltyProgramForm({ locations, initial, programId, currentLocationId, active = false }: {
   locations: LoyaltyLocation[];
   initial: LoyaltyProgramInput;
   programId?: string;
   currentLocationId: string;
+  active?: boolean;
 }) {
   const router = useRouter();
   const [threshold, setThreshold] = useState(initial.threshold);
@@ -41,6 +42,21 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     finally { setSaving(false); }
   }
 
+  const dirty = threshold !== initial.threshold || reward !== initial.reward || conditions !== initial.conditions ||
+    [...locationIds].sort().join("\0") !== [...initial.locationIds].sort().join("\0");
+  async function transition() {
+    if (!programId || dirty) return;
+    if (!window.confirm(active ? "Désactiver ce programme ? Les tampons et récompenses acquis sont conservés." : "Activer ce programme pour les établissements enregistrés ?")) return;
+    setSaving(true); setMessage("");
+    try {
+      const response = await fetch("/api/loyalty/program/transition", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({programId,activate:!active}) });
+      const result = await response.json();
+      if (!response.ok) { setMessage(typeof result.error === "string" ? result.error : "Modification indisponible."); return; }
+      router.refresh();
+    } catch { setMessage("Modification indisponible. Réessayez."); }
+    finally { setSaving(false); }
+  }
+
   const field = "mt-2 w-full rounded border border-fog bg-white px-3 py-2 font-normal";
   return <div className="space-y-6">
     <PageHeader title="Fidélité" icon={<Gift />} description="Configurez votre programme et choisissez les établissements participants." />
@@ -58,9 +74,15 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
           <textarea className={field} maxLength={2000} rows={3} value={conditions} onChange={event => setConditions(event.target.value)} placeholder="Précisez les conditions applicables" />
         </label>
         <fieldset><legend className="text-sm font-medium">Établissements participants</legend><p className="mt-1 text-sm text-ash">Sélectionnez l’établissement courant et, si souhaité, les autres établissements qui partagent ce programme. Leur sélection ne les active pas.</p>
-          <div className="mt-3 space-y-2">{locations.map(location => <label key={location.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={locationIds.includes(location.id)} onChange={event => setLocationIds(ids => event.target.checked ? [...ids, location.id] : ids.filter(id => id !== location.id))} />{location.name}</label>)}</div>
+          {active && <p className="mt-1 text-sm text-ash">Pour modifier les établissements, désactivez d’abord le programme.</p>}
+          <div className="mt-3 space-y-2">{locations.map(location => <label key={location.id} className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={active} checked={locationIds.includes(location.id)} onChange={event => setLocationIds(ids => event.target.checked ? [...ids, location.id] : ids.filter(id => id !== location.id))} />{location.name}</label>)}</div>
         </fieldset>
         <p className="text-sm text-ash">Les cycles déjà commencés et les récompenses acquises conservent leurs conditions initiales.</p>
+        {programId && <div className="space-y-2 border-t border-fog pt-4"><p className="text-sm font-semibold">Statut : {active ? "Actif" : "Inactif"}</p>
+          <p className="text-sm text-ash">Pour activer, tous les établissements enregistrés doivent être autorisés, votre accès et votre abonnement valides et aucun autre programme actif ne doit les utiliser.</p>
+          {dirty && <p className="text-sm text-ash">Enregistrez vos modifications avant de changer le statut.</p>}
+          <Button type="button" variant="secondary" disabled={saving || dirty} onClick={() => void transition()}>{active ? "Désactiver le programme" : "Activer le programme"}</Button>
+        </div>}
         {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
         <Button type="submit" variant="primary" disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer le programme"}</Button>
       </SectionCard>

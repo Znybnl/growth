@@ -41,3 +41,23 @@ test("loyalty page refuses access when the flag is disabled", async () => {
   await assert.rejects(() => mod.exports.default({ params: Promise.resolve({ scope }) }), /NOT_FOUND/);
   assert.equal(scopeChecks, 0);
 });
+
+test("la page refuse les périmètres non habilités et préserve la lecture d'une session suspendue", async () => {
+  let enabled = false, active = false, session = false, checks = 0;
+  const dependencies = {
+    "next/navigation": { notFound: () => { throw new Error("NOT_FOUND"); } },
+    "next/headers": { cookies: async () => ({ get: () => ({ value: "token" }) }) },
+    "@/lib/loyalty-identity-server": { loyaltyEnabled: () => enabled, loyaltyPublicScopeAllowed: async () => { checks++; return active; }, readLoyaltySession: async () => session ? {} : null },
+    "@/lib/loyalty-identity-service": { isLoyaltyScope: value => value === scope },
+    "./loyalty-login": { LoyaltyLogin: () => null },
+  };
+  const mod = { exports: {} };
+  const source = ts.transpileModule(readFileSync(new URL("../app/fidelite/[scope]/page.tsx", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  vm.runInNewContext(source, { module: mod, exports: mod.exports, process: { env: { NODE_ENV: "test" } }, require: name => dependencies[name] ?? require(name) });
+  const page = () => mod.exports.default({ params: Promise.resolve({ scope }) });
+  await assert.rejects(page, /NOT_FOUND/); assert.equal(checks, 0);
+  enabled = true; await assert.rejects(page, /NOT_FOUND/);
+  active = true; assert.ok(await page());
+  active = false; session = true; assert.ok(await page());
+  session = false; await assert.rejects(page, /NOT_FOUND/);
+});

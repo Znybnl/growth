@@ -283,6 +283,8 @@ for (const app of ["web-app", "landing-page"]) {
       assert.equal(config.before_send({ event: "$pageview", properties: {} }), null);
       window.location.pathname = "/caisse/fidelite";
       assert.equal(config.before_send({ event: "$pageview", properties: {} }), null);
+      window.location.pathname = "/admin/loyalty-pilots";
+      assert.equal(config.before_send({ event: "$pageview", properties: {} }), null);
       window.location.pathname = "/inscription";
       window.location.pathname = "/team/accept";
       assert.equal(config.before_send({ event: "$pageview", properties: {} }), null);

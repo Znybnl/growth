@@ -8,7 +8,7 @@ export const APPLICATION_ANALYTICS_PAGES = [
   "/data", "/account", "/contact", "/locations", "/backgrounds", "/affiliates", "/caisse", "/caisse/fidelite", "/support",
   "/contacts", "/contacts/new", "/contacts/[id]", "/loyalty", "/loyalty/statistics",
   "/team", "/team/accept", "/team/verified", "/fidelite/[scope]",
-  "/admin", "/admin/campaigns", "/admin/campaigns/new", "/admin/campaigns/[id]/edit", "/admin/campaigns/[id]/poster", "/admin/campaigns/[id]/visuals", "/admin/prize-suggestions",
+  "/admin", "/admin/campaigns", "/admin/campaigns/new", "/admin/campaigns/[id]/edit", "/admin/campaigns/[id]/poster", "/admin/campaigns/[id]/visuals", "/admin/prize-suggestions", "/admin/loyalty-pilots",
   "/campaign/[id]", "/campaign/[id]/preview-embed", "/redeem/[code]",
 ] as const;
 
@@ -17,7 +17,7 @@ export function isTeamInvitationPage(pathname: string | null) {
 }
 
 export function isLoyaltyIdentityPage(pathname: string | null) {
-  return pathname !== null && (pathname === "/caisse/fidelite" || pathname === "/loyalty/statistics" || /^\/fidelite\/[^/?#]+$/.test(pathname));
+  return pathname !== null && (pathname === "/caisse/fidelite" || pathname === "/loyalty/statistics" || pathname === "/admin/loyalty-pilots" || /^\/fidelite\/[^/?#]+$/.test(pathname));
 }
 
 const routes = APPLICATION_ANALYTICS_PAGES.map(route => ({

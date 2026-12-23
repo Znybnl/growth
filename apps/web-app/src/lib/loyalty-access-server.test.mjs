@@ -13,7 +13,7 @@ function load(path, dependencies, env) {
 }
 test('le dépôt utilise le flag et les preuves serveur à chaque requête',async()=>{
  const env={OKADO_LOYALTY_ENABLED:'true'};
- const state={role:'owner',verified:true,status:'active',workspace:'w',location:'a',calls:0};
+ const state={role:'owner',verified:true,status:'active',workspace:'w',location:'a',calls:0,pilot:true};
  const scope='00000000-0000-0000-0000-000000000001';
  function from(table){
   state.calls++; const filters={}; let columns='';
@@ -25,7 +25,7 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
    return {data:rows,error:null,count:rows.length}; };
   return {select(c){columns=c;return this;},eq(k,v){filters[k]=v;return this;},lte(){return this;},or(){return this;},limit(){return this;},maybeSingle(){const r=result();return Promise.resolve({...r,data:r.data[0]??null});},then(ok,fail){return Promise.resolve(result()).then(ok,fail);}};
  }
- const admin={from,async rpc(){state.calls++;return {data:'00000000-0000-0000-0000-000000000002',error:null};}};
+ const admin={from,async rpc(name){state.calls++;return {data:name==='loyalty_pilot_site_allowed_1066'?state.pilot:'00000000-0000-0000-0000-000000000002',error:null};}};
  const policy=load('./customer-scope-policy.ts',{},env);
  const resolver=load('./loyalty-scope-server.ts',{
   '@/lib/customer-scope-policy':policy,
@@ -57,6 +57,7 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
  env.OKADO_LOYALTY_ENABLED='true';
  const value={threshold:10,reward:'Café',conditions:'',locationIds:['a']};
  assert.ok(await repo.saveLoyaltyProgram(value,null));
+ state.pilot=false; assert.equal(await repo.saveLoyaltyProgram(value,null),null); state.pilot=true;
  state.role='manager'; assert.equal(await repo.saveLoyaltyProgram(value,null),null);
  for (const role of ['owner','admin','manager','cashier']) {
   state.role=role;
