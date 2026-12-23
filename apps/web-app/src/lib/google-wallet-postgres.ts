@@ -49,3 +49,19 @@ export async function beginGoogleCheckoutPostgres(pool: Pool, keyring: GoogleWal
   return false;
  } finally {client?.release(discard);}
 }
+
+/** This counter commits separately from proof validation, including failures. */
+export async function recordGoogleCheckoutAttempt(pool: Pool, auth: string): Promise<"allowed" | "limited" | "unavailable"> {
+ if (!auth) return "unavailable";
+ let client; let completed=false; let discard=false;
+ try {
+  client=await pool.connect(); await client.query("begin");
+  await client.query("set local role okado_google_validator_1077");
+  const result=await client.query("select public.google_checkout_attempt_1077($1) ok",[auth]);
+  await client.query("commit"); completed=true;
+  return result.rows[0]?.ok === true ? "allowed" : "limited";
+ } catch {
+  if(client && !completed) {try {await client.query("rollback");} catch {discard=true;}}
+  return "unavailable";
+ } finally {client?.release(discard);}
+}

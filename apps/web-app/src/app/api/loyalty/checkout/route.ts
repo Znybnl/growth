@@ -6,6 +6,7 @@ import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 import { createHash, randomBytes } from "node:crypto";
+import { beginGoogleCheckoutForSession } from "@/lib/google-wallet-checkout-server";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const json = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -18,25 +19,30 @@ export async function POST(request: NextRequest) {
   const input: unknown = await readLoyaltyJson(request);
   if (!input || typeof input !== "object" || Array.isArray(input)) return json({ error: "Requête invalide" }, 400);
   const body = input as Record<string, unknown>;
-  if (Object.keys(body).some(k => !["operation", "token", "actionId", "rewardId"].includes(k))) return json({ error: "Requête invalide" }, 400);
-  const { operation, token, actionId, rewardId } = body;
+  if (Object.keys(body).some(k => !["operation", "token", "actionId", "rewardId", "scanAttemptId"].includes(k))) return json({ error: "Requête invalide" }, 400);
+  const { operation, token, actionId, rewardId, scanAttemptId } = body;
   const isApple = typeof token === "string" && /^oka1\.[A-Za-z0-9_-]{43}$/.test(token);
+  const isGoogle = typeof token === "string" && /^okg1\.[A-Za-z0-9_-]{43}\.[0-9]{1,12}\.[0-9]{8}$/.test(token);
   const isWalletContext = typeof token === "string" && /^okc1\.[A-Za-z0-9_-]{43}$/.test(token);
   if ((operation !== "scan" && operation !== "stamp" && operation !== "redeem") ||
-      typeof token !== "string" || (!/^[A-Za-z0-9_-]{43}$/.test(token) && !isApple && !isWalletContext) ||
+      typeof token !== "string" || (!/^[A-Za-z0-9_-]{43}$/.test(token) && !isApple && !isGoogle && !isWalletContext) ||
       (isApple && operation !== "scan") ||
+      (isGoogle && (operation !== "scan" || typeof scanAttemptId !== "string" || !uuid.test(scanAttemptId))) ||
+      (!isGoogle && scanAttemptId != null) ||
       (operation === "scan" && (actionId != null || rewardId != null)) ||
       (operation !== "scan" && (typeof actionId !== "string" || !uuid.test(actionId))) ||
       (operation === "stamp" && rewardId != null) ||
       (operation === "redeem" && (typeof rewardId !== "string" || !uuid.test(rewardId)))) return json({ error: "Requête invalide" }, 400);
-  if ((isApple || isWalletContext) && process.env.OKADO_LOYALTY_APPLE_WALLET_ENABLED !== "true") return json({ error: "Indisponible" }, 404);
+  const appleEnabled = process.env.OKADO_LOYALTY_APPLE_WALLET_ENABLED === "true";
+  const googleEnabled = process.env.OKADO_LOYALTY_GOOGLE_WALLET_ENABLED === "true";
+  if ((isApple && !appleEnabled) || (isGoogle && !googleEnabled) || (isWalletContext && !appleEnabled && !googleEnabled)) return json({ error: "Indisponible" }, 404);
   try {
     const capability = operation === "scan" ? "loyalty_card_read" : operation === "stamp" ? "loyalty_stamp" : "loyalty_reward_validate";
     const context = await resolveLoyaltyContext(capability);
     if (!context) return json({ error: "Accès refusé" }, 403);
     const auth = await (await createAppRouterSupabaseServerClient()).auth.getUser();
     if (auth.error || !auth.data.user?.id) return json({ error: "Session expirée" }, 401);
-    if (isApple || isWalletContext) {
+    if (isApple || isGoogle || isWalletContext) {
       const db = getSupabaseAdmin();
       let contextToken = token;
       if (isApple) {
@@ -48,14 +54,27 @@ export async function POST(request: NextRequest) {
         if (begin.error) return json({ error: "Service momentanément indisponible" }, 503);
         if (!begin.data) return json({ error: "Carte ou opération indisponible" }, 403);
       }
+      if (isGoogle) {
+        const begin = await beginGoogleCheckoutForSession({code:token,attemptId:scanAttemptId as string,auth:auth.data.user.id,workspace:context.workspaceId,site:context.locationId,scope:context.scopeId});
+        if (begin.status === "limited") return json({error:"Trop de tentatives. Réessayez dans une minute."},429);
+        if (begin.status === "unavailable") return json({error:"Service momentanément indisponible"},503);
+        if (begin.status !== "ok") return json({error:"Carte ou opération indisponible"},403);
+        contextToken=begin.contextToken;
+      }
       const digest = createHash("sha256").update(`wallet-context\0${contextToken.slice(5)}`).digest("hex");
+      if (isWalletContext && appleEnabled !== googleEnabled) {
+        const provider=await db.rpc("wallet_checkout_provider_1077",{p_auth:auth.data.user.id,p_workspace:context.workspaceId,p_site:context.locationId,p_context:digest});
+        if(provider.error) return json({error:"Service momentanément indisponible"},503);
+        if((provider.data!=="apple" && provider.data!=="google")) return json({error:"Carte ou opération indisponible"},403);
+        if((provider.data==="apple" && !appleEnabled) || (provider.data==="google" && !googleEnabled)) return json({error:"Indisponible"},404);
+      }
       const wallet = await db.rpc("wallet_checkout_apply_1076", { p_auth: auth.data.user.id, p_workspace: context.workspaceId,
         p_location: context.locationId, p_context_digest: digest, p_operation: operation,
         p_action: operation === "scan" ? null : actionId, p_reward: operation === "redeem" ? rewardId : null });
       if (wallet.error || wallet.data?.error === "unavailable") return json({ error: "Service momentanément indisponible" }, 503);
       if (wallet.data?.error === "rate_limited") return json({ error: "Trop de tentatives. Réessayez dans une minute." }, 429);
       if (!wallet.data?.projection) return json({ error: "Carte ou opération indisponible" }, 403);
-      return json({ program: wallet.data.projection, rewards: wallet.data.rewards, result: wallet.data.result, ...(isApple ? { contextToken } : {}) });
+      return json({ program: wallet.data.projection, rewards: wallet.data.rewards, result: wallet.data.result, ...((isApple || isGoogle) ? { contextToken } : {}) });
     }
     const { data, error } = await getSupabaseAdmin().rpc("loyalty_checkout_api_1062", {
       p_auth: auth.data.user.id, p_workspace: context.workspaceId, p_location: context.locationId,
