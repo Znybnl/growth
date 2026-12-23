@@ -69,6 +69,9 @@ try {
  await verifyChecks('precheck-loyalty-program-transition-1066.sql');
  await a.query(await readFile(join(root,'supabase/migrations/20261225140000_loyalty_program_transition_1066.sql'),'utf8'));
  await verifyChecks('check-loyalty-program-transition-1066.sql');
+ await verifyChecks('precheck-loyalty-restriction-1066.sql');
+ await a.query(await readFile(join(root,'supabase/migrations/20261225150000_loyalty_identity_restriction_1066.sql'),'utf8'));
+ await verifyChecks('check-loyalty-restriction-1066.sql');
  await a.query(`update merchant_workspace_memberships set role='owner' where id='m'`);
  await a.query(`update loyalty_programs_1051 set active=false,reward_terms='{\"reward\":\"cafe\",\"conditions\":\"\"}' where id=$1`,[program]);
  await a.query(`update loyalty_program_sites_1051 set active=false where program_id=$1`,[program]);
@@ -100,7 +103,13 @@ try {
  assert.equal((await a.query('select active from loyalty_programs_1051 where id=$1',[program])).rows[0].active,false);
  await a.query(`update loyalty_pilot_authorizations_1066 set state='active' where location_id='b'`);
  assert.equal((await transition(a)).rows[0].result,'ok');
- await api(a,'stamp',randomUUID()); await api(a,'stamp',randomUUID()); const award=(await api(a,'stamp',randomUUID())).rows[0].result; assert.equal(award.rewards.length,1);
+ // One synthetic customer traverses identification, card, QR, stamps, reward and statistics after activation.
+ const challenge=randomUUID(), codeDigest='c'.repeat(64), sessionDigest='d'.repeat(64), flowQr='e'.repeat(64);
+ assert.equal((await a.query('select issue_loyalty_challenge($1,$2,$3,$4) ok',[challenge,scope,'synthetic@example.test',codeDigest])).rows[0].ok,true);
+ assert.equal((await a.query('select consume_loyalty_challenge($1,$2,$3,$4) ok',[challenge,scope,codeDigest,sessionDigest])).rows[0].ok,true);
+ assert.ok((await a.query('select loyalty_pilot_card_1066($1,$2,true) result',[scope,sessionDigest])).rows[0].result);
+ assert.ok((await a.query('select loyalty_present_1062($1,$2,$3) ok',[sessionDigest,scope,flowQr])).rows[0].ok);
+ await api(a,'stamp',randomUUID(),null,flowQr); await api(a,'stamp',randomUUID(),null,flowQr); const award=(await api(a,'stamp',randomUUID(),null,flowQr)).rows[0].result; assert.equal(award.rewards.length,1);
  await a.query('begin'); assert.ok((await api(a,'stamp',randomUUID())).rows[0].result); done=false;
  const stopping=transition(b,program,false).then(x=>{done=true;return x}); await waitLock(); assert.equal(done,false); await a.query('commit'); assert.equal((await stopping).rows[0].result,'ok');
  assert.equal((await api(a,'stamp',randomUUID())).rows[0].result,null); assert.equal((await transition(a,program,false)).rows[0].result,'ok');
@@ -108,6 +117,9 @@ try {
  assert.equal(card.programs[0].active,false); assert.equal(card.programs[0].rewards.length,1); assert.equal(card.programs[0].stamps,1);
  assert.equal((await a.query('select count(*)::int n from loyalty_stamps_1051')).rows[0].n,4); assert.equal((await a.query('select count(*)::int n from loyalty_rewards_1051')).rows[0].n,1);
  assert.equal((await transition(a)).rows[0].result,'ok'); assert.equal((await api(a)).rows[0].result.program.stamps,1);
+ assert.equal((await api(a,'redeem',randomUUID(),award.rewards[0].id,flowQr)).rows[0].result.result.status,'used');
+ assert.ok((await a.query(`select loyalty_dashboard_1063('u','wa','a',$1,null,null,null,null,'30d') result`,[scope])).rows[0].result);
+ assert.equal((await a.query('select count(*)::int n from loyalty_reward_redemptions_1062')).rows[0].n,1);
  await a.query(`update merchant_user_billing set subscription_current_period_end=now()-interval '1 second'`);
  assert.equal((await transition(a,program,false)).rows[0].result,'ok'); assert.equal((await transition(a)).rows[0].result,'billing');
  await a.query(`update merchant_user_billing set subscription_current_period_end=now()+interval '1 day'`); assert.equal((await transition(a)).rows[0].result,'ok');
