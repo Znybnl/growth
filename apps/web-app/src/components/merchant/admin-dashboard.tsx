@@ -18,6 +18,7 @@ export function AdminDashboard({ overview, query = "" }: { overview: SaasAdminOv
         description="Suivez les comptes marchands, les campagnes produit et les alertes qui demandent une action."
         actions={
           <>
+          <Link href="/admin/loyalty-pilots" className="okado-secondary-action okado-compact-action px-4 text-sm">Pilotes fidélité</Link>
           <Link href="/admin/campaigns" className="okado-secondary-action okado-compact-action px-4 text-sm">
             Jeux des marchands
           </Link>
