@@ -1,0 +1,11 @@
+select to_regprocedure('public.wallet_projection_1076(uuid)') is not null as projection_presente,
+ to_regprocedure('public.loyalty_checkout_access_1062(text,text,text,uuid)') is not null as acces_p113_present,
+ to_regprocedure('public.loyalty_pilot_public_scope_1066(uuid,boolean)') is not null as pilote_present,
+ to_regprocedure('public.loyalty_identity_restricted_1066(text,uuid,uuid)') is not null as restriction_presente,
+ to_regclass('public.loyalty_sessions') is not null as sessions_presentes,
+ to_regclass('public.loyalty_program_sites_1051') is not null as sites_programmes_presents,
+ to_regclass('auth.users') is not null as auth_present,
+ to_regclass('public.merchant_team_auth_links') is not null as liens_auth_presents,
+ to_regprocedure('public.wallet_locked_projection_1076(text,uuid,uuid,text,text,uuid,boolean)') is null as primitive_absente,
+ to_regprocedure('public.wallet_read_1076(text,uuid,uuid,text,text,text)') is null as lecture_absente,
+ to_regprocedure('public.wallet_resolve_checkout_1076(uuid,text,text,uuid,uuid,text,text)') is null as resolution_absente;
