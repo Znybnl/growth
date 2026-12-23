@@ -147,6 +147,25 @@ try {
  assert.equal((await a.query('select count(*)::int n from loyalty_stamps_1051')).rows[0].n,4);
  assert.equal((await a.query('select count(*)::int n from loyalty_rewards_1051')).rows[0].n,1);
  assert.equal((await a.query('select count(*)::int n from loyalty_reward_redemptions_1062')).rows[0].n,1);
+ // Real P1-11 ledger and P1-13 permissions, with a second Wallet identity.
+ for(const name of ['20261225100000_wallet_cards_1076.sql','20261225110000_wallet_projection_1076.sql','20261225170000_wallet_resolve_1076.sql','20261225190000_wallet_sync_1076.sql','20261225200000_wallet_checkout_context_1076.sql']) await a.query(await readFile(join(root,'supabase/migrations',name),'utf8'));
+ const walletIdentity=randomUUID(), walletContact=(await a.query("insert into crm_contacts(workspace_id,scope_id) values ('wa',$1) returning id",[scope])).rows[0].id;
+ await a.query("insert into loyalty_identities(id,workspace_id,scope_id,email) values ($1,'wa',$2,'wallet@example.test')",[walletIdentity,scope]);
+ await a.query("insert into loyalty_identity_contacts_1058 values ('wa',$1,$2,$3)",[scope,walletIdentity,walletContact]);
+ const walletDigest='8'.repeat(64),contextDigest='9'.repeat(64);
+ await a.query("insert into wallet_cards_1076(workspace_id,scope_id,identity_id,program_id,provider,reference_digest) values ('wa',$1,$2,$3,'apple',$4)",[scope,walletIdentity,program,walletDigest]);
+ assert.equal((await a.query('select wallet_checkout_begin_1076($1,$2,$3,$4,$5,$6,$7,$8) ok',[auth,'wa','a',scope,program,walletDigest,contextDigest,300])).rows[0].ok,true);
+ const wallet=(client,operation,action=null,reward=null)=>client.query('select wallet_checkout_apply_1076($1,$2,$3,$4,$5,$6,$7) result',[auth,'wa','a',contextDigest,operation,action,reward]);
+ assert.ok((await wallet(a,'scan')).rows[0].result);
+ assert.equal((await a.query('select count(*)::int n from loyalty_stamps_1051 where contact_id=$1',[walletContact])).rows[0].n,0);
+ const walletKey=randomUUID(); await wallet(a,'stamp',walletKey); await wallet(a,'stamp',walletKey);
+ await wallet(a,'stamp',randomUUID()); const walletAward=(await wallet(a,'stamp',randomUUID())).rows[0].result;
+ const walletReward=walletAward.rewards.find(r=>r.status==='available').id;
+ await a.query('begin'); assert.equal((await wallet(a,'redeem',randomUUID(),walletReward)).rows[0].result.result.status,'used');
+ const competingReward=wallet(b,'redeem',randomUUID(),walletReward); await waitLock(); await a.query('commit');
+ assert.equal((await competingReward).rows[0].result.result.status,'already_used');
+ assert.equal((await a.query('select count(*)::int n from loyalty_reward_redemptions_1062 where reward_id=$1',[walletReward])).rows[0].n,1);
+ assert.ok((await a.query('select version::int n from wallet_sync_jobs_1076')).rows[0].n>1);
  await a.query('set role service_role'); await assert.rejects(a.query(`update loyalty_programs_1051 set active=false where id=$1`,[program]),/permission denied/); await a.query('reset role');
  const rollback=await readFile(join(root,'scripts/rollback-loyalty-program-transition-1066.sql'),'utf8'); await assert.rejects(a.query(rollback),/Rollback refused/); await a.query('rollback');
  await a.query(`set okado.pilot_rollback_confirmed='flags_off_and_drained'`); await assert.rejects(a.query(rollback),/active loyalty programs/); await a.query('rollback');

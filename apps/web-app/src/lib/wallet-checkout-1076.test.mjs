@@ -1,0 +1,46 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+const root=new URL('../../../../',import.meta.url), read=p=>readFile(new URL(p,root),'utf8');
+test('Apple context binds the operator and rechecks authorization before every action',async()=>{
+ const db=new PGlite(); try {
+  for(const p of ['apps/web-app/src/lib/wallet-issue-1076-fixture.sql','apps/web-app/src/lib/wallet-resolve-1076-fixture.sql','supabase/migrations/20261225100000_wallet_cards_1076.sql','supabase/migrations/20261225110000_wallet_projection_1076.sql','supabase/migrations/20261225170000_wallet_resolve_1076.sql']) await db.exec(await read(p));
+  await db.exec('create table loyalty_identity_restrictions_1066(workspace_id text,scope_id uuid,identity_id uuid)');
+  await db.exec(await read('supabase/migrations/20261225190000_wallet_sync_1076.sql'));
+  await db.exec(await read('apps/web-app/src/lib/wallet-checkout-1076-fixture.sql'));
+  assert.ok(Object.values((await db.query(await read('scripts/precheck-wallet-checkout-1076.sql'))).rows[0]).every(Boolean));
+  await db.exec(await read('supabase/migrations/20261225200000_wallet_checkout_context_1076.sql'));
+  assert.ok(Object.values((await db.query(await read('scripts/check-wallet-checkout-1076.sql'))).rows[0]).every(Boolean));
+  const scope='00000000-0000-0000-0000-000000000001',program='00000000-0000-0000-0000-000000000003',auth='00000000-0000-0000-0000-000000000099';
+  await db.query('insert into wallet_cards_1076(workspace_id,scope_id,identity_id,program_id,provider,reference_digest) values ($1,$2,$3,$4,$5,$6)',['w',scope,'00000000-0000-0000-0000-000000000002',program,'apple','c'.repeat(64)]);
+  const begin='select wallet_checkout_begin_1076($1,$2,$3,$4,$5,$6,$7,$8) ok', start=[auth,'w','site',scope,program,'c'.repeat(64),'d'.repeat(64),300];
+  assert.equal((await db.query(begin,start)).rows[0].ok,true);
+  assert.equal((await db.query(begin,start)).rows[0].ok,true);
+  assert.equal((await db.query(begin,[auth,'w','site','00000000-0000-0000-0000-000000000011',program,'c'.repeat(64),'e'.repeat(64),300])).rows[0].ok,false);
+  assert.equal((await db.query(begin,[auth,'w','site',scope,'00000000-0000-0000-0000-000000000013','c'.repeat(64),'e'.repeat(64),300])).rows[0].ok,false);
+  await db.exec('set role service_role');
+  await assert.rejects(()=>db.query('select wallet_checkout_begin_verified_1076($1,$2,$3,$4,$5,$6,$7,$8,$9)',[auth,'w','site',scope,program,'google','c'.repeat(64),'e'.repeat(64),300]),{code:'42501'});
+  await db.exec('reset role');
+  const apply='select wallet_checkout_apply_1076($1,$2,$3,$4,$5,$6,$7) value';
+  const call=async(op,action=null,reward=null)=>(await db.query(apply,[auth,'w','site','d'.repeat(64),op,action,reward])).rows[0].value;
+  assert.ok(await call('scan')); assert.equal((await db.query('select count(*)::int n from synthetic_actions')).rows[0].n,0);
+  assert.equal((await db.query(apply,[auth,'other','site','d'.repeat(64),'scan',null,null])).rows[0].value,null);
+  assert.equal((await db.query(apply,[auth,'w','wrong','d'.repeat(64),'scan',null,null])).rows[0].value,null);
+  const key='00000000-0000-4000-8000-000000000101';
+  assert.equal((await call('stamp',key)).result.status,'stamped'); await call('stamp',key);
+  await call('redeem','00000000-0000-4000-8000-000000000102','00000000-0000-0000-0000-000000000006');
+  await call('stamp','00000000-0000-4000-8000-000000000104');
+  assert.equal((await db.query('select count(*)::int n from synthetic_actions')).rows[0].n,3);
+  await db.exec('update checkout_access set allowed=false'); assert.equal(await call('scan'),null); await db.exec('update checkout_access set allowed=true');
+  await db.exec('update loyalty_programs_1051 set active=false'); assert.equal(await call('scan'),null); await db.exec('update loyalty_programs_1051 set active=true');
+  await db.exec("insert into restrictions values ('w','"+scope+"','00000000-0000-0000-0000-000000000002')"); assert.equal(await call('scan'),null); await db.exec('delete from restrictions');
+  await db.exec('update wallet_cards_1076 set revoked_at=now()'); assert.equal(await call('stamp','00000000-0000-4000-8000-000000000103'),null);
+  assert.equal((await db.query('select count(*)::int n from synthetic_actions')).rows[0].n,3);
+  await db.exec("update wallet_cards_1076 set revoked_at=null; update wallet_checkout_contexts_1076 set created_at=clock_timestamp()-interval '2 minutes',expires_at=clock_timestamp()-interval '1 minute'");
+  assert.equal(await call('scan'),null);
+  const rollback=await read('supabase/rollback/20261225200000_wallet_checkout_context_1076.sql');
+  await assert.rejects(()=>db.exec(rollback),/Rollback refusé/); await db.exec('rollback');
+  await db.exec('set role anon'); await assert.rejects(()=>db.query(apply,[auth,'w','site','d'.repeat(64),'scan',null,null]),{code:'42501'});
+ } finally {await db.close();}
+});
