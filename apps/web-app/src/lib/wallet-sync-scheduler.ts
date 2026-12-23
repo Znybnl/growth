@@ -11,7 +11,7 @@ export type WalletSchedulerResult={completed:number;retry:number;stale:number;pa
 /** A bounded tick. The durable SQL cursor and outbox survive interruption;
  * only provider operations run here, never a loyalty business mutation. */
 export async function runWalletSynchronization(store:WalletSchedulerStore,transports:Record<WalletProvider,WalletSyncTransport>,options:{now:()=>number;budgetMs:number;maxJobs:number;maxPages:number}):Promise<WalletSchedulerResult> {
-  if (!Number.isInteger(options.maxJobs) || options.maxJobs<1 || options.maxJobs>100 || !Number.isInteger(options.maxPages) || options.maxPages<1 || options.maxPages>10 || !Number.isFinite(options.budgetMs) || options.budgetMs<1 || options.budgetMs>60_000) throw new Error("Wallet synchronization unavailable");
+  if (!Number.isInteger(options.maxJobs) || options.maxJobs<1 || options.maxJobs>100 || !Number.isInteger(options.maxPages) || options.maxPages<0 || options.maxPages>10 || !Number.isFinite(options.budgetMs) || options.budgetMs<1 || options.budgetMs>60_000) throw new Error("Wallet synchronization unavailable");
   const deadline=options.now()+options.budgetMs;
   let pages=0,completed=0,retry=0,stale=0,attempted=0;
   async function drain():Promise<boolean> {

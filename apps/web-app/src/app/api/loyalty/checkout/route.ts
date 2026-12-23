@@ -1,14 +1,20 @@
 import { readLoyaltyJson } from "@/lib/loyalty-request";
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { loyaltyEnabled } from "@/lib/loyalty-identity-server";
 import { digestLoyaltySessionToken } from "@/lib/loyalty-identity-crypto";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 import { createHash, randomBytes } from "node:crypto";
+import { runQueuedWalletSynchronization } from "@/lib/wallet-sync-scheduler-server";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const json = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+function wakeWalletAfterResponse() {
+  if (process.env.OKADO_LOYALTY_WALLET_SYNC_ENABLED !== "true") return;
+  // Scheduling or provider failures must never change a committed checkout.
+  try { after(async () => { try { await runQueuedWalletSynchronization(); } catch { /* The durable queue will be retried. */ } }); } catch { /* Daily recovery remains available. */ }
+}
 
 export async function POST(request: NextRequest) {
   // Refuse before session, authorization, or loyalty storage access.
@@ -55,6 +61,7 @@ export async function POST(request: NextRequest) {
       if (wallet.error || wallet.data?.error === "unavailable") return json({ error: "Service momentanément indisponible" }, 503);
       if (wallet.data?.error === "rate_limited") return json({ error: "Trop de tentatives. Réessayez dans une minute." }, 429);
       if (!wallet.data?.projection) return json({ error: "Carte ou opération indisponible" }, 403);
+      if (operation !== "scan") wakeWalletAfterResponse();
       return json({ program: wallet.data.projection, rewards: wallet.data.rewards, result: wallet.data.result, ...(isApple ? { contextToken } : {}) });
     }
     const { data, error } = await getSupabaseAdmin().rpc("loyalty_checkout_api_1062", {
@@ -66,6 +73,7 @@ export async function POST(request: NextRequest) {
     if (data?.error === "rate_limited") return json({ error: "Trop de tentatives. Réessayez dans une minute." }, 429);
     if (!data) return json({ error: "Carte ou opération indisponible" }, 403);
     if (data.error) return json({ error: "Service momentanément indisponible" }, 503);
+    if (operation !== "scan") wakeWalletAfterResponse();
     return json(data);
   } catch {
     return json({ error: "Service momentanément indisponible" }, 503);

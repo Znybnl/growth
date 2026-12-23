@@ -22,6 +22,7 @@ test('checkout flags, proof, input and stable retry',async()=>{
  const api=load('../app/api/loyalty/checkout/route.ts',{
   '@/lib/loyalty-request':bounded,
   '@/lib/loyalty-identity-server':{loyaltyEnabled:()=>state.loyaltyEnabled},
+  '@/lib/wallet-sync-scheduler-server':{runQueuedWalletSynchronization:async()=>{}},
   '@/lib/loyalty-identity-crypto':{digestLoyaltySessionToken:()=> 'f'.repeat(64)},
   '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>{state.contexts++;return state.context?{workspaceId:'w',locationId:'site',scopeId:'s',userId:'actor'}:null;}},
   '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>{state.auths++;return state.authenticated?{error:null,data:{user:{id:'auth'}}}:{error:true,data:{user:null}};}}})},
@@ -53,6 +54,7 @@ test('Apple scan creates a scoped context and actions reuse it; web and Google r
  const api=load('../app/api/loyalty/checkout/route.ts',{
   '@/lib/loyalty-request':load('./loyalty-request.ts',{},env),
   '@/lib/loyalty-identity-server':{loyaltyEnabled:()=>true},
+  '@/lib/wallet-sync-scheduler-server':{runQueuedWalletSynchronization:async()=>{}},
   '@/lib/loyalty-identity-crypto':{digestLoyaltySessionToken:()=> 'f'.repeat(64)},
   '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>allowed?{workspaceId:'w',locationId:'site',scopeId:'scope'}:null},
   '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>signedIn?{error:null,data:{user:{id:'auth'}}}:{error:true,data:{user:null}}}})},
@@ -74,6 +76,27 @@ test('Apple scan creates a scoped context and actions reuse it; web and Google r
  expired=true; assert.equal((await api.POST(request({operation:'stamp',token:body.contextToken,actionId:id}))).status,403); expired=false;
  assert.equal((await api.POST(request({operation:'stamp',token:apple,actionId:id}))).status,400);
  assert.equal((await api.POST(request({operation:'scan',token:'okg1.'+'a'.repeat(43)}))).status,400);
+});
+
+test('confirmed checkout mutations wake the durable queue only after the response',async()=>{
+ const env={OKADO_LOYALTY_CHECKOUT_ENABLED:'true',OKADO_LOYALTY_APPLE_WALLET_ENABLED:'true',OKADO_LOYALTY_WALLET_SYNC_ENABLED:'true'},scheduled=[];
+ let runs=0,fail=false,denied=false;
+ const api=load('../app/api/loyalty/checkout/route.ts',{
+  'next/server':{NextResponse:require('next/server').NextResponse,after:fn=>scheduled.push(fn)},
+  '@/lib/loyalty-request':load('./loyalty-request.ts',{},env),'@/lib/loyalty-identity-server':{loyaltyEnabled:()=>true},
+  '@/lib/loyalty-identity-crypto':{digestLoyaltySessionToken:()=> 'f'.repeat(64)},
+  '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>({workspaceId:'w',locationId:'site',scopeId:'s'})},
+  '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({data:{user:{id:'auth'}},error:null})}})},
+  '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async name=>({data:denied?null:name==='wallet_checkout_apply_1076'?{projection:{stamps:1},result:{status:'stamped'}}:{program:{stamps:1},result:{status:'stamped'}},error:null})})},
+  '@/lib/wallet-sync-scheduler-server':{runQueuedWalletSynchronization:async()=>{runs++;if(fail)throw Error('offline');}},
+ },env);
+ const web='a'.repeat(43),wallet='okc1.'+'b'.repeat(43),id='11111111-1111-4111-8111-111111111111';
+ assert.equal((await api.POST(request({operation:'scan',token:web}))).status,200);assert.equal(scheduled.length,0);
+ denied=true;assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,403);assert.equal(scheduled.length,0);denied=false;
+ assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,200);assert.equal(scheduled.length,1);assert.equal(runs,0);
+ fail=true;await scheduled.shift()();assert.equal(runs,1);fail=false;
+ assert.equal((await api.POST(request({operation:'stamp',token:wallet,actionId:id}))).status,200);assert.equal(scheduled.length,1);await scheduled.shift()();assert.equal(runs,2);
+ env.OKADO_LOYALTY_WALLET_SYNC_ENABLED='false';assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,200);assert.equal(scheduled.length,0);
 });
 
 test('presentation creates only a separate opaque token, never the session',async()=>{
