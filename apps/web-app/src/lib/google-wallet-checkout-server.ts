@@ -14,7 +14,7 @@ function numberSetting(value: string | undefined, min: number, max: number): num
  if(!value || !/^[0-9]+$/.test(value)) throw new Error("Wallet unavailable");
  const result=Number(value); if(!Number.isSafeInteger(result)||result<min||result>max) throw new Error("Wallet unavailable"); return result;
 }
-function configuration() {
+export function googleWalletCheckoutConfiguration() {
  const parsed: unknown=JSON.parse(process.env.OKADO_GOOGLE_WALLET_MATERIAL_KEYS || "null");
  if(!parsed || typeof parsed!=="object" || Array.isArray(parsed)) throw new Error("Wallet unavailable");
  const keys=new Map<string,Buffer>();
@@ -31,7 +31,7 @@ function configuration() {
 /** All inputs except code and retry ID are derived from the merchant session. */
 export async function beginGoogleCheckoutForSession(input:{code:string;attemptId:string;auth:string;workspace:string;site:string;scope:string}):Promise<{status:"ok";contextToken:string}|{status:"denied"|"limited"|"unavailable"}> {
  try {
-  const config=configuration(), pool=googleWalletValidatorPool();
+  const config=googleWalletCheckoutConfiguration(), pool=googleWalletValidatorPool();
   const counter=await recordGoogleCheckoutAttempt(pool,input.auth);
   if(counter!=="allowed") return {status:counter};
   const data=JSON.stringify(["google-wallet-checkout-v1",input.auth,input.workspace,input.site,input.scope,input.attemptId]);

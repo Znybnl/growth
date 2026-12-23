@@ -38,3 +38,22 @@ test("@visual-1280 carte cliente avec capacité Wallet synthétique", async ({ p
   const errorPath=info.outputPath("carte-apple-wallet-erreur-mobile.png"); await page.screenshot({path:errorPath,fullPage:true}); await info.attach("erreur-mobile",{path:errorPath,contentType:"image/png"});
   await page.setViewportSize({width:1280,height:720}); await captureVisualAt1280(page,info,"carte-apple-wallet-erreur");
 });
+
+test("@visual-1280 carte cliente avec Google Wallet et reprise fournisseur", async ({ page }, info) => {
+  const badge=`data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="190" height="60"><rect width="190" height="60" rx="8" fill="black"/><text x="8" y="35" fill="white" font-size="13">Badge Google synthétique</text></svg>').toString("base64")}`;
+  const apple=`data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="190" height="60"><rect width="190" height="60" rx="8" fill="black"/><text x="8" y="35" fill="white" font-size="13">Badge Apple synthétique</text></svg>').toString("base64")}`;
+  await page.route("**/api/loyalty/identity**", route=>route.fulfill({json:{authenticated:true}}));
+  await page.route("**/api/loyalty/card**", route=>route.fulfill({json:{reconnect:false,commerce:"Maison des fleurs",appleWalletBadge:apple,appleWalletPrograms:[{id:"00000000-0000-4000-8000-000000000003",name:"Maison des fleurs"}],googleWalletBadge:badge,googleWalletPrograms:[{id:"00000000-0000-4000-8000-000000000003",name:"Maison des fleurs"}],programs:[{active:true,threshold:10,stamps:4,reward:"Un café offert",conditions:"Sur place",locations:["Maison des fleurs"],rewards:[]}]}}));
+  let requests=0;
+  await page.route("**/api/loyalty/google-wallet", route=>{requests++;return requests===1?route.fulfill({status:503,json:{error:"Indisponible"}}):route.fulfill({json:{url:"https://pay.google.com/gp/v/save/synthetic"}});});
+  await page.route("https://pay.google.com/gp/v/save/**",route=>route.fulfill({status:200,body:"Fournisseur synthétique"}));
+  await page.goto("/fidelite/00000000-0000-4000-8000-000000000001"); await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
+  const button=page.getByRole("button",{name:"Ajouter à Google Wallet"}); await expect(button).toBeVisible(); await expect(page.getByRole("button",{name:"Ajouter à Apple Wallet"})).toBeVisible();
+  await captureVisualAt1280(page,info,"carte-google-wallet");
+  await page.setViewportSize({width:390,height:844}); await assertNoPageOverflow(page);
+  const mobile=info.outputPath("carte-google-wallet-mobile.png");await page.screenshot({path:mobile,fullPage:true});await info.attach("google-mobile",{path:mobile,contentType:"image/png"});
+  await button.click(); await expect(page.getByRole("alert").filter({hasText:"Carte Google Wallet indisponible"})).toBeVisible();
+  const error=info.outputPath("carte-google-wallet-erreur-mobile.png");await page.screenshot({path:error,fullPage:true});await info.attach("google-erreur-mobile",{path:error,contentType:"image/png"});
+  await page.setViewportSize({width:1280,height:720}); await captureVisualAt1280(page,info,"carte-google-wallet-erreur");
+  await button.click(); await expect(page).toHaveURL("https://pay.google.com/gp/v/save/synthetic"); expect(requests).toBe(2);
+});
