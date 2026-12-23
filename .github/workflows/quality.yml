@@ -81,6 +81,17 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_LOYALTY_CI: "true"
+      - name: Test Google Wallet concurrent replacement and revocation
+        run: |
+          createdb okado_google_wallet_ci
+          PGDATABASE=okado_google_wallet_ci node apps/web-app/scripts/google-wallet-concurrency-1077-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
       - name: Test P1-13 transactions on independent PostgreSQL connections
         run: |
           createdb okado_loyalty_ci_p113
