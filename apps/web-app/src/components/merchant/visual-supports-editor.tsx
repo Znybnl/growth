@@ -421,6 +421,26 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     saveBlob(preview.blob, `${campaign.id}-plv-${format}-${dimensions.width}x${dimensions.height}.png`);
   }
 
+  async function downloadPdf(twoPerPage: boolean) {
+    if (!preview || !previewIsCurrent || format !== "portrait") return;
+    try {
+      const { jsPDF } = await import("jspdf");
+      const pdf = new jsPDF({ orientation: twoPerPage ? "landscape" : "portrait", unit: "mm", format: "a4", compress: true });
+      const image = new Uint8Array(await preview.blob.arrayBuffer());
+      const cellWidth = twoPerPage ? 148.5 : 210;
+      const cellHeight = twoPerPage ? 210 : 297;
+      const imageWidth = Math.min(cellWidth, cellHeight * dimensions.width / dimensions.height);
+      const imageHeight = imageWidth * dimensions.height / dimensions.width;
+      const y = (cellHeight - imageHeight) / 2;
+      for (let i = 0; i < (twoPerPage ? 2 : 1); i++) {
+        pdf.addImage(image, "PNG", i * cellWidth + (cellWidth - imageWidth) / 2, y, imageWidth, imageHeight);
+      }
+      saveBlob(pdf.output("blob"), `${campaign.id}-plv-${twoPerPage ? "2-a5" : "a4"}.pdf`);
+    } catch {
+      setSaveMessage({ kind: "error", text: "La création du PDF a échoué. Réessayez." });
+    }
+  }
+
   function moveSelectedTemplate(direction: -1 | 1) {
     const nextPage = (currentPortraitPage + direction + portraitPageCount) % portraitPageCount;
     choosePortraitPage(nextPage);
@@ -636,6 +656,10 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
           {renderErrorMessage && previewSource ? <StatusNotice tone="danger" className="mt-1">{renderErrorMessage}</StatusNotice> : null}
 
           <button type="button" className={`${actionClass} mt-1 w-full`} onClick={downloadPng} disabled={!previewIsCurrent}><Download size={17} aria-hidden="true" /> Télécharger le PNG</button>
+          {format === "portrait" ? <>
+            <button type="button" className={`${secondaryClass} mt-2 w-full`} onClick={() => void downloadPdf(false)} disabled={!previewIsCurrent}><Download size={17} aria-hidden="true" /> Télécharger le PDF A4</button>
+            <button type="button" className={`${secondaryClass} mt-2 w-full`} onClick={() => void downloadPdf(true)} disabled={!previewIsCurrent}><Download size={17} aria-hidden="true" /> Télécharger le PDF 2 × A5 sur A4</button>
+          </> : null}
           <p className="shrink-0 text-center text-xs leading-5 text-ash">Le QR code ouvre la page de ce jeu. Chaque format garde sa personnalisation.</p>
         </SectionCard>
       </div>

@@ -333,7 +333,7 @@ function setLogo(svg: string, logoDataUrl?: string, logoText?: string, logoScale
   // Toutes les créations utilisent la même zone circulaire, qu’il s’agisse
   // d’un SVG avec emplacement de logo ou du macaron de la PLV.
   const clipId = "merchant-logo-clip";
-  const clipPath = `<clipPath id="${clipId}"><circle cx="${circleX}" cy="${circleY}" r="${circleRadius}"/></clipPath>`;
+  const clipPath = `<clipPath id="${clipId}"><circle cx="${circleX}" cy="${circleY}" r="${circleRadius * 1.1}"/></clipPath>`;
   if (!new RegExp(`<clipPath\\b[^>]*\\bid="${clipId}"`).test(svg)) {
     svg = svg.replace(/<\/defs>/, `${clipPath}</defs>`);
   }
@@ -368,7 +368,7 @@ function setLogo(svg: string, logoDataUrl?: string, logoText?: string, logoScale
 
   if (!logoDataUrl && logoText?.trim()) {
     const logoTextLines = splitLogoText(logoText);
-    const maximumTextWidth = circleRadius * 1.8;
+    const maximumTextWidth = circleRadius * 1.8 * 1.1;
     const largestLineLength = Math.max(...logoTextLines.map((line) => textLength(line, 1, Number.MAX_SAFE_INTEGER)), 1);
     const logoFontSize = Math.min(circleRadius * 0.36 * logoScale, maximumTextWidth / largestLineLength);
     const logoMarkup = `<text id="merchant-logo" x="${circleX}" y="${circleY + (logoTextLines.length === 1 ? logoFontSize * 0.35 : -logoFontSize * 0.15)}" text-anchor="middle" fill="currentColor" font-family="Anton, Impact, 'Arial Narrow', sans-serif" font-size="${logoFontSize}" font-weight="700">${logoTextLines.map((line, index) => `<tspan x="${circleX}" dy="${index === 0 ? 0 : logoFontSize * 1.15}">${escapeXml(line.toLocaleUpperCase("fr-FR"))}</tspan>`).join("")}</text>`;
@@ -508,7 +508,7 @@ export function buildVisualSupportSvg(input: {
       }
     }
   }
-  if (!isTicketPoster) svg = setLogo(svg, input.logoDataUrl, input.logoText, 1.15);
+  if (!isTicketPoster) svg = setLogo(svg, input.logoDataUrl, input.logoText, 1.15 * 1.1);
   svg = setQrCode(svg, input.qrDataUrl, input.settings.templateId === "plv-personnalisable" ? 12 : 5);
   return svg;
 }

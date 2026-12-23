@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 
@@ -62,4 +63,22 @@ test("@visual-1280 un titre de cinq lignes ne fait pas planter les modèles 1 et
     await expect(page.getByRole("button", { name: "Télécharger le PNG" })).toBeEnabled({ timeout: 20000 });
   }
   expect(errors).toEqual([]);
+});
+
+
+test("@visual-1280 export PDF portrait A4 et deux A5", async ({ page, context, baseURL }) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  await page.route("**/api/**", route => route.fulfill({ json: { ok: true, items: [], assets: {} } }));
+  await page.goto("/dev/visual-supports-proof");
+  for (const [label, expected] of [["Télécharger le PDF A4", /\/MediaBox \[0 0 595\.\d+ 841\.\d+\]/], ["Télécharger le PDF 2 × A5 sur A4", /\/MediaBox \[0 0 841\.\d+ 595\.\d+\]/]] as const) {
+    const button = page.getByRole("button", { name: label });
+    await expect(button).toBeEnabled({ timeout: 20000 });
+    const downloadPromise = page.waitForEvent("download");
+    await button.click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/\.pdf$/);
+    const content = await readFile((await download.path())!);
+    expect(content.subarray(0, 5).toString()).toBe("%PDF-");
+    expect(content.toString("latin1")).toMatch(expected);
+  }
 });
