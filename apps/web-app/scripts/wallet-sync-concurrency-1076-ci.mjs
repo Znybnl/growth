@@ -19,4 +19,22 @@ try {
  assert.equal((await a.query('select wallet_sync_finish_1076($1,$2,$3,true,1) ok',[first.cardId,first.leaseId,first.version])).rows[0].ok,false);
  assert.equal((await b.query('select wallet_sync_finish_1076($1,$2,$3,true,1) ok',[next.cardId,next.leaseId,next.version])).rows[0].ok,true);
  console.log('Wallet synchronization: independent claims and expired-lease fencing verified.');
+ for(const p of ['supabase/migrations/20261225160000_wallet_issue_1076.sql','supabase/migrations/20261225170000_wallet_resolve_1076.sql','supabase/migrations/20261225180000_wallet_revoke_1076.sql','supabase/migrations/20261225210000_google_wallet_material_1077.sql']) await a.query(await readFile(p,'utf8'));
+ await a.query("create table merchants(workspace_id text,id text,location_status text,company_name text,logo_url text); create table customer_scope_locations(workspace_id text,scope_id uuid,location_id text,valid_from timestamptz,valid_until timestamptz)");
+ await a.query(await readFile('supabase/migrations/20261226040000_google_wallet_sync_1077.sql','utf8'));
+ const scope='00000000-0000-0000-0000-000000000001',program='00000000-0000-0000-0000-000000000003';
+ const card=(await a.query('select google_wallet_issue_1077($1,$2,$3,$4,$5,$6,$7,$8) id',['w',scope,'a'.repeat(64),program,'b'.repeat(64),'v1','b'.repeat(80),'c'.repeat(80)])).rows[0].id;
+ const claim=(await a.query('select wallet_sync_claim_1076(30) job')).rows[0].job; assert.equal(claim.cardId,card);
+ for(const role of ['anon','authenticated']) {await a.query(`set role ${role}`);await assert.rejects(()=>a.query('select google_wallet_sync_state_1077($1,$2)',[card,claim.version]),{code:'42501'});await a.query('reset role');}
+ await a.query('begin'); const state=(await a.query('select google_wallet_sync_state_1077($1,$2) v',[card,claim.version])).rows[0].v;assert.equal(state.revoked,false);
+ const pid=(await b.query('select pg_backend_pid() pid')).rows[0].pid;
+ const pending=b.query('update wallet_cards_1076 set revoked_at=now() where id=$1',[card]);
+ let blocked=false;for(let i=0;i<100;i++){if((await a.query('select wait_event_type from pg_stat_activity where pid=$1',[pid])).rows[0]?.wait_event_type==='Lock'){blocked=true;break;}await new Promise(r=>setTimeout(r,50));} assert.equal(blocked,true);
+ await a.query('commit');await pending;
+ assert.equal((await a.query('select google_wallet_sync_state_1077($1,$2) v',[card,claim.version])).rows[0].v,null);
+ assert.equal((await a.query('select wallet_sync_finish_1076($1,$2,$3,true,1) ok',[claim.cardId,claim.leaseId,claim.version])).rows[0].ok,true);
+ const revoke=(await a.query('select wallet_sync_claim_1076(30) job')).rows[0].job; const revoked=(await a.query('select google_wallet_sync_state_1077($1,$2) v',[card,revoke.version])).rows[0].v;
+ assert.equal(revoked.revoked,true); assert.equal(revoked.encryptedSecret,undefined);
+ console.log('Google Wallet synchronization: revocation fencing and SQL privileges verified.');
+
 } finally {await Promise.allSettled([a.end(),b.end()]);}
