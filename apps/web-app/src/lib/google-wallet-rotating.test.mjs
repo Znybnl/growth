@@ -98,3 +98,21 @@ test("l’horloge ne permet pas de rejouer une période déjà réservée sous u
   assert.ok(await scan(f, first));
   assert.equal(await scan(f, nextSecond, {nowSeconds: 121, passageId: "another"}), null);
 });
+
+test("une politique commune simulée peut autoriser plusieurs passages distincts sans attendre la rotation", async () => {
+  const f = fixture(); const code = await syntheticGoogleCode(f.material.reference, f.material.secretHex, 120, policy);
+  const approved = {...f.store, claim: async c => c.scope === "scope-a" && c.siteId === "site-a" && c.actorId === "actor-a" && f.row.active};
+  const first = await validateGooglePresentation({...f.input, code, passageId: "first"}, approved, f.unwrap);
+  const second = await validateGooglePresentation({...f.input, code, passageId: "second"}, approved, f.unwrap);
+  assert.ok(first); assert.ok(second);
+});
+
+test("un contexte de passage simulé est réutilisable pour consulter et confirmer deux actions sans nouveau scan", async () => {
+  const f = fixture(); const code = await syntheticGoogleCode(f.material.reference, f.material.secretHex, 120, policy);
+  let scans = 0; const store = {...f.store, resolve: async (...args) => {scans++; return f.store.resolve(...args);}};
+  const context = await validateGooglePresentation({...f.input, code}, store, f.unwrap);
+  const operations = [];
+  const fakeCheckout = async (card, action) => {assert.equal(card.cardId, "card-a"); operations.push(action);};
+  await fakeCheckout(context, "read"); await fakeCheckout(context, "stamp"); await fakeCheckout(context, "reward");
+  assert.equal(scans, 1); assert.deepEqual(operations, ["read", "stamp", "reward"]);
+});

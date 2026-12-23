@@ -58,8 +58,9 @@ export interface GooglePresentationStore {
   // Must enforce the already authenticated operator's workspace, scope and site.
   resolve(scope: string, digest: string): Promise<WalletResolvedCard | null>;
   // Atomically recheck card version/status/scope/site/permissions and claim the
-  // time step. A retry of the SAME actor + passage ID may return the same
-  // context; a distinct passage cannot claim that time step again.
+  // time step. The common policy decides whether a distinct authorized passage
+  // can reuse a step; identical retries must remain idempotent. No unconditional
+  // wait for rotation is imposed by this interface.
   claim(input: { scope: string; cardId: string; version: string; step: number; validFrom: number; validUntil: number; actorId: string; siteId: string; passageId: string }): Promise<boolean>;
 }
 export async function validateGooglePresentation(input: { code: string; scope: string; actorId: string; siteId: string; passageId: string; nowSeconds: number; policy: WalletClockPolicy }, store: GooglePresentationStore, unwrap: (sealed: string, scope: string, digest: string) => Promise<string>): Promise<{ cardId: string } | null> {
