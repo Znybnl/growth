@@ -9,11 +9,12 @@ const { NextRequest } = require("next/server");
 const scope = "00000000-0000-4000-8000-000000000001";
 
 test("card route refuses disabled, invalid and unauthenticated requests before returning any card", async () => {
-  let enabled = false, calls = 0;
+  let enabled = false, calls = 0, walletError=false;
   const dependencies = {
     "@/lib/loyalty-identity-server": { loyaltyEnabled: () => enabled },
     "@/lib/loyalty-identity-service": { isLoyaltyScope: value => value === scope },
     "@/lib/loyalty-card-server": { readLoyaltyCard: async (s, token) => { calls++; return s === scope && token === "valid" ? { reconnect: false, programs: [] } : null; } },
+    "@/lib/apple-wallet-service": { appleWalletOptions: async () => {if(walletError) throw Error('unavailable');return [];}, appleWalletBadge: () => null },
   };
   const mod = { exports: {} };
   const source = ts.transpileModule(readFileSync(new URL("../app/api/loyalty/card/route.ts", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
@@ -25,6 +26,7 @@ test("card route refuses disabled, invalid and unauthenticated requests before r
   assert.equal((await get(scope)).status, 401);
   const response = await get(scope, "okado-loyalty=valid");
   assert.equal(response.status, 200); assert.match(response.headers.get("cache-control"), /no-store/);
+  walletError=true; const fallback=await get(scope,"okado-loyalty=valid"); assert.equal(fallback.status,200); assert.deepEqual((await fallback.json()).appleWalletPrograms,[]);
 });
 
 test("loyalty page refuses access when the flag is disabled", async () => {

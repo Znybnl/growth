@@ -58,6 +58,7 @@ export const OPERATIONAL_API_ROUTES = [
   "/api/loyalty/program",
   "/api/loyalty/program/transition",
   "/api/loyalty/card",
+  "/api/loyalty/apple-wallet",
   "/api/loyalty/checkout",
   "/api/loyalty/presentation",
   "/api/loyalty/statistics",
