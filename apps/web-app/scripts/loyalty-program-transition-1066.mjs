@@ -7,18 +7,26 @@ import { tmpdir } from 'node:os';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const dir=process.env.P1051_PG_PACKAGE_DIR;
-if (!dir || !isAbsolute(dir) || process.platform !== 'win32') throw new Error('Absolute P1051_PG_PACKAGE_DIR and Windows required');
-const req=createRequire(join(dir,'package.json'));
-const {default:EmbeddedPostgres}=await import(pathToFileURL(req.resolve('embedded-postgres')).href);
-const databaseDir=join(tmpdir(),'okado-p1066-transition-'+randomUUID());
-const pg=new EmbeddedPostgres({databaseDir,user:'postgres',password:'local-test',port:56511,persistent:true});
+const ci=process.env.CI==='true' && process.env.OKADO_LOYALTY_CI==='true' && process.env.PGHOST==='127.0.0.1' && process.env.PGDATABASE==='okado_loyalty_ci_p113';
+if (!ci && (!dir || !isAbsolute(dir) || process.platform !== 'win32')) throw new Error('Disposable local PostgreSQL required');
+let pg, databaseDir;
+if(ci) {
+ const {Client}=createRequire(import.meta.url)('pg');
+ pg={initialise:async()=>{},start:async()=>{},getPgClient:()=>new Client()};
+} else {
+ const req=createRequire(join(dir,'package.json'));
+ const {default:EmbeddedPostgres}=await import(pathToFileURL(req.resolve('embedded-postgres')).href);
+ databaseDir=join(tmpdir(),'okado-p1066-transition-'+randomUUID());
+ pg=new EmbeddedPostgres({databaseDir,user:'postgres',password:'local-test',port:56511,persistent:true});
+}
 let a,b,observer,started=false;
 try {
  await pg.initialise(); await pg.start(); started=true;
  a=pg.getPgClient(); b=pg.getPgClient(); observer=pg.getPgClient(); await a.connect(); await b.connect(); await observer.connect();
+ if(ci && (await a.query("select count(*)::int n from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'")).rows[0].n!==0) throw new Error('CI database is not empty');
  const pid=(await b.query('select pg_backend_pid() pid')).rows[0].pid;
  async function waitLock(){for(let i=0;i<100;i++){if((await observer.query('select wait_event_type from pg_stat_activity where pid=$1',[pid])).rows[0]?.wait_event_type==='Lock') return; await new Promise(resolve=>setTimeout(resolve,50));} throw new Error('Lock not observed');}
- await a.query(`create role anon; create role authenticated; create role service_role bypassrls;
+ await a.query(`do $$ begin if not exists(select 1 from pg_roles where rolname='anon') then create role anon; end if; if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if; if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role bypassrls; end if; end $$;
  create schema auth; create table auth.users(id uuid primary key,raw_app_meta_data jsonb); create table merchant_users(id text primary key);
  create table merchant_team_auth_links(auth_user_id uuid primary key references auth.users(id),merchant_user_id text not null unique references merchant_users(id));
  create table merchant_workspaces(id text primary key,stripe_subscription_status text);
@@ -133,4 +141,4 @@ try {
  await a.query(`set okado.pilot_rollback_confirmed='flags_off_and_drained'`); await assert.rejects(a.query(rollback),/active loyalty programs/); await a.query('rollback');
  await a.query(`update loyalty_programs_1051 set active=false; update loyalty_program_sites_1051 set active=false`); await a.query(rollback); await verifyChecks('precheck-loyalty-program-transition-1066.sql');
  console.log('program transitions, pilot checks, concurrency and acquired rights passed');
-} finally { if(a) await a.end(); if(b) await b.end(); if(observer) await observer.end(); if(started) execFileSync(join(dir,'node_modules','@embedded-postgres','windows-x64','native','bin','pg_ctl.exe'),['-D',databaseDir,'-m','fast','stop'],{stdio:'ignore'}); }
+} finally { if(a) await a.end(); if(b) await b.end(); if(observer) await observer.end(); if(started && !ci) execFileSync(join(dir,'node_modules','@embedded-postgres','windows-x64','native','bin','pg_ctl.exe'),['-D',databaseDir,'-m','fast','stop'],{stdio:'ignore'}); }

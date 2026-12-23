@@ -1,6 +1,6 @@
 # P1-13 — Dossier de recette et procédure de livraison
 
-Ce document prépare la PR #1067 liée à #1066. Il ne donne aucun accord de migration, de restauration, d'habilitation ou d'activation réelle. Les tests utilisent uniquement des données synthétiques ; l'envoi d'e-mail est simulé. La recette terrain et la vérification visuelle de la page cliente restent à réaliser dans un environnement adapté.
+Ce document prépare la PR #1067 liée à #1066. Il ne donne aucun accord de migration, de restauration, d'habilitation ou d'activation réelle. Les tests utilisent uniquement des données synthétiques ; l'envoi d'e-mail est simulé. La recette terrain reste à réaliser dans un environnement adapté.
 
 ## Migration : ordre unique à préparer, exécution séparément autorisée
 
@@ -31,6 +31,6 @@ En cas d'échec, arrêter les flags et les requêtes, ne pas effacer de données
 
 Les scripts PostgreSQL locaux `loyalty-pilot-foundation-1066`, `loyalty-pilot-guard-1066`, `loyalty-pilot-merchant-1066`, `loyalty-pilot-public-1066`, `loyalty-pilot-admin-1066`, `loyalty-program-transition-1066` et `loyalty-lifecycle-synthetic-1066` couvrent des permissions, habilitations, transactions concurrentes et droits acquis. Le scénario de transition enchaîne activation, code, session, carte, QR, tampons, récompense, désactivation/réactivation, utilisation et statistiques dans une base locale. La simulation ne remplace ni un essai du fournisseur d'e-mail ni une recette terrain.
 
-Les captures locales de l'administration et de l'activation ont été inspectées dans les sous-lots précédents. La page cliente n'a pas été validée visuellement : l'environnement sans base synthétique sert une 404 et le démarrage de serveurs simulés avait été refusé par le contrôle automatique d'approbation. Ne pas contourner ce contrôle ; prévoir un environnement de recette approprié et une inspection sur ordinateur et mobile.
+Les captures locales de l'administration et de l'activation ont été inspectées dans les sous-lots précédents. L'identification et la carte clientes ont été inspectées à 1280 px et 390 px : formulaire, code, carte, récompense et action de déconnexion sont lisibles ; le test vérifie l'absence de débordement mobile. La fixture de test intercepte uniquement la requête serveur vers une adresse locale synthétique, renvoie une habilitation pour un scope fixe et refuse un autre scope. Les API clientes sont simulées, sans e-mail ni base réelle ; ce contrôle visuel ne prouve pas une recette terrain.
 
 La restriction d'accès ne constitue pas un effacement complet. La restauration ancienne n'est pas détectée automatiquement, et la checklist ne verrouille pas Vercel. Sans journal externe fiable et suffisamment récent permettant de réconcilier restrictions, révocations et droits, maintenir Fidélité désactivée. Les durées validées sont des paramètres de recette seulement ; la purge réelle reste à confirmer.
