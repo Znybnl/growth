@@ -48,6 +48,17 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent wallet issuance operation
+        run: |
+          createdb okado_wallet_issue_ci
+          PGDATABASE=okado_wallet_issue_ci node apps/web-app/scripts/wallet-issue-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
       - name: Test P1-13 transactions on independent PostgreSQL connections
         run: |
           createdb okado_loyalty_ci_p113
@@ -208,6 +219,8 @@ jobs:
       - name: Test loyalty pilot routes, transaction boundaries and restore evidence
         run: node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/loyalty-checkout-routes-1062.test.mjs src/lib/loyalty-checkout-page-1062.test.mjs src/lib/loyalty-pilot-admin-route.test.mjs src/lib/loyalty-program-transition-1066.test.mjs src/lib/loyalty-restore-evidence-1066.test.mjs
         working-directory: apps/web-app
+      - name: Test authorized wallet issuance
+        run: node --test apps/web-app/src/lib/wallet-issue-1076.test.mjs
       - name: Test customer scope isolation and migration
         run: npm run test:customer-scope-sql -w @okado/web-app
       - name: Test CRM contacts SQL
