@@ -70,6 +70,17 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent wallet revocation and reissuance
+        run: |
+          createdb okado_wallet_revoke_ci
+          PGDATABASE=okado_wallet_revoke_ci node apps/web-app/scripts/wallet-revoke-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
       - name: Test P1-13 transactions on independent PostgreSQL connections
         run: |
           createdb okado_loyalty_ci_p113
@@ -234,6 +245,8 @@ jobs:
         run: node --test apps/web-app/src/lib/wallet-issue-1076.test.mjs
       - name: Test authorized wallet resolution
         run: node --test apps/web-app/src/lib/wallet-resolve-1076.test.mjs
+      - name: Test wallet revocation and reissuance
+        run: node --test apps/web-app/src/lib/wallet-revoke-1076.test.mjs
       - name: Test wallet registry projection
         run: node --test apps/web-app/src/lib/wallet-registry-projection-sql.test.mjs
       - name: Test customer scope isolation and migration
