@@ -414,7 +414,7 @@ function setNaturalPlvText(svg: string, settings: VisualSupportSettings, format:
     width: width - 2 * (isBasicPoster ? PLV_MARGIN * width / 1024 : PLV_MARGIN),
     // Basique : milieu entre le bas du médaillon (167,5) et le cadre QR (637).
     centerY: isBasicPoster ? (167.5 + 637) / 2 : vy + (format === "square" ? 300 : 480) * width / 1024,
-    nominalSize, maxLines: 3, lineHeight: PLV_LINE_HEIGHT,
+    nominalSize, maxLines: 4, lineHeight: PLV_LINE_HEIGHT,
   });
   function write(id: string, values: string[], ys: number[], size: number, x?: number) {
     const pattern = textPattern(id);
@@ -431,7 +431,10 @@ function setNaturalPlvText(svg: string, settings: VisualSupportSettings, format:
       : escapeXml(values[0] ?? "");
     svg = svg.replace(pattern, () => `${tag}${content}${match[2]}`);
   }
-  for (let i = 0; i < 3; i++) {
+  if (!hasText(svg, "headline-4")) {
+    svg = svg.replace(textPattern("headline-3"), (match) => `${match}${match.replace('id="headline-3"', 'id="headline-4"')}`);
+  }
+  for (let i = 0; i < 4; i++) {
     write(`headline-${i + 1}`, layout.lines[i] ? [layout.lines[i]] : [], [layout.baselines[i]], layout.fontSize, centerX);
   }
   // Reprendre les positions des libellés du template, sans modifier les flèches.

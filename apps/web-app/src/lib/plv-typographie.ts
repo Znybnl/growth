@@ -13,7 +13,7 @@ export function layoutPlvText(value: string, measure: Measure, opts: {
   lineHeight?: number; minReadableSize?: number;
 }): Layout {
   const {width, centerY, nominalSize, maxLines, lineHeight = PLV_LINE_HEIGHT, minReadableSize = 60} = opts;
-  const paragraphs = value.replaceAll('\r', '').toLocaleUpperCase('fr-FR').split('\n').map(line => line.trim().split(/\s+/u).filter(Boolean)).filter(words => words.length);
+  let paragraphs = value.replaceAll('\r', '').toLocaleUpperCase('fr-FR').split('\n').map(line => line.trim().split(/\s+/u).filter(Boolean)).filter(words => words.length);
   if (!paragraphs.length) return {lines: [], fontSize: nominalSize, baselines: [], tooSmall: false};
   function wrap(size: number): string[] | null {
     const result: string[] = [];
@@ -30,6 +30,8 @@ export function layoutPlvText(value: string, measure: Measure, opts: {
     }
     return result.length <= maxLines ? result : null;
   }
+  // Un texte temporairement invalide ne doit jamais faire planter l’aperçu.
+  if (paragraphs.length > maxLines) paragraphs = [paragraphs.flat()];
   let size = nominalSize, lines = wrap(size);
   if (!lines) {
     // Recherche de la plus grande taille compatible. Pas de taille réduite si la taille nominale tient.
@@ -83,9 +85,13 @@ export function applyPlvHeadline(svg: SVGSVGElement, headline: string, measure: 
   const square = Math.abs(vb.width - vb.height) < 1;
   const margin = options.margin ?? PLV_MARGIN;
   if (margin < 0 || margin * 2 >= vb.width) throw new RangeError('Marge latérale invalide');
-  const layout = layoutPlvText(headline, measure, {width: vb.width - 2 * margin, centerY: options.centerY ?? vb.y + (square ? 300 : 480) * vb.width / 1024, nominalSize: options.nominalSize ?? (square ? 96 : 125), maxLines: 3, lineHeight: options.lineHeight ?? PLV_LINE_HEIGHT});
-  for (let i = 0; i < 3; i++) {
-    const node = svg.querySelector<SVGTextElement>(`[id="headline-${i + 1}"]`);
+  const layout = layoutPlvText(headline, measure, {width: vb.width - 2 * margin, centerY: options.centerY ?? vb.y + (square ? 300 : 480) * vb.width / 1024, nominalSize: options.nominalSize ?? (square ? 96 : 125), maxLines: 4, lineHeight: options.lineHeight ?? PLV_LINE_HEIGHT});
+  for (let i = 0; i < 4; i++) {
+    let node = svg.querySelector<SVGTextElement>(`[id="headline-${i + 1}"]`);
+    if (!node && i === 3) {
+      const previous = svg.querySelector<SVGTextElement>('[id="headline-3"]');
+      if (previous) { node = previous.cloneNode(true) as SVGTextElement; node.id = 'headline-4'; previous.after(node); }
+    }
     if (!node) throw new Error(`headline-${i + 1} manquant`);
     node.removeAttribute('textLength'); node.removeAttribute('lengthAdjust');
     node.setAttribute('x', String(vb.x + vb.width / 2));

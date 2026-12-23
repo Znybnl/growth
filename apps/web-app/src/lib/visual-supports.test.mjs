@@ -26,10 +26,11 @@ const giftTemplate = await readFile(new URL("../../public/visual-supports/affich
 test("les retours manuels sont conservés dans les modèles PLV et basique", async () => {
   for (const id of ["plv-personnalisable", "affiche-basique"]) {
     const asset = id === "plv-personnalisable" ? templates.portrait : await readFile(new URL("../../public/visual-supports/affiche-basique.svg", import.meta.url), "utf8");
-    const draft = { ...createDefaultVisualSupportSettings("portrait", id), headline: "JOUEZ\nET GAGNEZ" };
+    const draft = { ...createDefaultVisualSupportSettings("portrait", id), headline: "JOUEZ POUR\nGAGNER\nDES\nGOODIES" };
+    assert.ok(normalizeVisualSupportSettings(draft));
     const svg = buildVisualSupportSvg({ format: "portrait", templateSvg: asset, settings: draft, qrDataUrl, plvMeasure: measure });
-    assert.match(svg, /id="headline-1"[^>]*>JOUEZ<\/text>/);
-    assert.match(svg, /id="headline-2"[^>]*>ET GAGNEZ<\/text>/);
+    assert.match(svg, /id="headline-1"[^>]*>JOUEZ POUR<\/text>/);
+    assert.match(svg, /id="headline-4"[^>]*>GOODIES<\/text>/);
   }
 });
 
@@ -81,7 +82,7 @@ test("l’affiche basique partage le médaillon et la typographie du modèle 1, 
   assert.ok(Math.abs(58.15 / 794 - 75 / 1024) < 0.0001);
   assert.match(svg, /id="merchant-logo"[^>]*font-family="Anton, Impact/);
   const headline = [...svg.matchAll(/<text id="headline-\d"[^>]*>/g)].map((item) => item[0]).filter((tag) => !tag.includes('display="none"'));
-  assert.ok(headline.length >= 2 && headline.length <= 3);
+  assert.ok(headline.length >= 2 && headline.length <= 4);
   assert.ok(headline.every((tag) => /font-family:Impact/.test(tag) && /font-weight:500/.test(tag) && !/textLength|lengthAdjust/.test(tag)));
   const ys = headline.map((tag) => Number(tag.match(/\by="([\d.]+)"/)[1]));
   const fontSize = Number(headline[0].match(/font-size:([\d.]+)px/)[1]);
