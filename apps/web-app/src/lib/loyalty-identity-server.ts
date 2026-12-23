@@ -70,6 +70,10 @@ export async function readLoyaltySession(scope: string, token: string) {
   if (error || !data) return null;
   const active = await db.from("customer_scopes").select("id").eq("id", scope).eq("workspace_id", data.workspace_id).eq("status", "active").maybeSingle();
   if (active.error || !active.data || !await loyaltyPublicScopeAllowed(scope, true)) return null;
+  const restricted = await db.rpc("loyalty_identity_restricted_1066", {
+    p_workspace: data.workspace_id, p_scope: scope, p_identity: data.identity_id,
+  });
+  if (restricted.error || restricted.data !== false) return null;
   return data;
 }
 export async function revokeLoyaltySession(scope: string, token: string) {

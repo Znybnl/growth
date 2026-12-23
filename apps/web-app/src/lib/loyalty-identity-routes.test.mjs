@@ -26,10 +26,11 @@ test("routes réelles et SQL isolé : identité cliente, refus inter-scope, expi
     await db.exec(migration("checks/20261221130000_loyalty_identity_pre.sql"));
     await db.exec(migration("migrations/20261221130000_loyalty_identity_1049.sql"));
     await db.exec(migration("checks/20261221130000_loyalty_identity_post.sql"));
-    let dbCalls = 0;
+    let dbCalls = 0, restricted = false;
     const admin = {
       async rpc(name, args) {
         dbCalls++;
+        if (name === "loyalty_identity_restricted_1066") return { data: restricted, error: null };
         if (name === "loyalty_pilot_public_scope_1066") return { data: args.p_scope === scope, error: null };
         const values = name === "issue_loyalty_challenge" ? [args.p_id,args.p_scope,args.p_email,args.p_digest] : [args.p_id,args.p_scope,args.p_digest,args.p_session_digest];
         const result = await db.query(`select ${name}($1,$2,$3,$4) value`, values);
@@ -98,6 +99,7 @@ test("routes réelles et SQL isolé : identité cliente, refus inter-scope, expi
     assert.equal(await merchantAuth.getAuthenticatedSession(), null);
     assert.equal(merchantResolutionCalls, 0);
     assert.equal((await (await get(scope,cookie)).json()).authenticated,true);
+    restricted=true; assert.equal((await (await get(scope,cookie)).json()).authenticated,false); restricted=false;
     assert.equal((await (await get(other,cookie)).json()).authenticated,false);
     assert.equal((await post({action:"verify",scope,challengeId,code})).status,400);
     await db.exec("update loyalty_sessions set expires_at=now()-interval '1 second'");

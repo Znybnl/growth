@@ -128,3 +128,7 @@ pas les pièces contractuelles détenues par le propriétaire. Les choix cookies
 mesure d’audience restent distincts. Le passage en mode public désactive la capture
 bêta ; aucun accord public n’est déduit d’une inscription ou d’une date.
 [Activation, limites et arrêt](releases/2026-10-30-closed-beta-replay-712.md).
+
+## Données Fidélité P1-07 à P1-13 — proposition P1-13A.2
+
+L'inventaire, les durées proposées non approuvées, les restrictions d'accès, les limites d'effacement et la procédure préparatoire de restauration sont détaillés dans [le dossier Fidélité](loyalty-lifecycle-1066.md). Aucune durée ou purge automatique n'est validée par ce renvoi. Les questions propres aux droits acquis, aux copies fournisseur et à la preuve externe des restrictions restent ouvertes.
