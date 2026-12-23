@@ -114,6 +114,17 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent Wallet reconciliation
+        run: |
+          createdb okado_wallet_schedule_ci
+          PGDATABASE=okado_wallet_schedule_ci node apps/web-app/scripts/wallet-schedule-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
       - name: Test concurrent wallet checkout
         run: |
           createdb okado_wallet_checkout_ci
@@ -151,6 +162,17 @@ jobs:
         run: |
           createdb okado_apple_wallet_ci
           PGDATABASE=okado_apple_wallet_ci node apps/web-app/scripts/apple-wallet-material-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test Apple Wallet registration and revocation concurrency
+        run: |
+          createdb okado_apple_updates_ci
+          PGDATABASE=okado_apple_updates_ci node apps/web-app/scripts/apple-wallet-updates-concurrency-1076-ci.mjs
         env:
           PGHOST: 127.0.0.1
           PGPORT: "5432"
@@ -327,13 +349,18 @@ jobs:
       - name: Test wallet revocation and reissuance
         run: node --test apps/web-app/src/lib/wallet-revoke-1076.test.mjs
       - name: Test wallet synchronization
-        run: node --experimental-strip-types --test apps/web-app/src/lib/wallet-sync-1076.test.mjs apps/web-app/src/lib/wallet-sync-worker.test.mjs
+        run: node --experimental-strip-types --test apps/web-app/src/lib/wallet-sync-1076.test.mjs apps/web-app/src/lib/wallet-sync-worker.test.mjs apps/web-app/src/lib/apple-wallet-sync.test.mjs apps/web-app/src/lib/apple-wallet-sync-server.test.mjs apps/web-app/src/lib/apple-wallet-apns.test.mjs apps/web-app/src/lib/apple-wallet-service-auth.test.mjs
+      - name: Test Wallet scheduler and durable reconciliation
+        run: node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/wallet-sync-scheduler.test.mjs src/lib/wallet-schedule-sql.test.mjs
+        working-directory: apps/web-app
       - name: Test wallet checkout context
         run: node --test apps/web-app/src/lib/wallet-checkout-1076.test.mjs
       - name: Test synthetic Apple Wallet pass signing
         run: node --experimental-strip-types --test apps/web-app/src/lib/apple-wallet-pass.test.mjs
       - name: Test Apple Wallet reference protection and storage
         run: node --experimental-strip-types --test apps/web-app/src/lib/apple-wallet-reference.test.mjs apps/web-app/src/lib/apple-wallet-material-sql.test.mjs apps/web-app/src/lib/apple-wallet-route.test.mjs
+      - name: Test Apple Wallet update service and protected device registration
+        run: node --experimental-strip-types --test apps/web-app/src/lib/apple-wallet-service-auth.test.mjs apps/web-app/src/lib/apple-wallet-updates-sql.test.mjs apps/web-app/src/lib/apple-wallet-updates.test.mjs
       - name: Test wallet registry projection
         run: node --test apps/web-app/src/lib/wallet-registry-projection-sql.test.mjs
       - name: Test customer scope isolation and migration

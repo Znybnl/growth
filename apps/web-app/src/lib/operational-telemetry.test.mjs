@@ -37,6 +37,8 @@ test('closed registry covers all API files and preserves static routes',()=>{
  assert.equal(schema.operationalRoute('/api/loyalty/identity?code=private'),'/api/loyalty/identity');
  for(const path of ['/api/admin/loyalty-pilots','/api/loyalty/program/transition','/api/loyalty/checkout','/api/loyalty/presentation','/api/loyalty/statistics','/api/loyalty/apple-wallet','/api/loyalty/google-wallet']) {const record=schema.requestMeasurement({'http.target':path+'?token=private','http.method':'POST',body:'private'},1,false);assert.equal(record.route,path);assert(!JSON.stringify(record).includes('private'));}
  const wallet=schema.requestMeasurement({'http.target':'/api/loyalty/checkout','http.method':'POST',body:'oka1.private',contextToken:'okc1.private'},1,false); assert(!JSON.stringify(wallet).includes('private'));
+ const apple=schema.requestMeasurement({'http.target':'/api/apple-wallet/v1/devices/private-device/registrations/pass.example/private-serial?passesUpdatedSince=secret','http.method':'POST',authorization:'ApplePass secret',body:'push-secret'},1,false);
+ assert.equal(apple.route,'/api/apple-wallet/v1/devices/[device]/registrations/[passType]/[serial]'); assert(!JSON.stringify(apple).includes('private')); assert(!JSON.stringify(apple).includes('secret'));
  assert.equal(schema.operationalRoute('/fidelite/private-scope?code=private'),'/fidelite/[scope]');
  assert.equal(schema.operationalRoute('/campaigns/private/edit/guided'),'/campaigns/[id]/edit/guided');assert.equal(schema.operationalRoute('/(merchant)/account'),'/account');assert.equal(schema.operationalRoute('/private@example.test'),'/unmatched');assert.equal(schema.operationalRoute('/_not-found'),'/not-found');assert.equal(schema.operationalRoute('/_next/static/private'),undefined);
 });

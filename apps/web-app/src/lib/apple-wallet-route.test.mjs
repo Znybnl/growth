@@ -30,7 +30,8 @@ test('authorized service reuses the stored association and protected reference',
  const service=load('./apple-wallet-service.ts',{'server-only':{},'@/lib/supabase':{getSupabaseAdmin:()=>db},'@/lib/loyalty-identity-server':{loyaltyEnabled:()=>true,readLoyaltySession:async()=>allowed?{workspace_id:'w'}:null},
   '@/lib/loyalty-identity-crypto':{digestLoyaltySessionToken:()=> 'a'.repeat(64)},'@/lib/merchant-image-storage':{getMerchantPosterLogoDataUrl:async()=>`data:image/png;base64,${Buffer.from('logo').toString('base64')}`,isOwnedMerchantImageUrl:()=>owned},
   '@/lib/apple-wallet-pass-server':{applePassConfiguration:()=>({}),createAppleWalletPass:async input=>{outputs.push(input);return Buffer.from('pkpass');}},
-  '@/lib/apple-wallet-reference':{appleReferenceKeyring:()=>keys,prepareAppleReference,recoverAppleReference}},env);
+  '@/lib/apple-wallet-reference':{appleReferenceKeyring:()=>keys,prepareAppleReference,recoverAppleReference},
+  '@/lib/apple-wallet-update-server':{appleUpdateConfiguration:()=>({}),appleUpdateForCard:async()=>({webServiceURL:'https://synthetic.test',authenticationToken:'synthetic'})}},env);
  assert.equal(service.appleWalletConfigured(),false); assert.equal((await service.appleWalletOptions(scope,'session')).length,0); assert.equal(calls.length,0);
  env.OKADO_LOYALTY_APPLE_WALLET_ENABLED='true'; assert.equal(service.appleWalletConfigured(),true);
  const badge=env.APPLE_WALLET_BADGE_SVG_BASE64; env.APPLE_WALLET_BADGE_SVG_BASE64=Buffer.from('<svg><script>alert(1)</script></svg>').toString('base64');
