@@ -129,7 +129,7 @@ function setPokeHighlight(
   maxTextWidth: number,
   verticalOffset: number,
 ) {
-  const pattern = new RegExp(`(<rect\\b[^>]*\\bid="${id}"[^>]*)(/?>)`);
+  const pattern = new RegExp(`(<rect\\b[^>]*\\bid="${id}"[^>]*?)(/?>)`);
   return svg.replace(pattern, (_match, opening: string, closing: string) => {
     let updated = opening.replace(/\s+display="none"/, "");
     if (!line) return `${updated} display="none"${closing}`;
@@ -231,12 +231,13 @@ function setHeadline(svg: string, settings: VisualSupportSettings, format: "port
   const isMealFlyer = settings.templateId === "flyer-repas-okado-g700-assombri";
   const isBasicPoster = settings.templateId === "affiche-basique";
   const isEditorialPoster = settings.templateId === "affiche-botanique" || settings.templateId === "affiche-elegance";
+  const isFourLinePoster = settings.templateId === "affiche-cadeau-v9" || settings.templateId === "affiche-botanique";
   const isGiftPoster = settings.templateId === "affiche-cadeau-v9" || isEditorialPoster || isBasicPoster;
   const autoWrapHeadline = settings.templateId === "plv-personnalisable" || isGiftPoster;
-  const headlineLines = autoWrapHeadline
-    ? wrapVisualSupportHeadline(settings.headline, format, settings.templateId).slice(0, 3)
+  const headlineLines = autoWrapHeadline || isPokeFlyer && format === "portrait" || isMealFlyer
+    ? wrapVisualSupportHeadline(settings.headline, format, settings.templateId).slice(0, isFourLinePoster ? 4 : isPokeFlyer || isMealFlyer ? 2 : 3)
     : lines(settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
-  const headlineIds = ["headline-1", "headline-2", "headline-3"].filter((id) => hasText(svg, id));
+  const headlineIds = ["headline-1", "headline-2", "headline-3", ...(isFourLinePoster ? ["headline-4"] : [])].filter((id) => hasText(svg, id));
   const baselineValues = headlineIds.map((id) => templateY(svg, id)).filter((value): value is number => value !== null);
   const fontSize = isEditorialPoster ? getEditorialHeadlineFontSize(settings.headline, format, settings.templateId) : isBasicPoster ? 100 : isGiftPoster ? 92 : autoWrapHeadline ? format === "square" ? 96 : 125 : isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
   if (isEditorialPoster) svg = svg.replace(/(<g id="headline-text"[^>]*)(>)/, `$1 style="font-size:${fontSize}px"$2`);
@@ -471,7 +472,7 @@ export function buildVisualSupportSvg(input: {
   const isTicketPoster = input.settings.templateId === "affiche-jeu-ticket";
   const isBasicPoster = input.settings.templateId === "affiche-basique";
   const headlineLines = isPlv || isBasicPoster ? [input.settings.headline] : isGiftPoster
-    ? wrapVisualSupportHeadline(input.settings.headline, input.format, input.settings.templateId).slice(0, 3)
+    ? wrapVisualSupportHeadline(input.settings.headline, input.format, input.settings.templateId).slice(0, input.settings.templateId === "affiche-cadeau-v9" || input.settings.templateId === "affiche-botanique" ? 4 : 3)
     : lines(input.settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   let svg = input.templateSvg.replace(
     /(<title\b[^>]*>)[\s\S]*?(<\/title>)/,

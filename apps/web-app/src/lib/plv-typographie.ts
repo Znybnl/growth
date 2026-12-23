@@ -7,25 +7,27 @@ export type InkMetrics = { width: number; ascent: number; descent: number };
 export type Measure = (text: string, size: number) => InkMetrics;
 export type Layout = { lines: string[]; fontSize: number; baselines: number[]; tooSmall: boolean };
 
-/** Le découpage conserve tous les mots. Un mot isolé trop long impose une réduction.
- * Les retours manuels sont traités comme des espaces : un seul champ, wrapping automatique. */
+/** Le découpage conserve les retours manuels et adapte les paragraphes à la largeur. */
 export function layoutPlvText(value: string, measure: Measure, opts: {
   width: number; centerY: number; nominalSize: number; maxLines: number;
   lineHeight?: number; minReadableSize?: number;
 }): Layout {
   const {width, centerY, nominalSize, maxLines, lineHeight = PLV_LINE_HEIGHT, minReadableSize = 60} = opts;
-  const words = value.trim().toLocaleUpperCase('fr-FR').split(/\s+/u).filter(Boolean);
-  if (!words.length) return {lines: [], fontSize: nominalSize, baselines: [], tooSmall: false};
+  const paragraphs = value.replaceAll('\r', '').toLocaleUpperCase('fr-FR').split('\n').map(line => line.trim().split(/\s+/u).filter(Boolean)).filter(words => words.length);
+  if (!paragraphs.length) return {lines: [], fontSize: nominalSize, baselines: [], tooSmall: false};
   function wrap(size: number): string[] | null {
     const result: string[] = [];
-    let line = '';
-    for (const word of words) {
-      if (measure(word, size).width > width) return null;
-      const candidate = line ? `${line} ${word}` : word;
-      if (measure(candidate, size).width <= width) line = candidate;
-      else { result.push(line); line = word; if (result.length >= maxLines) return null; }
+    for (const words of paragraphs) {
+      let line = '';
+      for (const word of words) {
+        if (measure(word, size).width > width) return null;
+        const candidate = line ? `${line} ${word}` : word;
+        if (measure(candidate, size).width <= width) line = candidate;
+        else { result.push(line); line = word; if (result.length >= maxLines) return null; }
+      }
+      if (line) result.push(line);
+      if (result.length > maxLines) return null;
     }
-    if (line) result.push(line);
     return result.length <= maxLines ? result : null;
   }
   let size = nominalSize, lines = wrap(size);

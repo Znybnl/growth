@@ -37,6 +37,10 @@ principale vert foncé #143F3C, issue du SVG. La PLV personnalisable conserve un
 n’utilise pas de couleur secondaire ; son titre utilise Impact en graisse 500,
 sans espacement ajouté entre les lettres. Les libellés des lots utilisent aussi
 Impact. Le titre se répartit automatiquement sur 3 lignes au maximum ; les lignes conservent leur largeur naturelle et respectent une marge de 50 unités SVG par côté. La taille diminue uniformément uniquement si nécessaire pour tenir sur trois lignes.
+Les retours à la ligne saisis sont respectés sur la PLV et l’affiche basique.
+Les titres des flyers Poké portrait et repas acceptent jusqu’à 50 caractères et
+se répartissent automatiquement sur deux lignes. Les affiches cadeau et
+Botanique acceptent jusqu’à quatre lignes pour le titre.
 L’interligne reste proportionnel au format. Les cartes de modèles ne laissent
 pas de gouttière autour du visuel et leur hauteur diminue sur petits écrans.
 Les flyers Poké ont une couleur secondaire blanche par défaut, un titre initial
@@ -47,7 +51,7 @@ de chaque ligne. La photo reste propre à chaque modèle.
 Le flyer repas portrait affiche par défaut « GAGNEZ DES / CADEAUX » sur la
 photo fournie optimisée en WebP. L’affiche cadeau reprend le visuel fourni, sa
 miniature conserve son vert foncé #143F3C et son titre initial « SCANNEZ, JOUEZ,
-RÉCUPÉREZ VOTRE CADEAU ! » se répartit automatiquement sur trois lignes au
+RÉCUPÉREZ VOTRE CADEAU ! » se répartit automatiquement sur quatre lignes au
 maximum. L’image de fond du modèle est affichée à 65 % d’opacité. Le titre reste
 modifiable dans le formulaire. Le marchand peut remplacer
 l’image du flyer repas dans « Image principale » ; son image et son titre restent

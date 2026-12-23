@@ -23,6 +23,38 @@ const settings = createDefaultVisualSupportSettings();
 const qrDataUrl = "data:image/png;base64,ZmFrZQ==";
 const giftTemplate = await readFile(new URL("../../public/visual-supports/affiche-cadeau-v9.svg", import.meta.url), "utf8");
 
+test("les retours manuels sont conservés dans les modèles PLV et basique", async () => {
+  for (const id of ["plv-personnalisable", "affiche-basique"]) {
+    const asset = id === "plv-personnalisable" ? templates.portrait : await readFile(new URL("../../public/visual-supports/affiche-basique.svg", import.meta.url), "utf8");
+    const draft = { ...createDefaultVisualSupportSettings("portrait", id), headline: "JOUEZ\nET GAGNEZ" };
+    const svg = buildVisualSupportSvg({ format: "portrait", templateSvg: asset, settings: draft, qrDataUrl, plvMeasure: measure });
+    assert.match(svg, /id="headline-1"[^>]*>JOUEZ<\/text>/);
+    assert.match(svg, /id="headline-2"[^>]*>ET GAGNEZ<\/text>/);
+  }
+});
+
+test("les flyers acceptent 50 caractères et le SVG Poké reste valide avec une seule ligne", async () => {
+  for (const id of ["flyer-poke-graisse-700", "flyer-repas-okado-g700-assombri"]) {
+    const templateSvg = await readFile(new URL(`../../public/visual-supports/${id}.svg`, import.meta.url), "utf8");
+    for (const headline of ["GAGNEZ VOTRE PIZZA", "A".repeat(50), "PIZZA"]) {
+      const settings = { ...createDefaultVisualSupportSettings("portrait", id), headline };
+      assert.ok(normalizeVisualSupportSettings(settings));
+      const svg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings, qrDataUrl });
+      assert.doesNotMatch(svg, /\/\s+display="none"\s*>/);
+    }
+  }
+});
+
+test("les modèles cadeau et Botanique affichent quatre lignes", async () => {
+  for (const id of ["affiche-cadeau-v9", "affiche-botanique"]) {
+    const templateSvg = await readFile(new URL(`../../public/visual-supports/${id}.svg`, import.meta.url), "utf8");
+    const settings = { ...createDefaultVisualSupportSettings("portrait", id), headline: "JOUEZ\nET GAGNEZ\nUN BEAU\nCADEAU" };
+    assert.ok(normalizeVisualSupportSettings(settings));
+    const svg = buildVisualSupportSvg({ format: "portrait", templateSvg, settings, qrDataUrl });
+    assert.match(svg, /id="headline-4"[^>]*>CADEAU<\/text>/);
+  }
+});
+
 test("l’affiche basique conserve l’encre et le QR et personnalise son contour et son logo", async () => {
   const templateSvg = await readFile(new URL("../../public/visual-supports/affiche-basique.svg", import.meta.url), "utf8");
   const defaults = createDefaultVisualSupportSettings("portrait", "affiche-basique");
@@ -168,7 +200,9 @@ test("les textes sont échappés et les lignes absentes sont masquées sans inje
     plvMeasure: measure,
   });
 
-  assert.match(svg, /A \$&amp; TENTEZ GAGNEZ/);
+  assert.match(svg, /A \$&amp;/);
+  assert.match(svg, /TENTEZ/);
+  assert.match(svg, /GAGNEZ/);
   assert.match(svg, /<text id="label-left"[^>]*display="none"><\/text>/);
   assert.match(svg, /<text id="label-right-1"[^>]*>UNE LIGNE<\/text>/);
   assert.match(svg, /<text id="label-bottom-1"[^>]*>A&amp;B<\/text>/);

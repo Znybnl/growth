@@ -50,6 +50,8 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       assetPath: "/visual-supports/flyer-poke-graisse-700.svg",
       maxHeadlineLines: 2,
       maxHeadlineCharacters: 16,
+      maxHeadlineTotalCharacters: 50,
+      autoWrapHeadline: true,
       defaultHeadline: "GAGNEZ VOTRE\nPIZZA",
       showPrizeLabels: false,
       defaultPrimaryColor: "#0401AD",
@@ -64,6 +66,8 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       assetPath: "/visual-supports/flyer-repas-okado-g700-assombri.svg",
       maxHeadlineLines: 2,
       maxHeadlineCharacters: 12,
+      maxHeadlineTotalCharacters: 50,
+      autoWrapHeadline: true,
       defaultHeadline: "GAGNEZ DES\nCADEAUX",
       showPrizeLabels: false,
       defaultPrimaryColor: "#0401AD",
@@ -76,9 +80,9 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       id: "affiche-cadeau-v9",
       label: "Affiche cadeau",
       assetPath: "/visual-supports/affiche-cadeau-v9.svg",
-      maxHeadlineLines: 3,
+      maxHeadlineLines: 4,
       maxHeadlineCharacters: 15,
-      maxHeadlineTotalCharacters: 45,
+      maxHeadlineTotalCharacters: 60,
       autoWrapHeadline: true,
       defaultHeadline: "SCANNEZ, JOUEZ, RÉCUPÉREZ VOTRE CADEAU !",
       showPrizeLabels: false,
@@ -92,8 +96,8 @@ export const VISUAL_SUPPORT_TEMPLATES: Record<VisualSupportFormat, readonly Visu
       ["affiche-elegance", "Élégance", "#806047"],
     ] as const).map(([id, label, defaultPrimaryColor]) => ({
       id, label, assetPath: `/visual-supports/${id}.svg`,
-      maxHeadlineLines: 3, maxHeadlineCharacters: 20,
-      maxHeadlineTotalCharacters: 60, autoWrapHeadline: true,
+      maxHeadlineLines: id === "affiche-botanique" ? 4 : 3, maxHeadlineCharacters: 20,
+      maxHeadlineTotalCharacters: id === "affiche-botanique" ? 80 : 60, autoWrapHeadline: true,
       defaultHeadline: "SCANNEZ, JOUEZ, RÉCUPÉREZ VOTRE CADEAU !",
       showPrizeLabels: false, defaultPrimaryColor,
       defaultSecondaryColor: "#FFFFFF", usesSecondaryColor: false,
@@ -204,6 +208,16 @@ export function wrapVisualSupportHeadline(
   templateId?: VisualSupportTemplateId,
   editorialFontSize?: number,
 ) {
+  if (templateId === "flyer-poke-graisse-700" || templateId === "flyer-repas-okado-g700-assombri") {
+    const paragraphs = value.replaceAll("\r", "").split("\n").map(line => line.trim().toLocaleUpperCase("fr-FR")).filter(Boolean);
+    if (paragraphs.length !== 1) return paragraphs;
+    const line = paragraphs[0];
+    if (!line || line.length <= (templateId === "flyer-poke-graisse-700" ? 16 : 12)) return paragraphs;
+    const spaces = [...line.matchAll(/\s+/g)].map(match => match.index!);
+    if (!spaces.length) return [line];
+    const split = spaces.reduce((best, index) => Math.abs(index - line.length / 2) < Math.abs(best - line.length / 2) ? index : best);
+    return [line.slice(0, split).trim(), line.slice(split).trim()];
+  }
   const isEditorialPoster = templateId === "affiche-botanique" || templateId === "affiche-elegance";
   const isBasicPoster = templateId === "affiche-basique";
   const isGiftPoster = templateId === "affiche-cadeau-v9" || isEditorialPoster;
@@ -264,7 +278,7 @@ export function wrapVisualSupportHeadline(
 /** Enlarge the default title while keeping previously saved longer titles visible. */
 export function getEditorialHeadlineFontSize(value: string, format: VisualSupportFormat, templateId: VisualSupportTemplateId) {
   for (let size = 72; size > 40; size -= 2) {
-    if (wrapVisualSupportHeadline(value, format, templateId, size).length <= 3) return size;
+    if (wrapVisualSupportHeadline(value, format, templateId, size).length <= (templateId === "affiche-botanique" ? 4 : 3)) return size;
   }
   return 40;
 }
