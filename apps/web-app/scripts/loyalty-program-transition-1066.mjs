@@ -136,6 +136,17 @@ try {
  await a.query(`update merchant_user_billing set subscription_current_period_end=now()-interval '1 second'`);
  assert.equal((await transition(a,program,false)).rows[0].result,'ok'); assert.equal((await transition(a)).rows[0].result,'billing');
  await a.query(`update merchant_user_billing set subscription_current_period_end=now()+interval '1 day'`); assert.equal((await transition(a)).rows[0].result,'ok');
+ // Restriction waits for a transaction holding the scope and preserves acquired facts.
+ await a.query('begin'); await a.query('select 1 from customer_scopes where id=$1 for update',[scope]); done=false;
+ const restriction=b.query("select loyalty_restrict_identity_1066('wa',$1,$2) result",[scope,identity]).then(x=>{done=true;return x});
+ await waitLock(); assert.equal(done,false); await a.query('commit'); assert.equal((await restriction).rows[0].result,true);
+ assert.equal((await a.query('select issue_loyalty_challenge($1,$2,$3,$4) result',[randomUUID(),scope,'synthetic@example.test',codeDigest])).rows[0].result,false);
+ assert.equal((await a.query('select loyalty_pilot_card_1066($1,$2,true) result',[scope,sessionDigest])).rows[0].result,null);
+ assert.equal((await a.query('select loyalty_present_1062($1,$2,$3) result',[sessionDigest,scope,'f'.repeat(64)])).rows[0].result,null);
+ assert.equal((await api(a,'stamp',randomUUID(),null,flowQr)).rows[0].result,null);
+ assert.equal((await a.query('select count(*)::int n from loyalty_stamps_1051')).rows[0].n,4);
+ assert.equal((await a.query('select count(*)::int n from loyalty_rewards_1051')).rows[0].n,1);
+ assert.equal((await a.query('select count(*)::int n from loyalty_reward_redemptions_1062')).rows[0].n,1);
  await a.query('set role service_role'); await assert.rejects(a.query(`update loyalty_programs_1051 set active=false where id=$1`,[program]),/permission denied/); await a.query('reset role');
  const rollback=await readFile(join(root,'scripts/rollback-loyalty-program-transition-1066.sql'),'utf8'); await assert.rejects(a.query(rollback),/Rollback refused/); await a.query('rollback');
  await a.query(`set okado.pilot_rollback_confirmed='flags_off_and_drained'`); await assert.rejects(a.query(rollback),/active loyalty programs/); await a.query('rollback');
