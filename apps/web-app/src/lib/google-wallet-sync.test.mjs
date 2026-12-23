@@ -5,6 +5,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { prepareGoogleWalletMaterial } from './google-wallet-keyring.ts';
 import { googleWalletSyncTransport } from './google-wallet-sync.ts';
 import { processWalletSync } from './wallet-sync-worker.ts';
+import { runWalletSynchronization } from './wallet-sync-scheduler.ts';
 const root=new URL('../../../../',import.meta.url), read=p=>readFile(new URL(p,root),'utf8');
 const scope={workspace:'w',scope:'00000000-0000-0000-0000-000000000001',program:'00000000-0000-0000-0000-000000000003'},identity='00000000-0000-0000-0000-000000000002',cycle='00000000-0000-0000-0000-000000000005';
 const keys={activeVersion:'v1',getKey:()=>Buffer.alloc(32,7)},policy={periodSeconds:30,maxAgeSeconds:30,futureSkewSeconds:3};
@@ -27,7 +28,9 @@ test('worker commun Google : projection réelle, reprise, désordre et révocati
   const readState=async(card,version)=>(await db.query('select google_wallet_sync_state_1077($1,$2) v',[card,version])).rows[0].v;
   const google=googleWalletSyncTransport({issuer:'123',client,read:readState,keyring:()=>keys,policy:()=>policy,ownedLogo:()=>true}); const apple={synchronize:async()=>assert.fail(),deactivate:async()=>assert.fail()};
   const run=()=>processWalletSync(store,{google,apple});
-  assert.equal(await run(),'completed'); assert.equal(creates,1); assert.equal(remote.loyaltyPoints.balance.string,'1 / 5'); assert.equal(remote.textModulesData.find(x=>x.id==='available').body,'1');
+  const schedulerStore={...store,reconcile:async()=>"idle",stats:async()=>({pending:0,retrying:0,leased:0,oldestDueSeconds:0})};
+  const scheduled=await runWalletSynchronization(schedulerStore,{google,apple},{now:()=>1,budgetMs:1000,maxJobs:1,maxPages:1});
+  assert.equal(scheduled.completed,1); assert.equal(creates,1); assert.equal(remote.loyaltyPoints.balance.string,'1 / 5'); assert.equal(remote.textModulesData.find(x=>x.id==='available').body,'1');
   assert.equal(await run(),'idle');
   await db.query('insert into loyalty_stamps_1051 values($1,$2,$3,$4,$5)',[scope.workspace,scope.scope,scope.program,identity,cycle]);
   fail=true; assert.equal(await run(),'retry'); fail=false;await db.exec('update wallet_sync_jobs_1076 set next_attempt_at=now()');

@@ -72,5 +72,15 @@ try {
  let waiting=false; for(let i=0;i<100;i++){const rows=(await o.query("select 1 from pg_stat_activity where application_name='okado_google_checkout_ci' and wait_event_type='Lock'" )).rowCount;if(rows){waiting=true;break;}await new Promise(r=>setTimeout(r,50));}
  assert.equal(waiting,true); await a.query("commit"); assert.equal(await blocked,false);
  assert.equal(await beginGoogleCheckoutPostgres(pool,keys,input),false);
+
+ // Recheck effective validator grants after installing the remaining P1-15
+ // and P1-16 Wallet functions in the same disposable database.
+ await a.query("create table loyalty_identity_restrictions_1066(workspace_id text,scope_id uuid,identity_id uuid); create table merchants(workspace_id text,id text,location_status text,company_name text,logo_url text); create table customer_scope_locations(workspace_id text,scope_id uuid,location_id text,valid_from timestamptz,valid_until timestamptz)");
+ for(const p of ["supabase/migrations/20261225190000_wallet_sync_1076.sql","supabase/migrations/20261225220000_wallet_checkout_scan_1076.sql","supabase/migrations/20261226010000_apple_wallet_reference_1076.sql","supabase/migrations/20261226030000_google_wallet_customer_1077.sql","supabase/migrations/20261226040000_google_wallet_sync_1077.sql","supabase/migrations/20261226100000_apple_wallet_updates_1076.sql","supabase/migrations/20261226110000_apple_wallet_push_1076.sql","supabase/migrations/20261226120000_wallet_schedule_1076.sql"]) await a.query(await readFile(p,"utf8"));
+ const checks=await a.query(await readFile("scripts/check-google-wallet-checkout-1077.sql","utf8"));
+ assert.ok(Object.values(checks.rows[0]).every(Boolean),JSON.stringify(checks.rows[0]));
+ await a.query("set role okado_google_validator_1077");
+ await assert.rejects(()=>a.query("select wallet_sync_claim_provider_1076(30,'google')"),{code:"42501"});
+ await assert.rejects(()=>a.query("select apple_wallet_push_targets_1076(null,1)"),{code:"42501"});await a.query("reset role");
  console.log("Google validator: transaction, permissions, retry and revocation verified");
 } finally {await pool.end();await Promise.allSettled([a.end(),b.end(),o.end()]);}

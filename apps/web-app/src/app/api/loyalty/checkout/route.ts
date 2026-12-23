@@ -8,13 +8,14 @@ import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 import { createHash, randomBytes } from "node:crypto";
 import { beginGoogleCheckoutForSession } from "@/lib/google-wallet-checkout-server";
 import { runQueuedWalletSynchronization } from "@/lib/wallet-sync-scheduler-server";
+import { optionalGoogleWalletSyncTransport } from "@/lib/google-wallet-sync-server";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const json = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 function wakeWalletAfterResponse() {
   if (process.env.OKADO_LOYALTY_WALLET_SYNC_ENABLED !== "true") return;
   // Scheduling or provider failures must never change a committed checkout.
-  try { after(async () => { try { await runQueuedWalletSynchronization(); } catch { /* The durable queue will be retried. */ } }); } catch { /* Daily recovery remains available. */ }
+  try { after(async () => { try { await runQueuedWalletSynchronization(optionalGoogleWalletSyncTransport()); } catch { /* The durable queue will be retried. */ } }); } catch { /* Daily recovery remains available. */ }
 }
 
 export async function POST(request: NextRequest) {

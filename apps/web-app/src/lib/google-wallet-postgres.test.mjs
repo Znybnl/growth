@@ -59,3 +59,14 @@ test("transaction SQL Google : validation, réservation, reprise, mutation et r�
   assert.equal((await db.query(apply,[auth,"w","site",digest,"scan",null,null])).rows[0].value,null);
  } finally {await db.close();}
 });
+
+test("privilèges du validateur préservés après toutes les migrations Wallet P1-15 et P1-16",async()=>{
+ const db=new PGlite(); try {
+  for(const p of ["apps/web-app/src/lib/wallet-issue-1076-fixture.sql","apps/web-app/src/lib/wallet-resolve-1076-fixture.sql","supabase/migrations/20261225100000_wallet_cards_1076.sql","supabase/migrations/20261225110000_wallet_projection_1076.sql","supabase/migrations/20261225160000_wallet_issue_1076.sql","supabase/migrations/20261225170000_wallet_resolve_1076.sql","supabase/migrations/20261225180000_wallet_revoke_1076.sql"]) await db.exec(await read(p));
+  await db.exec("create table loyalty_identity_restrictions_1066(workspace_id text,scope_id uuid,identity_id uuid); create table merchants(workspace_id text,id text,location_status text,company_name text,logo_url text); create table customer_scope_locations(workspace_id text,scope_id uuid,location_id text,valid_from timestamptz,valid_until timestamptz)");
+  for(const p of ["supabase/migrations/20261225190000_wallet_sync_1076.sql","apps/web-app/src/lib/wallet-checkout-1076-fixture.sql","supabase/migrations/20261225200000_wallet_checkout_context_1076.sql","supabase/migrations/20261225210000_google_wallet_material_1077.sql","supabase/migrations/20261225220000_wallet_checkout_scan_1076.sql","supabase/migrations/20261225230000_google_wallet_material_guard_1077.sql","supabase/migrations/20261226000000_google_wallet_checkout_1077.sql","supabase/migrations/20261226010000_apple_wallet_reference_1076.sql","supabase/migrations/20261226020000_google_wallet_checkout_route_1077.sql","supabase/migrations/20261226030000_google_wallet_customer_1077.sql","supabase/migrations/20261226040000_google_wallet_sync_1077.sql","supabase/migrations/20261226100000_apple_wallet_updates_1076.sql","supabase/migrations/20261226110000_apple_wallet_push_1076.sql","supabase/migrations/20261226120000_wallet_schedule_1076.sql"]) await db.exec(await read(p));
+  const checks=await db.query(await read("scripts/check-google-wallet-checkout-1077.sql"));assert.ok(Object.values(checks.rows[0]).every(Boolean),JSON.stringify(checks.rows[0]));
+  for(const role of ["anon","authenticated","service_role"]) {await db.exec(`set role ${role}`);await assert.rejects(()=>db.query("select google_checkout_claim_1077(null,null,null,null,null,null,null,null,null,null,null,null,null)"),{code:"42501"});await db.exec("reset role");}
+  await db.exec("set role okado_google_validator_1077");await assert.rejects(()=>db.query("select wallet_sync_claim_provider_1076(30,'google')"),{code:"42501"});await assert.rejects(()=>db.query("select apple_wallet_push_targets_1076(null,1)"),{code:"42501"});await db.exec("reset role");
+ } finally {await db.close();}
+});
