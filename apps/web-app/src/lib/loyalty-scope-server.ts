@@ -59,7 +59,13 @@ export async function resolveLoyaltyContext(capability: LoyaltyCapability = "loy
         location: { id: location.data.id, workspaceId: location.data.workspace_id, status: location.data.location_status, memberAuthorized: authorizedLocationIds.includes(locationId) },
         scope: { id: scope.data.id, workspaceId: scope.data.workspace_id, status: scope.data.status, locationIds: scopeLocationIds },
     }, { loyalty: true, statistics: true });
-    return allowed ? { workspaceId, locationId, scopeId, userId } : null;
+    if (!allowed) return null;
+    // Navigation and server entry point gate; transactional RPCs must recheck.
+    const pilot = await db.rpc("loyalty_pilot_site_allowed_1066", {
+      p_workspace: workspaceId, p_scope: scopeId, p_location: locationId, p_read_only: false,
+    });
+    if (pilot.error || pilot.data !== true) return null;
+    return { workspaceId, locationId, scopeId, userId };
   } catch {
     return null;
   }

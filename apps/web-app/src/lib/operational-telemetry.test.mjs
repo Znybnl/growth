@@ -35,7 +35,7 @@ test('closed registry covers all API files and preserves static routes',()=>{
  assert.equal(schema.operationalRoute('/api/loyalty/program?private=secret'),'/api/loyalty/program');
  assert.equal(schema.operationalRoute('/api/team/confirm?code=private'),'/api/team/confirm');
  assert.equal(schema.operationalRoute('/api/loyalty/identity?code=private'),'/api/loyalty/identity');
- for(const path of ['/api/loyalty/checkout','/api/loyalty/presentation','/api/loyalty/statistics']) {const record=schema.requestMeasurement({'http.target':path+'?token=private','http.method':'POST',body:'private'},1,false);assert.equal(record.route,path);assert(!JSON.stringify(record).includes('private'));}
+ for(const path of ['/api/admin/loyalty-pilots','/api/loyalty/program/transition','/api/loyalty/checkout','/api/loyalty/presentation','/api/loyalty/statistics']) {const record=schema.requestMeasurement({'http.target':path+'?token=private','http.method':'POST',body:'private'},1,false);assert.equal(record.route,path);assert(!JSON.stringify(record).includes('private'));}
  assert.equal(schema.operationalRoute('/fidelite/private-scope?code=private'),'/fidelite/[scope]');
  assert.equal(schema.operationalRoute('/campaigns/private/edit/guided'),'/campaigns/[id]/edit/guided');assert.equal(schema.operationalRoute('/(merchant)/account'),'/account');assert.equal(schema.operationalRoute('/private@example.test'),'/unmatched');assert.equal(schema.operationalRoute('/_not-found'),'/not-found');assert.equal(schema.operationalRoute('/_next/static/private'),undefined);
 });

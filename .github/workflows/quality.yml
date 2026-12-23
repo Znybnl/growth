@@ -29,8 +29,62 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm ci
       - name: Test two independent sessions on an empty synthetic database
         run: node apps/web-app/scripts/loyalty-concurrency-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent wallet issuance
+        run: node apps/web-app/scripts/wallet-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent wallet issuance operation
+        run: |
+          createdb okado_wallet_issue_ci
+          PGDATABASE=okado_wallet_issue_ci node apps/web-app/scripts/wallet-issue-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent wallet resolution
+        run: |
+          createdb okado_wallet_resolve_ci
+          PGDATABASE=okado_wallet_resolve_ci node apps/web-app/scripts/wallet-resolve-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent wallet revocation and reissuance
+        run: |
+          createdb okado_wallet_revoke_ci
+          PGDATABASE=okado_wallet_revoke_ci node apps/web-app/scripts/wallet-revoke-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test P1-13 transactions on independent PostgreSQL connections
+        run: |
+          createdb okado_loyalty_ci_p113
+          PGDATABASE=okado_loyalty_ci_p113 node apps/web-app/scripts/loyalty-program-transition-1066.mjs
         env:
           PGHOST: 127.0.0.1
           PGPORT: "5432"
@@ -65,6 +119,9 @@ jobs:
           OKADO_LOYALTY_SIMULATE_EMAIL: "true"
           OKADO_LOYALTY_CODE_SECRET: synthetic-code-key-not-for-production-0001
           OKADO_LOYALTY_TEST_MAILBOX_KEY: synthetic-mailbox-key-not-for-production-0001
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:65432
+          SUPABASE_SERVICE_ROLE_KEY: synthetic-service-role-only
+          NODE_OPTIONS: --require ./scripts/loyalty-visual-supabase.cjs
       - name: Verify loyalty statistics on mobile and tablet
         run: npx playwright test e2e/loyalty-statistics-1063.spec.ts --project=chromium --grep-invert @visual-1280
         working-directory: apps/web-app
@@ -179,6 +236,21 @@ jobs:
         run: npm run test:google-wallet -w @okado/web-app
       - name: Test loyalty card reads, isolation and identity association
         run: npm run test:loyalty-card -w @okado/web-app
+      - name: Test wallet projection
+        run: node --experimental-strip-types --test apps/web-app/src/lib/wallet-pass-projection.test.mjs
+      - name: Test wallet association constraints
+        run: node --test apps/web-app/src/lib/wallet-cards-sql.test.mjs
+      - name: Test loyalty pilot routes, transaction boundaries and restore evidence
+        run: node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/loyalty-checkout-routes-1062.test.mjs src/lib/loyalty-checkout-page-1062.test.mjs src/lib/loyalty-pilot-admin-route.test.mjs src/lib/loyalty-program-transition-1066.test.mjs src/lib/loyalty-restore-evidence-1066.test.mjs
+        working-directory: apps/web-app
+      - name: Test authorized wallet issuance
+        run: node --test apps/web-app/src/lib/wallet-issue-1076.test.mjs
+      - name: Test authorized wallet resolution
+        run: node --test apps/web-app/src/lib/wallet-resolve-1076.test.mjs
+      - name: Test wallet revocation and reissuance
+        run: node --test apps/web-app/src/lib/wallet-revoke-1076.test.mjs
+      - name: Test wallet registry projection
+        run: node --test apps/web-app/src/lib/wallet-registry-projection-sql.test.mjs
       - name: Test customer scope isolation and migration
         run: npm run test:customer-scope-sql -w @okado/web-app
       - name: Test CRM contacts SQL

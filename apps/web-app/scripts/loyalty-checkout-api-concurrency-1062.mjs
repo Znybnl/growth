@@ -25,12 +25,12 @@ try {
  create table merchant_team_auth_links(auth_user_id uuid primary key references auth.users(id),merchant_user_id text not null unique references merchant_users(id));
  create table merchant_workspaces(id text primary key,stripe_subscription_status text);
  create table merchant_user_billing(user_id text primary key,trial_end_date timestamptz,subscription_current_period_end timestamptz);
- create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id),location_status text not null,billing_user_id text,stripe_subscription_status text,company_name text default 'Maison');
+ create table merchants(id text primary key,workspace_id text not null references merchant_workspaces(id),location_status text not null,billing_user_id text,stripe_subscription_status text,company_name text default 'Maison',time_zone text default 'Europe/Paris');
  create table merchant_workspace_memberships(id text primary key,workspace_id text,merchant_user_id text,status text,role text);
  create table merchant_membership_locations(membership_id text,merchant_id text,primary key(membership_id,merchant_id));
  insert into merchant_users values('u'); insert into merchant_workspaces values('wa','active');
  insert into merchant_user_billing values('u',null,clock_timestamp()+interval '1 day');
- insert into merchants values('a','wa','active','u','active');
+ insert into merchants(id,workspace_id,location_status,billing_user_id,stripe_subscription_status) values('a','wa','active','u','active');
  insert into merchant_workspace_memberships values('m','wa','u','active','cashier'); insert into merchant_membership_locations values('m','a');`);
  const root=process.cwd();
  for(const name of ['20261219170000_customer_scope_foundation_1022.sql','20261220170000_crm_contacts_1033.sql','20261221130000_loyalty_identity_1049.sql','20261222100000_loyalty_1051.sql','20261222110000_loyalty_configuration_1054.sql','20261223170000_loyalty_identity_contact_1058.sql']) await a.query(await readFile(join(root,'supabase/migrations',name),'utf8'));
@@ -47,6 +47,7 @@ try {
  await a.query(await readFile(join(root,'supabase/migrations/20261224100000_loyalty_presentation_1062.sql'),'utf8'));
  await a.query(await readFile(join(root,'supabase/migrations/20261224130000_loyalty_checkout_api_1062.sql'),'utf8'));
  await verifyChecks('check-loyalty-checkout-api-1062.sql');
+ for (const name of ['20261224140000_loyalty_statistics_1063.sql','20261224150000_loyalty_statistics_cycles_1063.sql','20261224160000_loyalty_dashboard_1063.sql','20261224170000_loyalty_redemption_statistics_1063.sql','20261225120000_loyalty_pilot_authorizations_1066.sql','20261225121000_loyalty_pilot_guard_1066.sql','20261225122000_loyalty_pilot_merchant_1066.sql','20261225123000_loyalty_pilot_presentation_1066.sql','20261225124000_loyalty_pilot_identity_1066.sql','20261225125000_loyalty_pilot_card_1066.sql']) await a.query(await readFile(join(root,'supabase/migrations',name),'utf8'));
 
  assert.equal((await a.query("select has_function_privilege('service_role','public.loyalty_checkout_access_1062(text,text,text,uuid)','execute') allowed")).rows[0].allowed,false);
  assert.equal((await a.query("select has_table_privilege('service_role','public.loyalty_stamp_actors_1062','select') allowed")).rows[0].allowed,false);
@@ -54,6 +55,7 @@ try {
  assert.equal((await a.query("select relrowsecurity from pg_class where oid='public.loyalty_stamp_actors_1062'::regclass")).rows[0].relrowsecurity,true);
  const scope=(await a.query(`insert into customer_scopes(workspace_id,display_name,legal_controller_label,status,verified_config_at) values ('wa','A','A','active',now()) returning id`)).rows[0].id;
  await a.query(`insert into customer_scope_locations(workspace_id,scope_id,location_id,valid_from) values ('wa',$1,'a',now()-interval '1 day')`,[scope]);
+ await a.query(`insert into loyalty_pilot_authorizations_1066(workspace_id,scope_id,location_id,state) values('wa',$1,'a','active')`,[scope]);
  const contact=(await a.query(`insert into crm_contacts(workspace_id,scope_id) values ('wa',$1) returning id`,[scope])).rows[0].id;
  const identity=randomUUID(); await a.query(`insert into loyalty_identities(id,workspace_id,scope_id,email) values ($1,'wa',$2,'synthetic@example.test')`,[identity,scope]); await a.query(`insert into loyalty_identity_contacts_1058 values('wa',$1,$2,$3)`,[scope,identity,contact]);
  const program=(await a.query(`insert into loyalty_programs_1051(workspace_id,scope_id,active,threshold,reward_terms) values ('wa',$1,true,3,'{"reward":"cafe"}') returning id`,[scope])).rows[0].id;
@@ -78,14 +80,9 @@ try {
  assert.equal((await a.query('select count(*)::int n from loyalty_reward_redemptions_1062')).rows[0].n,1);
  assert.equal((await api(a,'redeem',randomUUID(),reward)).rows[0].result.result.status,'already_used');
  // Read the real P1-10 server projection from this synthetic PostgreSQL fixture.
- const tables=new Set(['loyalty_identity_contacts_1058','customer_scopes','loyalty_programs_1051','loyalty_cycles_1051','loyalty_rewards_1051','loyalty_program_sites_1051','loyalty_stamps_1051','customer_scope_locations','merchants','loyalty_reward_redemptions_1062']);
- let readQueue=Promise.resolve();
- const db={from(table){assert.ok(tables.has(table)); let columns='*', order='', params=[], clauses=[];
-  async function execute(single=false){const sql=`select ${columns} from public.${table}${clauses.length?' where '+clauses.join(' and '):''}${order}`;const task=readQueue.then(()=>a.query(sql,params));readQueue=task.then(()=>undefined,()=>undefined);const rows=(await task).rows;return {data:single?(rows[0]??null):rows,error:null};}
-  const q={select(value){assert.match(value,/^[a-z_,]+$/);columns=value;return this;},eq(key,value){assert.match(key,/^[a-z_]+$/);params.push(value);clauses.push(`${key}=$${params.length}`);return this;},in(key,value){assert.match(key,/^[a-z_]+$/);params.push(value);clauses.push(`${key}=any($${params.length})`);return this;},order(key,options){assert.match(key,/^[a-z_]+$/);order=` order by ${key} ${options?.ascending===false?'desc':'asc'}`;return this;},maybeSingle(){return execute(true);},then(ok,fail){return execute().then(ok,fail);}};return q;
- }};
+ const db={rpc:async(name,args)=>{assert.equal(name,'loyalty_pilot_card_1066'); const result=await a.query('select loyalty_pilot_card_1066($1,$2,$3) value',[args.p_scope,args.p_digest,args.p_checkout]); return {data:result.rows[0].value,error:null};}};
  const cardSource=ts.transpileModule(await readFile(join(root,'apps/web-app/src/lib/loyalty-card-server.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
- const cardModule={exports:{}}; const cardDeps={'server-only':{},'@/lib/supabase':{getSupabaseAdmin:()=>db},'@/lib/loyalty-identity-server':{readLoyaltySession:async(s,t)=>s===scope&&t==='synthetic-session'?{workspace_id:'wa',identity_id:identity}:null}};
+ const cardModule={exports:{}}; const cardDeps={'server-only':{},'@/lib/supabase':{getSupabaseAdmin:()=>db},'@/lib/loyalty-identity-server':{loyaltyEnabled:()=>true},'@/lib/loyalty-identity-crypto':{digestLoyaltySessionToken:token=>{if(token!=='synthetic-session') throw new Error('invalid');return secret;}}};
  vm.runInNewContext(cardSource,{module:cardModule,exports:cardModule.exports,process:{env:{OKADO_LOYALTY_CHECKOUT_ENABLED:'true'}},require:name=>cardDeps[name]});
  let customerCard=await cardModule.exports.readLoyaltyCard(scope,'synthetic-session');
  assert.equal(customerCard.programs[0].rewards[0].status,'used');
@@ -175,6 +172,8 @@ try {
  await a.query('set role service_role'); assert.equal((await a.query("select has_function_privilege(current_user,'public.loyalty_checkout_stamp_1062(text,text,text,uuid,uuid,uuid,uuid)','execute') ok")).rows[0].ok,false); await a.query('reset role');
  // Repeated denied scans consume a bounded per-account budget.
  let limited=false; for(let n=0;n<65;n++) {const result=(await api(a,'scan',null,null,'e'.repeat(64))).rows[0].result; if(result?.error==='rate_limited') {limited=true;break;} } assert.equal(limited,true);
+ await a.query(`set okado.pilot_rollback_confirmed='flags_off_and_drained'`);
+ for (const name of ['rollback-loyalty-pilot-card-1066.sql','rollback-loyalty-pilot-identity-1066.sql','rollback-loyalty-pilot-presentation-1066.sql','rollback-loyalty-pilot-merchant-1066.sql']) await a.query(await readFile(join(root,'scripts',name),'utf8'));
  const rollback=await readFile(join(root,'scripts/rollback-loyalty-checkout-api-1062.sql'),'utf8');
  await assert.rejects(a.query(rollback),/Rollback refused/); await a.query('rollback');
  assert.equal((await a.query('select count(*)::int n from loyalty_presentations_1062')).rows[0].n,1);

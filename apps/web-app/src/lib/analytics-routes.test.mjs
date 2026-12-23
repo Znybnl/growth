@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readdirSync } from "node:fs";
-import { APPLICATION_ANALYTICS_PAGES, safeApplicationAnalyticsPage } from "./analytics-routes.ts";
+import { APPLICATION_ANALYTICS_PAGES, isLoyaltyIdentityPage, safeApplicationAnalyticsPage } from "./analytics-routes.ts";
 
 function pages(directory, parts = []) {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -38,6 +38,9 @@ test("contacts routes classify static pages before IDs without emitting personal
 });
 
 test("loyalty classification does not accept a program identifier or query", () => {
+  assert.equal(safeApplicationAnalyticsPage("/admin/loyalty-pilots"), "/admin/loyalty-pilots");
+  assert.equal(isLoyaltyIdentityPage("/admin/loyalty-pilots"), true);
+  assert.equal(safeApplicationAnalyticsPage("/admin/loyalty-pilots?scope=private"), undefined);
   assert.equal(safeApplicationAnalyticsPage("/loyalty"), "/loyalty");
   assert.equal(safeApplicationAnalyticsPage("/loyalty/statistics"), "/loyalty/statistics");
   assert.equal(safeApplicationAnalyticsPage("/loyalty/statistics?site=private"), undefined);
