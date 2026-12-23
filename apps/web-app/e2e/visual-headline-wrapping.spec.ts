@@ -42,3 +42,24 @@ test("@visual-1280 titres : retours manuels, flyers et quatre lignes", async ({ 
     await page.setViewportSize({ width: 1280, height: 720 });
   }
 });
+
+
+test("@visual-1280 un titre de cinq lignes ne fait pas planter les modèles 1 et 7", async ({ page, context, baseURL }) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  await page.route("**/api/**", route => route.fulfill({ json: { ok: true, items: [], assets: {} } }));
+  const errors: Error[] = [];
+  page.on("pageerror", error => errors.push(error));
+  await page.goto("/dev/visual-supports-proof");
+  for (const [modelPage, name] of [[1, "PLV portrait personnalisable"], [3, "Affiche basique"]] as const) {
+    await page.getByRole("button", { name: new RegExp(`Page ${modelPage} : modèles`) }).click();
+    await page.getByRole("button", { name: `Sélectionner le modèle ${name}` }).click();
+    const title = page.getByLabel("Titre principal");
+    await title.fill("JOUEZ\nPOUR\nGAGNER\nDES\nGOODIES");
+    await expect(page.getByText("Vérifiez les longueurs et le nombre de lignes avant d’enregistrer.")).toBeVisible();
+    await expect(title).toBeVisible();
+    await title.fill("JOUEZ\nPOUR\nGAGNER\nDES GOODIES");
+    await expect(page.getByText("Vérifiez les longueurs et le nombre de lignes avant d’enregistrer.")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Télécharger le PNG" })).toBeEnabled({ timeout: 20000 });
+  }
+  expect(errors).toEqual([]);
+});

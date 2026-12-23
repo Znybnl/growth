@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
+import { layoutPlvText } from "./plv-typographie.ts";
 import { buildVisualSupportSvg } from "./visual-support-render.ts";
 import {
   createDefaultVisualSupportSettings,
@@ -243,4 +244,11 @@ test("les modèles avec logo appliquent la même taille et le même masque", asy
       assert.match(imageLogo, /clip-path="url\(#merchant-logo-clip\)"/);
     }
   }
+});
+
+
+test("une mesure de titre impossible ne provoque pas de plantage", () => {
+  const result = layoutPlvText("TITRE", () => ({width: 10000, ascent: 1, descent: 0}), {width: 100, centerY: 100, nominalSize: 125, maxLines: 4});
+  assert.equal(result.tooSmall, true);
+  assert.deepEqual(result.lines, []);
 });

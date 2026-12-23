@@ -41,9 +41,9 @@ export function layoutPlvText(value: string, measure: Measure, opts: {
       if (wrap(middle)) low = middle; else high = middle;
     }
     size = Math.floor(low * 10) / 10;
-    if (size <= 0) throw new RangeError('Titre trop long pour être rendu.');
-    lines = wrap(size);
-    if (!lines) throw new Error('Mesure typographique incohérente.');
+    // Une mesure impossible ne doit pas interrompre le rendu de l'éditeur.
+    lines = size > 0 ? wrap(size) : null;
+    if (!lines) return {lines: [], fontSize: nominalSize, baselines: [], tooSmall: true};
   }
   const metrics = lines.map(line => measure(line, size));
   const offsets = [0];
