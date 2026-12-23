@@ -1,0 +1,51 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {PGlite} from "@electric-sql/pglite";
+import {prepareGoogleWalletMaterial,recoverGoogleWalletMaterial} from "./google-wallet-keyring.ts";
+import {syntheticGoogleCode} from "./google-wallet-rotating.ts";
+import {beginGoogleCheckoutPostgres,newGoogleCheckoutContext} from "./google-wallet-postgres.ts";
+const root=new URL("../../../../",import.meta.url), read=p=>readFile(new URL(p,root),"utf8");
+const scope="00000000-0000-0000-0000-000000000001",program="00000000-0000-0000-0000-000000000003",auth="00000000-0000-0000-0000-000000000099";
+const keys={activeVersion:"v1",getKey:()=>Buffer.alloc(32,7)}, policy={periodSeconds:30,maxAgeSeconds:30,futureSkewSeconds:3};
+test("transaction SQL Google : validation, réservation, reprise, mutation et révocation",async()=>{
+ const db=new PGlite(); try {
+  for(const p of ["apps/web-app/src/lib/wallet-issue-1076-fixture.sql","apps/web-app/src/lib/wallet-resolve-1076-fixture.sql","supabase/migrations/20261225100000_wallet_cards_1076.sql","supabase/migrations/20261225110000_wallet_projection_1076.sql","supabase/migrations/20261225160000_wallet_issue_1076.sql","supabase/migrations/20261225170000_wallet_resolve_1076.sql","supabase/migrations/20261225180000_wallet_revoke_1076.sql","apps/web-app/src/lib/wallet-checkout-1076-fixture.sql","supabase/migrations/20261225200000_wallet_checkout_context_1076.sql","supabase/migrations/20261225210000_google_wallet_material_1077.sql","supabase/migrations/20261225230000_google_wallet_material_guard_1077.sql"]) await db.exec(await read(p));
+  assert.ok(Object.values((await db.query(await read("scripts/precheck-google-wallet-checkout-1077.sql"))).rows[0]).every(Boolean));
+  await db.exec(await read("supabase/migrations/20261226000000_google_wallet_checkout_1077.sql"));
+  assert.ok(Object.values((await db.query(await read("scripts/check-google-wallet-checkout-1077.sql"))).rows[0]).every(Boolean));
+  const scopeData={workspace:"w",scope,program}; const e=prepareGoogleWalletMaterial(scopeData,keys), material=recoverGoogleWalletMaterial(scopeData,e,keys);
+  const issued=await db.query("select google_wallet_issue_1077($1,$2,$3,$4,$5,$6,$7,$8) id",["w",scope,"a".repeat(64),program,e.referenceDigest,e.version,e.encryptedReference,e.encryptedSecret]); assert.ok(issued.rows[0].id);
+  for(const role of ["anon","authenticated","service_role"]) {await db.exec(`set role ${role}`); await assert.rejects(()=>db.query("select google_checkout_lock_1077($1,$2,$3,$4,$5)",[auth,"w","site",scope,e.referenceDigest]),{code:"42501"}); await db.exec("reset role");}
+  await db.exec("set role okado_google_validator_1077");
+  await assert.rejects(()=>db.query("select wallet_checkout_begin_verified_1076($1,$2,$3,$4,$5,$6,$7,$8,$9)",[auth,"w","site",scope,program,"google",e.referenceDigest,"a".repeat(64),300]),{code:"42501"});
+  await assert.rejects(()=>db.query("select * from google_wallet_material_1077"),{code:"42501"}); await db.exec("reset role");
+  await assert.rejects(()=>db.query("update google_wallet_material_1077 set key_version='v2' where card_id=$1",[issued.rows[0].id]),{code:"23514"});
+  const now=Math.floor(Date.now()/1000),code=await syntheticGoogleCode(material.reference,material.secretHex,now,policy), token=newGoogleCheckoutContext();
+  const input={code,contextToken:token,auth,workspace:"w",site:"site",scope,policy};
+  const calls=[]; const pool={connect:async()=>{await db.exec("set role okado_google_validator_1077");return {query:(...args)=>{calls.push(args);return db.query(...args);},release:()=>{}};}};
+  assert.equal(await beginGoogleCheckoutPostgres(pool,keys,{...input,code:code.slice(0,-1)+(code.endsWith("0")?"1":"0")}),false); await db.exec("reset role");
+  assert.equal((await db.query("select count(*)::int n from wallet_checkout_contexts_1076")).rows[0].n,0);
+  assert.equal((await db.query("select count(*)::int n from google_wallet_presentation_claims_1077")).rows[0].n,0);
+  const expired=await syntheticGoogleCode(material.reference,material.secretHex,now-90,policy);
+  assert.equal(await beginGoogleCheckoutPostgres(pool,keys,{...input,code:expired}),false); await db.exec("reset role");
+  assert.equal(await beginGoogleCheckoutPostgres(pool,keys,{...input,workspace:"other"}),false); await db.exec("reset role");
+  assert.equal(await beginGoogleCheckoutPostgres(pool,keys,input),true); await db.exec("reset role");
+  assert.equal((await db.query("select count(*)::int n from synthetic_actions")).rows[0].n,0);
+  assert.equal((await db.query("select count(*)::int n from google_wallet_context_claims_1077")).rows[0].n,1);
+  assert.equal(JSON.stringify(calls).includes(material.secretHex),false); assert.equal(JSON.stringify(calls).includes(code),false);
+  assert.equal(await beginGoogleCheckoutPostgres(pool,keys,input),true); await db.exec("reset role");
+  assert.equal(await beginGoogleCheckoutPostgres(pool,keys,{...input,contextToken:newGoogleCheckoutContext()}),true); await db.exec("reset role");
+  const crypto=await import("node:crypto"); const digest=crypto.createHash("sha256").update(`wallet-context\0${token.slice(5)}`).digest("hex");
+  const apply="select wallet_checkout_apply_1076($1,$2,$3,$4,$5,$6,$7) value";
+  const stamp="00000000-0000-4000-8000-000000000101",reward="00000000-0000-0000-0000-000000000006",redeem="00000000-0000-4000-8000-000000000102";
+  assert.ok((await db.query(apply,[auth,"w","site",digest,"scan",null,null])).rows[0].value);
+  assert.ok((await db.query(apply,[auth,"w","site",digest,"stamp",stamp,null])).rows[0].value);
+  await db.query(apply,[auth,"w","site",digest,"stamp",stamp,null]);
+  assert.ok((await db.query(apply,[auth,"w","site",digest,"redeem",redeem,reward])).rows[0].value);
+  assert.equal((await db.query("select count(*)::int n from synthetic_actions")).rows[0].n,2);
+  await db.query("update wallet_cards_1076 set revoked_at=clock_timestamp() where id=$1",[issued.rows[0].id]);
+  assert.equal(await beginGoogleCheckoutPostgres(pool,keys,input),false); await db.exec("reset role");
+  assert.equal((await db.query(apply,[auth,"w","site",digest,"scan",null,null])).rows[0].value,null);
+ } finally {await db.close();}
+});

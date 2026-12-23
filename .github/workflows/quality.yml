@@ -125,6 +125,17 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_LOYALTY_CI: "true"
+      - name: Test Google checkout validator on PostgreSQL
+        run: |
+          createdb okado_google_checkout_ci
+          PGDATABASE=okado_google_checkout_ci node --experimental-strip-types --import ./apps/web-app/scripts/ts-alias-loader.mjs apps/web-app/scripts/google-wallet-checkout-postgres-1077-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
       - name: Test P1-13 transactions on independent PostgreSQL connections
         run: |
           createdb okado_loyalty_ci_p113

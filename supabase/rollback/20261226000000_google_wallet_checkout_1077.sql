@@ -1,0 +1,13 @@
+begin;
+lock table public.google_wallet_presentation_claims_1077, public.google_wallet_context_claims_1077 in access exclusive mode;
+do $$ begin if exists(select 1 from public.google_wallet_presentation_claims_1077) or exists(select 1 from public.google_wallet_context_claims_1077) then raise exception 'Rollback refusé : présentations Google existantes'; end if; end $$;
+drop function public.google_checkout_resume_1077(uuid,text,text,uuid,text,text);
+drop function public.google_checkout_claim_1077(uuid,text,text,uuid,uuid,uuid,text,text,text,bigint,bigint,bigint,text);
+drop function public.google_checkout_lock_1077(uuid,text,text,uuid,text);
+drop table public.google_wallet_context_claims_1077;
+drop table public.google_wallet_presentation_claims_1077;
+drop trigger google_wallet_material_immutable_1077 on public.google_wallet_material_1077;
+drop function public.google_wallet_material_immutable_1077();
+revoke usage on schema public from okado_google_validator_1077;
+drop role okado_google_validator_1077;
+commit;
