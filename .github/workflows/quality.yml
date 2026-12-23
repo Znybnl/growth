@@ -273,6 +273,8 @@ jobs:
         run: node --experimental-strip-types --test apps/web-app/src/lib/wallet-sync-1076.test.mjs apps/web-app/src/lib/wallet-sync-worker.test.mjs
       - name: Test wallet checkout context
         run: node --test apps/web-app/src/lib/wallet-checkout-1076.test.mjs
+      - name: Test synthetic Apple Wallet pass signing
+        run: node --experimental-strip-types --test apps/web-app/src/lib/apple-wallet-pass.test.mjs
       - name: Test wallet registry projection
         run: node --test apps/web-app/src/lib/wallet-registry-projection-sql.test.mjs
       - name: Test customer scope isolation and migration
