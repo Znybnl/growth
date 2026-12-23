@@ -16,6 +16,9 @@ test('Apple registrations are private, idempotent and track scoped committed upd
   assert.ok(Object.values((await db.query(await read('scripts/precheck-apple-wallet-updates-1076.sql'))).rows[0]).every(Boolean));
   await db.exec(await read('supabase/migrations/20261226100000_apple_wallet_updates_1076.sql'));
   assert.ok(Object.values((await db.query(await read('scripts/check-apple-wallet-updates-1076.sql'))).rows[0]).every(Boolean));
+  assert.ok(Object.values((await db.query(await read('scripts/precheck-apple-wallet-push-1076.sql'))).rows[0]).every(Boolean));
+  await db.exec(await read('supabase/migrations/20261226110000_apple_wallet_push_1076.sql'));
+  assert.ok(Object.values((await db.query(await read('scripts/check-apple-wallet-push-1076.sql'))).rows[0]).every(Boolean));
   const scope='00000000-0000-0000-0000-000000000001', identity='00000000-0000-0000-0000-000000000002', program='00000000-0000-0000-0000-000000000003';
   const card=(await db.query("insert into wallet_cards_1076(workspace_id,scope_id,identity_id,program_id,provider,reference_digest) values('w',$1,$2,$3,'apple',repeat('a',64)) returning id",[scope,identity,program])).rows[0].id;
   await db.query("insert into apple_wallet_references_1076(card_id,key_version,ciphertext) values($1,'v1',repeat('a',95))",[card]);
@@ -26,6 +29,14 @@ test('Apple registrations are private, idempotent and track scoped committed upd
   const register="select apple_wallet_registration_1076($1,$2,'v1',repeat('x',60),false) value", device='a'.repeat(64);
   assert.equal((await db.query(register,[card,device])).rows[0].value,2);
   assert.equal((await db.query(register,[card,device])).rows[0].value,1);
+  const targets=(await db.query('select apple_wallet_push_targets_1076($1,1) value',[card])).rows[0].value;
+  assert.equal(targets.length,1); assert.equal(targets[0].deviceDigest,device);
+  assert.equal((await db.query('select apple_wallet_push_targets_1076($1,999) value',[card])).rows[0].value,null);
+  await db.query("select apple_wallet_registration_1076($1,$2,'v1',repeat('y',60),false)",[card,device]);
+  assert.equal((await db.query('select apple_wallet_push_remove_1076($1,$2,$3,$4) value',[card,device,targets[0].keyVersion,targets[0].ciphertext])).rows[0].value,false);
+  assert.equal((await db.query('select count(*)::int n from apple_wallet_registrations_1076')).rows[0].n,1);
+  assert.equal((await db.query("select apple_wallet_push_remove_1076($1,$2,'v1',repeat('y',60)) value",[card,device])).rows[0].value,true);
+  assert.equal((await db.query(register,[card,device])).rows[0].value,2);
   await db.exec("insert into merchants values('other','site2','active','Other','https://synthetic.test/other.webp'); insert into customer_scope_locations values('other','00000000-0000-0000-0000-000000000011','site2',now()-interval '1 day',null); insert into loyalty_program_sites_1051 values('other','00000000-0000-0000-0000-000000000011','00000000-0000-0000-0000-000000000013','site2',true,true)");
   const other=(await db.query("insert into wallet_cards_1076(workspace_id,scope_id,identity_id,program_id,provider,reference_digest) values('other','00000000-0000-0000-0000-000000000011','00000000-0000-0000-0000-000000000012','00000000-0000-0000-0000-000000000013','apple',repeat('b',64)) returning id")).rows[0].id;
   await db.query("insert into apple_wallet_references_1076(card_id,key_version,ciphertext) values($1,'v1',repeat('a',95))",[other]);
@@ -52,6 +63,7 @@ test('Apple registrations are private, idempotent and track scoped committed upd
   assert.equal((await db.query("select apple_wallet_registration_1076($1,$2,'v1',null,true) value",[card,device])).rows[0].value,1);
   const rollback=await read('supabase/rollback/20261226100000_apple_wallet_updates_1076.sql');
   await assert.rejects(()=>db.exec(rollback),/Rollback refusé/); await db.exec('rollback');
+  await db.exec(await read('supabase/rollback/20261226110000_apple_wallet_push_1076.sql'));
   await db.exec('delete from apple_wallet_registrations_1076; delete from apple_wallet_service_passes_1076');
   await db.exec(rollback);
   assert.equal((await db.query("select to_regclass('public.apple_wallet_registrations_1076') value")).rows[0].value,null);
