@@ -10,7 +10,7 @@ const unavailable:WalletSyncTransport={async synchronize(){throw new Error("Wall
 
 /** P1-16 supplies googleWalletSyncServerTransport() through this explicit
  * interface after integration. Until then Google jobs retry, never acknowledge. */
-export async function runScheduledWalletSynchronization(google?:WalletSyncTransport) {
+export async function runScheduledWalletSynchronization(google?:WalletSyncTransport,mode:"scheduled"|"after"="scheduled") {
   if (process.env.OKADO_LOYALTY_WALLET_SYNC_ENABLED!=="true") return null;
   const db=getSupabaseAdmin(),base=walletSyncStore();
   const providers:WalletProvider[]=[];
@@ -33,5 +33,13 @@ export async function runScheduledWalletSynchronization(google?:WalletSyncTransp
   // Resolve configuration only when a claim belongs to that provider: an
   // unavailable Apple configuration cannot prevent a Google claim or vice versa.
   const apple:WalletSyncTransport={synchronize:(card,version,projection)=>appleWalletProvider().synchronize(card,version,projection),deactivate:(card,version)=>appleWalletProvider().deactivate(card,version)};
-  return runWalletSynchronization(store,{apple,google:google ?? unavailable},{now:Date.now,budgetMs:15_000,maxJobs:20,maxPages:2});
+  return runWalletSynchronization(store,{apple,google:google ?? unavailable},mode==="after"
+    ? {now:Date.now,budgetMs:5_000,maxJobs:3,maxPages:0}
+    : {now:Date.now,budgetMs:15_000,maxJobs:20,maxPages:2});
+}
+
+/** Best-effort wake-up after a confirmed mutation. The outbox remains the
+ * durable fallback if the runtime terminates or the provider is unavailable. */
+export function runQueuedWalletSynchronization(google?:WalletSyncTransport) {
+  return runScheduledWalletSynchronization(google,"after");
 }

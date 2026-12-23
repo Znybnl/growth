@@ -27,6 +27,14 @@ test('existing backlog is processed before creating reconciliation work',async()
  assert.equal(result.completed,2);assert.equal(pages,0);
 });
 
+test('post-response wake-up drains work without starting reconciliation',async()=>{
+ let claims=0,pages=0;const claim={cardId:'a',leaseId:'lease',version:'1',provider:'apple',revoked:false,projection:{}};
+ const store={claim:async()=>claims++===0?claim:null,finish:async()=>true,reconcile:async()=>{pages++;return 'page';},stats:async()=>({pending:0,retrying:0,leased:0,oldestDueSeconds:0})};
+ const provider={synchronize:async()=>{},deactivate:async()=>{}};
+ const result=await runWalletSynchronization(store,{apple:provider,google:provider},{now:()=>1,budgetMs:1000,maxJobs:3,maxPages:0});
+ assert.equal(result.completed,1);assert.equal(pages,0);
+});
+
 test('existing recovery job authorizes and isolates the disabled or failing Wallet tick',async()=>{
  const require=createRequire(import.meta.url),env={CRON_SECRET:'synthetic-secret',OKADO_LOYALTY_WALLET_SYNC_ENABLED:'false'},calls=[];
  const deps={'@/app/api/internal/gain-notifications/route':{GET:async req=>new Response(null,{status:req.headers.get('authorization')==='Bearer synthetic-secret'?200:401})},
