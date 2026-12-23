@@ -31,3 +31,25 @@ export async function issueGoogleWallet(input: { scope: GoogleWalletScope; envel
     return {ok:true,url};
   } catch { return {ok:false,stage:"reconcile",retryable:true}; }
 }
+
+/** Revoke locally before touching the provider. A provider failure never
+ * restores the old association; retries reuse the same replacement envelope. */
+export async function reissueGoogleWallet(
+  input: Parameters<typeof issueGoogleWallet>[0] & {oldDigest: string},
+  deps: Parameters<typeof issueGoogleWallet>[1] & {
+    replaceLocal: (oldDigest: string, next: GoogleWalletEnvelope) => Promise<boolean>;
+    expireObject: (id: string) => Promise<{ok: true} | {ok: false; status: number; retryable: boolean}>;
+  },
+): Promise<IssueResult> {
+  if (!/^[0-9a-f]{64}$/.test(input.oldDigest) || input.oldDigest === input.envelope.referenceDigest) return {ok:false,stage:"local",retryable:false};
+  try {
+    recoverGoogleWalletMaterial(input.scope, input.envelope, deps.keyring);
+    if (!await deps.replaceLocal(input.oldDigest, input.envelope)) return {ok:false,stage:"local",retryable:false};
+  } catch { return {ok:false,stage:"local",retryable:true}; }
+  try {
+    const expired = await deps.expireObject(`${input.issuerId}.${input.oldDigest}`);
+    // Missing old provider object is already in the desired state.
+    if (!expired.ok && expired.status !== 404) return {ok:false,stage:"provider",retryable:expired.retryable};
+  } catch { return {ok:false,stage:"provider",retryable:true}; }
+  return issueGoogleWallet(input, {...deps, issueLocal:async () => true});
+}

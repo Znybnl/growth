@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { prepareGoogleWalletMaterial, recoverGoogleWalletMaterial } from "./google-wallet-keyring.ts";
-import { issueGoogleWallet } from "./google-wallet-issuance.ts";
+import { issueGoogleWallet, reissueGoogleWallet } from "./google-wallet-issuance.ts";
 const scope={workspace:"test",scope:"s",program:"p"}, keyring={activeVersion:"v1",getKey:()=>Buffer.alloc(32,1)};
 function fixture() {
  const envelope=prepareGoogleWalletMaterial(scope,keyring); let stored=null, inserts=0;
@@ -26,4 +26,27 @@ test("la clé absente refuse avant toute écriture et une réponse ambiguë dema
  assert.deepEqual(await issueGoogleWallet(f.input,f.deps),{ok:false,stage:"local",retryable:true}); assert.equal(f.getStored(),null);
  f.deps.keyring=keyring; f.deps.insertObject=async()=>({ok:false,status:0,retryable:true,ambiguous:true});
  assert.deepEqual(await issueGoogleWallet(f.input,f.deps),{ok:false,stage:"reconcile",retryable:true});
+});
+
+test("la réémission révoque localement avant l’expiration fournisseur et reprend avec la même enveloppe",async()=>{
+ const f=fixture(), order=[]; let attempts=0;
+ const oldDigest="a".repeat(64);
+ const deps={...f.deps,replaceLocal:async (old,next)=>{order.push("local"); assert.equal(old,oldDigest); await f.deps.issueLocal(next); return true;},expireObject:async id=>{order.push("expire"); assert.equal(id,`123.${oldDigest}`); return ++attempts===1 ? {ok:false,status:503,retryable:true} : {ok:true};},insertObject:async ()=>{order.push("insert"); return {ok:true};}};
+ assert.deepEqual(await reissueGoogleWallet({...f.input,oldDigest},deps),{ok:false,stage:"provider",retryable:true});
+ assert.deepEqual(order,["local","expire"]);
+ assert.ok((await reissueGoogleWallet({...f.input,oldDigest},deps)).ok);
+ assert.deepEqual(order,["local","expire","local","expire","insert"]);
+});
+
+test("échec local ou clé indisponible : aucune action fournisseur lors de la réémission",async()=>{
+ const f=fixture(); let calls=0; const deps={...f.deps,replaceLocal:async()=>false,expireObject:async()=>{calls++;return {ok:true};}};
+ assert.deepEqual(await reissueGoogleWallet({...f.input,oldDigest:"a".repeat(64)},deps),{ok:false,stage:"local",retryable:false});
+ deps.keyring={activeVersion:"v1",getKey:()=>undefined};
+ assert.deepEqual(await reissueGoogleWallet({...f.input,oldDigest:"a".repeat(64)},deps),{ok:false,stage:"local",retryable:true});
+ assert.equal(calls,0);
+});
+
+test("un ancien objet absent permet la réémission ; un conflit sur le nouveau demande réconciliation",async()=>{
+ const f=fixture(); const deps={...f.deps,replaceLocal:async (_old,next)=>f.deps.issueLocal(next),expireObject:async()=>({ok:false,status:404,retryable:false}),insertObject:async()=>({ok:false,status:409,retryable:false})};
+ assert.deepEqual(await reissueGoogleWallet({...f.input,oldDigest:"a".repeat(64)},deps),{ok:false,stage:"reconcile",retryable:false});
 });

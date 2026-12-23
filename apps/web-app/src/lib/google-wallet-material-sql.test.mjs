@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
+import { googleWalletMaterialRepository } from "./google-wallet-material-repository.ts";
 import { syntheticGoogleCode, validateGooglePresentation } from "./google-wallet-rotating.ts";
 import { prepareGoogleWalletMaterial, recoverGoogleWalletMaterial } from "./google-wallet-keyring.ts";
 const root=new URL("../../../../",import.meta.url), read=p=>readFile(new URL(p,root),"utf8");
@@ -13,9 +14,14 @@ test("matériel Google privé : émission, répétition, révocation et réémis
   assert.ok(Object.values((await db.query(await read("scripts/precheck-google-wallet-material-1077.sql"))).rows[0]).every(Boolean));
   await db.exec(await read("supabase/migrations/20261225210000_google_wallet_material_1077.sql"));
   assert.ok(Object.values((await db.query(await read("scripts/check-google-wallet-material-1077.sql"))).rows[0]).every(Boolean));
+  const rpc=async (name,a)=>{
+   const names={google_wallet_issue_1077:["p_workspace","p_scope","p_session_digest","p_program","p_digest","p_key_version","p_reference","p_secret"],google_wallet_replace_1077:["p_workspace","p_scope","p_session_digest","p_program","p_old_digest","p_new_digest","p_key_version","p_reference","p_secret"],google_wallet_material_read_1077:["p_workspace","p_scope","p_session_digest","p_program","p_digest"]}[name];
+   try {const r=await db.query(`select ${name}(${names.map((_,i)=>`$${i+1}`).join(",")}) v`,names.map(k=>a[k])); return {data:r.rows[0].v,error:null};} catch {return {data:null,error:true};}
+  };
+  const repository=googleWalletMaterialRepository(rpc,{...ctx,sessionDigest:"a".repeat(64)});
   const one=prepareGoogleWalletMaterial(ctx,keyring), two=prepareGoogleWalletMaterial(ctx,keyring);
   const issue="select google_wallet_issue_1077($1,$2,$3,$4,$5,$6,$7,$8) id", args=["w",scope,"a".repeat(64),program,one.referenceDigest,one.version,one.encryptedReference,one.encryptedSecret];
-  const card=(await db.query(issue,args)).rows[0].id; assert.ok(card);
+  const card=await repository.issue(one); assert.ok(card); assert.deepEqual(await repository.read(one.referenceDigest),one);
   assert.equal((await db.query(issue,args)).rows[0].id,card);
   assert.equal((await db.query(issue,[...args.slice(0,5),two.version,two.encryptedReference,two.encryptedSecret])).rows[0].id,card);
   const get=async digest=>(await db.query("select google_wallet_material_read_1077($1,$2,$3,$4,$5) value",["w",scope,"a".repeat(64),program,digest])).rows[0].value;
@@ -26,7 +32,7 @@ test("matériel Google privé : émission, répétition, révocation et réémis
   await assert.rejects(()=>db.query("insert into google_wallet_material_1077(card_id,workspace_id,scope_id,program_id,provider,key_version,encrypted_reference,encrypted_secret) values($1,$2,$3,$4,$5,$6,$7,$8)",[apple,"w",scope,program,"apple",one.version,one.encryptedReference,one.encryptedSecret]));
   const replace="select google_wallet_replace_1077($1,$2,$3,$4,$5,$6,$7,$8,$9) id";
   const ra=["w",scope,"a".repeat(64),program,one.referenceDigest,two.referenceDigest,two.version,two.encryptedReference,two.encryptedSecret];
-  const next=(await db.query(replace,ra)).rows[0].id; assert.ok(next); assert.notEqual(card,next);
+  const next=await repository.replace(one.referenceDigest,two); assert.ok(next); assert.notEqual(card,next);
   assert.equal((await db.query(replace,ra)).rows[0].id,next); assert.equal(await get(one.referenceDigest),null); assert.deepEqual(await get(two.referenceDigest),two);
   const old=recoverGoogleWalletMaterial(ctx,one,keyring), policy={periodSeconds:30,maxAgeSeconds:30,futureSkewSeconds:3};
   const code=await syntheticGoogleCode(old.reference,old.secretHex,120,policy);
