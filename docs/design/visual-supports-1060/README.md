@@ -24,8 +24,9 @@ le panneau de couleur secondaire et les textes de couleur principale. Le QR de
 campagne utilise un fond blanc ; le macaron indique « Scannez le QR code ».
 Le modèle ne comporte pas de logo. Élégance est masqué dans la galerie et reste
 lisible pour les réglages existants ; le texte de la bulle Botanique est agrandi.
-L’affiche basique utilise le logo du jeu, Oswald et un contour QR noir par
-défaut, personnalisable. L’entrée « Affiche » est masquée dans l’en-tête du
+L’affiche basique utilise le logo du jeu et un contour QR noir par défaut,
+personnalisable. Sa typographie et son logo ont été corrigés depuis cette
+livraison : voir [#1070](../visual-basique-1070/README.md). L’entrée « Affiche » est masquée dans l’en-tête du
 wizard et le menu des jeux, sans supprimer les routes de l’ancien éditeur.
 
 Le test navigateur intercepte la sauvegarde ; il ne valide pas une écriture en
