@@ -10,7 +10,16 @@ const pool=new Pool({max:4,user:"okado_google_test_login",password:"synthetic-on
 try {
  await Promise.all([a.connect(),b.connect(),o.connect()]);
  assert.equal((await a.query("select count(*)::int n from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'")).rows[0].n,0);
- for(const p of ["apps/web-app/src/lib/wallet-issue-1076-fixture.sql","apps/web-app/src/lib/wallet-resolve-1076-fixture.sql","supabase/migrations/20261225100000_wallet_cards_1076.sql","supabase/migrations/20261225110000_wallet_projection_1076.sql","supabase/migrations/20261225160000_wallet_issue_1076.sql","supabase/migrations/20261225170000_wallet_resolve_1076.sql","supabase/migrations/20261225180000_wallet_revoke_1076.sql","apps/web-app/src/lib/wallet-checkout-1076-fixture.sql","supabase/migrations/20261225200000_wallet_checkout_context_1076.sql","supabase/migrations/20261225210000_google_wallet_material_1077.sql","supabase/migrations/20261225230000_google_wallet_material_guard_1077.sql","supabase/migrations/20261226000000_google_wallet_checkout_1077.sql","supabase/migrations/20261226020000_google_wallet_checkout_route_1077.sql"]) await a.query(await readFile(p,"utf8"));
+ for(const p of ["apps/web-app/src/lib/wallet-issue-1076-fixture.sql","apps/web-app/src/lib/wallet-resolve-1076-fixture.sql","supabase/migrations/20261225100000_wallet_cards_1076.sql","supabase/migrations/20261225110000_wallet_projection_1076.sql","supabase/migrations/20261225160000_wallet_issue_1076.sql","supabase/migrations/20261225170000_wallet_resolve_1076.sql","supabase/migrations/20261225180000_wallet_revoke_1076.sql"]) await a.query(await readFile(p,"utf8"));
+ await a.query("create table loyalty_identity_restrictions_1066(workspace_id text,scope_id uuid,identity_id uuid); create table merchants(workspace_id text,id text,location_status text,company_name text,logo_url text); create table customer_scope_locations(workspace_id text,scope_id uuid,location_id text,valid_from timestamptz,valid_until timestamptz)");
+ for(const p of ["supabase/migrations/20261225190000_wallet_sync_1076.sql","apps/web-app/src/lib/wallet-checkout-1076-fixture.sql","supabase/migrations/20261225200000_wallet_checkout_context_1076.sql","supabase/migrations/20261225220000_wallet_checkout_scan_1076.sql","supabase/migrations/20261226010000_apple_wallet_reference_1076.sql","supabase/migrations/20261226100000_apple_wallet_updates_1076.sql","supabase/migrations/20261226110000_apple_wallet_push_1076.sql","supabase/migrations/20261226120000_wallet_schedule_1076.sql"]) await a.query(await readFile(p,"utf8"));
+ // Rehearse the SQL Editor order: P1-15 is already installed; only the
+ // additive Google migrations run now, with their actual boolean checks.
+ for(const [name,file] of [["material","20261225210000_google_wallet_material_1077.sql"],["material-guard","20261225230000_google_wallet_material_guard_1077.sql"],["checkout","20261226000000_google_wallet_checkout_1077.sql"],["checkout-route","20261226020000_google_wallet_checkout_route_1077.sql"],["customer","20261226030000_google_wallet_customer_1077.sql"],["sync","20261226040000_google_wallet_sync_1077.sql"]]) {
+  const pre=(await a.query(await readFile(`scripts/precheck-google-wallet-${name}-1077.sql`,"utf8"))).rows[0];assert.ok(Object.values(pre).every(Boolean),`${name} pre ${JSON.stringify(pre)}`);
+  await a.query(await readFile(`supabase/migrations/${file}`,"utf8"));
+  const post=(await a.query(await readFile(`scripts/check-google-wallet-${name}-1077.sql`,"utf8"))).rows[0];assert.ok(Object.values(post).every(Boolean),`${name} post ${JSON.stringify(post)}`);
+ }
  await a.query("create role okado_google_test_login login noinherit nosuperuser nocreatedb nocreaterole noreplication password 'synthetic-only'");
  await a.query("grant okado_google_validator_1077 to okado_google_test_login");
  const scope="00000000-0000-0000-0000-000000000001",program="00000000-0000-0000-0000-000000000003",auth="00000000-0000-0000-0000-000000000099";
@@ -73,10 +82,7 @@ try {
  assert.equal(waiting,true); await a.query("commit"); assert.equal(await blocked,false);
  assert.equal(await beginGoogleCheckoutPostgres(pool,keys,input),false);
 
- // Recheck effective validator grants after installing the remaining P1-15
- // and P1-16 Wallet functions in the same disposable database.
- await a.query("create table loyalty_identity_restrictions_1066(workspace_id text,scope_id uuid,identity_id uuid); create table merchants(workspace_id text,id text,location_status text,company_name text,logo_url text); create table customer_scope_locations(workspace_id text,scope_id uuid,location_id text,valid_from timestamptz,valid_until timestamptz)");
- for(const p of ["supabase/migrations/20261225190000_wallet_sync_1076.sql","supabase/migrations/20261225220000_wallet_checkout_scan_1076.sql","supabase/migrations/20261226010000_apple_wallet_reference_1076.sql","supabase/migrations/20261226030000_google_wallet_customer_1077.sql","supabase/migrations/20261226040000_google_wallet_sync_1077.sql","supabase/migrations/20261226100000_apple_wallet_updates_1076.sql","supabase/migrations/20261226110000_apple_wallet_push_1076.sql","supabase/migrations/20261226120000_wallet_schedule_1076.sql"]) await a.query(await readFile(p,"utf8"));
+ // Recheck all effective grants after the P1-15 and P1-16 migrations.
  const checks=await a.query(await readFile("scripts/check-google-wallet-checkout-1077.sql","utf8"));
  assert.ok(Object.values(checks.rows[0]).every(Boolean),JSON.stringify(checks.rows[0]));
  await a.query("set role okado_google_validator_1077");

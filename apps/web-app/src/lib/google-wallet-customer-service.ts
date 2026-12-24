@@ -1,6 +1,5 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { accessSync, constants } from "node:fs";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { loyaltyEnabled, readLoyaltySession } from "@/lib/loyalty-identity-server";
 import { digestLoyaltySessionToken } from "@/lib/loyalty-identity-crypto";
@@ -8,7 +7,7 @@ import { isOwnedMerchantImageUrl } from "@/lib/merchant-image-storage";
 import { walletBadge } from "@/lib/apple-wallet-service";
 import { googleWalletCheckoutConfiguration } from "@/lib/google-wallet-checkout-server";
 import { prepareGoogleWalletMaterial, recoverGoogleWalletMaterial, type GoogleWalletEnvelope } from "@/lib/google-wallet-keyring";
-import { googleWalletAuth } from "@/lib/google-wallet-auth-server";
+import { googleWalletAuth, googleWalletCredentialsAvailable } from "@/lib/google-wallet-auth-server";
 import { createGoogleWalletClient, createGoogleWalletSaveUrl, loyaltyClass, loyaltyObject } from "@/lib/google-wallet-adapter";
 import { googleRotatingBarcode } from "@/lib/google-wallet-rotating";
 import { googleProjectionFromShared } from "@/lib/google-wallet-common-bridge";
@@ -20,10 +19,9 @@ export function googleWalletBadge() { return walletBadge(process.env.GOOGLE_WALL
 function configuration() {
  if (!loyaltyEnabled() || process.env.OKADO_LOYALTY_CHECKOUT_ENABLED!=="true" || process.env.OKADO_LOYALTY_GOOGLE_WALLET_ENABLED!=="true" || !process.env.OKADO_GOOGLE_WALLET_VALIDATOR_DATABASE_URL || !googleWalletBadge()) throw new Error("Wallet unavailable");
  const checkout=googleWalletCheckoutConfiguration();
- const issuer=process.env.GOOGLE_WALLET_ISSUER_ID || "", email=process.env.GOOGLE_WALLET_ISSUER_EMAIL || "", credential=process.env.GOOGLE_APPLICATION_CREDENTIALS || "";
+ const issuer=process.env.GOOGLE_WALLET_ISSUER_ID || "", email=process.env.GOOGLE_WALLET_ISSUER_EMAIL || "";
  const origins:unknown=JSON.parse(process.env.GOOGLE_WALLET_ORIGINS || "null");
- if (!/^\d+$/.test(issuer) || !/^[^\s@]+@[^\s@]+$/.test(email) || !credential || !Array.isArray(origins) || !origins.length || origins.some(value=>{try {const u=new URL(value);return typeof value!=="string"||u.protocol!=="https:"||u.origin!==value;}catch{return true;}})) throw new Error("Wallet unavailable");
- accessSync(credential,constants.R_OK);
+ if (!/^\d+$/.test(issuer) || !/^[^\s@]+@[^\s@]+$/.test(email) || !googleWalletCredentialsAvailable(email) || !Array.isArray(origins) || !origins.length || origins.some(value=>{try {const u=new URL(value);return typeof value!=="string"||u.protocol!=="https:"||u.origin!==value;}catch{return true;}})) throw new Error("Wallet unavailable");
  return {...checkout,issuer,email,origins:origins as string[]};
 }
 export function googleWalletConfigured() { try {configuration(); return true;} catch {return false;} }
