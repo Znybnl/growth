@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 import QRCode from "qrcode";
 
-test("@visual-1280 lecture caméra synthétique d’un QR fidélité", async ({ page }) => {
-  const token = "x".repeat(43);
+for (const [kind, token] of [["web", "x".repeat(43)], ["Apple", `oka1.${"a".repeat(43)}`]] as const) test(`@visual-1280 lecture caméra synthétique d’un QR fidélité ${kind}`, async ({ page }) => {
   const qr = await QRCode.toDataURL(token, { width: 480, margin: 4 });
   await page.addInitScript(async imageData => {
     Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: {
