@@ -9,11 +9,12 @@ const { NextRequest } = require("next/server");
 const scope = "00000000-0000-4000-8000-000000000001";
 
 test("card route refuses disabled, invalid and unauthenticated requests before returning any card", async () => {
-  let enabled = false, calls = 0;
+  let enabled = false, calls = 0, walletError=false;
   const dependencies = {
     "@/lib/loyalty-identity-server": { loyaltyEnabled: () => enabled },
     "@/lib/loyalty-identity-service": { isLoyaltyScope: value => value === scope },
     "@/lib/loyalty-card-server": { readLoyaltyCard: async (s, token) => { calls++; return s === scope && token === "valid" ? { reconnect: false, programs: [] } : null; } },
+    "@/lib/apple-wallet-service": { appleWalletOptions: async () => {if(walletError) throw Error('unavailable');return [];}, appleWalletBadge: () => null },
   };
   const mod = { exports: {} };
   const source = ts.transpileModule(readFileSync(new URL("../app/api/loyalty/card/route.ts", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
@@ -25,6 +26,7 @@ test("card route refuses disabled, invalid and unauthenticated requests before r
   assert.equal((await get(scope)).status, 401);
   const response = await get(scope, "okado-loyalty=valid");
   assert.equal(response.status, 200); assert.match(response.headers.get("cache-control"), /no-store/);
+  walletError=true; const fallback=await get(scope,"okado-loyalty=valid"); assert.equal(fallback.status,200); assert.deepEqual((await fallback.json()).appleWalletPrograms,[]);
 });
 
 test("loyalty page refuses access when the flag is disabled", async () => {
@@ -40,4 +42,24 @@ test("loyalty page refuses access when the flag is disabled", async () => {
   vm.runInNewContext(source, { module: mod, exports: mod.exports, require: name => dependencies[name] ?? require(name) });
   await assert.rejects(() => mod.exports.default({ params: Promise.resolve({ scope }) }), /NOT_FOUND/);
   assert.equal(scopeChecks, 0);
+});
+
+test("la page refuse les périmètres non habilités et préserve la lecture d'une session suspendue", async () => {
+  let enabled = false, active = false, session = false, checks = 0;
+  const dependencies = {
+    "next/navigation": { notFound: () => { throw new Error("NOT_FOUND"); } },
+    "next/headers": { cookies: async () => ({ get: () => ({ value: "token" }) }) },
+    "@/lib/loyalty-identity-server": { loyaltyEnabled: () => enabled, loyaltyPublicScopeAllowed: async () => { checks++; return active; }, readLoyaltySession: async () => session ? {} : null },
+    "@/lib/loyalty-identity-service": { isLoyaltyScope: value => value === scope },
+    "./loyalty-login": { LoyaltyLogin: () => null },
+  };
+  const mod = { exports: {} };
+  const source = ts.transpileModule(readFileSync(new URL("../app/fidelite/[scope]/page.tsx", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  vm.runInNewContext(source, { module: mod, exports: mod.exports, process: { env: { NODE_ENV: "test" } }, require: name => dependencies[name] ?? require(name) });
+  const page = () => mod.exports.default({ params: Promise.resolve({ scope }) });
+  await assert.rejects(page, /NOT_FOUND/); assert.equal(checks, 0);
+  enabled = true; await assert.rejects(page, /NOT_FOUND/);
+  active = true; assert.ok(await page());
+  active = false; session = true; assert.ok(await page());
+  session = false; await assert.rejects(page, /NOT_FOUND/);
 });

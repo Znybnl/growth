@@ -344,3 +344,9 @@ Toute modification de ce document exige une Issue non triviale, une analyse d'im
 Décisions du propriétaire : un seul programme actif par établissement ; le partage entre établissements est toujours explicite. Une action éligible donne un tampon, sans intégration aux logiciels de caisse externes dans la première version. Le seuil est configurable de 3 à 20 tampons, avec 10 par défaut ; les tampons d’un cycle en cours n’expirent pas.
 
 Le seuil et les conditions du cycle sont figés au démarrage de celui-ci. Les conditions de la récompense sont conservées lors de son attribution. Une modification ultérieure du programme ne retire ni les tampons ni les récompenses déjà acquis. Le registre de fidélité est indépendant des jeux et de leurs gains existants.
+
+## Fidélité — activation et arrêt d'un programme, P1-13 (#1066)
+
+L'habilitation pilote accordée par l'administration interne n'active pas le programme. Un propriétaire ou administrateur marchand autorisé déclenche l'activation après vérification des établissements sélectionnés, de leurs habilitations et des droits commerciaux. Un établissement ne peut disposer que d'un seul programme actif.
+
+La désactivation bloque les nouvelles opérations sans supprimer les tampons, cycles ou récompenses acquis ; leurs conditions initiales restent applicables à la consultation. Une réactivation ne crée aucune récompense et ne remet pas les compteurs à zéro. La désactivation reste possible après expiration de l'abonnement lorsque l'acteur et le périmètre restent autorisés. Pour changer les établissements sélectionnés, le programme doit d'abord être désactivé.
