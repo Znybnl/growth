@@ -102,12 +102,12 @@ test("l’espace marchand ne chevauche pas les fonctionnalités aux largeurs res
       const trackingRect = tracking.getBoundingClientRect();
       const featuresRect = features.getBoundingClientRect();
       return {
-        trackingBottom: trackingRect.bottom + window.scrollY,
-        featuresTop: featuresRect.top + window.scrollY,
+        trackingTop: trackingRect.top + window.scrollY,
+        featuresBottom: featuresRect.bottom + window.scrollY,
       };
     });
     expect(bounds, `sections présentes à ${width}px`).not.toBeNull();
-    expect(bounds!.featuresTop, `pas de chevauchement à ${width}px`).toBeGreaterThanOrEqual(bounds!.trackingBottom);
+    expect(bounds!.trackingTop, `pas de chevauchement à ${width}px`).toBeGreaterThanOrEqual(bounds!.featuresBottom);
   }
 });
 
@@ -144,10 +144,10 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
     await gifts.getByRole("button", { name: label, exact: true }).click();
     await expect(gifts).toContainText(reward);
     await expect(gifts.getByRole("link", { name: "Essayer cet univers" })).toHaveAttribute("href", `#demo-${hash}`);
-    if (hash !== "beauty") await expect(gifts).not.toContainText("15 %");
+    if (hash !== "beauty") await expect(gifts.getByTestId("gift-suggestions-panel")).not.toContainText("15 %");
   }
   await gifts.screenshot({ path: info.outputPath("retail-gifts.png") });
-  await page.locator("#cas-usage").getByRole("link", { name: "Découvrir les boutiques" }).click();
+  await page.locator("#cas-usage article").nth(2).getByRole("link", { name: "Idées pour votre activité" }).click();
   await expect(page).toHaveURL(/\/boutiques-commerces(?:\?.*)?$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Faites jouer vos clients");
   await page.goto("/?utm_source=fixture#demo-retail");
@@ -258,8 +258,8 @@ test("@visual-1280 hero produit et sélecteur accessible", async ({ page }, info
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
-    await expect(hero.getByRole("img")).toHaveCount(1);
-    await expect(hero.getByRole("link")).toHaveCount(2);
+    await expect(hero.locator("[class*=homeExperience]")).toHaveCSS("background-image", /activity-restaurant-v2/);
+    await expect(hero.locator("[class*=heroRefonteActions]").getByRole("link")).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: info.outputPath(`home-${width}.png`) });
     await page.goto("/#demo-retail");

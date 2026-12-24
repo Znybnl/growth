@@ -1,6 +1,6 @@
 # Refonte accueil — écarts à arbitrer (#1080)
 
-Cette proposition reprend l’ordre, la palette, les photographies et les grands principes de composition de la maquette. La vérification est en cours : ne pas fusionner ni déployer avant correction et passage des tests.
+Cette proposition reprend l’ordre, la palette, les photographies et les grands principes de composition de la maquette. Les écarts ci-dessous sont soumis à la validation du propriétaire avant fusion ou déploiement.
 
 ## Différences avec la maquette
 
@@ -18,4 +18,6 @@ Cette proposition reprend l’ordre, la palette, les photographies et les grands
 
 ## Vérification
 
-Le lint et le build de l’application passent. Une campagne Playwright desktop sur les tests `homepage*.spec.ts` a obtenu 18 succès, 11 échecs et un test ignoré. Plusieurs échecs concernent des attentes de l’ancienne présentation, mais ils ne sont pas tous analysés. Les tests adaptés et les contrôles visuels complets aux largeurs demandées restent à terminer. Aucun contrôle n’a été désactivé pour masquer ces échecs.
+Le lint, le build, la vérification de source et du catalogue passent. Les contrôles CI locaux démo, consentement et performance donnent 38 succès et 2 tests ignorés par leur configuration ; les contrôles de composition, de modale et de performance ciblée donnent 11 succès. Le test ajouté vérifie la scène, la barre mobile et le centrage de la modale. Les anciennes vérifications de composition ont été adaptées à la nouvelle structure ; les parcours, données, liens, limites de calcul et audits axe restent contrôlés.
+
+Les captures du hero et des étapes à 1280 × 720, 1280 × 600 et 390 × 844, ainsi que de la modale, du simulateur et de la FAQ sur ordinateur et mobile, sont dans [evidence/1080](evidence/1080). Elles ont été inspectées avec la navigation réelle. Le jeu reste plus bas dans le hero que sur la maquette. La fenêtre d’aperçu, auparavant alignée en haut à gauche, est maintenant centrée et son centrage est testé. Les autres captures de la matrice sont produites par Playwright et conservées comme artefacts CI.

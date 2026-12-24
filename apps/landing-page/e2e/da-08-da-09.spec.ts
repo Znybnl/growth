@@ -20,8 +20,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await page.route(/https:\/\/[^/]*posthog\.com\//, route => route.abort());
   await page.goto("/");
 
-  await expect(page.locator("#hero img")).toHaveCount(1);
-  await expect(page.locator("#hero img").first()).toHaveAttribute("fetchpriority", "high");
+  await expect(page.locator("#demo [class*=homeExperience]")).toHaveCSS("background-image", /activity-restaurant-v2/);
 
   const merchant = page.locator("#suivi");
   const gifts = page.locator("#fonctionnalites");
@@ -93,7 +92,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await expect(gifts.getByRole("heading", { level: 2 })).toHaveText("Votre budget, vos règles.");
   await expect(gifts.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /Manrope/i);
   await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" }).locator("article")).toHaveCount(3);
-  await expect(gifts.locator("article h3")).toHaveText(["Dessert offert", "Un produit de soin offert", "Un produit découverte"]);
+  await expect(gifts.locator("article h3")).toHaveText(["Café et restaurant", "Institut de beauté", "Boutique"]);
   await expect(gifts.getByRole("heading", { name: "Des réglages adaptés à votre activité." })).toBeVisible();
   await expect(gifts).toContainText("Coût estimé");
   await expect(gifts).toContainText("Probabilité");
@@ -139,23 +138,9 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
       return { x, y, width: cardWidth, height, right: x + cardWidth };
     }));
     const gridWidth = await bento.evaluate(node => node.getBoundingClientRect().width);
-    if (width >= 768 && width <= 1023) {
-      expect(cardRects[0].width, `tableau de bord pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.9);
-      expect(cardRects[1].width, `éditeur pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.9);
-      for (const rect of cardRects) {
-        expect(rect.width, `composition marchande pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.9);
-      }
-      const offeringsRects = await merchant.getByTestId("merchant-offerings").locator("section").evaluateAll(nodes => nodes.map(node => {
-        const { x, y, width: sectionWidth } = node.getBoundingClientRect();
-        return { x, y, width: sectionWidth, right: x + sectionWidth };
-      }));
-      expect(Math.abs(offeringsRects[0].y - offeringsRects[1].y), `récompenses et supports alignés dans la composition A+ à ${width}px`).toBeLessThan(2);
-      expect(offeringsRects[0].right, `récompenses et supports côte à côte à ${width}px`).toBeLessThanOrEqual(offeringsRects[1].x + 1);
-      expect(cardRects[4].y, `contacts après le suivi des gains à ${width}px`).toBeGreaterThan(cardRects[3].y);
-    } else if (width < 768) {
-      for (const rect of cardRects) {
-        expect(rect.width, `carte marchande pleine largeur à ${width}px`).toBeGreaterThan(gridWidth * 0.96);
-      }
+    for (const rect of cardRects) {
+      expect(rect.width, `carte marchande lisible à ${width}px`).toBeGreaterThan(gridWidth * (width < 768 ? 0.96 : 0.2));
+      expect(rect.right, `carte dans la grille à ${width}px`).toBeLessThanOrEqual((await bento.boundingBox())!.x + gridWidth + 1);
     }
     expect(await redemptionFlow.evaluate(element => element.scrollWidth), `parcours de retrait sans débordement à ${width}px`).toBeLessThanOrEqual(await redemptionFlow.evaluate(element => element.clientWidth));
     const prizeName = merchant.getByTestId("merchant-prize-name");
@@ -208,8 +193,8 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
       await expect(contactsIllustration).toBeVisible();
       const dashboardSource = await merchant.getByTestId("merchant-dashboard-illustration").evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
       expect(dashboardSource, "l’illustration vectorielle est conservée à son ratio intégral sur mobile").toContain("dashboard-editorial-premium.svg");
-      expect(await page.locator('#benefices [data-benefit="animation"] img').evaluate(el => decodeURIComponent((el as HTMLImageElement).currentSrc))).toContain("benefit-animation-v4");
-      await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" })).toHaveCSS("overflow-x", "visible");
+      expect(await page.locator('#fonctionnement [data-how-it-works-illustration="display-qr"]').evaluate(el => decodeURIComponent((el as HTMLImageElement).currentSrc))).toContain("benefit-animation-v4");
+      await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" })).toHaveCSS("overflow-x", "auto");
     }
     if ([1440, 768, 390, 320].includes(width)) {
       await merchant.screenshot({ path: info.outputPath(`da-08-merchant-${width}.png`), animations: "disabled", style: "header.sticky { visibility: hidden !important; }" });

@@ -14,9 +14,10 @@ test("DA-13 : les ancres restent lisibles sous l’en-tête fixe sur mobile et p
     // Reset the previous fragment and scroll before testing this width. Otherwise
     // changing the viewport can retain the previous anchor's scroll position.
     await page.goto("/", { waitUntil: "load" });
+    await page.waitForLoadState("networkidle");
     await page.evaluate(() => window.scrollTo(0, 0));
     for (const id of anchors) {
-      await page.goto(`/#${id}`, { waitUntil: "load" });
+      await page.evaluate(targetId => { window.location.hash = targetId; }, id);
       const target = page.locator(`#${id}`);
       await expect(target).toBeVisible();
       await expect(page).toHaveURL(new RegExp(`#${id}$`));
@@ -168,7 +169,7 @@ test("DA-14 : axe-core contrôle la page entière aux largeurs desktop, tablette
     const roots = await sectionRoots.all();
     expect(roots.length, "tous les chapitres et le footer sont audités").toBe(10);
     for (const root of roots) {
-      await root.scrollIntoViewIfNeeded();
+      await root.evaluate(element => element.scrollIntoView({ block: "start" }));
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const sectionViolations = await root.evaluate(async element => {
         const result = await (window as unknown as {

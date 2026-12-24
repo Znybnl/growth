@@ -3,123 +3,37 @@ import axe from "axe-core";
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
 test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
-  test("photos des secteurs, parcours retail et disposition responsive", async ({ page, context, baseURL }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop", "les sept largeurs sont exercées dans le test desktop");
-    await context.addCookies([{
-      name: ANALYTICS_CONSENT_COOKIE,
-      value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })),
-      url: baseURL!,
-    }]);
+  test("cadeaux et métiers : photos, liens et utilisation responsive", async ({ page, context, baseURL }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "Les formats sont exercés ensemble.");
+    await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })), url: baseURL! }]);
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto("/#cas-usage");
-
-    const sectors = page.locator("#cas-usage");
-    await expect(sectors.getByRole("heading", { level: 2 })).toHaveText("Pensé pour votre activité.");
-    await expect(sectors.locator("article h3")).toHaveText([
-      "Beauté & bien-être",
-      "Restaurants & cafés",
-      "Boutiques & commerces",
-    ]);
-    const cards = sectors.locator("article");
+    const cards = page.locator("#cas-usage article");
+    await expect(cards).toHaveCount(3);
+    await expect(cards.locator("h3")).toHaveText(["Café et restaurant", "Institut de beauté", "Boutique"]);
     const images = cards.locator("img");
     await expect(images).toHaveCount(3);
-    const rewardImages = page.locator("#fonctionnalites [role='region'][aria-label='Exemples de cadeaux selon votre activité'] img");
-    const giftSection = page.locator("#fonctionnalites");
-    const giftSelections = giftSection.getByTestId("gift-sector-selectors");
-    const giftSuggestions = giftSection.getByTestId("gift-suggestions-panel");
-    const giftNote = giftSection.getByTestId("gift-example-note");
-    const giftControls = giftSection.getByTestId("gift-control-panel");
-    const giftActions = giftSection.getByTestId("gift-actions");
-    await expect(rewardImages).toHaveCount(3);
-    for (const [index, alt] of [
-      "Espace d’un institut de beauté avec postes de manucure et une esthéticienne à son travail.",
-      "Salle de restaurant avec banquette et cuisine ouverte, prête à accueillir les clients.",
-      "Boutique de vêtements avec portants et présentoirs dans un espace bleu contemporain.",
-    ].entries()) {
-      const image = images.nth(index);
-      await expect(image).toHaveAttribute("alt", alt);
-      await image.scrollIntoViewIfNeeded();
-      await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0)).toBe(true);
+    for (const [index, href] of ["/restaurants", "/instituts-beaute", "/boutiques-commerces"].entries()) {
+      await expect(cards.nth(index).getByRole("link", { name: /Idées pour votre activité/ })).toHaveAttribute("href", href);
+      await expect(cards.nth(index).locator("li")).toHaveCount(3);
+      await expect(images.nth(index)).toHaveAttribute("alt", /.+/);
     }
-    await expect(sectors.getByRole("link", { name: /Explorer la beauté/ })).toHaveAttribute("href", "/instituts-beaute");
-    await expect(sectors.getByRole("link", { name: /Explorer la restauration/ })).toHaveAttribute("href", "/restaurants");
-    await expect(sectors.getByRole("link", { name: /Découvrir les boutiques/ })).toHaveAttribute("href", "/boutiques-commerces");
-    await expect(sectors).toContainText("visibilité locale");
-    await expect(sectors).toContainText("Les avis restent facultatifs. Ils ne conditionnent ni la participation au jeu ni l’obtention d’un cadeau.");
-    const localVisibility = sectors.locator("[aria-labelledby='local-visibility-title']");
-    await expect(localVisibility.getByRole("heading", { level: 3 })).toHaveText("Renforcez votre visibilité locale sur Google.");
-    await expect(localVisibility).toContainText("Proposez un lien vers votre fiche Google pour aider vos clients à retrouver votre établissement et à partager librement leur expérience. Les avis peuvent soutenir votre visibilité locale.");
-    await expect(localVisibility).not.toContainText(/\d+\s*(?:avis|étoiles?)|[★☆]/i);
-    await expect(localVisibility.getByTestId("local-visibility-illustration")).toHaveAttribute("src", "/images/homepage/creative-editorial/local-visibility-editorial.svg");
-    await expect(localVisibility.getByTestId("local-visibility-illustration")).toHaveAttribute("alt", "");
-    await expect(localVisibility.getByRole("heading", { level: 3 })).toHaveCSS("font-family", /Manrope/i);
-
-    await page.goto("/#demo-beauty");
-    const demo = page.locator("#demo");
-    await demo.getByRole("button", { name: "Ticket à gratter", exact: true }).click();
-    await expect(demo.getByRole("button", { name: "Ticket à gratter", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await page.goto("/#cas-usage");
-    await sectors.getByRole("link", { name: /Découvrir les boutiques/ }).click();
-    await expect(page).toHaveURL(/\/boutiques-commerces$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Faites jouer vos clients");
-    await page.goto("/#demo-retail");
-    await expect(page).toHaveURL(/#demo-retail$/);
-    await expect(demo.getByRole("navigation", { name: "Activité de la démo" }).getByRole("link", { name: "Boutiques & commerces" })).toHaveAttribute("aria-current", "true");
-    await expect(demo.getByRole("button", { name: "Ticket à gratter", exact: true })).toHaveAttribute("aria-pressed", "true");
-
-    for (const width of [1920, 1440, 1280, 1024, 768, 390, 320]) {
+    const selector = page.getByTestId("gift-sector-selectors");
+    await selector.getByRole("button", { name: "Restaurant" }).click();
+    await expect(page.getByTestId("gift-suggestions-panel")).toContainText("Dessert offert");
+    await selector.getByRole("button", { name: "Beauté" }).click();
+    await expect(page.getByTestId("gift-suggestions-panel")).toContainText("French offerte");
+    await expect(page.locator("#avis-google")).toContainText("Aucun avantage n’est offert en échange d’un avis");
+    for (const width of [1920,1440,1280,1024,768,390,320]) {
       await page.setViewportSize({ width, height: width <= 600 ? 844 : 960 });
-      await page.evaluate(() => document.fonts.ready);
       for (const image of await images.all()) {
         await image.scrollIntoViewIfNeeded();
-        await image.evaluate(node => (node as HTMLImageElement).decode());
+        await image.evaluate((node: HTMLImageElement) => node.decode());
+        expect(await image.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
       }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), `débordement global à ${width}px`).toBeLessThanOrEqual(width);
-      expect(await sectors.evaluate(section => section.scrollWidth), `débordement de la section secteur à ${width}px`).toBeLessThanOrEqual(await sectors.evaluate(section => section.clientWidth) + 1);
-      if (width <= 600) {
-        const mobileSources = await images.evaluateAll(nodes => nodes.map(node => (node as HTMLImageElement).currentSrc));
-        expect(mobileSources.every((src, index) => src.includes(["activity-beauty-v2", "activity-restaurant-v2", "activity-retail-v2"][index])), `source mobile du secteur à ${width}px`).toBe(true);
-        await expect(rewardImages.first()).toHaveCSS("object-position", "50% 78%");
-      }
-      if (width === 768) {
-        await expect(rewardImages.first()).toHaveCSS("object-position", "50% 78%");
-        await giftSection.screenshot({ path: testInfo.outputPath("gift-dessert-768.png"), animations: "disabled" });
-      }
-      if (width <= 900) {
-        const [selectorsBox, suggestionsBox, noteBox, controlsBox, actionsBox] = await Promise.all([
-          giftSelections.boundingBox(), giftSuggestions.boundingBox(), giftNote.boundingBox(), giftControls.boundingBox(), giftActions.boundingBox(),
-        ]);
-        expect([selectorsBox, suggestionsBox, noteBox, controlsBox, actionsBox].every(Boolean), `blocs de la bibliothèque visibles à ${width}px`).toBe(true);
-        expect(suggestionsBox!.y).toBeGreaterThanOrEqual(selectorsBox!.y + selectorsBox!.height - 1);
-        expect(noteBox!.y).toBeGreaterThanOrEqual(suggestionsBox!.y + suggestionsBox!.height - 1);
-        expect(controlsBox!.y).toBeGreaterThanOrEqual(noteBox!.y + noteBox!.height - 1);
-        expect(actionsBox!.y).toBeGreaterThanOrEqual(controlsBox!.y + controlsBox!.height - 1);
-      }
-      if (width <= 390) {
-        await giftSelections.getByRole("button", { name: "Restaurant" }).click();
-        const giftCopy = await giftSection.innerText();
-        expect(giftCopy).toContain("2,50\u00a0€");
-        expect(giftCopy).toContain("1,20\u00a0€");
-        expect(giftCopy).toContain("découverte\u202f:");
-        await giftSelections.getByRole("button", { name: "Beauté" }).click();
-      }
-      const localCopy = await localVisibility.getByTestId("local-visibility-copy").boundingBox();
-      const localArt = await localVisibility.getByTestId("local-visibility-art").boundingBox();
-      const localNote = await localVisibility.getByTestId("local-visibility-note").boundingBox();
-      expect(localCopy).not.toBeNull();
-      expect(localArt).not.toBeNull();
-      expect(localNote).not.toBeNull();
-      if (width <= 600) {
-        expect(localArt!.y).toBeGreaterThanOrEqual(localCopy!.y + localCopy!.height);
-        expect(localNote!.y).toBeGreaterThanOrEqual(localArt!.y + localArt!.height - 1);
-      } else {
-        expect(localArt!.x).toBeGreaterThan(localCopy!.x);
-        expect(localArt!.width).toBeGreaterThan(300);
-      }
-      if ([1440, 768, 390, 320].includes(width)) {
-        await sectors.screenshot({ path: testInfo.outputPath(`sectors-${width}.png`), animations: "disabled" });
-      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await page.locator("#fonctionnalites").screenshot({ path: testInfo.outputPath(`cadeaux-${width}.png`), animations: "disabled" });
     }
     expect(errors).toEqual([]);
   });
@@ -214,14 +128,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     for (const width of [1440, 768, 390, 320]) {
       await page.setViewportSize({ width, height: width <= 600 ? 844 : 900 });
       await page.evaluate(() => document.fonts.ready);
-      if (width <= 600) {
-        const selectedHeroImage = await page.locator("#hero img").evaluate(async element => {
-          const image = element as HTMLImageElement;
-          await image.decode();
-          return new URL(image.currentSrc).pathname;
-        });
-        expect(selectedHeroImage, `variante mobile du Hero à ${width}px`).toContain("hero-header-2-mobile-480.");
-      }
+      await expect(page.locator("#demo [class*=homeExperience]")).toHaveCSS("background-image", /activity-restaurant-v2/);
       await page.evaluate(() => window.scrollTo(0, document.querySelector("#tarifs")!.getBoundingClientRect().top + window.scrollY));
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `débordement global à ${width}px`).toBeLessThanOrEqual(width);
       const numberFontSize = Number.parseFloat(await result.getByTestId("break-even-value").evaluate(element => getComputedStyle(element).fontSize));

@@ -17,6 +17,7 @@ async function setGalleryFilter(group: Locator, label: string) {
 }
 
 test("recette finale accueil : galerie, simulateur et captures pleine page", async ({ page, context, baseURL }, info) => {
+  test.setTimeout(120_000);
   await context.addCookies([{
     name: ANALYTICS_CONSENT_COOKIE,
     value: encodeURIComponent(JSON.stringify({
@@ -82,11 +83,10 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   ]);
   expect(heroPalette).toBe("#6c00f6");
   expect(heroButtonColor).toBe(navigationButtonColor);
-  const heroVisualBackground = await hero.locator("figure").evaluate(element => getComputedStyle(element).backgroundColor);
-  expect(heroVisualBackground).toBe("rgb(250, 247, 242)");
+  await expect(hero.locator("[class*=homeExperience]")).toHaveCSS("background-image", /activity-restaurant-v2/);
   const heroTitleFont = await heroTitle.evaluate(element => getComputedStyle(element).fontFamily);
   expect(heroTitleFont).toMatch(/manrope/i);
-  await expect(page.getByAltText(/Cliente souriante/)).toBeVisible();
+  await expect(page.locator("#fonctionnement [data-how-it-works-illustration=customer-plays]")).toHaveAttribute("src", /hero-header-2/);
   const gallery = page.locator("#modeles");
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
   await expect(rail.locator("[data-template-id] button").first()).toHaveAccessibleName(/Voir le modèle$/);

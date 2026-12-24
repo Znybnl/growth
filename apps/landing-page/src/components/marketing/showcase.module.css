@@ -1712,3 +1712,9 @@
 .home .merchantOfferingsCard, .home .merchantGainsCard, .home .merchantContactsCard { grid-column: 1 / -1; }
 @media (max-width: 767px) { .home .merchantCard { grid-column: 1; } }
 .home :global(#benefices), .home :global(#cas-usage) { scroll-margin-top: 100px; }
+@media (max-width: 960px) {
+  .home .economicsGrid > .priceCard, .home .economicsGrid > .calculatorCard { grid-column: 1; grid-row: auto; }
+  .home .economicsGrid > .priceCard { order: -1; }
+}
+.home .homepageGallery::before { inset: 0 auto 0 50%; width: 100vw; transform: translateX(-50%); }
+.homeModelDialog[open] { position: fixed; inset: 0; margin: auto; }
