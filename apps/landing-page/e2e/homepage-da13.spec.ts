@@ -166,7 +166,7 @@ test("DA-14 : axe-core contrôle la page entière aux largeurs desktop, tablette
 
     const sectionRoots = page.locator("main > section, main > [role='region'], main > [role='complementary'], footer");
     const roots = await sectionRoots.all();
-    expect(roots.length, "tous les chapitres et le footer sont audités").toBeGreaterThanOrEqual(11);
+    expect(roots.length, "tous les chapitres et le footer sont audités").toBe(10);
     for (const root of roots) {
       await root.scrollIntoViewIfNeeded();
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));

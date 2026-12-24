@@ -38,8 +38,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   expect(fontRequests.some(url => /manrope/i.test(url)), "Manrope reste la police de la homepage").toBe(true);
   const hero = page.locator("#hero");
   const demoSection = page.locator("#demo");
-  await expect(demoSection).toHaveCSS("background-image", "none");
-  await expect(demoSection).toHaveCSS("background-color", "rgb(73, 18, 140)");
+  await expect(demoSection.locator("[class*=homeExperience]")).toHaveCSS("background-image", /activity-restaurant-v2/);
   await page.goto("/#demo-beauty");
   const beautyGame = page.locator('[data-testid="demo-game"][data-variant="beauty"]');
   await expect(beautyGame.getByTestId("demo-business")).toContainText("L’Institut");

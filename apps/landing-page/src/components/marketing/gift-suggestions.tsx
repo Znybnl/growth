@@ -58,7 +58,9 @@ export function GiftSuggestions() {
   const example = examples[sector];
   const rewards = [
     {
-      label: "Restauration",
+      sectorId: "restaurant" as const,
+      href: "/restaurants",
+      label: "Café et restaurant",
       title: "Dessert offert",
       copy: "Un cadeau pour une prochaine visite, selon les conditions de votre établissement.",
       alt: "Brownie au chocolat nappé de sauce et boule de glace servis dans une assiette.",
@@ -66,7 +68,9 @@ export function GiftSuggestions() {
       mobileProps: rewardMobileImageProps.restaurant,
     },
     {
-      label: "Beauté",
+      sectorId: "beauty" as const,
+      href: "/instituts-beaute",
+      label: "Institut de beauté",
       title: "Un produit de soin offert",
       copy: "Un produit découverte sélectionné par l’institut, selon le stock disponible et les conditions choisies.",
       alt: "Pot de crème et flacon de sérum pour les soins du visage sur fond violet.",
@@ -74,6 +78,8 @@ export function GiftSuggestions() {
       mobileProps: rewardMobileImageProps.beauty,
     },
     {
+      sectorId: "retail" as const,
+      href: "/boutiques-commerces",
       label: "Boutique",
       title: "Un produit découverte",
       copy: "Un petit cadeau pour accompagner un prochain achat, dans la limite du stock prévu.",
@@ -86,13 +92,13 @@ export function GiftSuggestions() {
   return (
     <section id="fonctionnalites" aria-labelledby="gift-title" className={`${styles.gifts} ${styles.section}`}>
       <div className={styles.container}>
-        <header className={styles.giftHeader}>
+        <header id="benefices" className={styles.giftHeader}>
           <p className={styles.eyebrow}>Des lots adaptés à votre activité</p>
           <h2 id="gift-title" className={`${styles.heading} ${styles.dplusHeading}`}>Votre budget, vos règles.</h2>
           <p className={styles.intro}>Un soin, un dessert ou un produit découverte : choisissez un cadeau qui a du sens pour vos clients et pour votre établissement.</p>
         </header>
 
-        <div className={styles.giftExamples} role="region" aria-label="Exemples de cadeaux selon votre activité" tabIndex={0}>
+        <div id="cas-usage" className={styles.giftExamples} role="region" aria-label="Exemples de cadeaux selon votre activité" tabIndex={0}>
           {rewards.map((reward) => (
             <article key={reward.label} className={styles.giftRewardCard}>
               <figure>
@@ -101,9 +107,14 @@ export function GiftSuggestions() {
                   <Image src={reward.desktop} alt={reward.alt} sizes="(min-width: 1200px) 360px, (min-width: 901px) 31vw, calc(100vw - 40px)" />
                 </picture>
                 <figcaption className={styles.giftRewardCopy}>
-                  <span>{reward.label}</span>
-                  <h3>{reward.title}</h3>
-                  <p>{reward.copy}</p>
+                  <h3>{reward.label}</h3>
+                  <ul className={styles.giftExamplesList}>
+                    {examples[reward.sectorId].suggestions.map((item) => <li key={item.name}>
+                      <div><strong>{item.name}</strong><span>{item.condition}</span></div>
+                      <div><strong>{item.cost}</strong><span>probabilité {item.probability}</span></div>
+                    </li>)}
+                  </ul>
+                  <Link href={reward.href} className={styles.giftGuide}>Idées pour votre activité <ArrowRight size={14} aria-hidden="true" /></Link>
                 </figcaption>
               </figure>
             </article>

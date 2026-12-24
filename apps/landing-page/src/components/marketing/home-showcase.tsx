@@ -1,13 +1,11 @@
 import Link from "next/link";
 import Image, { getImageProps } from "next/image";
-import { ArrowRight, Check, CreditCard, Gift, Handshake, LockKeyhole, Minus, QrCode, ScanLine } from "lucide-react";
+import { ArrowRight, Check, Gift, Handshake, LockKeyhole, Minus, QrCode, ScanLine } from "lucide-react";
+import { DemoExplorer } from "./demo-explorer";
 import maisonSepiaPoster from "../../../public/images/homepage/hero/maison-sepia-poster-elegance.webp";
 import benefitLoyalty from "../../../public/images/homepage/da-04-05/benefit-loyalty-v3.webp";
 import benefitAnimation from "../../../public/images/homepage/da-04-05/benefit-animation-v4.webp";
 import benefitRelationship from "../../../public/images/homepage/da-04-05/benefit-relationship-v3.webp";
-import heroHeaderPhoto from "../../../public/images/homepage/hero/hero-header-2.webp";
-import heroHeaderPhotoMobile from "../../../public/images/homepage/hero/hero-header-2-mobile-768.webp";
-import heroHeaderPhotoMobile480 from "../../../public/images/homepage/hero/hero-header-2-mobile-480.webp";
 import beautySectorDesktop from "../../../public/images/homepage/da-10-11/sectors/activity-beauty-v2.webp";
 import restaurantSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/activity-restaurant-v2.webp";
 import retailSectorDesktop from "../../../public/images/homepage/da-10-11/sectors/activity-retail-v2.webp";
@@ -23,97 +21,24 @@ const retailSectorMobileImageProps = getImageProps({ src: retailSectorDesktop, a
 
 export function HomeHero() {
   return (
-    <section
-      id="hero"
-      className={styles.heroDplus}
-      aria-labelledby="home-hero-title"
-    >
-      <svg className={styles.heroCornerDplus} viewBox="0 0 300 210" aria-hidden="true">
-        <path d="M0 0h210c8 50-7 91-54 111-43 18-88 11-126 43C15 165 7 186 0 210z" fill="#cbb5fa" />
-      </svg>
-      <div className={styles.heroCopyDplus}>
-        <h1 id="home-hero-title" className={styles.heroTitleDplus} aria-label="Faites jouer vos clients. Donnez-leur envie de revenir.">
-          <span>Faites jouer</span>{" "}
-          <span>vos clients.</span>{" "}
-          <span>Donnez-leur</span>{" "}
-          <span className={styles.heroTitleHighlightDplus}>envie de revenir.</span>
-        </h1>
-        <p className={styles.heroDescriptionDplus}>
-          Créez des roues de la fortune et des tickets à gratter à votre image.
-          {" "}Vos clients jouent grâce à un simple QR code, sans application.
-        </p>
-        <div className={styles.heroActionsDplus}>
-          <PrimaryButton
-            href={`${APP_URL}/inscription`}
-            trackingName="start_trial"
-            trackingLocation="hero"
-            className={styles.heroPrimaryDplus}
-          >
-            Créer mon premier jeu
-          </PrimaryButton>
-          <PrimaryButton
-            href="#fonctionnement"
-            trackingName="explore_product"
-            trackingLocation="hero"
-            appearance="secondary"
-            className={styles.heroSecondaryDplus}
-          >
-            Voir comment ça marche
-          </PrimaryButton>
+    <section id="hero" className={styles.heroRefonte} aria-labelledby="home-hero-title">
+      <div className={styles.heroRefonteIntro}>
+        <h1 id="home-hero-title">Faites jouer vos clients.<br />Donnez-leur <span>envie de revenir.</span></h1>
+        <div className={styles.heroRefonteSuite}>
+          <p>Une roue ou un ticket à gratter à votre image, qui s’ouvre d’un simple scan. Sans application.</p>
+          <div>
+            <div className={styles.heroRefonteActions}>
+              <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="hero">Créer mon premier jeu</PrimaryButton>
+              <PrimaryButton href="#demo" trackingName="explore_product" trackingLocation="hero" appearance="secondary">Tester un jeu</PrimaryButton>
+            </div>
+            <p className={styles.heroRefonteAssurance}>30 jours gratuits, sans carte bancaire</p>
+          </div>
         </div>
-        <ul className={styles.heroAssuranceDplus} aria-label="Conditions de l’essai Okado">
-          <li><Gift aria-hidden="true" /><span>30 jours gratuits</span></li>
-          <li><CreditCard aria-hidden="true" /><span>Sans carte bancaire</span></li>
-          <li><Handshake aria-hidden="true" /><span>Sans engagement</span></li>
-        </ul>
       </div>
-      <figure
-        className={styles.heroVisualDplus}
-        aria-label="Cliente souriante consultant son téléphone dans un café"
-      >
-        <svg className={styles.heroClipDefinitionsDplus} aria-hidden="true" focusable="false">
-          <defs>
-            <clipPath id="okado-hero-photo-clip" clipPathUnits="objectBoundingBox">
-              <path d="M1 0 C.80 .025 .58 .08 .43 .14 C.24 .22 .11 .31 .08 .43 C.04 .58 .12 .70 .19 .80 C.27 .92 .19 .97 .42 1 C.62 1 .82 .96 1 .93 L1 0 Z" />
-            </clipPath>
-          </defs>
-        </svg>
-        <picture className={styles.heroPhotoPictureDplus}>
-          <source
-            media="(max-width: 767px)"
-            srcSet="/images/homepage/hero/hero-header-2-mobile-480.avif 480w, /images/homepage/hero/hero-header-2-mobile-768.avif 768w"
-            sizes="100vw"
-            type="image/avif"
-          />
-          <source
-            media="(max-width: 767px)"
-            srcSet={`${heroHeaderPhotoMobile480.src} 480w, ${heroHeaderPhotoMobile.src} 768w`}
-            sizes="100vw"
-            type="image/webp"
-          />
-          <Image
-            src={heroHeaderPhoto}
-            alt="Cliente souriante qui consulte son téléphone dans un café chaleureux."
-            fill
-            sizes="(min-width: 1024px) 48vw, 100vw"
-            className={styles.heroPhotoDplus}
-            fetchPriority="high"
-            loading="eager"
-            quality={84}
-          />
-        </picture>
-        <svg className={styles.heroPhotoHaloDplus} viewBox="0 0 320 320" aria-hidden="true">
-          <ellipse cx="160" cy="160" rx="150" ry="136" transform="rotate(-14 160 160)" fill="#cbb5fa" />
-        </svg>
-        <svg className={styles.heroScribbleDplus} viewBox="0 0 520 230" aria-hidden="true">
-          <path d="M7 208C79 130 187 26 252 22c32-2 17 42-49 90-38 28-86 48-81 62 8 22 107-38 186-60 73-20 126-17 185-34" fill="none" stroke="#dfff65" strokeLinecap="round" strokeLinejoin="round" strokeWidth="13" />
-        </svg>
-      </figure>
-      <svg className={styles.heroWaveDplus} viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 53c179-38 280 35 463 12 193-24 295-19 459 12 185 35 338 4 518-30v73H0z" fill="#49128c" />
-        <path d="M0 81c199-30 332 16 512 5 207-13 341-6 491 13 179 22 293-4 437-22v43H0z" fill="#6c00f6" />
-        <path d="M0 101c233-15 394 6 581 0 183-7 332 2 493 11 158 9 250-4 366-13v21H0z" fill="#cbb5fa" />
-      </svg>
+      <div id="demo" className={styles.heroRefonteScene} aria-label="Démonstration interactive">
+        <DemoExplorer compact />
+      </div>
+      <TrustBar />
     </section>
   );
 }
@@ -312,7 +237,7 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="display-qr">
                 <Image
-                  src="/images/homepage/how-it-works/creative-editorial/step-02-display-qr.svg"
+                  src="/images/homepage/da-04-05/benefit-animation-v4.webp"
                   alt=""
                   width={640}
                   height={480}
@@ -341,7 +266,7 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="customer-plays">
                 <Image
-                  src="/images/homepage/how-it-works/creative-editorial/step-03-customer-plays.svg"
+                  src="/images/homepage/hero/hero-header-2.webp"
                   alt=""
                   width={640}
                   height={480}
@@ -370,7 +295,7 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="prize-email">
                 <Image
-                  src="/images/homepage/how-it-works/creative-editorial/step-04-prize-email.svg"
+                  src="/images/homepage/da-04-05/benefit-loyalty-v3.webp"
                   alt=""
                   width={640}
                   height={480}

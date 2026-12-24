@@ -85,7 +85,7 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
     await expect(faq.getByRole("heading", { level: 2 })).toHaveText("Tout savoir avant de vous lancer.");
     await expect(faq.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
     await expect(faq.getByText("Les repères utiles avant de créer votre première animation.")).toBeVisible();
-    await expect(summaries).toHaveCount(10);
+    await expect(summaries).toHaveCount(15);
     await expect(faq.getByRole("link", { name: "Confidentialité" })).toHaveAttribute("href", "/confidentialite");
     await expect(faq.getByRole("link", { name: "CGV et DPA" })).toHaveAttribute("href", "/cgv");
     await expect(faq.getByRole("link", { name: "Guides pratiques" })).toHaveAttribute("href", "/guides");

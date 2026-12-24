@@ -1164,3 +1164,14 @@
 .demo[data-variant="florist"] .play { color: #191919; border-color: #b4b4b4; background: radial-gradient(circle at 30% 20%, #fff, #eee); }
 .demo[data-variant="florist"] .wheelFrame { border-color: #8da480; }
 .floristRules { display: inline-block; margin-top: 16px; padding: 5px 12px; border-radius: 999px; background: #fffffff0; color: #254238; font: 14px Georgia, serif; text-decoration: underline; }
+/* The homepage scene keeps the existing interactive demo and its accessible controls. */
+.explorerCompact .homeExperience { position: relative; isolation: isolate; overflow: hidden; width: 100%; max-width: none; min-height: 690px; grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); grid-template-areas: "controls game"; gap: 24px; padding: 52px max(5vw, calc((100vw - 1320px)/2)); background: linear-gradient(90deg, #1d1029b8, #1d10291c), url('/images/homepage/da-10-11/sectors/activity-restaurant-v2.webp') center / cover; }
+.explorerCompact .homeExperience:has(a[href="#demo-beauty"][aria-current="true"]) { background-image: linear-gradient(90deg, #1d1029b8, #1d10291c), url('/images/homepage/da-10-11/sectors/activity-beauty-v2.webp'); }
+.explorerCompact .homeExperience:has(a[href="#demo-retail"][aria-current="true"]) { background-image: linear-gradient(90deg, #1d1029b8, #1d10291c), url('/images/homepage/da-10-11/sectors/activity-retail-v2.webp'); }
+.explorerCompact .homeControls { max-width: 460px; }
+.explorerCompact .homeGame::before { display: none; }
+@media (max-width: 767px) {
+  .explorerCompact .homeExperience { grid-template-columns: minmax(0, 1fr); grid-template-areas: "controls" "game"; min-height: 0; padding: 30px 16px; background-position: center; }
+  .explorerCompact .homeControls { width: 100%; }
+  .explorerCompact .homeGame { grid-area: game; }
+}

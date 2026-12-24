@@ -1,6 +1,5 @@
 import Link from "next/link";
 import localFont from "next/font/local";
-import { DemoExplorer } from "@/components/marketing/demo-explorer";
 import { GiftSuggestions } from "@/components/marketing/gift-suggestions";
 import { canadaMonthlyPrice, franceMonthlyPrice } from "@/lib/marketing-prices";
 import { BreakEven } from "@/components/marketing/break-even";
@@ -8,11 +7,10 @@ import {
   CompactTracking,
   HomeHero,
   HowItWorks,
-  SectorExamples,
-  TrustBar,
-  ValueBenefits,
 } from "@/components/marketing/home-showcase";
 import { TemplateGallery } from "@/components/marketing/template-gallery";
+import { GoogleReviewPanel } from "@/components/marketing/google-review-panel";
+import { MobileTrialBar } from "@/components/marketing/mobile-trial-bar";
 import { PrimaryButton } from "@/components/marketing/primary-button";
 import { PageSchema } from "@/components/marketing/structured-data";
 import { accountConnectionFaq } from "@/lib/marketing-faqs";
@@ -51,16 +49,11 @@ export default function IndexPage() {
   return <main id="contenu" data-homepage className={`${styles.home} okado-dplus ${manrope.variable}`}>
     <PageSchema path="/" name="Okado — jeux par QR code" faqs={faqs} />
     <HomeHero />
-    <section id="demo" aria-label="Démonstration interactive" className={`${styles.demo} ${styles.homeDemoSection}`}>
-      <DemoExplorer compact />
-      <TrustBar />
-    </section>
-    <ValueBenefits />
     <HowItWorks />
+    <GoogleReviewPanel />
+    <GiftSuggestions />
     <TemplateGallery multisector />
     <CompactTracking />
-    <GiftSuggestions />
-    <SectorExamples />
     <BreakEven />
     <section id="faq" aria-labelledby="faq-title" className={styles.faq}>
       <div className={styles.faqInner}>
@@ -91,7 +84,7 @@ export default function IndexPage() {
         </div>
       </div>
     </section>
-    <section className={styles.finalCta} aria-labelledby="final-cta-title">
+    <section data-final-cta className={styles.finalCta} aria-labelledby="final-cta-title">
       <span className={styles.finalDecor} data-testid="final-cta-decoration" aria-hidden="true" />
       <div className={styles.finalInner}>
         <div className={styles.finalCopy}>
@@ -106,5 +99,6 @@ export default function IndexPage() {
         </div>
       </div>
     </section>
+    <MobileTrialBar />
   </main>;
 }
