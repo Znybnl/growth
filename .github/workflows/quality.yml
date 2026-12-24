@@ -125,6 +125,17 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_LOYALTY_CI: "true"
+      - name: Test loyalty checkout transactions and post-response wake-up
+        run: |
+          createdb okado_loyalty_checkout_ci
+          PGDATABASE=okado_loyalty_checkout_ci node apps/web-app/scripts/loyalty-checkout-api-concurrency-1062.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
       - name: Test concurrent wallet checkout
         run: |
           createdb okado_wallet_checkout_ci

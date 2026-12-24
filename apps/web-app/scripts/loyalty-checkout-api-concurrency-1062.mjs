@@ -9,18 +9,24 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import ts from 'typescript';
 const dir=process.env.P1051_PG_PACKAGE_DIR;
-if (!dir || !isAbsolute(dir) || process.platform !== 'win32') throw new Error('Absolute P1051_PG_PACKAGE_DIR and Windows required');
-const req=createRequire(join(dir,'package.json'));
-const {default:EmbeddedPostgres}=await import(pathToFileURL(req.resolve('embedded-postgres')).href);
+const ci=process.env.OKADO_LOYALTY_CI==='true' && process.env.PGHOST==='127.0.0.1' && process.env.PGDATABASE==='okado_loyalty_checkout_ci';
+if (!ci && (!dir || !isAbsolute(dir) || process.platform !== 'win32')) throw new Error('Disposable Wallet CI database or absolute P1051_PG_PACKAGE_DIR and Windows required');
 const databaseDir=join(tmpdir(),'okado-p1062-api-'+randomUUID());
-const pg=new EmbeddedPostgres({databaseDir,user:'postgres',password:'local-test',port:56496,persistent:true});
-let a,b,observer,started=false;
+let pg,a,b,observer,started=false;
 try {
- await pg.initialise(); await pg.start(); started=true;
- a=pg.getPgClient(); b=pg.getPgClient(); observer=pg.getPgClient(); await a.connect(); await b.connect(); await observer.connect();
+ if (ci) {
+  const {Client}=createRequire(import.meta.url)('pg'); a=new Client(); b=new Client(); observer=new Client();
+ } else {
+  const req=createRequire(join(dir,'package.json'));
+  const {default:EmbeddedPostgres}=await import(pathToFileURL(req.resolve('embedded-postgres')).href);
+  pg=new EmbeddedPostgres({databaseDir,user:'postgres',password:'local-test',port:56496,persistent:true});
+  await pg.initialise(); await pg.start(); started=true; a=pg.getPgClient(); b=pg.getPgClient(); observer=pg.getPgClient();
+ }
+ await a.connect(); await b.connect(); await observer.connect();
+ if(ci) assert.equal((await a.query("select count(*)::int n from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'")).rows[0].n,0);
  const pid=(await b.query('select pg_backend_pid() pid')).rows[0].pid;
  async function waitLock(){for(let i=0;i<100;i++){if((await observer.query('select wait_event_type from pg_stat_activity where pid=$1',[pid])).rows[0]?.wait_event_type==='Lock') return; await new Promise(resolve=>setTimeout(resolve,50));} throw new Error('Lock not observed');}
- await a.query(`create role anon; create role authenticated; create role service_role bypassrls;
+ await a.query(`do $$ begin if not exists(select 1 from pg_roles where rolname='anon') then create role anon; end if; if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if; if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role bypassrls; end if; end $$;
  create schema auth; create table auth.users(id uuid primary key,raw_app_meta_data jsonb); create table merchant_users(id text primary key);
  create table merchant_team_auth_links(auth_user_id uuid primary key references auth.users(id),merchant_user_id text not null unique references merchant_users(id));
  create table merchant_workspaces(id text primary key,stripe_subscription_status text);
@@ -136,9 +142,10 @@ try {
  // Exercise the real Next route against this PostgreSQL instance; only Auth
  // transport and the synthetic session resolver are replaced in this fixture.
  const source=ts.transpileModule(await readFile(join(root,'apps/web-app/src/app/api/loyalty/checkout/route.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
- const fixtureModule={exports:{}};
+ const fixtureModule={exports:{}},afterCallbacks=[]; let wakeCount=0;
  const deps={
-  'next/server':{NextResponse:{json:(body,options)=>Response.json(body,options)}},
+  'next/server':{NextResponse:{json:(body,options)=>Response.json(body,options)},after:callback=>afterCallbacks.push(callback)},
+  '@/lib/wallet-sync-scheduler-server':{runQueuedWalletSynchronization:async()=>{wakeCount++;}},
   '@/lib/loyalty-request':{readLoyaltyJson:request=>request.json()},
   '@/lib/loyalty-identity-server':{loyaltyEnabled:()=>true},
   '@/lib/loyalty-identity-crypto':{digestLoyaltySessionToken:()=>newer},
@@ -146,10 +153,11 @@ try {
   '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({data:{user:{id:auth}},error:null})}})},
   '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(_name,args)=>{try {const result=await a.query('select loyalty_checkout_api_1062($1,$2,$3,$4,$5,$6,$7) result',[args.p_auth,args.p_workspace,args.p_location,args.p_digest,args.p_operation,args.p_action,args.p_reward]);return {data:result.rows[0].result,error:null};}catch(error){return {data:null,error};}}})},
  };
- vm.runInNewContext(source,{module:fixtureModule,exports:fixtureModule.exports,Request,Response,URL,process:{env:{OKADO_LOYALTY_CHECKOUT_ENABLED:'true'}},require:name=>deps[name]});
+ vm.runInNewContext(source,{module:fixtureModule,exports:fixtureModule.exports,Request,Response,URL,process:{env:{OKADO_LOYALTY_CHECKOUT_ENABLED:'true',OKADO_LOYALTY_WALLET_SYNC_ENABLED:'true'}},require:name=>deps[name]});
  async function route(body){const request=new Request('https://app.example.test/api/loyalty/checkout',{method:'POST',headers:{origin:'https://app.example.test','content-type':'application/json'},body:JSON.stringify({token:'x'.repeat(43),...body})});request.nextUrl=new URL(request.url);return fixtureModule.exports.POST(request);}
- assert.equal((await route({operation:'scan'})).status,200);
+ assert.equal((await route({operation:'scan'})).status,200); assert.equal(afterCallbacks.length,0);
  const routeKey=randomUUID(); assert.equal((await route({operation:'stamp',actionId:routeKey})).status,200);
+ assert.equal(wakeCount,0); assert.equal(afterCallbacks.length,1); await afterCallbacks.shift()(); assert.equal(wakeCount,1);
  assert.equal((await route({operation:'stamp',actionId:routeKey})).status,200);
  await route({operation:'stamp',actionId:randomUUID()}); const thresholdRoute=await (await route({operation:'stamp',actionId:randomUUID()})).json();
  const routeReward=thresholdRoute.rewards.find(r=>r.status==='available').id;

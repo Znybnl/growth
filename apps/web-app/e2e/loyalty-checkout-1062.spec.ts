@@ -84,7 +84,10 @@ test("@visual-1280 caisse fidélité : carte Wallet synthétique", async ({ page
   await expect(page.getByRole("status")).toContainText("Tampon ajouté");
   expect(seen[1].token).toBe(contextToken);
   for (const [name, width, height] of [["tablette",768,1024],["mobile",390,844]] as const) {
-    await page.setViewportSize({ width, height }); await assertNoPageOverflow(page);
+    await page.setViewportSize({ width, height });
+    await expect(page.locator("#merchant-navigation")).toBeHidden();
+    // Let the responsive sidebar transform settle before capture.
+    await page.waitForTimeout(300); await assertNoPageOverflow(page);
     const path=info.outputPath(`wallet-caisse-${name}.png`); await page.screenshot({path,fullPage:true}); await info.attach(name,{path,contentType:"image/png"});
   }
 });

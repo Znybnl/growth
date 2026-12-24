@@ -84,9 +84,9 @@ test('Apple scan creates a scoped context and actions reuse it; web and Google r
 
 test('confirmed checkout mutations wake the durable queue only after the response',async()=>{
  const env={OKADO_LOYALTY_CHECKOUT_ENABLED:'true',OKADO_LOYALTY_APPLE_WALLET_ENABLED:'true',OKADO_LOYALTY_GOOGLE_WALLET_ENABLED:'true',OKADO_LOYALTY_WALLET_SYNC_ENABLED:'true'},scheduled=[],google={synthetic:true},providers=[];
- let runs=0,fail=false,denied=false;
+ let runs=0,fail=false,denied=false,schedulerUnavailable=false;
  const api=load('../app/api/loyalty/checkout/route.ts',{
-  'next/server':{NextResponse:require('next/server').NextResponse,after:fn=>scheduled.push(fn)},
+  'next/server':{NextResponse:require('next/server').NextResponse,after:fn=>{if(schedulerUnavailable)throw Error('unavailable');scheduled.push(fn);}},
   '@/lib/google-wallet-checkout-server':{beginGoogleCheckoutForSession:async()=>({status:'denied'})},
   '@/lib/loyalty-request':load('./loyalty-request.ts',{},env),'@/lib/loyalty-identity-server':{loyaltyEnabled:()=>true},
   '@/lib/loyalty-identity-crypto':{digestLoyaltySessionToken:()=> 'f'.repeat(64)},
@@ -102,7 +102,10 @@ test('confirmed checkout mutations wake the durable queue only after the respons
  assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,200);assert.equal(scheduled.length,1);assert.equal(runs,0);
  fail=true;await scheduled.shift()();assert.equal(runs,1);fail=false;
  assert.equal((await api.POST(request({operation:'stamp',token:wallet,actionId:id}))).status,200);assert.equal(scheduled.length,1);await scheduled.shift()();assert.equal(runs,2);assert.equal(providers[0],google);assert.equal(providers[1],google);
- env.OKADO_LOYALTY_GOOGLE_WALLET_ENABLED='false';assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,200);await scheduled.shift()();assert.equal(providers[2],undefined);
+ const reward='22222222-2222-4222-8222-222222222222';
+ assert.equal((await api.POST(request({operation:'redeem',token:web,actionId:id,rewardId:reward}))).status,200);assert.equal(scheduled.length,1);await scheduled.shift()();assert.equal(runs,3);
+ schedulerUnavailable=true;assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,200);assert.equal(scheduled.length,0);schedulerUnavailable=false;
+ env.OKADO_LOYALTY_GOOGLE_WALLET_ENABLED='false';assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,200);await scheduled.shift()();assert.equal(providers[3],undefined);
  env.OKADO_LOYALTY_WALLET_SYNC_ENABLED='false';assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,200);assert.equal(scheduled.length,0);
 });
 
