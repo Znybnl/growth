@@ -145,6 +145,8 @@ try {
  const fixtureModule={exports:{}},afterCallbacks=[]; let wakeCount=0;
  const deps={
   'next/server':{NextResponse:{json:(body,options)=>Response.json(body,options)},after:callback=>afterCallbacks.push(callback)},
+  '@/lib/google-wallet-checkout-server':{beginGoogleCheckoutForSession:async()=>({status:'denied'})},
+  '@/lib/google-wallet-sync-server':{optionalGoogleWalletSyncTransport:()=>undefined},
   '@/lib/wallet-sync-scheduler-server':{runQueuedWalletSynchronization:async()=>{wakeCount++;}},
   '@/lib/loyalty-request':{readLoyaltyJson:request=>request.json()},
   '@/lib/loyalty-identity-server':{loyaltyEnabled:()=>true},

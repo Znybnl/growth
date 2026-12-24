@@ -12,6 +12,7 @@ registerHooks({
     if(name==="@/lib/reward-email")return {url:"data:text/javascript,export const sendRewardEmail=async()=>{throw Error('Unexpected participant email')}",shortCircuit:true};
     if(name==="@/lib/merchant-image-storage")return {url:"data:text/javascript,export const purgeUnreferencedMerchantImages=async()=>0",shortCircuit:true};
     if(name==="@/lib/support-log")return {url:"data:text/javascript,export const logSupportEvent=(...args)=>globalThis.__notifyTest.logs.push(args)",shortCircuit:true};
+    if(name==="@/lib/google-wallet-sync-server")return {url:"data:text/javascript,export const optionalGoogleWalletSyncTransport=()=>undefined",shortCircuit:true};
     if(name==="@/lib/wallet-sync-scheduler-server")return {url:"data:text/javascript,export const runScheduledWalletSynchronization=async()=>{throw Error('Unexpected Wallet synchronization')}",shortCircuit:true};
     if(name==="resend")return {url:"data:text/javascript,export class Resend {constructor(){this.emails={send:async (...args)=>{globalThis.__notifyTest.sends.push(args);if(globalThis.__notifyTest.fail)throw Error('secret@example.test');return {data:{id:'sent-demo'}}}}}}",shortCircuit:true};
     if(name.startsWith("@/"))return next(new URL(name.slice(2)+".ts",source).href,context);
