@@ -28,9 +28,36 @@ type LoadedQr = { templateId: VisualSupportTemplateId; primaryColor: string; sec
 type ModelQr = { dataUrl?: string; whiteDataUrl?: string; giftDataUrl?: string; botanicalDataUrl?: string; eleganceDataUrl?: string; ticketDataUrl?: string; basicDataUrl?: string; error?: boolean };
 type LoadedLogo = { imageUrl: string; dataUrl?: string; error?: string };
 type LoadedFlyerImage = { imageUrl: string; dataUrl?: string; error?: string };
-type AssetFailure = { format: VisualSupportFormat; message: string };
+type AssetFailures = Partial<Record<VisualSupportFormat, Partial<Record<VisualSupportTemplateId, string>>>>;
 type QrFailure = { templateId: VisualSupportTemplateId; primaryColor: string; secondaryColor: string; message: string };
 type RenderFailure = { svg: string; message: string };
+
+async function loadTemplateAsset(path: string): Promise<string> {
+  try {
+    const response = await fetch(path, { cache: "force-cache" });
+    if (!response.ok) throw new Error("Échec du chargement");
+    return await response.text();
+  } catch {
+    // Certains réseaux interrompent les grandes réponses : récupérer le fichier par blocs.
+    const chunkSize = 32768;
+    let offset = 0;
+    let total = Infinity;
+    const decoder = new TextDecoder();
+    let result = "";
+    while (offset < total) {
+      const response = await fetch(path, { headers: { Range: `bytes=${offset}-${offset + chunkSize - 1}` }, cache: "no-store" });
+      if (response.status !== 206) throw new Error("Le modèle n’a pas pu être chargé. Vérifiez votre connexion et réessayez.");
+      const range = response.headers.get("Content-Range")?.match(/^bytes (\d+)-(\d+)\/(\d+)$/);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (!range || Number(range[1]) !== offset || Number(range[2]) !== offset + bytes.length - 1 || !bytes.length) throw new Error("Le modèle n’a pas pu être chargé. Vérifiez votre connexion et réessayez.");
+      total = Number(range[3]);
+      if (!Number.isSafeInteger(total) || total > 10_000_000 || offset + bytes.length > total) throw new Error("Le modèle reçu est invalide.");
+      offset += bytes.length;
+      result += decoder.decode(bytes, { stream: offset < total });
+    }
+    return result;
+  }
+}
 
 async function renderSvgAsPng(svg: string, width: number, height: number) {
   const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
@@ -87,7 +114,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     () => normalizeCampaignVisualSupports(campaign.presentation.visualSupports),
   );
   const [loadedAssets, setLoadedAssets] = useState<LoadedAssets>({});
-  const [assetError, setAssetError] = useState<AssetFailure | null>(null);
+  const [assetErrors, setAssetErrors] = useState<AssetFailures>({});
   const [loadedQr, setLoadedQr] = useState<LoadedQr | null>(null);
   const [modelQr, setModelQr] = useState<ModelQr | null>(null);
   const [qrError, setQrError] = useState<QrFailure | null>(null);
@@ -120,7 +147,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const qrDataUrl = loadedQr?.templateId === settings.templateId && loadedQr.primaryColor === settings.primaryColor && loadedQr.secondaryColor === settings.secondaryColor
     ? loadedQr.dataUrl
     : undefined;
-  const assetErrorMessage = assetError?.format === format ? assetError.message : null;
+  const assetErrorMessage = assetErrors[format]?.[selectedTemplate.id] ?? null;
   const qrErrorMessage = qrError?.templateId === settings.templateId && qrError.primaryColor === settings.primaryColor && qrError.secondaryColor === settings.secondaryColor
     ? qrError.message
     : null;
@@ -192,23 +219,15 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
 
   useEffect(() => {
     let active = true;
-    void Promise.all(templates.map(async (template) => {
-      const response = await fetch(template.assetPath, { cache: "force-cache" });
-      if (!response.ok) throw new Error("Le modèle PLV n’a pas pu être chargé.");
-      return [template.id, await response.text()] as const;
-    }))
-      .then((assets) => {
-        if (active) {
-          setLoadedAssets((current) => ({ ...current, [format]: Object.fromEntries(assets) }));
-          setAssetError(null);
-        }
-      })
-      .catch((error: unknown) => {
-        if (active) setAssetError({
-          format,
-          message: error instanceof Error ? error.message : "Le modèle PLV n’a pas pu être chargé.",
-        });
+    for (const template of templates) {
+      void loadTemplateAsset(template.assetPath).then((asset) => {
+        if (!active) return;
+        setLoadedAssets((current) => ({ ...current, [format]: { ...current[format], [template.id]: asset } }));
+        setAssetErrors((current) => ({ ...current, [format]: { ...current[format], [template.id]: undefined } }));
+      }).catch(() => {
+        if (active) setAssetErrors((current) => ({ ...current, [format]: { ...current[format], [template.id]: "Le modèle n’a pas pu être chargé. Vérifiez votre connexion et réessayez." } }));
       });
+    }
     return () => { active = false; };
   }, [format, templates]);
 
@@ -468,7 +487,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       className={buttonClass}
     >
       {selected ? <span className="absolute right-2 top-2 z-10 inline-flex size-8 items-center justify-center rounded-full bg-aubergine text-white shadow-sm"><Check size={17} aria-hidden="true" /></span> : null}
-      {modelPreviewSource ? <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className={imageClass} /> : <span className="flex h-32 w-24 items-center justify-center text-xs text-ash" role={modelQr?.error || assetErrorMessage ? "alert" : "status"}>{modelQr?.error || assetErrorMessage ? "Modèle indisponible" : "Chargement…"}</span>}
+      {modelPreviewSource ? <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className={imageClass} /> : <span className="flex h-32 w-24 items-center justify-center text-xs text-ash" role={modelQr?.error || assetErrors[format]?.[template.id] ? "alert" : "status"}>{modelQr?.error || assetErrors[format]?.[template.id] ? "Modèle indisponible" : "Chargement…"}</span>}
     </button>;
   }
 
