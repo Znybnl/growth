@@ -150,17 +150,17 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
     await finalCta.getByRole("link", { name: "Tester un jeu" }).click();
     await expect(page).toHaveURL(/#demo$/);
 
-    const economicsBoxes = await economics.locator(":scope > div > div > section").evaluateAll(sections => sections.map(section => {
+    const economicsBoxes = await economics.locator(':scope > div > div > [data-testid="localized-offer"], :scope > div > div > section').evaluateAll(sections => sections.map(section => {
       const { x, y, width: boxWidth, height: boxHeight } = section.getBoundingClientRect();
       return { x, y, width: boxWidth, height: boxHeight };
     }));
     expect(economicsBoxes).toHaveLength(2);
     if (width > 960) {
-      expect(economicsBoxes[1].x + economicsBoxes[1].width).toBeLessThanOrEqual(economicsBoxes[0].x + 1);
+      expect(economicsBoxes[0].x + economicsBoxes[0].width).toBeLessThanOrEqual(economicsBoxes[1].x + 1);
       expect(economicsBoxes[1].y).toBeLessThan(economicsBoxes[0].y + economicsBoxes[0].height);
       expect(economicsBoxes[0].y).toBeLessThan(economicsBoxes[1].y + economicsBoxes[1].height);
     } else {
-      expect(economicsBoxes[0].y).toBeGreaterThan(economicsBoxes[1].y + economicsBoxes[1].height - 1);
+      expect(economicsBoxes[1].y).toBeGreaterThan(economicsBoxes[0].y + economicsBoxes[0].height - 1);
     }
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

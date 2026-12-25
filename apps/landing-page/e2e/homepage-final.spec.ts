@@ -199,7 +199,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await demo.getByRole("button", { name: "Roue de la fortune", exact: true }).click();
   await expect(scratch).toHaveAttribute("aria-pressed", "false");
 
-  const simulator = page.getByRole("region", { name: /rentable pour vous/ });
+  const simulator = page.getByRole("region", { name: /Combien de ventes pour couvrir Okado/ });
   const result = simulator.locator("output");
   const includedOffer = page.locator('#tarifs [data-testid="localized-offer"]');
   const includedOfferContrast = await includedOffer.evaluate(card => {
@@ -266,8 +266,8 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
 
   const canadaPage = await context.newPage();
   await canadaPage.goto("/?country=CA");
-  const canadaSimulator = canadaPage.getByRole("region", { name: /rentable pour vous/ });
-  await expect(canadaPage.getByText("CAD / mois")).toBeVisible();
+  const canadaSimulator = canadaPage.getByRole("region", { name: /Combien de ventes pour couvrir Okado/ });
+  await expect(canadaPage.getByTestId("localized-offer").getByText("CAD par mois,", { exact: false })).toBeVisible();
   await expect(canadaPage.getByText("Prix affiché pour le Canada. Taxes calculées au moment de la facturation.")).toBeVisible();
   await expect(canadaSimulator.getByText("Abonnement Canada · 29 $ CAD par mois. Taxes calculées au moment de la facturation.")).toBeVisible();
   const canadaBasket = canadaSimulator.getByRole("spinbutton", { name: "Panier moyen (CAD)" });

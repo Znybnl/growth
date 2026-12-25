@@ -18,6 +18,8 @@ Mesures relevées en pixels dans Chromium, largeur × hauteur (le cadre de navig
 | Première photo cadeau | 368 × 428 | 364 × 423 | 287 × 256 | 287 × 256 |
 | Rail des modèles | 1280 × 656 | 1280 × 656 | 390 × 553 | 390 × 559 |
 | Panneau avis Google | 1239 × 697 | 1239 × 738 | 366 × 1247 | 366 × 1298 |
+| Panneau tarif | 1239 × 819 | 1239 × 815 | 366 × 1714 | 366 × 1697 |
+| Carte du simulateur | 543 × 577 | 543 × 568 | 326 × 807 | 326 × 803 |
 
 La scène mobile est volontairement plus haute pour les deux choix de mécanique supplémentaires. Les hauteurs des éléments textuels et le panneau Google restent dépendants du contenu et des polices ; les chiffres ci-dessus décrivent les écarts observés, sans prétendre couvrir toutes les largeurs.
 
@@ -62,8 +64,8 @@ La scène mobile est volontairement plus haute pour les deux choix de mécanique
 
 ### Tarif et simulateur
 
-- Le panneau reprend la disposition prix/simulateur, mais ses dimensions, ses libellés, les informations complémentaires et l’appel à l’action ne sont pas identiques. Le prix reste localisé France/Canada ; les taxes et conditions existantes sont conservées.
-- Les bornes, pas, validations, erreurs, libellés accessibles, explications et calcul du simulateur sont ceux du site. La maquette présente des curseurs et une restitution plus simples ; le site ajoute le détail de marge, des avertissements et un bouton d’essai.
+- Le panneau, le grand prix, les cinq avantages, les actions et la carte blanche du simulateur reprennent la composition et les libellés français de la maquette. Le prix et les mentions restent localisés France/Canada ; la maquette illustre uniquement la France. De légères différences de police, d’icônes et de dimension peuvent subsister selon le navigateur.
+- Les bornes, pas, validations, messages d’erreur et calcul du simulateur restent ceux du produit. Les plages des curseurs sont respectivement 0–300, 0–100, 0–100 et 0–1000, contre 1–200, 1–100, 0–50 et 0–200 dans la maquette. Le calcul conserve sa précision existante ; la maquette arrondit la marge au centime avant de calculer le seuil. Les champs et leurs erreurs conservent leurs libellés accessibles.
 
 ### FAQ, appel final et pied de page
 
@@ -73,4 +75,4 @@ La scène mobile est volontairement plus haute pour les deux choix de mécanique
 
 ## Vérification
 
-Le lint et le build de `@okado/landing-page`, la vérification des sources et le contrôle de cohérence du catalogue passent. Les contrôles de composition du Quality Gate ont obtenu 14 succès ; les contrôles démo, consentement et performance ont obtenu 34 succès et 2 tests ignorés, puis les quatre cas corrigés ont été rejoués avec succès. Les essais complémentaires ont obtenu 16 succès et un test ignoré ; les deux tests ciblés de télémétrie passent. Les [captures](evidence/1080), notamment les fichiers `audit-*`, montrent les sections, les six combinaisons et les états de gain et d’e-mail. Le Quality Gate distant doit être vérifié sur la PR avant validation. Aucun merge ni déploiement n’est effectué sans validation du propriétaire.
+Le lint et le build de `@okado/landing-page`, la vérification des sources et le contrôle de cohérence du catalogue passent. Les contrôles de composition du Quality Gate ont obtenu 14 succès ; les contrôles démo, consentement et performance ont obtenu 34 succès et 2 tests ignorés, puis les quatre cas corrigés ont été rejoués avec succès. Les essais complémentaires ont obtenu 16 succès et un test ignoré ; les deux tests ciblés de télémétrie passent. Pour la reprise du tarif, la recette de l’accueil, la matrice responsive et les contrôles de calcul France/Canada, de saisie et de tactile passent. Les [captures](evidence/1080), notamment les fichiers `audit-*` et `tarif-refait-*`, montrent les sections, les six combinaisons, les états du simulateur et les états de gain et d’e-mail. Le Quality Gate distant doit être vérifié sur la PR avant validation. Aucun merge ni déploiement n’est effectué sans validation du propriétaire.

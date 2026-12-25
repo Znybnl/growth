@@ -5,8 +5,9 @@ import Link from "next/link";
 import { APP_URL } from "@/lib/site";
 import { canadaMonthlyPrice, franceMonthlyPrice } from "@/lib/marketing-prices";
 import { PrimaryButton } from "./primary-button";
-import { LocalizedPrice, useMarketCountry } from "./localized-price";
+import { useMarketCountry } from "./localized-price";
 import styles from "./showcase.module.css";
+import pricing from "./homepage-pricing.module.css";
 
 const fields = [
   { name: "basket", value: "35", max: 300, step: 0.01 },
@@ -67,6 +68,47 @@ export function BreakEven({ simulatorOnly = false }: { simulatorOnly?: boolean }
     const value = values[index];
     const parsed = Number(value);
     return value === "" || !Number.isFinite(parsed) || parsed < 0 || (fields[index].name === "rate" && parsed > 100);
+  }
+
+  if (!simulatorOnly) {
+    const labels = isCanada
+      ? ["Panier moyen", "Taux de marge", "Coût du cadeau par achat", "Autres coûts mensuels"]
+      : ["Panier moyen HT", "Taux de marge", "Coût du cadeau par achat", "Autres coûts mensuels"];
+    const validResult = valid && margin > 0 && Number.isSafeInteger(purchases);
+    return <section id="tarifs" className={pricing.section} aria-labelledby="homepage-pricing-title">
+      <div className={pricing.panel}><div className={pricing.grid}>
+        <div className={pricing.offer} data-testid="localized-offer">
+          <h2 id="homepage-pricing-title"><span>Une offre simple.</span>{" "}<span>Des coûts explicites.</span></h2>
+          <h3 className={pricing.srOnly}>Tous les outils pour lancer votre jeu.</h3>
+          <p className={pricing.price}><strong>{monthlyPrice} {isCanada ? "$" : "€"}</strong><span>{isCanada ? "CAD par mois," : "HT par mois,"}{" "}<br />sans engagement</span></p>
+          <p className={pricing.offerText}>{isCanada ? "Prix affiché pour le Canada. Taxes calculées au moment de la facturation. Les 30 premiers jours sont gratuits, sans carte bancaire." : "Soit 24 € TTC en France, avec une TVA à 20 %. Les 30 premiers jours sont gratuits, sans carte bancaire."}</p>
+          <ul className={pricing.includedList}>{["Roue et ticket à gratter personnalisables", "Jeux et participations illimités", "Affiches A4, A5 et QR code", "Lien vers votre fiche Google et vos réseaux", "E-mails de gain, suivi des retraits, export CSV"].map(item => <li key={item}>{item}</li>)}</ul>
+          <div className={pricing.actions}><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="pricing" className={pricing.primary}>Commencer mes 30 jours gratuits</PrimaryButton><Link href="/tarifs" className={pricing.conditions}>Voir les conditions <span aria-hidden="true">→</span></Link></div>
+          <p className={pricing.offerNote}>Les lots et l’impression de vos supports restent à votre charge.</p>
+        </div>
+        <section className={pricing.simulator} aria-labelledby="homepage-simulator-title">
+          <h3 id="homepage-simulator-title">Combien de ventes pour couvrir Okado ?</h3>
+          <span id="homepage-result-label" className={pricing.srOnly}>Votre seuil de rentabilité estimé</span>
+          <output className={pricing.result} aria-labelledby="homepage-result-label" aria-live="polite" aria-atomic="true">
+            {validResult ? <><span className={pricing.value} data-testid="break-even-value">{purchaseCount}</span><span className={pricing.resultText}><span data-testid="break-even-unit">{purchaseUnit} par mois</span> pour couvrir vos coûts</span></> : <span className={pricing.error} data-testid="break-even-error">{resultError}</span>}
+          </output>
+          <div className={pricing.fields}>{localizedFields.map((field, index) => {
+            const parsed = Number(values[index]);
+            const sliderValue = values[index] !== "" && Number.isFinite(parsed) ? Math.min(field.max, Math.max(0, parsed)) : Number(field.value);
+            return <div key={field.name} className={pricing.field}>
+              <label htmlFor={`calc-${field.name}`}>{labels[index]}</label>
+              <div className={pricing.control}>
+                <input type="range" min={0} max={field.max} step={field.step} value={sliderValue} aria-label={`Ajuster visuellement ${field.label.toLowerCase()}`} aria-valuetext={displayRangeValue(values[index], field.max, field.unit, Number(field.value))} onChange={event => updateValue(index, event.currentTarget.value)} />
+                <div className={pricing.number}><input id={`calc-${field.name}`} type="number" min={0} max={field.name === "rate" ? field.max : undefined} step="any" value={values[index]} aria-label={field.label} aria-invalid={fieldHasError(index) || undefined} aria-describedby={fieldHasError(index) ? `calc-${field.name}-error` : undefined} onChange={event => updateValue(index, event.currentTarget.value)} /><span aria-hidden="true">{field.unit}</span></div>
+              </div>
+              <p id={`calc-${field.name}-error`} className={pricing.fieldError} hidden={!fieldHasError(index)}>{field.name === "rate" ? "Saisissez un taux entre 0 et 100 %." : "Saisissez une valeur numérique supérieure ou égale à zéro."}</p>
+            </div>;
+          })}</div>
+          {valid && <p className={pricing.detail}>{money.format(margin)} de marge par achat, cadeau déduit, pour {money.format(monthlyCosts)} de coûts mensuels.</p>}
+          <p className={pricing.note}>{isCanada ? `Abonnement Canada · ${monthlyPrice} $ CAD par mois. Taxes calculées au moment de la facturation. ` : `Simulation indicative sur la base de l’abonnement France, ${monthlyPrice} € HT par mois. `}Elle ne garantit aucun résultat. Comptez uniquement les achats réellement supplémentaires, et ajoutez l’impression et les cadeaux remis sans achat.</p>
+        </section>
+      </div></div>
+    </section>;
   }
 
   return (
@@ -144,14 +186,6 @@ export function BreakEven({ simulatorOnly = false }: { simulatorOnly?: boolean }
             </div>
           </section>
 
-          {!simulatorOnly && <section className={styles.priceCard} data-testid="localized-offer" aria-labelledby="price-title">
-            <p className={styles.priceEyebrow}>Okado Pro</p>
-            <h3 id="price-title">Tous les outils pour lancer votre jeu.</h3>
-            <LocalizedPrice inverse />
-            <div className={styles.priceAction}><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="pricing" className={styles.pricePrimary}>Essayer gratuitement</PrimaryButton></div>
-            <Link href="/tarifs" className={styles.priceDetails}>Voir tous les tarifs et conditions</Link>
-            <ul className={styles.includedList}>{["Roue et ticket à gratter personnalisables", "Jeux et participations illimités, affiches A4/A5 et QR", "E-mails de gain, suivi des retraits et export CSV", "30 jours sans carte, puis sans engagement", "Les lots et l’impression de vos supports restent à votre charge."].map(item => <li key={item}>{item}</li>)}</ul>
-          </section>}
         </div>
       </div>
     </section>

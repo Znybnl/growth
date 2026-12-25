@@ -164,3 +164,36 @@ test("les cartes cadeaux mobiles gardent leurs textes alignés sur les images", 
   expect(Math.abs(image!.x - copy!.x)).toBeLessThan(2);
   expect(Math.abs(image!.width - copy!.width)).toBeLessThan(2);
 });
+
+test("le tarif reprend les deux panneaux de la maquette et reste utilisable", async ({ page }, info) => {
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/?country=FR#tarifs");
+    const section = page.locator("#tarifs");
+    const offer = section.getByTestId("localized-offer");
+    const calculator = section.getByRole("region", { name: "Combien de ventes pour couvrir Okado ?" });
+    await expect(offer).toContainText("Les 30 premiers jours sont gratuits, sans carte bancaire.");
+    await expect(offer.locator("li")).toHaveCount(5);
+    await calculator.getByRole("spinbutton", { name: "Panier moyen HT (€)" }).fill("35");
+    await expect(calculator.getByTestId("break-even-value")).toHaveText("2");
+    const boxes = await section.evaluate(root => {
+      const offer = root.querySelector('[data-testid="localized-offer"]')!.getBoundingClientRect();
+      const calculator = root.querySelector('[aria-labelledby="homepage-simulator-title"]')!.getBoundingClientRect();
+      return { offer: { x: offer.x, y: offer.y, width: offer.width, height: offer.height }, calculator: { x: calculator.x, y: calculator.y } };
+    });
+    if (viewport.width > 960) expect(boxes.offer.x + boxes.offer.width).toBeLessThanOrEqual(boxes.calculator.x);
+    else expect(boxes.calculator.y).toBeGreaterThanOrEqual(boxes.offer.y + boxes.offer.height);
+    await calculator.getByRole("spinbutton", { name: "Panier moyen HT (€)" }).fill("40");
+    await expect(calculator.getByTestId("break-even-value")).toHaveText("1");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+    await section.screenshot({ path: info.outputPath(`tarif-${viewport.width}x${viewport.height}.png`), animations: "disabled" });
+  }
+});
+
+test("le simulateur de la page tarifs conserve son fonctionnement", async ({ page }) => {
+  await page.goto("/tarifs?country=FR#simulateur");
+  const simulator = page.locator("#simulateur");
+  await expect(simulator.getByTestId("break-even-value")).toHaveText("2");
+  await simulator.getByRole("spinbutton", { name: "Panier moyen HT (€)" }).fill("40");
+  await expect(simulator.getByTestId("break-even-value")).toHaveText("1");
+});

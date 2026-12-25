@@ -58,9 +58,9 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await expect(result).toHaveAttribute("aria-atomic", "true");
     await expect(result.getByTestId("break-even-value")).toHaveText("2");
     await expect(result.getByTestId("break-even-unit")).toHaveText("Achats supplémentaires par mois");
-    await expect(result.getByText("Pour couvrir vos coûts mensuels estimés.")).toBeVisible();
-    await expect(economics.getByRole("link", { name: /Essayer Okado gratuitement/ })).toHaveAttribute("href", "https://app.okado.app/inscription");
-    await expect(economics.getByRole("link", { name: /Essayer gratuitement/ })).toHaveAttribute("href", "https://app.okado.app/inscription");
+    await expect(result).toContainText("pour couvrir vos coûts");
+    await expect(economics.getByRole("link", { name: /Commencer mes 30 jours gratuits/ })).toHaveAttribute("href", "https://app.okado.app/inscription");
+    await expect(economics.getByRole("link", { name: /Voir les conditions/ })).toHaveAttribute("href", "/tarifs");
 
     const basket = economics.getByRole("spinbutton", { name: "Panier moyen HT (€)" });
     const rate = economics.getByRole("spinbutton", { name: "Taux de marge (%)" });
@@ -112,9 +112,9 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await expect(result.getByTestId("break-even-value")).toHaveText("2");
     await page.goto("/?country=FR#tarifs");
     await expect(economics).toContainText("20 €");
-    await expect(economics).toContainText("24,00 € TTC en France avec TVA à 20 %.");
+    await expect(economics).toContainText("24 € TTC en France, avec une TVA à 20 %.");
     await expect(economics.getByRole("spinbutton", { name: "Panier moyen HT (€)" })).toBeVisible();
-    await expect(economics).toContainText("Abonnement France · 20 € HT par mois.");
+    await expect(economics).toContainText("Simulation indicative sur la base de l’abonnement France, 20 € HT par mois.");
 
     await page.addScriptTag({ content: axe.source });
     const accessibility = await page.evaluate(async () => {
@@ -133,8 +133,8 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
       await page.evaluate(() => window.scrollTo(0, document.querySelector("#tarifs")!.getBoundingClientRect().top + window.scrollY));
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `débordement global à ${width}px`).toBeLessThanOrEqual(width);
       const numberFontSize = Number.parseFloat(await result.getByTestId("break-even-value").evaluate(element => getComputedStyle(element).fontSize));
-      expect(numberFontSize, `taille du nombre calculé à ${width}px`).toBeGreaterThanOrEqual(width <= 600 ? 48 : 64);
-      expect(numberFontSize, `taille du nombre calculé à ${width}px`).toBeLessThanOrEqual(width <= 600 ? 64 : 96);
+      expect(numberFontSize, `taille du nombre calculé à ${width}px`).toBeGreaterThanOrEqual(76);
+      expect(numberFontSize, `taille du nombre calculé à ${width}px`).toBeLessThanOrEqual(116);
       await economics.screenshot({ path: testInfo.outputPath(`pricing-${width}.png`), animations: "disabled" });
     }
   });
