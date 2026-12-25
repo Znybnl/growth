@@ -13,11 +13,11 @@ test("Étapes et avis : contenu, images et accessibilité responsive", async ({ 
   const reviews = page.locator("#avis-google");
   await expect(steps.getByRole("heading", { level: 2 })).toHaveText("Votre premier jeu en quatre étapes.");
   await expect(steps.locator("ol > li")).toHaveCount(4);
-  await expect(steps.locator("ol > li h3")).toHaveText(["Créez votre jeu", "Affichez votre QR code", "Vos clients jouent", "Donnez-leur envie de revenir"]);
-  await expect(steps).toContainText("valide la remise avec son PIN");
+  await expect(steps.locator("ol > li h3")).toHaveText(["Créez votre jeu", "Affichez le QR code", "Vos clients jouent", "Ils reviennent chercher leur cadeau"]);
+  await expect(steps).toContainText("valide avec son PIN");
   await expect(steps.getByRole("link", { name: /Découvrir les affiches et QR/ })).toHaveAttribute("href", "/affiches-qr-code");
   await expect(steps.getByRole("link", { name: /Créer mon premier jeu/ })).toHaveAttribute("href", "https://app.okado.app/inscription");
-  await expect(reviews).toContainText("Aucun avantage n’est offert en échange d’un avis");
+  await expect(reviews).toContainText("L’avis est facultatif. Il ne change ni le jeu, ni le cadeau.");
   await expect(reviews.getByRole("heading", { level: 2 })).toBeVisible();
   for (const [width, height] of [[1920,1080],[1440,900],[1280,720],[1280,600],[1024,900],[768,1024],[390,844],[320,844]]) {
     await page.setViewportSize({ width, height });

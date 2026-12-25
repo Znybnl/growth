@@ -29,14 +29,15 @@ export const metadata = pageMetadata("/", "Jeux par QR code pour commerces : rou
 
 const faqs = [
   { question: "Comment mettre en place mon premier jeu\u202F?", answer: "Choisissez une roue ou un ticket à gratter, personnalisez le modèle et ajoutez vos lots. Testez le parcours en prévisualisation, puis publiez et affichez votre QR code. Vous n’avez pas besoin de développer une application." },
-  { question: "Combien coûte Okado ?", answer: `En France, Okado Pro coûte ${franceMonthlyPrice} € HT par mois. Au Canada, il coûte ${canadaMonthlyPrice} $ CAD par mois, avec les taxes calculées au moment de la facturation. Dans les deux cas, sans engagement. Les lots et l’impression restent à votre charge.` },
   { question: "Puis-je arrêter après mon essai ?", answer: "L’essai dure 30 jours, sans carte bancaire. Un abonnement est nécessaire pour poursuivre l’exploitation après l’essai. L’offre est sans engagement ; les lots restent à votre charge." },
-  accountConnectionFaq,
-  { question: "Quels cadeaux puis-je proposer ?", answer: "Une prestation, un complément de soin, un café, un produit découverte ou une remise sur une prochaine visite. La bibliothèque propose des idées ; vous adaptez les lots, leurs stocks et leurs conditions à votre établissement." },
   { question: "Combien vont me coûter les lots ?", answer: "Les lots restent à votre charge. Vous renseignez leur coût estimé, leurs probabilités et leurs stocks. Les suggestions sont modifiables : choisissez des cadeaux compatibles avec votre coût réel et votre capacité à les remettre." },
   { question: "Le joueur a-t-il besoin d’une application ou d’un compte ?", answer: "Non. Le QR code ouvre le jeu dans le navigateur du téléphone. La collecte d’e-mail avant le jeu est optionnelle ; sinon les coordonnées nécessaires sont demandées au gagnant pour lui transmettre son gain." },
   { question: "Comment mes clients récupèrent-ils leur gain ?", answer: "Le gagnant reçoit son gain par e-mail. Dans votre établissement, l’équipe ouvre son QR individuel, vérifie les dates et conditions, puis valide le retrait avec le PIN. Un gain déjà retiré ne peut pas être remis une deuxième fois." },
+  { question: "Ai-je le droit de demander un avis Google ?", answer: "Oui. Google vous autorise à inviter vos clients à donner leur avis, par un lien ou un QR code. Il interdit d’offrir un avantage en échange, ou de ne solliciter que les avis positifs. Dans Okado, publier un avis reste facultatif et ne change ni la participation, ni le gain." },
   { question: "Puis-je utiliser Okado sans demander d’avis Google ?", answer: "Oui. Vous pouvez créer un jeu sans action Google. " + reviewIndependence + " Un clic vers Google ne prouve pas qu’un avis a été publié." },
+  { question: "Combien coûte Okado ?", answer: `En France, Okado Pro coûte ${franceMonthlyPrice} € HT par mois. Au Canada, il coûte ${canadaMonthlyPrice} $ CAD par mois, avec les taxes calculées au moment de la facturation. Dans les deux cas, sans engagement. Les lots et l’impression restent à votre charge.` },
+  accountConnectionFaq,
+  { question: "Quels cadeaux puis-je proposer ?", answer: "Une prestation, un complément de soin, un café, un produit découverte ou une remise sur une prochaine visite. La bibliothèque propose des idées ; vous adaptez les lots, leurs stocks et leurs conditions à votre établissement." },
   { question: "Quelles actions puis-je proposer à mes clients ?", answer: "Vous pouvez proposer des liens vers Google, Instagram, Facebook, Tripadvisor, TikTok, votre site web ou un lien personnalisé. Le marchand peut choisir de demander un clic vers Google avant de jouer ; publier un avis ou s’abonner reste facultatif." },
   { question: "Puis-je relancer un gagnant ?", answer: "Oui, vous pouvez activer une relance automatique par e-mail avant expiration pour les gains éligibles non retirés et choisir le délai. Cette relance de service est distincte de la prospection marketing, soumise à un accord distinct et facultatif." },
   { question: "Comment suivre mes lots et mes résultats ?", answer: "Vous configurez les probabilités, stocks et coûts estimés de vos lots et consultez les résultats actualisés à l’ouverture de votre espace marchand. Vous pouvez activer par e-mail une notification à chaque gain et des récapitulatifs quotidiens, hebdomadaires ou mensuels." },
@@ -60,7 +61,7 @@ export default function IndexPage() {
         <div className={styles.faqHeading}>
           <p className={styles.faqEyebrow}>Vos questions</p>
           <h2 id="faq-title" className={styles.faqTitle}>Tout savoir avant de vous lancer.</h2>
-          <p className={styles.faqIntro}>Les repères utiles avant de créer votre première animation.</p>
+          <p className={styles.faqIntro}>Une autre question ? Écrivez-nous à <a href="mailto:contact@okado.app">contact@okado.app</a>.</p>
         </div>
         <div className={styles.faqContent}>
           <div className={styles.faqList}>

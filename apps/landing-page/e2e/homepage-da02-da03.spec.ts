@@ -30,7 +30,7 @@ test("DA-02/DA-03 : Header et hero restent utilisables aux largeurs cibles", asy
     const scene = hero.locator("[class*=homeExperience]");
     await expect(heading).toContainText("Donnez-leur envie de revenir.");
     await expect(heading).toHaveCSS("font-family", /manrope/i);
-    await expect(scene).toHaveCSS("background-image", /activity-restaurant-v2/);
+    await expect(scene).toHaveCSS("background-image", /scene-cafe/);
     await expect(hero.getByRole("link", { name: /Créer mon premier jeu/ })).toHaveAttribute("href", /app\.okado\.app\/inscription/);
     await expect(hero.getByRole("link", { name: /Tester un jeu/ })).toHaveAttribute("href", "#demo");
     const header = await page.locator("[data-site-header]").boundingBox();

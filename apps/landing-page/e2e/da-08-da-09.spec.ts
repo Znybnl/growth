@@ -20,7 +20,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
   await page.route(/https:\/\/[^/]*posthog\.com\//, route => route.abort());
   await page.goto("/");
 
-  await expect(page.locator("#demo [class*=homeExperience]")).toHaveCSS("background-image", /activity-restaurant-v2/);
+  await expect(page.locator("#demo [class*=homeExperience]")).toHaveCSS("background-image", /scene-cafe/);
 
   await page.getByText("Voir en détail les outils de l’espace marchand").click();
   const merchant = page.locator("#suivi-detail");
@@ -195,7 +195,7 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
       await expect(contactsIllustration).toBeVisible();
       const dashboardSource = await merchant.getByTestId("merchant-dashboard-illustration").evaluate(element => decodeURIComponent((element as HTMLImageElement).currentSrc));
       expect(dashboardSource, "l’illustration vectorielle est conservée à son ratio intégral sur mobile").toContain("dashboard-editorial-premium.svg");
-      expect(await page.locator('#fonctionnement [data-how-it-works-illustration="display-qr"]').evaluate(el => decodeURIComponent((el as HTMLImageElement).currentSrc))).toContain("benefit-animation-v4");
+      expect(await page.locator('#fonctionnement [data-how-it-works-illustration="display-qr"]').evaluate(el => decodeURIComponent((el as HTMLImageElement).currentSrc))).toContain("affiche-et-jeu");
       await expect(gifts.getByRole("region", { name: "Exemples de cadeaux selon votre activité" })).toHaveCSS("overflow-x", "auto");
     }
     if ([1440, 768, 390, 320].includes(width)) {

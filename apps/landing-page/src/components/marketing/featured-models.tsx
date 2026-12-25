@@ -30,7 +30,9 @@ export function FeaturedModels() {
     setIndex(next);
     captureMarketingEvent("marketing_cta_clicked", { cta: "browse_featured_models", location: "featured_models", variant: filter, destination: "/" });
     if (window.matchMedia("(max-width: 760px)").matches) {
-      list.current?.children[next]?.scrollIntoView({ block: "nearest", inline: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      const rail = list.current;
+      const card = rail?.children[next] as HTMLElement | undefined;
+      if (rail && card) rail.scrollTo({ left: rail.scrollLeft + card.getBoundingClientRect().left - rail.getBoundingClientRect().left - (rail.clientWidth - card.offsetWidth) / 2, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
   }
   function handleKeyDown(event: KeyboardEvent<HTMLUListElement>) {

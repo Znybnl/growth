@@ -15,7 +15,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     const images = cards.locator("img");
     await expect(images).toHaveCount(3);
     for (const [index, href] of ["/restaurants", "/instituts-beaute", "/boutiques-commerces"].entries()) {
-      await expect(cards.nth(index).getByRole("link", { name: /Idées pour votre activité/ })).toHaveAttribute("href", href);
+      await expect(cards.nth(index).getByRole("link", { name: ["Idées pour la restauration", "Idées pour les instituts", "Idées pour les boutiques"][index] })).toHaveAttribute("href", href);
       await expect(cards.nth(index).locator("li")).toHaveCount(3);
       await expect(images.nth(index)).toHaveAttribute("alt", /.+/);
     }
@@ -25,7 +25,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await expect(page.getByTestId("gift-suggestions-panel")).toContainText("Dessert offert");
     await selector.getByRole("button", { name: "Beauté" }).click();
     await expect(page.getByTestId("gift-suggestions-panel")).toContainText("French offerte");
-    await expect(page.locator("#avis-google")).toContainText("Aucun avantage n’est offert en échange d’un avis");
+    await expect(page.locator("#avis-google")).toContainText("L’avis est facultatif. Il ne change ni le jeu, ni le cadeau.");
     for (const width of [1920,1440,1280,1024,768,390,320]) {
       await page.setViewportSize({ width, height: width <= 600 ? 844 : 960 });
       for (const image of await images.all()) {
@@ -129,7 +129,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     for (const width of [1440, 768, 390, 320]) {
       await page.setViewportSize({ width, height: width <= 600 ? 844 : 900 });
       await page.evaluate(() => document.fonts.ready);
-      await expect(page.locator("#demo [class*=homeExperience]")).toHaveCSS("background-image", /activity-restaurant-v2/);
+      await expect(page.locator("#demo [class*=homeExperience]")).toHaveCSS("background-image", /scene-cafe/);
       await page.evaluate(() => window.scrollTo(0, document.querySelector("#tarifs")!.getBoundingClientRect().top + window.scrollY));
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `débordement global à ${width}px`).toBeLessThanOrEqual(width);
       const numberFontSize = Number.parseFloat(await result.getByTestId("break-even-value").evaluate(element => getComputedStyle(element).fontSize));

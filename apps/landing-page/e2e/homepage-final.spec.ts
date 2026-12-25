@@ -40,7 +40,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   expect(fontRequests.some(url => /manrope/i.test(url)), "Manrope reste la police de la homepage").toBe(true);
   const hero = page.locator("#hero");
   const demoSection = page.locator("#demo");
-  await expect(demoSection.locator("[class*=homeExperience]")).toHaveCSS("background-image", /activity-restaurant-v2/);
+  await expect(demoSection.locator("[class*=homeExperience]")).toHaveCSS("background-image", /scene-cafe/);
   await page.goto("/#demo-beauty");
   const beautyGame = page.locator('[data-testid="demo-game"][data-variant="beauty"]');
   await expect(beautyGame.getByTestId("demo-business")).toContainText("L’Institut");
@@ -54,7 +54,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     screen: getComputedStyle(element.querySelector('[data-testid="demo-screen"]')!).backgroundImage,
   }));
   expect(beautyWheelTheme).toMatchObject({ accent: "#b28a52", centerInk: "rgb(33, 19, 38)" });
-  expect(beautyWheelTheme.screen).toContain("catalog-beauty-botanical");
+  expect(beautyWheelTheme.screen).toContain("botanical");
   await page.goto("/#demo-restaurant");
   const restaurantGame = page.locator('[data-testid="demo-game"][data-variant="restaurant"]');
   await expect(restaurantGame.getByTestId("demo-business")).toContainText("Au Café");
@@ -66,7 +66,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     screen: getComputedStyle(element.querySelector('[data-testid="demo-screen"]')!).backgroundImage,
   }));
   expect(restaurantWheelTheme).toMatchObject({ accent: "#a75442", centerInk: "rgb(255, 247, 233)" });
-  expect(restaurantWheelTheme.screen).toContain("cafe-orange-espresso");
+  expect(restaurantWheelTheme.screen).toContain("au-cafe-espresso-orange");
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const heroTitle = hero.locator("h1");
@@ -84,10 +84,10 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   ]);
   expect(heroPalette).toBe("#6c00f6");
   expect(heroButtonColor).toBe(navigationButtonColor);
-  await expect(hero.locator("[class*=homeExperience]")).toHaveCSS("background-image", /activity-restaurant-v2/);
+  await expect(hero.locator("[class*=homeExperience]")).toHaveCSS("background-image", /scene-cafe/);
   const heroTitleFont = await heroTitle.evaluate(element => getComputedStyle(element).fontFamily);
   expect(heroTitleFont).toMatch(/manrope/i);
-  await expect(page.locator("#fonctionnement [data-how-it-works-illustration=customer-plays]")).toHaveAttribute("src", /hero-header-2/);
+  await expect(page.locator("#fonctionnement [data-how-it-works-illustration=customer-plays]")).toHaveAttribute("src", /cliente-telephone/);
   const gallery = page.locator("#modeles");
   await gallery.getByText("Voir tous les modèles et les filtres").click();
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });

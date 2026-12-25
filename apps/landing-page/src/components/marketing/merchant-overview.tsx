@@ -20,7 +20,7 @@ export function MerchantOverview() {
           <h3>Vos jeux en un regard</h3><p>Les indicateurs s’actualisent à l’ouverture. Vous ajustez ensuite probabilités, stocks et coûts.</p>
         </article>
         <article className={styles.scan}><div className={styles.scanGraphic} aria-hidden="true"><span>⌜</span><span>⌝</span><i /><span>⌞</span><span>⌟</span><b>PIN de l’équipe　••••</b></div><h3>Un scan, votre PIN, c’est validé</h3><p>Un gain déjà retiré ne peut pas être remis une deuxième fois.</p></article>
-        <article className={styles.contact}><Image src="/images/homepage/da-04-05/benefit-relationship-v3.webp" alt="" fill sizes="(min-width: 768px) 55vw, 100vw" /><div><h3>Un lien qui dure</h3><p>Retrouvez les contacts de vos joueurs et exportez-les. L’accord pour recevoir vos offres reste facultatif, sans effet sur le jeu ni le gain.</p></div></article>
+        <article className={styles.contact}><Image src="/images/homepage/refonte-demo/photos/commercant.webp" alt="" fill sizes="(min-width: 768px) 55vw, 100vw" /><div><h3>Un lien qui dure</h3><p>Retrouvez les contacts de vos joueurs et exportez-les. L’accord pour recevoir vos offres reste facultatif, sans effet sur le jeu ni le gain.</p></div></article>
         <article className={styles.reminder}><div className={styles.mail}><small>●　Au Café <span>Rappel</span></small><strong>Votre dessert vous attend</strong><p>Plus que 5 jours pour en profiter.</p><b>Voir mon cadeau</b></div><h3>Une relance avant l’expiration</h3><p>Activez un rappel par e-mail pour les gains éligibles non retirés.</p></article>
       </div>
       <details className={styles.more}><summary>Voir en détail les outils de l’espace marchand</summary><CompactTracking sectionId="suivi-detail" /></details>

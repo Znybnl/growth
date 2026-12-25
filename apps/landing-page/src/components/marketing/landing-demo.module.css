@@ -1251,3 +1251,19 @@
 .demoHomepage[data-variant="retail"][data-game-type="scratch"] .phone:has(.screen[data-screen-step="intro"])::after { display: none; }
 .demoHomepage[data-variant="restaurant"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) .wheel { top: 40.42%; left: 2.37%; width: 95.66%; }
 .demoHomepage[data-variant="beauty"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) .wheel { top: 42.85%; left: 4.98%; width: 90.38%; }
+/* Scènes et appel visuel du bouton fournis dans la maquette. */
+.explorerCompact .homeExperience { height: clamp(540px, 47vw, 700px); background-position: 50% 62%; background-image: linear-gradient(0deg, #1d10298c, transparent 34%), url('/images/homepage/refonte-demo/photos/scene-cafe.webp'); }
+.explorerCompact .homeExperience:has(a[href="#demo-beauty"][aria-current="true"]) { background-image: linear-gradient(0deg, #1d10298c, transparent 34%), url('/images/homepage/refonte-demo/photos/scene-institut.webp'); }
+.explorerCompact .homeExperience:has(a[href="#demo-retail"][aria-current="true"]) { background-image: linear-gradient(0deg, #1d10298c, transparent 34%), url('/images/homepage/refonte-demo/photos/scene-boutique.webp'); }
+.demoHomepage:is([data-variant="restaurant"], [data-variant="beauty"])[data-game-type="wheel"] .screen[data-screen-step="intro"] .wheel::before { position: absolute; z-index: 6; top: 50%; left: 50%; width: 27%; aspect-ratio: 1; border: 3px solid white; border-radius: 50%; content: ""; opacity: 0; pointer-events: none; animation: demoPulse 2.2s ease-out infinite; }
+@keyframes demoPulse { from { opacity: .9; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .demoHomepage .wheel::before { animation: none !important; } }
+@media (max-width: 767px) { .explorerCompact .homeExperience { height: 760px; } .explorerCompact .homeExperience:has(.homeStory:not(.homeStoryIntro)) { height: 1120px; } }
+@media (min-width: 768px) {
+  .explorerCompact .homeExperience { overflow: visible; }
+  .explorerCompact .homeGame { top: -14px; width: clamp(270px, 22.2vw, 322px); }
+  .explorerCompact .demoHomepage { width: 100%; }
+  .explorerCompact .demoHomepage .phone { width: 100%; }
+  .explorerCompact .demoHomepage .disclaimer { position: absolute; right: calc(-1 * min(25vw, 250px)); bottom: 40px; width: min(22vw, 220px); margin: 0; text-align: right; }
+  .explorerCompact .demoHomepage .reset { position: absolute; right: calc(-1 * min(25vw, 250px)); bottom: 5px; }
+}

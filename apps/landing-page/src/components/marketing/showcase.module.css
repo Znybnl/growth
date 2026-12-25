@@ -1787,3 +1787,53 @@
 .giftPrimaryAction p { max-width: 760px; margin-top: 18px; color: #645d69; font-size: 13px; line-height: 1.6; }
 .giftPrimaryAction p a { color: #211326; text-decoration: underline; text-underline-offset: 3px; }
 .giftMore > summary { display: inline-flex; min-height: 48px; align-items: center; margin-top: 8px; color: #6c00f6; cursor: pointer; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+/* Dimensions de la maquette, tout en conservant les contenus interactifs. */
+.home .da05Section > .container, .home .gifts > .container { width: min(calc(100% - 2 * clamp(20px, 5vw, 72px)), 1296px); }
+.home .da05Grid { gap: 24px; }
+.home .da05Card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); min-height: clamp(400px, 35vw, 510px); }
+.home .da05Copy { padding: clamp(26px, 3.6vw, 56px); }
+.home .da05Copy h3 { font-size: clamp(28px, 3.3vw, 48px); }
+.home .da05Number { font-size: clamp(88px, 10.5vw, 160px); line-height: .8; }
+.home .da05Copy h3 { margin: 32px 0 0; }
+.home .da05Copy p { margin-top: 16px; }
+.home .da05Visual img { object-position: 50% 45%; }
+.home .da05Card:nth-child(3) .da05Visual img { object-position: 62% 30%; }
+.home .da05Card:first-child .stepEditor > img { width: 34%; max-width: 212px; }
+.home .da05Card:first-child .stepEditor { position: absolute; inset: 0; }
+.stepEditorPanel { width: 56%; max-width: 330px; }
+.editorSwatches { display: flex; gap: 5px; }
+.editorSwatches i { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px #21132626; background: #9cb08f; }
+.editorSwatches i:nth-child(2) { background: #c6d3bf; }.editorSwatches i:nth-child(3) { background: #24402f; }.editorSwatches i:nth-child(4) { background: #f7efdf; }
+.editorLot { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 7px 0; font-size: 13px; }
+.editorLot span { padding: 3px 7px; border-radius: 7px; background: #f0e9fc; white-space: nowrap; }
+.stepValidated { position: absolute; bottom: 24px; left: 24px; display: flex; align-items: center; gap: 14px; padding: 14px 22px 14px 14px; border-radius: 14px; background: white; box-shadow: 0 12px 30px #21132630; font-size: 14px; }
+.stepValidated i { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: #1d6b3a; color: white; font-style: normal; }
+.stepValidated b, .stepValidated span { display: block; }.stepValidated span { color: #5d5064; }
+.reviewPanel { width: calc(100% - 2 * clamp(12px, 1.6vw, 24px)); max-width: none; min-height: clamp(620px, 52vw, 780px); align-items: stretch; }
+.reviewCopy h2 { font-size: clamp(34px, 4vw, 58px); }
+.reviewCopy > p { font-size: clamp(17px, 1.4vw, 20px); }
+.reviewCopy li { font-size: 16px; }
+.reviewCopy li strong { font-size: 18px; }
+.reviewLocation { display: flex; align-items: center; gap: 12px; }
+.reviewLocation i { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 12px; background: #6c00f6; color: white; }
+.reviewLocation div { display: grid; gap: 4px; }
+.reviewExample { top: 32%; width: 230px; padding: 18px; }
+.reviewExample > span { display: flex; gap: 4px; }
+.reviewExample small { padding: 10px 12px 16px; border-radius: 10px; background: #f5effa; }
+.home .giftRewardCard picture, .home .giftRewardCard picture img { aspect-ratio: .86; }
+@media (max-width: 767px) {
+  .home .da05Grid { gap: 16px; }
+  .home .da05Card { grid-template-columns: 1fr; min-height: 0; }
+  .home .da05Card:first-child .da05Figure { height: 410px; }
+  .home .da05Number { font-size: 64px; }
+  .home .da05Copy h3 { margin-top: 18px; }
+  .editorLot { grid-template-columns: minmax(0, 1fr) auto; }
+  .editorLot span:last-child { display: none; }
+  .home .giftRewardCard picture, .home .giftRewardCard picture img { aspect-ratio: 1.12; }
+  .home .giftExamples { display: flex; }
+  .home .giftRewardCard { flex: 0 0 82%; }
+  .home .giftRewardCopy { width: 100%; align-self: stretch; text-align: left; }
+  .home .giftPrimaryAction > a { width: 100%; }
+  .reviewPanel { min-height: 0; }
+  .reviewExample { width: 188px; padding: 14px; }
+}

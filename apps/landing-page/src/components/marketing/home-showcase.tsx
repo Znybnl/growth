@@ -201,8 +201,7 @@ export function HowItWorks() {
             </h2>
           </div>
           <p className={styles.intro}>
-            Créez votre jeu, affichez votre QR code et proposez une nouvelle
-            expérience à vos clients.
+            Vous préparez tout depuis votre ordinateur. Votre client, lui, n’a que son téléphone à sortir.
           </p>
         </header>
         <ol className={styles.da05Grid}>
@@ -210,8 +209,8 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="create-game">
                 <div className={styles.stepEditor} role="img" aria-label="Exemple de personnalisation du jeu Botanical et de ses lots.">
-                  <Image src="/images/homepage/catalog/high-resolution/catalog-beauty-botanical.webp" alt="" width={780} height={1631} sizes="(max-width: 767px) 140px, 190px" loading="lazy" data-how-it-works-illustration="create-game" />
-                  <div className={styles.stepEditorPanel} aria-hidden="true"><strong>Personnaliser le jeu</strong><p><span>Modèle</span><b>Botanical</b></p><p><span>Nom affiché</span><b>L’Institut</b></p><p><span>Couleurs</span><b>● ● ● ●</b></p><strong>Lots</strong><p><span>Soin visage offert</span><b>10 %</b></p><p><span>10 % sur un soin corps</span><b>15 %</b></p><p><span>Épilation offerte</span><b>5 %</b></p><small>Données d’exemple</small></div>
+                  <Image src="/images/homepage/refonte-demo/modeles/botanical.webp" alt="" width={640} height={1357} sizes="(max-width: 767px) 150px, 190px" loading="lazy" data-how-it-works-illustration="create-game" />
+                  <div className={styles.stepEditorPanel} aria-hidden="true"><strong>Personnaliser le jeu</strong><p><span>Modèle</span><b>Botanical</b></p><p><span>Nom affiché</span><b>L’Institut</b></p><p><span>Couleurs</span><b className={styles.editorSwatches}><i/><i/><i/><i/></b></p><strong>Lots</strong><div className={styles.editorLot}><b>Soin visage offert</b><span>10 %</span><span>Stock 20</span></div><div className={styles.editorLot}><b>10 % sur un soin corps</b><span>15 %</span><span>Stock 50</span></div><div className={styles.editorLot}><b>Épilation offerte</b><span>5 %</span><span>Stock 10</span></div><small>Données d’exemple</small></div>
                 </div>
               </div>
               <figcaption className={styles.da05Caption}>
@@ -219,11 +218,10 @@ export function HowItWorks() {
               </figcaption>
             </figure>
             <div className={styles.da05Copy}>
-              <span className={styles.da05Number}>01</span>
+              <span className={styles.da05Number} aria-hidden="true">1</span>
               <h3>Créez votre jeu</h3>
               <p>
-                Choisissez une roue ou un ticket, personnalisez-le et définissez
-                vos lots et leurs conditions.
+                Roue ou ticket, votre logo, vos couleurs, vos textes. Pour chaque lot, vous fixez la probabilité, le stock et les conditions.
               </p>
             </div>
           </li>
@@ -232,10 +230,10 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="display-qr">
                 <Image
-                  src="/images/homepage/da-04-05/benefit-animation-v4.webp"
+                  src="/images/homepage/refonte-demo/photos/affiche-et-jeu.webp"
                   alt=""
-                  width={640}
-                  height={480}
+                  width={891}
+                  height={892}
                   loading="lazy"
                   sizes="(min-width: 768px) 55vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
@@ -247,11 +245,10 @@ export function HowItWorks() {
               </figcaption>
             </figure>
             <div className={styles.da05Copy}>
-              <span className={styles.da05Number}>02</span>
-              <h3>Affichez votre QR code</h3>
+              <span className={styles.da05Number} aria-hidden="true">2</span>
+              <h3>Affichez le QR code</h3>
               <p>
-                Téléchargez votre affiche ou votre QR code et installez-le dans
-                votre établissement.
+                Téléchargez l’affiche en A4 ou A5, imprimez-la et posez-la bien en vue. Le QR code seul est aussi disponible.
               </p>
             </div>
           </li>
@@ -260,10 +257,10 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="customer-plays">
                 <Image
-                  src="/images/homepage/hero/hero-header-2.webp"
+                  src="/images/homepage/refonte-demo/photos/cliente-telephone.webp"
                   alt=""
-                  width={640}
-                  height={480}
+                  width={1350}
+                  height={757}
                   loading="lazy"
                   sizes="(min-width: 768px) 55vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
@@ -275,11 +272,10 @@ export function HowItWorks() {
               </figcaption>
             </figure>
             <div className={styles.da05Copy}>
-              <span className={styles.da05Number}>03</span>
+              <span className={styles.da05Number} aria-hidden="true">3</span>
               <h3>Vos clients jouent</h3>
               <p>
-                Le QR code ouvre le jeu dans le navigateur, sans application à
-                installer.
+                Un scan, et le jeu s’ouvre dans le navigateur du téléphone. Rien à télécharger, aucun compte à créer.
               </p>
             </div>
           </li>
@@ -288,30 +284,26 @@ export function HowItWorks() {
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="prize-email">
                 <Image
-                  src="/images/homepage/da-04-05/benefit-loyalty-v3.webp"
+                  src="/images/homepage/refonte-demo/photos/cadeau-au-comptoir.webp"
                   alt=""
-                  width={640}
-                  height={480}
+                  width={891}
+                  height={892}
                   loading="lazy"
                   sizes="(min-width: 768px) 55vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="prize-email"
                 />
+                <div className={styles.stepValidated} aria-hidden="true"><i>✓</i><div><b>Gain validé</b><span>Donut offert, retiré au comptoir</span></div></div>
               </div>
               <figcaption className={styles.da05Caption}>
                 E-mail de gain et QR individuel de retrait
               </figcaption>
             </figure>
             <div className={styles.da05Copy}>
-              <span className={styles.da05Number}>04</span>
-              <h3>Donnez-leur envie de revenir</h3>
+              <span className={styles.da05Number} aria-hidden="true">4</span>
+              <h3>Ils reviennent chercher leur cadeau</h3>
               <p>
-                Proposez un cadeau à retirer sur place selon les conditions de
-                votre campagne.
-              </p>
-              <p className={styles.da05PinNote}>
-                Le gagnant reçoit l’e-mail avec son QR individuel. Votre équipe
-                vérifie les conditions et valide la remise avec son PIN.
+                Le gagnant présente le QR reçu par e-mail. Votre équipe vérifie les conditions et valide avec son PIN.
               </p>
             </div>
           </li>

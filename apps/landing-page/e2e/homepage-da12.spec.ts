@@ -87,8 +87,8 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
     const summaries = faq.locator("[data-faq-question] > summary");
     await expect(faq.getByRole("heading", { level: 2 })).toHaveText("Tout savoir avant de vous lancer.");
     await expect(faq.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
-    await expect(faq.getByText("Les repères utiles avant de créer votre première animation.")).toBeVisible();
-    await expect(summaries).toHaveCount(15);
+    await expect(faq.getByRole("link", { name: "contact@okado.app" })).toHaveAttribute("href", "mailto:contact@okado.app");
+    await expect(summaries).toHaveCount(16);
     await expect(faq.getByRole("link", { name: "Confidentialité" })).toHaveAttribute("href", "/confidentialite");
     await expect(faq.getByRole("link", { name: "CGV et DPA" })).toHaveAttribute("href", "/cgv");
     await expect(faq.getByRole("link", { name: "Guides pratiques" })).toHaveAttribute("href", "/guides");
@@ -115,7 +115,7 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
         .filter(item => item["@type"] === "FAQPage"),
     );
     expect(schema).toHaveLength(1);
-    expect(schema[0].mainEntity).toHaveLength(15);
+    expect(schema[0].mainEntity).toHaveLength(16);
     expect(schema[0].mainEntity.map((item: { name: string }) => item.name)).toEqual(
       await summaries.allTextContents().then(text => text.map(value => value.trim())),
     );

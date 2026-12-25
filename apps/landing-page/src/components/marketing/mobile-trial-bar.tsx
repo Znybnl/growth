@@ -10,7 +10,7 @@ export function MobileTrialBar() {
   useEffect(() => {
     const update = () => {
       const hero = document.getElementById("hero");
-      const exclusions = [document.getElementById("tarifs"), document.querySelector("[data-final-cta]"), document.querySelector("footer")];
+      const exclusions = [document.getElementById("modeles"), document.getElementById("tarifs"), document.querySelector("[data-final-cta]"), document.querySelector("footer")];
       const blocked = exclusions.some(element => {
         if (!element) return false;
         const box = element.getBoundingClientRect();

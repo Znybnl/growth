@@ -16,9 +16,14 @@ test("la scène d’accueil conserve la démo et ses choix à 1280 × 720 et sur
     expect(Math.abs(screenBox!.height / screenBox!.width - 1357 / 640)).toBeLessThan(0.04);
     expect(Math.abs((wheelBox!.y - screenBox!.y) / screenBox!.height - 0.4042)).toBeLessThan(0.01);
     await expect(screen).toHaveCSS("background-image", /au-cafe-espresso-orange\.webp/);
+    await expect.poll(() => scene.getByTestId("demo-wheel").evaluate(el => getComputedStyle(el.closest('[class*="wheel"]')!, "::before").animationName)).toContain("demoPulse");
     const beauty = scene.getByRole("link", { name: "Beauté & bien-être" });
+    await beauty.scrollIntoViewIfNeeded();
+    const scrollBefore = await page.evaluate(() => window.scrollY);
     await beauty.click();
     await expect(beauty).toHaveAttribute("aria-current", "true");
+    await expect(scene.getByTestId("demo-game")).toHaveAttribute("data-variant", "beauty");
+    expect(Math.abs(await page.evaluate(() => window.scrollY) - scrollBefore)).toBeLessThan(3);
     await expect(scene.getByRole("group", { name: "Type de jeu" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: test.info().outputPath(`accueil-${viewport.width}.png`) });
@@ -97,13 +102,38 @@ test("l’éventail reste utilisable au clavier et sur mobile", async ({ page })
   await page.goto("/");
   const models = page.locator("#modeles");
   await models.getByRole("button", { name: "Modèle suivant" }).click();
+  await expect(page.getByRole("complementary", { name: "Essayer Okado" })).toHaveCount(0);
   await expect(models.getByText("2 sur 9")).toBeVisible();
+  await expect(models.locator('li[data-center="true"]')).toContainText("Road trip");
   await models.getByRole("button", { name: "Tickets", exact: true }).click();
   await expect(models.getByText("1 sur 3")).toBeVisible();
   const fan = models.getByRole("list", { name: "Sélection de modèles" });
   await fan.focus();
   await page.keyboard.press("ArrowRight");
   await expect(models.getByText("2 sur 3")).toBeVisible();
+});
+
+test("les scénarios se sélectionnent et se réinitialisent sans déplacer la page", async ({ page }) => {
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const scene = page.locator("#demo");
+    const sectors = scene.getByRole("navigation", { name: "Activité de la démo" });
+    for (const [label, variant] of [["Beauté & bien-être", "beauty"], ["Boutiques & commerces", "retail"], ["Restaurants & cafés", "restaurant"]] as const) {
+      const option = sectors.getByRole("link", { name: label });
+      await option.scrollIntoViewIfNeeded();
+      const before = await page.evaluate(() => window.scrollY);
+      await option.click();
+      await expect(scene.getByTestId("demo-game")).toHaveAttribute("data-variant", variant);
+      await expect(option).toHaveAttribute("aria-current", "true");
+      expect(Math.abs(await page.evaluate(() => window.scrollY) - before)).toBeLessThan(3);
+    }
+    await scene.getByRole("button", { name: "Jouer", exact: true }).click();
+    await expect(scene.getByRole("heading", { name: "Avant de jouer" })).toBeVisible();
+    await sectors.getByRole("link", { name: "Restaurants & cafés" }).click();
+    await expect(scene.getByRole("heading", { name: "Avant de jouer" })).toHaveCount(0);
+    await expect(scene.getByRole("button", { name: "Jouer", exact: true })).toBeVisible();
+  }
 });
 
 test("la mosaïque et la FAQ reprennent les sections de la maquette", async ({ page }) => {
@@ -117,9 +147,20 @@ test("la mosaïque et la FAQ reprennent les sections de la maquette", async ({ p
   await expect(merchant.getByRole("heading", { level: 3 })).toHaveText(["Vos jeux en un regard", "Un scan, votre PIN, c’est validé", "Un lien qui dure", "Une relance avant l’expiration"]);
   await expect(merchant.getByText("Données d’exemple")).toBeVisible();
   const faq = page.locator("#faq");
-  await expect(faq.locator("[data-faq-question]")).toHaveCount(15);
+  await expect(faq.locator("[data-faq-question]")).toHaveCount(16);
   await expect(faq.locator("[data-faq-question]").first()).toHaveJSProperty("open", true);
   await expect(faq.locator("[data-faq-question]").nth(7)).toBeHidden();
-  await faq.getByText("Voir les 8 autres questions").click();
+  await faq.getByText("Voir les 9 autres questions").click();
   await expect(faq.locator("[data-faq-question]").nth(7)).toBeVisible();
+});
+
+test("les cartes cadeaux mobiles gardent leurs textes alignés sur les images", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const card = page.locator("#cas-usage article").first();
+  const image = await card.locator("picture").boundingBox();
+  const copy = await card.locator("figcaption").boundingBox();
+  expect(image && copy).not.toBeNull();
+  expect(Math.abs(image!.x - copy!.x)).toBeLessThan(2);
+  expect(Math.abs(image!.width - copy!.width)).toBeLessThan(2);
 });
