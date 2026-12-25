@@ -13,9 +13,24 @@ try {
  for(const p of ["apps/web-app/src/lib/wallet-issue-1076-fixture.sql","apps/web-app/src/lib/wallet-resolve-1076-fixture.sql","supabase/migrations/20261225100000_wallet_cards_1076.sql","supabase/migrations/20261225110000_wallet_projection_1076.sql","supabase/migrations/20261225160000_wallet_issue_1076.sql","supabase/migrations/20261225170000_wallet_resolve_1076.sql","supabase/migrations/20261225180000_wallet_revoke_1076.sql"]) await a.query(await readFile(p,"utf8"));
  await a.query("create table loyalty_identity_restrictions_1066(workspace_id text,scope_id uuid,identity_id uuid); create table merchants(workspace_id text,id text,location_status text,company_name text,logo_url text); create table customer_scope_locations(workspace_id text,scope_id uuid,location_id text,valid_from timestamptz,valid_until timestamptz)");
  for(const p of ["supabase/migrations/20261225190000_wallet_sync_1076.sql","apps/web-app/src/lib/wallet-checkout-1076-fixture.sql","supabase/migrations/20261225200000_wallet_checkout_context_1076.sql","supabase/migrations/20261225220000_wallet_checkout_scan_1076.sql","supabase/migrations/20261226010000_apple_wallet_reference_1076.sql","supabase/migrations/20261226100000_apple_wallet_updates_1076.sql","supabase/migrations/20261226110000_apple_wallet_push_1076.sql","supabase/migrations/20261226120000_wallet_schedule_1076.sql"]) await a.query(await readFile(p,"utf8"));
+ await a.query(await readFile("apps/web-app/src/lib/google-wallet-validator-privileges-fixture.sql","utf8"));
  // Rehearse the SQL Editor order: P1-15 is already installed; only the
  // additive Google migrations run now, with their actual boolean checks.
  for(const [name,file] of [["material","20261225210000_google_wallet_material_1077.sql"],["material-guard","20261225230000_google_wallet_material_guard_1077.sql"],["checkout","20261226000000_google_wallet_checkout_1077.sql"],["checkout-route","20261226020000_google_wallet_checkout_route_1077.sql"],["customer","20261226030000_google_wallet_customer_1077.sql"],["sync","20261226040000_google_wallet_sync_1077.sql"]]) {
+  if(name==="checkout") {
+   const before=(await a.query(await readFile("scripts/precheck-google-wallet-checkout-1077.sql","utf8"))).rows[0];assert.equal(before.no_public_privileged_functions,false);
+   const blockedMigration=await readFile("supabase/migrations/20261226000000_google_wallet_checkout_1077.sql","utf8");
+   await assert.rejects(()=>a.query(blockedMigration),/Validator inherits privileged function access/);await a.query("rollback");
+   assert.equal((await a.query("select to_regrole('okado_google_validator_1077') is null v")).rows[0].v,true);
+   const permissionPre=(await a.query(await readFile("scripts/precheck-google-wallet-validator-privileges-1077.sql","utf8"))).rows[0];assert.ok(Object.values(permissionPre).every(Boolean),JSON.stringify(permissionPre));
+   await a.query(await readFile("scripts/prepare-google-wallet-validator-privileges-1077.sql","utf8"));
+   const permissionPost=(await a.query(await readFile("scripts/check-google-wallet-validator-privileges-1077.sql","utf8"))).rows[0];assert.ok(Object.values(permissionPost).every(Boolean),JSON.stringify(permissionPost));
+   for(const role of ["anon","authenticated","service_role"]) {await a.query(`set role ${role}`);await a.query("insert into public.leads values(1);insert into public.draw_sessions values(1)");await a.query("reset role");}
+   const audit=(await a.query("select name,count(*)::int n from public.validator_privilege_test_audit where name<>'event' group by name order by name")).rows;
+   assert.deepEqual(audit,[{name:"normalize",n:3},{name:"require",n:3},{name:"snapshot",n:3},{name:"sync",n:3}]);
+   const events=(await a.query("select count(*)::int n from public.validator_privilege_test_audit where name='event'")).rows[0].n;
+   await a.query("create table public.validator_ddl_probe(id int)");assert.ok((await a.query("select count(*)::int n from public.validator_privilege_test_audit where name='event'")).rows[0].n>events);
+  }
   const pre=(await a.query(await readFile(`scripts/precheck-google-wallet-${name}-1077.sql`,"utf8"))).rows[0];assert.ok(Object.values(pre).every(Boolean),`${name} pre ${JSON.stringify(pre)}`);
   await a.query(await readFile(`supabase/migrations/${file}`,"utf8"));
   const post=(await a.query(await readFile(`scripts/check-google-wallet-${name}-1077.sql`,"utf8"))).rows[0];assert.ok(Object.values(post).every(Boolean),`${name} post ${JSON.stringify(post)}`);
@@ -36,6 +51,9 @@ try {
  await assert.rejects(()=>a.query("select google_checkout_claim_1077($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)",[auth,"w","site",scope,program,card,e.referenceDigest,e.version,e.encryptedSecret,1,1,2,"f".repeat(64)]),{code:"42501"});
  await a.query("reset role");
  await a.query("set role okado_google_validator_1077");
+ await a.query("create temp table validator_trigger_probe(id integer)");
+ for(const name of ["normalize_lead_consent_evidence","require_lead_capture_consent","snapshot_draw_session_configuration","sync_lead_configuration_from_draw_session"]) await assert.rejects(()=>a.query(`create trigger probe_${name} before insert on validator_trigger_probe for each row execute function public.${name}()`),{code:"42501"});
+ await a.query("drop table validator_trigger_probe");
  await assert.rejects(()=>a.query("select wallet_checkout_begin_verified_1076($1,$2,$3,$4,$5,$6,$7,$8,$9)",[auth,"w","site",scope,program,"google",e.referenceDigest,"a".repeat(64),300]),{code:"42501"});
  await assert.rejects(()=>a.query("select * from google_wallet_material_1077"),{code:"42501"}); await a.query("reset role");
  const bare=await pool.connect();
