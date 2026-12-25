@@ -13,6 +13,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { captureMarketingEvent } from "@/lib/marketing-analytics";
+import { APP_URL } from "@/lib/site";
+import { PrimaryButton } from "./primary-button";
 import { beautyDemoRewards, type BeautyDemoSpecialty, type DemoSector } from "@/lib/demo-examples";
 import { DemoScratchCard } from "./demo-scratch-card";
 import { travelModels, travelWheelPalettes, travelWheelSegments, type TravelFormat } from "@/lib/travel-models";
@@ -131,10 +133,12 @@ export function LandingDemo({
     : isRetail ? retailWheelSegments : isTravel ? travelWheelSegments : wheelSegments;
   const segmentDegrees = 360 / segments.length;
   const winningSegmentCenterDegrees = segmentDegrees / 2;
-  const winningRotationDegrees = isTravel ? 270 : 360 - winningSegmentCenterDegrees;
+  const winningRotationDegrees = isTravel ? 270 : homepage && !isScratchGame && (variant === "restaurant" || variant === "beauty")
+    ? 360 - ((variant === "restaurant" ? 1 : 3) * 45 + 22.5)
+    : 360 - winningSegmentCenterDegrees;
   const wheelDarkStart = isFlorist ? "#b0c1a5" : homepage && !isBeauty && !isRetail ? "var(--demo-accent)" : isBeauty ? (homepage ? "#e4d4bb" : "#ad6078") : isRetail ? "#866143" : "#916337";
   const wheelDarkEnd = isFlorist ? "#a2b795" : homepage && !isBeauty && !isRetail ? "var(--demo-deep)" : isBeauty ? (homepage ? "#d2ba92" : "#62304a") : isRetail ? "#563f54" : "#49351e";
-  const businessName = isFlorist ? "L’Atelier Floral" : isTravel ? "Bleu Voyages" : isRetail ? "La petite boutique" : isBeauty ? (homepage ? "L’Institut" : "L’atelier beauté") : homepage ? "Le Comptoir" : "Le bistro";
+  const businessName = isFlorist ? "L’Atelier Floral" : isTravel ? "Bleu Voyages" : isRetail ? "La petite boutique" : isBeauty ? (homepage ? "L’Institut" : "L’atelier beauté") : homepage ? "Au Café" : "Le bistro";
   const rewardLabel = isFlorist ? "un bouquet" : isTravel ? "un tote bag (exemple fictif)" : isRetail ? "un produit découverte" : isBeauty ? beautyReward?.reward ?? "un soin découverte" : "1 dessert";
   const hasPanel = step !== "intro" && step !== "spinning" && step !== "scratching";
   const stage =
@@ -194,7 +198,7 @@ export function LandingDemo({
   }
 
   return (
-    <div data-testid="demo-game" className={`${styles.demo}${homepage ? ` ${styles.demoHomepage}` : ""}`} data-variant={variant} data-homepage={homepage ? "true" : undefined} data-travel-theme={travelTheme} data-travel-format={travelFormat}>
+    <div data-testid="demo-game" className={`${styles.demo}${homepage ? ` ${styles.demoHomepage}` : ""}`} data-variant={variant} data-homepage={homepage ? "true" : undefined} data-game-type={isScratchGame ? "scratch" : "wheel"} data-travel-theme={travelTheme} data-travel-format={travelFormat}>
       {!hideHeading && <header className={styles.heading}>
         <p className={styles.eyebrow}>
           <span className={styles.liveDot} /> Démo interactive
@@ -302,13 +306,16 @@ export function LandingDemo({
                         </div>
                       </>
                     ) : step === "mail" ? (
-                      <DemoMailPreview
-                        businessName={businessName}
-                        rewardLabel={rewardLabel}
-                        beauty={isBeauty}
-                        travel={isTravel}
-                        onBack={() => setStep("done")}
-                      />
+                      <>
+                        <DemoMailPreview
+                          businessName={businessName}
+                          rewardLabel={rewardLabel}
+                          beauty={isBeauty}
+                          travel={isTravel}
+                          onBack={() => setStep("done")}
+                        />
+                        {homepage && <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="demo_email" className={styles.homeMailCta}>Créer mon jeu</PrimaryButton>}
+                      </>
                     ) : step === "form" ? (
                       <>
                         <div className={styles.fields}>
@@ -472,7 +479,7 @@ export function LandingDemo({
                         {isFlorist ? "Tentez de gagner un bouquet et bien d’autres surprises fleuries." : isScratchGame ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
                       </p>
                       {isScratchGame ? step === "scratching" ? <DemoScratchCard onReveal={() => setStep("form")} /> : <div className={styles.scratchGame}>
-                        <button ref={playButton} type="button" onClick={beginDemo} className={styles.scratchStart} aria-label="Jouer"><Gift size={54} strokeWidth={1.2} aria-hidden="true" /><span>Jouer</span></button>
+                        <button ref={playButton} type="button" onClick={beginDemo} className={styles.scratchStart} aria-label="Jouer"><Gift size={54} strokeWidth={1.2} aria-hidden="true" /><span>{homepage && isRetail ? "Grattez ici" : "Jouer"}</span></button>
                       </div> : <div className={styles.wheel}>
                         <div className={styles.wheelFrame} aria-hidden="true" />
                         <div className={styles.rotorClip}>

@@ -17,7 +17,7 @@ async function expectScreenFits(demo: import("@playwright/test").Locator) {
 }
 
 const sectors = [
-  { id: "restaurant", business: "Le Comptoir", segment: "Dessert", prize: "1 dessert" },
+  { id: "restaurant", business: "Au Café", segment: "Dessert", prize: "1 dessert" },
   { id: "beauty", business: "L’Institut", segment: "Soin", prize: "un soin découverte" },
   { id: "retail", business: "La petite boutique", segment: "Produit découverte", prize: "un produit découverte" },
 ] as const;
@@ -111,6 +111,7 @@ for (const sector of sectors) {
       await expect(demo.getByTestId("demo-screen")).toHaveCSS("background-color", "rgb(245, 246, 248)");
       expect(await demo.getByTestId("demo-screen").evaluate(el => el.scrollTop)).toBe(0);
       await expect(phone).toContainText(sector.prize);
+      await expect(phone.getByRole("link", { name: "Créer mon jeu", exact: true })).toHaveAttribute("href", "https://app.okado.app/inscription");
       const signup = conversionCta;
       await expect(signup).toHaveAttribute("href", "https://app.okado.app/inscription");
       await demo.getByRole("button", { name: "Redémarrer la démo" }).click();

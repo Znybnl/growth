@@ -27,9 +27,10 @@ export function DemoExplorer({ sector, compact = false }: { sector?: DemoSector 
   const scenario = `${selection}-${mechanic}`;
   const stage = flow.scenario === scenario ? flow.stage : 0;
   const reportStage = useCallback((next: 0 | 1 | 2) => setFlow({ scenario, stage: next }), [scenario]);
+  const orderedSectors = compact ? [...demoSectors].sort((a, b) => ["restaurant", "beauty", "retail"].indexOf(a.id) - ["restaurant", "beauty", "retail"].indexOf(b.id)) : demoSectors;
   const sectorChoices = !sector ? <nav className={styles.sectorChoices} aria-label="Activité de la démo">
-    {demoSectors.map(item => <a key={item.id} href={`#demo-${item.id}`} aria-label={item.label} aria-current={variant === item.id ? "true" : undefined}
-      onClick={() => { reportStage(0); captureMarketingEvent("marketing_cta_clicked", { cta: "select_demo_sector", location: "demo_selector", variant: item.id, destination: "/" }); }}>{item.label}</a>)}
+    {orderedSectors.map(item => <a key={item.id} href={`#demo-${item.id}`} aria-label={item.label} aria-current={variant === item.id ? "true" : undefined}
+      onClick={() => { reportStage(0); captureMarketingEvent("marketing_cta_clicked", { cta: "select_demo_sector", location: "demo_selector", variant: item.id, destination: "/" }); }}>{item.id === "restaurant" ? "Café" : item.id === "beauty" ? "Institut" : "Boutique"}</a>)}
   </nav> : specialty ? <p className={styles.selectedSpecialty}>Exemple · {beautyDemoRewards[specialty].label} <a href="#demo-beauty">Revenir à la démo beauté générale</a></p> : null;
 
   return <div className={`${styles.explorer}${compact ? ` ${styles.explorerCompact}` : ""}`}>
@@ -38,8 +39,7 @@ export function DemoExplorer({ sector, compact = false }: { sector?: DemoSector 
     {compact ? <div className={styles.homeExperience}>
       <div className={styles.homeControls}>
         <header className={styles.homeHeading}>
-          <h2>À vous de jouer !</h2>
-          <p>{sector === "florist" ? "Essayez la roue et découvrez votre surprise fleurie." : "Essayez une roue ou un ticket, puis découvrez votre gain."}</p>
+          <h2>Jouez comme un client</h2>
         </header>
         {sectorChoices}
         {sector !== "florist" && <div role="group" aria-label="Type de jeu" className={styles.mechanicChoices}>

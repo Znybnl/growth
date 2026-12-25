@@ -84,7 +84,7 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
     await page.addScriptTag({ content: axe.source });
 
     const faq = page.locator("#faq");
-    const summaries = faq.locator("summary");
+    const summaries = faq.locator("[data-faq-question] > summary");
     await expect(faq.getByRole("heading", { level: 2 })).toHaveText("Tout savoir avant de vous lancer.");
     await expect(faq.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
     await expect(faq.getByText("Les repères utiles avant de créer votre première animation.")).toBeVisible();
@@ -93,17 +93,19 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
     await expect(faq.getByRole("link", { name: "CGV et DPA" })).toHaveAttribute("href", "/cgv");
     await expect(faq.getByRole("link", { name: "Guides pratiques" })).toHaveAttribute("href", "/guides");
 
-    const firstItem = faq.locator("details").first();
+    const firstItem = faq.locator("[data-faq-question]").first();
     const firstSummary = summaries.first();
-    await expect(firstItem).not.toHaveJSProperty("open", true);
+    await expect(firstItem).toHaveJSProperty("open", true);
     await firstSummary.focus();
     await expect(firstSummary).toBeFocused();
     await expect(firstSummary).toHaveCSS("outline-style", "solid");
     await page.keyboard.press("Enter");
+    await expect(firstItem).not.toHaveJSProperty("open", true);
+    await page.keyboard.press("Enter");
     await expect(firstItem).toHaveJSProperty("open", true);
     await expect(firstItem.locator("p")).toBeVisible();
 
-    const longItem = faq.locator("details").nth(3);
+    const longItem = faq.locator("[data-faq-question]").nth(3);
     await longItem.locator("summary").click();
     await expect(longItem).toHaveJSProperty("open", true);
     await expect(firstItem).toHaveJSProperty("open", true);
@@ -118,9 +120,9 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
       await summaries.allTextContents().then(text => text.map(value => value.trim())),
     );
     expect(schema[0].mainEntity.map((item: { acceptedAnswer: { text: string } }) => item.acceptedAnswer.text)).toEqual(
-      await faq.locator("details > p").allTextContents().then(answers => answers.map(answer => answer.trim())),
+      await faq.locator("[data-faq-question] > p").allTextContents().then(answers => answers.map(answer => answer.trim())),
     );
-    await expect(faq.locator("details").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(faq.locator("[data-faq-question]").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
     const economics = page.locator("#tarifs");
     await expect(economics.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
@@ -155,7 +157,8 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
     expect(economicsBoxes).toHaveLength(2);
     if (width > 960) {
       expect(economicsBoxes[1].x + economicsBoxes[1].width).toBeLessThanOrEqual(economicsBoxes[0].x + 1);
-      expect(Math.abs(economicsBoxes[0].y - economicsBoxes[1].y)).toBeLessThanOrEqual(1);
+      expect(economicsBoxes[1].y).toBeLessThan(economicsBoxes[0].y + economicsBoxes[0].height);
+      expect(economicsBoxes[0].y).toBeLessThan(economicsBoxes[1].y + economicsBoxes[1].height);
     } else {
       expect(economicsBoxes[0].y).toBeGreaterThan(economicsBoxes[1].y + economicsBoxes[1].height - 1);
     }

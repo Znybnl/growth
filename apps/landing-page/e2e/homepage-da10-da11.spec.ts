@@ -19,6 +19,7 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
       await expect(cards.nth(index).locator("li")).toHaveCount(3);
       await expect(images.nth(index)).toHaveAttribute("alt", /.+/);
     }
+    await page.getByText("Voir plus d’idées de lots").click();
     const selector = page.getByTestId("gift-sector-selectors");
     await selector.getByRole("button", { name: "Restaurant" }).click();
     await expect(page.getByTestId("gift-suggestions-panel")).toContainText("Dessert offert");

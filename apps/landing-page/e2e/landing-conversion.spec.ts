@@ -122,6 +122,7 @@ test("les nouveaux clics modèles et spécialités gardent le contexte de consen
   await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "accepted", decidedAt: Date.now() })), url: baseURL! }]);
   const events = await capturePackets(page);
   await page.goto("/?utm_source=fixture&utm_medium=test&utm_campaign=site_601");
+  await page.getByText("Voir tous les modèles et les filtres").click();
   await page.getByRole("button", { name: /Nude Élégance.*Ticket à gratter.*Voir le modèle$/ }).click();
   await expect.poll(() => events.filter(event => event.event === "marketing_cta_clicked").length).toBe(1);
   expect(events.find(event => event.event === "marketing_cta_clicked")!.properties).toMatchObject({ cta: "model_preview", location: "models", variant: "beauty-scratch-nude", page: "/", utmSource: "fixture", consentVersion: ANALYTICS_CONSENT_VERSION });
@@ -141,6 +142,7 @@ test("les choix multisectoriels et le ticket conservent les UTM sans transmettre
   await expect.poll(() => events.filter(event => event.event === "$pageview").length).toBeGreaterThan(0);
   await page.getByRole("navigation", { name: "Activité de la démo" }).getByRole("link", { name: "Boutiques & commerces" }).click();
   await expect.poll(() => events.filter(event => event.event === "marketing_cta_clicked" && event.properties.cta === "select_demo_sector").length).toBe(1);
+  await page.getByText("Voir plus d’idées de lots").click();
   await page.locator("#fonctionnalites").getByRole("button", { name: "Commerce", exact: true }).click();
   const demo = page.locator("#demo");
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
@@ -340,16 +342,16 @@ test("les pages et CTA conservent uniquement le contexte d’acquisition autoris
   });
 });
 
-test("accueil : CTA voir comment ça marche garde son attribution", async ({ page, context, baseURL }) => {
+test("accueil : CTA tester un jeu garde son attribution", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({
     version: ANALYTICS_CONSENT_VERSION, choice: "accepted", decidedAt: Date.now(),
   })), url: baseURL! }]);
   const events = await capturePackets(page);
   await page.goto("/?utm_source=fixture&utm_medium=seo&utm_campaign=hero_secondary");
   await page.getByRole("region", { name: /Faites jouer vos clients/ })
-    .getByRole("link", { name: "Voir comment ça marche", exact: true }).click();
-  await expect(page).toHaveURL(/#fonctionnement$/);
-  await expect(page.locator("#fonctionnement")).toBeInViewport();
+    .getByRole("link", { name: "Tester un jeu", exact: true }).click();
+  await expect(page).toHaveURL(/#demo$/);
+  await expect(page.locator("#demo")).toBeInViewport();
   await expect.poll(() => events.filter(event => event.event === "marketing_cta_clicked" &&
     event.properties.cta === "explore_product" && event.properties.location === "hero").length).toBe(1);
   expect(events.find(event => event.event === "marketing_cta_clicked" && event.properties.location === "hero")!.properties).toMatchObject({
@@ -382,6 +384,7 @@ test("accueil : CTA et mécanique après consentement", async ({ page }) => {
   await page.getByRole("link", { name: "Essayer Okado gratuitement" }).click();
   await expect(page).toHaveURL("https://app.okado.app/inscription?utm_source=fixture");
   await page.goto(home);
+  await page.getByText("Voir tous les modèles et les filtres").click();
   await page.getByRole("button", { name: /Beauty Pop.*Roue de la fortune.*Voir le modèle$/ }).click();
   await page.getByRole("dialog").getByRole("link", { name: "Créer mon jeu" }).click();
   await expect(page).toHaveURL("https://app.okado.app/inscription?utm_source=fixture");
@@ -401,4 +404,19 @@ test("accueil : CTA et mécanique après consentement", async ({ page }) => {
   expect(events.find(item => item.properties.cta === "start_trial" && item.properties.location === "model_preview")?.properties.variant).toBe("beauty-pop");
   expect(events.some(item => item.properties.consentVersion === ANALYTICS_CONSENT_VERSION)).toBe(true);
   expect(JSON.stringify(events)).not.toMatch(/demo-private|private@example|email=/);
+});
+
+
+test("telemetrie eventail : filtres et navigation avec le contexte autorisé", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "accepted", decidedAt: Date.now() })), url: baseURL! }]);
+  const events = await capturePackets(page);
+  await page.goto("/?utm_source=fixture&utm_campaign=featured_1080");
+  await expect.poll(() => events.some(event => event.event === "$pageview")).toBe(true);
+  const models = page.locator("#modeles");
+  await models.getByRole("button", { name: "Tickets", exact: true }).click();
+  await models.getByRole("button", { name: "Modèle suivant" }).click();
+  for (const cta of ["filter_featured_models", "browse_featured_models"]) {
+    await expect.poll(() => events.some(event => event.event === "marketing_cta_clicked" && event.properties.cta === cta && event.properties.consentVersion === ANALYTICS_CONSENT_VERSION)).toBe(true);
+    expect(events.find(event => event.event === "marketing_cta_clicked" && event.properties.cta === cta && event.properties.consentVersion === ANALYTICS_CONSENT_VERSION)?.properties).toMatchObject({ location: "featured_models", variant: "scratch", page: "/", utmSource: "fixture", utmCampaign: "featured_1080" });
+  }
 });

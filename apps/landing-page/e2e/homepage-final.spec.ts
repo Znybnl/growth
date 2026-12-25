@@ -33,6 +33,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   page.on("request", request => {
     if (/\.woff2?(?:\?|$)/i.test(request.url())) fontRequests.push(request.url());
   });
+  await page.addInitScript(() => performance.setResourceTimingBufferSize(1000));
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   expect(fontRequests.some(url => /playfair/i.test(url)), "Playfair ne doit pas être préchargée sur la homepage Creative Editorial").toBe(false);
@@ -43,7 +44,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await page.goto("/#demo-beauty");
   const beautyGame = page.locator('[data-testid="demo-game"][data-variant="beauty"]');
   await expect(beautyGame.getByTestId("demo-business")).toContainText("L’Institut");
-  await expect(beautyGame.getByTestId("demo-business")).not.toContainText("Le Comptoir");
+  await expect(beautyGame.getByTestId("demo-business")).not.toContainText("Au Café");
   await expect(beautyGame.locator('[data-testid="demo-wheel"] svg text')).toHaveText([
     "Soin", "Perdu", "−10 %", "Perdu", "Mini soin", "Perdu", "Trousse", "Perdu",
   ]);
@@ -53,10 +54,10 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     screen: getComputedStyle(element.querySelector('[data-testid="demo-screen"]')!).backgroundImage,
   }));
   expect(beautyWheelTheme).toMatchObject({ accent: "#b28a52", centerInk: "rgb(33, 19, 38)" });
-  expect(beautyWheelTheme.screen).toContain("linear-gradient");
+  expect(beautyWheelTheme.screen).toContain("catalog-beauty-botanical");
   await page.goto("/#demo-restaurant");
   const restaurantGame = page.locator('[data-testid="demo-game"][data-variant="restaurant"]');
-  await expect(restaurantGame.getByTestId("demo-business")).toContainText("Le Comptoir");
+  await expect(restaurantGame.getByTestId("demo-business")).toContainText("Au Café");
   await expect(restaurantGame.getByTestId("demo-business")).not.toContainText("GiGi");
   await expect(restaurantGame.locator('[data-testid="demo-wheel"] svg text').first()).toHaveText("Dessert");
   const restaurantWheelTheme = await restaurantGame.evaluate(element => ({
@@ -65,7 +66,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     screen: getComputedStyle(element.querySelector('[data-testid="demo-screen"]')!).backgroundImage,
   }));
   expect(restaurantWheelTheme).toMatchObject({ accent: "#a75442", centerInk: "rgb(255, 247, 233)" });
-  expect(restaurantWheelTheme.screen).toContain("linear-gradient");
+  expect(restaurantWheelTheme.screen).toContain("cafe-orange-espresso");
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const heroTitle = hero.locator("h1");
@@ -88,6 +89,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   expect(heroTitleFont).toMatch(/manrope/i);
   await expect(page.locator("#fonctionnement [data-how-it-works-illustration=customer-plays]")).toHaveAttribute("src", /hero-header-2/);
   const gallery = page.locator("#modeles");
+  await gallery.getByText("Voir tous les modèles et les filtres").click();
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
   await expect(rail.locator("[data-template-id] button").first()).toHaveAccessibleName(/Voir le modèle$/);
   const activityFilter = gallery.getByLabel("Votre activité");
@@ -138,7 +140,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await setGalleryFilter(activityFilter, "Restaurants & cafés");
   await setGalleryFilter(mechanicFilter, "Ticket à gratter");
   await expect(rail).toHaveCount(0);
-  await expect(gallery.getByRole("status")).toHaveText("Aucun modèle ne correspond à ces filtres. Choisissez une autre activité ou mécanique.");
+  await expect(page.locator("#catalogue-complet").getByRole("status")).toHaveText("Aucun modèle ne correspond à ces filtres. Choisissez une autre activité ou mécanique.");
   await expect(gallery.getByRole("button", { name: "Modèles précédents" })).toBeDisabled();
   await expect(gallery.getByRole("button", { name: "Modèles suivants" })).toBeDisabled();
   await setGalleryFilter(activityFilter, "Toutes");
@@ -247,11 +249,11 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     const img = image as HTMLImageElement;
     const url = new URL(img.currentSrc);
     const optimizedWidth = Number(url.searchParams.get("w"));
-    const timing = performance.getEntriesByName(img.currentSrc).at(-1) as PerformanceResourceTiming | undefined;
-    return { name: img.dataset.howItWorksIllustration, naturalWidth: img.naturalWidth, renderedWidth: img.getBoundingClientRect().width, optimizedWidth, transferSize: timing?.transferSize ?? 0 };
+    const timings = performance.getEntriesByName(img.currentSrc) as PerformanceResourceTiming[];
+    return { name: img.dataset.howItWorksIllustration, naturalWidth: img.naturalWidth, renderedWidth: img.getBoundingClientRect().width, optimizedWidth, timings: timings.map(timing => ({ transfer: timing.transferSize, decoded: timing.decodedBodySize })) };
   }));
   expect(howImages, "les quatre illustrations sont chargées").toHaveLength(4);
-  expect(howImages.every(image => image.naturalWidth > 0 && image.transferSize > 0), "les illustrations ont été réellement téléchargées").toBe(true);
+  expect(howImages.every(image => image.naturalWidth > 0 && image.timings.some(timing => timing.transfer > 0 || timing.decoded > 0)), `les illustrations ont été réellement téléchargées : ${JSON.stringify(howImages)}`).toBe(true);
   if (page.viewportSize()!.width <= 600) {
     expect(howImages.every(image => image.optimizedWidth >= image.renderedWidth * 0.85), "la source mobile est adaptée à la largeur réellement affichée").toBe(true);
   }

@@ -36,6 +36,7 @@ test("l’aperçu des modèles reste centré et fermable", async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
+    await page.getByText("Voir tous les modèles et les filtres").click();
     const opener = page.locator("#modeles [data-template-id] button").first();
     await opener.click();
     const dialog = page.getByRole("dialog");
@@ -48,4 +49,64 @@ test("l’aperçu des modèles reste centré et fermable", async ({ page }) => {
     await expect(dialog).toBeHidden();
     await expect(opener).toBeFocused();
   }
+});
+
+test("l’éventail de modèles suit le filtre et conserve le catalogue complet", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  const models = page.locator("#modeles");
+  const fan = models.getByRole("list", { name: "Sélection de modèles" });
+  await expect(fan.locator("li")).toHaveCount(9);
+  await expect(models.getByText("1 sur 9")).toBeVisible();
+  await models.getByRole("button", { name: "Modèle suivant" }).click();
+  await expect(models.getByText("2 sur 9")).toBeVisible();
+  await models.getByRole("button", { name: "Tickets", exact: true }).click();
+  await expect(fan.locator("li")).toHaveCount(3);
+  await expect(models.getByText("1 sur 3")).toBeVisible();
+  await models.getByRole("button", { name: "Roues", exact: true }).click();
+  await expect(fan.locator("li")).toHaveCount(6);
+  await models.getByText("Voir tous les modèles et les filtres").click();
+  await expect(models.getByRole("region", { name: /Galerie des modèles Okado/ }).locator("article")).toHaveCount(46);
+});
+
+test("les étapes s’empilent au défilement", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  const steps = page.locator("#fonctionnement ol > li");
+  await expect(steps).toHaveCount(4);
+  for (const step of await steps.all()) await expect(step).toHaveCSS("position", "sticky");
+  const first = await steps.first().boundingBox();
+  expect(first).not.toBeNull();
+  await page.evaluate(y => window.scrollTo({ top: y, behavior: "instant" }), first!.y + 400);
+  await expect.poll(async () => (await steps.first().boundingBox())!.y).toBeGreaterThanOrEqual(90);
+  await expect.poll(async () => (await steps.first().boundingBox())!.y).toBeLessThanOrEqual(94);
+});
+
+test("l’éventail reste utilisable au clavier et sur mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const models = page.locator("#modeles");
+  await models.getByRole("button", { name: "Modèle suivant" }).click();
+  await expect(models.getByText("2 sur 9")).toBeVisible();
+  await models.getByRole("button", { name: "Tickets", exact: true }).click();
+  await expect(models.getByText("1 sur 3")).toBeVisible();
+  const fan = models.getByRole("list", { name: "Sélection de modèles" });
+  await fan.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(models.getByText("2 sur 3")).toBeVisible();
+});
+
+test("la mosaïque et la FAQ reprennent les sections de la maquette", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  const merchant = page.locator("#suivi");
+  await expect(merchant.getByRole("heading", { level: 2 })).toHaveText("Toute votre opération, sous contrôle.");
+  await expect(merchant.getByRole("heading", { level: 3 })).toHaveText(["Vos jeux en un regard", "Un scan, votre PIN, c’est validé", "Un lien qui dure", "Une relance avant l’expiration"]);
+  await expect(merchant.getByText("Données d’exemple")).toBeVisible();
+  const faq = page.locator("#faq");
+  await expect(faq.locator("[data-faq-question]")).toHaveCount(15);
+  await expect(faq.locator("[data-faq-question]").first()).toHaveJSProperty("open", true);
+  await expect(faq.locator("[data-faq-question]").nth(7)).toBeHidden();
+  await faq.getByText("Voir les 8 autres questions").click();
+  await expect(faq.locator("[data-faq-question]").nth(7)).toBeVisible();
 });

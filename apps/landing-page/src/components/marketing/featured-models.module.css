@@ -1,0 +1,36 @@
+.section { overflow: clip; padding: clamp(72px, 8vw, 120px) 0; background: radial-gradient(70% 60% at 50% 62%, #45206f, #2b1639 46%, #1b0f20); color: #fff; scroll-margin-top: 85px; font-family: var(--font-hero-manrope), sans-serif; }
+.inner { width: min(100% - 48px, 1320px); margin: auto; }
+.header { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; }
+.header h2 { max-width: 13ch; margin: 0; font-size: clamp(40px, 5vw, 68px); font-weight: 750; line-height: 1.03; letter-spacing: -.055em; }
+.header p { max-width: 420px; color: #e2d8e6; line-height: 1.6; }
+.filters { display: inline-flex; gap: 4px; margin-top: 20px; padding: 5px; border-radius: 999px; background: #ffffff19; }
+.filters button { min-height: 44px; padding: 0 20px; border-radius: 999px; color: white; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: white; color: #211326; }
+.fan { position: relative; height: 660px; margin: 60px 0 0; padding: 0; list-style: none; }
+.card { position: absolute; z-index: var(--depth); top: 0; left: 50%; width: 250px; margin-left: -125px; text-align: center; transform: translateX(calc(var(--offset) * 188px)) translateY(var(--lift)) rotate(calc(var(--offset) * 8deg)); transition: transform .6s ease, opacity .3s ease, filter .3s; }
+.card[data-center="false"] { filter: brightness(.7); }
+.card[data-far="true"] { opacity: 0; visibility: hidden; }
+.phone { overflow: hidden; border: 5px solid #100d13; border-radius: 32px; background: #100d13; box-shadow: 0 20px 40px #0007; }
+.phone img { display: block; width: 100%; height: auto; border-radius: 26px; }
+.card p { display: grid; gap: 3px; margin-top: 14px; color: #d7c7df; opacity: 0; font-size: 14px; }
+.card strong { color: white; font-size: 17px; }
+.card[data-center="true"] p { opacity: 1; }
+.actions { position: relative; z-index: 15; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.arrows { display: flex; align-items: center; gap: 20px; }
+.arrows button { display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid #ffffff66; border-radius: 50%; cursor: pointer; }
+.arrows button:hover { background: white; color: #211326; }
+.cta { border-radius: 999px; background: #dfff65; color: #211326; }
+.catalog { width: 100%; text-align: center; }
+.catalog summary { display: inline-block; padding: 12px; color: white; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.catalog section { text-align: left; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 760px) {
+  .inner { width: calc(100% - 32px); }
+  .header { grid-template-columns: 1fr; gap: 18px; }
+  .fan { display: flex; height: auto; gap: 16px; overflow-x: auto; margin: 40px -16px 0; padding: 0 calc(50% - 116px) 20px; scroll-snap-type: x mandatory; }
+  .card { position: static; flex: 0 0 232px; width: 232px; margin: 0; transform: none; filter: none !important; opacity: 1 !important; visibility: visible !important; scroll-snap-align: center; }
+  .card p { opacity: 1; }
+  .actions { margin-top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+@media (max-width: 760px) { .arrows button, .filters button, .catalog summary { scroll-margin-bottom: 90px; } }

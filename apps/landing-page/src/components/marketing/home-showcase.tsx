@@ -2,6 +2,8 @@ import Link from "next/link";
 import Image, { getImageProps } from "next/image";
 import { ArrowRight, Check, Gift, Handshake, LockKeyhole, Minus, QrCode, ScanLine } from "lucide-react";
 import { DemoExplorer } from "./demo-explorer";
+import { HeroFacts } from "./hero-facts";
+import catalog from "@/lib/homepage-template-catalog.json";
 import maisonSepiaPoster from "../../../public/images/homepage/hero/maison-sepia-poster-elegance.webp";
 import benefitLoyalty from "../../../public/images/homepage/da-04-05/benefit-loyalty-v3.webp";
 import benefitAnimation from "../../../public/images/homepage/da-04-05/benefit-animation-v4.webp";
@@ -38,7 +40,7 @@ export function HomeHero() {
       <div id="demo" className={styles.heroRefonteScene} aria-label="Démonstration interactive">
         <DemoExplorer compact />
       </div>
-      <TrustBar />
+      <HeroFacts modelCount={catalog.filter(model => !("kind" in model)).length} />
     </section>
   );
 }
@@ -207,17 +209,10 @@ export function HowItWorks() {
           <li className={styles.da05Card}>
             <figure className={styles.da05Figure}>
               <div className={`${styles.da05Visual} ${styles.da05IllustrationVisual}`} data-how-it-works-visual="create-game">
-                <Image
-                  src="/images/homepage/how-it-works/creative-editorial/step-01-create-game.svg"
-                  alt=""
-                  width={640}
-                  height={480}
-                  loading="lazy"
-                  unoptimized
-                  sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 40px)"
-                  className={styles.da05IllustrationImage}
-                  data-how-it-works-illustration="create-game"
-                />
+                <div className={styles.stepEditor} role="img" aria-label="Exemple de personnalisation du jeu Botanical et de ses lots.">
+                  <Image src="/images/homepage/catalog/high-resolution/catalog-beauty-botanical.webp" alt="" width={780} height={1631} sizes="(max-width: 767px) 140px, 190px" loading="lazy" data-how-it-works-illustration="create-game" />
+                  <div className={styles.stepEditorPanel} aria-hidden="true"><strong>Personnaliser le jeu</strong><p><span>Modèle</span><b>Botanical</b></p><p><span>Nom affiché</span><b>L’Institut</b></p><p><span>Couleurs</span><b>● ● ● ●</b></p><strong>Lots</strong><p><span>Soin visage offert</span><b>10 %</b></p><p><span>10 % sur un soin corps</span><b>15 %</b></p><p><span>Épilation offerte</span><b>5 %</b></p><small>Données d’exemple</small></div>
+                </div>
               </div>
               <figcaption className={styles.da05Caption}>
                 Préparez votre jeu sur ordinateur
@@ -242,8 +237,7 @@ export function HowItWorks() {
                   width={640}
                   height={480}
                   loading="lazy"
-                  unoptimized
-                  sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 40px)"
+                  sizes="(min-width: 768px) 55vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="display-qr"
                 />
@@ -271,8 +265,7 @@ export function HowItWorks() {
                   width={640}
                   height={480}
                   loading="lazy"
-                  unoptimized
-                  sizes="(min-width: 1024px) 20vw, (min-width: 768px) 45vw, calc(100vw - 40px)"
+                  sizes="(min-width: 768px) 55vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="customer-plays"
                 />
@@ -300,8 +293,7 @@ export function HowItWorks() {
                   width={640}
                   height={480}
                   loading="lazy"
-                  unoptimized
-                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 36vw, calc(100vw - 40px)"
+                  sizes="(min-width: 768px) 55vw, calc(100vw - 40px)"
                   className={styles.da05IllustrationImage}
                   data-how-it-works-illustration="prize-email"
                 />
@@ -451,11 +443,12 @@ export function SectorExamples() {
   );
 }
 
-export function CompactTracking() {
+export function CompactTracking({ sectionId = "suivi" }: { sectionId?: string }) {
   return (
     <section
-      id="suivi"
-      aria-labelledby="tracking-title"
+      id={sectionId}
+      aria-labelledby={sectionId === "suivi" ? "tracking-title" : undefined}
+      aria-label={sectionId === "suivi" ? undefined : "Détails des outils marchands"}
       className={styles.section + " " + styles.tracking + " " + styles.merchantEditorial}
     >
       <div className={styles.container}>

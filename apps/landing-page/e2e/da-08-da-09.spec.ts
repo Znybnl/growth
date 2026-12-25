@@ -22,8 +22,10 @@ test("DA-08 et DA-09 gardent leur composition, leurs données et leurs parcours 
 
   await expect(page.locator("#demo [class*=homeExperience]")).toHaveCSS("background-image", /activity-restaurant-v2/);
 
-  const merchant = page.locator("#suivi");
+  await page.getByText("Voir en détail les outils de l’espace marchand").click();
+  const merchant = page.locator("#suivi-detail");
   const gifts = page.locator("#fonctionnalites");
+  await gifts.getByText("Voir plus d’idées de lots").click();
   await expect(merchant.getByRole("heading", { level: 2 })).toHaveText("Toute votre opération, sous contrôle.");
   await expect(merchant).not.toContainText("INDICATEURS ILLUSTRATIFS");
   await expect(merchant.getByText("Indicateurs actualisés à l’ouverture, évolution de l’activité et jeux récents.", { exact: true })).toBeVisible();

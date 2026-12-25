@@ -4,11 +4,11 @@ import { GiftSuggestions } from "@/components/marketing/gift-suggestions";
 import { canadaMonthlyPrice, franceMonthlyPrice } from "@/lib/marketing-prices";
 import { BreakEven } from "@/components/marketing/break-even";
 import {
-  CompactTracking,
   HomeHero,
   HowItWorks,
 } from "@/components/marketing/home-showcase";
-import { TemplateGallery } from "@/components/marketing/template-gallery";
+import { MerchantOverview } from "@/components/marketing/merchant-overview";
+import { FeaturedModels } from "@/components/marketing/featured-models";
 import { GoogleReviewPanel } from "@/components/marketing/google-review-panel";
 import { MobileTrialBar } from "@/components/marketing/mobile-trial-bar";
 import { PrimaryButton } from "@/components/marketing/primary-button";
@@ -52,8 +52,8 @@ export default function IndexPage() {
     <HowItWorks />
     <GoogleReviewPanel />
     <GiftSuggestions />
-    <TemplateGallery multisector />
-    <CompactTracking />
+    <FeaturedModels />
+    <MerchantOverview />
     <BreakEven />
     <section id="faq" aria-labelledby="faq-title" className={styles.faq}>
       <div className={styles.faqInner}>
@@ -64,15 +64,21 @@ export default function IndexPage() {
         </div>
         <div className={styles.faqContent}>
           <div className={styles.faqList}>
-            {faqs.map(item => (
-              <details key={item.question} className={styles.faqItem}>
-                <summary className={styles.faqSummary}>
-                  <span>{item.question}</span>
-                  <span className={styles.faqIcon} aria-hidden="true" />
-                </summary>
+            {faqs.slice(0, 7).map((item, index) => (
+              <details key={item.question} className={styles.faqItem} data-faq-question open={index === 0}>
+                <summary className={styles.faqSummary}><span>{item.question}</span><span className={styles.faqIcon} aria-hidden="true" /></summary>
                 <p className={styles.faqAnswer}>{item.answer}</p>
               </details>
             ))}
+            <details className={styles.faqMore}>
+              <summary>Voir les {faqs.length - 7} autres questions</summary>
+              {faqs.slice(7).map(item => (
+                <details key={item.question} className={styles.faqItem} data-faq-question>
+                  <summary className={styles.faqSummary}><span>{item.question}</span><span className={styles.faqIcon} aria-hidden="true" /></summary>
+                  <p className={styles.faqAnswer}>{item.answer}</p>
+                </details>
+              ))}
+            </details>
           </div>
           <p className={styles.faqLegal}>
             <Link href="/confidentialite">Confidentialité</Link>

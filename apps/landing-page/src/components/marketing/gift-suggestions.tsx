@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { demoSectors, type DemoSector } from "@/lib/demo-examples";
 import { captureMarketingEvent } from "@/lib/marketing-analytics";
+import { APP_URL } from "@/lib/site";
 import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
 
@@ -121,6 +122,12 @@ export function GiftSuggestions() {
           ))}
         </div>
 
+        <div className={styles.giftPrimaryAction}>
+          <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="gifts">Choisir mes premiers cadeaux</PrimaryButton>
+          <p>Coûts estimés et probabilités indicatifs, tous modifiables. Les lots restent à votre charge. Vous êtes <Link href="/fleuristes">fleuriste</Link> ou <Link href="/agences-voyages">agence de voyage</Link> ? Des pages vous sont dédiées.</p>
+        </div>
+        <details className={styles.giftMore}>
+          <summary>Voir plus d’idées de lots</summary>
         <div className={styles.giftDecisionBand}>
           <div className={styles.giftLibrary}>
             <div className={styles.giftLibraryHeading}>
@@ -165,6 +172,7 @@ export function GiftSuggestions() {
           </div>
 
         </div>
+        </details>
       </div>
     </section>
   );

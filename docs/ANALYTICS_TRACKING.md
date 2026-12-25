@@ -340,6 +340,19 @@ seul projet 212872. Les cinq étapes du funnel sont filtrées sur
 `consentVersion = 2026-10-15` et relues par API ; les anciens événements sans ce
 marqueur n'y entrent pas.
 
+## Accueil — éventail de modèles et démo (#1080)
+
+L’éventail de neuf modèles émet `marketing_cta_clicked` avec
+`cta=filter_featured_models` lors d’un choix de filtre et
+`cta=browse_featured_models` lors d’un clic sur ses flèches. Dans les deux cas,
+`location=featured_models` et `variant` vaut `all`, `wheel` ou `scratch`.
+La navigation tactile de l’éventail ne déclenche pas d’événement à chaque
+mouvement. Les inscriptions depuis l’éventail et depuis l’e-mail simulé
+réutilisent `cta=start_trial`, respectivement avec les emplacements
+`featured_models` et `demo_email`. Aucun nom ou contenu de joueur n’est transmis.
+Ces événements utilisent les mêmes règles de mesure et de consentement que
+les autres appels à `captureMarketingEvent`.
+
 ## Découverte des modèles et métiers — #601, 19 octobre 2026
 
 ### Complément multisectoriel — #607, 20 octobre 2026
