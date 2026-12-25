@@ -13,8 +13,7 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The asset is supplied by the account owner under Apple's artwork licence.
  * It is never recreated or modified by the application. */
-export function appleWalletBadge(): string | null {
-  const encoded=process.env.APPLE_WALLET_BADGE_SVG_BASE64 || "";
+export function walletBadge(encoded: string): string | null {
   if (!encoded || encoded.length>100_000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) return null;
   const bytes=Buffer.from(encoded,"base64");
   if (!bytes.length || bytes.toString("base64")!==encoded) return null;
@@ -22,6 +21,8 @@ export function appleWalletBadge(): string | null {
   if (!/<svg[\s>]/i.test(svg) || !/<\/svg\s*>/i.test(svg) || /<!DOCTYPE|<\s*(script|foreignObject|iframe|object|embed)\b|\bon\w+\s*=|(?:href|src)\s*=\s*["']\s*(?:https?:|\/\/|data:)|url\(\s*["']?\s*(?:https?:|\/\/|data:)/i.test(svg)) return null;
   return `data:image/svg+xml;base64,${encoded}`;
 }
+
+export function appleWalletBadge(): string | null { return walletBadge(process.env.APPLE_WALLET_BADGE_SVG_BASE64 || ""); }
 
 export function appleWalletConfigured() {
   if (process.env.OKADO_LOYALTY_APPLE_WALLET_ENABLED!=="true" || process.env.OKADO_LOYALTY_CHECKOUT_ENABLED!=="true" || !loyaltyEnabled()) return false;

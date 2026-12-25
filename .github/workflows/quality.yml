@@ -81,10 +81,32 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_LOYALTY_CI: "true"
+      - name: Test Google Wallet concurrent replacement and revocation
+        run: |
+          createdb okado_google_wallet_ci
+          PGDATABASE=okado_google_wallet_ci node apps/web-app/scripts/google-wallet-concurrency-1077-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
       - name: Test concurrent wallet synchronization leases
         run: |
           createdb okado_wallet_sync_ci
           PGDATABASE=okado_wallet_sync_ci node apps/web-app/scripts/wallet-sync-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test Google Wallet encrypted material concurrency
+        run: |
+          createdb okado_google_material_ci
+          PGDATABASE=okado_google_material_ci node apps/web-app/scripts/google-wallet-material-concurrency-1077-ci.mjs
         env:
           PGHOST: 127.0.0.1
           PGPORT: "5432"
@@ -118,6 +140,28 @@ jobs:
         run: |
           createdb okado_wallet_checkout_ci
           PGDATABASE=okado_wallet_checkout_ci node apps/web-app/scripts/wallet-checkout-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test Google checkout validator on PostgreSQL
+        run: |
+          createdb okado_google_checkout_ci
+          PGDATABASE=okado_google_checkout_ci node --experimental-strip-types --import ./apps/web-app/scripts/ts-alias-loader.mjs apps/web-app/scripts/google-wallet-checkout-postgres-1077-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent Google Wallet customer issuance
+        run: |
+          createdb okado_google_customer_ci
+          PGDATABASE=okado_google_customer_ci node apps/web-app/scripts/google-wallet-customer-concurrency-1077-ci.mjs
         env:
           PGHOST: 127.0.0.1
           PGPORT: "5432"
@@ -298,6 +342,8 @@ jobs:
         run: npm run test:data-lifecycle -w @okado/web-app
       - name: Test loyalty identity routes, storage and isolation
         run: npm run test:loyalty-identity -w @okado/web-app
+      - name: Test Google Wallet synthetic components
+        run: npm run test:google-wallet -w @okado/web-app
       - name: Test loyalty card reads, isolation and identity association
         run: npm run test:loyalty-card -w @okado/web-app
       - name: Test wallet projection

@@ -14,6 +14,7 @@ test("card route refuses disabled, invalid and unauthenticated requests before r
     "@/lib/loyalty-identity-server": { loyaltyEnabled: () => enabled },
     "@/lib/loyalty-identity-service": { isLoyaltyScope: value => value === scope },
     "@/lib/loyalty-card-server": { readLoyaltyCard: async (s, token) => { calls++; return s === scope && token === "valid" ? { reconnect: false, programs: [] } : null; } },
+    "@/lib/google-wallet-customer-service": { googleWalletOptions: async () => [], googleWalletBadge: () => null },
     "@/lib/apple-wallet-service": { appleWalletOptions: async () => {if(walletError) throw Error('unavailable');return [];}, appleWalletBadge: () => null },
   };
   const mod = { exports: {} };

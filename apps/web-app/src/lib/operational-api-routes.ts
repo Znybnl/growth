@@ -59,6 +59,7 @@ export const OPERATIONAL_API_ROUTES = [
   "/api/loyalty/program/transition",
   "/api/loyalty/card",
   "/api/loyalty/apple-wallet",
+  "/api/loyalty/google-wallet",
   "/api/apple-wallet/v1/devices/[device]/registrations/[passType]/[serial]",
   "/api/apple-wallet/v1/devices/[device]/registrations/[passType]",
   "/api/apple-wallet/v1/passes/[passType]/[serial]",

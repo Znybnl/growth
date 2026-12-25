@@ -21,7 +21,9 @@ test('checkout flags, proof, input and stable retry',async()=>{
  const bounded=load('./loyalty-request.ts',{},env);
  const api=load('../app/api/loyalty/checkout/route.ts',{
   '@/lib/loyalty-request':bounded,
+  '@/lib/google-wallet-checkout-server':{beginGoogleCheckoutForSession:async()=>({status:'denied'})},
   '@/lib/loyalty-identity-server':{loyaltyEnabled:()=>state.loyaltyEnabled},
+  '@/lib/google-wallet-sync-server':{optionalGoogleWalletSyncTransport:()=>undefined},
   '@/lib/wallet-sync-scheduler-server':{runQueuedWalletSynchronization:async()=>{}},
   '@/lib/loyalty-identity-crypto':{digestLoyaltySessionToken:()=> 'f'.repeat(64)},
   '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>{state.contexts++;return state.context?{workspaceId:'w',locationId:'site',scopeId:'s',userId:'actor'}:null;}},
@@ -53,12 +55,14 @@ test('Apple scan creates a scoped context and actions reuse it; web and Google r
  const calls=[]; let allowed=true, signedIn=true, denied=false, expired=false;
  const api=load('../app/api/loyalty/checkout/route.ts',{
   '@/lib/loyalty-request':load('./loyalty-request.ts',{},env),
+  '@/lib/google-wallet-checkout-server':{beginGoogleCheckoutForSession:async()=>({status:'denied'})},
   '@/lib/loyalty-identity-server':{loyaltyEnabled:()=>true},
+  '@/lib/google-wallet-sync-server':{optionalGoogleWalletSyncTransport:()=>undefined},
   '@/lib/wallet-sync-scheduler-server':{runQueuedWalletSynchronization:async()=>{}},
   '@/lib/loyalty-identity-crypto':{digestLoyaltySessionToken:()=> 'f'.repeat(64)},
   '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>allowed?{workspaceId:'w',locationId:'site',scopeId:'scope'}:null},
   '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>signedIn?{error:null,data:{user:{id:'auth'}}}:{error:true,data:{user:null}}}})},
-  '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args}); return name==='wallet_checkout_scan_1076'?{data:!denied,error:null}:{data:expired?null:{projection:{stamps:1,threshold:3},rewards:[],result:null},error:null};}})},
+  '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args}); return name==='wallet_checkout_scan_1076'?{data:!denied,error:null}:name==='wallet_checkout_provider_1077'?{data:'apple',error:null}:{data:expired?null:{projection:{stamps:1,threshold:3},rewards:[],result:null},error:null};}})},
  },env);
  const apple='oka1.'+'a'.repeat(43), id='11111111-1111-4111-8111-111111111111';
  assert.equal((await api.POST(request({operation:'scan',token:apple}))).status,404); assert.equal(calls.length,0);
@@ -72,33 +76,36 @@ test('Apple scan creates a scoped context and actions reuse it; web and Google r
  assert.equal(calls[0].args.p_card_digest,createHash('sha256').update('a'.repeat(43)).digest('hex')); assert.equal(calls[1].name,'wallet_checkout_apply_1076');
  assert.equal(calls[0].args.p_context_digest,createHash('sha256').update(`wallet-context\0${body.contextToken.slice(5)}`).digest('hex'));
  assert.equal((await api.POST(request({operation:'stamp',token:body.contextToken,actionId:id}))).status,200);
- assert.equal(calls[2].args.p_context_digest,calls[1].args.p_context_digest); assert.equal(calls[2].args.p_action,id);
+ assert.equal(calls[3].args.p_context_digest,calls[1].args.p_context_digest); assert.equal(calls[3].args.p_action,id);
  expired=true; assert.equal((await api.POST(request({operation:'stamp',token:body.contextToken,actionId:id}))).status,403); expired=false;
  assert.equal((await api.POST(request({operation:'stamp',token:apple,actionId:id}))).status,400);
  assert.equal((await api.POST(request({operation:'scan',token:'okg1.'+'a'.repeat(43)}))).status,400);
 });
 
 test('confirmed checkout mutations wake the durable queue only after the response',async()=>{
- const env={OKADO_LOYALTY_CHECKOUT_ENABLED:'true',OKADO_LOYALTY_APPLE_WALLET_ENABLED:'true',OKADO_LOYALTY_WALLET_SYNC_ENABLED:'true'},scheduled=[];
+ const env={OKADO_LOYALTY_CHECKOUT_ENABLED:'true',OKADO_LOYALTY_APPLE_WALLET_ENABLED:'true',OKADO_LOYALTY_GOOGLE_WALLET_ENABLED:'true',OKADO_LOYALTY_WALLET_SYNC_ENABLED:'true'},scheduled=[],google={synthetic:true},providers=[];
  let runs=0,fail=false,denied=false,schedulerUnavailable=false;
  const api=load('../app/api/loyalty/checkout/route.ts',{
   'next/server':{NextResponse:require('next/server').NextResponse,after:fn=>{if(schedulerUnavailable)throw Error('unavailable');scheduled.push(fn);}},
+  '@/lib/google-wallet-checkout-server':{beginGoogleCheckoutForSession:async()=>({status:'denied'})},
   '@/lib/loyalty-request':load('./loyalty-request.ts',{},env),'@/lib/loyalty-identity-server':{loyaltyEnabled:()=>true},
   '@/lib/loyalty-identity-crypto':{digestLoyaltySessionToken:()=> 'f'.repeat(64)},
   '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>({workspaceId:'w',locationId:'site',scopeId:'s'})},
   '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({data:{user:{id:'auth'}},error:null})}})},
   '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async name=>({data:denied?null:name==='wallet_checkout_apply_1076'?{projection:{stamps:1},result:{status:'stamped'}}:{program:{stamps:1},result:{status:'stamped'}},error:null})})},
-  '@/lib/wallet-sync-scheduler-server':{runQueuedWalletSynchronization:async()=>{runs++;if(fail)throw Error('offline');}},
+  '@/lib/google-wallet-sync-server':{optionalGoogleWalletSyncTransport:()=>env.OKADO_LOYALTY_GOOGLE_WALLET_ENABLED==='true'?google:undefined},
+  '@/lib/wallet-sync-scheduler-server':{runQueuedWalletSynchronization:async provider=>{providers.push(provider);runs++;if(fail)throw Error('offline');}},
  },env);
  const web='a'.repeat(43),wallet='okc1.'+'b'.repeat(43),id='11111111-1111-4111-8111-111111111111';
  assert.equal((await api.POST(request({operation:'scan',token:web}))).status,200);assert.equal(scheduled.length,0);
  denied=true;assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,403);assert.equal(scheduled.length,0);denied=false;
  assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,200);assert.equal(scheduled.length,1);assert.equal(runs,0);
  fail=true;await scheduled.shift()();assert.equal(runs,1);fail=false;
- assert.equal((await api.POST(request({operation:'stamp',token:wallet,actionId:id}))).status,200);assert.equal(scheduled.length,1);await scheduled.shift()();assert.equal(runs,2);
+ assert.equal((await api.POST(request({operation:'stamp',token:wallet,actionId:id}))).status,200);assert.equal(scheduled.length,1);await scheduled.shift()();assert.equal(runs,2);assert.equal(providers[0],google);assert.equal(providers[1],google);
  const reward='22222222-2222-4222-8222-222222222222';
  assert.equal((await api.POST(request({operation:'redeem',token:web,actionId:id,rewardId:reward}))).status,200);assert.equal(scheduled.length,1);await scheduled.shift()();assert.equal(runs,3);
  schedulerUnavailable=true;assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,200);assert.equal(scheduled.length,0);schedulerUnavailable=false;
+ env.OKADO_LOYALTY_GOOGLE_WALLET_ENABLED='false';assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,200);await scheduled.shift()();assert.equal(providers[3],undefined);
  env.OKADO_LOYALTY_WALLET_SYNC_ENABLED='false';assert.equal((await api.POST(request({operation:'stamp',token:web,actionId:id}))).status,200);assert.equal(scheduled.length,0);
 });
 
@@ -118,4 +125,36 @@ test('presentation creates only a separate opaque token, never the session',asyn
  const body=await response.json(); assert.equal(body.qr,'qr:'+'p'.repeat(43)); assert.notEqual(body.qr,'qr:'+'s'.repeat(43));
  assert.equal(state.args.p_digest,'presentation-digest'); assert.equal(state.args.p_session,'session-digest');
  state.valid=false; assert.equal((await presenter.POST(req())).status,401);
+});
+
+test('Google scan honors flags, attempt identity, provider gating and common context actions',async()=>{
+ const env={OKADO_LOYALTY_CHECKOUT_ENABLED:'true',OKADO_LOYALTY_GOOGLE_WALLET_ENABLED:'false',OKADO_LOYALTY_APPLE_WALLET_ENABLED:'false'};
+ const calls=[]; let status='ok',enabled=true,provider='google'; const contextToken='okc1.'+'z'.repeat(43);
+ const api=load('../app/api/loyalty/checkout/route.ts',{
+  '@/lib/google-wallet-sync-server':{optionalGoogleWalletSyncTransport:()=>undefined},
+  '@/lib/wallet-sync-scheduler-server':{runQueuedWalletSynchronization:async()=>{}},
+  '@/lib/loyalty-request':load('./loyalty-request.ts',{},env),
+  '@/lib/google-wallet-checkout-server':{beginGoogleCheckoutForSession:async input=>{calls.push({name:'google',input}); return status==='ok'?{status,contextToken}:{status};}},
+  '@/lib/loyalty-identity-server':{loyaltyEnabled:()=>true},
+  '@/lib/loyalty-identity-crypto':{digestLoyaltySessionToken:()=> 'f'.repeat(64)},
+  '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>enabled?{workspaceId:'w',locationId:'site',scopeId:'scope'}:null},
+  '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{id:'auth'}}})}})},
+  '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args});return name==='wallet_checkout_provider_1077'?{data:provider,error:null}:{data:{projection:{stamps:1,threshold:3},rewards:[],result:null},error:null};}})},
+ },env);
+ const qr='okg1.'+'a'.repeat(43)+'.1760000000.12345678', attempt='11111111-1111-4111-8111-111111111111';
+ assert.equal((await api.POST(request({operation:'scan',token:qr,scanAttemptId:attempt}))).status,404); assert.equal(calls.length,0);
+ env.OKADO_LOYALTY_GOOGLE_WALLET_ENABLED='true';
+ assert.equal((await api.POST(request({operation:'scan',token:qr}))).status,400);
+ enabled=false; assert.equal((await api.POST(request({operation:'scan',token:qr,scanAttemptId:attempt}))).status,403); enabled=true;
+ status='unavailable'; assert.equal((await api.POST(request({operation:'scan',token:qr,scanAttemptId:attempt}))).status,503);
+ status='limited'; assert.equal((await api.POST(request({operation:'scan',token:qr,scanAttemptId:attempt}))).status,429);
+ status='denied'; assert.equal((await api.POST(request({operation:'scan',token:qr,scanAttemptId:attempt}))).status,403);
+ status='ok'; const response=await api.POST(request({operation:'scan',token:qr,scanAttemptId:attempt})); assert.equal(response.status,200);
+ assert.equal((await response.json()).contextToken,contextToken);
+ assert.ok(calls.filter(c=>c.name==='google').every(c=>c.input.attemptId===attempt));
+ assert.equal((await api.POST(request({operation:'stamp',token:contextToken,actionId:attempt}))).status,200);
+ assert.equal((await api.POST(request({operation:'redeem',token:contextToken,actionId:attempt,rewardId:'22222222-2222-4222-8222-222222222222'}))).status,200);
+ provider='apple'; assert.equal((await api.POST(request({operation:'scan',token:contextToken}))).status,404);
+ provider='google'; env.OKADO_LOYALTY_GOOGLE_WALLET_ENABLED='false'; env.OKADO_LOYALTY_APPLE_WALLET_ENABLED='true';
+ assert.equal((await api.POST(request({operation:'scan',token:contextToken}))).status,404);
 });

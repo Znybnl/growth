@@ -38,7 +38,7 @@ test('post-response wake-up drains work without starting reconciliation',async()
 test('existing recovery job authorizes and isolates the disabled or failing Wallet tick',async()=>{
  const require=createRequire(import.meta.url),env={CRON_SECRET:'synthetic-secret',OKADO_LOYALTY_WALLET_SYNC_ENABLED:'false'},calls=[];
  const deps={'@/app/api/internal/gain-notifications/route':{GET:async req=>new Response(null,{status:req.headers.get('authorization')==='Bearer synthetic-secret'?200:401})},
-  '@/lib/wallet-sync-scheduler-server':{runScheduledWalletSynchronization:async()=>{calls.push('run');throw Error('private');}},'@/lib/support-log':{logSupportEvent:(...args)=>calls.push(args)}};
+  '@/lib/google-wallet-sync-server':{optionalGoogleWalletSyncTransport:()=>undefined},'@/lib/wallet-sync-scheduler-server':{runScheduledWalletSynchronization:async()=>{calls.push('run');throw Error('private');}},'@/lib/support-log':{logSupportEvent:(...args)=>calls.push(args)}};
  const mod={exports:{}},code=ts.transpileModule(readFileSync(new URL('../app/api/internal/gain-notifications/recovery/route.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  vm.runInNewContext(code,{module:mod,exports:mod.exports,process:{env},Request,Response,require:name=>deps[name]??require(name)});
  const req=auth=>new Request('https://synthetic.test/',{headers:{authorization:auth}});
@@ -60,4 +60,18 @@ test('scheduler claims only configured providers and alternates when Google is s
  env.OKADO_LOYALTY_APPLE_APNS_ENABLED='true';env.OKADO_LOYALTY_APPLE_WALLET_UPDATES_ENABLED='true';
  const both=await mod.exports.runScheduledWalletSynchronization({});assert.equal(both[0].provider,'apple');assert.equal(both[1].provider,'google');
  assert.deepEqual(calls.map(x=>x[1].p_provider),['apple','google']);
+});
+
+
+test('la reprise planifiée transmet le transport Google uniquement après autorisation',async()=>{
+ const require=createRequire(import.meta.url),env={CRON_SECRET:'synthetic-secret',OKADO_LOYALTY_WALLET_SYNC_ENABLED:'true',OKADO_LOYALTY_GOOGLE_WALLET_ENABLED:'false'},calls=[],google={synthetic:true};
+ const deps={'@/app/api/internal/gain-notifications/route':{GET:async req=>new Response(null,{status:req.headers.get('authorization')==='Bearer synthetic-secret'?200:401})},
+  '@/lib/google-wallet-sync-server':{optionalGoogleWalletSyncTransport:()=>env.OKADO_LOYALTY_GOOGLE_WALLET_ENABLED==='true'?google:undefined},
+  '@/lib/wallet-sync-scheduler-server':{runScheduledWalletSynchronization:async value=>{calls.push(value);return null;}},'@/lib/support-log':{logSupportEvent:()=>{}}};
+ const mod={exports:{}},code=ts.transpileModule(readFileSync(new URL('../app/api/internal/gain-notifications/recovery/route.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ vm.runInNewContext(code,{module:mod,exports:mod.exports,process:{env},Request,Response,require:name=>deps[name]??require(name)});
+ const req=auth=>new Request('https://synthetic.test/',{headers:{authorization:auth}});
+ await mod.exports.GET(req('Bearer wrong'));assert.equal(calls.length,0);
+ await mod.exports.GET(req('Bearer synthetic-secret'));assert.equal(calls[0],undefined);
+ env.OKADO_LOYALTY_GOOGLE_WALLET_ENABLED='true';await mod.exports.GET(req('Bearer synthetic-secret'));assert.equal(calls[1],google);
 });
