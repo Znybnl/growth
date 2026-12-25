@@ -66,7 +66,7 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
   page.on("pageerror", (error) => errors.push(error.message));
 
   for (const [path, reward] of [
-    ["/", "1 dessert"],
+    ["/", "un cookie offert"],
     ["/restaurants", "1 dessert"],
     ["/instituts-beaute", "un soin découverte"],
   ]) {
@@ -317,7 +317,7 @@ test("les avis Google sont facultatifs et indépendants du jeu et des gains", as
       outgoing.push(host);
   });
   for (const [path, reward] of [
-    ["/", "1 dessert"],
+    ["/", "un cookie offert"],
     ["/restaurants", "1 dessert"],
     ["/instituts-beaute", "un soin découverte"],
   ]) {

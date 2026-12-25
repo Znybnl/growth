@@ -139,7 +139,7 @@ export function LandingDemo({
   const wheelDarkStart = isFlorist ? "#b0c1a5" : homepage && !isBeauty && !isRetail ? "var(--demo-accent)" : isBeauty ? (homepage ? "#e4d4bb" : "#ad6078") : isRetail ? "#866143" : "#916337";
   const wheelDarkEnd = isFlorist ? "#a2b795" : homepage && !isBeauty && !isRetail ? "var(--demo-deep)" : isBeauty ? (homepage ? "#d2ba92" : "#62304a") : isRetail ? "#563f54" : "#49351e";
   const businessName = isFlorist ? "L’Atelier Floral" : isTravel ? "Bleu Voyages" : isRetail ? "La petite boutique" : isBeauty ? (homepage ? "L’Institut" : "L’atelier beauté") : homepage ? "Au Café" : "Le bistro";
-  const rewardLabel = isFlorist ? "un bouquet" : isTravel ? "un tote bag (exemple fictif)" : isRetail ? "un produit découverte" : isBeauty ? beautyReward?.reward ?? "un soin découverte" : "1 dessert";
+  const rewardLabel = isFlorist ? "un bouquet" : isTravel ? "un tote bag (exemple fictif)" : isRetail ? "un produit découverte" : isBeauty ? (homepage && !isScratchGame ? "un soin visage offert" : beautyReward?.reward ?? "un soin découverte") : homepage && !isScratchGame ? "un cookie offert" : "1 dessert";
   const hasPanel = step !== "intro" && step !== "spinning" && step !== "scratching";
   const stage =
     step === "done" || step === "mail" ? 2 : step === "form" ? 1 : 0;

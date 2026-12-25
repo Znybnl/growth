@@ -8,6 +8,14 @@ test("la scène d’accueil conserve la démo et ses choix à 1280 × 720 et sur
     const scene = page.locator("#demo");
     await expect(scene).toBeVisible();
     await expect(scene.getByRole("navigation", { name: "Activité de la démo" })).toBeVisible();
+    const screen = scene.getByTestId("demo-screen");
+    const wheel = scene.getByTestId("demo-wheel");
+    const screenBox = await screen.boundingBox();
+    const wheelBox = await wheel.boundingBox();
+    expect(screenBox && wheelBox).not.toBeNull();
+    expect(Math.abs(screenBox!.height / screenBox!.width - 1357 / 640)).toBeLessThan(0.04);
+    expect(Math.abs((wheelBox!.y - screenBox!.y) / screenBox!.height - 0.4042)).toBeLessThan(0.01);
+    await expect(screen).toHaveCSS("background-image", /au-cafe-espresso-orange\.webp/);
     const beauty = scene.getByRole("link", { name: "Beauté & bien-être" });
     await beauty.click();
     await expect(beauty).toHaveAttribute("aria-current", "true");
@@ -57,6 +65,8 @@ test("l’éventail de modèles suit le filtre et conserve le catalogue complet"
   const models = page.locator("#modeles");
   const fan = models.getByRole("list", { name: "Sélection de modèles" });
   await expect(fan.locator("li")).toHaveCount(9);
+  await expect(fan.locator("li").first().getByRole("img", { name: "Modèle Noir et Or" })).toHaveAttribute("src", /noir-et-or/);
+  await expect(fan.locator("li").first()).toHaveCSS("transform-origin", /1900px/);
   await expect(models.getByText("1 sur 9")).toBeVisible();
   await models.getByRole("button", { name: "Modèle suivant" }).click();
   await expect(models.getByText("2 sur 9")).toBeVisible();
@@ -99,6 +109,9 @@ test("l’éventail reste utilisable au clavier et sur mobile", async ({ page })
 test("la mosaïque et la FAQ reprennent les sections de la maquette", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
+  const reviews = page.locator("#avis-google");
+  await expect(reviews.getByRole("heading", { level: 2 })).toHaveText("Invitez chaque joueur à laisser un avis Google.");
+  await expect(reviews.getByText("L’avis est facultatif. Il ne change ni le jeu, ni le cadeau.")).toBeVisible();
   const merchant = page.locator("#suivi");
   await expect(merchant.getByRole("heading", { level: 2 })).toHaveText("Toute votre opération, sous contrôle.");
   await expect(merchant.getByRole("heading", { level: 3 })).toHaveText(["Vos jeux en un regard", "Un scan, votre PIN, c’est validé", "Un lien qui dure", "Une relance avant l’expiration"]);

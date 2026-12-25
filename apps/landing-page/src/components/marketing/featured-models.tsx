@@ -12,6 +12,10 @@ import styles from "./featured-models.module.css";
 
 const ids = ["beauty-editorial", "travel-scratch-roadtrip", "beauty-botanical", "scratch-christmas-noir-or", "beauty-pop", "beauty-scratch-botanical", "cafe-orange-espresso", "travel-tropical", "cafe-botanical-cocoa"];
 const featured = ids.flatMap(id => { const model = catalog.find(item => item.id === id); return model ? [model] : []; });
+const mockupImages: Record<string, string> = Object.fromEntries(ids.map((id, index) => [id, `/images/homepage/refonte-demo/modeles/${[
+  "noir-et-or", "road-trip-ticket", "botanical", "satin-noir-et-or-ticket", "beauty-pop", "botanique-premium-ticket", "au-cafe-espresso-orange", "vacances-tropicales", "au-cafe-cacao-botanique",
+][index]}.webp`]));
+const mockupNames: Record<string, string> = Object.fromEntries(ids.map((id, index) => [id, ["Noir et Or", "Road trip", "Botanical", "Satin noir et or", "Beauty Pop", "Botanique Premium", "Au café, espresso orange", "Vacances tropicales", "Au café, cacao botanique"][index]]));
 type Filter = "all" | "wheel" | "scratch";
 
 export function FeaturedModels() {
@@ -63,18 +67,18 @@ export function FeaturedModels() {
           let offset = position - index;
           if (offset > visible.length / 2) offset -= visible.length;
           if (offset < -visible.length / 2) offset += visible.length;
-          const image = "previewHighRes" in model && model.previewHighRes ? model.previewHighRes : model.preview;
+          const image = mockupImages[model.id];
           return <li key={model.id} className={styles.card} data-center={offset === 0} data-far={Math.abs(offset) > 3}
-            style={{ "--offset": offset, "--depth": 10 - Math.abs(offset), "--lift": `${offset * offset * 7}px` } as React.CSSProperties}>
-            <div className={styles.phone}><Image src={image} alt={`Modèle ${model.name}`} width={model.width} height={model.height} sizes="(max-width: 760px) 232px, 262px" loading="lazy" /></div>
-            <p><strong>{model.name}</strong><span>{model.gameType === "wheel" ? "Roue de la fortune" : "Ticket à gratter"}</span></p>
+            style={{ "--offset": offset, "--depth": 10 - Math.abs(offset) } as React.CSSProperties}>
+            <div className={styles.phone}><Image src={image} alt={`Modèle ${mockupNames[model.id]}`} width={640} height={1357} sizes="(max-width: 760px) 232px, 262px" loading="lazy" /></div>
+            <p><strong>{mockupNames[model.id]}</strong><span>{model.gameType === "wheel" ? "Roue de la fortune" : "Ticket à gratter"}</span></p>
           </li>;
         })}
       </ul>
       <div className={styles.actions}>
         <div className={styles.arrows}>
           <button type="button" aria-label="Modèle précédent" onClick={() => advance(-1)}><ChevronLeft aria-hidden="true" /></button>
-          <output aria-live="polite">{index + 1} sur {visible.length}<span className={styles.srOnly}> : {current?.name}</span></output>
+          <output aria-live="polite">{index + 1} sur {visible.length}<span className={styles.srOnly}> : {current && mockupNames[current.id]}</span></output>
           <button type="button" aria-label="Modèle suivant" onClick={() => advance(1)}><ChevronRight aria-hidden="true" /></button>
         </div>
         <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="featured_models" className={styles.cta}>Personnaliser un modèle</PrimaryButton>

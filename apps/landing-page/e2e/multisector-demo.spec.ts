@@ -27,18 +27,19 @@ test("les six parcours d’accueil gardent lot, e-mail, inscription et redémarr
   const sectors = page.getByRole("navigation", { name: "Activité de la démo" });
   const mechanics = demo.getByRole("group", { name: "Type de jeu" });
   const scenarios = [
-    ["Restaurants & cafés", "Au Café", "1 dessert"],
-    ["Beauté & bien-être", "L’Institut", "un soin découverte"],
-    ["Boutiques & commerces", "La petite boutique", "un produit découverte"],
+    ["Restaurants & cafés", "Au Café", "un cookie offert", "1 dessert"],
+    ["Beauté & bien-être", "L’Institut", "un soin visage offert", "un soin découverte"],
+    ["Boutiques & commerces", "La petite boutique", "un produit découverte", "un produit découverte"],
   ] as const;
   let finalSignup = demo.getByRole("link", { name: /Créer un jeu comme celui-ci/ });
 
-  for (const [sector, business, reward] of scenarios) {
+  for (const [sector, business, wheelReward, scratchReward] of scenarios) {
     await sectors.getByRole("link", { name: sector, exact: true }).click();
     await expect(sectors.getByRole("link", { name: sector, exact: true })).toHaveAttribute("aria-current", "true");
     await expect(demo.getByTestId("demo-phone")).toContainText(business);
 
     for (const [mechanic, gameType] of [["Roue de la fortune", "wheel"], ["Ticket à gratter", "scratch"]] as const) {
+      const reward = gameType === "wheel" ? wheelReward : scratchReward;
       const mechanicButton = mechanics.getByRole("button", { name: mechanic, exact: true });
       await mechanicButton.click();
       await expect(mechanicButton).toHaveAttribute("aria-pressed", "true");

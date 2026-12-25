@@ -33,6 +33,7 @@ for (const sector of sectors) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(`/#demo-${sector.id}`);
       const demo = page.locator("#demo");
+      const prize = mechanic === "Roue de la fortune" && sector.id === "restaurant" ? "un cookie offert" : mechanic === "Roue de la fortune" && sector.id === "beauty" ? "un soin visage offert" : sector.prize;
       const phone = demo.getByTestId("demo-phone");
       const contextCard = demo.getByTestId("demo-context-card");
       const picker = demo.getByRole("group", { name: "Type de jeu" });
@@ -80,7 +81,7 @@ for (const sector of sectors) {
         await expect(reveal).toBeFocused();
         await page.keyboard.press("Enter");
       }
-      await expect(demo.getByRole("heading", { name: /Félicitations/ })).toContainText(sector.prize);
+      await expect(demo.getByRole("heading", { name: /Félicitations/ })).toContainText(prize);
       await expectPhoneFrameStable("prize confirmation");
       await expectScreenFits(demo);
       await expect(demo.getByLabel("Prénom de démonstration")).toHaveValue("Camille");
@@ -103,14 +104,14 @@ for (const sector of sectors) {
       } else {
         expect(contextBox!.x + contextBox!.width).toBeLessThan(phoneBox!.x);
       }
-      await expect(phone).toContainText(sector.prize);
+      await expect(phone).toContainText(prize);
       await demo.getByRole("button", { name: "Voir l’e-mail" }).click();
       await expectPhoneFrameStable("email preview");
       await expectScreenFits(demo);
       await expect(demo.getByTestId("demo-game-content")).toBeHidden();
       await expect(demo.getByTestId("demo-screen")).toHaveCSS("background-color", "rgb(245, 246, 248)");
       expect(await demo.getByTestId("demo-screen").evaluate(el => el.scrollTop)).toBe(0);
-      await expect(phone).toContainText(sector.prize);
+      await expect(phone).toContainText(prize);
       await expect(phone.getByRole("link", { name: "Créer mon jeu", exact: true })).toHaveAttribute("href", "https://app.okado.app/inscription");
       const signup = conversionCta;
       await expect(signup).toHaveAttribute("href", "https://app.okado.app/inscription");

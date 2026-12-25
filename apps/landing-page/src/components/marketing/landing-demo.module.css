@@ -1208,8 +1208,8 @@
 .explorerCompact .homeControls { display: grid; }
 @media (max-width: 767px) { .explorerCompact .homeExperience { height: 760px; } }
 /* Les visuels authentiques encadrent le moteur existant ; les étapes restent pilotées par LandingDemo. */
-.demoHomepage[data-variant="restaurant"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) { position: relative; display: block; padding: 0; background: url('/images/homepage/catalog/inspirations/cafe-orange-espresso-hd.webp') center / 100% 100% no-repeat; }
-.demoHomepage[data-variant="beauty"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) { position: relative; display: block; padding: 0; background: url('/images/homepage/catalog/high-resolution/catalog-beauty-botanical.webp') center / 100% 100% no-repeat; }
+.demoHomepage[data-variant="restaurant"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) { position: relative; display: block; padding: 0; background: url('/images/homepage/refonte-demo/modeles/au-cafe-espresso-orange.webp') center / 100% 100% no-repeat; }
+.demoHomepage[data-variant="beauty"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) { position: relative; display: block; padding: 0; background: url('/images/homepage/refonte-demo/modeles/botanical.webp') center / 100% 100% no-repeat; }
 .demoHomepage[data-variant="retail"][data-game-type="scratch"] .screen[data-screen-step="intro"] { position: relative; display: block; padding: 0; background: url('/images/homepage/refonte-demo/boutique-fond.webp') center / 100% 100% no-repeat; }
 .demoHomepage[data-variant="restaurant"][data-game-type="wheel"] .phone:has(.screen:is([data-screen-step="intro"], [data-screen-step="spinning"])) .phoneTop,
 .demoHomepage[data-variant="beauty"][data-game-type="wheel"] .phone:has(.screen:is([data-screen-step="intro"], [data-screen-step="spinning"])) .phoneTop,
@@ -1244,3 +1244,10 @@
 .demoHomepage[data-variant="retail"][data-game-type="scratch"] .screen[data-screen-step="intro"] :is(.business, .businessRule, .gameTitle, .gameHint) { top: 0; left: 0; margin: 0; }
 @media (max-width: 767px) { .explorerCompact .demoHomepage .fields input { padding-inline: 8px; font-size: 14px; } }
 .homeMailCta { display: flex; width: 100%; margin-top: 12px; border-radius: 999px; font-size: 13px; }
+/* Les captures de la maquette ont un écran 640 × 1357 ; leur roue doit
+   recouvrir exactement celle déjà présente dans l’image de fond. */
+.explorerCompact .demoHomepage .phone { aspect-ratio: 1 / 2.06; }
+.demoHomepage:is([data-variant="restaurant"], [data-variant="beauty"])[data-game-type="wheel"] .phone:has(.screen:is([data-screen-step="intro"], [data-screen-step="spinning"]))::after,
+.demoHomepage[data-variant="retail"][data-game-type="scratch"] .phone:has(.screen[data-screen-step="intro"])::after { display: none; }
+.demoHomepage[data-variant="restaurant"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) .wheel { top: 40.42%; left: 2.37%; width: 95.66%; }
+.demoHomepage[data-variant="beauty"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) .wheel { top: 42.85%; left: 4.98%; width: 90.38%; }
