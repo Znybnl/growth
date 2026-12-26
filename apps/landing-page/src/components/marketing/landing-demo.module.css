@@ -1307,7 +1307,7 @@
   .explorerCompact[data-home-hero="true"] .homeExperience:has(a[href="#demo-beauty"][aria-current="true"]) { background-image: linear-gradient(90deg, #14081adb, #14081aa8 42%, #14081a0d 74%), url('/images/homepage/refonte-demo/photos/scene-institut.webp'); }
   .explorerCompact[data-home-hero="true"] .homeExperience:has(a[href="#demo-retail"][aria-current="true"]) { background-image: linear-gradient(90deg, #14081adb, #14081aa8 42%, #14081a0d 74%), url('/images/homepage/refonte-demo/photos/scene-boutique.webp'); }
   .explorerCompact[data-home-hero="true"] .homeGame { top: 50%; right: 19%; left: auto; width: calc((clamp(500px, calc(100svh - 96px), 740px) - 60px) * .4785); transform: translateY(-50%); }
-  .explorerCompact[data-home-hero="true"] .homeControls { right: clamp(18px, 2.2vw, 34px); bottom: 152px; left: auto; width: 132px; }
+  .explorerCompact[data-home-hero="true"] .homeControls { right: clamp(18px, 2.2vw, 34px); bottom: 92px; left: auto; width: 132px; }
   .explorerCompact[data-home-hero="true"] .homeHeading h2 { font-size: 20px; line-height: 1.2; }
   .explorerCompact[data-home-hero="true"] .homeExperience .sectorChoices { flex-direction: column; border-radius: 27px; }
   .explorerCompact[data-home-hero="true"] .homeExperience .sectorChoices a { justify-content: flex-start; min-height: 44px; padding-inline: 20px; font-size: 15px; }
@@ -1334,3 +1334,18 @@
 .homeResultQr { width: 112px; max-width: 75%; margin: 18px auto 6px; }
 @keyframes homeResultRise { from { transform: translateY(40px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .homeResult { animation: none; } }
+
+/* Ticket Boutique : grattage direct sur une feuille dorée, dans le fond Noir et Or. */
+.demoHomepage[data-homepage-journey="true"][data-variant="retail"][data-game-type="scratch"] .screen:is([data-screen-step="intro"], [data-screen-step="scratching"]) .scratchGame { position: absolute; top: 40%; left: 2%; display: flex; width: 96%; height: 45%; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 3%; background: #100e0c; }
+.demoHomepage[data-homepage-journey="true"][data-variant="retail"][data-game-type="scratch"] .screen:is([data-screen-step="intro"], [data-screen-step="scratching"]) .scratchCard { width: 100%; max-width: none; aspect-ratio: 330 / 212; border: 0; border-radius: 0; background: #f3dfae; color: #372610; box-shadow: none; clip-path: polygon(3% 3%, 14% 1%, 26% 3%, 38% 1%, 50% 3%, 62% 1%, 74% 3%, 86% 1%, 97% 3%, 99% 15%, 97% 28%, 99% 42%, 97% 56%, 99% 70%, 97% 84%, 99% 97%, 86% 99%, 74% 97%, 62% 99%, 50% 97%, 38% 99%, 26% 97%, 14% 99%, 3% 97%, 1% 84%, 3% 70%, 1% 56%, 3% 42%, 1% 28%, 3% 15%); }
+.demoHomepage[data-homepage-journey="true"][data-variant="retail"] .scratchCard canvas { border-radius: 0; }
+.scratchPrize { padding: 8px; text-align: center; line-height: 1.15; }
+.scratchPrize span { display: block; color: #78571e; font-size: 13px; font-weight: 600; }
+.scratchPrize strong { display: block; margin-top: 5px; font-size: clamp(17px, 2vw, 24px); font-weight: 750; }
+.demoHomepage[data-homepage-journey="true"][data-variant="retail"] .scratchGame .secondary { width: auto; min-height: 44px; margin: 0; padding: 0 8px; border: 0; background: transparent; color: #f0d999; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
+.demoHomepage[data-homepage-journey="true"][data-variant="retail"] .screen[data-screen-step="form"]::before { position: absolute; top: 40%; left: 2%; width: 96%; height: 45%; background: #100e0c; content: ""; }
+@media (max-width: 760px) {
+  .explorerCompact[data-home-hero="true"] .homeExperience { height: 690px; }
+  .explorerCompact[data-home-hero="true"] .homeGame { top: 22px; }
+  .explorerCompact[data-home-hero="true"] .homeControls { bottom: 18px; }
+}

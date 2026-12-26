@@ -352,23 +352,18 @@ test("la démonstration reste indépendante de l’avis et ne transmet aucune co
     if (request.method() === "POST") mutations.push(request.url());
   });
   await page.goto("/");
-  await expect(
-    page.getByText("Démo : aucun lot réel", { exact: false }),
-  ).toBeVisible();
+  await expect(page.getByTestId("demo-disclaimer")).toHaveCount(0);
   await page.getByRole("button", { name: "Jouer", exact: true }).click();
-  await page
-    .getByRole("button", { name: "JOUER" })
-    .click();
   await expect(
     page.getByRole("button", { name: "Recevoir mon gain" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Prénom de démonstration")).toHaveValue("Camille");
-  await expect(page.getByLabel("E-mail de démonstration")).toHaveValue("camille@domaine.com");
+  await expect(page.getByLabel("Prénom de démonstration")).toHaveCount(0);
+  await expect(page.getByLabel("E-mail de démonstration")).toHaveCount(0);
   await page.getByRole("button", { name: "Recevoir mon gain" }).click();
   await expect(
-    page.getByRole("heading", { name: "Votre gain est confirmé !", exact: true }),
+    page.getByRole("heading", { name: "Un cookie offert", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Redémarrer la démo" }).click();
+  await page.getByRole("button", { name: "Rejouer" }).click();
   await expect(
     page.getByRole("button", { name: "Jouer", exact: true }),
   ).toBeEnabled();

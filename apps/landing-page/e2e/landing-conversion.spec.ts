@@ -145,11 +145,10 @@ test("les choix multisectoriels et le ticket conservent les UTM sans transmettre
   await page.getByText("Voir plus d’idées de lots").click();
   await page.locator("#fonctionnalites").getByRole("button", { name: "Commerce", exact: true }).click();
   const demo = page.locator("#demo");
-  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "JOUER" }).click();
-  await demo.getByRole("button", { name: "Révéler le ticket" }).click();
-  await expect(demo.getByLabel("Prénom de démonstration")).toHaveValue("Camille");
-  await expect(demo.getByLabel("E-mail de démonstration")).toHaveValue("camille@domaine.com");
+  await expect(demo.getByTestId("demo-scratch")).toBeVisible();
+  await demo.getByRole("button", { name: "Révéler sans gratter le ticket" }).click();
+  await expect(demo.getByLabel("Prénom de démonstration")).toHaveCount(0);
+  await expect(demo.getByLabel("E-mail de démonstration")).toHaveCount(0);
   await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
   await expect.poll(() => events.filter(event => event.event === "marketing_demo_completed").length).toBe(1);
   for (const cta of ["select_demo_sector", "select_gift_sector"]) {

@@ -30,8 +30,8 @@ test("les trois parcours d’accueil gardent gain, aperçu, inscription et redé
     await sectors.getByRole("link", { name: sector, exact: true }).click();
     await expect(sectors.getByRole("link", { name: sector, exact: true })).toHaveAttribute("aria-current", "true");
     await expect(demo.getByTestId("demo-phone")).toContainText(business);
-    await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-    if (scratch) await demo.getByRole("button", { name: "Révéler le ticket", exact: true }).click();
+    if (scratch) await demo.getByRole("button", { name: "Révéler sans gratter le ticket", exact: true }).click();
+    else await demo.getByRole("button", { name: "Jouer", exact: true }).click();
     await expect(demo.getByRole("heading", { name: `Bravo ! ${reward}` })).toBeFocused();
     await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
     await expect(demo.getByRole("heading", { name: reward, exact: true })).toBeFocused();
@@ -41,8 +41,8 @@ test("les trois parcours d’accueil gardent gain, aperçu, inscription et redé
     await signup.click();
     await expect(signup).toHaveAttribute("href", /app\.okado\.app\/inscription\?utm_source=da06_e2e&utm_campaign=three_scenarios/);
     if (scratch) await demo.getByTestId("demo-phone").screenshot({ path: testInfo.outputPath("retail-scratch-email.png") });
-    await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
-    await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeFocused();
+    await demo.getByRole("button", { name: "Rejouer" }).click();
+    await expect(demo.getByRole("button", { name: scratch ? "Révéler sans gratter le ticket" : "Jouer", exact: true })).toBeFocused();
   }
   expect(catalog.filter(entry => !("kind" in entry) || entry.kind !== "marketing")).toHaveLength(40);
   expect(catalog.filter(entry => "kind" in entry && entry.kind === "marketing")).toHaveLength(6);
@@ -131,8 +131,8 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   await page.goto("/?utm_source=fixture#demo-retail");
   await expect(page).toHaveURL(/utm_source=fixture.*#demo-retail$/);
   await expect(demo.getByTestId("demo-phone")).toContainText("La petite boutique");
-  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await expect(demo.getByRole("button", { name: "Révéler le ticket" })).toBeFocused();
+  await expect(demo.getByRole("button", { name: "Révéler sans gratter le ticket" })).toBeVisible();
+  await demo.getByRole("button", { name: "Révéler sans gratter le ticket" }).focus();
   await demo.getByTestId("demo-phone").screenshot({ path: info.outputPath("retail-ticket.png") });
   await page.keyboard.press("Enter");
   await expect(demo.getByRole("heading", { name: /Bravo ! Un produit découverte offert/ })).toBeFocused();
@@ -143,8 +143,7 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   await demo.getByTestId("demo-phone").screenshot({ path: info.outputPath("retail-mail.png") });
   await choices.getByRole("link", { name: "Beauté & bien-être" }).click();
   await choices.getByRole("link", { name: "Boutiques & commerces" }).click();
-  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "Révéler le ticket" }).click();
+  await demo.getByRole("button", { name: "Révéler sans gratter le ticket" }).click();
   await expect(demo.getByLabel("E-mail de démonstration")).toHaveCount(0);
   expect(await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage)])).toEqual(storage);
   expect(outgoing).toEqual([]);
@@ -157,7 +156,6 @@ test("le ticket se gratte au pointeur et les liens directs survivent au recharge
   await page.reload();
   const demo = page.locator("#demo");
   await expect(demo.getByTestId("demo-phone")).toContainText("La petite boutique");
-  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
   const canvas = demo.getByTestId("demo-scratch");
   // Wait for the layout to settle after closing the action panel before
   // calculating the coordinates of the real pointer gesture.
@@ -197,7 +195,6 @@ test("le ticket accepte aussi les gestes tactiles natifs", async ({ page }, info
   test.skip(!info.project.use.hasTouch, "Contrôle du toucher sur les projets mobiles.");
   await page.goto("/#demo-retail");
   const demo = page.locator("#demo");
-  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
   const canvas = demo.getByTestId("demo-scratch");
   await canvas.scrollIntoViewIfNeeded();
   const bounds = (await canvas.boundingBox())!;
@@ -218,7 +215,7 @@ test("changer d’activité annule la rotation et respecte l’historique", asyn
   await demo.getByRole("navigation", { name: "Activité de la démo" }).getByRole("link", { name: "Boutiques & commerces" }).click();
   await page.waitForTimeout(2300);
   await expect(demo.getByRole("heading", { name: /Bravo/ })).toHaveCount(0);
-  await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeVisible();
+  await expect(demo.getByRole("button", { name: "Révéler sans gratter le ticket" })).toBeVisible();
   await page.goBack();
   await expect(demo.getByTestId("demo-phone")).toContainText("Au Café");
 });

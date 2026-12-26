@@ -35,12 +35,11 @@ for (const sector of sectors) {
     await expect(phone).toContainText(sector.business);
     await expect(screen).toHaveCSS("background-image", new RegExp(sector.asset));
     await expect(demo.getByRole("group", { name: "Type de jeu" })).toHaveCount(0);
-    await demo.getByRole("button", { name: "Jouer", exact: true }).click();
     await expect(demo.getByRole("heading", { name: "Avant de jouer" })).toHaveCount(0);
     if (sector.scratch) {
       await expect(screen).toHaveCSS("background-image", new RegExp(sector.asset));
-      await demo.getByRole("button", { name: "Révéler le ticket" }).click();
-    }
+      await demo.getByRole("button", { name: "Révéler sans gratter le ticket" }).click();
+    } else await demo.getByRole("button", { name: "Jouer", exact: true }).click();
     await expect(demo.getByRole("heading", { name: `Bravo ! ${sector.prize}` })).toBeFocused();
     await expect(screen).toHaveCSS("background-image", new RegExp(sector.asset));
     await expectScreenFits(demo);
@@ -50,7 +49,7 @@ for (const sector of sectors) {
     await expect(demo.getByRole("img", { name: "Repère du QR code individuel" })).toBeVisible();
     await expect(demo.getByRole("link", { name: "Créer mon jeu", exact: true })).toHaveAttribute("href", "https://app.okado.app/inscription");
     await demo.getByRole("button", { name: "Rejouer" }).click();
-    await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeFocused();
+    await expect(demo.getByRole("button", { name: sector.scratch ? "Révéler sans gratter le ticket" : "Jouer", exact: true })).toBeFocused();
     await expect(screen).toHaveCSS("background-image", new RegExp(sector.asset));
     expect(mutations).toEqual([]);
   });

@@ -80,8 +80,8 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
       path === "/" ? "Au Café" : path === "/instituts-beaute" ? "L’atelier beauté" : "Le bistro",
     );
     await expect(demo.getByText("Comprendre cette étape")).toHaveCount(0);
-    await expect(demo.getByTestId("demo-disclaimer")).toHaveCount(1);
-    await expect(demo.getByTestId("demo-disclaimer")).not.toContainText("Saisies non transmises");
+    await expect(demo.getByTestId("demo-disclaimer")).toHaveCount(path === "/" ? 0 : 1);
+    if (path !== "/") await expect(demo.getByTestId("demo-disclaimer")).not.toContainText("Saisies non transmises");
     await expect(demo).not.toContainText("Essayez ici");
     await expect(phoneScreen).not.toContainText("Une attention, juste pour vous");
     if (path === "/instituts-beaute") {
@@ -275,21 +275,15 @@ test("parcours clavier et mouvement réduit : accès direct au gain puis à l’
   await expect(demo.getByRole("heading", { name: "Un cookie offert", exact: true })).toBeFocused();
 });
 
-test("redémarrer pendant la rotation annule le résultat différé", async ({
-  page,
-}) => {
+test("changer d’activité pendant la rotation annule le résultat différé", async ({ page }) => {
   await page.goto("/");
   const demo = page.locator("#demo");
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
   await expect(demo.getByRole("status").filter({ hasText: "La roue tourne…" })).toHaveText("La roue tourne…");
-  await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
+  await demo.getByRole("link", { name: "Beauté & bien-être" }).click();
   await page.waitForTimeout(2300);
-  await expect(
-    demo.getByRole("button", { name: "Jouer", exact: true }),
-  ).toBeEnabled();
-  await expect(
-    demo.getByRole("heading", { name: /Bravo/ }),
-  ).toHaveCount(0);
+  await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeEnabled();
+  await expect(demo.getByRole("heading", { name: /Bravo/ })).toHaveCount(0);
 });
 
 test("les avis Google sont facultatifs et indépendants du jeu et des gains", async ({ page }) => {
@@ -374,7 +368,7 @@ test("parcours clavier, aperçu d’e-mail et remise à zéro", async ({ page })
   await expect(demo.getByRole("heading", { name: "Un cookie offert", exact: true })).toBeFocused();
   await expect(demo.getByText("L’e-mail que reçoit votre client")).toBeVisible();
   await expect(demo.getByRole("img", { name: "Repère du QR code individuel" })).toBeVisible();
-  await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
+  await demo.getByRole("button", { name: "Rejouer" }).click();
   await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeFocused();
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
   await expect(demo.getByRole("heading", { name: "Bravo ! Un cookie offert" })).toBeFocused();

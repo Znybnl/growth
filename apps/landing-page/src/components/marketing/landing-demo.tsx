@@ -503,7 +503,7 @@ export function LandingDemo({
                       <p className={styles.gameHint}>
                         {isFlorist ? "Tentez de gagner un bouquet et bien d’autres surprises fleuries." : isScratchGame ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
                       </p>
-                      {isScratchGame ? step === "scratching" ? <DemoScratchCard onReveal={() => setStep("form")} /> : <div className={styles.scratchGame}>
+                      {isScratchGame ? step === "scratching" || (homepageJourney && isRetail && step === "intro") ? <DemoScratchCard homepageTicket={homepageJourney && isRetail} revealButtonRef={homepageJourney && isRetail ? playButton : undefined} onStart={homepageJourney && isRetail && step === "intro" ? beginDemo : undefined} onReveal={() => setStep("form")} /> : <div className={styles.scratchGame}>
                         <button ref={playButton} type="button" onClick={beginDemo} className={styles.scratchStart} aria-label="Jouer"><Gift size={54} strokeWidth={1.2} aria-hidden="true" /><span>{homepage && isRetail ? "Grattez ici" : "Jouer"}</span></button>
                       </div> : <div className={styles.wheel}>
                         <div className={styles.wheelFrame} aria-hidden="true" />
@@ -592,21 +592,22 @@ export function LandingDemo({
               </div>
             </div>
           </div>
-          <p className={styles.disclaimer} data-testid="demo-disclaimer">
+          {!homepageJourney && <p className={styles.disclaimer} data-testid="demo-disclaimer">
             <ShieldCheck size={16} aria-hidden="true" />
             <span>
               {isTravel ? "Simulation fictive : rien n’est transmis ni enregistré. Aucun lot, e-mail ou contact réel." : "Démo : aucun lot réel, avis publié ou e-mail envoyé."}
             </span>
-          </p>
+          </p>}
+          {homepageJourney && <p className={styles.srOnly}>Démonstration : aucun lot réel, avis publié ou e-mail envoyé.</p>}
           <p className={styles.srOnly} role="status">
             {step === "spinning"
               ? "La roue tourne…"
               : `Étape ${stage + 1} sur 3 : ${panelTitles[step] ?? stages[stage]}`}
           </p>
-          <button type="button" onClick={resetDemo} className={styles.reset}>
+          {!homepageJourney && <button type="button" onClick={resetDemo} className={styles.reset}>
             <RotateCcw size={15} aria-hidden="true" />
             Redémarrer la démo
-          </button>
+          </button>}
         </div>
         {!homepage && <div className={styles.merchant}>
           <div className={styles.columnLabel}>

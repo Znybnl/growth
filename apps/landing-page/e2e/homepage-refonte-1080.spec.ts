@@ -23,7 +23,7 @@ test("les photos de lots utilisent les originaux et une définition adaptée aux
   }
 });
 
-test("redémarrer pendant la rotation annule le résultat différé", async ({ page }) => {
+test("changer de scénario pendant la rotation annule le résultat différé", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const cookie = page.getByRole("button", { name: "Continuer sans accepter" });
@@ -31,10 +31,10 @@ test("redémarrer pendant la rotation annule le résultat différé", async ({ p
   const demo = page.locator("#demo");
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
   await expect(demo.getByTestId("demo-screen")).toHaveAttribute("data-screen-step", "spinning");
-  await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
-  await expect(demo.getByTestId("demo-screen")).toHaveAttribute("data-screen-step", "intro");
+  await demo.getByRole("link", { name: "Beauté & bien-être" }).click();
   await page.waitForTimeout(2300);
   await expect(demo.getByTestId("demo-screen")).toHaveAttribute("data-screen-step", "intro");
+  await expect(demo.getByTestId("demo-game")).toHaveAttribute("data-variant", "beauty");
 });
 
 test("les trois scénarios conservent le fond et reprennent le parcours simplifié", async ({ page }, info) => {
@@ -53,13 +53,13 @@ test("les trois scénarios conservent le fond et reprennent le parcours simplifi
     for (const [sector, asset, prize, scratch] of [["Café", "au-cafe-espresso-orange", "Un cookie offert", false], ["Institut", "botanical", "Un soin visage offert", false], ["Boutique", "noir-et-or", "Un produit découverte offert", true]] as const) {
       await demo.getByRole("navigation", { name: "Activité de la démo" }).getByText(sector, { exact: true }).click();
       await expect(screen).toHaveCSS("background-image", new RegExp(asset));
-      await demo.getByRole("button", { name: "Jouer", exact: true }).click();
       await expect(demo.getByRole("heading", { name: "Avant de jouer" })).toHaveCount(0);
       if (scratch) {
-        await expect(screen).toHaveAttribute("data-screen-step", "scratching");
-        await expect(screen).toHaveCSS("background-image", new RegExp(asset));
-        await demo.getByRole("button", { name: "Révéler le ticket" }).click();
-      }
+        await expect(demo.getByTestId("demo-scratch")).toBeVisible();
+        const reveal = demo.getByRole("button", { name: "Révéler sans gratter le ticket" });
+        await expect(reveal).toHaveText("Révéler sans gratter");
+        await reveal.click();
+      } else await demo.getByRole("button", { name: "Jouer", exact: true }).click();
       await expect(screen).toHaveAttribute("data-screen-step", "form");
       await expect(screen).toHaveCSS("background-image", new RegExp(asset));
       await expect(demo.getByRole("heading", { name: `Bravo ! ${prize}` })).toBeFocused();
@@ -72,7 +72,7 @@ test("les trois scénarios conservent le fond et reprennent le parcours simplifi
       await expect(demo.getByLabel("E-mail de démonstration")).toHaveCount(0);
       await demo.getByRole("button", { name: "Rejouer" }).click();
       await expect(screen).toHaveAttribute("data-screen-step", "intro");
-      await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeFocused();
+      await expect(demo.getByRole("button", { name: scratch ? "Révéler sans gratter le ticket" : "Jouer", exact: true })).toBeFocused();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
   }
@@ -117,14 +117,13 @@ test("l’option B reste lisible et ses commandes ne se chevauchent pas", async 
     const intro = hero.getByRole("heading", { level: 1 });
     const phone = hero.getByTestId("demo-phone");
     const controls = hero.getByRole("navigation", { name: "Activité de la démo" });
-    const disclaimer = hero.getByTestId("demo-disclaimer");
-    const restart = hero.getByRole("button", { name: "Redémarrer la démo" });
+    await expect(hero.getByTestId("demo-disclaimer")).toHaveCount(0);
+    await expect(hero.getByRole("button", { name: "Redémarrer la démo" })).toHaveCount(0);
     await expect(intro).toHaveCSS("color", "rgb(255, 255, 255)");
-    const [titleRight, phoneBox, controlsBox, disclaimerBox, restartBox] = await Promise.all([intro.evaluate(element => { const range = document.createRange(); range.selectNodeContents(element); return Math.max(...Array.from(range.getClientRects(), rect => rect.right)); }), phone.boundingBox(), controls.boundingBox(), disclaimer.boundingBox(), restart.boundingBox()]);
+    const [titleRight, phoneBox, controlsBox] = await Promise.all([intro.evaluate(element => { const range = document.createRange(); range.selectNodeContents(element); return Math.max(...Array.from(range.getClientRects(), rect => rect.right)); }), phone.boundingBox(), controls.boundingBox()]);
     expect(titleRight).toBeLessThanOrEqual(phoneBox!.x + 1);
     expect(phoneBox!.x + phoneBox!.width).toBeLessThanOrEqual(controlsBox!.x);
-    expect(controlsBox!.y + controlsBox!.height).toBeLessThanOrEqual(disclaimerBox!.y);
-    expect(disclaimerBox!.y + disclaimerBox!.height).toBeLessThanOrEqual(restartBox!.y + 1);
+    expect(controlsBox!.y + controlsBox!.height).toBeLessThanOrEqual(viewport.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
   }
 });
