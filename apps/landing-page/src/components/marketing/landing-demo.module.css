@@ -1274,3 +1274,29 @@
   .explorerCompact .demoHomepage .disclaimer { top: 100%; right: 0; bottom: auto; width: 100%; text-align: center; }
   .explorerCompact .demoHomepage .reset { top: calc(100% + 28px); right: 0; bottom: auto; }
 }
+
+/* Les deux mécaniques partagent le même univers visuel par activité. */
+.retailBackdropCopy { display: none; }
+.demoHomepage[data-variant="retail"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]),
+.demoHomepage[data-variant="retail"][data-game-type="scratch"] .screen:is([data-screen-step="intro"], [data-screen-step="scratching"]) { position: relative; display: block; padding: 0; background: url('/images/homepage/refonte-demo/modeles/noir-et-or.webp') center / 100% 100% no-repeat; }
+.demoHomepage[data-variant="restaurant"][data-game-type="scratch"] .screen:is([data-screen-step="intro"], [data-screen-step="scratching"]) { position: relative; display: block; padding: 0; background: url('/images/homepage/refonte-demo/modeles/au-cafe-espresso-orange.webp') center / 100% 100% no-repeat; }
+.demoHomepage[data-variant="beauty"][data-game-type="scratch"] .screen:is([data-screen-step="intro"], [data-screen-step="scratching"]) { position: relative; display: block; padding: 0; background: url('/images/homepage/refonte-demo/modeles/botanical.webp') center / 100% 100% no-repeat; }
+.demoHomepage[data-variant][data-game-type="scratch"] .phone:has(.screen:is([data-screen-step="intro"], [data-screen-step="scratching"])) :is(.phoneTop) { display: none; }
+.demoHomepage[data-variant][data-game-type="scratch"] .phone:has(.screen:is([data-screen-step="intro"], [data-screen-step="scratching"]))::after,
+.demoHomepage[data-variant="retail"][data-game-type="wheel"] .phone:has(.screen:is([data-screen-step="intro"], [data-screen-step="spinning"]))::after { display: none; }
+.demoHomepage[data-variant="retail"][data-game-type="wheel"] .phone:has(.screen:is([data-screen-step="intro"], [data-screen-step="spinning"])) .phoneTop { display: none; }
+.demoHomepage[data-variant][data-game-type="scratch"] .screen:is([data-screen-step="intro"], [data-screen-step="scratching"]) :is(.business, .businessRule, .gameTitle, .gameHint),
+.demoHomepage[data-variant="retail"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) :is(.business, .businessRule, .gameTitle, .gameHint) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.demoHomepage[data-variant][data-game-type="scratch"] .screen:is([data-screen-step="intro"], [data-screen-step="scratching"]) :is(.stageContent, .game),
+.demoHomepage[data-variant="retail"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) :is(.stageContent, .game) { position: static; }
+.demoHomepage[data-variant][data-game-type="scratch"] .screen:is([data-screen-step="intro"], [data-screen-step="scratching"]) .scratchGame { position: absolute; top: 40%; left: 2%; width: 96%; padding: 0; }
+.demoHomepage[data-variant][data-game-type="scratch"] .screen:is([data-screen-step="intro"], [data-screen-step="scratching"]) :is(.scratchStart, .scratchCard) { width: 100%; max-width: none; aspect-ratio: 1; border: 5px solid #d5bd85; border-radius: 22px; background: linear-gradient(145deg, #332922, #151214); box-shadow: none; color: #fff8e9; }
+.demoHomepage[data-variant][data-game-type="scratch"] .screen .scratchStart::before { content: none; }
+.demoHomepage[data-variant][data-game-type="scratch"] .screen .scratchStart svg { display: block; }
+.demoHomepage[data-variant="retail"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) .wheel { position: absolute; top: 41.5%; left: 3%; width: 94%; margin: 0; }
+.demoHomepage[data-variant="retail"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"], [data-screen-step="scratching"]) .retailBackdropCopy { position: absolute; z-index: 1; top: 0; left: 16%; display: flex; width: 68%; height: 39%; flex-direction: column; align-items: center; justify-content: space-evenly; background: #100e0c; color: #dfc48d; text-align: center; }
+.retailBackdropCopy b { font-size: clamp(14px, 1.3vw, 18px); }
+.retailBackdropCopy strong { font-family: Georgia, serif; font-size: clamp(24px, 2.5vw, 36px); line-height: .96; }
+.retailBackdropCopy span { font-size: clamp(10px, .9vw, 13px); line-height: 1.35; }
+
+.demoHomepage[data-variant][data-game-type="scratch"] .screen:is([data-screen-step="intro"], [data-screen-step="scratching"]) .scratchStart svg { display: block; }

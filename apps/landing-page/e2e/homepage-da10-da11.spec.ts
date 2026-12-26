@@ -116,6 +116,8 @@ test.describe("DA-10 et DA-11 — bénéfices locaux et rentabilité", () => {
     await expect(economics.getByRole("spinbutton", { name: "Panier moyen HT (€)" })).toBeVisible();
     await expect(economics).toContainText("Simulation indicative sur la base de l’abonnement France, 20 € HT par mois.");
 
+    // Auditer tout le contenu une fois révélé, y compris les cartes hors écran.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.addScriptTag({ content: axe.source });
     const accessibility = await page.evaluate(async () => {
       const roots = ["#fonctionnalites", "#cas-usage", "#tarifs"].map(selector => document.querySelector(selector)).filter((root): root is Element => root !== null);

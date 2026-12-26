@@ -1,4 +1,86 @@
 import { expect, test } from "@playwright/test";
+
+test("les photos de lots utilisent les originaux et une définition adaptée aux écrans haute densité", async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== "desktop", "les formats ordinateur et mobile sont vérifiés ici");
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ baseURL, viewport: { width, height: 844 }, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    await page.goto("/");
+    const rewards = page.getByRole("region", { name: "Exemples de cadeaux selon votre activité" });
+    for (const [index, original] of ["reward-restaurant-v2", "reward-beauty-v2", "reward-retail-v2"].entries()) {
+      const picture = rewards.locator("img").nth(index);
+      await picture.scrollIntoViewIfNeeded();
+      const image = await picture.evaluate(async (element: HTMLImageElement) => {
+        await element.decode();
+        return { url: decodeURIComponent(element.currentSrc), renderedWidth: element.getBoundingClientRect().width, dpr: devicePixelRatio };
+      });
+      const url = new URL(image.url);
+      expect(image.url).toContain(original);
+      expect(url.searchParams.get("q")).toBe("90");
+      expect(Number(url.searchParams.get("w"))).toBeGreaterThanOrEqual(image.renderedWidth * image.dpr);
+    }
+    await context.close();
+  }
+});
+
+test("redémarrer pendant la rotation annule le résultat différé", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const cookie = page.getByRole("button", { name: "Continuer sans accepter" });
+  if (await cookie.isVisible()) await cookie.click();
+  const demo = page.locator("#demo");
+  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+  await demo.getByRole("button", { name: "JOUER", exact: true }).click();
+  await expect(demo.getByTestId("demo-screen")).toHaveAttribute("data-screen-step", "spinning");
+  await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
+  await expect(demo.getByTestId("demo-screen")).toHaveAttribute("data-screen-step", "intro");
+  await page.waitForTimeout(2300);
+  await expect(demo.getByTestId("demo-screen")).toHaveAttribute("data-screen-step", "intro");
+});
+
+test("les six démos partagent leur fond et redémarrent à chaque étape", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "les trois formats sont vérifiés ici");
+  test.setTimeout(120_000);
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 820, height: 900 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const cookie = page.getByRole("button", { name: "Continuer sans accepter" });
+    if (await cookie.isVisible()) await cookie.click();
+    const demo = page.locator("#demo");
+    const screen = demo.getByTestId("demo-screen");
+    const picker = demo.getByRole("group", { name: "Type de jeu" });
+    const reset = demo.getByRole("button", { name: "Redémarrer la démo" });
+    await expect(page.getByLabel("Repères Okado")).toContainText("40+ modèles");
+    const rewards = page.getByRole("region", { name: "Exemples de cadeaux selon votre activité" });
+    for (const [index, original] of ["reward-restaurant-v2", "reward-beauty-v2", "reward-retail-v2"].entries()) {
+      await expect(rewards.locator("img").nth(index)).toHaveAttribute("src", new RegExp(original));
+    }
+    for (const [sector, asset] of [["Café", "au-cafe-espresso-orange"], ["Institut", "botanical"], ["Boutique", "noir-et-or"]]) {
+      await demo.getByRole("navigation", { name: "Activité de la démo" }).getByText(sector, { exact: true }).click();
+      for (const mechanic of ["Roue de la fortune", "Ticket à gratter"]) {
+        await picker.getByRole("button", { name: mechanic, exact: true }).click();
+        await expect(screen).toHaveCSS("background-image", new RegExp(asset));
+        await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+        await expect(screen).toHaveAttribute("data-screen-step", "action");
+        await reset.click();
+        await expect(screen).toHaveAttribute("data-screen-step", "intro");
+        await expect(screen).toHaveCSS("background-image", new RegExp(asset));
+        await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+        await demo.getByRole("button", { name: "JOUER", exact: true }).click();
+        if (mechanic === "Ticket à gratter") {
+          await expect(screen).toHaveAttribute("data-screen-step", "scratching");
+          await expect(screen).toHaveCSS("background-image", new RegExp(asset));
+          await demo.getByRole("button", { name: "Révéler le ticket" }).click();
+        }
+        await expect(screen).toHaveAttribute("data-screen-step", "form");
+        await reset.click();
+        await expect(screen).toHaveAttribute("data-screen-step", "intro");
+        await expect(picker.getByRole("button", { name: mechanic, exact: true })).toHaveAttribute("aria-pressed", "true");
+      }
+    }
+  }
+});
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
 test("la scène d’accueil conserve la démo et ses choix à 1280 × 720 et sur mobile", async ({ page }) => {

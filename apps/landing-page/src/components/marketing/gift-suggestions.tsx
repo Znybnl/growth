@@ -10,9 +10,9 @@ import { APP_URL } from "@/lib/site";
 import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
 
-import cafeReward from "../../../public/images/homepage/refonte-demo/photos/cadeau-dessert.webp";
-import beautyReward from "../../../public/images/homepage/refonte-demo/photos/cadeau-soin.webp";
-import boutiqueReward from "../../../public/images/homepage/refonte-demo/photos/cadeau-bougie.webp";
+import cafeReward from "../../../public/images/homepage/da-09-final/rewards/reward-restaurant-v2.webp";
+import beautyReward from "../../../public/images/homepage/da-09-final/rewards/reward-beauty-v2.webp";
+import boutiqueReward from "../../../public/images/homepage/da-08-09/rewards/reward-retail-v2.webp";
 
 type Suggestion = { name: string; condition: string; probability?: string; cost?: string };
 const cardCopy: Record<DemoSector, { names: string[]; conditions: string[]; link: string }> = {
@@ -54,9 +54,9 @@ const examples: Record<DemoSector, { title: string; note: string; guide?: string
 };
 
 const rewardMobileImageProps = {
-  restaurant: getImageProps({ src: cafeReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
-  beauty: getImageProps({ src: beautyReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
-  boutique: getImageProps({ src: boutiqueReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
+  restaurant: getImageProps({ src: cafeReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 90 }).props,
+  beauty: getImageProps({ src: beautyReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 90 }).props,
+  boutique: getImageProps({ src: boutiqueReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 90 }).props,
 };
 
 export function GiftSuggestions() {
@@ -110,7 +110,7 @@ export function GiftSuggestions() {
               <figure>
                 <picture>
                   <source media="(max-width: 900px)" srcSet={reward.mobileProps.srcSet} sizes={reward.mobileProps.sizes} />
-                  <Image src={reward.desktop} alt={reward.alt} sizes="(min-width: 1280px) 440px, (min-width: 901px) 32vw, calc(100vw - 40px)" />
+                  <Image src={reward.desktop} alt={reward.alt} quality={90} sizes="(min-width: 1280px) 440px, (min-width: 901px) 32vw, calc(100vw - 40px)" />
                 </picture>
                 <figcaption className={styles.giftRewardCopy}>
                   <h3>{reward.label}</h3>
