@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { demoSectors, type DemoSector } from "@/lib/demo-examples";
 import { captureMarketingEvent } from "@/lib/marketing-analytics";
+import { APP_URL } from "@/lib/site";
 import { PrimaryButton } from "./primary-button";
 import styles from "./showcase.module.css";
 
@@ -14,6 +15,11 @@ import beautyReward from "../../../public/images/homepage/da-09-final/rewards/re
 import boutiqueReward from "../../../public/images/homepage/da-08-09/rewards/reward-retail-v2.webp";
 
 type Suggestion = { name: string; condition: string; probability?: string; cost?: string };
+const cardCopy: Record<DemoSector, { names: string[]; conditions: string[]; link: string }> = {
+  restaurant: { names: ["Dessert offert", "Café offert", "10 % sur un repas"], conditions: ["avec un repas", "à la prochaine visite", "hors menus et offres"], link: "Idées pour la restauration" },
+  beauty: { names: ["French offerte", "Nail art offert", "Pose offerte"], conditions: ["avec une pose payante", "jusqu’à 2 ongles", "semi-permanent mains"], link: "Idées pour les instituts" },
+  retail: { names: ["Produit découverte", "Petit cadeau", "5 € de remise"], conditions: ["selon le stock prévu", "avec un prochain achat", "dès le minimum fixé"], link: "Idées pour les boutiques" },
+};
 const examples: Record<DemoSector, { title: string; note: string; guide?: string; suggestions: Suggestion[] }> = {
   beauty: {
     title: "Ongles",
@@ -48,9 +54,9 @@ const examples: Record<DemoSector, { title: string; note: string; guide?: string
 };
 
 const rewardMobileImageProps = {
-  restaurant: getImageProps({ src: cafeReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
-  beauty: getImageProps({ src: beautyReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
-  boutique: getImageProps({ src: boutiqueReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 82 }).props,
+  restaurant: getImageProps({ src: cafeReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 90 }).props,
+  beauty: getImageProps({ src: beautyReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 90 }).props,
+  boutique: getImageProps({ src: boutiqueReward, alt: "", sizes: "(max-width: 767px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 26px), 34vw", quality: 90 }).props,
 };
 
 export function GiftSuggestions() {
@@ -58,7 +64,9 @@ export function GiftSuggestions() {
   const example = examples[sector];
   const rewards = [
     {
-      label: "Restauration",
+      sectorId: "restaurant" as const,
+      href: "/restaurants",
+      label: "Café et restaurant",
       title: "Dessert offert",
       copy: "Un cadeau pour une prochaine visite, selon les conditions de votre établissement.",
       alt: "Brownie au chocolat nappé de sauce et boule de glace servis dans une assiette.",
@@ -66,7 +74,9 @@ export function GiftSuggestions() {
       mobileProps: rewardMobileImageProps.restaurant,
     },
     {
-      label: "Beauté",
+      sectorId: "beauty" as const,
+      href: "/instituts-beaute",
+      label: "Institut de beauté",
       title: "Un produit de soin offert",
       copy: "Un produit découverte sélectionné par l’institut, selon le stock disponible et les conditions choisies.",
       alt: "Pot de crème et flacon de sérum pour les soins du visage sur fond violet.",
@@ -74,6 +84,8 @@ export function GiftSuggestions() {
       mobileProps: rewardMobileImageProps.beauty,
     },
     {
+      sectorId: "retail" as const,
+      href: "/boutiques-commerces",
       label: "Boutique",
       title: "Un produit découverte",
       copy: "Un petit cadeau pour accompagner un prochain achat, dans la limite du stock prévu.",
@@ -86,30 +98,41 @@ export function GiftSuggestions() {
   return (
     <section id="fonctionnalites" aria-labelledby="gift-title" className={`${styles.gifts} ${styles.section}`}>
       <div className={styles.container}>
-        <header className={styles.giftHeader}>
+        <header id="benefices" data-scroll-reveal className={styles.giftHeader}>
           <p className={styles.eyebrow}>Des lots adaptés à votre activité</p>
           <h2 id="gift-title" className={`${styles.heading} ${styles.dplusHeading}`}>Votre budget, vos règles.</h2>
-          <p className={styles.intro}>Un soin, un dessert ou un produit découverte : choisissez un cadeau qui a du sens pour vos clients et pour votre établissement.</p>
+          <p className={styles.intro}>Un dessert, un soin, un produit découverte : vous choisissez les lots, leur coût et leurs chances de sortir. Voici de quoi commencer.</p>
         </header>
 
-        <div className={styles.giftExamples} role="region" aria-label="Exemples de cadeaux selon votre activité" tabIndex={0}>
+        <div id="cas-usage" className={styles.giftExamples} role="region" aria-label="Exemples de cadeaux selon votre activité" tabIndex={0}>
           {rewards.map((reward) => (
-            <article key={reward.label} className={styles.giftRewardCard}>
+            <article key={reward.label} data-scroll-reveal className={styles.giftRewardCard}>
               <figure>
                 <picture>
                   <source media="(max-width: 900px)" srcSet={reward.mobileProps.srcSet} sizes={reward.mobileProps.sizes} />
-                  <Image src={reward.desktop} alt={reward.alt} sizes="(min-width: 1200px) 360px, (min-width: 901px) 31vw, calc(100vw - 40px)" />
+                  <Image src={reward.desktop} alt={reward.alt} quality={90} sizes="(min-width: 1280px) 440px, (min-width: 901px) 32vw, calc(100vw - 40px)" />
                 </picture>
                 <figcaption className={styles.giftRewardCopy}>
-                  <span>{reward.label}</span>
-                  <h3>{reward.title}</h3>
-                  <p>{reward.copy}</p>
+                  <h3>{reward.label}</h3>
+                  <ul className={styles.giftExamplesList}>
+                    {examples[reward.sectorId].suggestions.map((item, index) => <li key={item.name}>
+                      <div><strong>{cardCopy[reward.sectorId].names[index]}</strong><span>{cardCopy[reward.sectorId].conditions[index]}</span></div>
+                      <div><strong>{item.cost}</strong><span>probabilité {item.probability}</span></div>
+                    </li>)}
+                  </ul>
+                  <Link href={reward.href} className={styles.giftGuide}>{cardCopy[reward.sectorId].link} <ArrowRight size={14} aria-hidden="true" /></Link>
                 </figcaption>
               </figure>
             </article>
           ))}
         </div>
 
+        <div className={styles.giftPrimaryAction}>
+          <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="gifts">Choisir mes premiers cadeaux</PrimaryButton>
+          <p>Coûts estimés et probabilités indicatifs, tous modifiables. Les lots restent à votre charge. Vous êtes <Link href="/fleuristes">fleuriste</Link> ou <Link href="/agences-voyages">agence de voyage</Link> ? Des pages vous sont dédiées.</p>
+        </div>
+        <details className={styles.giftMore}>
+          <summary>Voir plus d’idées de lots</summary>
         <div className={styles.giftDecisionBand}>
           <div className={styles.giftLibrary}>
             <div className={styles.giftLibraryHeading}>
@@ -154,6 +177,7 @@ export function GiftSuggestions() {
           </div>
 
         </div>
+        </details>
       </div>
     </section>
   );

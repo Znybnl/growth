@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent } from "react";
+import { useEffect, useRef, type PointerEvent, type RefObject } from "react";
 import { Gift } from "lucide-react";
 import styles from "./landing-demo.module.css";
 
@@ -22,22 +22,30 @@ export function DemoScratchCard({
   onReveal,
   travelTheme,
   embedded = false,
+  homepageTicket = false,
+  onStart,
+  revealButtonRef,
 }: {
   onReveal: () => void;
   travelTheme?: TravelTheme;
   embedded?: boolean;
+  homepageTicket?: boolean;
+  onStart?: () => void;
+  revealButtonRef?: RefObject<HTMLButtonElement | null>;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const revealButton = useRef<HTMLButtonElement>(null);
+  const internalRevealButton = useRef<HTMLButtonElement>(null);
+  const revealButton = revealButtonRef ?? internalRevealButton;
   const activePointer = useRef<number | null>(null);
   const revealed = useRef(false);
+  const started = useRef(false);
   const isTravel = Boolean(travelTheme);
-  const width = isTravel ? travelSize.width : standardSize;
-  const height = isTravel ? travelSize.height : standardSize;
+  const width = isTravel || homepageTicket ? travelSize.width : standardSize;
+  const height = isTravel || homepageTicket ? travelSize.height : standardSize;
   const revealThreshold = isTravel && embedded ? 0.2 : 0.35;
 
   useEffect(() => {
-    if (!embedded) revealButton.current?.focus({ preventScroll: true });
+    if (!embedded && !homepageTicket) revealButton.current?.focus({ preventScroll: true });
     const context = canvas.current?.getContext("2d");
     if (!context) return;
 
@@ -94,21 +102,28 @@ export function DemoScratchCard({
       context.fillRect(0, 0, width, height);
       context.strokeStyle = "#ffffff38";
       context.lineWidth = 1;
-      for (let x = -width; x < width * 2; x += 12) {
+      for (let x = -height; x < width + height; x += 12) {
         context.beginPath();
         context.moveTo(x, 0);
-        context.lineTo(x + width, height);
+        context.lineTo(x + height, height);
         context.stroke();
       }
       context.fillStyle = "#493922";
-      context.font = "600 16px sans-serif";
+      context.font = homepageTicket ? "700 24px sans-serif" : "600 16px sans-serif";
       context.textAlign = "center";
       context.fillText("Grattez ici", width / 2, height / 2 + 5);
     }
-  }, [embedded, height, travelTheme, width]);
+  }, [embedded, height, homepageTicket, revealButton, travelTheme, width]);
+
+  function start() {
+    if (started.current) return;
+    started.current = true;
+    onStart?.();
+  }
 
   function reveal() {
     if (revealed.current) return;
+    start();
     revealed.current = true;
     onReveal();
   }
@@ -142,12 +157,13 @@ export function DemoScratchCard({
 
   return <div className={`${styles.scratchGame} ${embedded ? styles.travelScratchOverlay : ""}`}>
     <div className={styles.scratchCard} data-travel-theme={travelTheme}>
-      <Gift size={54} strokeWidth={1.2} aria-hidden="true" />
+      {homepageTicket ? <div className={styles.scratchPrize}><span>Vous gagnez</span><strong>Un produit découverte offert</strong></div> : <Gift size={54} strokeWidth={1.2} aria-hidden="true" />}
       <canvas ref={canvas} width={width} height={height} role={travelTheme ? "img" : undefined}
         aria-label={travelTheme ? "Carte à gratter. Grattez ou utilisez le bouton Révéler le ticket." : undefined}
         aria-hidden={travelTheme ? undefined : true} data-testid="demo-scratch"
         onPointerDown={event => {
           if (event.button !== 0 || activePointer.current !== null) return;
+          start();
           activePointer.current = event.pointerId;
           event.currentTarget.setPointerCapture(event.pointerId);
           erase(event);
@@ -159,9 +175,10 @@ export function DemoScratchCard({
       ref={revealButton}
       type="button"
       className={embedded ? `${styles.srOnly} ${styles.travelScratchReveal}` : styles.secondary}
+      aria-label={homepageTicket ? "Révéler sans gratter le ticket" : undefined}
       onClick={reveal}
     >
-      Révéler le ticket
+      {homepageTicket ? "Révéler sans gratter" : "Révéler le ticket"}
     </button>
   </div>;
 }

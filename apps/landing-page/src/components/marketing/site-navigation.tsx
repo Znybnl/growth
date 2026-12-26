@@ -25,6 +25,7 @@ export function SiteHeader() {
           <div className="flex items-center gap-2 sm:gap-4 [&>a:last-of-type]:px-3 [&>a:last-of-type]:text-xs sm:[&>a:last-of-type]:px-5 sm:[&>a:last-of-type]:text-[15px]">
             <Link
               href={`${APP_URL}/connexion`}
+              data-header-login
               className="hidden text-sm font-semibold text-[#475569] md:inline-flex"
             >
               Connexion

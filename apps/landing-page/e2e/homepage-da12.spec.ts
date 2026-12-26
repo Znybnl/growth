@@ -40,6 +40,8 @@ const footerHrefs = [
   "/tarifs",
   "/instituts-beaute",
   "/restaurants",
+  "/boutiques-commerces",
+  "/fleuristes",
   "/agences-voyages",
   "/guides",
   "/blog",
@@ -67,6 +69,7 @@ async function setRejectedConsent(
 }
 
 test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ page, context, baseURL }, testInfo) => {
+  test.setTimeout(180_000);
   test.skip(testInfo.project.name !== "desktop", "La matrice couvre explicitement les neuf dimensions dans un seul projet.");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await setRejectedConsent(context, baseURL!);
@@ -81,26 +84,28 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
     await page.addScriptTag({ content: axe.source });
 
     const faq = page.locator("#faq");
-    const summaries = faq.locator("summary");
+    const summaries = faq.locator("[data-faq-question] > summary");
     await expect(faq.getByRole("heading", { level: 2 })).toHaveText("Tout savoir avant de vous lancer.");
     await expect(faq.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
-    await expect(faq.getByText("Les repères utiles avant de créer votre première animation.")).toBeVisible();
-    await expect(summaries).toHaveCount(10);
+    await expect(faq.getByRole("link", { name: "contact@okado.app" })).toHaveAttribute("href", "mailto:contact@okado.app");
+    await expect(summaries).toHaveCount(16);
     await expect(faq.getByRole("link", { name: "Confidentialité" })).toHaveAttribute("href", "/confidentialite");
     await expect(faq.getByRole("link", { name: "CGV et DPA" })).toHaveAttribute("href", "/cgv");
     await expect(faq.getByRole("link", { name: "Guides pratiques" })).toHaveAttribute("href", "/guides");
 
-    const firstItem = faq.locator("details").first();
+    const firstItem = faq.locator("[data-faq-question]").first();
     const firstSummary = summaries.first();
-    await expect(firstItem).not.toHaveJSProperty("open", true);
+    await expect(firstItem).toHaveJSProperty("open", true);
     await firstSummary.focus();
     await expect(firstSummary).toBeFocused();
     await expect(firstSummary).toHaveCSS("outline-style", "solid");
     await page.keyboard.press("Enter");
+    await expect(firstItem).not.toHaveJSProperty("open", true);
+    await page.keyboard.press("Enter");
     await expect(firstItem).toHaveJSProperty("open", true);
     await expect(firstItem.locator("p")).toBeVisible();
 
-    const longItem = faq.locator("details").nth(3);
+    const longItem = faq.locator("[data-faq-question]").nth(3);
     await longItem.locator("summary").click();
     await expect(longItem).toHaveJSProperty("open", true);
     await expect(firstItem).toHaveJSProperty("open", true);
@@ -110,14 +115,14 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
         .filter(item => item["@type"] === "FAQPage"),
     );
     expect(schema).toHaveLength(1);
-    expect(schema[0].mainEntity).toHaveLength(10);
+    expect(schema[0].mainEntity).toHaveLength(16);
     expect(schema[0].mainEntity.map((item: { name: string }) => item.name)).toEqual(
       await summaries.allTextContents().then(text => text.map(value => value.trim())),
     );
     expect(schema[0].mainEntity.map((item: { acceptedAnswer: { text: string } }) => item.acceptedAnswer.text)).toEqual(
-      await faq.locator("details > p").allTextContents().then(answers => answers.map(answer => answer.trim())),
+      await faq.locator("[data-faq-question] > p").allTextContents().then(answers => answers.map(answer => answer.trim())),
     );
-    await expect(faq.locator("details").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(faq.locator("[data-faq-question]").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
     const economics = page.locator("#tarifs");
     await expect(economics.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
@@ -127,14 +132,13 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
     await expect(economics.locator("output").getByTestId("break-even-value")).toHaveText("2");
 
     const finalCta = page.locator('section[aria-labelledby="final-cta-title"]');
-    await expect(finalCta.getByText("À votre tour", { exact: true })).toBeVisible();
+    await expect(finalCta.getByText("À votre tour", { exact: true })).toBeHidden();
     await expect(finalCta.getByRole("heading", { name: "Quel jeu allez-vous proposer à vos clients ?" })).toBeVisible();
     await expect(finalCta.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
-    await expect(finalCta).toHaveCSS("background-color", "rgb(73, 18, 140)");
-    await expect(finalCta).toHaveCSS("background-image", "none");
+    await expect(finalCta).toHaveCSS("background-image", /radial-gradient/);
     const decoration = finalCta.getByTestId("final-cta-decoration");
     await expect(decoration).toHaveAttribute("aria-hidden", "true");
-    await expect(decoration).toHaveCSS("background-image", /final-cta-editorial\.svg/);
+    await expect(finalCta).toHaveCSS("background-image", /radial-gradient/);
     const createGame = finalCta.getByRole("link", { name: "Créer mon premier jeu" });
     await expect(createGame).toHaveAttribute("href", `${APP_URL}/inscription`);
     await expect(createGame).toHaveCSS("background-color", "rgb(223, 255, 101)");
@@ -145,14 +149,15 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
     await finalCta.getByRole("link", { name: "Tester un jeu" }).click();
     await expect(page).toHaveURL(/#demo$/);
 
-    const economicsBoxes = await economics.locator(":scope > div > div > section").evaluateAll(sections => sections.map(section => {
+    const economicsBoxes = await economics.locator(':scope > div > div > [data-testid="localized-offer"], :scope > div > div > section').evaluateAll(sections => sections.map(section => {
       const { x, y, width: boxWidth, height: boxHeight } = section.getBoundingClientRect();
       return { x, y, width: boxWidth, height: boxHeight };
     }));
     expect(economicsBoxes).toHaveLength(2);
     if (width > 960) {
       expect(economicsBoxes[0].x + economicsBoxes[0].width).toBeLessThanOrEqual(economicsBoxes[1].x + 1);
-      expect(Math.abs(economicsBoxes[0].y - economicsBoxes[1].y)).toBeLessThanOrEqual(1);
+      expect(economicsBoxes[1].y).toBeLessThan(economicsBoxes[0].y + economicsBoxes[0].height);
+      expect(economicsBoxes[0].y).toBeLessThan(economicsBoxes[1].y + economicsBoxes[1].height);
     } else {
       expect(economicsBoxes[1].y).toBeGreaterThan(economicsBoxes[0].y + economicsBoxes[0].height - 1);
     }

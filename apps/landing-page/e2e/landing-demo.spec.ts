@@ -20,7 +20,8 @@ async function expectContentInsidePhone(phone: Locator) {
       }
     }
     for (const element of [...frame.querySelectorAll<HTMLElement>("h3, p, button, input, fieldset")]) {
-      if (getComputedStyle(element).visibility === "hidden") continue;
+      const style = getComputedStyle(element);
+      if (style.visibility === "hidden" || style.clipPath === "inset(50%)") continue;
       const box = element.getBoundingClientRect();
       if (box.width > 0 && (box.left < bounds.left || box.right > bounds.right
         || element.scrollWidth > element.clientWidth + 1)) {
@@ -65,22 +66,22 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
   page.on("pageerror", (error) => errors.push(error.message));
 
   for (const [path, reward] of [
-    ["/", "1 dessert"],
+    ["/", "un cookie offert"],
     ["/restaurants", "1 dessert"],
     ["/instituts-beaute", "un soin découverte"],
   ]) {
     await page.goto(path);
     const demo = page.locator("#demo");
     await expect(demo.getByRole("heading", { level: 2 })).toHaveText(
-      path === "/" ? "À vous de jouer !" : "À vous de jouer.",
+      path === "/" ? "Jouez comme un client" : "À vous de jouer.",
     );
     const phoneScreen = demo.getByTestId("demo-phone");
     await expect(phoneScreen).toContainText(
-      path === "/" ? "Le Comptoir" : path === "/instituts-beaute" ? "L’atelier beauté" : "Le bistro",
+      path === "/" ? "Au Café" : path === "/instituts-beaute" ? "L’atelier beauté" : "Le bistro",
     );
     await expect(demo.getByText("Comprendre cette étape")).toHaveCount(0);
-    await expect(demo.getByTestId("demo-disclaimer")).toHaveCount(1);
-    await expect(demo.getByTestId("demo-disclaimer")).not.toContainText("Saisies non transmises");
+    await expect(demo.getByTestId("demo-disclaimer")).toHaveCount(path === "/" ? 0 : 1);
+    if (path !== "/") await expect(demo.getByTestId("demo-disclaimer")).not.toContainText("Saisies non transmises");
     await expect(demo).not.toContainText("Essayez ici");
     await expect(phoneScreen).not.toContainText("Une attention, juste pour vous");
     if (path === "/instituts-beaute") {
@@ -142,6 +143,22 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
         ),
       });
 
+    if (path === "/") {
+      await play.click();
+      await expect(demo.getByRole("heading", { name: "Bravo ! Un cookie offert" })).toBeFocused();
+      await expect(demo.getByTestId("demo-screen")).toHaveCSS("background-image", /au-cafe-espresso-orange/);
+      await expectContentInsidePhone(phoneScreen);
+      await phoneScreen.screenshot({ path: testInfo.outputPath("restaurant-gain.png"), style: snapshotStyle });
+      await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
+      await expect(demo.getByRole("heading", { name: "Un cookie offert", exact: true })).toBeFocused();
+      await expect(demo.getByRole("img", { name: "Repère du QR code individuel" })).toBeVisible();
+      await expect(demo.getByRole("link", { name: "Créer mon jeu" })).toHaveAttribute("href", "https://app.okado.app/inscription");
+      await phoneScreen.screenshot({ path: testInfo.outputPath("restaurant-mail.png"), style: snapshotStyle });
+      await demo.getByRole("button", { name: "Rejouer" }).click();
+      await expect(play).toBeFocused();
+      continue;
+    }
+
     await play.click();
     await expect(
       demo.getByRole("heading", { name: "Avant de jouer" }),
@@ -159,7 +176,7 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
     await expect(
       demo.getByRole("button", { name: "Roue en cours de rotation" }),
     ).toBeDisabled();
-    await expect(rotor).toHaveAttribute("style", /rotate\(1777\.5deg\)/);
+    await expect(rotor).toHaveAttribute("style", path === "/" ? /rotate\(1732\.5deg\)/ : /rotate\(1777\.5deg\)/);
     const formTitle = demo.getByRole("heading", {
       name: `Félicitations ! Vous avez remporté « ${reward} »`,
     });
@@ -216,7 +233,8 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
     await expectContentInsidePhone(phoneScreen);
     if (path !== "/restaurants") await phoneScreen.screenshot({ path: testInfo.outputPath(`${path === "/" ? "restaurant" : "beauty"}-mail.png`), style: snapshotStyle });
     await expect(demo.getByTestId("demo-redemption-qr")).toBeVisible();
-    await expect(phoneScreen.locator("a")).toHaveCount(0);
+    if (path === "/") await expect(phoneScreen.getByRole("link", { name: "Créer mon jeu" })).toHaveAttribute("href", "https://app.okado.app/inscription");
+    else await expect(phoneScreen.locator("a")).toHaveCount(0);
     await expect(phoneScreen).not.toContainText(
       /simulation|démonstration|fictif|Dans un jeu réel/i,
     );
@@ -240,66 +258,32 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
   expect(errors).toEqual([]);
 });
 
-test("parcours clavier et mouvement réduit : pas de rotation animée ni de formulaire obligatoire", async ({
-  page,
-}) => {
+test("parcours clavier et mouvement réduit : accès direct au gain puis à l’aperçu", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const demo = page.locator("#demo");
   const play = demo.getByRole("button", { name: "Jouer", exact: true });
   await play.focus();
-  expect(
-    await play.evaluate((button) => getComputedStyle(button).outlineStyle),
-  ).not.toBe("none");
+  expect(await play.evaluate(button => getComputedStyle(button).outlineStyle)).not.toBe("none");
   await page.keyboard.press("Enter");
-  await expect(
-    demo.getByRole("heading", { name: "Avant de jouer" }),
-  ).toBeFocused();
+  await expect(demo.getByRole("heading", { name: "Bravo ! Un cookie offert" })).toBeFocused({ timeout: 1500 });
+  await expect(demo.getByRole("heading", { name: "Avant de jouer" })).toHaveCount(0);
+  expect(await demo.getByTestId("demo-wheel").evaluate(wheel => getComputedStyle(wheel).transitionDuration)).toBe("0s");
   await page.keyboard.press("Tab");
-  await expect(
-    demo.getByRole("button", { name: "JOUER" }),
-  ).toBeFocused();
+  await expect(demo.getByRole("button", { name: "Recevoir mon gain" })).toBeFocused();
   await page.keyboard.press("Enter");
-  expect(
-    await demo
-      .getByTestId("demo-wheel")
-      .evaluate((wheel) => getComputedStyle(wheel).transitionDuration),
-  ).toBe("0s");
-  await expect(
-    demo.getByRole("heading", { name: /Félicitations/ }),
-  ).toBeFocused({
-    timeout: 1500,
-  });
-  await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Prénom de démonstration")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByLabel("E-mail de démonstration")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(
-    demo.getByRole("button", { name: "Recevoir mon gain" }),
-  ).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(
-    demo.getByRole("heading", { name: "Votre gain est confirmé !" }),
-  ).toBeFocused();
+  await expect(demo.getByRole("heading", { name: "Un cookie offert", exact: true })).toBeFocused();
 });
 
-test("redémarrer pendant la rotation annule le résultat différé", async ({
-  page,
-}) => {
+test("changer d’activité pendant la rotation annule le résultat différé", async ({ page }) => {
   await page.goto("/");
   const demo = page.locator("#demo");
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "JOUER" }).click();
   await expect(demo.getByRole("status").filter({ hasText: "La roue tourne…" })).toHaveText("La roue tourne…");
-  await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
+  await demo.getByRole("link", { name: "Beauté & bien-être" }).click();
   await page.waitForTimeout(2300);
-  await expect(
-    demo.getByRole("button", { name: "Jouer", exact: true }),
-  ).toBeEnabled();
-  await expect(
-    demo.getByRole("heading", { name: /Félicitations/ }),
-  ).toHaveCount(0);
+  await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeEnabled();
+  await expect(demo.getByRole("heading", { name: /Bravo/ })).toHaveCount(0);
 });
 
 test("les avis Google sont facultatifs et indépendants du jeu et des gains", async ({ page }) => {
@@ -315,7 +299,7 @@ test("les avis Google sont facultatifs et indépendants du jeu et des gains", as
       outgoing.push(host);
   });
   for (const [path, reward] of [
-    ["/", "1 dessert"],
+    ["/", "un cookie offert"],
     ["/restaurants", "1 dessert"],
     ["/instituts-beaute", "un soin découverte"],
   ]) {
@@ -326,6 +310,14 @@ test("les avis Google sont facultatifs et indépendants du jeu et des gains", as
     ]);
     const demo = page.locator("#demo");
     await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+    if (path === "/") {
+      await expect(demo.getByRole("heading", { name: "Bravo ! Un cookie offert" })).toBeFocused();
+      await expect(demo.getByRole("heading", { name: "Avant de jouer" })).toHaveCount(0);
+      await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
+      await expect(demo.getByRole("heading", { name: "Un cookie offert", exact: true })).toBeFocused();
+      expect(await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage)])).toEqual(storage);
+      continue;
+    }
     await expect(
       demo.getByRole("heading", { name: "Avant de jouer" }),
     ).toBeFocused();
@@ -365,40 +357,19 @@ test("les avis Google sont facultatifs et indépendants du jeu et des gains", as
   expect(outgoing).toEqual([]);
 });
 
-test("parcours clavier, e-mail et remise à zéro de tous les écrans", async ({ page }) => {
+test("parcours clavier, aperçu d’e-mail et remise à zéro", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const demo = page.locator("#demo");
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await expect(demo.getByRole("radio")).toHaveCount(0);
-  await expect(demo.getByRole("button", { name: "ÉCRIRE UN AVIS" })).toBeDisabled();
-  await demo.getByRole("button", { name: "JOUER" }).click();
-  await expect(page.getByLabel("Prénom de démonstration")).toHaveValue("Camille");
-  await expect(page.getByLabel("E-mail de démonstration")).toHaveValue("camille@domaine.com");
-  await demo
-    .getByRole("button", { name: "Recevoir mon gain", exact: true })
-    .click();
-  await demo.getByRole("button", { name: "Voir l’e-mail" }).click();
-  await expect(
-    demo.getByRole("heading", { name: "Votre e-mail de gain" }),
-  ).toBeFocused();
-  await expect(
-    demo.getByText("À : camille@domaine.com", { exact: true }),
-  ).toBeVisible();
-  await expect(demo.getByTestId("demo-phone")).not.toContainText(
-    "local-only@example.test",
-  );
-  await demo.getByRole("button", { name: "Revenir à la confirmation" }).click();
-  await expect(
-    demo.getByRole("heading", { name: "Votre gain est confirmé !" }),
-  ).toBeFocused();
-  await demo.getByRole("button", { name: "Voir l’e-mail" }).click();
-  await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
-  await expect(
-    demo.getByRole("button", { name: "Jouer", exact: true }),
-  ).toBeFocused();
+  await expect(demo.getByRole("heading", { name: "Bravo ! Un cookie offert" })).toBeFocused();
+  await expect(demo.getByLabel("E-mail de démonstration")).toHaveCount(0);
+  await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
+  await expect(demo.getByRole("heading", { name: "Un cookie offert", exact: true })).toBeFocused();
+  await expect(demo.getByText("L’e-mail que reçoit votre client")).toBeVisible();
+  await expect(demo.getByRole("img", { name: "Repère du QR code individuel" })).toBeVisible();
+  await demo.getByRole("button", { name: "Rejouer" }).click();
+  await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeFocused();
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "JOUER" }).click();
-  await expect(page.getByLabel("Prénom de démonstration")).toHaveValue("Camille");
-  await expect(page.getByLabel("E-mail de démonstration")).toHaveValue("camille@domaine.com");
+  await expect(demo.getByRole("heading", { name: "Bravo ! Un cookie offert" })).toBeFocused();
 });

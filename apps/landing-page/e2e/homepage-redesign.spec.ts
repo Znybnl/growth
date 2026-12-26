@@ -7,18 +7,10 @@ test("la page guide du bénéfice au démarrage et garde ses menus accessibles",
   await page.goto("/");
 
   const sectionOrder = await page
-    .locator("main > section[id]")
+    .locator("main [id]")
     .evaluateAll((sections) => sections.map((section) => section.id));
   const orderedSections = [
-    "demo",
-    "benefices",
-    "fonctionnement",
-    "modeles",
-    "suivi",
-    "fonctionnalites",
-    "cas-usage",
-    "tarifs",
-    "faq",
+    "demo", "fonctionnement", "avis-google", "fonctionnalites", "cas-usage", "modeles", "suivi", "tarifs", "faq",
   ];
   const positions = orderedSections.map((id) => sectionOrder.indexOf(id));
   expect(positions.every((position) => position >= 0)).toBe(true);
