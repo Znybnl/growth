@@ -12,6 +12,7 @@ import { createGoogleWalletClient, createGoogleWalletSaveUrl, loyaltyClass, loya
 import { googleRotatingBarcode } from "@/lib/google-wallet-rotating";
 import { googleProjectionFromShared } from "@/lib/google-wallet-common-bridge";
 import type { WalletPassProjection } from "@/lib/wallet-pass-projection";
+import { savedGoogleWalletObject } from "@/lib/google-wallet-view-status";
 
 type Option={programId:string;merchantId:string;name:string;logoUrl:string};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -33,6 +34,23 @@ export async function googleWalletOptions(scope:string,token:string):Promise<Opt
  if(data===null) return null;
  if(!Array.isArray(data)) throw new Error("Wallet unavailable");
  return data.filter((v):v is Option=>!!v && typeof v.programId==="string" && uuid.test(v.programId) && typeof v.merchantId==="string" && typeof v.name==="string" && !!v.name.trim() && v.name.length<=100 && typeof v.logoUrl==="string" && isOwnedMerchantImageUrl(v.logoUrl,v.merchantId));
+}
+/** Read an already issued association only; never issue or update a Wallet object. */
+export async function googleWalletViewStatus(scope:string,token:string,programId:string):Promise<{url:string}|null> {
+ try {
+  const config=configuration(); if(!uuid.test(programId)) return null;
+  const session=await readLoyaltySession(scope,token); if(!session) return null;
+  const options=await googleWalletOptions(scope,token); if(!options?.some(v=>v.programId===programId)) return null;
+  const digest=digestLoyaltySessionToken(token), db=getSupabaseAdmin();
+  const result=await db.rpc("google_wallet_view_lookup",{p_workspace:session.workspace_id,p_scope:scope,p_session:digest,p_program:programId});
+  if(result.error || typeof result.data!=="string" || !/^[0-9a-f]{64}$/.test(result.data)) return null;
+  const objectId=`${config.issuer}.${result.data}`;
+  if(await savedGoogleWalletObject(objectId,googleWalletAuth())!==true) return null;
+  // Recheck the session and association after the external request.
+  const again=await db.rpc("google_wallet_view_lookup",{p_workspace:session.workspace_id,p_scope:scope,p_session:digest,p_program:programId});
+  if(again.error || again.data!==result.data) return null;
+  return {url:`https://pay.google.com/gp/v/object/${objectId}`};
+ } catch {return null;}
 }
 export async function issueGoogleWalletLink(scope:string,token:string,programId:string):Promise<string|null> {
  const config=configuration();

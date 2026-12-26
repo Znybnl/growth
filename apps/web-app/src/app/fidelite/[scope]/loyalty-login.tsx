@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
+import { selectedGoogleWalletProgram } from "@/lib/google-wallet-selection";
 
 type Card = { reconnect: boolean; commerce?: string; appleWalletBadge?: string; appleWalletPrograms?: { id: string; name: string }[]; googleWalletBadge?: string; googleWalletPrograms?: { id: string; name: string }[]; programs: { active: boolean; threshold: number; stamps: number; reward: string; conditions: string; locations: string[]; rewards: { terms: { reward?: string; conditions?: string }; awardedAt: string; status?: "used" | "available"; usedAt?: string | null }[] }[] };
 
@@ -22,13 +23,16 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
   const [googleProgram, setGoogleProgram] = useState("");
   const [googleBusy, setGoogleBusy] = useState(false);
   const [googleError, setGoogleError] = useState("");
+  const [googleView, setGoogleView] = useState<{scope:string;programId:string;url:string}|null>(null);
+  const googleOptions=card?.googleWalletPrograms || [];
+  const selectedGoogleProgram=selectedGoogleWalletProgram(googleOptions,googleProgram);
   useEffect(() => { fetch(`/api/loyalty/identity?scope=${encodeURIComponent(scope)}`, { cache: "no-store" }).then(r => r.json()).then(data => setAuthenticated(data.authenticated === true)).catch(() => setMessage("Service momentanément indisponible.")); }, [scope]);
   useEffect(() => {
     if (!authenticated) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     function refreshCard() { void fetch(`/api/loyalty/card?scope=${encodeURIComponent(scope)}`, { cache: "no-store" }).then(async r => {
-      if (r.status === 401) { if (active) { setCard(null); setAuthenticated(false); setMessage("Votre session a expiré. Connectez-vous à nouveau."); } return null; }
+      if (r.status === 401) { if (active) { setGoogleView(null); setCard(null); setAuthenticated(false); setMessage("Votre session a expiré. Connectez-vous à nouveau."); } return null; }
       if (!r.ok) throw new Error();
       return r.json();
     }).then(data => { if (active && data) setCard(data); }).catch(() => { if (active) setMessage("Carte momentanément indisponible."); }).finally(() => {
@@ -37,6 +41,24 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
     refreshCard();
     return () => { active = false; if (timer) clearTimeout(timer); };
   }, [scope, authenticated, checkoutEnabled]);
+  useEffect(() => {
+    if(!authenticated || !selectedGoogleProgram || !card?.googleWalletBadge || card.reconnect) return;
+    let active=true, controller:AbortController|undefined;
+    function refreshStatus() {
+      controller?.abort();controller=new AbortController(); const current=controller;
+      void fetch("/api/loyalty/google-wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"status",scope,programId:selectedGoogleProgram}),cache:"no-store",signal:current.signal})
+       .then(async response=>response.ok?response.json():null).then((data:unknown)=>{
+        if(!active || current.signal.aborted) return;
+        if(data && typeof data==="object" && "url" in data && typeof data.url==="string") {
+         try {const url=new URL(data.url);if(url.origin==="https://pay.google.com" && /^\/gp\/v\/object\/\d+\.[0-9a-f]{64}$/.test(url.pathname) && !url.search && !url.hash) {setGoogleView({scope,programId:selectedGoogleProgram,url:url.href});return;}} catch { /* Keep the add button available. */ }
+        }
+        setGoogleView(null);
+       }).catch(()=>{if(active && !current.signal.aborted)setGoogleView(null);});
+    }
+    function onVisible(){if(document.visibilityState==="visible") refreshStatus();}
+    refreshStatus();document.addEventListener("visibilitychange",onVisible);
+    return ()=>{active=false;controller?.abort();document.removeEventListener("visibilitychange",onVisible);};
+  },[authenticated,scope,selectedGoogleProgram,card?.googleWalletBadge,card?.reconnect]);
   useEffect(() => {
     if (!authenticated || !checkoutEnabled || !presenting) return;
     let active = true;
@@ -78,7 +100,7 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
       if (!res.ok) throw new Error(data.error || "Service momentanément indisponible.");
       if (action === "request") { setChallenge(data.challengeId); setCode(""); setMessage("Si cette adresse est éligible, un code lui a été envoyé. Il est valable 10 minutes."); }
       if (action === "verify") { setAuthenticated(true); setCode(""); setMessage("Votre adresse est vérifiée."); }
-      if (action === "logout") { setPresenting(false); setQr(""); setQrError(""); setAppleError(""); setAppleProgram(""); setGoogleError(""); setGoogleProgram(""); setCard(null); setAuthenticated(false); setChallenge(""); setCode(""); setMessage("Vous êtes déconnecté."); }
+      if (action === "logout") { setPresenting(false); setQr(""); setQrError(""); setAppleError(""); setAppleProgram(""); setGoogleError(""); setGoogleProgram(""); setGoogleView(null); setCard(null); setAuthenticated(false); setChallenge(""); setCode(""); setMessage("Vous êtes déconnecté."); }
     } catch (error) { setMessage(error instanceof Error ? error.message : "Service momentanément indisponible."); }
     finally { setBusy(false); }
   }
@@ -99,7 +121,7 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
   }
   async function addGoogleWallet() {
     const options=card?.googleWalletPrograms || [];
-    const programId=options.length===1 ? options[0].id : googleProgram;
+    const programId=selectedGoogleWalletProgram(options,googleProgram);
     if (!programId || googleBusy) return;
     setGoogleBusy(true); setGoogleError("");
     try {
@@ -141,7 +163,9 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
       </section>}
       {card && !card.reconnect && !!card.googleWalletBadge && !!card.googleWalletPrograms?.length && <section className="mt-6" aria-label="Google Wallet">
         {card.googleWalletPrograms.length>1 && <label className="mb-3 block text-sm font-semibold">Choisissez votre programme<select className={input} value={googleProgram} onChange={event=>setGoogleProgram(event.target.value)}><option value="">Sélectionner</option>{card.googleWalletPrograms.map(program=><option key={program.id} value={program.id}>{program.name}</option>)}</select></label>}
-        <button type="button" disabled={googleBusy || (card.googleWalletPrograms.length>1 && !googleProgram)} onClick={()=>void addGoogleWallet()} aria-label="Ajouter à Google Wallet" className="block"><Image src={card.googleWalletBadge} alt="" width={190} height={60} unoptimized className="h-auto w-[190px] max-w-full" /></button>
+        {googleView?.scope===scope && googleView.programId===selectedGoogleProgram && <a href={googleView.url} aria-label="Voir dans Google Wallet" className="mb-3 block w-fit"><Image src="/google-wallet-voir-fr.svg" alt="" width={199} height={55} unoptimized style={{width:190,height:"auto",maxWidth:"100%"}} /></a>}
+        <button type="button" disabled={googleBusy || !selectedGoogleProgram} onClick={()=>void addGoogleWallet()} aria-label="Ajouter à Google Wallet" className="block"><Image src={card.googleWalletBadge} alt="" width={190} height={60} unoptimized className="h-auto w-[190px] max-w-full" /></button>
+        {googleView?.scope===scope && googleView.programId===selectedGoogleProgram && <p className="mt-2 text-xs leading-5 text-slate-600">Carte introuvable ? Vérifiez votre compte Google ou ajoutez-la à nouveau.</p>}
         {googleBusy && <p role="status" className="mt-2 text-sm text-slate-600">Préparation de votre carte…</p>}
         {googleError && <p role="alert" className="mt-3 rounded-xl bg-violet-50 p-3 text-sm text-slate-700">{googleError}</p>}
       </section>}
