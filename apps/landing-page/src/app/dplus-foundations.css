@@ -189,6 +189,10 @@ body:has(main.okado-dplus) [data-site-header] .dplus-header-button { min-height:
 body:has(main.okado-dplus) [data-site-header] :where(a, summary, button):focus-visible { outline-color: var(--dplus-focus); }
 
 /* L’accueil suit les seuils de navigation de la maquette. */
+body:has(main[data-homepage]) [data-site-header] { border: 0; background: #faf7f2; color: #211326; backdrop-filter: none; }
+body:has(main[data-homepage]) [data-site-header] :where(nav a, nav summary, [data-header-login], [data-mobile-navigation-root] > button) { color: #211326; }
+body:has(main[data-homepage]) [data-site-header] :where(nav a:hover, nav summary:hover) { color: #6c00f6; }
+body:has(main[data-homepage]) [data-site-header] .dplus-header-button:hover { background: #5600c6; }
 body:has(main[data-homepage]) [data-site-header-inner] { width: min(calc(100% - 2 * clamp(20px, 5vw, 72px)), 1296px); padding-inline: 0; }
 body:has(main[data-homepage]) [data-site-header] .dplus-header-button > svg { display: none; }
 body:has(main[data-homepage]) [data-site-header] .dplus-header-button { min-height: 46px; border-radius: 999px; }

@@ -27,7 +27,7 @@ La maquette anime les en-têtes des étapes, cadeaux, modèles et de l’espace 
 
 ### Navigation et premier écran
 
-- La navigation reprend les seuils et la présentation de la maquette, mais le contenu du menu reste celui du site et le bandeau de consentement est conservé. La barre mobile reprend son texte et se masque devant le catalogue, les tarifs, le panneau final, le pied de page et les préférences cookies pour préserver les commandes.
+- La navigation reprend les seuils et la présentation de la maquette, y compris le fond crème opaque #faf7f2, sans flou ni bordure, et les couleurs des liens. Le contenu du menu reste celui du site et le bandeau de consentement est conservé. La barre mobile reprend son texte et se masque devant le catalogue, les tarifs, le panneau final, le pied de page et les préférences cookies pour préserver les commandes.
 - Les libellés, les tailles et les retours à la ligne du hero suivent la maquette. L’animation de l’apparition initiale n’est pas identique ; des différences de rendu peuvent subsister selon le navigateur.
 - Les quatre repères sont présents ; le nombre affiché est 40 modèles disponibles au lieu de 46, car six éléments du catalogue sont des inspirations marketing. Le propriétaire a indiqué que ce chiffre ne constitue pas un point bloquant. Le prix est localisé pour la France et le Canada.
 

@@ -33,7 +33,15 @@ test("DA-02/DA-03 : Header et hero restent utilisables aux largeurs cibles", asy
     await expect(scene).toHaveCSS("background-image", /scene-cafe/);
     await expect(hero.getByRole("link", { name: /Créer mon premier jeu/ })).toHaveAttribute("href", /app\.okado\.app\/inscription/);
     await expect(hero.getByRole("link", { name: /Tester un jeu/ })).toHaveAttribute("href", "#demo");
-    const header = await page.locator("[data-site-header]").boundingBox();
+    const headerElement = page.locator("[data-site-header]");
+    await expect(headerElement).toHaveCSS("background-color", "rgb(250, 247, 242)");
+    await expect(headerElement).toHaveCSS("backdrop-filter", "none");
+    await expect(headerElement).toHaveCSS("border-bottom-width", "0px");
+    if (viewport.width > 1120) {
+      await expect(headerElement.getByRole("link", { name: "Connexion", exact: true })).toHaveCSS("color", "rgb(33, 19, 38)");
+      await expect(headerElement.getByRole("navigation", { name: "Navigation principale" }).locator("a, summary").first()).toHaveCSS("color", "rgb(33, 19, 38)");
+    }
+    const header = await headerElement.boundingBox();
     const title = await heading.boundingBox();
     expect(header && title && title.y >= header.y + header.height - 1).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
