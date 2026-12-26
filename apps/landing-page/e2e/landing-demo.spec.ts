@@ -20,7 +20,8 @@ async function expectContentInsidePhone(phone: Locator) {
       }
     }
     for (const element of [...frame.querySelectorAll<HTMLElement>("h3, p, button, input, fieldset")]) {
-      if (getComputedStyle(element).visibility === "hidden") continue;
+      const style = getComputedStyle(element);
+      if (style.visibility === "hidden" || style.clipPath === "inset(50%)") continue;
       const box = element.getBoundingClientRect();
       if (box.width > 0 && (box.left < bounds.left || box.right > bounds.right
         || element.scrollWidth > element.clientWidth + 1)) {
@@ -65,18 +66,18 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
   page.on("pageerror", (error) => errors.push(error.message));
 
   for (const [path, reward] of [
-    ["/", "1 dessert"],
+    ["/", "un cookie offert"],
     ["/restaurants", "1 dessert"],
     ["/instituts-beaute", "un soin découverte"],
   ]) {
     await page.goto(path);
     const demo = page.locator("#demo");
     await expect(demo.getByRole("heading", { level: 2 })).toHaveText(
-      path === "/" ? "À vous de jouer !" : "À vous de jouer.",
+      path === "/" ? "Jouez comme un client" : "À vous de jouer.",
     );
     const phoneScreen = demo.getByTestId("demo-phone");
     await expect(phoneScreen).toContainText(
-      path === "/" ? "Le Comptoir" : path === "/instituts-beaute" ? "L’atelier beauté" : "Le bistro",
+      path === "/" ? "Au Café" : path === "/instituts-beaute" ? "L’atelier beauté" : "Le bistro",
     );
     await expect(demo.getByText("Comprendre cette étape")).toHaveCount(0);
     await expect(demo.getByTestId("demo-disclaimer")).toHaveCount(1);
@@ -159,7 +160,7 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
     await expect(
       demo.getByRole("button", { name: "Roue en cours de rotation" }),
     ).toBeDisabled();
-    await expect(rotor).toHaveAttribute("style", /rotate\(1777\.5deg\)/);
+    await expect(rotor).toHaveAttribute("style", path === "/" ? /rotate\(1732\.5deg\)/ : /rotate\(1777\.5deg\)/);
     const formTitle = demo.getByRole("heading", {
       name: `Félicitations ! Vous avez remporté « ${reward} »`,
     });
@@ -216,7 +217,8 @@ test("roue entière, étapes lisibles et résultats accessibles dans les trois v
     await expectContentInsidePhone(phoneScreen);
     if (path !== "/restaurants") await phoneScreen.screenshot({ path: testInfo.outputPath(`${path === "/" ? "restaurant" : "beauty"}-mail.png`), style: snapshotStyle });
     await expect(demo.getByTestId("demo-redemption-qr")).toBeVisible();
-    await expect(phoneScreen.locator("a")).toHaveCount(0);
+    if (path === "/") await expect(phoneScreen.getByRole("link", { name: "Créer mon jeu" })).toHaveAttribute("href", "https://app.okado.app/inscription");
+    else await expect(phoneScreen.locator("a")).toHaveCount(0);
     await expect(phoneScreen).not.toContainText(
       /simulation|démonstration|fictif|Dans un jeu réel/i,
     );
@@ -315,7 +317,7 @@ test("les avis Google sont facultatifs et indépendants du jeu et des gains", as
       outgoing.push(host);
   });
   for (const [path, reward] of [
-    ["/", "1 dessert"],
+    ["/", "un cookie offert"],
     ["/restaurants", "1 dessert"],
     ["/instituts-beaute", "un soin découverte"],
   ]) {

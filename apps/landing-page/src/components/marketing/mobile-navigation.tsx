@@ -44,7 +44,7 @@ export function MobileNavigation() {
   }
 
   return (
-    <div ref={root} className="lg:hidden">
+    <div ref={root} data-mobile-navigation-root className="lg:hidden">
       <button
         ref={trigger}
         type="button"

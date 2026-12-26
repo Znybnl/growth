@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import axe from "axe-core";
+import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
 const anchors = ["demo", "modeles", "suivi", "fonctionnalites", "cas-usage", "tarifs", "faq"];
 
@@ -14,9 +15,10 @@ test("DA-13 : les ancres restent lisibles sous l’en-tête fixe sur mobile et p
     // Reset the previous fragment and scroll before testing this width. Otherwise
     // changing the viewport can retain the previous anchor's scroll position.
     await page.goto("/", { waitUntil: "load" });
+    await page.waitForLoadState("networkidle");
     await page.evaluate(() => window.scrollTo(0, 0));
     for (const id of anchors) {
-      await page.goto(`/#${id}`, { waitUntil: "load" });
+      await page.evaluate(targetId => { window.location.hash = targetId; }, id);
       const target = page.locator(`#${id}`);
       await expect(target).toBeVisible();
       await expect(page).toHaveURL(new RegExp(`#${id}$`));
@@ -55,8 +57,8 @@ test("DA-13 : la FAQ garde la ponctuation française et son JSON-LD conforme", a
   await page.goto("/#faq", { waitUntil: "load" });
 
   const firstQuestion = "Comment mettre en place mon premier jeu\u202F?";
-  await expect(page.locator("#faq summary").first()).toHaveText(firstQuestion);
-  const questions = await page.locator("#faq summary").allTextContents();
+  await expect(page.locator("#faq [data-faq-question] > summary").first()).toHaveText(firstQuestion);
+  const questions = await page.locator("#faq [data-faq-question] > summary").allTextContents();
   const schema = await page.locator('script[type="application/ld+json"]').evaluateAll(scripts =>
     scripts.flatMap(script => JSON.parse(script.textContent ?? "{}")["@graph"] ?? [])
       .filter(item => item["@type"] === "FAQPage"),
@@ -68,6 +70,7 @@ test("DA-13 : la FAQ garde la ponctuation française et son JSON-LD conforme", a
 test("DA-07 : Vert bouteille garde son visuel intégral sans fond pastel artificiel", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Une vérification suffit pour la ressource commune.");
   await page.goto("/#modeles", { waitUntil: "load" });
+  await page.getByText("Voir tous les modèles et les filtres").click();
   const gallery = page.getByRole("region", { name: "Galerie des modèles Okado, faites défiler avec les flèches" });
   const card = gallery.getByRole("article").filter({ hasText: "Vert bouteille & rubans" });
   await expect(card).toBeVisible();
@@ -122,9 +125,10 @@ test("DA-13 : le panneau de consentement et son bouton ne recouvrent pas les com
   }
 });
 
-test("DA-13 : le lanceur cookies ne recouvre pas les indicateurs de l’espace marchand", async ({ page }, testInfo) => {
+test("DA-13 : le lanceur cookies ne recouvre pas les indicateurs de l’espace marchand", async ({ page, context, baseURL }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Les différents formats sont exercés dans un seul projet.");
 
+  await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })), url: baseURL! }]);
   for (const viewport of [
     { width: 320, height: 844 },
     { width: 390, height: 844 },
@@ -138,6 +142,11 @@ test("DA-13 : le lanceur cookies ne recouvre pas les indicateurs de l’espace m
     const preferences = page.locator("#okado-cookie-preferences");
     if (await preferences.isVisible()) await preferences.getByRole("button", { name: "Continuer sans accepter" }).click();
 
+    const more = page.getByText("Voir en détail les outils de l’espace marchand");
+    if (!await more.locator("..").evaluate((element: HTMLDetailsElement) => element.open)) {
+      await more.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+      await more.click();
+    }
     const metric = page.locator("#suivi dt").filter({ hasText: "Coût estimé" });
     await expect(metric).toBeVisible();
     const overlap = await metric.evaluate(node => {
@@ -166,9 +175,9 @@ test("DA-14 : axe-core contrôle la page entière aux largeurs desktop, tablette
 
     const sectionRoots = page.locator("main > section, main > [role='region'], main > [role='complementary'], footer");
     const roots = await sectionRoots.all();
-    expect(roots.length, "tous les chapitres et le footer sont audités").toBeGreaterThanOrEqual(11);
+    expect(roots.length, "tous les chapitres et le footer sont audités").toBe(10);
     for (const root of roots) {
-      await root.scrollIntoViewIfNeeded();
+      await root.evaluate(element => element.scrollIntoView({ block: "start" }));
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const sectionViolations = await root.evaluate(async element => {
         const result = await (window as unknown as {

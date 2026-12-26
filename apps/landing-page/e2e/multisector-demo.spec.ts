@@ -27,18 +27,19 @@ test("les six parcours d’accueil gardent lot, e-mail, inscription et redémarr
   const sectors = page.getByRole("navigation", { name: "Activité de la démo" });
   const mechanics = demo.getByRole("group", { name: "Type de jeu" });
   const scenarios = [
-    ["Restaurants & cafés", "Le Comptoir", "1 dessert"],
-    ["Beauté & bien-être", "L’Institut", "un soin découverte"],
-    ["Boutiques & commerces", "La petite boutique", "un produit découverte"],
+    ["Restaurants & cafés", "Au Café", "un cookie offert", "1 dessert"],
+    ["Beauté & bien-être", "L’Institut", "un soin visage offert", "un soin découverte"],
+    ["Boutiques & commerces", "La petite boutique", "un produit découverte", "un produit découverte"],
   ] as const;
   let finalSignup = demo.getByRole("link", { name: /Créer un jeu comme celui-ci/ });
 
-  for (const [sector, business, reward] of scenarios) {
+  for (const [sector, business, wheelReward, scratchReward] of scenarios) {
     await sectors.getByRole("link", { name: sector, exact: true }).click();
     await expect(sectors.getByRole("link", { name: sector, exact: true })).toHaveAttribute("aria-current", "true");
     await expect(demo.getByTestId("demo-phone")).toContainText(business);
 
     for (const [mechanic, gameType] of [["Roue de la fortune", "wheel"], ["Ticket à gratter", "scratch"]] as const) {
+      const reward = gameType === "wheel" ? wheelReward : scratchReward;
       const mechanicButton = mechanics.getByRole("button", { name: mechanic, exact: true });
       await mechanicButton.click();
       await expect(mechanicButton).toHaveAttribute("aria-pressed", "true");
@@ -102,12 +103,12 @@ test("l’espace marchand ne chevauche pas les fonctionnalités aux largeurs res
       const trackingRect = tracking.getBoundingClientRect();
       const featuresRect = features.getBoundingClientRect();
       return {
-        trackingBottom: trackingRect.bottom + window.scrollY,
-        featuresTop: featuresRect.top + window.scrollY,
+        trackingTop: trackingRect.top + window.scrollY,
+        featuresBottom: featuresRect.bottom + window.scrollY,
       };
     });
     expect(bounds, `sections présentes à ${width}px`).not.toBeNull();
-    expect(bounds!.featuresTop, `pas de chevauchement à ${width}px`).toBeGreaterThanOrEqual(bounds!.trackingBottom);
+    expect(bounds!.trackingTop, `pas de chevauchement à ${width}px`).toBeGreaterThanOrEqual(bounds!.featuresBottom);
   }
 });
 
@@ -117,6 +118,7 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   page.on("pageerror", error => errors.push(error.message));
   page.on("request", request => { if (request.method() !== "GET" || /posthog\.com/.test(request.url())) outgoing.push(request.url()); });
   await page.goto("/?utm_source=fixture&utm_campaign=multisector_607");
+  await page.getByText("Voir tous les modèles et les filtres").click();
   const homepageGallery = page.locator("#modeles").getByRole("region", { name: /Galerie des modèles Okado/ });
   await expect(homepageGallery.locator("article")).toHaveCount(catalog.length);
   await expect(homepageGallery.locator("article").nth(0)).toContainText("Beauty Pop");
@@ -135,7 +137,8 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   const demo = page.locator("#demo");
   const choices = demo.getByRole("navigation", { name: "Activité de la démo" });
   const gifts = page.locator("#fonctionnalites");
-  for (const [label, business] of [["Beauté & bien-être", "L’Institut"], ["Restaurants & cafés", "Le Comptoir"], ["Boutiques & commerces", "La petite boutique"]]) {
+  await gifts.getByText("Voir plus d’idées de lots").click();
+  for (const [label, business] of [["Beauté & bien-être", "L’Institut"], ["Restaurants & cafés", "Au Café"], ["Boutiques & commerces", "La petite boutique"]]) {
     await choices.getByRole("link", { name: label }).click();
     await expect(choices.getByRole("link", { name: label })).toHaveAttribute("aria-current", "true");
     await expect(demo.getByTestId("demo-phone")).toContainText(business);
@@ -144,10 +147,10 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
     await gifts.getByRole("button", { name: label, exact: true }).click();
     await expect(gifts).toContainText(reward);
     await expect(gifts.getByRole("link", { name: "Essayer cet univers" })).toHaveAttribute("href", `#demo-${hash}`);
-    if (hash !== "beauty") await expect(gifts).not.toContainText("15 %");
+    if (hash !== "beauty") await expect(gifts.getByTestId("gift-suggestions-panel")).not.toContainText("15 %");
   }
   await gifts.screenshot({ path: info.outputPath("retail-gifts.png") });
-  await page.locator("#cas-usage").getByRole("link", { name: "Découvrir les boutiques" }).click();
+  await page.locator("#cas-usage article").nth(2).getByRole("link", { name: "Idées pour les boutiques" }).click();
   await expect(page).toHaveURL(/\/boutiques-commerces(?:\?.*)?$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Faites jouer vos clients");
   await page.goto("/?utm_source=fixture#demo-retail");
@@ -248,7 +251,7 @@ test("changer d’activité annule la rotation et respecte l’historique", asyn
   await expect(demo.getByRole("heading", { name: /Félicitations/ })).toHaveCount(0);
   await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeVisible();
   await page.goBack();
-  await expect(demo.getByTestId("demo-phone")).toContainText("Le Comptoir");
+  await expect(demo.getByTestId("demo-phone")).toContainText("Au Café");
 });
 
 test("@visual-1280 hero produit et sélecteur accessible", async ({ page }, info) => {
@@ -258,8 +261,8 @@ test("@visual-1280 hero produit et sélecteur accessible", async ({ page }, info
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
-    await expect(hero.getByRole("img")).toHaveCount(1);
-    await expect(hero.getByRole("link")).toHaveCount(2);
+    await expect(hero.locator("[class*=homeExperience]")).toHaveCSS("background-image", /scene-cafe/);
+    await expect(hero.locator("[class*=heroRefonteActions]").getByRole("link")).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: info.outputPath(`home-${width}.png`) });
     await page.goto("/#demo-retail");

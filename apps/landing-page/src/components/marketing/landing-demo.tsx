@@ -13,6 +13,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { captureMarketingEvent } from "@/lib/marketing-analytics";
+import { APP_URL } from "@/lib/site";
+import { PrimaryButton } from "./primary-button";
 import { beautyDemoRewards, type BeautyDemoSpecialty, type DemoSector } from "@/lib/demo-examples";
 import { DemoScratchCard } from "./demo-scratch-card";
 import { travelModels, travelWheelPalettes, travelWheelSegments, type TravelFormat } from "@/lib/travel-models";
@@ -111,6 +113,7 @@ export function LandingDemo({
   const id = useId();
   const [step, setStep] = useState<DemoStep>("intro");
   const [rotation, setRotation] = useState(0);
+  const [gameInstance, setGameInstance] = useState(0);
   const screen = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelHeading = useRef<HTMLHeadingElement>(null);
@@ -131,11 +134,13 @@ export function LandingDemo({
     : isRetail ? retailWheelSegments : isTravel ? travelWheelSegments : wheelSegments;
   const segmentDegrees = 360 / segments.length;
   const winningSegmentCenterDegrees = segmentDegrees / 2;
-  const winningRotationDegrees = isTravel ? 270 : 360 - winningSegmentCenterDegrees;
-  const wheelDarkStart = isFlorist ? "#b0c1a5" : homepage && !isBeauty && !isRetail ? "var(--demo-accent)" : isBeauty ? (homepage ? "#e4d4bb" : "#ad6078") : isRetail ? "#866143" : "#916337";
-  const wheelDarkEnd = isFlorist ? "#a2b795" : homepage && !isBeauty && !isRetail ? "var(--demo-deep)" : isBeauty ? (homepage ? "#d2ba92" : "#62304a") : isRetail ? "#563f54" : "#49351e";
-  const businessName = isFlorist ? "L’Atelier Floral" : isTravel ? "Bleu Voyages" : isRetail ? "La petite boutique" : isBeauty ? (homepage ? "L’Institut" : "L’atelier beauté") : homepage ? "Le Comptoir" : "Le bistro";
-  const rewardLabel = isFlorist ? "un bouquet" : isTravel ? "un tote bag (exemple fictif)" : isRetail ? "un produit découverte" : isBeauty ? beautyReward?.reward ?? "un soin découverte" : "1 dessert";
+  const winningRotationDegrees = isTravel ? 270 : homepage && !isScratchGame && (variant === "restaurant" || variant === "beauty")
+    ? 360 - ((variant === "restaurant" ? 1 : 3) * 45 + 22.5)
+    : 360 - winningSegmentCenterDegrees;
+  const wheelDarkStart = isFlorist ? "#b0c1a5" : homepage && !isBeauty && !isRetail ? "var(--demo-accent)" : isBeauty ? (homepage ? "#e4d4bb" : "#ad6078") : isRetail ? (homepage ? "#181613" : "#866143") : "#916337";
+  const wheelDarkEnd = isFlorist ? "#a2b795" : homepage && !isBeauty && !isRetail ? "var(--demo-deep)" : isBeauty ? (homepage ? "#d2ba92" : "#62304a") : isRetail ? (homepage ? "#080808" : "#563f54") : "#49351e";
+  const businessName = isFlorist ? "L’Atelier Floral" : isTravel ? "Bleu Voyages" : isRetail ? "La petite boutique" : isBeauty ? (homepage ? "L’Institut" : "L’atelier beauté") : homepage ? "Au Café" : "Le bistro";
+  const rewardLabel = isFlorist ? "un bouquet" : isTravel ? "un tote bag (exemple fictif)" : isRetail ? "un produit découverte" : isBeauty ? (homepage && !isScratchGame ? "un soin visage offert" : beautyReward?.reward ?? "un soin découverte") : homepage && !isScratchGame ? "un cookie offert" : "1 dessert";
   const hasPanel = step !== "intro" && step !== "spinning" && step !== "scratching";
   const stage =
     step === "done" || step === "mail" ? 2 : step === "form" ? 1 : 0;
@@ -160,6 +165,9 @@ export function LandingDemo({
 
   function resetDemo() {
     if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    onStageChange?.(0);
+    setGameInstance(value => value + 1);
     setStep("intro");
     setRotation(0);
   }
@@ -194,7 +202,7 @@ export function LandingDemo({
   }
 
   return (
-    <div data-testid="demo-game" className={`${styles.demo}${homepage ? ` ${styles.demoHomepage}` : ""}`} data-variant={variant} data-homepage={homepage ? "true" : undefined} data-travel-theme={travelTheme} data-travel-format={travelFormat}>
+    <div data-testid="demo-game" className={`${styles.demo}${homepage ? ` ${styles.demoHomepage}` : ""}`} data-variant={variant} data-homepage={homepage ? "true" : undefined} data-game-type={isScratchGame ? "scratch" : "wheel"} data-travel-theme={travelTheme} data-travel-format={travelFormat}>
       {!hideHeading && <header className={styles.heading}>
         <p className={styles.eyebrow}>
           <span className={styles.liveDot} /> Démo interactive
@@ -237,6 +245,7 @@ export function LandingDemo({
               <span>•••</span>
             </div>
             <div ref={screen} className={styles.screen} data-testid="demo-screen" data-screen-step={step}>
+              {homepage && isRetail && <div className={styles.retailBackdropCopy} aria-hidden="true"><b>La petite boutique</b><strong>JOUEZ &amp;<br />GAGNEZ</strong><span>Tentez de gagner un produit découverte et d’autres surprises.</span></div>}
               <p className={styles.business} data-testid="demo-business">
                 <span
                   className={styles.businessMark}
@@ -302,13 +311,16 @@ export function LandingDemo({
                         </div>
                       </>
                     ) : step === "mail" ? (
-                      <DemoMailPreview
-                        businessName={businessName}
-                        rewardLabel={rewardLabel}
-                        beauty={isBeauty}
-                        travel={isTravel}
-                        onBack={() => setStep("done")}
-                      />
+                      <>
+                        <DemoMailPreview
+                          businessName={businessName}
+                          rewardLabel={rewardLabel}
+                          beauty={isBeauty}
+                          travel={isTravel}
+                          onBack={() => setStep("done")}
+                        />
+                        {homepage && <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="demo_email" className={styles.homeMailCta}>Créer mon jeu</PrimaryButton>}
+                      </>
                     ) : step === "form" ? (
                       <>
                         <div className={styles.fields}>
@@ -472,11 +484,12 @@ export function LandingDemo({
                         {isFlorist ? "Tentez de gagner un bouquet et bien d’autres surprises fleuries." : isScratchGame ? "Découvrez votre cadeau." : "Un tour de roue, une surprise à découvrir."}
                       </p>
                       {isScratchGame ? step === "scratching" ? <DemoScratchCard onReveal={() => setStep("form")} /> : <div className={styles.scratchGame}>
-                        <button ref={playButton} type="button" onClick={beginDemo} className={styles.scratchStart} aria-label="Jouer"><Gift size={54} strokeWidth={1.2} aria-hidden="true" /><span>Jouer</span></button>
+                        <button ref={playButton} type="button" onClick={beginDemo} className={styles.scratchStart} aria-label="Jouer"><Gift size={54} strokeWidth={1.2} aria-hidden="true" /><span>{homepage && isRetail ? "Grattez ici" : "Jouer"}</span></button>
                       </div> : <div className={styles.wheel}>
                         <div className={styles.wheelFrame} aria-hidden="true" />
                         <div className={styles.rotorClip}>
                         <div
+                          key={gameInstance}
                           className={styles.rotor}
                           data-testid="demo-wheel"
                           style={{
@@ -511,7 +524,7 @@ export function LandingDemo({
                                   dominantBaseline="middle"
                                   transform={`rotate(${index * segmentDegrees + winningSegmentCenterDegrees} 150 150)`}
                                   fill={isFlorist ? "#254238" : homepage && isBeauty ? "#4e3b2d" : segment.dark ? (homepage && !isBeauty && !isRetail && !isTravel ? "#fff7e9" : "#ffffff") : isBeauty ? "#512d3b" : homepage && !isRetail && !isTravel ? "#2d1d19" : "#49351e"}
-                                  fontSize="14"
+                                  fontSize={homepage && isRetail ? "10" : "14"}
                                   fontWeight="700"
                                 >
                                   {segment.label}

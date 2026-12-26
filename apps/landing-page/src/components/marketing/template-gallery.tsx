@@ -74,7 +74,7 @@ function HomepagePreview({ model, eager = false, sizes, alt = "" }: { model: Hom
   );
 }
 
-export function TemplateGallery({ multisector = false }: { multisector?: boolean }) {
+export function TemplateGallery({ multisector = false, sectionId = "modeles" }: { multisector?: boolean; sectionId?: string }) {
   const [activity, setActivity] = useState<Activity>("all");
   const [mechanic, setMechanic] = useState<Mechanic>("all");
   const [selected, setSelected] = useState<GallerySelection | null>(null);
@@ -147,7 +147,7 @@ export function TemplateGallery({ multisector = false }: { multisector?: boolean
   }
 
   return (
-    <section id="modeles" aria-labelledby={`${id}-title`} className={`${styles.container} ${styles.section} ${styles.gallerySection} ${multisector ? styles.homepageGallery : ""}`}>
+    <section id={sectionId} aria-labelledby={sectionId === "modeles" ? `${id}-title` : undefined} aria-label={sectionId === "modeles" ? undefined : "Catalogue complet des modèles"} className={`${styles.container} ${styles.section} ${styles.gallerySection} ${multisector ? styles.homepageGallery : ""}`}>
       <div className={`${styles.sectionTop} ${multisector ? styles.homeGalleryHeader : ""}`}>
         <div>
           <p className={styles.eyebrow}>Les modèles Okado</p>

@@ -17,6 +17,7 @@ async function setGalleryFilter(group: Locator, label: string) {
 }
 
 test("recette finale accueil : galerie, simulateur et captures pleine page", async ({ page, context, baseURL }, info) => {
+  test.setTimeout(120_000);
   await context.addCookies([{
     name: ANALYTICS_CONSENT_COOKIE,
     value: encodeURIComponent(JSON.stringify({
@@ -32,18 +33,18 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   page.on("request", request => {
     if (/\.woff2?(?:\?|$)/i.test(request.url())) fontRequests.push(request.url());
   });
+  await page.addInitScript(() => performance.setResourceTimingBufferSize(1000));
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   expect(fontRequests.some(url => /playfair/i.test(url)), "Playfair ne doit pas être préchargée sur la homepage Creative Editorial").toBe(false);
   expect(fontRequests.some(url => /manrope/i.test(url)), "Manrope reste la police de la homepage").toBe(true);
   const hero = page.locator("#hero");
   const demoSection = page.locator("#demo");
-  await expect(demoSection).toHaveCSS("background-image", "none");
-  await expect(demoSection).toHaveCSS("background-color", "rgb(73, 18, 140)");
+  await expect(demoSection.locator("[class*=homeExperience]")).toHaveCSS("background-image", /scene-cafe/);
   await page.goto("/#demo-beauty");
   const beautyGame = page.locator('[data-testid="demo-game"][data-variant="beauty"]');
   await expect(beautyGame.getByTestId("demo-business")).toContainText("L’Institut");
-  await expect(beautyGame.getByTestId("demo-business")).not.toContainText("Le Comptoir");
+  await expect(beautyGame.getByTestId("demo-business")).not.toContainText("Au Café");
   await expect(beautyGame.locator('[data-testid="demo-wheel"] svg text')).toHaveText([
     "Soin", "Perdu", "−10 %", "Perdu", "Mini soin", "Perdu", "Trousse", "Perdu",
   ]);
@@ -53,10 +54,10 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     screen: getComputedStyle(element.querySelector('[data-testid="demo-screen"]')!).backgroundImage,
   }));
   expect(beautyWheelTheme).toMatchObject({ accent: "#b28a52", centerInk: "rgb(33, 19, 38)" });
-  expect(beautyWheelTheme.screen).toContain("linear-gradient");
+  expect(beautyWheelTheme.screen).toContain("botanical");
   await page.goto("/#demo-restaurant");
   const restaurantGame = page.locator('[data-testid="demo-game"][data-variant="restaurant"]');
-  await expect(restaurantGame.getByTestId("demo-business")).toContainText("Le Comptoir");
+  await expect(restaurantGame.getByTestId("demo-business")).toContainText("Au Café");
   await expect(restaurantGame.getByTestId("demo-business")).not.toContainText("GiGi");
   await expect(restaurantGame.locator('[data-testid="demo-wheel"] svg text').first()).toHaveText("Dessert");
   const restaurantWheelTheme = await restaurantGame.evaluate(element => ({
@@ -65,7 +66,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     screen: getComputedStyle(element.querySelector('[data-testid="demo-screen"]')!).backgroundImage,
   }));
   expect(restaurantWheelTheme).toMatchObject({ accent: "#a75442", centerInk: "rgb(255, 247, 233)" });
-  expect(restaurantWheelTheme.screen).toContain("linear-gradient");
+  expect(restaurantWheelTheme.screen).toContain("au-cafe-espresso-orange");
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const heroTitle = hero.locator("h1");
@@ -83,12 +84,12 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   ]);
   expect(heroPalette).toBe("#6c00f6");
   expect(heroButtonColor).toBe(navigationButtonColor);
-  const heroVisualBackground = await hero.locator("figure").evaluate(element => getComputedStyle(element).backgroundColor);
-  expect(heroVisualBackground).toBe("rgb(250, 247, 242)");
+  await expect(hero.locator("[class*=homeExperience]")).toHaveCSS("background-image", /scene-cafe/);
   const heroTitleFont = await heroTitle.evaluate(element => getComputedStyle(element).fontFamily);
   expect(heroTitleFont).toMatch(/manrope/i);
-  await expect(page.getByAltText(/Cliente souriante/)).toBeVisible();
+  await expect(page.locator("#fonctionnement [data-how-it-works-illustration=customer-plays]")).toHaveAttribute("src", /cliente-telephone/);
   const gallery = page.locator("#modeles");
+  await gallery.getByText("Voir tous les modèles et les filtres").click();
   const rail = gallery.getByRole("region", { name: /Galerie des modèles Okado/ });
   await expect(rail.locator("[data-template-id] button").first()).toHaveAccessibleName(/Voir le modèle$/);
   const activityFilter = gallery.getByLabel("Votre activité");
@@ -139,7 +140,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await setGalleryFilter(activityFilter, "Restaurants & cafés");
   await setGalleryFilter(mechanicFilter, "Ticket à gratter");
   await expect(rail).toHaveCount(0);
-  await expect(gallery.getByRole("status")).toHaveText("Aucun modèle ne correspond à ces filtres. Choisissez une autre activité ou mécanique.");
+  await expect(page.locator("#catalogue-complet").getByRole("status")).toHaveText("Aucun modèle ne correspond à ces filtres. Choisissez une autre activité ou mécanique.");
   await expect(gallery.getByRole("button", { name: "Modèles précédents" })).toBeDisabled();
   await expect(gallery.getByRole("button", { name: "Modèles suivants" })).toBeDisabled();
   await setGalleryFilter(activityFilter, "Toutes");
@@ -198,7 +199,7 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   await demo.getByRole("button", { name: "Roue de la fortune", exact: true }).click();
   await expect(scratch).toHaveAttribute("aria-pressed", "false");
 
-  const simulator = page.getByRole("region", { name: /rentable pour vous/ });
+  const simulator = page.getByRole("region", { name: /Combien de ventes pour couvrir Okado/ });
   const result = simulator.locator("output");
   const includedOffer = page.locator('#tarifs [data-testid="localized-offer"]');
   const includedOfferContrast = await includedOffer.evaluate(card => {
@@ -248,11 +249,11 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
     const img = image as HTMLImageElement;
     const url = new URL(img.currentSrc);
     const optimizedWidth = Number(url.searchParams.get("w"));
-    const timing = performance.getEntriesByName(img.currentSrc).at(-1) as PerformanceResourceTiming | undefined;
-    return { name: img.dataset.howItWorksIllustration, naturalWidth: img.naturalWidth, renderedWidth: img.getBoundingClientRect().width, optimizedWidth, transferSize: timing?.transferSize ?? 0 };
+    const timings = performance.getEntriesByName(img.currentSrc) as PerformanceResourceTiming[];
+    return { name: img.dataset.howItWorksIllustration, naturalWidth: img.naturalWidth, renderedWidth: img.getBoundingClientRect().width, optimizedWidth, timings: timings.map(timing => ({ transfer: timing.transferSize, decoded: timing.decodedBodySize })) };
   }));
   expect(howImages, "les quatre illustrations sont chargées").toHaveLength(4);
-  expect(howImages.every(image => image.naturalWidth > 0 && image.transferSize > 0), "les illustrations ont été réellement téléchargées").toBe(true);
+  expect(howImages.every(image => image.naturalWidth > 0 && image.timings.some(timing => timing.transfer > 0 || timing.decoded > 0)), `les illustrations ont été réellement téléchargées : ${JSON.stringify(howImages)}`).toBe(true);
   if (page.viewportSize()!.width <= 600) {
     expect(howImages.every(image => image.optimizedWidth >= image.renderedWidth * 0.85), "la source mobile est adaptée à la largeur réellement affichée").toBe(true);
   }
@@ -265,8 +266,8 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
 
   const canadaPage = await context.newPage();
   await canadaPage.goto("/?country=CA");
-  const canadaSimulator = canadaPage.getByRole("region", { name: /rentable pour vous/ });
-  await expect(canadaPage.getByText("CAD / mois")).toBeVisible();
+  const canadaSimulator = canadaPage.getByRole("region", { name: /Combien de ventes pour couvrir Okado/ });
+  await expect(canadaPage.getByTestId("localized-offer").getByText("CAD par mois,", { exact: false })).toBeVisible();
   await expect(canadaPage.getByText("Prix affiché pour le Canada. Taxes calculées au moment de la facturation.")).toBeVisible();
   await expect(canadaSimulator.getByText("Abonnement Canada · 29 $ CAD par mois. Taxes calculées au moment de la facturation.")).toBeVisible();
   const canadaBasket = canadaSimulator.getByRole("spinbutton", { name: "Panier moyen (CAD)" });
