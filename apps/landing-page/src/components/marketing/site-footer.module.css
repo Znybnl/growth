@@ -121,6 +121,14 @@
   color: #64566b;
   font-family: "Manrope", var(--font-inter), sans-serif;
 }
+:global(body:has(main[data-homepage])) .inner {
+  width: min(calc(100% - 2 * clamp(20px, 5vw, 72px)), 1296px);
+  grid-template-columns: 2fr 1fr 1.1fr 1fr;
+}
+:global(body:has(main[data-homepage])) .footer { padding-inline: 0; }
+@media (max-width: 960px) { :global(body:has(main[data-homepage])) .inner { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { :global(body:has(main[data-homepage])) .about { grid-column: 1 / -1; } }
+@media (max-width: 639px) { :global(body:has(main[data-homepage])) .group:last-of-type { grid-column: auto; } }
 
 :global(body:has(main[data-homepage])) .contact:focus-visible,
 :global(body:has(main[data-homepage])) .links a:focus-visible {

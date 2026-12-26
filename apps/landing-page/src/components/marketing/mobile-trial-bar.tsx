@@ -24,5 +24,5 @@ export function MobileTrialBar() {
     return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
   }, []);
   if (!visible) return null;
-  return <aside className={styles.mobileTrialBar} aria-label="Essayer Okado"><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="mobile_bar">Créer mon jeu</PrimaryButton></aside>;
+  return <aside className={styles.mobileTrialBar} aria-label="Essayer Okado"><p>30 jours gratuits<br />sans carte bancaire</p><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="mobile_bar">Créer mon jeu</PrimaryButton></aside>;
 }

@@ -135,11 +135,10 @@ test("DA-12 : FAQ éditoriale, états natifs, CTA final et axe-core", async ({ p
     await expect(finalCta.getByText("À votre tour", { exact: true })).toBeHidden();
     await expect(finalCta.getByRole("heading", { name: "Quel jeu allez-vous proposer à vos clients ?" })).toBeVisible();
     await expect(finalCta.getByRole("heading", { level: 2 })).toHaveCSS("font-family", /manrope/i);
-    await expect(finalCta).toHaveCSS("background-color", "rgb(53, 16, 120)");
-    await expect(finalCta).toHaveCSS("background-image", "none");
+    await expect(finalCta).toHaveCSS("background-image", /radial-gradient/);
     const decoration = finalCta.getByTestId("final-cta-decoration");
     await expect(decoration).toHaveAttribute("aria-hidden", "true");
-    await expect(finalCta).toHaveCSS("background-image", "none");
+    await expect(finalCta).toHaveCSS("background-image", /radial-gradient/);
     const createGame = finalCta.getByRole("link", { name: "Créer mon premier jeu" });
     await expect(createGame).toHaveAttribute("href", `${APP_URL}/inscription`);
     await expect(createGame).toHaveCSS("background-color", "rgb(223, 255, 101)");

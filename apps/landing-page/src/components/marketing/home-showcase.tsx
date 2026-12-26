@@ -25,7 +25,7 @@ export function HomeHero() {
   return (
     <section id="hero" className={styles.heroRefonte} aria-labelledby="home-hero-title">
       <div className={styles.heroRefonteIntro}>
-        <h1 id="home-hero-title">Faites jouer vos clients.<br />Donnez-leur <span>envie de revenir.</span></h1>
+        <h1 id="home-hero-title"><span className={styles.heroLine}>Faites jouer vos clients.</span>{" "}<span className={styles.heroLine}>Donnez-leur <em className={styles.heroHighlight}>envie de revenir.</em></span></h1>
         <div className={styles.heroRefonteSuite}>
           <p>Une roue ou un ticket à gratter à votre image, qui s’ouvre d’un simple scan. Sans application.</p>
           <div>

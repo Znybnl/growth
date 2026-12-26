@@ -9,26 +9,22 @@ Référence : archive `okado-refonte-accueil.zip`, page `maquette/index.html` et
 - L’anneau lumineux autour du bouton Jouer des deux roues de la maquette a été rétabli. Cet oubli ne figurait pas dans la liste précédente. La lueur est répétée en continu pour rester visible quand on atteint la démo ; la maquette ne l’anime que trois fois. Elle est désactivée lorsque la réduction des animations est demandée.
 - Les sélecteurs de scénario mettent à jour le jeu et la photo sans provoquer de saut de page ; une nouvelle sélection réinitialise ce scénario. Sur mobile, les flèches déplacent le rail des modèles et la barre d’essai se masque devant le catalogue pour ne pas recouvrir ses commandes.
 
-Mesures relevées en pixels dans Chromium, largeur × hauteur (le cadre de navigation est présent) :
+## Comparaison responsive et illustration marchande
 
-| Élément | Maquette à 1280 | Page à 1280 | Maquette à 390 | Page à 390 |
-|---|---:|---:|---:|---:|
-| Scène de démonstration | 1239 × 602 | 1232 × 602 | 366 × 690 | 366 × 760 |
-| Première carte d’étape | 1152 × 448 | 1152 × 448 | 350 × 652 | 350 × 655 |
-| Première photo cadeau | 368 × 428 | 364 × 423 | 287 × 256 | 287 × 256 |
-| Rail des modèles | 1280 × 656 | 1280 × 656 | 390 × 553 | 390 × 559 |
-| Panneau avis Google | 1239 × 697 | 1239 × 738 | 366 × 1247 | 366 × 1298 |
-| Panneau tarif | 1239 × 819 | 1239 × 815 | 366 × 1714 | 366 × 1697 |
-| Carte du simulateur | 543 × 577 | 543 × 568 | 326 × 807 | 326 × 803 |
+Les règles de `maquette/css/` et les éléments HTML/SVG ont été comparés avec le rendu du site. Les seuils ont été contrôlés à 320, 390, 600, 760, 761, 768, 820, 960, 961, 1120, 1121, 1280 et 1440 px, avec des captures dans `evidence/1080/responsive-*` ; les formats 1280 × 720, 1280 × 600, tablette et mobile ont été inspectés. Les contrôles portent sur l’en-tête, le premier écran, la scène, les étapes, les avis, les cadeaux, les modèles, le tableau marchand, le tarif et l’appel final.
 
-La scène mobile est volontairement plus haute pour les deux choix de mécanique supplémentaires. Les hauteurs des éléments textuels et le panneau Google restent dépendants du contenu et des polices ; les chiffres ci-dessus décrivent les écarts observés, sans prétendre couvrir toutes les largeurs.
+- À 1120 px et en dessous : navigation mobile, mosaïque marchande à deux colonnes, avec le tableau pleine largeur et la photographie en dernier.
+- À 960 px et en dessous : en-têtes de section empilés, scène repositionnée avec téléphone à droite, cartes d’étapes non collantes, avis Google sur une colonne et pied de page sur deux colonnes.
+- À 760 px et en dessous : en-tête et barre d’essai mobiles, titre équilibré, boutons pleine largeur, étapes et mosaïque marchande sur une colonne, cadeaux et modèles en rails horizontaux. Le tableau masque sa barre latérale comme dans la maquette.
+- Le tableau marchand reproduit le HTML/SVG de la maquette : logo original, 248 participations, 61 gains, 37 retraits, courbe originale et trois lignes de gains. Ce n’est pas une image bitmap fournie dans l’archive. Les données d’exemple sont signalées ; les détails supplémentaires demeurent disponibles séparément.
+- À 1280 px, les cartes tableau, scan, photo et relance mesuraient respectivement 762 × 580, 372 × 580, 665 × 420 et 470 × 420 px, contre 762 × 581, 372 × 581, 665 × 420 et 470 × 420 px pour la maquette. Les dimensions restent dépendantes du navigateur et du contenu.
 
 ## Différences restantes, dans l’ordre de la page
 
 ### Navigation et premier écran
 
-- Le cadre de navigation, les menus, les liens, le bandeau de consentement et la barre mobile restent ceux du site. Leur largeur, leurs espacements, leur contenu et leur comportement ne reproduisent pas exactement ceux de l’archive. La barre mobile n’affiche pas le même texte et se masque devant le catalogue, les tarifs, le panneau final, le pied de page et les préférences cookies.
-- Les libellés principaux du hero et ses deux actions sont ceux de la maquette, mais la taille du titre, ses marges, ses retours à la ligne et l’emplacement précis des actions peuvent différer suivant la largeur. L’animation de l’apparition initiale n’est pas identique.
+- La navigation reprend les seuils et la présentation de la maquette, mais le contenu du menu reste celui du site et le bandeau de consentement est conservé. La barre mobile reprend son texte et se masque devant le catalogue, les tarifs, le panneau final, le pied de page et les préférences cookies pour préserver les commandes.
+- Les libellés, les tailles et les retours à la ligne du hero suivent la maquette. L’animation de l’apparition initiale n’est pas identique ; des différences de rendu peuvent subsister selon le navigateur.
 - Les quatre repères sont présents ; le nombre affiché est 40 modèles disponibles au lieu de 46, car six éléments du catalogue sont des inspirations marketing. Le propriétaire a indiqué que ce chiffre ne constitue pas un point bloquant. Le prix est localisé pour la France et le Canada.
 
 ### Démonstration
@@ -59,8 +55,8 @@ La scène mobile est volontairement plus haute pour les deux choix de mécanique
 
 ### Espace marchand
 
-- La photographie du commerçant est celle de la maquette. Le tableau de bord, le graphique, la liste des gains, le scan/PIN et la carte de relance sont reconstitués : le logo, les avatars, les valeurs, le tracé, les pictogrammes, les proportions, les couleurs et les ombres ne correspondent pas tous exactement au dessin fourni. Les données restent fictives et explicitement signalées.
-- Les textes comportent quelques précisions produit ; un lien supplémentaire ouvre les outils marchands détaillés. Les dimensions de la mosaïque, notamment sa hauteur sur mobile, restent différentes de celles de l’archive.
+- La photographie, le logo et les éléments du graphique viennent de la maquette ; le tableau, le scan/PIN et la carte de relance sont reproduits en HTML/CSS/SVG. Quelques libellés précisent que les données sont fictives et que les gains sont éligibles ; des écarts fins de police et d’ombre peuvent subsister.
+- Un lien supplémentaire ouvre les outils marchands détaillés, absents de la maquette. La hauteur de la relance varie selon les libellés et la largeur.
 
 ### Tarif et simulateur
 
@@ -70,9 +66,9 @@ La scène mobile est volontairement plus haute pour les deux choix de mécanique
 ### FAQ, appel final et pied de page
 
 - Les sept premières questions et les neuf questions repliées suivent la maquette ; les réponses restent les réponses produit existantes ou le texte de la maquette. Le site conserve un libellé de section et des liens légaux supplémentaires ; certains espacements et formulations secondaires peuvent différer.
-- L’appel final utilise la roue SVG fournie, mais sa taille, son recadrage, ses espacements et les libellés/liens secondaires ne sont pas garantis identiques. « Tester un jeu » mène à la démo sans lancement automatique.
-- Le pied de page, la navigation, les mentions légales, les préférences cookies et leur disposition restent ceux du site ; ils ne sont pas une copie à l’identique du pied de page de l’archive. Le suivi des clics respecte le consentement existant.
+- L’appel final reprend le fond, les proportions et la roue SVG fournis ; certains libellés et liens secondaires restent ceux du site. « Tester un jeu » mène à la démo sans lancement automatique.
+- Le pied de page reprend le nombre de colonnes responsive de l’archive ; ses liens, mentions légales et préférences cookies restent ceux du site. Le suivi des clics respecte le consentement existant.
 
 ## Vérification
 
-Le lint et le build de `@okado/landing-page`, la vérification des sources et le contrôle de cohérence du catalogue passent. Les contrôles de composition du Quality Gate ont obtenu 14 succès ; les contrôles démo, consentement et performance ont obtenu 34 succès et 2 tests ignorés, puis les quatre cas corrigés ont été rejoués avec succès. Les essais complémentaires ont obtenu 16 succès et un test ignoré ; les deux tests ciblés de télémétrie passent. Pour la reprise du tarif, la recette de l’accueil, la matrice responsive et les contrôles de calcul France/Canada, de saisie et de tactile passent. Les [captures](evidence/1080), notamment les fichiers `audit-*` et `tarif-refait-*`, montrent les sections, les six combinaisons, les états du simulateur et les états de gain et d’e-mail. Le Quality Gate distant doit être vérifié sur la PR avant validation. Aucun merge ni déploiement n’est effectué sans validation du propriétaire.
+Le lint et le build de `@okado/landing-page` passent. La suite navigateur relative aux démos, au consentement et aux performances a obtenu 38 succès et 2 tests ignorés selon la plateforme. Les contrôles de composition, d’accessibilité, du tarif et de la refonte ont été exécutés ; un contrôle du panneau marchand détaillé a mis en évidence une régression à 767 px, corrigée puis rejouée. Le test responsive couvre les 13 largeurs listées ci-dessus, l’absence de débordement, les changements de grille et les éléments de l’illustration marchande. Les [captures](evidence/1080) `responsive-*` conservent les états des sections dans le vrai cadre de navigation. Le résultat du Quality Gate distant reste à vérifier sur la PR. Aucun merge ni déploiement n’est effectué sans validation du propriétaire.

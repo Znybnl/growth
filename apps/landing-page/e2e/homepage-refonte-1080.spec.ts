@@ -197,3 +197,55 @@ test("le simulateur de la page tarifs conserve son fonctionnement", async ({ pag
   await simulator.getByRole("spinbutton", { name: "Panier moyen HT (€)" }).fill("40");
   await expect(simulator.getByTestId("break-even-value")).toHaveText("1");
 });
+
+test("les seuils responsive et l’illustration marchande suivent la maquette", async ({ page, context, baseURL }, info) => {
+  test.setTimeout(120_000);
+  await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })), url: baseURL! }]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const dashboard = page.getByTestId("homepage-dashboard-illustration");
+  await expect(dashboard.locator("img")).toHaveAttribute("src", /okado-horizontal-inverse/);
+  await expect(dashboard.locator("svg path").last()).toHaveAttribute("d", /M0 118C50 112/);
+  await expect(dashboard.locator("li")).toHaveCount(3);
+  await expect(dashboard).toContainText("Données d’exemple");
+  for (const width of [320, 390, 600, 760, 761, 768, 820, 960, 961, 1120, 1121, 1280, 1440]) {
+    await page.setViewportSize({ width, height: width <= 760 ? 844 : 900 });
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    const header = page.locator("[data-site-header]");
+    if (width <= 1120) {
+      await expect(header.getByRole("button", { name: "Ouvrir le menu" })).toBeVisible();
+      await expect(header.getByRole("navigation", { name: "Navigation principale" })).toBeHidden();
+    } else {
+      await expect(header.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
+    }
+    await expect(page.locator("#fonctionnement ol > li").first()).toHaveCSS("position", width <= 960 ? "relative" : "sticky");
+    const layout = await page.evaluate(() => {
+      const box = (selector: string) => { const r = document.querySelector(selector)!.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; };
+      const merchant = document.querySelector("#suivi")!;
+      const cards = Array.from(merchant.querySelectorAll(":scope > div > div > article")).map(el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
+      return {
+        facts: getComputedStyle(document.querySelector('[aria-label="Repères Okado"] ul')!).gridTemplateColumns.split(" ").length,
+        review: getComputedStyle(document.querySelector("#avis-google")!).gridTemplateColumns.split(" ").length,
+        giftDisplay: getComputedStyle(document.querySelector("#cas-usage")!).display,
+        hero: box('#demo [class*="homeExperience"]'), phone: box('#demo [data-testid="demo-phone"]'), cards,
+        overflow: document.documentElement.scrollWidth > window.innerWidth,
+      };
+    });
+    expect(layout.overflow, `débordement global à ${width}px`).toBe(false);
+    expect(layout.facts, `repères à ${width}px`).toBe(width <= 960 ? 2 : 4);
+    expect(layout.review, `avis à ${width}px`).toBe(width <= 960 ? 1 : 2);
+    expect(layout.giftDisplay, `cadeaux à ${width}px`).toBe(width <= 760 ? "flex" : "grid");
+    expect(layout.cards).toHaveLength(4);
+    if (width > 760 && width <= 960) expect(layout.phone.x + layout.phone.width / 2).toBeGreaterThan(layout.hero.x + layout.hero.width * .6);
+    if (width > 760 && width <= 1120) {
+      expect(Math.abs(layout.cards[1].y - layout.cards[3].y)).toBeLessThan(2);
+      expect(layout.cards[2].y).toBeGreaterThan(layout.cards[1].y);
+    }
+    if (width <= 760) expect(layout.cards[3].y).toBeLessThan(layout.cards[2].y);
+    if ([320, 390, 760, 761, 820, 960, 1120, 1121, 1280].includes(width)) {
+      await dashboard.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: info.outputPath(`tableau-responsive-${width}.png`), animations: "disabled" });
+    }
+  }
+});

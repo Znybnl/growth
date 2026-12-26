@@ -188,6 +188,19 @@ body:has(main.okado-dplus) [data-site-header] :where(nav a:hover, nav summary:ho
 body:has(main.okado-dplus) [data-site-header] .dplus-header-button { min-height: 2.75rem; font-family: var(--dplus-body-font); font-size: 0.9375rem; }
 body:has(main.okado-dplus) [data-site-header] :where(a, summary, button):focus-visible { outline-color: var(--dplus-focus); }
 
+/* L’accueil suit les seuils de navigation de la maquette. */
+body:has(main[data-homepage]) [data-site-header-inner] { width: min(calc(100% - 2 * clamp(20px, 5vw, 72px)), 1296px); padding-inline: 0; }
+body:has(main[data-homepage]) [data-site-header] .dplus-header-button > svg { display: none; }
+body:has(main[data-homepage]) [data-site-header] .dplus-header-button { min-height: 46px; border-radius: 999px; }
+body:has(main[data-homepage]) [data-mobile-navigation-root] > button { border: 0; }
+body:has(main[data-homepage]) #mobile-navigation { right: clamp(20px, 5vw, 72px); left: auto; width: min(300px, calc(100vw - 40px)); border: 0; border-radius: 18px; }
+@media (max-width: 1120px) {
+  body:has(main[data-homepage]) [data-site-header] nav[aria-label="Navigation principale"] { display: none; }
+  body:has(main[data-homepage]) [data-mobile-navigation-root] { display: block; }
+}
+@media (min-width: 761px) and (max-width: 767px) { body:has(main[data-homepage]) [data-header-login] { display: inline-flex; } }
+@media (max-width: 760px) { body:has(main[data-homepage]) [data-site-header-inner] { height: 64px; } body:has(main[data-homepage]) [data-header-login] { display: none; } }
+
 @media (max-width: 22.5rem) {
   body:has(main.okado-dplus) [data-site-header] .dplus-header-button { padding-inline: 0.75rem; white-space: nowrap; }
   body:has(main.okado-dplus) [data-site-header] .dplus-header-button > svg { display: none; }

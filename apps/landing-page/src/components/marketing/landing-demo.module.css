@@ -1170,7 +1170,7 @@
 .explorerCompact .homeExperience:has(a[href="#demo-retail"][aria-current="true"]) { background-image: linear-gradient(90deg, #1d1029b8, #1d10291c), url('/images/homepage/da-10-11/sectors/activity-retail-v2.webp'); }
 .explorerCompact .homeControls { max-width: 460px; }
 .explorerCompact .homeGame::before { display: none; }
-@media (max-width: 767px) {
+@media (max-width: 760px) {
   .explorerCompact .homeExperience { grid-template-columns: minmax(0, 1fr); grid-template-areas: "controls" "game"; min-height: 0; padding: 30px 16px; background-position: center; }
   .explorerCompact .homeControls { width: 100%; }
   .explorerCompact .homeGame { grid-area: game; }
@@ -1193,7 +1193,7 @@
 .explorerCompact .demoHomepage .phone { width: 286px; }
 .explorerCompact .demoHomepage .disclaimer { max-width: 100%; margin-top: 6px; color: white; }
 .explorerCompact .demoHomepage .reset { margin: 0 auto; color: white; }
-@media (max-width: 767px) {
+@media (max-width: 760px) {
   .explorerCompact .homeExperience { width: calc(100% - 24px); height: 760px; padding: 0; border-radius: 22px; background-position: center; }
   .explorerCompact .homeControls { right: 12px; bottom: 12px; left: 12px; width: auto; max-width: none; justify-items: center; gap: 6px; }
   .explorerCompact .homeHeading { order: initial; }
@@ -1206,7 +1206,7 @@
 }
 .explorerCompact .homeExperience { height: clamp(670px, 48vw, 700px); }
 .explorerCompact .homeControls { display: grid; }
-@media (max-width: 767px) { .explorerCompact .homeExperience { height: 760px; } }
+@media (max-width: 760px) { .explorerCompact .homeExperience { height: 760px; } }
 /* Les visuels authentiques encadrent le moteur existant ; les étapes restent pilotées par LandingDemo. */
 .demoHomepage[data-variant="restaurant"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) { position: relative; display: block; padding: 0; background: url('/images/homepage/refonte-demo/modeles/au-cafe-espresso-orange.webp') center / 100% 100% no-repeat; }
 .demoHomepage[data-variant="beauty"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) { position: relative; display: block; padding: 0; background: url('/images/homepage/refonte-demo/modeles/botanical.webp') center / 100% 100% no-repeat; }
@@ -1234,15 +1234,15 @@
 .demoHomepage:is([data-variant="restaurant"], [data-variant="beauty"])[data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) .play { z-index: 5; width: 27%; height: auto; aspect-ratio: 1; border: 0; box-shadow: none; font-size: 0; }
 .demoHomepage[data-variant="restaurant"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) .play { background: url('/images/homepage/refonte-demo/cafe-moyeu.webp') center / contain no-repeat; }
 .demoHomepage[data-variant="beauty"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) .play { background: url('/images/homepage/refonte-demo/institut-moyeu.webp') center / contain no-repeat; }
-@media (max-width: 767px) { .explorerCompact .homeExperience { height: 830px; } }
+@media (max-width: 760px) { .explorerCompact .homeExperience { height: 830px; } }
 .demoHomepage[data-variant="retail"][data-game-type="scratch"] .screen[data-screen-step="intro"] .scratchGame { top: 42.7%; padding: 0; }
 .demoHomepage[data-variant="retail"][data-game-type="scratch"] .screen[data-screen-step="intro"] .scratchStart { width: 100%; aspect-ratio: 570 / 346; border: 0; border-radius: 0; background: url('/images/homepage/refonte-demo/boutique-feuille.webp') center / 100% 100% no-repeat; box-shadow: none; color: #4a2f0b; font-size: 15px; }
 .demoHomepage[data-variant="retail"][data-game-type="scratch"] .screen[data-screen-step="intro"] .scratchStart::before { content: none; }
 .demoHomepage[data-variant="retail"][data-game-type="scratch"] .screen[data-screen-step="intro"] .scratchStart svg { display: none; }
-@media (max-width: 767px) { .explorerCompact .homeExperience:has(.homeStory:not(.homeStoryIntro)) { height: 1120px; } }
+@media (max-width: 760px) { .explorerCompact .homeExperience:has(.homeStory:not(.homeStoryIntro)) { height: 1120px; } }
 .demoHomepage:is([data-variant="restaurant"], [data-variant="beauty"])[data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) :is(.business, .businessRule, .gameTitle, .gameHint),
 .demoHomepage[data-variant="retail"][data-game-type="scratch"] .screen[data-screen-step="intro"] :is(.business, .businessRule, .gameTitle, .gameHint) { top: 0; left: 0; margin: 0; }
-@media (max-width: 767px) { .explorerCompact .demoHomepage .fields input { padding-inline: 8px; font-size: 14px; } }
+@media (max-width: 760px) { .explorerCompact .demoHomepage .fields input { padding-inline: 8px; font-size: 14px; } }
 .homeMailCta { display: flex; width: 100%; margin-top: 12px; border-radius: 999px; font-size: 13px; }
 /* Les captures de la maquette ont un écran 640 × 1357 ; leur roue doit
    recouvrir exactement celle déjà présente dans l’image de fond. */
@@ -1252,18 +1252,25 @@
 .demoHomepage[data-variant="restaurant"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) .wheel { top: 40.42%; left: 2.37%; width: 95.66%; }
 .demoHomepage[data-variant="beauty"][data-game-type="wheel"] .screen:is([data-screen-step="intro"], [data-screen-step="spinning"]) .wheel { top: 42.85%; left: 4.98%; width: 90.38%; }
 /* Scènes et appel visuel du bouton fournis dans la maquette. */
-.explorerCompact .homeExperience { height: clamp(540px, 47vw, 700px); background-position: 50% 62%; background-image: linear-gradient(0deg, #1d10298c, transparent 34%), url('/images/homepage/refonte-demo/photos/scene-cafe.webp'); }
+.explorerCompact .homeExperience { width: calc(100% - 2 * clamp(12px, 1.6vw, 24px)); height: clamp(540px, 47vw, 700px); background-position: 50% 62%; background-image: linear-gradient(0deg, #1d10298c, transparent 34%), url('/images/homepage/refonte-demo/photos/scene-cafe.webp'); }
 .explorerCompact .homeExperience:has(a[href="#demo-beauty"][aria-current="true"]) { background-image: linear-gradient(0deg, #1d10298c, transparent 34%), url('/images/homepage/refonte-demo/photos/scene-institut.webp'); }
 .explorerCompact .homeExperience:has(a[href="#demo-retail"][aria-current="true"]) { background-image: linear-gradient(0deg, #1d10298c, transparent 34%), url('/images/homepage/refonte-demo/photos/scene-boutique.webp'); }
 .demoHomepage:is([data-variant="restaurant"], [data-variant="beauty"])[data-game-type="wheel"] .screen[data-screen-step="intro"] .wheel::before { position: absolute; z-index: 6; top: 50%; left: 50%; width: 27%; aspect-ratio: 1; border: 3px solid white; border-radius: 50%; content: ""; opacity: 0; pointer-events: none; animation: demoPulse 2.2s ease-out infinite; }
 @keyframes demoPulse { from { opacity: .9; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
 @media (prefers-reduced-motion: reduce) { .demoHomepage .wheel::before { animation: none !important; } }
-@media (max-width: 767px) { .explorerCompact .homeExperience { height: 760px; } .explorerCompact .homeExperience:has(.homeStory:not(.homeStoryIntro)) { height: 1120px; } }
-@media (min-width: 768px) {
+@media (max-width: 760px) { .explorerCompact .homeExperience { height: 760px; } .explorerCompact .homeExperience:has(.homeStory:not(.homeStoryIntro)) { height: 1120px; } }
+@media (min-width: 761px) {
   .explorerCompact .homeExperience { overflow: visible; }
   .explorerCompact .homeGame { top: -14px; width: clamp(270px, 22.2vw, 322px); }
   .explorerCompact .demoHomepage { width: 100%; }
   .explorerCompact .demoHomepage .phone { width: 100%; }
   .explorerCompact .demoHomepage .disclaimer { position: absolute; right: calc(-1 * min(25vw, 250px)); bottom: 40px; width: min(22vw, 220px); margin: 0; text-align: right; }
   .explorerCompact .demoHomepage .reset { position: absolute; right: calc(-1 * min(25vw, 250px)); bottom: 5px; }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .explorerCompact .homeExperience { height: 640px; overflow: hidden; }
+  .explorerCompact .homeControls { display: grid; right: auto; bottom: 25px; left: 32px; width: min(320px, 42%); max-width: 320px; }
+  .explorerCompact .homeGame { top: 24px; right: 6%; left: auto; width: clamp(270px, 22.2vw, 322px); transform: none; }
+  .explorerCompact .demoHomepage .disclaimer { top: 100%; right: 0; bottom: auto; width: 100%; text-align: center; }
+  .explorerCompact .demoHomepage .reset { top: calc(100% + 28px); right: 0; bottom: auto; }
 }

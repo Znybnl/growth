@@ -37,7 +37,7 @@ test("DA-02/DA-03 : Header et hero restent utilisables aux largeurs cibles", asy
     const title = await heading.boundingBox();
     expect(header && title && title.y >= header.y + header.height - 1).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
-    if (viewport.width < 1024) await expect(page.getByRole("button", { name: "Ouvrir le menu" })).toBeVisible();
+    if (viewport.width <= 1120) await expect(page.getByRole("button", { name: "Ouvrir le menu" })).toBeVisible();
     else await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath(`homepage-hero-${viewport.width}x${viewport.height}.png`), animations: "disabled" });
   }

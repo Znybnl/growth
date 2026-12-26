@@ -24,6 +24,7 @@
 .catalog summary { display: inline-block; padding: 12px; color: white; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 .catalog section { text-align: left; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 960px) { .header { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 @media (max-width: 760px) {
   .inner { width: calc(100% - 40px); }
   .header { grid-template-columns: 1fr; gap: 18px; }
