@@ -70,6 +70,7 @@ test("@visual-1280 carte Google enregistrée, récupération et affichage non bl
  await expect.poll(()=>!!finishStatus).toBe(true);await expect(page.getByRole("link",{name:"Voir dans Google Wallet"})).toHaveCount(0);
  finishStatus?.();const view=page.getByRole("link",{name:"Voir dans Google Wallet"});await expect(view).toHaveAttribute("href",`https://pay.google.com/gp/v/object/${objectId}`);
  await expect(page.getByRole("button",{name:"Ajouter à Apple Wallet"})).toBeVisible();await expect(page.getByRole("button",{name:"Ajouter à Google Wallet"})).toBeVisible();
+ await expect(page.getByText("Carte introuvable ? Vérifiez votre compte Google ou ajoutez-la à nouveau.")).toBeVisible();
  await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});await captureVisualAt1280(page,info,"carte-google-deja-enregistree");
  await page.setViewportSize({width:390,height:844});await assertNoPageOverflow(page);const mobile=info.outputPath("google-enregistree-mobile.png");await page.screenshot({path:mobile,fullPage:true});await info.attach("google-enregistree-mobile",{path:mobile,contentType:"image/png"});
  deleted=true;await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));await expect(view).toHaveCount(0);await expect(page.getByRole("button",{name:"Ajouter à Google Wallet"})).toBeVisible();

@@ -165,6 +165,7 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
         {card.googleWalletPrograms.length>1 && <label className="mb-3 block text-sm font-semibold">Choisissez votre programme<select className={input} value={googleProgram} onChange={event=>setGoogleProgram(event.target.value)}><option value="">Sélectionner</option>{card.googleWalletPrograms.map(program=><option key={program.id} value={program.id}>{program.name}</option>)}</select></label>}
         {googleView?.scope===scope && googleView.programId===selectedGoogleProgram && <a href={googleView.url} aria-label="Voir dans Google Wallet" className="mb-3 block w-fit"><Image src="/google-wallet-voir-fr.svg" alt="" width={199} height={55} unoptimized style={{width:190,height:"auto",maxWidth:"100%"}} /></a>}
         <button type="button" disabled={googleBusy || !selectedGoogleProgram} onClick={()=>void addGoogleWallet()} aria-label="Ajouter à Google Wallet" className="block"><Image src={card.googleWalletBadge} alt="" width={190} height={60} unoptimized className="h-auto w-[190px] max-w-full" /></button>
+        {googleView?.scope===scope && googleView.programId===selectedGoogleProgram && <p className="mt-2 text-xs leading-5 text-slate-600">Carte introuvable ? Vérifiez votre compte Google ou ajoutez-la à nouveau.</p>}
         {googleBusy && <p role="status" className="mt-2 text-sm text-slate-600">Préparation de votre carte…</p>}
         {googleError && <p role="alert" className="mt-3 rounded-xl bg-violet-50 p-3 text-sm text-slate-700">{googleError}</p>}
       </section>}
