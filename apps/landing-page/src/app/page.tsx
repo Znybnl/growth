@@ -10,6 +10,7 @@ import {
 import { MerchantOverview } from "@/components/marketing/merchant-overview";
 import { FeaturedModels } from "@/components/marketing/featured-models";
 import { GoogleReviewPanel } from "@/components/marketing/google-review-panel";
+import { HomeScrollReveal } from "@/components/marketing/home-scroll-reveal";
 import { MobileTrialBar } from "@/components/marketing/mobile-trial-bar";
 import { PrimaryButton } from "@/components/marketing/primary-button";
 import { PageSchema } from "@/components/marketing/structured-data";
@@ -48,6 +49,7 @@ const faqs = [
 
 export default function IndexPage() {
   return <main id="contenu" data-homepage className={`${styles.home} okado-dplus ${manrope.variable}`}>
+    <HomeScrollReveal />
     <PageSchema path="/" name="Okado — jeux par QR code" faqs={faqs} />
     <HomeHero />
     <HowItWorks />
@@ -91,7 +93,7 @@ export default function IndexPage() {
         </div>
       </div>
     </section>
-    <section data-final-cta className={styles.finalCta} aria-labelledby="final-cta-title">
+    <section data-final-cta data-scroll-reveal className={styles.finalCta} aria-labelledby="final-cta-title">
       <span className={styles.finalDecor} data-testid="final-cta-decoration" aria-hidden="true" />
       <div className={styles.finalInner}>
         <div className={styles.finalCopy}>

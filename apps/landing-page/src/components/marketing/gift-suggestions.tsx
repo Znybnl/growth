@@ -98,7 +98,7 @@ export function GiftSuggestions() {
   return (
     <section id="fonctionnalites" aria-labelledby="gift-title" className={`${styles.gifts} ${styles.section}`}>
       <div className={styles.container}>
-        <header id="benefices" className={styles.giftHeader}>
+        <header id="benefices" data-scroll-reveal className={styles.giftHeader}>
           <p className={styles.eyebrow}>Des lots adaptés à votre activité</p>
           <h2 id="gift-title" className={`${styles.heading} ${styles.dplusHeading}`}>Votre budget, vos règles.</h2>
           <p className={styles.intro}>Un dessert, un soin, un produit découverte : vous choisissez les lots, leur coût et leurs chances de sortir. Voici de quoi commencer.</p>
@@ -106,7 +106,7 @@ export function GiftSuggestions() {
 
         <div id="cas-usage" className={styles.giftExamples} role="region" aria-label="Exemples de cadeaux selon votre activité" tabIndex={0}>
           {rewards.map((reward) => (
-            <article key={reward.label} className={styles.giftRewardCard}>
+            <article key={reward.label} data-scroll-reveal className={styles.giftRewardCard}>
               <figure>
                 <picture>
                   <source media="(max-width: 900px)" srcSet={reward.mobileProps.srcSet} sizes={reward.mobileProps.sizes} />

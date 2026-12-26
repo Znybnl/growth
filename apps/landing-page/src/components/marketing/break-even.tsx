@@ -76,7 +76,7 @@ export function BreakEven({ simulatorOnly = false }: { simulatorOnly?: boolean }
       : ["Panier moyen HT", "Taux de marge", "Coût du cadeau par achat", "Autres coûts mensuels"];
     const validResult = valid && margin > 0 && Number.isSafeInteger(purchases);
     return <section id="tarifs" className={pricing.section} aria-labelledby="homepage-pricing-title">
-      <div className={pricing.panel}><div className={pricing.grid}>
+      <div data-scroll-reveal className={pricing.panel}><div className={pricing.grid}>
         <div className={pricing.offer} data-testid="localized-offer">
           <h2 id="homepage-pricing-title"><span>Une offre simple.</span>{" "}<span>Des coûts explicites.</span></h2>
           <h3 className={pricing.srOnly}>Tous les outils pour lancer votre jeu.</h3>

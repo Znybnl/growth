@@ -19,6 +19,10 @@ Les règles de `maquette/css/` et les éléments HTML/SVG ont été comparés av
 - Le tableau marchand reproduit le HTML/SVG de la maquette : logo original, 248 participations, 61 gains, 37 retraits, courbe originale et trois lignes de gains. Ce n’est pas une image bitmap fournie dans l’archive. Les données d’exemple sont signalées ; les détails supplémentaires demeurent disponibles séparément.
 - À 1280 px, les cartes tableau, scan, photo et relance mesuraient respectivement 762 × 580, 372 × 580, 665 × 420 et 470 × 420 px, contre 762 × 581, 372 × 581, 665 × 420 et 470 × 420 px pour la maquette. Les dimensions restent dépendantes du navigateur et du contenu.
 
+## Apparitions au défilement
+
+La maquette anime les en-têtes des étapes, cadeaux, modèles et de l’espace marchand, les cartes cadeaux et marchandes, le panneau tarif et le panneau final. Ces éléments reprennent son fondu de 0,8 s et sa remontée de 34 px sur 0,9 s, avec la même courbe et le même seuil de déclenchement (8 % avant le bas de l’écran). Chaque élément apparaît une seule fois ; les éléments déjà dans l’écran à l’ouverture ne sont pas masqués. Les préférences de réduction des animations, le chargement sans JavaScript et la navigation au clavier laissent le contenu accessible. Les captures `animation-apres-1280x720.png` et `animation-apres-390x844.png` ont été inspectées dans le cadre de navigation.
+
 ## Différences restantes, dans l’ordre de la page
 
 ### Navigation et premier écran

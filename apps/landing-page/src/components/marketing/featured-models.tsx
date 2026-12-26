@@ -56,7 +56,7 @@ export function FeaturedModels() {
   }
   return <section id="modeles" className={styles.section} aria-labelledby="featured-models-title">
     <div className={styles.inner}>
-      <header className={styles.header}>
+      <header data-scroll-reveal className={styles.header}>
         <h2 id="featured-models-title">Un jeu aussi unique que votre commerce.</h2>
         <div><p>Choisissez un univers, ajoutez votre logo, vos textes et vos lots.</p>
           <div className={styles.filters} role="group" aria-label="Type de modèle">

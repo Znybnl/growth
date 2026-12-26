@@ -1612,6 +1612,9 @@
  .merchantEditorLayout > div { order:-1; }
 }
 .heroRefonte { background: #faf8f3; color: #271a2b; font-family: var(--font-hero-manrope), sans-serif; }
+.home :global([data-scroll-reveal-state]) { transition: opacity .8s ease, transform .9s cubic-bezier(.2, .7, .2, 1); }
+.home :global([data-scroll-reveal-state="pending"]:not(:focus-within)) { opacity: 0; transform: translateY(34px); }
+@media (prefers-reduced-motion: reduce) { .home :global([data-scroll-reveal-state]) { opacity: 1; transform: none; transition: none; } }
 .heroRefonteIntro { width: min(calc(100% - 2 * clamp(20px, 5vw, 72px)), 1296px); margin: auto; padding: clamp(32px, 3.6vw, 60px) 0 0; }
 .heroRefonteIntro h1 { margin: 0; font-size: clamp(38px, 5.4vw, 82px); font-weight: 700; line-height: 1.04; letter-spacing: -.05em; text-wrap: balance; }
 .heroLine { display: block; }

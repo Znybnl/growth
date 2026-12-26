@@ -458,7 +458,7 @@ jobs:
         run: npx playwright test e2e/landing-conversion.spec.ts --project=desktop --grep "telemetrie eventail"
       - name: Verify landing chapters and scoped axe audits
         working-directory: apps/landing-page
-        run: npx playwright test e2e/homepage-da02-da03.spec.ts e2e/homepage-da04-da05.spec.ts e2e/da-08-da-09.spec.ts e2e/homepage-final.spec.ts e2e/homepage-refonte-1080.spec.ts --project=desktop
+        run: npx playwright test e2e/homepage-da02-da03.spec.ts e2e/homepage-da04-da05.spec.ts e2e/da-08-da-09.spec.ts e2e/homepage-final.spec.ts e2e/homepage-refonte-1080.spec.ts e2e/homepage-scroll-reveal.spec.ts --project=desktop
       - name: Verify operational privacy notice at desktop and mobile widths
         working-directory: apps/landing-page
         run: npx playwright test e2e/operational-privacy.spec.ts --project=desktop

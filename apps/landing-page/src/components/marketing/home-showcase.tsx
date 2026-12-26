@@ -193,7 +193,7 @@ export function HowItWorks() {
       className={styles.da05Section}
     >
       <div className={styles.container}>
-        <header className={styles.da05Header}>
+        <header data-scroll-reveal className={styles.da05Header}>
           <div className={styles.da05TitleGroup} data-how-it-works-title-group>
             <p className={styles.eyebrow}>Comment ça marche</p>
             <h2 id="how-it-works-title" className={styles.heading}>
