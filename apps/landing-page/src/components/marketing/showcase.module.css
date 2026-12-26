@@ -1626,6 +1626,20 @@
 .heroRefonteActions a:nth-child(2) svg { display: none; }
 .heroRefonteAssurance { margin-top: 10px; color: #645d69; font-size: 13px; }
 .heroRefonteScene { position: relative; margin-top: clamp(36px, 3.4vw, 52px); scroll-margin-top: 90px; }
+@media (min-width: 961px) {
+  .heroRefonte { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 clamp(12px, 1.6vw, 24px); }
+  .heroRefonteIntro { grid-area: 1 / 1; z-index: 3; align-self: center; width: auto; max-width: 62%; margin: 0; padding: 0 0 0 calc(max(20px, 5vw, (100vw - 1296px) / 2) - clamp(12px, 1.6vw, 24px)); color: #fff; pointer-events: none; }
+  .heroRefonteIntro h1 { font-size: clamp(42px, min(5.3vw, 10.4svh), 86px); line-height: 1.02; }
+  .heroRefonteIntro h1 > span { max-width: 8.2em; }
+  .heroHighlight { position: relative; isolation: isolate; display: inline-block; color: #211326; background: none; }
+  .heroHighlight::before { position: absolute; z-index: -1; inset: 10% -.1em -.02em; border-radius: .16em .3em .12em .26em / .2em .12em .24em .14em; background: #dfff65; content: ""; transform: rotate(-.7deg); }
+  .heroRefonteSuite { display: block; margin-top: clamp(16px, 3svh, 28px); }
+  .heroRefonteSuite > p { max-width: 24em; font-size: clamp(17px, 1.4vw, 20px); }
+  .heroRefonteActions { margin-top: clamp(18px, 3.4svh, 32px); pointer-events: auto; }
+  .heroRefonteAssurance { color: #fff; }
+  .heroRefonteScene { grid-area: 1 / 1; margin: 0; }
+  .heroRefonte > aside { grid-column: 1 / -1; }
+}
 .heroRefonte > aside { width: min(calc(100% - 2 * clamp(20px, 5vw, 72px)), 1296px); margin: auto; }
 @media (max-width: 760px) {
   .heroRefonteIntro h1 { font-size: clamp(36px, 11.4vw, 60px); line-height: 1; }

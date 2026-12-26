@@ -96,6 +96,7 @@ export function LandingDemo({
   specialty,
   hideHeading = false,
   homepage = false,
+  homepageJourney = false,
   mechanic,
   onStageChange,
   travelFormat = "wheel",
@@ -105,6 +106,7 @@ export function LandingDemo({
   specialty?: BeautyDemoSpecialty;
   hideHeading?: boolean;
   homepage?: boolean;
+  homepageJourney?: boolean;
   mechanic?: "wheel" | "scratch";
   onStageChange?: (stage: 0 | 1 | 2) => void;
   travelFormat?: TravelFormat;
@@ -141,6 +143,7 @@ export function LandingDemo({
   const wheelDarkEnd = isFlorist ? "#a2b795" : homepage && !isBeauty && !isRetail ? "var(--demo-deep)" : isBeauty ? (homepage ? "#d2ba92" : "#62304a") : isRetail ? (homepage ? "#080808" : "#563f54") : "#49351e";
   const businessName = isFlorist ? "L’Atelier Floral" : isTravel ? "Bleu Voyages" : isRetail ? "La petite boutique" : isBeauty ? (homepage ? "L’Institut" : "L’atelier beauté") : homepage ? "Au Café" : "Le bistro";
   const rewardLabel = isFlorist ? "un bouquet" : isTravel ? "un tote bag (exemple fictif)" : isRetail ? "un produit découverte" : isBeauty ? (homepage && !isScratchGame ? "un soin visage offert" : beautyReward?.reward ?? "un soin découverte") : homepage && !isScratchGame ? "un cookie offert" : "1 dessert";
+  const homepageReward = isRetail ? "Un produit découverte offert" : isBeauty ? "Un soin visage offert" : "Un cookie offert";
   const hasPanel = step !== "intro" && step !== "spinning" && step !== "scratching";
   const stage =
     step === "done" || step === "mail" ? 2 : step === "form" ? 1 : 0;
@@ -174,7 +177,8 @@ export function LandingDemo({
 
   function beginDemo() {
     if (!isTravel) captureMarketingEvent("marketing_demo_started", { variant, specialty, game_type: isScratchGame ? "scratch" : "wheel" });
-    setStep("action");
+    if (homepageJourney) startSpin();
+    else setStep("action");
   }
 
   function startSpin() {
@@ -197,12 +201,12 @@ export function LandingDemo({
   }
 
   function complete() {
-    setStep("done");
+    setStep(homepageJourney ? "mail" : "done");
     if (!isTravel) captureMarketingEvent("marketing_demo_completed", { variant, specialty, game_type: isScratchGame ? "scratch" : "wheel" });
   }
 
   return (
-    <div data-testid="demo-game" className={`${styles.demo}${homepage ? ` ${styles.demoHomepage}` : ""}`} data-variant={variant} data-homepage={homepage ? "true" : undefined} data-game-type={isScratchGame ? "scratch" : "wheel"} data-travel-theme={travelTheme} data-travel-format={travelFormat}>
+    <div data-testid="demo-game" className={`${styles.demo}${homepage ? ` ${styles.demoHomepage}` : ""}`} data-variant={variant} data-homepage={homepage ? "true" : undefined} data-homepage-journey={homepageJourney ? "true" : undefined} data-game-type={isScratchGame ? "scratch" : "wheel"} data-travel-theme={travelTheme} data-travel-format={travelFormat}>
       {!hideHeading && <header className={styles.heading}>
         <p className={styles.eyebrow}>
           <span className={styles.liveDot} /> Démo interactive
@@ -263,7 +267,23 @@ export function LandingDemo({
               </p>
               <span className={styles.businessRule} aria-hidden="true" />
               <div className={styles.stageContent}>
-                {hasPanel && (
+                {hasPanel && (homepageJourney ? (
+                  <section className={`${styles.homeResult} ${step === "mail" ? styles.homeResultMail : ""}`} data-step={step} aria-labelledby={`${id}-panel-title`}>
+                    {step === "form" ? <>
+                      <h3 id={`${id}-panel-title`} ref={panelHeading} tabIndex={-1}>Bravo !<span>{homepageReward}</span></h3>
+                      <p>À retirer lors de votre prochaine visite.</p>
+                      <button type="button" className={styles.homeResultPrimary} onClick={complete}>Recevoir mon gain</button>
+                      <button type="button" className={styles.homeResultReplay} onClick={resetDemo}>Rejouer</button>
+                    </> : <>
+                      <p>L’e-mail que reçoit votre client</p>
+                      <h3 id={`${id}-panel-title`} ref={panelHeading} tabIndex={-1}>{homepageReward}</h3>
+                      <svg className={styles.homeResultQr} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Repère du QR code individuel"><path d="M8 30V14a6 6 0 0 1 6-6h16M70 8h16a6 6 0 0 1 6 6v16M92 70v16a6 6 0 0 1-6 6H70M30 92H14a6 6 0 0 1-6-6V70"/><path stroke="#6c00f6" d="M22 50h56"/></svg>
+                      <p>Il présente son QR code au comptoir. Vous validez avec votre PIN.</p>
+                      <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="demo_email" className={styles.homeResultPrimary}>Créer mon jeu</PrimaryButton>
+                      <button type="button" className={styles.homeResultReplay} onClick={resetDemo}>Rejouer</button>
+                    </>}
+                  </section>
+                ) : (
                   <section
                     className={styles.panel}
                     data-step={step}
@@ -375,7 +395,7 @@ export function LandingDemo({
                       </>
                     )}
                   </section>
-                )}
+                ))}
                 <div
                   className={styles.game}
                   data-testid="demo-game-content"

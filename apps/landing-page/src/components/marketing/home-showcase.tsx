@@ -27,11 +27,10 @@ export function HomeHero() {
       <div className={styles.heroRefonteIntro}>
         <h1 id="home-hero-title"><span className={styles.heroLine}>Faites jouer vos clients.</span>{" "}<span className={styles.heroLine}>Donnez-leur <em className={styles.heroHighlight}>envie de revenir.</em></span></h1>
         <div className={styles.heroRefonteSuite}>
-          <p>Une roue ou un ticket à gratter à votre image, qui s’ouvre d’un simple scan. Sans application.</p>
+          <p>Une roue ou un ticket à gratter à votre image. Vos clients scannent, jouent, et peuvent vous laisser un avis Google.</p>
           <div>
             <div className={styles.heroRefonteActions}>
               <PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="hero">Créer mon premier jeu</PrimaryButton>
-              <PrimaryButton href="#demo" trackingName="explore_product" trackingLocation="hero" appearance="secondary">Tester un jeu</PrimaryButton>
             </div>
             <p className={styles.heroRefonteAssurance}>30 jours gratuits, sans carte bancaire</p>
           </div>

@@ -1300,3 +1300,37 @@
 .retailBackdropCopy span { font-size: clamp(10px, .9vw, 13px); line-height: 1.35; }
 
 .demoHomepage[data-variant][data-game-type="scratch"] .screen:is([data-screen-step="intro"], [data-screen-step="scratching"]) .scratchStart svg { display: block; }
+
+/* Option B et parcours simplifié, limités à la démo de l’accueil. */
+@media (min-width: 961px) {
+  .explorerCompact[data-home-hero="true"] .homeExperience { width: 100%; height: clamp(500px, calc(100svh - 96px), 740px); background-image: linear-gradient(90deg, #14081adb, #14081aa8 42%, #14081a0d 74%), url('/images/homepage/refonte-demo/photos/scene-cafe.webp'); }
+  .explorerCompact[data-home-hero="true"] .homeExperience:has(a[href="#demo-beauty"][aria-current="true"]) { background-image: linear-gradient(90deg, #14081adb, #14081aa8 42%, #14081a0d 74%), url('/images/homepage/refonte-demo/photos/scene-institut.webp'); }
+  .explorerCompact[data-home-hero="true"] .homeExperience:has(a[href="#demo-retail"][aria-current="true"]) { background-image: linear-gradient(90deg, #14081adb, #14081aa8 42%, #14081a0d 74%), url('/images/homepage/refonte-demo/photos/scene-boutique.webp'); }
+  .explorerCompact[data-home-hero="true"] .homeGame { top: 50%; right: 19%; left: auto; width: calc((clamp(500px, calc(100svh - 96px), 740px) - 60px) * .4785); transform: translateY(-50%); }
+  .explorerCompact[data-home-hero="true"] .homeControls { right: clamp(18px, 2.2vw, 34px); bottom: 152px; left: auto; width: 132px; }
+  .explorerCompact[data-home-hero="true"] .homeHeading h2 { font-size: 20px; line-height: 1.2; }
+  .explorerCompact[data-home-hero="true"] .homeExperience .sectorChoices { flex-direction: column; border-radius: 27px; }
+  .explorerCompact[data-home-hero="true"] .homeExperience .sectorChoices a { justify-content: flex-start; min-height: 44px; padding-inline: 20px; font-size: 15px; }
+  .explorerCompact[data-home-hero="true"] .demoHomepage .disclaimer { right: calc(-1 * clamp(150px, 17vw, 220px)); bottom: 50px; width: 132px; }
+  .explorerCompact[data-home-hero="true"] .demoHomepage .reset { right: calc(-1 * clamp(150px, 17vw, 220px)); bottom: 0; }
+}
+.demoHomepage[data-homepage-journey="true"] .phone:has(.screen:is([data-screen-step="form"], [data-screen-step="mail"])) .phoneTop,
+.demoHomepage[data-homepage-journey="true"] .phone:has(.screen:is([data-screen-step="form"], [data-screen-step="mail"]))::after { display: none; }
+.demoHomepage[data-homepage-journey="true"] .screen:is([data-screen-step="form"], [data-screen-step="mail"]) { position: relative; display: block; padding: 0; overflow: hidden; }
+.demoHomepage[data-homepage-journey="true"][data-variant="restaurant"] .screen[data-screen-step="form"] { background: url('/images/homepage/refonte-demo/modeles/au-cafe-espresso-orange.webp') center / 100% 100% no-repeat; }
+.demoHomepage[data-homepage-journey="true"][data-variant="beauty"] .screen[data-screen-step="form"] { background: url('/images/homepage/refonte-demo/modeles/botanical.webp') center / 100% 100% no-repeat; }
+.demoHomepage[data-homepage-journey="true"][data-variant="retail"] .screen[data-screen-step="form"] { background: url('/images/homepage/refonte-demo/modeles/noir-et-or.webp') center / 100% 100% no-repeat; }
+.demoHomepage[data-homepage-journey="true"] .screen:is([data-screen-step="form"], [data-screen-step="mail"]) :is(.business, .businessRule) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.demoHomepage[data-homepage-journey="true"] .screen:is([data-screen-step="form"], [data-screen-step="mail"]) .stageContent { position: static; }
+.demoHomepage[data-homepage-journey="true"][data-variant="retail"] .screen[data-screen-step="form"] .retailBackdropCopy { position: absolute; z-index: 1; top: 0; left: 16%; display: flex; width: 68%; height: 39%; flex-direction: column; align-items: center; justify-content: space-evenly; background: #100e0c; color: #dfc48d; text-align: center; }
+.homeResult { position: absolute; z-index: 10; inset: auto 0 0; padding: 26px 20px 20px; border-radius: 28px 28px 0 0; background: #fff; color: #211326; text-align: center; box-shadow: 0 -14px 40px #14081a4d; animation: homeResultRise .45s cubic-bezier(.2, .7, .2, 1); }
+.homeResult h3 { margin: 0; font-size: 25px; line-height: 1.1; font-weight: 750; letter-spacing: -.035em; }
+.homeResult h3 span { display: block; color: #6c00f6; }
+.homeResult p { margin: 8px 0 0; color: #5d5064; font-size: 14px; line-height: 1.45; }
+.homeResult .homeResultPrimary { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: center; margin-top: 16px; padding: 0 10px; border: 0; border-radius: 999px; background: #6c00f6; color: #fff; font-size: 15px; font-weight: 650; cursor: pointer; }
+.homeResult .homeResultReplay { min-height: 44px; margin-top: 2px; border: 0; background: none; color: #211326; font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.homeResultMail { inset: 0; display: flex; flex-direction: column; justify-content: center; border-radius: 0; }
+.homeResultMail h3 { color: #6c00f6; }
+.homeResultQr { width: 112px; max-width: 75%; margin: 18px auto 6px; }
+@keyframes homeResultRise { from { transform: translateY(40px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .homeResult { animation: none; } }

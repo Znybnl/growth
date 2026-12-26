@@ -30,7 +30,6 @@ test("redémarrer pendant la rotation annule le résultat différé", async ({ p
   if (await cookie.isVisible()) await cookie.click();
   const demo = page.locator("#demo");
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "JOUER", exact: true }).click();
   await expect(demo.getByTestId("demo-screen")).toHaveAttribute("data-screen-step", "spinning");
   await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
   await expect(demo.getByTestId("demo-screen")).toHaveAttribute("data-screen-step", "intro");
@@ -38,10 +37,10 @@ test("redémarrer pendant la rotation annule le résultat différé", async ({ p
   await expect(demo.getByTestId("demo-screen")).toHaveAttribute("data-screen-step", "intro");
 });
 
-test("les six démos partagent leur fond et redémarrent à chaque étape", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop", "les trois formats sont vérifiés ici");
+test("les trois scénarios conservent le fond et reprennent le parcours simplifié", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "les formats sont vérifiés dans cette matrice");
   test.setTimeout(120_000);
-  for (const viewport of [{ width: 1280, height: 720 }, { width: 820, height: 900 }, { width: 390, height: 844 }]) {
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600 }, { width: 820, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 740 }]) {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
@@ -49,41 +48,39 @@ test("les six démos partagent leur fond et redémarrent à chaque étape", asyn
     if (await cookie.isVisible()) await cookie.click();
     const demo = page.locator("#demo");
     const screen = demo.getByTestId("demo-screen");
-    const picker = demo.getByRole("group", { name: "Type de jeu" });
-    const reset = demo.getByRole("button", { name: "Redémarrer la démo" });
+    await expect(demo.getByRole("group", { name: "Type de jeu" })).toHaveCount(0);
     await expect(page.getByLabel("Repères Okado")).toContainText("40+ modèles");
-    const rewards = page.getByRole("region", { name: "Exemples de cadeaux selon votre activité" });
-    for (const [index, original] of ["reward-restaurant-v2", "reward-beauty-v2", "reward-retail-v2"].entries()) {
-      await expect(rewards.locator("img").nth(index)).toHaveAttribute("src", new RegExp(original));
-    }
-    for (const [sector, asset] of [["Café", "au-cafe-espresso-orange"], ["Institut", "botanical"], ["Boutique", "noir-et-or"]]) {
+    for (const [sector, asset, prize, scratch] of [["Café", "au-cafe-espresso-orange", "Un cookie offert", false], ["Institut", "botanical", "Un soin visage offert", false], ["Boutique", "noir-et-or", "Un produit découverte offert", true]] as const) {
       await demo.getByRole("navigation", { name: "Activité de la démo" }).getByText(sector, { exact: true }).click();
-      for (const mechanic of ["Roue de la fortune", "Ticket à gratter"]) {
-        await picker.getByRole("button", { name: mechanic, exact: true }).click();
+      await expect(screen).toHaveCSS("background-image", new RegExp(asset));
+      await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+      await expect(demo.getByRole("heading", { name: "Avant de jouer" })).toHaveCount(0);
+      if (scratch) {
+        await expect(screen).toHaveAttribute("data-screen-step", "scratching");
         await expect(screen).toHaveCSS("background-image", new RegExp(asset));
-        await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-        await expect(screen).toHaveAttribute("data-screen-step", "action");
-        await reset.click();
-        await expect(screen).toHaveAttribute("data-screen-step", "intro");
-        await expect(screen).toHaveCSS("background-image", new RegExp(asset));
-        await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-        await demo.getByRole("button", { name: "JOUER", exact: true }).click();
-        if (mechanic === "Ticket à gratter") {
-          await expect(screen).toHaveAttribute("data-screen-step", "scratching");
-          await expect(screen).toHaveCSS("background-image", new RegExp(asset));
-          await demo.getByRole("button", { name: "Révéler le ticket" }).click();
-        }
-        await expect(screen).toHaveAttribute("data-screen-step", "form");
-        await reset.click();
-        await expect(screen).toHaveAttribute("data-screen-step", "intro");
-        await expect(picker.getByRole("button", { name: mechanic, exact: true })).toHaveAttribute("aria-pressed", "true");
+        await demo.getByRole("button", { name: "Révéler le ticket" }).click();
       }
+      await expect(screen).toHaveAttribute("data-screen-step", "form");
+      await expect(screen).toHaveCSS("background-image", new RegExp(asset));
+      await expect(demo.getByRole("heading", { name: `Bravo ! ${prize}` })).toBeFocused();
+      await expect(demo.getByRole("heading", { name: `Bravo ! ${prize}` }).locator("span")).toHaveCSS("color", "rgb(108, 0, 246)");
+      await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
+      await expect(demo.getByRole("heading", { name: prize, exact: true })).toBeFocused();
+      await expect(demo.getByText("L’e-mail que reçoit votre client")).toBeVisible();
+      await expect(demo.getByRole("img", { name: "Repère du QR code individuel" })).toBeVisible();
+      await expect(demo.getByRole("link", { name: "Créer mon jeu" })).toHaveAttribute("href", "https://app.okado.app/inscription");
+      await expect(demo.getByLabel("E-mail de démonstration")).toHaveCount(0);
+      await demo.getByRole("button", { name: "Rejouer" }).click();
+      await expect(screen).toHaveAttribute("data-screen-step", "intro");
+      await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeFocused();
     }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
   }
 });
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
-test("la scène d’accueil conserve la démo et ses choix à 1280 × 720 et sur mobile", async ({ page }) => {
+test("la scène d’accueil conserve la démo et ses choix à 1280 × 720 et sur mobile", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })), url: baseURL! }]);
   for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
@@ -106,9 +103,29 @@ test("la scène d’accueil conserve la démo et ses choix à 1280 × 720 et sur
     await expect(beauty).toHaveAttribute("aria-current", "true");
     await expect(scene.getByTestId("demo-game")).toHaveAttribute("data-variant", "beauty");
     expect(Math.abs(await page.evaluate(() => window.scrollY) - scrollBefore)).toBeLessThan(3);
-    await expect(scene.getByRole("group", { name: "Type de jeu" })).toBeVisible();
+    await expect(scene.getByRole("group", { name: "Type de jeu" })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: test.info().outputPath(`accueil-${viewport.width}.png`) });
+  }
+});
+
+test("l’option B reste lisible et ses commandes ne se chevauchent pas", async ({ page }) => {
+  for (const viewport of [{ width: 961, height: 720 }, { width: 1024, height: 768 }, { width: 1280, height: 600 }, { width: 1280, height: 720 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const hero = page.locator("#hero");
+    const intro = hero.getByRole("heading", { level: 1 });
+    const phone = hero.getByTestId("demo-phone");
+    const controls = hero.getByRole("navigation", { name: "Activité de la démo" });
+    const disclaimer = hero.getByTestId("demo-disclaimer");
+    const restart = hero.getByRole("button", { name: "Redémarrer la démo" });
+    await expect(intro).toHaveCSS("color", "rgb(255, 255, 255)");
+    const [titleRight, phoneBox, controlsBox, disclaimerBox, restartBox] = await Promise.all([intro.evaluate(element => { const range = document.createRange(); range.selectNodeContents(element); return Math.max(...Array.from(range.getClientRects(), rect => rect.right)); }), phone.boundingBox(), controls.boundingBox(), disclaimer.boundingBox(), restart.boundingBox()]);
+    expect(titleRight).toBeLessThanOrEqual(phoneBox!.x + 1);
+    expect(phoneBox!.x + phoneBox!.width).toBeLessThanOrEqual(controlsBox!.x);
+    expect(controlsBox!.y + controlsBox!.height).toBeLessThanOrEqual(disclaimerBox!.y);
+    expect(disclaimerBox!.y + disclaimerBox!.height).toBeLessThanOrEqual(restartBox!.y + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
   }
 });
 
@@ -195,7 +212,8 @@ test("l’éventail reste utilisable au clavier et sur mobile", async ({ page })
   await expect(models.getByText("2 sur 3")).toBeVisible();
 });
 
-test("les scénarios se sélectionnent et se réinitialisent sans déplacer la page", async ({ page }) => {
+test("les scénarios se sélectionnent et se réinitialisent sans déplacer la page", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: ANALYTICS_CONSENT_COOKIE, value: encodeURIComponent(JSON.stringify({ version: ANALYTICS_CONSENT_VERSION, choice: "rejected", decidedAt: Date.now() })), url: baseURL! }]);
   for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
@@ -211,7 +229,7 @@ test("les scénarios se sélectionnent et se réinitialisent sans déplacer la p
       expect(Math.abs(await page.evaluate(() => window.scrollY) - before)).toBeLessThan(3);
     }
     await scene.getByRole("button", { name: "Jouer", exact: true }).click();
-    await expect(scene.getByRole("heading", { name: "Avant de jouer" })).toBeVisible();
+    await expect(scene.getByRole("heading", { name: "Avant de jouer" })).toHaveCount(0);
     await sectors.getByRole("link", { name: "Restaurants & cafés" }).click();
     await expect(scene.getByRole("heading", { name: "Avant de jouer" })).toHaveCount(0);
     await expect(scene.getByRole("button", { name: "Jouer", exact: true })).toBeVisible();

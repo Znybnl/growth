@@ -193,11 +193,11 @@ test("recette finale accueil : galerie, simulateur et captures pleine page", asy
   expect(audit.violations, JSON.stringify(audit.violations)).toEqual([]);
 
   const demo = page.locator("#demo");
-  const scratch = demo.getByRole("button", { name: "Ticket à gratter", exact: true });
-  await scratch.click();
-  await expect(scratch).toHaveAttribute("aria-pressed", "true");
-  await demo.getByRole("button", { name: "Roue de la fortune", exact: true }).click();
-  await expect(scratch).toHaveAttribute("aria-pressed", "false");
+  await expect(demo.getByRole("group", { name: "Type de jeu" })).toHaveCount(0);
+  await demo.getByRole("link", { name: "Boutiques & commerces" }).click();
+  await expect(demo.getByTestId("demo-game")).toHaveAttribute("data-game-type", "scratch");
+  await demo.getByRole("link", { name: "Restaurants & cafés" }).click();
+  await expect(demo.getByTestId("demo-game")).toHaveAttribute("data-game-type", "wheel");
 
   const simulator = page.getByRole("region", { name: /Combien de ventes pour couvrir Okado/ });
   const result = simulator.locator("output");

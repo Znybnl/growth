@@ -27,14 +27,15 @@ test("DA-13 : les ancres restent lisibles sous l’en-tête fixe sur mobile et p
         const header = document.querySelector<HTMLElement>("[data-site-header]");
         if (!element || !header) return -1;
         return element.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
-      }, id), `${id} ne doit pas passer sous le header à ${viewport.width}px`).toBeGreaterThanOrEqual(4);
+      }, id), `${id} ne doit pas passer sous le header à ${viewport.width}px`).toBeGreaterThanOrEqual(id === "demo" ? 0 : 4);
     }
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#demo-retail", { waitUntil: "load" });
   await expect(page.locator("#demo").getByRole("navigation", { name: "Activité de la démo" }).getByRole("link", { name: "Boutique" })).toHaveAttribute("aria-current", "true");
-  await expect(page.getByRole("group", { name: "Type de jeu" }).getByRole("button", { name: "Ticket à gratter" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("group", { name: "Type de jeu" })).toHaveCount(0);
+  await expect(page.locator("#demo").getByTestId("demo-game")).toHaveAttribute("data-game-type", "scratch");
 
   const menuButton = page.getByRole("button", { name: "Ouvrir le menu" });
   await menuButton.focus();
