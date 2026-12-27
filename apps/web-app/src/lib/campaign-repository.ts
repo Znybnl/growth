@@ -2564,11 +2564,6 @@ export async function finalizeDrawSessionInSupabase(
   }
   await assertEffectiveMerchantBillingAccess(initialPerformance.merchant, "campaign_public");
 
-  const requiresContactCapture = initialPerformance.campaign.emailCaptureEnabled;
-  if (requiresContactCapture && input.marketingConsent !== true) {
-    throw new Error("Le consentement est obligatoire pour participer à cette campagne.");
-  }
-
   const leadId = generateId("lead");
   const { data, error } = await supabase
     .rpc("finalize_draw_session_and_create_lead", {
@@ -2576,7 +2571,7 @@ export async function finalizeDrawSessionInSupabase(
       p_lead_id: leadId,
       p_first_name: input.firstName,
       p_email: input.email,
-      p_marketing_consent: Boolean(input.marketingConsent),
+      p_marketing_consent: input.marketingConsent === true,
     })
     .single<FinalizeDrawSessionRpcRow>();
 
@@ -2647,7 +2642,7 @@ export async function drawForLeadInSupabase(
       p_lead_id: leadId,
       p_first_name: input.firstName,
       p_email: input.email,
-      p_marketing_consent: input.marketingConsent,
+      p_marketing_consent: input.marketingConsent === true,
     })
     .single<DrawLeadRpcRow>();
 

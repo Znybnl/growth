@@ -220,6 +220,9 @@ jobs:
         env:
           NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
           NEXT_PUBLIC_POSTHOG_ENABLED: "true"
+      - name: Verify pre-game contact and optional marketing consent
+        run: npx playwright test e2e/gain-popins.spec.ts --project=chromium --grep "contact before game" --grep-invert @visual-1280
+        working-directory: apps/web-app
       - name: Verify synthetic loyalty identity interface
         run: npx playwright test e2e/loyalty-identity.spec.ts e2e/loyalty-card-1058.spec.ts --project=chromium
         working-directory: apps/web-app
@@ -322,6 +325,8 @@ jobs:
         run: npm run test:halloween-scratch -w @okado/web-app
       - name: Test guaranteed draw weights, stock and private SQL functions
         run: npm run test:guaranteed-draw -w @okado/web-app
+      - name: Test participation, optional consent and private SQL functions
+        run: npm run test:participations -w @okado/web-app
       - name: Test Google click acceptance versions, API and private SQL controls
         run: npm run test:google-click -w @okado/web-app
       - name: Audit production dependencies in both apps
