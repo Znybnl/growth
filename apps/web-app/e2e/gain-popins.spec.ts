@@ -171,6 +171,10 @@ for (const isPreview of [false, true]) {
             });
             if (inspectOptionalConsent) {
               await expect(continueButton).toBeInViewport();
+              await page.screenshot({
+                path: testInfo.outputPath(`consentement-facultatif-${gameType}-390x844.png`),
+                animations: "disabled",
+              });
               await captureVisualAt1280(page, testInfo, `consentement-facultatif-${gameType}`);
               await expect(continueButton).toBeInViewport();
               await page.setViewportSize({ width: 390, height: 844 });

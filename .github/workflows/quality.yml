@@ -215,14 +215,21 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
         working-directory: apps/web-app
+      - name: Verify pre-game contact and optional marketing consent
+        run: npx playwright test e2e/gain-popins.spec.ts --project=chromium --grep "contact before game" --output=test-results/player-consent
+        working-directory: apps/web-app
+      - name: Upload marketing consent captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: player-consent-visual
+          path: apps/web-app/test-results/player-consent
+          retention-days: 7
       - name: Verify 1280px screens and capture evidence
         run: npm run test:visual-1280 -w @okado/web-app
         env:
           NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
           NEXT_PUBLIC_POSTHOG_ENABLED: "true"
-      - name: Verify pre-game contact and optional marketing consent
-        run: npx playwright test e2e/gain-popins.spec.ts --project=chromium --grep "contact before game" --grep-invert @visual-1280
-        working-directory: apps/web-app
       - name: Verify synthetic loyalty identity interface
         run: npx playwright test e2e/loyalty-identity.spec.ts e2e/loyalty-card-1058.spec.ts --project=chromium
         working-directory: apps/web-app
