@@ -10,7 +10,7 @@ test("les entrées au défilement suivent la maquette sur ordinateur et mobile",
     const target = page.locator("#suivi header[data-scroll-reveal]");
     await expect(target).toHaveAttribute("data-scroll-reveal-state", "pending");
     await expect(target).toHaveCSS("opacity", "0");
-    expect(await target.evaluate(el => getComputedStyle(el).transform)).toBe("matrix(1, 0, 0, 1, 0, 34)");
+    await expect(target).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 34)");
     expect(await target.evaluate(el => getComputedStyle(el).transitionDuration)).toBe("0.8s, 0.9s");
     await target.scrollIntoViewIfNeeded();
     await expect(target).toHaveAttribute("data-scroll-reveal-state", "visible");
