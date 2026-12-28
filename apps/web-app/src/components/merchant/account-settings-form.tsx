@@ -41,6 +41,7 @@ type AccountSettingsFormProps = {
   locations: MerchantLocationAccess[];
   redemptionPinStates: Record<string, MerchantRedemptionPinState>;
   billing: MerchantBillingSummary;
+  multicurrencyBilling?: boolean;
   affiliateSummary?: AffiliateSummary | null;
   paymentReturn?: boolean;
   onDirtyChange?: (isDirty: boolean) => void;
@@ -142,6 +143,7 @@ export function AccountSettingsForm({
   billing,
   affiliateSummary,
   paymentReturn = false,
+  multicurrencyBilling = false,
   onDirtyChange,
 }: AccountSettingsFormProps) {
   const router = useRouter();
@@ -709,7 +711,7 @@ export function AccountSettingsForm({
             <AccountDetailFeedback loading="Actualisation de l’abonnement…"
               error={billingRead.data === null ? "Impossible d’actualiser l’abonnement." : undefined}
               retry={billingRead.retry} />
-          ) : <BillingSubscriptionCard billing={billingRead.data?.billing ?? billing} />}
+          ) : <BillingSubscriptionCard billing={billingRead.data?.billing ?? billing} multicurrency={multicurrencyBilling} />}
         </div> : null}
 
       {error ? (

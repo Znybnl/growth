@@ -112,6 +112,7 @@ for (const [table, columns] of [
   ["merchant_gain_notification_events", "lead_id"],
   ["merchant_gain_notification_jobs", "id"],
   ["merchant_user_billing", "user_id"],
+  ["stripe_checkout_attempts", "workspace_id"],
   ["reward_reminder_settings", "workspace_id"],
   ["reward_reminder_jobs", "id"],
   ["reward_reminder_runner", "singleton"],
@@ -132,6 +133,10 @@ const affiliateProbe = { p_merchant_id: "schema-probe-no-merchant", p_invoice_id
 await checkRpc("record_affiliate_paid_invoice_677", affiliateProbe);
 const affiliatePublic = await supabasePublic.rpc("record_affiliate_paid_invoice_677", affiliateProbe);
 if (affiliatePublic.error?.code !== "42501") throw new Error("La RPC de commission doit être privée.");
+const checkoutPublic = await supabasePublic.rpc("reserve_stripe_checkout_attempt", {
+  p_workspace_id: null, p_attempt_id: null, p_checkout_params: {},
+});
+if (checkoutPublic.error?.code !== "42501") throw new Error("La réservation Checkout doit être privée.");
 for (const table of ["affiliate_accounts", "affiliate_referrals", "affiliate_commissions", "affiliate_payouts"]) {
   await checkPublicAccessIsBlocked(table);
 }

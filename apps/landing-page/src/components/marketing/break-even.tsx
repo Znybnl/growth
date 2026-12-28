@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { APP_URL } from "@/lib/site";
-import { canadaMonthlyPrice, franceMonthlyPrice } from "@/lib/marketing-prices";
+import { billingOffers } from "@okado/billing-offers";
 import { PrimaryButton } from "./primary-button";
 import { useMarketCountry } from "./localized-price";
 import styles from "./showcase.module.css";
@@ -30,10 +30,11 @@ function displayRangeValue(value: string, max: number, unit: string, fallback: n
 export function BreakEven({ simulatorOnly = false }: { simulatorOnly?: boolean }) {
   const country = useMarketCountry();
   const isCanada = country === "CA";
-  const monthlyPrice = isCanada ? canadaMonthlyPrice : franceMonthlyPrice;
-  const currencyCode = isCanada ? "CAD" : "EUR";
-  const currencyLabel = isCanada ? "CAD" : "€";
-  const money = new Intl.NumberFormat(isCanada ? "fr-CA" : "fr-FR", {
+  const offer = billingOffers[country];
+  const monthlyPrice = offer.amount / 100;
+  const currencyCode = offer.currency.toUpperCase();
+  const currencyLabel = country === "FR" ? "€" : currencyCode;
+  const money = new Intl.NumberFormat(offer.locale, {
     style: "currency",
     currency: currencyCode,
     minimumFractionDigits: 2,
@@ -41,9 +42,7 @@ export function BreakEven({ simulatorOnly = false }: { simulatorOnly?: boolean }
   });
   const localizedFields = fields.map((field) => {
     const unit = field.name === "rate" ? "%" : currencyLabel;
-    const labels = isCanada
-      ? { basket: "Panier moyen (CAD)", rate: "Taux de marge (%)", gift: "Coût du cadeau par achat supplémentaire (CAD)", costs: "Autres coûts mensuels (CAD)" }
-      : { basket: "Panier moyen HT (€)", rate: "Taux de marge (%)", gift: "Coût du cadeau par achat supplémentaire (€)", costs: "Autres coûts mensuels (€)" };
+    const labels = { basket: `Panier moyen${country === "FR" ? " HT" : ""} (${currencyLabel})`, rate: "Taux de marge (%)", gift: `Coût du cadeau par achat supplémentaire (${currencyLabel})`, costs: `Autres coûts mensuels (${currencyLabel})` };
     return { ...field, unit, label: labels[field.name] };
   });
   const [values, setValues] = useState<string[]>(fields.map((field) => field.value));
@@ -80,8 +79,8 @@ export function BreakEven({ simulatorOnly = false }: { simulatorOnly?: boolean }
         <div className={pricing.offer} data-testid="localized-offer">
           <h2 id="homepage-pricing-title"><span>Une offre simple.</span>{" "}<span>Des coûts explicites.</span></h2>
           <h3 className={pricing.srOnly}>Tous les outils pour lancer votre jeu.</h3>
-          <p className={pricing.price}><strong>{monthlyPrice} {isCanada ? "$" : "€"}</strong><span>{isCanada ? "CAD par mois," : "HT par mois,"}{" "}<br />sans engagement</span></p>
-          <p className={pricing.offerText}>{isCanada ? "Prix affiché pour le Canada. Taxes calculées au moment de la facturation. Les 30 premiers jours sont gratuits, sans carte bancaire." : "Soit 24 € TTC en France, avec une TVA à 20 %. Les 30 premiers jours sont gratuits, sans carte bancaire."}</p>
+          <p className={pricing.price}><strong>{monthlyPrice} {{ FR: "€", CA: "$", CH: "CHF" }[country]}</strong><span>{isCanada ? "CAD par mois," : "HT par mois,"}{" "}<br />sans engagement</span></p>
+          <p className={pricing.offerText}>{country === "FR" ? "Soit 24 € TTC en France, avec une TVA à 20 %. Les 30 premiers jours sont gratuits, sans carte bancaire." : `Prix affiché pour ${isCanada ? "le Canada" : "la Suisse"}. Taxes calculées au moment de la facturation. Les 30 premiers jours sont gratuits, sans carte bancaire.`}</p>
           <ul className={pricing.includedList}>{["Roue et ticket à gratter personnalisables", "Jeux et participations illimités", "Affiches A4, A5 et QR code", "Lien vers votre fiche Google et vos réseaux", "E-mails de gain, suivi des retraits, export CSV"].map(item => <li key={item}>{item}</li>)}</ul>
           <div className={pricing.actions}><PrimaryButton href={`${APP_URL}/inscription`} trackingName="start_trial" trackingLocation="pricing" className={pricing.primary}>Commencer mes 30 jours gratuits</PrimaryButton><Link href="/tarifs" className={pricing.conditions}>Voir les conditions <span aria-hidden="true">→</span></Link></div>
           <p className={pricing.offerNote}>Les lots et l’impression de vos supports restent à votre charge.</p>

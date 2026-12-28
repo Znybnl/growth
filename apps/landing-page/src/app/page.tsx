@@ -2,6 +2,7 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import { GiftSuggestions } from "@/components/marketing/gift-suggestions";
 import { canadaMonthlyPrice, franceMonthlyPrice } from "@/lib/marketing-prices";
+import { formatBillingOffer } from "@okado/billing-offers";
 import { BreakEven } from "@/components/marketing/break-even";
 import {
   HomeHero,
@@ -36,7 +37,7 @@ const faqs = [
   { question: "Comment mes clients récupèrent-ils leur gain ?", answer: "Le gagnant reçoit son gain par e-mail. Dans votre établissement, l’équipe ouvre son QR individuel, vérifie les dates et conditions, puis valide le retrait avec le PIN. Un gain déjà retiré ne peut pas être remis une deuxième fois." },
   { question: "Ai-je le droit de demander un avis Google ?", answer: "Oui. Google vous autorise à inviter vos clients à donner leur avis, par un lien ou un QR code. Il interdit d’offrir un avantage en échange, ou de ne solliciter que les avis positifs. Dans Okado, publier un avis reste facultatif et ne change ni la participation, ni le gain." },
   { question: "Puis-je utiliser Okado sans demander d’avis Google ?", answer: "Oui. Vous pouvez créer un jeu sans action Google. " + reviewIndependence + " Un clic vers Google ne prouve pas qu’un avis a été publié." },
-  { question: "Combien coûte Okado ?", answer: `En France, Okado Pro coûte ${franceMonthlyPrice} € HT par mois. Au Canada, il coûte ${canadaMonthlyPrice} $ CAD par mois, avec les taxes calculées au moment de la facturation. Dans les deux cas, sans engagement. Les lots et l’impression restent à votre charge.` },
+  { question: "Combien coûte Okado ?", answer: `En France, Okado Pro coûte ${franceMonthlyPrice} € HT par mois. Au Canada, il coûte ${canadaMonthlyPrice} $ CAD par mois, avec les taxes calculées au moment de la facturation.${process.env.NEXT_PUBLIC_STRIPE_MULTICURRENCY_ENABLED === "true" ? ` En Suisse, il coûte ${formatBillingOffer("CH")} HT par mois.` : ""} L’abonnement est sans engagement. Les lots et l’impression restent à votre charge.` },
   accountConnectionFaq,
   { question: "Quels cadeaux puis-je proposer ?", answer: "Une prestation, un complément de soin, un café, un produit découverte ou une remise sur une prochaine visite. La bibliothèque propose des idées ; vous adaptez les lots, leurs stocks et leurs conditions à votre établissement." },
   { question: "Quelles actions puis-je proposer à mes clients ?", answer: "Vous pouvez proposer des liens vers Google, Instagram, Facebook, Tripadvisor, TikTok, votre site web ou un lien personnalisé. Le marchand peut choisir de demander un clic vers Google avant de jouer ; publier un avis ou s’abonner reste facultatif." },

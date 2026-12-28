@@ -24,6 +24,18 @@ export function getStripeMonthlyPriceId() {
   return priceId;
 }
 
+export function isStripeMulticurrencyEnabled() {
+  return process.env.STRIPE_MULTICURRENCY_ENABLED === "true";
+}
+
+export function getStripeMulticurrencyPriceId() {
+  const priceId = process.env.STRIPE_PRICE_ID_MONTHLY_MULTICURRENCY;
+  if (!priceId || !/^price_[a-zA-Z0-9]+$/.test(priceId)) {
+    throw new Error("Tarif Stripe multidevise manquant ou invalide.");
+  }
+  return priceId;
+}
+
 export function getStripeWebhookSecret() {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
 
