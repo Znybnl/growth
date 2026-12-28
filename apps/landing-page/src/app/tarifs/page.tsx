@@ -49,7 +49,7 @@ export default function PricingPage() {
         <div className="mt-10 grid gap-8 rounded-3xl border border-[#ded4f3] bg-white p-7 md:grid-cols-2 md:p-10">
           <div>
             <h2 className="text-xl font-semibold text-[#6c00f6]">Okado Pro</h2>
-            <LocalizedPrice />
+            <LocalizedPrice selectable />
             <p className="mt-5 text-sm leading-7 text-[#475569]">
               Abonnement mensuel sans engagement. Les cadeaux et prestations
               sont choisis et financés par votre établissement.

@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Check } from "lucide-react";
+import { billingOffers, formatBillingOffer, isBillingMarket, type BillingMarket } from "@okado/billing-offers";
 
 import { StatusNotice } from "@/components/ui/workspace";
 import { MerchantBillingSummary } from "@/lib/types";
 
 type BillingSubscriptionCardProps = {
   billing: MerchantBillingSummary;
+  multicurrency?: boolean;
 };
 
 function formatDate(value?: string) {
@@ -28,17 +30,14 @@ function formatStripeAmount(value: number | undefined, currency?: string) {
   } catch { return "Indisponible"; }
 }
 
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: "EUR",
-  }).format(value);
-}
-
-export function BillingSubscriptionCard({ billing }: BillingSubscriptionCardProps) {
+export function BillingSubscriptionCard({ billing, multicurrency = false }: BillingSubscriptionCardProps) {
   const [isLoading, setIsLoading] = useState<"checkout" | "portal" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const priceLabel = useMemo(() => `${formatCurrency(20)} HT / mois`, []);
+  const [market, setMarket] = useState<BillingMarket | "">("");
+  const selectedMarket = multicurrency ? market : "FR";
+  const priceLabel = selectedMarket ? `${formatBillingOffer(selectedMarket)} HT / mois` : "";
+  const canSubscribe = !billing.isSubscribed && (!billing.stripeSubscriptionId ||
+    ["canceled", "incomplete_expired"].includes(billing.subscriptionStatus ?? ""));
 
   async function redirectTo(endpoint: "/api/stripe/checkout-session" | "/api/stripe/portal-session") {
     setError(null);
@@ -48,6 +47,7 @@ export function BillingSubscriptionCard({ billing }: BillingSubscriptionCardProp
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        ...(endpoint.includes("checkout") ? { body: JSON.stringify({ market: selectedMarket }) } : {}),
       });
       const payload = (await response.json()) as { error?: string; url?: string };
 
@@ -136,7 +136,7 @@ export function BillingSubscriptionCard({ billing }: BillingSubscriptionCardProp
           <div className="border-t border-lavender-mist pt-5">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
               <p className="text-sm font-semibold text-graphite">Plan mensuel</p>
-              <p className="text-2xl font-semibold text-aubergine">{priceLabel}</p>
+              {canSubscribe && priceLabel && <p className="text-2xl font-semibold text-aubergine">{priceLabel}</p>}
             </div>
             <ul className="mt-3 grid gap-2 text-sm leading-5 text-charcoal">
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--okado-status-success-text)]" aria-hidden="true" /><span>Jeux publics actifs et sans interruption</span></li>
@@ -153,12 +153,34 @@ export function BillingSubscriptionCard({ billing }: BillingSubscriptionCardProp
               disabled={isLoading !== null} className="okado-filled-action w-full px-5 text-sm disabled:opacity-60">
               {isLoading === "portal" ? "Ouverture du portail..." : "Gérer mon abonnement et mes factures"}
             </button>}
-            {!billing.isSubscribed && (!billing.stripeSubscriptionId ||
-              ["canceled","incomplete_expired"].includes(billing.subscriptionStatus ?? "")) &&
-              <button type="button" onClick={() => redirectTo("/api/stripe/checkout-session")} disabled={isLoading !== null}
-                className="okado-secondary-action w-full px-5 text-sm disabled:opacity-60">
-                {isLoading === "checkout" ? "Redirection vers le paiement..." : "Souscrire à Pro (20 € HT/mois)"}
-              </button>}
+            {canSubscribe && (
+              <>
+                {multicurrency && (
+                  <label className="block text-sm font-medium text-graphite">
+                    Pays de facturation
+                    <select
+                      value={market}
+                      disabled={isLoading !== null}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        setMarket(isBillingMarket(value) ? value : "");
+                        setError(null);
+                      }}
+                      className="mt-1 w-full rounded-lg border border-lavender-mist bg-white p-2 text-charcoal"
+                    >
+                      <option value="">Choisir un pays</option>
+                      {Object.entries(billingOffers).map(([country, offer]) => (
+                        <option key={country} value={country}>{offer.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <button type="button" onClick={() => redirectTo("/api/stripe/checkout-session")} disabled={isLoading !== null || !selectedMarket}
+                  className="okado-secondary-action w-full px-5 text-sm disabled:opacity-60">
+                  {isLoading === "checkout" ? "Redirection vers le paiement..." : priceLabel ? `Souscrire à Pro (${priceLabel})` : "Souscrire à Pro"}
+                </button>
+              </>
+            )}
           </div>
 
           <dl className="mt-5 space-y-3 text-sm text-charcoal">

@@ -14,6 +14,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../../../.
 if(process.argv[2])process.loadEnvFile(process.argv[2]);
 for(const f of ['.env','.env.local','.env.development','.env.development.local'])if(fs.existsSync(path.join(root,'apps/web-app',f)))throw Error('Remove application environment files from this isolated checkout before running');
 const key=process.env.STRIPE_SECRET_KEY,price=process.env.STRIPE_PRICE_ID_MONTHLY;
+const multicurrencyPrice = process.env.STRIPE_PRICE_ID_MONTHLY_MULTICURRENCY;
 if(!/^(sk|rk)_test_/.test(key||''))throw Error('test key required');
 const stripe=new Stripe(key,{apiVersion:'2026-06-24.dahlia'}),local='http://127.0.0.1:3417';
 const cli=process.env.STRIPE_CLI_PATH||execFileSync(process.platform==='win32'?'where.exe':'which',['stripe'],{encoding:'utf8'}).trim().split(/\r?\n/)[0],baseEnv={};
@@ -27,6 +28,10 @@ function read(req){return new Promise((resolve,reject)=>{let b=[];req.on('data',
 async function waitReady(){for(let i=0;i<120;i++){try{let r=await fetch(local+'/connexion');if(r.status<500)return;}catch{}await new Promise(r=>setTimeout(r,1000))}throw Error('app unavailable')}
 (async()=>{try{
  const p=await stripe.prices.retrieve(price);if(p.livemode||p.unit_amount!==2000||p.currency!=='eur'||p.recurring?.interval!=='month')throw Error('invalid test price');
+ if(multicurrencyPrice){
+   const candidate=await stripe.prices.retrieve(multicurrencyPrice);
+   if(candidate.livemode||candidate.unit_amount!==2000||candidate.currency!=='eur'||candidate.recurring?.interval!=='month')throw Error('invalid multicurrency test price');
+ }
  await listen(fixture.serve(),3418);
  await listen(http.createServer(async(req,res)=>{try{
    const b=await read(req),sig=req.headers['stripe-signature'],e=stripe.webhooks.constructEvent(b,sig,secret);
@@ -38,7 +43,16 @@ async function waitReady(){for(let i=0;i<120;i++){try{let r=await fetch(local+'/
    SUPABASE_SERVICE_ROLE_KEY:'local-test-service',STRIPE_SECRET_KEY:key,STRIPE_PRICE_ID_MONTHLY:price,STRIPE_WEBHOOK_SECRET:secret,
    STRIPE_CHECKOUT_TAX_ENABLED:'true',NEXT_PUBLIC_POSTHOG_ENABLED:'false',OKADO_OPERATIONAL_LOGS_ENABLED:'false',
    NEXT_PUBLIC_APP_URL:local,OKADO_REDEMPTION_PIN_ENCRYPTION_KEY:crypto.randomBytes(32).toString('hex')};
- const app=spawn(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'dev','--webpack','--port','3417','--hostname','127.0.0.1'],{cwd:path.join(root,'apps/web-app'),env,stdio:'ignore'});
+ if(multicurrencyPrice){
+   env.STRIPE_MULTICURRENCY_ENABLED='true';
+   env.STRIPE_PRICE_ID_MONTHLY_MULTICURRENCY=multicurrencyPrice;
+   env.STRIPE_AFFILIATE_ELIGIBLE_PRICES=JSON.stringify([multicurrencyPrice]);
+ }
+ const app=spawn(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'dev','--webpack','--port','3417','--hostname','127.0.0.1'],{cwd:path.join(root,'apps/web-app'),env,stdio:['ignore','ignore','pipe']});
+ app.stderr.on('data', chunk => {
+   const step=chunk.toString().match(/\[stripe_checkout_failed\].*step: '([a-z_]+)'/)?.[1];
+   if(step) console.error('Application checkout failed at',step);
+ });
  children.push(app);
  await waitReady();stage='authentication';
  let cookies=[];const auth=createServerClient('http://127.0.0.1:3418','local-test-anon',{cookieOptions:{name:'sb-okado-auth'},cookies:{getAll:()=>cookies,setAll:v=>cookies=v}});
@@ -46,10 +60,12 @@ async function waitReady(){for(let i=0;i<120;i++){try{let r=await fetch(local+'/
  const cookie=cookies.map(x=>x.name+'='+x.value).join('; ');
  const listener=spawn(cli,['listen','--latest','--events','checkout.session.completed,customer.subscription.created,customer.subscription.updated,invoice.paid,invoice.payment_failed','--forward-to','http://127.0.0.1:3419'],{env:cliEnv,stdio:'ignore'});children.push(listener);
  stage='checkout';
- let cr=await fetch(local+'/api/stripe/checkout-session',{method:'POST',headers:{origin:local,'content-type':'application/json',cookie},body:'{}'});
+ let cr=await fetch(local+'/api/stripe/checkout-session',{method:'POST',headers:{origin:local,'content-type':'application/json',cookie},body:JSON.stringify({market:'FR'})});
  let cj=await cr.json();if(!cr.ok||!cj.url)throw Error('checkout HTTP '+cr.status);
  customer=fixture.merchant.stripe_customer_id;let c=await stripe.customers.retrieve(customer);if(c.livemode||c.metadata?.merchantId!==fixture.merchant.id)throw Error('customer scope');
  const sess=(await stripe.checkout.sessions.list({customer,limit:10})).data.find(x=>x.url===cj.url);if(!sess||sess.livemode)throw Error('session scope');
+ const lineItems=await stripe.checkout.sessions.listLineItems(sess.id);
+ if(sess.currency!=='eur'||lineItems.data[0]?.price?.id!==(multicurrencyPrice||price))throw Error('unexpected test offer');
  stage='hosted checkout';browser=await chromium.launch({headless:true});let page=await browser.newPage({locale:'fr-FR'});await page.goto(cj.url,{waitUntil:'domcontentloaded',timeout:60000});
  await page.waitForTimeout(5000);
  async function fill(sels,val){for(const f of page.frames())for(const sel of sels){let el=f.locator(sel).first();if(await el.count()&&await el.isVisible()&&await el.isEditable()){try{await el.fill(val,{timeout:4000});return true}catch{}}}return false}

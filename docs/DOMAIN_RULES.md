@@ -52,6 +52,10 @@ Les totaux restent globaux lorsque l'annuaire des utilisateurs est filtré.
 
 Chaque établissement est lié à un utilisateur titulaire. Cet utilisateur porte les dates d’essai et d’abonnement. Les parcours marchands et publics utilisent les échéances du titulaire de l’établissement. Une campagne publique applique ce droit même sans session utilisateur. Les échéances sont enregistrées au niveau du titulaire. Le rattachement de plusieurs établissements au même titulaire ne crée qu’un seul droit commercial.
 
+### Abonnement Pro multidevise — #1089
+
+Décision propriétaire du 28 décembre 2026. Pour les nouvelles souscriptions activées, l’offre mensuelle est de 20 EUR HT en France, 29 CAD HT au Canada et 20 CHF HT en Suisse. Le marchand confirme le pays de facturation avant d’ouvrir Checkout. Le pays détermine le tarif présenté et la devise, et Stripe Tax calcule les taxes selon l’adresse réelle et les immatriculations actives. Le tarif historique EUR reste actif pour les abonnements existants. Les deux tarifs sont éligibles à l’affiliation lorsque les autres conditions de commission sont remplies.
+
 ### Dernière connexion dans Pilotage — #411
 
 Chaque ligne affiche la dernière connexion réussie de son utilisateur, fournie

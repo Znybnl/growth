@@ -125,7 +125,8 @@ export function PricingReminder() {
     >
       <p>
         <strong className="text-[#0f172b]">
-          20 € HT / mois · 30 jours d’essai sans carte.
+          {process.env.NEXT_PUBLIC_STRIPE_MULTICURRENCY_ENABLED === "true" ? "" : "20 € HT / mois · "}
+          30 jours d’essai sans carte.
         </strong>
         <span className="mt-1 block">
           Sans engagement. Les lots sont choisis et financés par votre

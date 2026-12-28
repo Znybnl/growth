@@ -491,8 +491,12 @@ jobs:
         env:
           NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
           NEXT_PUBLIC_POSTHOG_ENABLED: "true"
+          NEXT_PUBLIC_STRIPE_MULTICURRENCY_ENABLED: "true"
       - name: Install landing browser
         run: npx playwright install chromium
+      - name: Verify the three billing markets on the pricing page
+        working-directory: apps/landing-page
+        run: npx playwright test e2e/billing-market.spec.ts --project=desktop
       - name: Test production draft exclusion
         working-directory: apps/landing-page
         run: npx playwright test e2e/blog-drafts-production.spec.ts --project=desktop

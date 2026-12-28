@@ -47,6 +47,10 @@ test("ambiguous lines, prorations, tax totals, currencies and products are held"
     [line("il",1900)], [line("il",2000,"price_ok",{taxes:[{amount:100,tax_behavior:"unknown"}]})],
   ]) rejects(()=>affiliateLinesBase(invoice(),lines,prices));
   assert.deepEqual([...eligibleAffiliatePrices("price_ok",'["price_future"]')],["price_ok","price_future"]);
+  assert.deepEqual(
+    [...eligibleAffiliatePrices("price_ok", '["price_future","price_multi"]', "price_multi")],
+    ["price_ok", "price_multi", "price_future"],
+  );
   rejects(()=>eligibleAffiliatePrices("price_ok",'{"bad":true}'));
 });
 test("only a fully settled, matching Stripe payment is accepted",()=>{
