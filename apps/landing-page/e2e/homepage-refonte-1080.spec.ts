@@ -1,5 +1,36 @@
 import { expect, test } from "@playwright/test";
 
+test("@visual-1280 le bouton Jouer reste opaque et immobile pendant la rotation", async ({ page, context, baseURL }, info) => {
+  test.skip(info.project.name !== "desktop", "les formats ordinateur et mobile sont vérifiés dans cette matrice");
+  test.setTimeout(60_000);
+  await context.addCookies([{ name: "okado_analytics_consent", value: encodeURIComponent(JSON.stringify({ version: "2026-10-15", choice: "rejected", decidedAt: Date.now() })), url: baseURL! }]);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const demo = page.locator("#demo");
+    for (const [sector, minimumRatio] of [["Restaurants & cafés", 0.269], ["Beauté & bien-être", 0.326]] as const) {
+      await demo.getByRole("link", { name: sector, exact: true }).click();
+      await demo.getByTestId("demo-phone").evaluate(element => window.scrollTo({ top: element.getBoundingClientRect().top + scrollY - 80, behavior: "instant" }));
+      const button = demo.getByTestId("demo-play");
+      const wheel = demo.getByTestId("demo-wheel").locator("..").locator("..");
+      await button.click();
+      await expect(button).toBeDisabled();
+      await expect(button).toHaveAccessibleName("Roue en cours de rotation");
+      await expect(button).toHaveCSS("opacity", "1");
+      await expect(button.locator("span")).toHaveCSS("display", "none");
+      await expect(demo.getByRole("status").filter({ hasText: "La roue tourne…" })).toHaveText("La roue tourne…");
+      await expect(demo.locator('[class*="wheelHint"]')).toBeHidden();
+      const [buttonBox, wheelBox] = await Promise.all([button.boundingBox(), wheel.boundingBox()]);
+      expect(buttonBox!.width / wheelBox!.width).toBeGreaterThanOrEqual(minimumRatio);
+      expect(Math.abs(buttonBox!.x + buttonBox!.width / 2 - wheelBox!.x - wheelBox!.width / 2)).toBeLessThan(1);
+      await page.waitForTimeout(450);
+      await page.screenshot({ path: info.outputPath(`roue-${sector.startsWith("Restaurants") ? "cafe" : "institut"}-${viewport.width}x${viewport.height}.png`) });
+      await expect(demo.getByRole("heading", { name: /Bravo !/ })).toBeVisible();
+    }
+  }
+});
+
 test("les photos de lots utilisent les originaux et une définition adaptée aux écrans haute densité", async ({ browser, baseURL }, info) => {
   test.skip(info.project.name !== "desktop", "les formats ordinateur et mobile sont vérifiés ici");
   for (const width of [1280, 390]) {
