@@ -1,0 +1,20 @@
+import { notFound,redirect } from "next/navigation";
+import { ContactsUnifiedView } from "@/components/merchant/contacts-unified-view";
+import { parseContactsQuery } from "@/lib/contacts-query.mjs";
+import { hasSyntheticDemoSession1091,syntheticDemo1091 } from "@/lib/contacts-pglite-demo-server";
+import { SyntheticShell } from "./synthetic-shell";
+
+export const dynamic="force-dynamic";
+export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
+  if(process.env.NODE_ENV!=="development") notFound();
+  if(!await hasSyntheticDemoSession1091()) redirect("/dev/contacts-sql-1091/start");
+  const raw=await searchParams,params=new URLSearchParams();
+  for(const [key,value] of Object.entries(raw)) for(const item of Array.isArray(value)?value:value===undefined?[]:[value]) params.append(key,item);
+  if(params.has("q")) notFound();
+  let query;try{query=parseContactsQuery(params);}catch{notFound();}
+  if(query.source==="loyalty") notFound();
+  const demo=await syntheticDemo1091();query.q=demo.getSearch();
+  const data=await demo.read(query);
+  data.rows=data.rows.map(row=>({...row,id:demo.opaque(row.id)}));
+  return <SyntheticShell><ContactsUnifiedView data={data} query={query} canManage canExport canLegacyExport={false} canCrmExport={false} basePath="/dev/contacts-sql-1091" filterAction="/dev/contacts-sql-1091/filter" addPath="/dev/contacts-sql-1091/new" exportPath="/dev/contacts-sql-1091/export" privateSearch /></SyntheticShell>;
+}

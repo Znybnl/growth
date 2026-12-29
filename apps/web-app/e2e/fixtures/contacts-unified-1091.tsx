@@ -10,8 +10,9 @@ const rows:HistoryResult["rows"]=[
  {id:"legacy:fixture-a",email:"client@example.test",firstName:"Jean",sources:4,sourceTypes:["game","manual"],marketing:"opposed",prizeSources:2,participations:4,firstParticipationAt:"2026-01-01T10:00:00Z",lastParticipationAt:"2026-04-01T10:00:00Z",firstSourceAt:"2026-01-01T10:00:00Z",lastSourceAt:"2026-04-01T10:00:00Z"},
  {id:"legacy:fixture-b",email:"autre@example.test",firstName:"Alice",sources:1,sourceTypes:["game"],marketing:"unknown",prizeSources:0,participations:1,firstParticipationAt:"2026-02-01T10:00:00Z",lastParticipationAt:"2026-02-01T10:00:00Z",firstSourceAt:"2026-02-01T10:00:00Z",lastSourceAt:"2026-02-01T10:00:00Z"},
 ];
-export function ContactsUnifiedFixture({query,partial=false,detail=false,row="a"}:{query:HistoryQuery;partial?:boolean;detail?:boolean;row?:"a"|"b"}) {
- const matched=rows.filter(row=>!query.q || `${row.email} ${row.firstName} ${row.firstName==="Jean"?"Jean-Pierre":""}`.toLowerCase().includes(query.q.toLowerCase()));
+export function ContactsUnifiedFixture({query,partial=false,detail=false,row="a",long=false}:{query:HistoryQuery;partial?:boolean;detail?:boolean;row?:"a"|"b";long?:boolean}) {
+ const fixtureRows=long?[...rows,{...rows[0],id:"legacy:fixture-long",firstName:"NomFictifSansEspaces".repeat(8),email:`${"adresse".repeat(18)}@example.test`}]:rows;
+ const matched=fixtureRows.filter(row=>!query.q || `${row.email} ${row.firstName} ${row.firstName==="Jean"?"Jean-Pierre":""}`.toLowerCase().includes(query.q.toLowerCase()));
  const data:HistoryResult={authorized:true,crmIncomplete:false,historicalIncomplete:false,total:matched.length,uniqueAddresses:matched.length,sources:matched.reduce((n,r)=>n+r.sources,0),participations:matched.reduce((n,r)=>n+r.participations,0),rows:matched,history:[],historyTotal:0,partial,crmAvailable:!partial};
  if (detail) {
    const common={email:"client@example.test",campaignTitle:"Jeu de printemps",contactPending:false,status:"redeemed",prizeLabel:"Cadeau fictif",redeemedAt:"2026-04-02T10:00:00Z",historicalMarketingChoice:false,historicalChoiceAt:"2026-04-01T10:00:00Z",purpose:null,consentAction:null,noticeVersion:null,consentSource:null,recordedAt:null};

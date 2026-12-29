@@ -8,10 +8,14 @@ create table public.contacts_projection_capture_1091 (
   enabled boolean not null default false
 );
 insert into public.contacts_projection_capture_1091(singleton,enabled) values (true,false);
+-- A consumed queue row can be created again. A database sequence prevents its
+-- revision from restarting at one and lets workers reject stale acknowledgments.
+create sequence public.contacts_projection_revision_1091 as bigint;
+revoke all on sequence public.contacts_projection_revision_1091 from public, anon, authenticated, service_role;
 create table public.contacts_projection_pending_1091 (
   lead_id text not null,
   campaign_id text not null,
-  revision bigint not null default 1 check (revision > 0),
+  revision bigint not null default nextval('public.contacts_projection_revision_1091') check (revision > 0),
   queued_at timestamptz not null default clock_timestamp(),
   primary key (lead_id,campaign_id)
 );
@@ -33,13 +37,13 @@ begin
     insert into public.contacts_projection_pending_1091(lead_id,campaign_id)
       values(old.id::text,old.campaign_id::text)
       on conflict (lead_id,campaign_id) do update set
-        revision=public.contacts_projection_pending_1091.revision+1,queued_at=clock_timestamp();
+        revision=nextval('public.contacts_projection_revision_1091'),queued_at=clock_timestamp();
   end if;
   if tg_op = 'INSERT' or (tg_op = 'UPDATE' and (new.id is distinct from old.id or new.campaign_id is distinct from old.campaign_id)) then
     insert into public.contacts_projection_pending_1091(lead_id,campaign_id)
       values(new.id::text,new.campaign_id::text)
       on conflict (lead_id,campaign_id) do update set
-        revision=public.contacts_projection_pending_1091.revision+1,queued_at=clock_timestamp();
+        revision=nextval('public.contacts_projection_revision_1091'),queued_at=clock_timestamp();
   end if;
   if tg_op = 'DELETE' then return old; else return new; end if;
 end $body$;

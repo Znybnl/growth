@@ -11,5 +11,6 @@ end $body$;
 drop trigger contacts_projection_enqueue_1091 on public.leads;
 drop function public.contacts_projection_enqueue_1091();
 drop table public.contacts_projection_pending_1091;
+drop sequence public.contacts_projection_revision_1091;
 drop table public.contacts_projection_capture_1091;
 commit;

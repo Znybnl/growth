@@ -9,6 +9,12 @@ test("@visual-1280 contacts unifiés : états, recherche et vues adaptées",asyn
   await expect(page.getByRole("heading",{name:"Contacts",exact:true})).toBeVisible();
   await expect(page.getByText(/2 adresses uniques/)).toBeVisible();
   await expect(page.getByText(/5 participations liées/)).toBeVisible();
+  await expect(page.locator("a").filter({hasText:"client@example.test"})).toHaveCount(0);
+  const nameLink=page.getByRole("link",{name:"Jean",exact:true});
+  await nameLink.focus();
+  await expect(nameLink).toBeFocused();
+  await expect(page.getByLabel("Source").locator("option[value=loyalty]")).toHaveText("Carte de fidélité (indisponible)");
+  await expect(page.getByLabel("Source").locator("option[value=loyalty]")).toHaveAttribute("disabled","");
   await expect(page.locator('[data-replay-private].ph-no-capture')).toHaveCount(1);
   await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
   await captureVisualAt1280(page,info,"contacts-unifies");
@@ -32,12 +38,44 @@ test("@visual-1280 contacts unifiés : états, recherche et vues adaptées",asyn
   const mobileRows=info.outputPath("contacts-mobile-liste.png"); await page.screenshot({path:mobileRows,fullPage:false}); await info.attach("mobile — liste",{path:mobileRows,contentType:"image/png"});
   await page.getByRole("link",{name:"Jean",exact:true}).click();
   await expect(page).toHaveURL(/view=detail&row=a/);
+  await page.locator("main").evaluate(el=>{el.scrollTop=0;});
   await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
   await expect(page.getByText("Prénom renseigné : Jean-Pierre")).toBeVisible();
+  await expect(page.getByText("Première activité connue")).toBeVisible();
+  await expect(page.getByText("Informations de fidélité indisponibles dans cette vue.")).toBeVisible();
   await expect(page.getByText(/Gain : Cadeau fictif · retiré/).first()).toBeVisible();
   await captureVisualAt1280(page,info,"contact-detail");
   await captureVisualAt1280(page,info,"contact-detail",600);
   await page.setViewportSize({width:390,height:844}); await page.waitForTimeout(500); await assertNoPageOverflow(page);
   await page.getByText("Prénom renseigné : Jean-Pierre").scrollIntoViewIfNeeded();
   const detailMobile=info.outputPath("contact-detail-mobile.png"); await page.screenshot({path:detailMobile,fullPage:false}); await info.attach("mobile — détail",{path:detailMobile,contentType:"image/png"});
+});
+
+test("@visual-1280 contacts : le retour restaure la position sans stocker de données personnelles",async({page,context,baseURL})=>{
+  await rejectAnalyticsForVisualTests(context,baseURL!);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/dev/contacts-unified-1091");
+  await page.getByRole("link",{name:"Jean",exact:true}).scrollIntoViewIfNeeded();
+  const before=await page.locator("main").evaluate(el=>Math.round(el.scrollTop));
+  expect(before).toBeGreaterThan(0);
+  await page.getByRole("link",{name:"Jean",exact:true}).click();
+  const stored=await page.evaluate(()=>sessionStorage.getItem("okado-contacts-scroll-1091"));
+  expect(stored).toMatch(/^\d+$/);
+  await page.getByRole("link",{name:/Retour aux contacts/}).click();
+  await expect.poll(()=>page.locator("main").evaluate(el=>Math.round(el.scrollTop))).toBeGreaterThan(0);
+  expect(await page.evaluate(()=>sessionStorage.getItem("okado-contacts-scroll-1091"))).toBeNull();
+});
+
+test("@visual-1280 contacts : noms et adresses longues restent lisibles",async({page,context,baseURL},info)=>{
+  await rejectAnalyticsForVisualTests(context,baseURL!);
+  await page.goto("/dev/contacts-unified-1091?long=true");
+  await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
+  await captureVisualAt1280(page,info,"contacts-noms-longs");
+  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(500);
+  await assertNoPageOverflow(page);
+  const link=page.getByRole("link",{name:/NomFictifSansEspaces/});
+  await expect(link).toBeVisible();
+  const fits=await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0 && r.right<=window.innerWidth;});
+  expect(fits).toBe(true);
+  await page.screenshot({path:info.outputPath("contacts-noms-longs-mobile.png"),fullPage:true});
 });

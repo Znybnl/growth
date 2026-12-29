@@ -16,6 +16,9 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   if (typeof query.q !== "string" || query.q.length > 100 || (query.anchor != null && (typeof query.anchor !== "string" || query.anchor.length > 200 || /[\u0000-\u001f\u007f]/u.test(query.anchor))) || !Number.isInteger(query.page) || query.page < 1 || query.page > 99999 || !Number.isInteger(query.perPage) || query.perPage < 1 || query.perPage > (options.forExport ? 1001 : 100)) return null;
   const source=query.source ?? "all", marketing=query.marketing ?? "all", sort=query.sort ?? "recent";
   if (!['all','game','loyalty','import','manual'].includes(source) || !['all','unknown','not_allowed','opposed','allowed','unreachable'].includes(marketing) || !['recent','first','participations','gains','name'].includes(sort)) return null;
+  // A direct loyalty filter would disclose which CRM rows carry that origin
+  // before the reader has established per-card authorization.
+  if (source === 'loyalty') return null;
   const session = await getAuthenticatedSession();
   if (options.forExport) {
     if (!session || !["owner","admin"].includes(session.user.role ?? "")) return null;
@@ -48,6 +51,13 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   if (error) throw new Error("Lecture des contacts historiques indisponible.");
   const result = data as HistoryResult | null;
   if (!result?.authorized || typeof result.crmIncomplete !== "boolean" || typeof result.historicalIncomplete !== "boolean" || !Array.isArray(result.rows) || !Array.isArray(result.history) || !Number.isSafeInteger(result.total) || !Number.isSafeInteger(result.uniqueAddresses) || !Number.isSafeInteger(result.sources) || !Number.isSafeInteger(result.participations) || !Number.isSafeInteger(result.historyTotal)) return null;
-  return {...result, partial:partial || result.crmIncomplete || result.historicalIncomplete,
+  // The reader does not yet cover card-only holders or prove loyalty rights.
+  // Never present a consolidated result as complete while loyalty is enabled,
+  // and do not send a loyalty origin to the browser without such proof.
+  const loyaltyIncomplete=process.env.OKADO_LOYALTY_ENABLED === "true" ||
+    result.rows.some(row=>row.sourceTypes.includes("loyalty")) || result.history.some(event=>event.source==="loyalty");
+  const rows=result.rows.map(row=>({...row,sourceTypes:row.sourceTypes.filter(value=>value!=="loyalty")}));
+  const history=result.history.map(event=>({...event,source:event.source==="loyalty"?"unknown":event.source}));
+  return {...result, rows, history, partial:partial || result.crmIncomplete || result.historicalIncomplete || loyaltyIncomplete,
     crmAvailable:!partial && !result.crmIncomplete};
 }

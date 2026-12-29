@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createSyntheticDemo1091} from '../../scripts/contacts-pglite-demo-1091.mjs';
+
+test('recette locale : accès uniquement développement, données fictives et lecture SQL',async()=>{
+  const original=process.env.NODE_ENV;
+  process.env.NODE_ENV='production';
+  await assert.rejects(()=>createSyntheticDemo1091(),/Synthetic development database only/);
+  process.env.NODE_ENV='development';
+  const demo=await createSyntheticDemo1091();
+  try {
+    const query={q:'',page:1,perPage:25};
+    const before=await demo.read(query);
+    await assert.rejects(()=>demo.add('contact@real.example'),/Synthetic address required/);
+    await demo.add('ajout@example.test');
+    const found=await demo.read({...query,q:'ajout@example.test'});
+    assert.equal(found.total,1);
+    assert.equal(found.rows[0].email,'ajout@example.test');
+    assert.deepEqual(found.rows[0].sourceTypes,['manual']);
+    assert.equal((await demo.read(query)).total,before.total+1);
+    const id=demo.opaque(found.rows[0].id);
+    assert.ok(!id.includes('crm:'));assert.equal(demo.anchor(id),found.rows[0].id);
+    assert.equal(demo.anchor('unknown'),null);
+  } finally {await demo.close();if(original===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=original;}
+});

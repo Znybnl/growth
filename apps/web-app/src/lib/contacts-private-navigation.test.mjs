@@ -46,6 +46,7 @@ test('rendered Contacts links and form action do not contain the search or a sou
   const box=({children})=>React.createElement('div',null,children);
   const deps={'next/link':{__esModule:true,default:({href,children,...props})=>React.createElement('a',{href,...props},children)},
     'lucide-react':{UsersRound:()=>null},'@/components/ui/button':{Button:box},
+    './contacts-scroll-memory':{ContactsScrollMemory:()=>null},
     '@/components/ui/workspace':{PageHeader:box,SectionCard:box}};
   vm.runInNewContext(source,{module:mod,exports:mod.exports,URLSearchParams,Intl,Date,require:name=>deps[name]??require(name)});
   const data={partial:false,total:1,uniqueAddresses:1,participations:1,rows:[{id:'p1_opaque',email:'person@example.test',firstName:'Person',participations:1,prizeSources:0,firstParticipationAt:null,lastParticipationAt:null,lastSourceAt:'2026-01-01',sourceTypes:['game'],marketing:'unknown'}]};

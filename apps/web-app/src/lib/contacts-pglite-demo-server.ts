@@ -1,0 +1,37 @@
+import "server-only";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { cookies } from "next/headers";
+import type { HistoryQuery,HistoryResult } from "@/lib/contacts-history-server";
+
+type SyntheticDemo = { setSearch(value:string):void;getSearch():string;opaque(id:string):string;anchor(id:string):string|null;read(query:HistoryQuery):Promise<HistoryResult>;add(email:string):Promise<void>;close():Promise<void> };
+const shared=globalThis as typeof globalThis & {__contactsSyntheticSessions1091?:Map<string,{touched:number;demo:Promise<SyntheticDemo>}>};
+const cookieName="okado_demo_contacts_1091";
+
+export async function hasSyntheticDemoSession1091():Promise<boolean> {
+  const id=(await cookies()).get(cookieName)?.value ?? "";
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+}
+export async function syntheticDemo1091():Promise<SyntheticDemo> {
+  if(process.env.NODE_ENV!=="development") throw new Error("Synthetic development database only");
+  const id=(await cookies()).get(cookieName)?.value ?? "";
+  if(!await hasSyntheticDemoSession1091()) throw new Error("Synthetic session required");
+  const sessions=shared.__contactsSyntheticSessions1091 ??= new Map();
+  if(!sessions.has(id)){
+    // Never evict another active browser's synthetic data to make room.
+    for(const [key,entry] of sessions) if(Date.now()-entry.touched>8*60*60*1000){sessions.delete(key);void entry.demo.then((d:SyntheticDemo)=>d.close()).catch(()=>{});}
+    if(sessions.size>=4) throw new Error("Synthetic session capacity reached");
+    const cwd=process.cwd();
+    const app=existsSync(resolve(cwd,"scripts/contacts-pglite-demo-1091.mjs"))?cwd:resolve(cwd,"apps/web-app");
+    const url=pathToFileURL(resolve(app,"scripts/contacts-pglite-demo-1091.mjs")).href;
+    sessions.set(id,{touched:Date.now(),demo:import(/* webpackIgnore: true */ url).then(module=>module.createSyntheticDemo1091() as Promise<SyntheticDemo>)});
+  }
+  const session=sessions.get(id)!;session.touched=Date.now();return session.demo;
+}
+export async function releaseSyntheticDemo1091():Promise<void> {
+  if(process.env.NODE_ENV!=="development") throw new Error("Synthetic development database only");
+  const id=(await cookies()).get(cookieName)?.value ?? "";
+  const sessions=shared.__contactsSyntheticSessions1091,entry=sessions?.get(id);
+  if(entry){sessions?.delete(id);await (await entry.demo).close();}
+}

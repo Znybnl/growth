@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
+import {verifySyntheticSourceContract1091} from './contacts-source-contract-fixture-1091.mjs';
 
 // This runner deliberately refuses anything except its dedicated ephemeral CI
 // database. It never accepts a supplied production connection string.
@@ -56,9 +57,16 @@ try {
     assert.equal((await service.query(list,params)).rows[0].result.authorized,false);
     await second.query("update merchant_workspace_memberships set status='active' where id='ma'");
   } finally { service.release(); second.release(); }
+  // Real PostgreSQL with the #1106 SQL fixture, on synthetic data only.
+  // Its ready result is not operational evidence or a production reader.
+  await verifySyntheticSourceContract1091(query);
   // Candidate capture stays disabled by default. This is a disposable CI
   // database; no worker, erasure proof, or production access is exercised.
+  const queuePre=await file('scripts/precheck-contacts-projection-queue-1091.sql');
+  const queuePost=await file('scripts/check-contacts-projection-queue-1091.sql');
+  assert.ok(Object.values((await query(queuePre)).rows[0]).every(Boolean));
   await query(await file('supabase/migrations/20261229210000_contacts_projection_queue_1091.sql'));
+  assert.ok(Object.values((await query(queuePost)).rows[0]).every(Boolean));
   await query("insert into leads(id,campaign_id,first_name,email,created_at,status) values ('queue-1091','game-a','Fictif','queue@example.test',now(),'lost')");
   assert.equal((await query('select count(*)::int n from contacts_projection_pending_1091')).rows[0].n,0);
   await query('update contacts_projection_capture_1091 set enabled=true');
@@ -71,13 +79,36 @@ try {
     await queueSecond.query('rollback'); await queueFirst.query('rollback');
     await queueSecond.query("update leads set first_name='Validé' where id='queue-1091'");
     const queued=(await queueSecond.query("select revision::int r from contacts_projection_pending_1091 where lead_id='queue-1091' and campaign_id='game-a'")).rows[0];
-    assert.equal(queued.r,1);
-    assert.equal((await queueSecond.query("delete from contacts_projection_pending_1091 where lead_id='queue-1091' and revision=0 returning lead_id")).rowCount,0);
+    assert.ok(queued.r>0);
+    assert.equal((await queueSecond.query("delete from contacts_projection_pending_1091 where lead_id='queue-1091' and revision=$1 returning lead_id",[queued.r])).rowCount,1);
+    await queueSecond.query("update leads set first_name='Nouvelle révision' where id='queue-1091'");
+    const recreated=(await queueSecond.query("select revision::int r from contacts_projection_pending_1091 where lead_id='queue-1091' and campaign_id='game-a'")).rows[0];
+    assert.ok(recreated.r>queued.r);
+    assert.equal((await queueSecond.query("delete from contacts_projection_pending_1091 where lead_id='queue-1091' and revision=$1 returning lead_id",[queued.r])).rowCount,0);
   } finally {queueFirst.release();queueSecond.release();}
   await query("delete from leads where id='queue-1091'");
   await query('update contacts_projection_capture_1091 set enabled=false');
   await query('delete from contacts_projection_pending_1091');
   await query(await file('supabase/rollback/20261229210000_contacts_projection_queue_1091.sql'));
+  assert.ok(Object.values((await query(queuePre)).rows[0]).every(Boolean));
+  const projectionClient=await pool.connect();
+  try {
+    const pre=await file('scripts/precheck-contacts-projection-storage-1091.sql');
+    const post=await file('scripts/check-contacts-projection-storage-1091.sql');
+    assert.ok(Object.values((await projectionClient.query(pre)).rows[0]).every(Boolean));
+    await projectionClient.query(await file('supabase/migrations/20261229220000_contacts_projection_storage_1091.sql'));
+    assert.ok(Object.values((await projectionClient.query(post)).rows[0]).every(Boolean));
+    await projectionClient.query("insert into contacts_projection_groups_1091 values ('wa','site-a','group-fictif',null,'Camille','2026-01-01','2026-01-02',1,1,0)");
+    await projectionClient.query('set role service_role');
+    await assert.rejects(()=>projectionClient.query('select * from contacts_projection_groups_1091'),{code:'42501'});
+    await projectionClient.query('reset role');
+    const rollback=await file('supabase/rollback/20261229220000_contacts_projection_storage_1091.sql');
+    await assert.rejects(()=>projectionClient.query(rollback),/Reconcile and preserve projection data/);
+    await projectionClient.query('rollback');
+    await projectionClient.query('delete from contacts_projection_groups_1091');
+    await projectionClient.query(rollback);
+    assert.ok(Object.values((await projectionClient.query(pre)).rows[0]).every(Boolean));
+  } finally {projectionClient.release();}
   // Isolated prototype only: no game trigger, production reader or real
   // erasure witness is wired. Exercise replay and locking on real PostgreSQL.
   await query(await file('apps/web-app/src/lib/fixtures/contacts-hybrid-prototype-1091.sql'));
