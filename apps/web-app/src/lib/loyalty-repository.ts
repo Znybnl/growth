@@ -6,14 +6,14 @@ import type { LoyaltyLocation } from "@/components/merchant/loyalty-program-form
 
 export type LoyaltyOverview = { locations: LoyaltyLocation[]; programs: Array<LoyaltyProgramInput & { id: string; active: boolean }> };
 
-export async function loyaltyOverview(): Promise<LoyaltyOverview | null> {
+export async function loyaltyOverview(): Promise<{ overview: LoyaltyOverview; context: NonNullable<Awaited<ReturnType<typeof resolveLoyaltyContext>>> } | null> {
   const context = await resolveLoyaltyContext();
   if (!context) return null;
   const { data, error } = await getSupabaseAdmin().rpc("loyalty_overview_1054", {
     p_user: context.userId, p_workspace: context.workspaceId, p_location: context.locationId, p_scope: context.scopeId,
   });
   if (error) throw new Error("Lecture du programme indisponible.");
-  return data as LoyaltyOverview | null;
+  return data ? { overview: data as LoyaltyOverview, context } : null;
 }
 
 export async function saveLoyaltyProgram(input: LoyaltyProgramInput, programId: string | null): Promise<string | null> {

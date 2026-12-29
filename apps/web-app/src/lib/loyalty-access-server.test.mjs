@@ -11,6 +11,21 @@ function load(path, dependencies, env) {
  vm.runInNewContext(source,{module:mod,exports:mod.exports,Request,Response,URL,console,process:{env},Error,TypeError,require:name=>dependencies[name] ?? (name.startsWith('@/') || name==='server-only'?{}:require(name))});
  return mod.exports;
 }
+test('la projection et le lien de partage utilisent le même contexte marchand vérifié',async()=>{
+ let calls=0, parameters;
+ const first={userId:'owner',workspaceId:'workspace-a',locationId:'site-a',scopeId:'scope-a'};
+ const second={userId:'owner',workspaceId:'workspace-b',locationId:'site-b',scopeId:'scope-b'};
+ const repository=load('./loyalty-repository.ts',{
+  '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>++calls===1?first:second},
+  '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(_name,input)=>{parameters=input;return {data:{programs:[],locations:[]},error:null};}})},
+ },{});
+ const result=await repository.loyaltyOverview();
+ assert.equal(calls,1);
+ assert.equal(result.context.scopeId,'scope-a');
+ assert.equal(parameters.p_scope,result.context.scopeId);
+ assert.equal(parameters.p_workspace,result.context.workspaceId);
+ assert.equal(parameters.p_location,result.context.locationId);
+});
 test('le dépôt utilise le flag et les preuves serveur à chaque requête',async()=>{
  const env={OKADO_LOYALTY_ENABLED:'true'};
  const state={role:'owner',verified:true,status:'active',workspace:'w',location:'a',calls:0,pilot:true};

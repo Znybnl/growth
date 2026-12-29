@@ -2,13 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LoyaltyProgramForm } from "@/components/merchant/loyalty-program-form";
 import { loyaltyOverview } from "@/lib/loyalty-repository";
-import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function LoyaltyPage({ searchParams }: { searchParams: Promise<{ program?: string; created?: string; new?: string }> }) {
-  const [overview, context, params] = await Promise.all([loyaltyOverview(), resolveLoyaltyContext(), searchParams]);
-  if (!overview || !context) notFound();
+  const [result, params] = await Promise.all([loyaltyOverview(), searchParams]);
+  if (!result) notFound();
+  const { overview, context } = result;
   const program = params.program ? overview.programs.find(item => item.id === params.program)
     : params.new === "1" ? undefined : overview.programs.find(item => item.active) ?? overview.programs[0];
   if (params.program && !program) notFound();
