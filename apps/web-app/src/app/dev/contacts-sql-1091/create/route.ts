@@ -10,6 +10,6 @@ export async function POST(request:Request) {
     const form=await request.formData(),email=form.get("email");
     if(typeof email!=="string"||form.getAll("email").length!==1||[...form.keys()].some(key=>key!=="email")) throw new Error("Invalid address");
     const demo=await syntheticDemo1091();await demo.add(email.trim());demo.setSearch("");
-    return Response.redirect(new URL("/dev/contacts-sql-1091",request.url),303);
-  } catch {return Response.redirect(new URL("/dev/contacts-sql-1091/new?error=1",request.url),303);}
+    return new Response(null,{status:303,headers:{Location:"/dev/contacts-sql-1091","Cache-Control":"no-store"}});
+  } catch {return new Response(null,{status:303,headers:{Location:"/dev/contacts-sql-1091/new?error=1","Cache-Control":"no-store"}});}
 }

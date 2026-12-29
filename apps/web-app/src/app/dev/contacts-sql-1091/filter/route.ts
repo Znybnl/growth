@@ -11,8 +11,7 @@ export async function POST(request:Request) {
     const form=await request.formData(),values=new URLSearchParams();
     for(const [key,value] of form){if(typeof value!=="string"||values.has(key))throw new Error("Invalid form");values.append(key,value);}
     const query=parseContactsQuery(values),demo=await syntheticDemo1091();demo.setSearch(query.q);
-    const target=new URL("/dev/contacts-sql-1091",request.url);
-    target.search=new URLSearchParams({source:query.source,marketing:query.marketing,sort:query.sort}).toString();
-    return Response.redirect(target,303);
+    const queryString=new URLSearchParams({source:query.source,marketing:query.marketing,sort:query.sort}).toString();
+    return new Response(null,{status:303,headers:{Location:`/dev/contacts-sql-1091?${queryString}`,"Cache-Control":"no-store"}});
   } catch {return new Response("Recherche indisponible",{status:400,headers:{"Cache-Control":"no-store"}});}
 }

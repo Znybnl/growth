@@ -21,7 +21,7 @@ export async function syntheticDemo1091():Promise<SyntheticDemo> {
   if(!sessions.has(id)){
     // Never evict another active browser's synthetic data to make room.
     for(const [key,entry] of sessions) if(Date.now()-entry.touched>8*60*60*1000){sessions.delete(key);void entry.demo.then((d:SyntheticDemo)=>d.close()).catch(()=>{});}
-    if(sessions.size>=4) throw new Error("Synthetic session capacity reached");
+    if(sessions.size>=6) throw new Error("Synthetic session capacity reached");
     const cwd=process.cwd();
     const app=existsSync(resolve(cwd,"scripts/contacts-pglite-demo-1091.mjs"))?cwd:resolve(cwd,"apps/web-app");
     const script=resolve(app,"scripts/contacts-pglite-demo-1091.mjs");

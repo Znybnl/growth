@@ -11,11 +11,16 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   const unexpected:string[]=[];
   await page.route(/\/api\/(auth\/signout|merchant\/email-alerts)/,route=>{unexpected.push(new URL(route.request().url()).pathname);return route.abort();});
   await page.goto("/dev/contacts-sql-1091");
+  // A change from 127.0.0.1 to localhost loses both the consent choice and
+  // the synthetic session cookie, even though both hosts reach this server.
+  await expect.poll(()=>new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
+  await expect.poll(async()=> (await context.cookies()).some(cookie=>cookie.name==="okado_analytics_consent" && decodeURIComponent(cookie.value).includes('"choice":"rejected"'))).toBe(true);
   await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
   await expect(page.getByText(/base PGlite temporaire/)).toBeVisible();
   await expect(page.getByRole("heading",{name:"Contacts",exact:true})).toBeVisible();
   await page.getByLabel("Recherche").fill("");
   await page.getByRole("button",{name:"Filtrer"}).click();
+  await expect.poll(()=>new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
   await expect(page.locator("#merchant-navigation")).toHaveAttribute("inert","");
   await captureVisualAt1280(page,info,"contacts-sql-liste");
   await captureVisualAt1280(page,info,"contacts-sql-liste",600);
@@ -31,10 +36,13 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   await page.getByLabel("Recherche").fill("Jean-Pierre");
   await page.getByRole("button",{name:"Filtrer"}).click();
   await expect(page).not.toHaveURL(/Jean-Pierre/);
-  await expect(page.getByRole("link",{name:"Jean",exact:true})).toBeVisible();
-  await page.getByRole("link",{name:"Jean",exact:true}).click();
+  const jean=page.getByRole("table").getByRole("link",{name:"Jean",exact:true});
+  await expect(jean).toBeVisible();
+  await jean.click();
   await expect(page.getByText("Prénom renseigné : Jean-Pierre")).toBeVisible();
-  await expect(page).not.toHaveURL(/person|a1|a2/);
+  const detailUrl=new URL(page.url());
+  expect(detailUrl.pathname).toMatch(/^\/dev\/contacts-sql-1091\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  expect(detailUrl.href).not.toContain("person@example.test");
   await captureVisualAt1280(page,info,"contacts-sql-fiche");
   await captureVisualAt1280(page,info,"contacts-sql-fiche",600);
   await page.setViewportSize({width:390,height:844});await page.waitForTimeout(500);await assertNoPageOverflow(page);
@@ -47,6 +55,7 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   await page.getByLabel("Adresse e-mail").fill(email);
   await page.getByRole("button",{name:"Ajouter le contact"}).click();
   await expect(page).toHaveURL(/\/dev\/contacts-sql-1091$/);
+  await expect.poll(()=>new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
   await page.reload();
   await page.getByLabel("Recherche").fill(email);
   await page.getByRole("button",{name:"Filtrer"}).click();
