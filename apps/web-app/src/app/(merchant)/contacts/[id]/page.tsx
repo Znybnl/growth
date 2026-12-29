@@ -7,6 +7,7 @@ import { ContactsUnifiedDetail } from "@/components/merchant/contacts-unified-de
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 import { readContactsAnchor } from "@/lib/contacts-private-state-server";
 import { parseContactsQuery } from "@/lib/contacts-query.mjs";
+import { readContactsLoyaltySummary } from "@/lib/contacts-loyalty-summary-server";
 
 export const dynamic = "force-dynamic";
 export default async function ContactDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{page?:string;source?:string;marketing?:string;sort?:string;back_page?:string;per_page?:string}> }) {
@@ -36,8 +37,12 @@ export default async function ContactDetail({ params, searchParams }: { params: 
       if (data.partial) return <div role="status" className="rounded border border-amber-300 bg-amber-50 p-5 text-sm">Certaines données ne sont pas accessibles. Réessayez plus tard.</div>;
       notFound();
     }
-    const canUseCheckout=process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" && Boolean(await resolveLoyaltyContext("loyalty_card_read"));
-    return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} returnParams={returnParams} />;
+    const loyaltyContext=(process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" || process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true") ? await resolveLoyaltyContext("loyalty_card_read") : null;
+    const canUseCheckout=process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" && Boolean(loyaltyContext);
+    // A visual email group may represent different people. Until a dedicated
+    // per-identity presentation exists, show loyalty only for one source.
+    const loyalty=data.rows[0].sources===1 ? await readContactsLoyaltySummary(anchor,loyaltyContext) : null;
+    return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} loyalty={loyalty} returnParams={returnParams} />;
   }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const data = await listContacts({ q: "", source: "all", marketing: "all", page: 1, perPage: 25 }, { contactId: id });

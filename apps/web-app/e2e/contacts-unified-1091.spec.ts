@@ -1,6 +1,22 @@
 import { expect,test } from "@playwright/test";
 import { assertNoPageOverflow,captureVisualAt1280,rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 
+test("@visual-1280 contacts : progression Fidélité fictive sur ordinateur et mobile",async({page,context,baseURL},info)=>{
+  await rejectAnalyticsForVisualTests(context,baseURL!);
+  await page.route(/https:\/\//,route=>route.abort());
+  await page.route("**/api/**",route=>route.fulfill({json:{}}));
+  await page.goto("/dev/contacts-unified-1091?view=detail&loyalty=true");
+  await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
+  await expect(page.getByText("Programme actif · 2 / 3 tampons")).toBeVisible();
+  await expect(page.getByText("1 récompense disponible")).toBeVisible();
+  await captureVisualAt1280(page,info,"contact-fidelite");
+  await captureVisualAt1280(page,info,"contact-fidelite",600);
+  await page.setViewportSize({width:390,height:844});await expect(page.locator("#merchant-navigation")).toBeHidden();await page.waitForTimeout(500);await assertNoPageOverflow(page);
+  await page.getByText("Programme actif · 2 / 3 tampons").scrollIntoViewIfNeeded();
+  const path=info.outputPath("contact-fidelite-mobile.png");await page.screenshot({path,fullPage:false});
+  await info.attach("Fidélité fictive — mobile",{path,contentType:"image/png"});
+});
+
 test("@visual-1280 contacts unifiés : états, recherche et vues adaptées",async({page,context,baseURL},info)=>{
   await rejectAnalyticsForVisualTests(context,baseURL!);
   await page.route(/https:\/\//,route=>route.abort());

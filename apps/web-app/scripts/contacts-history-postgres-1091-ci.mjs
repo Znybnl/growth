@@ -250,6 +250,50 @@ try {
       explainExecutionMs:plan['Execution Time'],explainPlanningMs:plan['Planning Time'],
       nodes:nodes.sort((a,b)=>b.elapsedMs-a.elapsedMs).slice(0,8)}));
   }
+  // Isolated two-connection test for the actual summary SQL. The access and
+  // restriction adapters below are synthetic; their production counterparts
+  // have separate checkout and restriction concurrency coverage.
+  assert.equal((await query("select to_regnamespace('auth') is null and to_regclass('public.loyalty_programs_1051') is null ok")).rows[0].ok,true);
+  await query(`create schema auth;create table auth.users(id uuid primary key,raw_app_meta_data jsonb);
+    create table merchant_team_auth_links(auth_user_id uuid,merchant_user_id text);
+    create table loyalty_identity_contacts_1058(workspace_id text,scope_id uuid,identity_id uuid,contact_id uuid);
+    create table loyalty_programs_1051(id uuid primary key,workspace_id text,scope_id uuid,active boolean,threshold int,reward_terms jsonb);
+    create table loyalty_program_sites_1051(workspace_id text,scope_id uuid,program_id uuid,location_id text,selected boolean);
+    create table loyalty_cycles_1051(id uuid,workspace_id text,scope_id uuid,program_id uuid,contact_id uuid,threshold int,reward_terms jsonb,completed_at timestamptz);
+    create table loyalty_stamps_1051(workspace_id text,scope_id uuid,program_id uuid,contact_id uuid,cycle_id uuid);
+    create table loyalty_rewards_1051(id uuid,workspace_id text,scope_id uuid,program_id uuid,contact_id uuid);
+    create table loyalty_reward_redemptions_1062(reward_id uuid);
+    create table contacts_test_access(allowed boolean,restricted boolean);insert into contacts_test_access values(true,false);
+    create function public.loyalty_checkout_access_1062(text,text,text,uuid) returns boolean language plpgsql as $$
+      declare ok boolean;begin select allowed into ok from contacts_test_access for share;return ok and $1='merchant-a' and $2='wa' and $3='site-a';end $$;
+    create function public.loyalty_identity_restricted_1066(text,uuid,uuid) returns boolean language sql as $$select restricted from contacts_test_access$$;
+    insert into auth.users values ('00000000-0000-4000-8000-000000000001','{"merchant_user_id":"merchant-a"}');
+    insert into crm_contacts(id,workspace_id,scope_id,source,created_at) values
+      ('00000000-0000-4000-8000-000000000002','wa','00000000-0000-4000-8000-000000000003','manual',now()),
+      ('00000000-0000-4000-8000-000000000009','wa','00000000-0000-4000-8000-000000000003','manual',now());
+    insert into loyalty_identity_contacts_1058 values ('wa','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000002');
+    insert into loyalty_programs_1051 values ('00000000-0000-4000-8000-000000000005','wa','00000000-0000-4000-8000-000000000003',true,3,'{"reward":"Récompense fictive"}');
+    insert into loyalty_program_sites_1051 values ('wa','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000005','site-a',true);
+    insert into loyalty_cycles_1051 values ('00000000-0000-4000-8000-000000000006','wa','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002',3,'{"reward":"Récompense fictive"}',null);
+    insert into loyalty_stamps_1051 select 'wa','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000006' from generate_series(1,2);
+    insert into loyalty_rewards_1051 values ('00000000-0000-4000-8000-000000000007','wa','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002');`);
+  await query(await file('supabase/migrations/20261229250000_contacts_loyalty_summary_1091.sql'));
+  const summary='select public.contacts_loyalty_summary_1091($1,$2,$3,$4) result';
+  const summaryArgs=['00000000-0000-4000-8000-000000000001','wa','site-a','00000000-0000-4000-8000-000000000002'];
+  const reader=await pool.connect(),revoker=await pool.connect();
+  try {
+    await reader.query('begin');
+    assert.deepEqual((await reader.query(summary,summaryArgs)).rows[0].result,{programs:[{active:true,threshold:3,stamps:2,reward:'Récompense fictive',availableRewards:1}]});
+    await revoker.query('begin');await revoker.query("set local lock_timeout='300ms'");
+    await assert.rejects(()=>revoker.query('update contacts_test_access set allowed=false'),{code:'55P03'});
+    await revoker.query('rollback');await reader.query('commit');
+    const unlinked=[...summaryArgs];unlinked[3]='00000000-0000-4000-8000-000000000009';
+    assert.equal((await reader.query(summary,unlinked)).rows[0].result,null);
+    await revoker.query('update contacts_test_access set restricted=true');assert.equal((await reader.query(summary,summaryArgs)).rows[0].result,null);
+    await revoker.query('update contacts_test_access set restricted=false,allowed=false');assert.equal((await reader.query(summary,summaryArgs)).rows[0].result,null);
+    await reader.query('set role anon');await assert.rejects(()=>reader.query(summary,summaryArgs),{code:'42501'});await reader.query('reset role');
+  } finally {reader.release();revoker.release();}
+  await query(await file('supabase/rollback/20261229250000_contacts_loyalty_summary_1091.sql'));
   await query(await file('supabase/rollback/20261229190000_contacts_history_read_1091.sql'));
   assert.equal((await query("select to_regprocedure('public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean,text,text,text,text)') is null ok")).rows[0].ok,true);
   console.log('Synthetic PostgreSQL Contacts checks completed.');
