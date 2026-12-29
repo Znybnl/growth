@@ -1,5 +1,7 @@
 # P1-03 — journal d'effacement et restauration (#1038)
 
+> Décision ultérieure du propriétaire : l'architecture à stockage indépendant présentée ci-dessous est abandonnée. Le cadrage courant et la procédure de restauration figurent dans [p103-single-database-recovery.md](p103-single-database-recovery.md). Le contenu historique ci-dessous décrit les limites de #1042, non un dispositif aujourd'hui autorisé.
+
 La migration additive crée un journal PostgreSQL et une fonction privée de création d'événements séquentiels, sans lire ni modifier les leads, contacts, jeux, gains, retraits ou consentements. Elle ne modifie aucun flag et n'active aucun bridge. RLS est active ; anon/authenticated n'ont aucun droit ; service_role ne peut que lire les tables et appeler la fonction privée. Les modifications directes sont refusées. Le journal stocke des jetons opaques, jamais l'adresse ou l'identifiant source en clair ; ces jetons restent des données pseudonymisées à protéger.
 
 L'adaptateur PostgreSQL et la dérivation de jetons sont des composants serveur, sans route, worker ou connexion de production. Une clé dédiée au calcul des jetons et une clé distincte pour authentifier la borne du journal doivent être injectées par un mécanisme privé et conservées indépendamment de la sauvegarde restaurée ; elles ne figurent ni dans la migration ni dans les journaux. Le changement ou la perte d'une clé bloque la reprise : une procédure de rotation et de conservation doit être validée avant utilisation réelle.
