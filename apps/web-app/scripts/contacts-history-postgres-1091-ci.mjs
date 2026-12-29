@@ -15,9 +15,10 @@ const query = (text, values) => pool.query(text,values);
 const list = `select public.contacts_history_list_1091($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) result`;
 const params = ['user-a','wa','site-a','',1,25,true,null,'all','all','recent'];
 try {
-  const identity = await query("select current_database() name, host(inet_server_addr()) address");
+  // The runner connects through loopback, while the PostgreSQL service sees
+  // its own Docker-network address. The latter is not the connection target.
+  const identity = await query("select current_database() name");
   assert.equal(identity.rows[0].name,'okado_contacts_1091_ci');
-  assert.equal(identity.rows[0].address,'127.0.0.1');
   assert.equal((await query("select count(*)::int n from pg_tables where schemaname='public'")).rows[0].n,0);
   await query(await file('apps/web-app/src/lib/fixtures/contacts-history-1091-synthetic.sql'));
   const metrics = await file('supabase/migrations/20261211120000_pre_game_contacts_and_visits_981.sql');
