@@ -56,6 +56,28 @@ try {
     assert.equal((await service.query(list,params)).rows[0].result.authorized,false);
     await second.query("update merchant_workspace_memberships set status='active' where id='ma'");
   } finally { service.release(); second.release(); }
+  // Candidate capture stays disabled by default. This is a disposable CI
+  // database; no worker, erasure proof, or production access is exercised.
+  await query(await file('supabase/migrations/20261229210000_contacts_projection_queue_1091.sql'));
+  await query("insert into leads(id,campaign_id,first_name,email,created_at,status) values ('queue-1091','game-a','Fictif','queue@example.test',now(),'lost')");
+  assert.equal((await query('select count(*)::int n from contacts_projection_pending_1091')).rows[0].n,0);
+  await query('update contacts_projection_capture_1091 set enabled=true');
+  const queueFirst=await pool.connect(),queueSecond=await pool.connect();
+  try {
+    await queueFirst.query('begin');
+    await queueFirst.query("update leads set first_name='Modification fictive' where id='queue-1091'");
+    await queueSecond.query('begin'); await queueSecond.query("set local lock_timeout='300ms'");
+    await assert.rejects(()=>queueSecond.query("update leads set first_name='Concurrent' where id='queue-1091'"),{code:'55P03'});
+    await queueSecond.query('rollback'); await queueFirst.query('rollback');
+    await queueSecond.query("update leads set first_name='Validé' where id='queue-1091'");
+    const queued=(await queueSecond.query("select revision::int r from contacts_projection_pending_1091 where lead_id='queue-1091' and campaign_id='game-a'")).rows[0];
+    assert.equal(queued.r,1);
+    assert.equal((await queueSecond.query("delete from contacts_projection_pending_1091 where lead_id='queue-1091' and revision=0 returning lead_id")).rowCount,0);
+  } finally {queueFirst.release();queueSecond.release();}
+  await query("delete from leads where id='queue-1091'");
+  await query('update contacts_projection_capture_1091 set enabled=false');
+  await query('delete from contacts_projection_pending_1091');
+  await query(await file('supabase/rollback/20261229210000_contacts_projection_queue_1091.sql'));
   // Isolated prototype only: no game trigger, production reader or real
   // erasure witness is wired. Exercise replay and locking on real PostgreSQL.
   await query(await file('apps/web-app/src/lib/fixtures/contacts-hybrid-prototype-1091.sql'));
