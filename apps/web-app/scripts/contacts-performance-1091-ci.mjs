@@ -138,8 +138,10 @@ try {
     await query(await file('supabase/migrations/20261229230000_contacts_projection_lead_ingest_1091.sql'));
     const projectionMigration=await file('supabase/migrations/20261229240000_contacts_projection_reader_1091.sql');
     await query(projectionMigration);
+    await query(await file('supabase/migrations/20261229260000_contacts_projection_wake_1091.sql'));
     await query('update contacts_projection_capture_1091 set enabled=true');
     await query('create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as $$ select true $$');
+    await query("insert into contacts_projection_bootstrap_1091(workspace_id,location_id,scan_complete) values ('wa','site-a',true)");
     await query(`insert into contacts_projection_sources_1091(workspace_id,location_id,source_kind,source_id,group_key,source_revision,source_at,first_name,email,source_parent_id)
       select 'wa','site-a','lead',l.id,case when public.contacts_history_email_1091(l.email) is null then 'source:legacy:'||l.id
         else 'email:'||public.contacts_history_email_1091(l.email) end,1,l.created_at,l.first_name,l.email,l.campaign_id
@@ -180,7 +182,6 @@ try {
     const detailPlan=(await query(`explain (analyze,buffers,format json) ${projectionBody}`,['user-a','wa','site-a','',1,25])).rows[0]['QUERY PLAN'][0];
     console.log(JSON.stringify({volume,variant:'projection_candidate',operation:'liste_plan_interne',executionMs:rounded(detailPlan['Execution Time']),
       planningMs:rounded(detailPlan['Planning Time']),nodes:summarizePlan(detailPlan.Plan)}));
-    await query(await file('supabase/migrations/20261229260000_contacts_projection_wake_1091.sql'));
     const directWake=[];
     for(let i=0;i<5;i++) {
       const name=`Nom synthétique actualisé ${i}`;

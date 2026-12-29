@@ -9,8 +9,13 @@ select to_regclass('public.campaign_events') is not null and to_regclass('public
     ('contacts_projection_pending_1091','lead_id'),('contacts_projection_pending_1091','campaign_id'),('contacts_projection_pending_1091','priority')) expected(t,c)
     where not exists(select 1 from information_schema.columns x where x.table_schema='public' and x.table_name=expected.t and x.column_name=expected.c)) as columns_present,
   to_regclass('public.contacts_projection_event_session_1091') is null
+    and to_regprocedure('public.contacts_projection_enqueue_event_sources_1091(text,text,text)') is null
     and to_regprocedure('public.contacts_projection_capture_event_1091()') is null
-    and to_regprocedure('public.contacts_projection_capture_archive_1091()') is null as objects_absent,
+    and to_regprocedure('public.contacts_projection_enqueue_archived_source_1091(text)') is null
+    and to_regprocedure('public.contacts_projection_capture_archive_1091()') is null
+    and not exists(select 1 from pg_trigger where not tgisinternal and
+      ((tgrelid=to_regclass('public.campaign_events') and tgname='contacts_projection_capture_event_1091')
+        or (tgrelid=to_regclass('public.archived_leads') and tgname='contacts_projection_capture_archive_1091'))) as objects_absent,
   exists(select 1 from information_schema.columns where table_schema='public' and table_name='campaign_events'
     and column_name='metadata' and data_type='jsonb')
     and exists(select 1 from information_schema.columns where table_schema='public' and table_name='contacts_projection_sources_1091'

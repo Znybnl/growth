@@ -6,6 +6,11 @@ set local search_path=pg_catalog,public;
 create function public.contacts_projection_readiness_1091(p_workspace text,p_location text)
 returns boolean language sql stable set search_path=pg_catalog as $$ select false $$;
 revoke all on function public.contacts_projection_readiness_1091(text,text) from public,anon,authenticated,service_role;
+-- The wake migration installs the actual private checkpoint lookup. Until
+-- then even a test readiness adapter cannot expose an unfinished projection.
+create function public.contacts_projection_bootstrap_complete_1091(p_workspace text,p_location text)
+returns boolean language sql stable set search_path=pg_catalog as $$ select false $$;
+revoke all on function public.contacts_projection_bootstrap_complete_1091(text,text) from public,anon,authenticated,service_role;
 
 -- First indexed-list slice: game contacts only, marked partial. Detail, CRM,
 -- loyalty and export remain on their existing independent paths.
@@ -22,6 +27,7 @@ with permitted as materialized (
 ), ready as materialized (
   select case when exists(select 1 from permitted)
     and public.contacts_projection_readiness_1091(p_workspace,p_location) is true
+    and public.contacts_projection_bootstrap_complete_1091(p_workspace,p_location) is true
     and coalesce((select enabled from public.contacts_projection_capture_1091 where singleton),false)
     -- Until all event sources have scoped capture, any pending item closes the
     -- candidate. This is conservative and must not be presented as complete.
@@ -29,13 +35,17 @@ with permitted as materialized (
   then not exists(select 1 from public.contacts_projection_sources_1091 s
       where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind<>'lead')
     and not exists (
-      select s.source_id,s.source_parent_id,s.first_name,s.email,s.source_at
+      with valid_leads as materialized (
+        select l.id::text as id,l.campaign_id::text as campaign_id,l.first_name,l.email,l.created_at
+        from public.leads l join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
+        where not exists(select 1 from public.archived_leads a where a.id=l.id)
+      )
+      select 1
       from public.contacts_projection_sources_1091 s
+      left join valid_leads l on l.id=s.source_id
       where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind='lead'
-      except
-      select l.id::text,l.campaign_id::text,l.first_name,l.email,l.created_at
-      from public.leads l join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
-      where not exists(select 1 from public.archived_leads a where a.id=l.id)
+        and (l.id is null or l.campaign_id is distinct from s.source_parent_id or l.first_name is distinct from s.first_name
+          or l.email is distinct from s.email or l.created_at is distinct from s.source_at)
     ) else false end as ok
 ), selected as materialized (
   select g.* from public.contacts_projection_groups_1091 g cross join ready

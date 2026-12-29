@@ -9,6 +9,17 @@ create table public.contacts_projection_bootstrap_1091 (
 );
 alter table public.contacts_projection_bootstrap_1091 enable row level security;
 revoke all on public.contacts_projection_bootstrap_1091 from public,anon,authenticated,service_role;
+create or replace function public.contacts_projection_bootstrap_complete_1091(p_workspace text,p_location text)
+returns boolean language sql stable set search_path=pg_catalog,public as $$
+  select exists(select 1 from public.contacts_projection_bootstrap_1091 b
+    where b.workspace_id=p_workspace and b.location_id=p_location and b.scan_complete)
+$$;
+revoke all on function public.contacts_projection_bootstrap_complete_1091(text,text) from public,anon,authenticated,service_role;
+-- Fail-closed reader still checks sources. The subsequent reconciliation
+-- migration replaces this private no-op with the bounded authoritative scan.
+create function public.contacts_projection_reconcile_1091(p_location text,p_limit integer)
+returns integer language sql stable set search_path=pg_catalog as $$ select 0 $$;
+revoke all on function public.contacts_projection_reconcile_1091(text,integer) from public,anon,authenticated,service_role;
 
 -- Service-only bounded wake. Its checkpoint and queue consumption commit in
 -- one transaction; failed or interrupted attempts are safe to retry. It is
@@ -34,6 +45,7 @@ begin
       scan_complete=v_seeded<p_seed_limit,updated_at=clock_timestamp()
       where workspace_id=v_workspace and location_id=p_location;
   end if;
+  if v_complete or v_seeded<p_seed_limit then perform public.contacts_projection_reconcile_1091(p_location,p_seed_limit); end if;
   while v_processed<p_work_limit loop
     v_outcome:=public.contacts_projection_ingest_lead_1091();
     if v_outcome<>'processed' then exit; end if;
