@@ -1,5 +1,7 @@
 # Performance Contacts — protocole et limites
 
+À 300 000 faits, la mesure de l'ancienne requête de détail a dépassé 45 minutes sur un runner. Le banc limite maintenant une première tentative de cette ancienne requête à 30 secondes et signale explicitement un dépassement : il ne présente pas de médiane inventée. Si elle expire, le détail optimisé est comparé au résultat de référence de la même fiche avant ajout de contacts synthétiques sans lien. Un test SQL vérifie que l'ajout de ces contacts ne change pas cette fiche ; les autres volumes conservent leur comparaison directe avant/après. Le temps de l'ancienne requête à 300 000 reste inconnu au-delà de cette borne.
+
 ## Point de départ
 
 Le Quality Gate `52537194618` a rapporté, sur PostgreSQL 16 et données synthétiques, un scénario de 69 583 ms et un plan exécuté en 14 475 ms pour 10 000 participations, puis 28 384 ms et 1 420 ms pour 100 000. Le scénario additionne plusieurs lectures ; ce n'est pas le temps d'une seule page. Ces mesures uniques ne permettent pas de conclure que 100 000 lignes sont intrinsèquement plus rapides que 10 000 : les statistiques, choix de plan, caches, compilation JIT et charge du runner peuvent varier.

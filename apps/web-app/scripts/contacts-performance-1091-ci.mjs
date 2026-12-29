@@ -55,15 +55,24 @@ try {
   const consent=await file('supabase/migrations/20261220180000_crm_consent_1033.sql');
   const consentView=consent.match(/create view public\.crm_consent_preferences[\s\S]*?grant select on public\.crm_consent_preferences to service_role;/i)?.[0];
   assert.ok(view && consentView);await query(view);await query(consentView);
+  const variants=[['avant',await file('apps/web-app/src/lib/fixtures/contacts-history-1091-before.sql')],
+    ['apres',await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql')]];
+  const rollback=await file('supabase/rollback/20261229190000_contacts_history_read_1091.sql');
+  // Independent expected detail from the baseline before unrelated volume is
+  // added. This remains a correctness assertion when the large baseline is
+  // censored by the explicit query timeout below.
+  let baselineDetail;
+  if (volume===300000 && scenarioGroup==='search') {
+    await query(variants[0][1]);
+    baselineDetail=(await query(rpc,set({7:'legacy:a1'}))).rows[0];
+    await query(rollback);
+  }
   await query(`insert into leads(id,campaign_id,first_name,email,created_at,status)
     select 'bench-'||n,'game-a','Nom synthétique','synthetic-'||(n/10)||'@example.test',
       '2026-01-01'::timestamptz,'lost' from generate_series(0,$1::int-1) n`,[volume]);
   await query('analyze leads; analyze campaign_events; analyze campaigns');
   const version=(await query("select version() as version, current_setting('jit') as jit, current_setting('work_mem') as work_mem")).rows[0];
   console.log(JSON.stringify({volume,scenarioGroup,environment:version,cache:'new sessions and warm sessions; OS/shared cache not flushed',coldSessions:3,warmSamples:5}));
-  const variants=[['avant',await file('apps/web-app/src/lib/fixtures/contacts-history-1091-before.sql')],
-    ['apres',await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql')]];
-  const rollback=await file('supabase/rollback/20261229190000_contacts_history_read_1091.sql');
   const expected=new Map();
   for(const [variant,sql] of variants){
     await query(sql); const body=bodyOf(sql), allOperations=[...scenarios,['indicateurs',params]];
@@ -73,6 +82,20 @@ try {
     for(const [name,args] of operations){
       const statement=name==='indicateurs'?indicatorsSql(body):rpc;
       const cold=[],warm=[];let result;
+      if (volume===300000 && variant==='avant' && name==='detail') {
+        const client=new pg.Client(options);await client.connect();
+        try {
+          await client.query("set statement_timeout='30s'");
+          try {await client.query(statement,args);}
+          catch(error) {
+            if (error.code!=='57014') throw error;
+            expected.set(name,baselineDetail);
+            console.log(JSON.stringify({volume,variant,operation:name,timeoutMs:30000,
+              comparison:'censored; optimized detail must match baseline fixture before unrelated volume'}));
+            continue;
+          }
+        } finally {await client.end();}
+      }
       for(let i=0;i<3;i++){
         const client=new pg.Client(options);await client.connect();
         try {const start=performance.now();result=(await client.query(statement,args)).rows[0];cold.push(performance.now()-start);}

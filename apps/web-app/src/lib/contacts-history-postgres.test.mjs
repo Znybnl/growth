@@ -38,9 +38,19 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
     await db.exec(before);
     const expected=[];
     for (const args of equalityArgs) expected.push((await db.query(equalityQuery,args)).rows[0].result);
+    // Benchmark oracle: unrelated contacts must not alter this anchored
+    // detail, even when the large baseline timing is censored by timeout.
+    await db.exec('begin');
+    await db.exec("insert into leads(id,campaign_id,first_name,email,created_at,status) select 'bench-'||n,'game-a','Nom synthétique','synthetic-'||(n/10)||'@example.test','2026-01-01'::timestamptz,'lost' from generate_series(0,999) n");
+    assert.deepEqual((await db.query(equalityQuery,equalityArgs[2])).rows[0].result,expected[2]);
+    await db.exec('rollback');
     await db.exec(rollback);
     await db.exec(sql);
     for (let i=0;i<equalityArgs.length;i++) assert.deepEqual((await db.query(equalityQuery,equalityArgs[i])).rows[0].result,expected[i]);
+    await db.exec('begin');
+    await db.exec("insert into leads(id,campaign_id,first_name,email,created_at,status) select 'bench-'||n,'game-a','Nom synthétique','synthetic-'||(n/10)||'@example.test','2026-01-01'::timestamptz,'lost' from generate_series(0,999) n");
+    assert.deepEqual((await db.query(equalityQuery,equalityArgs[2])).rows[0].result,expected[2]);
+    await db.exec('rollback');
     assert.ok(Object.values((await db.query(post)).rows[0]).every(Boolean));
     const cases = [' Alice@EXAMPLE.com ', 'a+b@example.test', 'a.b@example.test', 'bad', 'x..y@example.test', 'x@-bad.test', 'x@xn--name.test', 'X@example.test'];
     for (const value of cases) {
