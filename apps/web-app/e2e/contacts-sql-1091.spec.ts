@@ -33,11 +33,13 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   await expect(page.getByText(/Page 2 sur/)).toBeVisible();
   await page.getByRole("link",{name:"Précédent"}).click();
   await expect(page.getByLabel("Source",{exact:true}).locator("option[value=loyalty]")).toHaveAttribute("disabled","");
+  await page.getByLabel("Source",{exact:true}).selectOption("game");
   await page.getByLabel("Recherche").fill("Jean-Pierre");
   await page.getByRole("button",{name:"Filtrer"}).click();
   await expect(page).not.toHaveURL(/Jean-Pierre/);
   const jean=page.getByRole("table").getByRole("link",{name:"Jean",exact:true});
   await expect(jean).toBeVisible();
+  await captureVisualAt1280(page,info,"contacts-sql-projection-jeu");
   await jean.click();
   await expect(page.getByText("Prénom renseigné : Jean-Pierre")).toBeVisible();
   const detailUrl=new URL(page.url());

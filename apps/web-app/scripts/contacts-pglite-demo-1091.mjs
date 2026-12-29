@@ -24,16 +24,36 @@ export async function createSyntheticDemo1091() {
   if (!view || !consentView) throw new Error('Synthetic fixture views missing');
   await db.exec(view);await db.exec(consentView);
   await db.exec(await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql'));
+  // These adapters deliberately exist only in this isolated synthetic database.
+  // They are not an erasure witness or authorization for production.
+  await db.exec('create or replace function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select false $$');
+  for (const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql',
+    '20261229230000_contacts_projection_lead_ingest_1091.sql','20261229240000_contacts_projection_reader_1091.sql',
+    '20261229260000_contacts_projection_wake_1091.sql','20261229270000_contacts_projection_event_capture_1091.sql',
+    '20261229280000_contacts_projection_reconcile_1091.sql']) await db.exec(await file(`supabase/migrations/${migration}`));
+  await db.exec('create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as $$ select true $$');
   await db.query('insert into customer_scopes values ($1,$2,$3)',[scope,'wa','active']);
   await db.query('insert into customer_scope_locations values ($1,$2,$3,$4,null)',[scope,'wa','site-a','2020-01-01']);
   await db.exec("insert into leads(id,campaign_id,first_name,email,created_at,status) select 'demo-'||n,'game-a','Client fictif '||n,'client'||n||'@example.test','2026-04-01'::timestamptz,'lost' from generate_series(1,35) n");
+  await db.exec("update contacts_projection_capture_1091 set enabled=true; select public.contacts_projection_tick_1091('site-a',200,50)");
   const anchors=new Map(),reverse=new Map();let search='';
   return {
     setSearch(value) { if(typeof value!=='string'||value.length>100||/[\u0000-\u001f\u007f]/u.test(value)) throw new Error('Invalid search');search=value; },
     getSearch() { return search; },
     opaque(id) { let value=reverse.get(id);if(!value){value=randomUUID();reverse.set(id,value);anchors.set(value,id);}return value; },
     anchor(id) { return anchors.get(id)??null; },
-    async read(query) { const result=(await db.query(rpc,args(query))).rows[0].result;const {loyaltyIncomplete,...safe}=result;return {...safe,partial:result.crmIncomplete||result.historicalIncomplete||loyaltyIncomplete!==false,crmAvailable:!result.crmIncomplete}; },
+    async read(query) {
+      // Only the supported game-only list uses the actual projection. Details,
+      // export, other sources and filters continue through the existing reader.
+      const projected=query.source==='game' && !query.anchor && query.perPage<=100 &&
+        (query.marketing??'all')==='all' && (query.sort??'recent')==='recent';
+      const result=projected
+        ? (await db.query('select public.contacts_projection_list_1091($1,$2,$3,$4,$5,$6) result',['user-a','wa','site-a',query.q,query.page,query.perPage])).rows[0].result
+        : (await db.query(rpc,args(query))).rows[0].result;
+      if(projected && !result.ready) throw new Error('Synthetic projection unavailable');
+      const {loyaltyIncomplete,ready,...safe}=result;
+      return {...safe,partial:result.crmIncomplete||result.historicalIncomplete||loyaltyIncomplete!==false,crmAvailable:!result.crmIncomplete};
+    },
     async add(email) {
       if(typeof email!=='string'||email.length>254||!/^[a-z0-9][a-z0-9._+\-]*@example\.test$/i.test(email)) throw new Error('Synthetic address required');
       const id=randomUUID(),point=randomUUID();

@@ -11,6 +11,15 @@ test('recette locale : accès uniquement développement, données fictives et le
   try {
     const query={q:'',page:1,perPage:25};
     const before=await demo.read(query);
+    const games=await demo.read({...query,source:'game'});
+    assert.equal(games.authorized,true);
+    assert.equal(games.partial,true);
+    assert.ok(games.total>0);
+    const oldName=await demo.read({...query,source:'game',q:'Jean-Pierre'});
+    assert.equal(oldName.total,1);
+    assert.equal(oldName.rows[0].firstName,'Jean');
+    const detail=await demo.read({...query,anchor:oldName.rows[0].id});
+    assert.ok(detail.history.length>0);
     await assert.rejects(()=>demo.add('contact@real.example'),/Synthetic address required/);
     await demo.add('ajout@example.test');
     const found=await demo.read({...query,q:'ajout@example.test'});
