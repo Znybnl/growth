@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import {PGlite} from '@electric-sql/pglite';
+import vm from 'node:vm';
+import {createRequire} from 'node:module';
+import ts from 'typescript';
 
 const file=path=>readFile(new URL(`../../../../${path}`,import.meta.url),'utf8');
 test('real lead ingestion remains private, resumable and blocked without erasure coverage',async()=>{
@@ -44,12 +47,36 @@ test('real lead ingestion remains private, resumable and blocked without erasure
     assert.equal(read.ready,true);assert.equal(read.total,1);assert.equal(read.rows[0].firstName,'Jean');
     assert.equal(read.rows[0].sources,2);assert.equal(read.rows[0].participations,2);
     assert.equal(read.crmIncomplete,true);assert.equal(read.loyaltyIncomplete,true);
+    await db.exec('set role service_role');assert.equal((await projected('user-a','wa','site-a')).total,1);await db.exec('reset role');
+    // Exercise the real server adapter against the candidate SQL, with an
+    // explicitly synthetic readiness adapter and synthetic authentication.
+    const calls=[],require=createRequire(import.meta.url),deps={
+      'server-only':{},'@/lib/billing':{assertMerchantBillingAccess:()=>{}},
+      '@/lib/auth':{getAuthenticatedSession:async()=>({workspace:{id:'wa'},activeLocationId:'site-a',user:{id:'user-a',email:'fixture@example.test'}})},
+      '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{email:'fixture@example.test',app_metadata:{merchant_user_id:'user-a'}}}})}})},
+      '@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>null},
+      '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,p)=>{calls.push(name);if(name!=='contacts_projection_list_1091')return {data:null,error:{}};
+        return {data:(await db.query('select public.contacts_projection_list_1091($1,$2,$3,$4,$5,$6) result',[p.p_user,p.p_workspace,p.p_location,p.p_query,p.p_page,p.p_limit])).rows[0].result,error:null};}})},
+    };
+    const mod={exports:{}},server=ts.transpileModule(await file('apps/web-app/src/lib/contacts-history-server.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+    vm.runInNewContext(server,{module:mod,exports:mod.exports,process:{env:{OKADO_CRM_UI_ENABLED:'true',OKADO_CONTACTS_PROJECTED_READ_ENABLED:'true'}},require:name=>deps[name]??require(name)});
+    const integrated=await mod.exports.readHistoricalContacts({q:'Jean-Pierre',page:1,perPage:25});
+    assert.equal(integrated.rows[0].firstName,'Jean');assert.equal(integrated.partial,true);assert.ok(!('ready' in integrated));assert.deepEqual(calls,['contacts_projection_list_1091']);
     assert.equal((await projected('user-a','wa','site-b')).authorized,false);
     assert.equal((await projected('user-b','wb','site-a')).total,0);
     await db.exec("update contacts_projection_capture_1091 set enabled=false; update leads set first_name='Modification non capturée' where id='a1'; update contacts_projection_capture_1091 set enabled=true");
     assert.equal((await projected('user-a','wa','site-a')).ready,false);
     await db.exec("update contacts_projection_capture_1091 set enabled=false; update leads set first_name='Jean-Pierre' where id='a1'; update contacts_projection_capture_1091 set enabled=true");
     assert.equal((await projected('user-a','wa','site-a')).ready,true);
+    await db.exec('begin');
+    await db.exec("update contacts_projection_capture_1091 set enabled=false; update leads set email='different@example.test' where id='a1'; update contacts_projection_capture_1091 set enabled=true");
+    assert.equal((await projected('user-a','wa','site-a')).ready,false);await db.exec('rollback');
+    await db.exec('begin');
+    await db.exec("update contacts_projection_capture_1091 set enabled=false; delete from leads where id='a1'; update contacts_projection_capture_1091 set enabled=true");
+    assert.equal((await projected('user-a','wa','site-a')).ready,false);await db.exec('rollback');
+    await db.exec("insert into contacts_projection_sources_1091(workspace_id,location_id,source_kind,source_id,group_key,source_revision,source_at) select workspace_id,location_id,'crm','unknown-crm',group_key,1,source_at from contacts_projection_sources_1091 where source_id='a1'");
+    assert.equal((await projected('user-a','wa','site-a')).ready,false);
+    await db.exec("delete from contacts_projection_sources_1091 where source_id='unknown-crm'");
     await db.exec("update campaigns set merchant_id='site-b' where id='game-a'");
     assert.equal((await projected('user-a','wa','site-a')).ready,false);
     await db.exec("update campaigns set merchant_id='site-a' where id='game-a'");

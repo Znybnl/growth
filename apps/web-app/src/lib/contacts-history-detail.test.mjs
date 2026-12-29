@@ -10,11 +10,12 @@ test('la fiche ne propose la caisse Fidélité que si ses contrôles existants l
   const env={OKADO_LOYALTY_CHECKOUT_ENABLED:'false'}, state={pilot:true,calls:0,sources:1,summaryCalls:0};
   const deps={
     'next/navigation':{notFound:()=>{throw new Error('NOT_FOUND');}},
-    '@/lib/contacts-history-server':{readHistoricalContacts:async()=>({rows:[{sources:state.sources}],history:[],historyTotal:0})},
+    '@/lib/contacts-history-server':{readHistoricalContacts:async()=>({rows:[{id:'fixture',sources:state.sources}],history:[],historyTotal:0})},
     '@/lib/contacts-private-state-server':{readContactsAnchor:async()=> 'legacy:fixture'},
     '@/lib/contacts-query.mjs':{parseContactsQuery:()=>({})},
     '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async capability=>{state.calls++;assert.equal(capability,'loyalty_card_read');return state.pilot?{}:null;}},
-    '@/lib/contacts-loyalty-summary-server':{readContactsLoyaltySummary:async()=>{state.summaryCalls++;return env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED==='true'?{programs:[]}:null;}},
+    '@/lib/contacts-loyalty-summary-server':{readContactsLoyaltySummary:async()=>{state.summaryCalls++;return env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED==='true'?{programs:[],events:[],timelineIncomplete:false}:null;}},
+    '@/lib/contacts-loyalty-history':{mergeContactsLoyaltyHistory:(base)=>({...base,historyTotal:42})},
     '@/components/merchant/contacts-unified-detail':{ContactsUnifiedDetail:()=>null},
     '@/lib/contacts-repository':{listContacts:async()=>null},
     '@/components/ui/workspace':{},
@@ -28,4 +29,5 @@ test('la fiche ne propose la caisse Fidélité que si ses contrôles existants l
   state.pilot=false; assert.equal((await mod.exports.default(props)).props.canUseCheckout,false);
   env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED='true';state.sources=2;
   const before=state.summaryCalls;assert.equal((await mod.exports.default(props)).props.loyalty,null);assert.equal(state.summaryCalls,before);
+  state.sources=1;state.pilot=true;const withLoyalty=await mod.exports.default(props);assert.equal(withLoyalty.props.data.historyTotal,42);
 });

@@ -8,6 +8,7 @@ import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 import { readContactsAnchor } from "@/lib/contacts-private-state-server";
 import { parseContactsQuery } from "@/lib/contacts-query.mjs";
 import { readContactsLoyaltySummary } from "@/lib/contacts-loyalty-summary-server";
+import { mergeContactsLoyaltyHistory } from "@/lib/contacts-loyalty-history";
 
 export const dynamic = "force-dynamic";
 export default async function ContactDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{page?:string;source?:string;marketing?:string;sort?:string;back_page?:string;per_page?:string}> }) {
@@ -41,7 +42,17 @@ export default async function ContactDetail({ params, searchParams }: { params: 
     const canUseCheckout=process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" && Boolean(loyaltyContext);
     // A visual email group may represent different people. Until a dedicated
     // per-identity presentation exists, show loyalty only for one source.
-    const loyalty=data.rows[0].sources===1 ? await readContactsLoyaltySummary(anchor,loyaltyContext) : null;
+    const loyaltyEligible=data.rows[0].sources===1 && loyaltyContext && process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true";
+    let fullHistory=null;
+    if (loyaltyEligible && data.historyTotal<=100) {
+      try { fullHistory=await readHistoricalContacts({q:"",page:1,perPage:100,anchor}); } catch { /* Leave the detail partial. */ }
+    }
+    const loyalty=loyaltyEligible ? await readContactsLoyaltySummary(anchor,loyaltyContext) : null;
+    if (loyalty) {
+      const merged=fullHistory?.rows[0]?.id===data.rows[0].id && fullHistory.rows[0].sources===1
+        ? mergeContactsLoyaltyHistory(fullHistory,loyalty,page,perPage) : null;
+      data=merged ? {...merged,partial:data.partial || merged.partial} : {...data,partial:true};
+    }
     return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} loyalty={loyalty} returnParams={returnParams} />;
   }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();

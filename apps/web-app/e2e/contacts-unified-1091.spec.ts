@@ -9,12 +9,18 @@ test("@visual-1280 contacts : progression Fidélité fictive sur ordinateur et m
   await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
   await expect(page.getByText("Programme actif · 2 / 3 tampons")).toBeVisible();
   await expect(page.getByText("1 récompense disponible")).toBeVisible();
+  await expect(page.getByText("Tampon ajouté")).toBeVisible();
+  await expect(page.getByText("Récompense obtenue")).toBeVisible();
+  await expect(page.getByText("Récompense utilisée")).toBeVisible();
   await captureVisualAt1280(page,info,"contact-fidelite");
   await captureVisualAt1280(page,info,"contact-fidelite",600);
   await page.setViewportSize({width:390,height:844});await expect(page.locator("#merchant-navigation")).toBeHidden();await page.waitForTimeout(500);await assertNoPageOverflow(page);
   await page.getByText("Programme actif · 2 / 3 tampons").scrollIntoViewIfNeeded();
   const path=info.outputPath("contact-fidelite-mobile.png");await page.screenshot({path,fullPage:false});
   await info.attach("Fidélité fictive — mobile",{path,contentType:"image/png"});
+  await page.getByText("Récompense utilisée").scrollIntoViewIfNeeded();
+  const history=info.outputPath("contact-fidelite-historique-mobile.png");await page.screenshot({path:history,fullPage:false});
+  await info.attach("Historique Fidélité fictif — mobile",{path:history,contentType:"image/png"});
 });
 
 test("@visual-1280 contacts unifiés : états, recherche et vues adaptées",async({page,context,baseURL},info)=>{

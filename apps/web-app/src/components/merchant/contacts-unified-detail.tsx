@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Gamepad2, Mail, ShieldCheck, UserRound } from "lucide-react";
+import { CircleCheck, Gamepad2, Mail, ShieldCheck, Stamp, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader,SectionCard } from "@/components/ui/workspace";
 import type { HistoryEvent, HistoryResult } from "@/lib/contacts-history-server";
@@ -12,10 +12,13 @@ function eventLabel(event:HistoryEvent) {
   if(event.kind==="consent") return "Préférence marketing";
   if(event.kind==="crm") return "Contact CRM";
   if(event.kind==="email") return "E-mail de gain envoyé";
+  if(event.kind==="loyalty_stamp") return "Tampon ajouté";
+  if(event.kind==="loyalty_reward") return "Récompense obtenue";
+  if(event.kind==="loyalty_redemption") return "Récompense utilisée";
   return event.contactPending?"Coordonnées collectées":"Participation enregistrée";
 }
 function EventName({event}:{event:HistoryEvent}) {
-  const Icon=event.kind==="consent"?ShieldCheck:event.kind==="crm"?UserRound:event.kind==="email"?Mail:Gamepad2;
+  const Icon=event.kind==="consent"?ShieldCheck:event.kind==="crm"?UserRound:event.kind==="email"?Mail:event.kind==="loyalty_stamp"?Stamp:event.kind==="loyalty_reward"||event.kind==="loyalty_redemption"?CircleCheck:Gamepad2;
   return <span className="inline-flex items-center gap-2"><Icon size={16} aria-hidden="true" />{eventLabel(event)}</span>;
 }
 function eventDetails(event:HistoryEvent) {
@@ -23,6 +26,7 @@ function eventDetails(event:HistoryEvent) {
 }
 function result(event:HistoryEvent) {
   if(!event.prizeLabel) return "—";
+  if(event.kind==="loyalty_reward" || event.kind==="loyalty_redemption") return <>Récompense : {event.prizeLabel}</>;
   return <>Gain : {event.prizeLabel}{event.status==="redeemed"?` · retiré${event.redeemedAt?` le ${date(event.redeemedAt)}`:""}`:event.status==="claimed"?" · à retirer":""}</>;
 }
 export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contacts",canUseCheckout=false,loyalty=null,returnParams=""}:{data:HistoryResult;id:string;page:number;perPage?:number;basePath?:string;canUseCheckout?:boolean;loyalty?:ContactsLoyaltySummary|null;returnParams?:string}) {

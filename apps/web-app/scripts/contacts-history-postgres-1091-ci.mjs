@@ -320,14 +320,16 @@ try {
     create table loyalty_programs_1051(id uuid primary key,workspace_id text,scope_id uuid,active boolean,threshold int,reward_terms jsonb);
     create table loyalty_program_sites_1051(workspace_id text,scope_id uuid,program_id uuid,location_id text,selected boolean);
     create table loyalty_cycles_1051(id uuid,workspace_id text,scope_id uuid,program_id uuid,contact_id uuid,threshold int,reward_terms jsonb,completed_at timestamptz);
-    create table loyalty_stamps_1051(workspace_id text,scope_id uuid,program_id uuid,contact_id uuid,cycle_id uuid);
-    create table loyalty_rewards_1051(id uuid,workspace_id text,scope_id uuid,program_id uuid,contact_id uuid);
-    create table loyalty_reward_redemptions_1062(reward_id uuid);
+    create table loyalty_stamps_1051(id uuid default gen_random_uuid(),workspace_id text,scope_id uuid,program_id uuid,contact_id uuid,cycle_id uuid,created_at timestamptz default now());
+    create table loyalty_rewards_1051(id uuid,workspace_id text,scope_id uuid,program_id uuid,contact_id uuid,reward_terms jsonb default '{"reward":"Récompense fictive"}',awarded_at timestamptz default now());
+    create table loyalty_reward_redemptions_1062(reward_id uuid,workspace_id text,scope_id uuid,used_at timestamptz default now());
     create table contacts_test_access(allowed boolean,restricted boolean);insert into contacts_test_access values(true,false);
     create function public.loyalty_checkout_access_1062(text,text,text,uuid) returns boolean language plpgsql as $$
-      declare ok boolean;begin select allowed into ok from contacts_test_access for share;return ok and $1='merchant-a' and $2='wa' and $3='site-a';end $$;
+      declare ok boolean;begin select allowed into ok from contacts_test_access for share;return ok and $1='user-a' and $2='wa' and $3='site-a';end $$;
     create function public.loyalty_identity_restricted_1066(text,uuid,uuid) returns boolean language sql as $$select restricted from contacts_test_access$$;
-    insert into auth.users values ('00000000-0000-4000-8000-000000000001','{"merchant_user_id":"merchant-a"}');
+    insert into auth.users values ('00000000-0000-4000-8000-000000000001','{"merchant_user_id":"user-a"}');
+    insert into customer_scopes values ('00000000-0000-4000-8000-000000000003','wa','active');
+    insert into customer_scope_locations values ('00000000-0000-4000-8000-000000000003','wa','site-a','2020-01-01',null);
     insert into crm_contacts(id,workspace_id,scope_id,source,created_at) values
       ('00000000-0000-4000-8000-000000000002','wa','00000000-0000-4000-8000-000000000003','manual',now()),
       ('00000000-0000-4000-8000-000000000009','wa','00000000-0000-4000-8000-000000000003','manual',now());
@@ -335,20 +337,30 @@ try {
     insert into loyalty_programs_1051 values ('00000000-0000-4000-8000-000000000005','wa','00000000-0000-4000-8000-000000000003',true,3,'{"reward":"Récompense fictive"}');
     insert into loyalty_program_sites_1051 values ('wa','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000005','site-a',true);
     insert into loyalty_cycles_1051 values ('00000000-0000-4000-8000-000000000006','wa','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002',3,'{"reward":"Récompense fictive"}',null);
-    insert into loyalty_stamps_1051 select 'wa','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000006' from generate_series(1,2);
-    insert into loyalty_rewards_1051 values ('00000000-0000-4000-8000-000000000007','wa','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002');`);
+    insert into loyalty_stamps_1051(workspace_id,scope_id,program_id,contact_id,cycle_id) select 'wa','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000006' from generate_series(1,2);
+    insert into loyalty_rewards_1051(id,workspace_id,scope_id,program_id,contact_id) values ('00000000-0000-4000-8000-000000000007','wa','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002');`);
   await query(await file('supabase/migrations/20261229250000_contacts_loyalty_summary_1091.sql'));
-  const summary='select public.contacts_loyalty_summary_1091($1,$2,$3,$4) result';
-  const summaryArgs=['00000000-0000-4000-8000-000000000001','wa','site-a','00000000-0000-4000-8000-000000000002'];
+  const summary='select public.contacts_loyalty_summary_1091($1,$2,$3,$4,$5) result';
+  const summaryArgs=['00000000-0000-4000-8000-000000000001','wa','site-a','00000000-0000-4000-8000-000000000002',null];
   const reader=await pool.connect(),revoker=await pool.connect();
   try {
     await reader.query('begin');
-    assert.deepEqual((await reader.query(summary,summaryArgs)).rows[0].result,{programs:[{active:true,threshold:3,stamps:2,reward:'Récompense fictive',availableRewards:1}]});
+    const loyalty=(await reader.query(summary,summaryArgs)).rows[0].result;
+    assert.deepEqual(loyalty.programs,[{active:true,threshold:3,stamps:2,reward:'Récompense fictive',availableRewards:1}]);
+    assert.equal(loyalty.timelineIncomplete,false);assert.equal(loyalty.events.length,3);
     await revoker.query('begin');await revoker.query("set local lock_timeout='300ms'");
     await assert.rejects(()=>revoker.query('update contacts_test_access set allowed=false'),{code:'55P03'});
     await revoker.query('rollback');await reader.query('commit');
+    await revoker.query("insert into loyalty_reward_redemptions_1062(reward_id,workspace_id,scope_id) values ('00000000-0000-4000-8000-000000000007','wa','00000000-0000-4000-8000-000000000003')");
+    const redeemed=(await reader.query(summary,summaryArgs)).rows[0].result;
+    assert.equal(redeemed.programs[0].availableRewards,0);assert.equal(redeemed.events.filter(event=>event.kind==='loyalty_redemption').length,1);
+    await revoker.query('delete from loyalty_reward_redemptions_1062');
     const unlinked=[...summaryArgs];unlinked[3]='00000000-0000-4000-8000-000000000009';
     assert.equal((await reader.query(summary,unlinked)).rows[0].result,null);
+    await revoker.query("insert into crm_contact_points values ('00000000-0000-4000-8000-000000000010','wa','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000002','email','person@example.test')");
+    const sharedAddress=[...summaryArgs];sharedAddress[4]='00000000-0000-4000-8000-000000000010';
+    assert.equal((await reader.query(summary,sharedAddress)).rows[0].result,null);
+    await revoker.query("delete from crm_contact_points where id='00000000-0000-4000-8000-000000000010'");
     await revoker.query('update contacts_test_access set restricted=true');assert.equal((await reader.query(summary,summaryArgs)).rows[0].result,null);
     await revoker.query('update contacts_test_access set restricted=false,allowed=false');assert.equal((await reader.query(summary,summaryArgs)).rows[0].result,null);
     await reader.query('set role anon');await assert.rejects(()=>reader.query(summary,summaryArgs),{code:'42501'});await reader.query('reset role');

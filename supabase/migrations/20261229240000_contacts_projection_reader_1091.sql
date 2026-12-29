@@ -20,25 +20,23 @@ with permitted as materialized (
     and p_page between 1 and 99999 and p_limit between 1 and 100 and length(coalesce(p_query,''))<=100
   for share of m,l,ml
 ), ready as materialized (
-  select exists(select 1 from permitted)
+  select case when exists(select 1 from permitted)
     and public.contacts_projection_readiness_1091(p_workspace,p_location) is true
     and coalesce((select enabled from public.contacts_projection_capture_1091 where singleton),false)
     -- Until all event sources have scoped capture, any pending item closes the
     -- candidate. This is conservative and must not be presented as complete.
     and not exists(select 1 from public.contacts_projection_pending_1091)
-    and not exists(select 1 from public.contacts_projection_sources_1091 s
+  then not exists(select 1 from public.contacts_projection_sources_1091 s
       where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind<>'lead')
     and not exists (
-      select 1 from public.contacts_projection_sources_1091 s
+      select s.source_id,s.source_parent_id,s.first_name,s.email,s.source_at
+      from public.contacts_projection_sources_1091 s
       where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind='lead'
-        and not exists (
-          select 1 from public.leads l join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
-          where l.id::text=s.source_id and l.campaign_id::text is not distinct from s.source_parent_id
-            and l.first_name is not distinct from s.first_name and l.email is not distinct from s.email
-            and l.created_at is not distinct from s.source_at
-            and not exists(select 1 from public.archived_leads a where a.id=l.id)
-        )
-    ) as ok
+      except
+      select l.id::text,l.campaign_id::text,l.first_name,l.email,l.created_at
+      from public.leads l join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
+      where not exists(select 1 from public.archived_leads a where a.id=l.id)
+    ) else false end as ok
 ), selected as materialized (
   select g.* from public.contacts_projection_groups_1091 g cross join ready
   where ready.ok and g.workspace_id=p_workspace and g.location_id=p_location
