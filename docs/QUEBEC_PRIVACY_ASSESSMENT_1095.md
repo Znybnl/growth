@@ -1,6 +1,6 @@
 # Évaluation et preuves de confidentialité au Québec — #1095
 
-État au 29 décembre 2026. Cette évaluation porte sur les établissements
+État au 29 décembre 2026, après vérification des accès fournisseurs. Cette évaluation porte sur les établissements
 québécois, leurs jeux configurés pour le Canada et les traitements propres
 d’Okado qui leur sont liés. Elle documente les transferts identifiés et les
 preuves disponibles. La conclusion de protection adéquate reste en attente.
@@ -40,7 +40,7 @@ professionnels. [Export CSV](../apps/web-app/src/lib/contacts-export.mjs)
 | Supabase | Serveur Okado → base et authentification. Pour le jeu, campagne, identifiant de visite et de participation, prénom et courriel selon le parcours, choix de prospection, résultat et retrait. Pour le compte, identité professionnelle, établissement et droits d’accès. Les supports de jeu peuvent utiliser le stockage d’objets. [Route de collecte](../apps/web-app/src/app/api/public/contact/route.ts) | Projet de production vérifié par l’API. Supabase indique que la base, Auth, le stockage et les sauvegardes résident dans la région primaire choisie. Le support et le CDN peuvent intervenir hors de cette région. [Localisation](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq) · [Sauvegardes](https://supabase.com/docs/guides/platform/backups) | Région primaire et durée effective des sauvegardes du projet non exposées par la lecture API disponible. Les seuils SQL testés sur des données fictives ne prouvent pas la purge réelle. |
 | Resend | Serveur Okado → Resend → boîte du joueur. Pour le gain, prénom et adresse du destinataire, nom du jeu et de l’établissement, lot, lien de retrait et conditions applicables. Resend sert aussi à des communications de service liées au compte. [Composition du courriel](../apps/web-app/src/lib/reward-email.ts) | Resend annonce le stockage aux **États-Unis** du contenu et des journaux. Fenêtre standard de **30 jours** pour les e-mails et les traces des offres Free, Pro et Scale. La région d’envoi du domaine peut être différente. Resend indique que son accord standard s’applique à tous les comptes. [Localisation, rétention et accord](https://resend.com/security/gdpr/) | Offre du compte, éventuelles conditions particulières et accès de support non vérifiés. |
 | Stripe | Serveur Okado → Checkout Stripe, puis Stripe → webhook Okado. Le flux porte sur le marchand et l’abonnement. Checkout reçoit notamment la référence du compte et du tarif. Les coordonnées de facturation et les données de carte sont saisies chez Stripe. [Route Checkout](../apps/web-app/src/app/api/stripe/checkout-session/route.ts) | Stripe annonce le transfert des renseignements des résidents canadiens vers des centres de données aux **États-Unis**. Stripe traite certaines données sur instruction et certaines pour ses propres fins, dont la prévention de la fraude. [Politique de confidentialité, section Canada](https://stripe.com/privacy) · [Accord de traitement](https://stripe.com/legal/dpa) | Destinations complémentaires et conservation propres au compte à confirmer. Ce flux ne transporte pas la liste des joueurs. |
-| Brevo | Serveur Okado → Brevo pour la gestion de ses comptes professionnels. Adresse professionnelle, nom et prénom, jalons de l’inscription, de l’abonnement et de l’activité marchande, selon les réglages. Le code de ce flux prend les contacts des comptes marchands. [Intégration Brevo](../apps/web-app/src/lib/brevo.ts) | Brevo indique des bases hébergées dans l’**Union européenne** et un hébergement principal OVH en **France et Allemagne**. [Hébergement](https://help.brevo.com/hc/en-us/articles/360001005510-Data-storage-location) | Listes, automatisations, rétention et éventuels accès de support du compte non confirmés par le connecteur. |
+| Brevo | Serveur Okado → Brevo pour la gestion de ses comptes professionnels. Adresse professionnelle, nom et prénom, jalons de l’inscription, de l’abonnement et de l’activité marchande, selon les réglages. Le code de ce flux prend les contacts des comptes marchands. [Intégration Brevo](../apps/web-app/src/lib/brevo.ts) | Brevo indique des bases hébergées dans l’**Union européenne** et un hébergement principal OVH en **France et Allemagne**. [Hébergement](https://help.brevo.com/hc/en-us/articles/360001005510-Data-storage-location) | La liste marchands configurée est accessible via l’API du compte. Les scénarios actifs, la rétention et les accès de support restent à vérifier. |
 | PostHog | Navigation et serveur Okado → PostHog. Mesure cookieless sur pages autorisées, mesure complémentaire après accord et événements produit du jeu associés à l’identifiant du jeu. La capture serveur est soumise au choix de mesure. Le profil marchand peut inclure son courriel selon ce choix. Le prénom et le courriel des joueurs ne figurent pas dans ces événements. [Capture serveur](../apps/web-app/src/lib/product-analytics.ts) | Projet Okado **EU** confirmé. PostHog situe son hébergement Cloud EU à **Francfort, Allemagne**. [Registre du projet](DATA_PROCESSING_REGISTER.md#fournisseurs--preuves-à-réunir) · [Stockage](https://posthog.com/docs/privacy/data-storage) | La rétention des événements et journaux et les accès de support effectifs restent à confirmer. La durée du replay ne prouve pas celle des événements. |
 | Établissement | Okado → établissement suivant les droits d’accès, en consultation ou CSV. Les usages et transferts ultérieurs du fichier dépendent des outils choisis par l’établissement. | Saisie du choix dans Okado et contenu du CSV vérifiables. [Route d’export](../apps/web-app/src/app/(merchant)/contacts/export/route.ts) | L’établissement maîtrise ses imports, destinataires et envois. |
 
@@ -58,6 +58,51 @@ confirmées figurent dans le tableau. La conclusion de protection adéquate
 reste ouverte pour les transferts sans preuve suffisante. Les pièces applicables
 sont conservées dans le dossier privé avec leur date, leur portée et leur version.
 [CAI — Guide de l’évaluation](https://www.cai.gouv.qc.ca/uploads/pdfs/CAI_GU_EFVP.pdf)
+
+## Preuves de compte relevées le 29 décembre 2026
+
+| Contrôle en lecture seule | Résultat observé | Ce que couvre la preuve |
+| --- | --- | --- |
+| Supabase Production | Le compte de service lit le schéma des réglages de jeux et des contacts avec une limite de zéro ligne. La lecture anonyme des contacts est refusée par PostgreSQL. | Présence des champs attendus et restriction d’accès anonyme. La région primaire, l’état de la sauvegarde et sa rétention se vérifient dans la console du projet ou via l’API de gestion, qui demande un accès distinct. |
+| Brevo | L’API du compte répond et confirme l’offre gratuite, la fonction d’automatisation activée et l’accès à la liste utilisée par l’intégration des comptes marchands. | Capacité de l’intégration B2B. Le réglage global ne précise ni quels scénarios sont actifs ni la rétention du compte. Aucun contact ni contenu d’envoi n’a été lu. |
+| PostHog | L’API européenne confirme le projet Okado. Elle affiche 30 jours pour les enregistrements de session et expose des valeurs de projet permettant l’autocapture des exceptions, des signaux de performance et de la console. L’application désactive explicitement la capture des exceptions, de la performance et des enregistrements dans ses flux de mesure documentés. | Réglages du projet et limitations définies dans l’application. Les 30 jours concernent les enregistrements. La réponse ne fournit ni la rétention des événements ou journaux ni la preuve du périmètre des autres intégrations. Confirmer les réglages effectifs du flux et la rétention dans les paramètres du projet. |
+| Resend | L’accès disponible refuse la consultation des domaines. La documentation fournisseur confirme le stockage aux États-Unis, le délai de 30 jours pour les offres standard et la présence d’un DPA standard par compte. | Les conditions standard sont sourcées. Le plan du compte, la région d’envoi et l’exemplaire applicable sont à relever dans le compte Okado. |
+| Stripe | La clé du workspace est en mode test. Le DPA et la politique Stripe décrivent les traitements et destinations possibles pour les résidents canadiens. | L’accord de l’entité qui facture en production, sa version et la rétention par finalité ne sont pas prouvés par un accès test. |
+
+Les vérifications portent sur la configuration et le schéma. Elles n’ont lu
+aucun dossier joueur, modifié aucun compte et déclenché aucun envoi.
+
+Pour compléter les éléments privés, relever en priorité la région primaire du
+projet et le type et la durée de ses sauvegardes Supabase, puis la durée de
+conservation des événements et journaux dans PostHog. Vérifier les scénarios
+Brevo réellement actifs pour les comptes professionnels, le plan Resend et la
+version des accords qui s’appliquent aux comptes concernés. Pour chaque pièce,
+consigner hors du dépôt sa date et son périmètre. Reporter dans ce dossier
+uniquement un constat non sensible et la référence de la pièce. La conclusion
+sur les transferts visés reste en attente des preuves manquantes.
+
+[Supabase — API de gestion](https://supabase.com/docs/reference/api/introduction)
+· [PostHog — Rétention par projet](https://posthog.com/docs/settings/projects)
+· [Resend — DPA et rétention](https://resend.com/security/gdpr/)
+
+## Vérifications sur données fictives
+
+Recette rejouée le 29 décembre 2026 sur la révision applicative `e8285b5`
+de la [PR #1103](https://github.com/Znybnl/growth/pull/1103). Les tests utilisent
+une base synthétique ou interceptent les appels applicatifs.
+
+| Contrôle | Résultat et portée |
+| --- | --- |
+| `test:contacts` | 16 contrôles réussis. Les routes et la couche SQL des contacts appliquent les droits et le rattachement au bon établissement avec des comptes fictifs, y compris à l’export. Le CSV limite les champs exposés. |
+| `test:participations` et `test:canadian-contest` | 17 contrôles réussis. Le formulaire avant jeu accepte le refus, la preuve d’accord reste absente, et le gain est rattaché à la fiche. Le règlement projette uniquement le contact public déclaré pour le jeu. |
+| `test:analytics-privacy` et `test:analytics-consent` | 15 contrôles réussis. Refus des propriétés identifiant le joueur, le retrait ou l’e-mail de gain. Contrôles sur le choix de mesure, dont le refus et le retrait, avec envois interceptés. |
+| Playwright ciblé, Chrome | 5 scénarios réussis. Le jeu canadien affiche les avis avant et après le gain. La roue et le ticket publics sont vérifiés avec collecte avant le jeu et après le gain, avec parcours jusqu’à la confirmation et au QR de retrait dans les fixtures. |
+
+Ces preuves complètent les exercices ci-dessous. La remise d’une réponse par le
+responsable de l’établissement et la réception à sa boîte déclarée se vérifient
+sur le jeu qu’il prépare avec une demande fictive. Pour l’exercice incident, le
+compte rendu demeure un exercice sur table et peut être repris par le contact
+désigné avec une fiche de registre fictive.
 
 ## Exercices sur données fictives
 
