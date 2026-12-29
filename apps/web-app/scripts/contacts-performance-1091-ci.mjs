@@ -6,7 +6,7 @@ import pg from 'pg';
 const volume=Number(process.env.CONTACTS_BENCH_VOLUME);
 if (process.env.GITHUB_ACTIONS!=='true' || process.env.OKADO_CONTACTS_CI!=='true' ||
     process.env.PGHOST!=='127.0.0.1' || process.env.PGDATABASE!=='okado_contacts_benchmark_ci' ||
-    ![1000,10000,100000].includes(volume)) throw new Error('Dedicated synthetic CI benchmark required');
+    ![1000,10000,100000,300000].includes(volume)) throw new Error('Dedicated synthetic CI benchmark required');
 const options={host:'127.0.0.1',port:Number(process.env.PGPORT),user:process.env.PGUSER,
   password:process.env.PGPASSWORD,database:process.env.PGDATABASE};
 const pool=new pg.Pool({...options,max:2});

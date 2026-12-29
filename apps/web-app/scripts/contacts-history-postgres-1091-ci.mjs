@@ -56,6 +56,38 @@ try {
     assert.equal((await service.query(list,params)).rows[0].result.authorized,false);
     await second.query("update merchant_workspace_memberships set status='active' where id='ma'");
   } finally { service.release(); second.release(); }
+  // Isolated prototype only: no game trigger, production reader or real
+  // erasure witness is wired. Exercise replay and locking on real PostgreSQL.
+  await query(await file('apps/web-app/src/lib/fixtures/contacts-hybrid-prototype-1091.sql'));
+  const apply='select contacts_hybrid_fixture_1091.apply_fact($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) result';
+  const synthetic=['wa','site-a','game','fixture-source','fixture-event',1,'Nom','person@example.test','2026-01-01','unknown',false,true];
+  const firstClient=await pool.connect(),secondClient=await pool.connect();
+  try {
+    await firstClient.query('begin');
+    assert.equal((await firstClient.query(apply,synthetic)).rows[0].result,'applied');
+    const later=[...synthetic];later[4]='fixture-event-next';later[5]=2;
+    await secondClient.query('begin');await secondClient.query("set local lock_timeout='300ms'");
+    await assert.rejects(()=>secondClient.query(apply,later),{code:'55P03'});
+    await secondClient.query('rollback');await firstClient.query('commit');
+    assert.equal((await secondClient.query(apply,later)).rows[0].result,'applied');
+    assert.equal((await secondClient.query(apply,synthetic)).rows[0].result,'stale');
+    const erase=[...later];erase[4]='fixture-erasure';erase[5]=3;erase[10]=true;
+    assert.equal((await secondClient.query(apply,erase)).rows[0].result,'erased');
+    const replay=[...later];replay[4]='fixture-replay';replay[5]=4;
+    assert.equal((await secondClient.query(apply,replay)).rows[0].result,'hold_erased');
+    await secondClient.query(`insert into contacts_hybrid_fixture_1091.synthetic_leads
+      (workspace_id,location_id,source_id,revision,event_id,first_name,email,happened_at,marketing_state)
+      values ('wa','site-b','fixture-queued',1,'fixture-queue-event','Nom','queued@example.test','2026-01-01','unknown')`);
+    await firstClient.query('begin');
+    await firstClient.query("select id from contacts_hybrid_fixture_1091.pending where location_id='site-b' for update");
+    assert.equal((await secondClient.query("select contacts_hybrid_fixture_1091.process_synthetic_next('wa','site-b',true) result")).rows[0].result,'idle');
+    await firstClient.query('rollback');
+    assert.equal((await secondClient.query("select contacts_hybrid_fixture_1091.process_synthetic_next('wa','site-b',true) result")).rows[0].result,'applied');
+    assert.equal((await secondClient.query("select contacts_hybrid_fixture_1091.process_synthetic_next('wa','site-b',true) result")).rows[0].result,'idle');
+    await firstClient.query('set role service_role');
+    await assert.rejects(()=>firstClient.query('select * from contacts_hybrid_fixture_1091.sources'),{code:'42501'});
+    await firstClient.query('reset role');
+  } finally {firstClient.release();secondClient.release();}
   const insert = async (lo,hi) => query(`insert into leads(id,campaign_id,first_name,email,created_at,status)
     select 'volume-'||n,'game-a','Nom synthétique','synthetic-'||(n/10)||'@example.test',
       '2026-01-01'::timestamptz,'lost' from generate_series($1::int,$2::int) n`,[lo,hi]);

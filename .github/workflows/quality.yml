@@ -250,7 +250,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        volume: [1000, 10000, 100000]
+        volume: [1000, 10000, 100000, 300000]
     services:
       postgres:
         image: postgres:16

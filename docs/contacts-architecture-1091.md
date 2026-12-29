@@ -1,6 +1,6 @@
 # Contacts durables — arbitrage avant modification structurelle
 
-État : proposition à discuter, non implémentée. #1043 est fusionnée mais les issues #1098, #1099 et #1100 sont ouvertes. Aucune écriture ni migration de production n'est autorisée par ce document.
+État : le propriétaire a retenu la projection hybride comme architecture cible et autorisé son implémentation dans #1091. #1043 est fusionnée mais les issues #1098, #1099 et #1100 sont ouvertes. Aucune écriture ni migration de production n'est autorisée par cette décision ; l'exposition reste conditionnée aux preuves d'effacement, à la restauration, aux droits et aux tests.
 
 | Option | Lecture | Écriture et maintenance | Effacement, droits et limites |
 | --- | --- | --- | --- |
@@ -16,9 +16,15 @@ La création ou mise à jour d'une participation publierait un changement minima
 
 Cette cible nécessite un arbitrage sur le déclenchement et la fiabilité des mises à jour, les bornes de fraîcheur et de reprise, le comportement en cas d'erreur, les droits des membres multisites, la suppression et le verrou de restauration. Un index de recherche sur des données personnelles impose aussi une durée de vie, un effacement et une protection appropriés ; il ne suffit pas d'effacer la ligne CRM. Les interfaces et preuves des issues #1098, #1099 et #1100 sont nécessaires avant toute ouverture réelle.
 
+## Prototype synthétique engagé
+
+Le fichier `apps/web-app/src/lib/fixtures/contacts-hybrid-prototype-1091.sql` est un prototype de test, pas une migration. Il met en place des tables dérivées et indexées par workspace et site, une application versionnée et idempotente des faits et un marqueur d'effacement empêchant une ancienne version de réapparaître dans le scénario synthétique. Une source et une file fictives permettent d'exercer une mise à jour incrémentale, la reprise et le refus lorsque la couverture est absente. La file ne contient pas l'adresse ; elle reste une donnée pseudonymisée. Le regroupement est visuel ; aucune fiche ni identité CRM n'est créée. Les verrous sont pris par source puis par groupe dans un ordre stable, sans être branchés au parcours de jeu. Aucun rôle applicatif ne reçoit d'accès à ce prototype.
+
+L'argument de couverture du prototype est un **adaptateur de test**, pas une preuve d'effacement. Il ne rend pas les historiques disponibles et ne traite pas les sources ou identités CRM réelles. Restent à concevoir et éprouver : capture incrémentale et reprise bornée, initialisation automatique admissible, état de fraîcheur, fusion visuelle avec le CRM autorisé sans transfert de droits, preuve et propagation des effacements couvrant tous les systèmes, restrictions, révocations concurrentes, panne et restauration. Le prototype n'autorise aucun branchement au jeu ni déploiement.
+
 ## Décisions à présenter avant toute modification structurelle
 
-1. Confirmer l'option hybride comme cible et définir si la création d'une fiche CRM durable doit être distincte de la présence dans l'index de lecture.
+1. **Décidé :** retenir l'option hybride comme cible. Définir les règles de création de fiche CRM durable séparément de la présence dans l'index de lecture, sans créer une seconde identité.
 2. Choisir le délai de mise à jour acceptable et la conduite à tenir lorsqu'une participation vient d'être enregistrée mais n'est pas encore indexée.
 3. Valider le périmètre de la reprise progressive, sa supervision et son arrêt ; aucune association multisite implicite.
 4. Valider, avec les chantiers d'effacement et de restauration, les preuves nécessaires avant exposition, les durées, l'effacement des projections et le retour arrière.
