@@ -4,9 +4,11 @@ import {performance} from 'node:perf_hooks';
 import pg from 'pg';
 
 const volume=Number(process.env.CONTACTS_BENCH_VOLUME);
+const scenarioGroup=process.env.CONTACTS_BENCH_GROUP ?? 'all';
 if (process.env.GITHUB_ACTIONS!=='true' || process.env.OKADO_CONTACTS_CI!=='true' ||
     process.env.PGHOST!=='127.0.0.1' || process.env.PGDATABASE!=='okado_contacts_benchmark_ci' ||
-    ![1000,10000,100000,300000].includes(volume)) throw new Error('Dedicated synthetic CI benchmark required');
+    ![1000,10000,100000,300000].includes(volume) ||
+    !['all','list','page','search','export'].includes(scenarioGroup)) throw new Error('Dedicated synthetic CI benchmark required');
 const options={host:'127.0.0.1',port:Number(process.env.PGPORT),user:process.env.PGUSER,
   password:process.env.PGPASSWORD,database:process.env.PGDATABASE};
 const pool=new pg.Pool({...options,max:2});
@@ -58,13 +60,16 @@ try {
       '2026-01-01'::timestamptz,'lost' from generate_series(0,$1::int-1) n`,[volume]);
   await query('analyze leads; analyze campaign_events; analyze campaigns');
   const version=(await query("select version() as version, current_setting('jit') as jit, current_setting('work_mem') as work_mem")).rows[0];
-  console.log(JSON.stringify({volume,environment:version,cache:'new sessions and warm sessions; OS/shared cache not flushed',coldSessions:3,warmSamples:5}));
+  console.log(JSON.stringify({volume,scenarioGroup,environment:version,cache:'new sessions and warm sessions; OS/shared cache not flushed',coldSessions:3,warmSamples:5}));
   const variants=[['avant',await file('apps/web-app/src/lib/fixtures/contacts-history-1091-before.sql')],
     ['apres',await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql')]];
   const rollback=await file('supabase/rollback/20261229190000_contacts_history_read_1091.sql');
   const expected=new Map();
   for(const [variant,sql] of variants){
-    await query(sql); const body=bodyOf(sql), operations=[...scenarios,['indicateurs',params]];
+    await query(sql); const body=bodyOf(sql), allOperations=[...scenarios,['indicateurs',params]];
+    const groups={all:['liste','pagination','recherche','ancien_prenom','detail','export_1000','indicateurs'],
+      list:['liste'],page:['pagination'],search:['recherche','ancien_prenom','detail','indicateurs'],export:['export_1000']};
+    const operations=allOperations.filter(([name])=>groups[scenarioGroup].includes(name));
     for(const [name,args] of operations){
       const statement=name==='indicateurs'?indicatorsSql(body):rpc;
       const cold=[],warm=[];let result;
@@ -81,15 +86,17 @@ try {
       console.log(JSON.stringify({volume,variant,operation:name,coldSessionMs:cold.map(rounded),coldSessionMedianMs:rounded(median(cold)),
         medianMs:rounded(median(warm)),p95IndicativeMs:rounded(warm[Math.ceil(warm.length*0.95)-1]),samples:warm.length}));
     }
-    const planClient=await pool.connect();
-    try {
-      for(const jit of ['on','off']) {
-        await planClient.query(`set jit=${jit}`);
-        const plan=(await planClient.query(`explain (analyze,buffers,format json) ${body}`,params)).rows[0]['QUERY PLAN'][0];
-        console.log(JSON.stringify({volume,variant,jit,plan:{executionMs:rounded(plan['Execution Time']),
-          planningMs:rounded(plan['Planning Time']),jitMs:plan.JIT?.Timing?.Total,nodes:summarizePlan(plan.Plan)}}));
-      }
-    } finally {await planClient.query('reset jit');planClient.release();}
+    if (scenarioGroup==='all' || scenarioGroup==='list') {
+      const planClient=await pool.connect();
+      try {
+        for(const jit of ['on','off']) {
+          await planClient.query(`set jit=${jit}`);
+          const plan=(await planClient.query(`explain (analyze,buffers,format json) ${body}`,params)).rows[0]['QUERY PLAN'][0];
+          console.log(JSON.stringify({volume,variant,jit,plan:{executionMs:rounded(plan['Execution Time']),
+            planningMs:rounded(plan['Planning Time']),jitMs:plan.JIT?.Timing?.Total,nodes:summarizePlan(plan.Plan)}}));
+        }
+      } finally {await planClient.query('reset jit');planClient.release();}
+    }
     await query(rollback);
   }
 } finally {await pool.end();}
