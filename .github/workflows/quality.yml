@@ -243,6 +243,16 @@ jobs:
           PGDATABASE: okado_loyalty_ci
           OKADO_HISTORY_TEST: "true"
           P103_LOCAL_1091_SQL: ${{ github.workspace }}/supabase/migrations/20261229190000_contacts_history_read_1091.sql
+      - name: Verify the exact CRM contacts grant correction on PostgreSQL
+        run: |
+          createdb okado_crm_grants_ci
+          PGDATABASE=okado_crm_grants_ci psql -X -f apps/web-app/scripts/crm-contacts-service-grants-1033-ci.sql
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
   contacts-performance:
     name: Contacts PostgreSQL benchmark (${{ matrix.volume }}, ${{ matrix.group }})
     runs-on: ubuntu-24.04
@@ -501,6 +511,8 @@ jobs:
         run: npm run test:crm-history-erasure-postgres -w @okado/web-app
       - name: Test CRM historical bridge safety contract
         run: npm run test:crm-history-bridge-integration -w @okado/web-app
+        env:
+          OKADO_REQUIRE_POSIX_WITNESS: "true"
       - name: Test administrator campaign permissions
         run: npm run test:admin-campaigns -w @okado/web-app
       - name: Test authenticated preview QR and scoped test tokens

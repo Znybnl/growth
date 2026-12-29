@@ -26,6 +26,8 @@ Aucun consentement, opposition ou contrôle d’adresse n’est déduit. #1086 p
 
 ## Point de décision avant toute utilisation réelle
 
+La décision d’infrastructure et la procédure de suspension par segment sont consignées dans le [contrat #1098–1100](crm-source-erasure-recovery-1098-1100.md). L’adaptateur POSIX reste disponible pour la recette. Ce contrat ne qualifie aucun hébergement ni stockage en production.
+
 La migration ne crée ni hébergement ni stockage. La procédure nécessite un témoin géré indépendamment des sauvegardes PostgreSQL, protégé contre l’effacement, le retour arrière et la restauration simultanée. Une option compatible avec le projet existant est un répertoire retenu sur un hôte d’exploitation POSIX déjà approuvé, avec contrôle d’accès, portée et rétention indépendantes. L’adaptateur utilise un ajout atomique par révision, un contrôle d’intégrité et une synchronisation disque. Une instance locale ou un fichier exporté ponctuellement ne démontre ni l’indépendance ni la capacité à retrouver la révision la plus récente après incident. Un système de fichiers éphémère Vercel ne convient pas à cette procédure.
 
 Les variables privées de l’opérateur sont `P103_DATABASE_URL`, `P103_WITNESS_DIRECTORY`, `P103_TOKEN_KEY_HEX`, `P103_INTEGRITY_KEY_HEX` et `P103_RECOVERY_READY`. Les deux clés distinctes restent hors sauvegarde restaurée. L’identifiant de la clé de jetons est vérifié contre le témoin. Une rotation ou une perte exige une décision et un plan validé. `bootstrap-witness` n’est admissible que lors de la mise en service initiale, après vérification indépendante d’une base et d’un journal vierges. Il ne doit jamais recréer un témoin perdu ou servir à acquitter une restauration.

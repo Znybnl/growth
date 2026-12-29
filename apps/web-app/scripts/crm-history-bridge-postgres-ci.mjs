@@ -12,6 +12,7 @@ import { createPostgresHistoryBridge } from '../src/lib/crm-history-bridge-postg
 import { calculateErasureHead } from '../src/lib/crm-history-erasure-guard.mjs';
 import { reconcileRestoredErasureJournal } from '../src/lib/crm-history-erasure-recovery.mjs';
 import { createPostgresErasureJournal, historyTokenKeyId } from '../src/lib/crm-history-erasure-postgres.mjs';
+import { prepareSourceRecoveryFixture, testSourceRecoveryFixture } from './crm-source-recovery-fixture.mjs';
 
 const database = 'okado_crm_history_ci';
 const port = Number(process.env.PGPORT);
@@ -28,6 +29,7 @@ const restoreName = 'okado_crm_history_restore_ci';
 const execute = promisify(execFile);
 const temp = await mkdtemp(join(tmpdir(), 'okado-crm-history-snapshot-'));
 const backup = join(temp, 'before-erasure.dump');
+const sourceWitness = join(temp, 'source-recovery-proof.json');
 let restored;
 let restoredApp;
 async function postgresTool(program, args, target) {
@@ -318,6 +320,15 @@ async function race(write, operation) {
 
 try {
   await setup();
+  const { rows: [sourceCatalogue] } = await sql(await fixture('scripts/audit-crm-source-recovery-1098.sql'));
+  assert.equal(sourceCatalogue.leads_present, true);
+  assert.equal(sourceCatalogue.archives_present, true);
+  assert.equal(sourceCatalogue.archive_id_is_primary_key, true);
+  assert.equal(sourceCatalogue.projection_journal_present, true);
+  assert.equal(sourceCatalogue.purge_present, false);
+  assert.equal(sourceCatalogue.campaign_delete_cascades_to_leads, false);
+  assert.ok(sourceCatalogue.inbound_foreign_keys.some(key =>
+    key.label === 'campaigns' && key.referencing_table === 'leads' && key.on_delete === 'no_action'));
   const before = (await sql(factQuery)).rows;
   assert.equal((await bridge.process(input)).state, 'hold_unauthorized');
   await sql("insert into merchant_membership_locations values ('member','sister')");
@@ -377,6 +388,7 @@ try {
   } finally {
     rollbackClient.release();
   }
+  const sourceCheckpoint = await prepareSourceRecoveryFixture(admin);
   await postgresTool('pg_dump', ['--format=custom', '--file', backup], database);
   // The erase transaction owns both locks when its independent append is paused.
   let entered;
@@ -427,9 +439,14 @@ try {
   assert.equal((await restoredBridge.reconcile(input)).state, 'hold_reconciliation');
   assert.equal((await restoredBridge.process(retry)).state, 'hold_reconciliation');
   assert.deepEqual((await restored.query(factQuery)).rows, before);
+  await testSourceRecoveryFixture({
+    admin, app, restored, restoredApp, checkpoint: sourceCheckpoint, witnessFile: sourceWitness,
+  });
+  console.log('PostgreSQL: source filtering, historical availability and recovery leases verified on synthetic rows.');
   console.log('PostgreSQL: authorization, concurrency, rollback, restore, collision and erasure checks passed.');
 } finally {
   await Promise.all([admin.end(), app.end(), restored?.end(), restoredApp?.end()]);
   await rm(backup, { force: true });
+  await rm(sourceWitness, { force: true });
   await rmdir(temp);
 }
