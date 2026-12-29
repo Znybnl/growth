@@ -11,6 +11,33 @@ function load(path, dependencies, env) {
  vm.runInNewContext(source,{module:mod,exports:mod.exports,Request,Response,URL,console,process:{env},Error,TypeError,require:name=>dependencies[name] ?? (name.startsWith('@/') || name==='server-only'?{}:require(name))});
  return mod.exports;
 }
+test('la projection et le lien de partage utilisent le même contexte marchand vérifié',async()=>{
+ let calls=0, parameters;
+ const first={userId:'owner',workspaceId:'workspace-a',locationId:'site-a',scopeId:'scope-a'};
+ const second={userId:'owner',workspaceId:'workspace-b',locationId:'site-b',scopeId:'scope-b'};
+ const repository=load('./loyalty-repository.ts',{
+  '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>++calls===1?first:second},
+  '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(_name,input)=>{parameters=input;return {data:{programs:[],locations:[]},error:null};}})},
+ },{});
+ const result=await repository.loyaltyOverview();
+ assert.equal(calls,1);
+ assert.equal(result.context.scopeId,'scope-a');
+ assert.equal(parameters.p_scope,result.context.scopeId);
+ assert.equal(parameters.p_workspace,result.context.workspaceId);
+ assert.equal(parameters.p_location,result.context.locationId);
+});
+test('un programme inactif reste inactif même si un autre programme du scope est actif',async()=>{
+ const active={id:'active',active:true,reward:'Récompense A',threshold:3,conditions:'',locationIds:['a']};
+ const inactive={id:'inactive',active:false,reward:'Récompense B',threshold:3,conditions:'',locationIds:['a']};
+ const page=load('../app/(merchant)/loyalty/page.tsx',{
+  'next/link':{default:()=>null},'next/navigation':{notFound:()=>{throw Error('NOT_FOUND');}},
+  '@/components/merchant/loyalty-program-form':{LoyaltyProgramForm:()=>null},
+  '@/lib/loyalty-repository':{loyaltyOverview:async()=>({overview:{programs:[active,inactive],locations:[]},context:{locationId:'a',scopeId:'scope'}})},
+ },{});
+ const result=await page.default({searchParams:Promise.resolve({program:'inactive'})});
+ const form=result.props.children[1];
+ assert.equal(form.props.programId,'inactive'); assert.equal(form.props.active,false); assert.equal(form.props.scopeId,'scope');
+});
 test('le dépôt utilise le flag et les preuves serveur à chaque requête',async()=>{
  const env={OKADO_LOYALTY_ENABLED:'true'};
  const state={role:'owner',verified:true,status:'active',workspace:'w',location:'a',calls:0,pilot:true};
@@ -132,4 +159,31 @@ test('la route refuse les origines étrangères et les données invalides', asyn
  assert.equal(calls,0);
  assert.equal((await route.POST(post('https://app.example.test',10))).status,200);
  assert.equal(calls,1);
+});
+
+test('la création exige une clé UUID valide si une reprise est demandée',async()=>{
+ let calls=0, captured;
+ const route=load('../app/api/loyalty/program/route.ts',{
+  '@/lib/request-security':{assertTrustedMutationRequest:()=>{}},
+  '@/lib/loyalty-program':load('./loyalty-program.ts',{},{}),
+  '@/lib/loyalty-repository':{saveLoyaltyProgram:async(_input,id,requestId)=>{calls++;captured={id,requestId};return '00000000-0000-4000-8000-000000000002';}},
+ },{});
+ const post=value=>route.POST(new Request('https://app.example.test/api/loyalty/program',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(value)}));
+ const base={threshold:3,reward:'Café',conditions:'',locationIds:['a'],programId:null};
+ assert.equal((await post({...base,requestId:'invalid'})).status,400);
+ assert.equal((await post({...base,programId:'00000000-0000-4000-8000-000000000002',requestId:'00000000-0000-4000-8000-000000000001'})).status,400);
+ assert.equal(calls,0);
+ assert.equal((await post({...base,requestId:'00000000-0000-4000-8000-000000000001'})).status,200);
+ assert.equal(captured.requestId,'00000000-0000-4000-8000-000000000001');
+});
+test('la clé de reprise est associée au contexte issu du serveur',async()=>{
+ let call;
+ const repo=load('./loyalty-repository.ts',{
+  '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>({userId:'server-user',workspaceId:'server-workspace',locationId:'server-site',scopeId:'server-scope'})},
+  '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{call={name,args};return {data:'program',error:null};}})},
+ },{});
+ const result=await repo.saveLoyaltyProgram({threshold:3,reward:'Café',conditions:'',locationIds:['server-site']},null,'00000000-0000-4000-8000-000000000001');
+ assert.equal(result,'program'); assert.equal(call.name,'loyalty_create_once_1111');
+ assert.equal(call.args.p_user,'server-user'); assert.equal(call.args.p_workspace,'server-workspace');
+ assert.equal(call.args.p_scope,'server-scope'); assert.equal(call.args.p_location,'server-site');
 });
