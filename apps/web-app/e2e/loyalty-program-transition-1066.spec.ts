@@ -2,12 +2,20 @@ import { expect,test } from "@playwright/test";
 import { assertNoPageOverflow,captureVisualAt1280,rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 test("@visual-1280 statut fidélité, confirmation, refus et mobile",async({page,context,baseURL},info)=>{
  await rejectAnalyticsForVisualTests(context,baseURL!);
+ await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:baseURL!});
  await page.route(/https:\/\//,route=>route.abort());
  await page.route('**/api/**',route=>route.fulfill({json:{}}));
  let posts=0;
  await page.route('**/api/loyalty/program/transition',async route=>{posts++;await route.fulfill({status:409,json:{error:'Un établissement possède déjà un programme actif.'}});});
  await page.goto('/dev/loyalty-activation'); await page.addStyleTag({content:'nextjs-portal { display: none !important; }'});
  await expect(page.getByText('Statut : Inactif')).toBeVisible();
+ await expect(page.getByText('Activez ce programme pour afficher et partager son lien et son QR code.',{exact:false})).toBeVisible();
+ await expect(page.getByLabel('Lien d’inscription')).toHaveCount(0);
+ await expect(page.getByRole('link',{name:'Télécharger le QR code'})).toHaveCount(0);
+ await expect(page.getByRole('link',{name:'Aperçu du parcours client'})).toHaveCount(0);
+ await expect(page.getByRole('link',{name:'Ouvrir la caisse fidélité'})).toHaveAttribute('href','/caisse/fidelite');
+ await expect(page.getByText('En caisse, chaque client présente ensuite son propre QR code personnel.',{exact:false})).toBeVisible();
+ await page.getByLabel('Partager la carte de fidélité').scrollIntoViewIfNeeded(); await captureVisualAt1280(page,info,'partage-inactif');
  await page.getByRole('button',{name:'Activer le programme'}).scrollIntoViewIfNeeded();
  await captureVisualAt1280(page,info,'programme-inactif');
  await page.setViewportSize({width:1280,height:600}); await page.getByRole('button',{name:'Activer le programme'}).scrollIntoViewIfNeeded();
@@ -19,12 +27,104 @@ test("@visual-1280 statut fidélité, confirmation, refus et mobile",async({page
  await expect(page.getByRole('alert').filter({hasText:'possède déjà'})).toBeVisible(); await captureVisualAt1280(page,info,'programme-erreur');
  await page.getByLabel('Récompense',{exact:true}).fill('Une boisson'); await expect(page.getByRole('button',{name:'Activer le programme'})).toBeDisabled();
  await page.goto('/dev/loyalty-activation?active=1'); await page.addStyleTag({content:'nextjs-portal { display: none !important; }'}); await expect(page.getByText('Statut : Actif')).toBeVisible();
+ await expect(page.getByLabel('Lien d’inscription')).toHaveValue(`${baseURL}/fidelite/00000000-0000-4000-8000-000000000022`);
+ await page.getByRole('button',{name:'Copier le lien'}).click();
+ await expect(page.getByText('Lien copié.')).toBeVisible();
+ expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(`${baseURL}/fidelite/00000000-0000-4000-8000-000000000022`);
+ await expect(page.getByRole('link',{name:'Télécharger le QR code'})).toHaveAttribute('download','inscription-fidelite.png');
+ await page.getByLabel('Partager la carte de fidélité').scrollIntoViewIfNeeded(); await captureVisualAt1280(page,info,'partage');
  await expect(page.getByRole('checkbox',{name:'Maison Douceur'})).toBeDisabled();
  await expect(page.getByText('Pour modifier les établissements, désactivez d’abord le programme.')).toBeVisible();
  await page.getByRole('button',{name:'Désactiver le programme'}).scrollIntoViewIfNeeded(); await captureVisualAt1280(page,info,'programme-actif');
  page.once('dialog',dialog=>dialog.dismiss()); await page.getByRole('button',{name:'Désactiver le programme'}).click(); expect(posts).toBe(1);
  page.once('dialog',dialog=>dialog.accept()); await page.getByRole('button',{name:'Désactiver le programme'}).click(); expect(posts).toBe(2);
+ await page.setViewportSize({width:768,height:900}); await page.waitForTimeout(400); await assertNoPageOverflow(page);
+ await page.getByLabel('Partager la carte de fidélité').scrollIntoViewIfNeeded();
+ const tablet=info.outputPath('partage-tablette.png'); await page.screenshot({path:tablet,fullPage:false}); await info.attach('tablette',{path:tablet,contentType:'image/png'});
  await page.setViewportSize({width:390,height:844}); await expect(page.locator('#merchant-navigation')).toBeHidden(); await page.waitForTimeout(400);
+ await page.getByLabel('Partager la carte de fidélité').scrollIntoViewIfNeeded();
+ const mobileShare=info.outputPath('partage-mobile.png'); await page.screenshot({path:mobileShare,fullPage:false}); await info.attach('partage mobile',{path:mobileShare,contentType:'image/png'});
  await page.getByRole('button',{name:'Désactiver le programme'}).scrollIntoViewIfNeeded(); await assertNoPageOverflow(page);
  const path=info.outputPath('programme-mobile.png'); await page.screenshot({path,fullPage:false}); await info.attach('mobile',{path,contentType:'image/png'});
+});
+
+test('@visual-1280 création avec activation utilise les deux opérations existantes', async ({page,context,baseURL})=>{
+ await rejectAnalyticsForVisualTests(context,baseURL!);
+ await page.route(/https:\/\//,route=>route.abort());
+ await page.route('**/api/**',route=>route.fulfill({json:{}}));
+ let creations=0;
+ await page.route('**/api/loyalty/program',route=>{creations++;return route.fulfill({json:{id:'00000000-0000-4000-8000-000000000001'}});});
+ let activation:unknown;
+ await page.route('**/api/loyalty/program/transition',route=>{activation=route.request().postDataJSON();return route.fulfill({status:403,json:{error:'Non autorisé'}});});
+ await page.goto('/dev/loyalty');
+ await expect(page.getByLabel('Maison Douceur',{exact:true})).toBeChecked();
+ await page.getByLabel('Récompense',{exact:true}).fill('Récompense test');
+ await expect(page.getByRole('button',{name:'Enregistrer et activer'})).toHaveAttribute('data-variant','primary');
+ await expect(page.getByRole('button',{name:'Enregistrer sans activer'})).toHaveAttribute('data-variant','secondary');
+ page.once('dialog',dialog=>dialog.dismiss());
+ await page.getByRole('button',{name:'Enregistrer et activer'}).click();
+ expect(activation).toBeUndefined(); expect(creations).toBe(0);
+ const request=page.waitForResponse(res=>res.url().includes('/api/loyalty/program/transition') && res.request().method()==='POST');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Enregistrer et activer'}).click();
+ await request;
+ expect(activation).toEqual({programId:'00000000-0000-4000-8000-000000000001',activate:true});
+});
+
+test('@visual-1280 une réponse de création perdue reprend la même demande après rechargement',async({page,context,baseURL})=>{
+ await rejectAnalyticsForVisualTests(context,baseURL!);
+ await page.route(/https:\/\//,route=>route.abort());
+ await page.route('**/api/**',route=>route.fulfill({json:{}}));
+ const ids:string[]=[]; let activations=0;
+ await page.route('**/api/loyalty/program',async route=>{
+  ids.push(route.request().postDataJSON().requestId);
+  if(ids.length===1) return route.abort('connectionreset');
+  return route.fulfill({json:{id:'00000000-0000-4000-8000-000000000001'}});
+ });
+ await page.route('**/api/loyalty/program/transition',route=>{activations++;return route.fulfill({status:409,json:{error:'Conflit'}});});
+ await page.goto('/dev/loyalty'); await page.getByLabel('Récompense',{exact:true}).fill('Récompense test');
+ page.once('dialog',dialog=>dialog.accept()); await page.getByRole('button',{name:'Enregistrer et activer'}).click();
+ await expect(page.getByRole('alert').filter({hasText:'sans créer de doublon'})).toBeVisible();
+ await page.reload(); await expect(page.getByLabel('Récompense',{exact:true})).toHaveValue('Récompense test');
+ const response=page.waitForResponse(r=>r.url().includes('/api/loyalty/program/transition'));
+ page.once('dialog',dialog=>dialog.accept()); await page.getByRole('button',{name:'Enregistrer et activer'}).click();
+ await response; expect(ids).toHaveLength(2); expect(ids[0]).toBe(ids[1]); expect(activations).toBe(1);
+});
+
+test('@visual-1280 une réponse d’activation perdue reprend le programme sans nouvelle création',async({page,context,baseURL})=>{
+ await rejectAnalyticsForVisualTests(context,baseURL!);
+ await page.route(/https:\/\//,route=>route.abort());
+ await page.route('**/api/**',route=>route.fulfill({json:{}}));
+ let creations=0; const activationIds:string[]=[];
+ await page.route('**/api/loyalty/program',route=>{creations++;return route.fulfill({json:{id:'00000000-0000-4000-8000-000000000001'}});});
+ await page.route('**/api/loyalty/program/transition',route=>{
+  activationIds.push(route.request().postDataJSON().programId);
+  return activationIds.length===1 ? route.abort('connectionreset') : route.fulfill({json:{ok:true}});
+ });
+ await page.goto('/dev/loyalty'); await page.getByLabel('Récompense',{exact:true}).fill('Récompense test');
+ page.once('dialog',dialog=>dialog.accept()); await page.getByRole('button',{name:'Enregistrer et activer'}).click();
+ await expect.poll(()=>activationIds.length).toBe(1);
+ await expect.poll(async()=>page.evaluate(()=>{
+  const raw=sessionStorage.getItem('okado:loyalty-create:1111:00000000-0000-4000-8000-000000000022');
+  return raw ? JSON.parse(raw).programId : null;
+ })).toBe('00000000-0000-4000-8000-000000000001');
+ await page.goto('/dev/loyalty'); await expect(page.getByLabel('Récompense',{exact:true})).toHaveValue('Récompense test');
+ const response=page.waitForResponse(r=>r.url().includes('/api/loyalty/program/transition'));
+ page.once('dialog',dialog=>dialog.accept()); await page.getByRole('button',{name:'Enregistrer et activer'}).click();
+ await response; expect(creations).toBe(1); expect(activationIds).toEqual(['00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001']);
+});
+
+test('@visual-1280 création inactive ne déclenche pas la transition', async ({page,context,baseURL})=>{
+ await rejectAnalyticsForVisualTests(context,baseURL!);
+ await page.route(/https:\/\//,route=>route.abort());
+ await page.route('**/api/**',route=>route.fulfill({json:{}}));
+ let transitions=0;
+ await page.route('**/api/loyalty/program/transition',route=>{transitions++;return route.fulfill({json:{ok:true}});});
+ await page.route('**/api/loyalty/program',route=>route.fulfill({json:{id:'00000000-0000-4000-8000-000000000001'}}));
+ await page.goto('/dev/loyalty');
+ await page.getByLabel('Récompense',{exact:true}).fill('Récompense test');
+ const saved=page.waitForResponse(res=>res.url().endsWith('/api/loyalty/program') && res.request().method()==='POST');
+ await page.getByRole('button',{name:'Enregistrer sans activer'}).click();
+ await saved;
+ await expect.poll(()=>transitions,{timeout:1000}).toBe(0);
 });
