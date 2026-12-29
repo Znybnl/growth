@@ -30,7 +30,8 @@ test("@visual-1280 contacts unifiés : états, recherche et vues adaptées",asyn
   const mobile=info.outputPath("contacts-mobile.png"); await page.screenshot({path:mobile,fullPage:true}); await info.attach("mobile",{path:mobile,contentType:"image/png"});
   await page.getByRole("link",{name:"Jean",exact:true}).scrollIntoViewIfNeeded();
   const mobileRows=info.outputPath("contacts-mobile-liste.png"); await page.screenshot({path:mobileRows,fullPage:false}); await info.attach("mobile — liste",{path:mobileRows,contentType:"image/png"});
-  await page.goto("/dev/contacts-unified-1091?view=detail");
+  await page.getByRole("link",{name:"Jean",exact:true}).click();
+  await expect(page).toHaveURL(/view=detail&row=a/);
   await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
   await expect(page.getByText("Prénom renseigné : Jean-Pierre")).toBeVisible();
   await expect(page.getByText(/Gain : Cadeau fictif · retiré/).first()).toBeVisible();

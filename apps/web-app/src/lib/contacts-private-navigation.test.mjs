@@ -56,4 +56,8 @@ test('rendered Contacts links and form action do not contain the search or a sou
   assert.match(html,/action="\/contacts\/filter" method="post"/);
   assert.match(html,/\/contacts\/p1_opaque/);
   assert.ok(!html.includes('/contacts/export?'));
+  const partial=renderToStaticMarkup(React.createElement(mod.exports.ContactsUnifiedView,{data:{...data,partial:true,crmAvailable:true},query:{q:'',page:1,perPage:25,source:'all',marketing:'all',sort:'recent'},canManage:true,canExport:true,canLegacyExport:true}));
+  assert.ok(partial.includes('/contacts/export?'));
+  assert.ok(!partial.includes('/contacts/export-unified?'));
+  assert.ok(!partial.includes('/api/merchant/leads?'));
 });

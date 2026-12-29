@@ -10,14 +10,19 @@ const rows:HistoryResult["rows"]=[
  {id:"legacy:fixture-a",email:"client@example.test",firstName:"Jean",sources:4,sourceTypes:["game","manual"],marketing:"opposed",prizeSources:2,participations:4,firstParticipationAt:"2026-01-01T10:00:00Z",lastParticipationAt:"2026-04-01T10:00:00Z",firstSourceAt:"2026-01-01T10:00:00Z",lastSourceAt:"2026-04-01T10:00:00Z"},
  {id:"legacy:fixture-b",email:"autre@example.test",firstName:"Alice",sources:1,sourceTypes:["game"],marketing:"unknown",prizeSources:0,participations:1,firstParticipationAt:"2026-02-01T10:00:00Z",lastParticipationAt:"2026-02-01T10:00:00Z",firstSourceAt:"2026-02-01T10:00:00Z",lastSourceAt:"2026-02-01T10:00:00Z"},
 ];
-export function ContactsUnifiedFixture({query,partial=false,detail=false}:{query:HistoryQuery;partial?:boolean;detail?:boolean}) {
+export function ContactsUnifiedFixture({query,partial=false,detail=false,row="a"}:{query:HistoryQuery;partial?:boolean;detail?:boolean;row?:"a"|"b"}) {
  const matched=rows.filter(row=>!query.q || `${row.email} ${row.firstName} ${row.firstName==="Jean"?"Jean-Pierre":""}`.toLowerCase().includes(query.q.toLowerCase()));
- const data:HistoryResult={authorized:true,crmIncomplete:false,historicalIncomplete:false,total:matched.length,uniqueAddresses:matched.length,sources:matched.reduce((n,r)=>n+r.sources,0),participations:matched.reduce((n,r)=>n+r.participations,0),rows:matched,history:[],historyTotal:0,partial};
+ const data:HistoryResult={authorized:true,crmIncomplete:false,historicalIncomplete:false,total:matched.length,uniqueAddresses:matched.length,sources:matched.reduce((n,r)=>n+r.sources,0),participations:matched.reduce((n,r)=>n+r.participations,0),rows:matched,history:[],historyTotal:0,partial,crmAvailable:!partial};
  if (detail) {
    const common={email:"client@example.test",campaignTitle:"Jeu de printemps",contactPending:false,status:"redeemed",prizeLabel:"Cadeau fictif",redeemedAt:"2026-04-02T10:00:00Z",historicalMarketingChoice:false,historicalChoiceAt:"2026-04-01T10:00:00Z",purpose:null,consentAction:null,noticeVersion:null,consentSource:null,recordedAt:null};
    data.rows=[rows[0]];
    data.history=[{...common,id:"legacy:fixture-a",kind:"legacy",source:"game",firstName:"Jean",createdAt:"2026-04-01T10:00:00Z"},{...common,id:"legacy:fixture-old",kind:"legacy",source:"game",firstName:"Jean-Pierre",createdAt:"2026-02-01T10:00:00Z"}];
    data.historyTotal=data.history.length;
+   if (row === "b") {
+     data.rows=[rows[1]];
+     data.history=[{...common,id:"legacy:fixture-b",kind:"legacy",source:"game",firstName:"Alice",email:"autre@example.test",prizeLabel:null,redeemedAt:null,status:"lost",createdAt:"2026-02-01T10:00:00Z"}];
+     data.historyTotal=1;
+   }
  }
- return <MerchantShell merchant={merchant} user={user} locations={[{merchant,role:"owner"}]} activeLocationId={merchant.id} isSaasAdmin={false} contactsVisible>{detail?<ContactsUnifiedDetail data={data} id="legacy:fixture-a" page={1} basePath="/dev/contacts-unified-1091" />:<ContactsUnifiedView data={data} query={query} canManage canExport canLegacyExport basePath="/dev/contacts-unified-1091" />}</MerchantShell>;
+ return <MerchantShell merchant={merchant} user={user} locations={[{merchant,role:"owner"}]} activeLocationId={merchant.id} isSaasAdmin={false} contactsVisible><div className="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm">Démonstration locale : données fictives. La recherche et les fiches sont simulées ; les actions d’ajout et d’export ne sont pas reliées.</div>{detail?<ContactsUnifiedDetail data={data} id={`legacy:fixture-${row}`} page={1} basePath="/dev/contacts-unified-1091" />:<ContactsUnifiedView data={data} query={query} canManage canExport canLegacyExport basePath="/dev/contacts-unified-1091" detailHref={contact=>`/dev/contacts-unified-1091?view=detail&row=${contact.id.endsWith('-b')?'b':'a'}`} />}</MerchantShell>;
 }

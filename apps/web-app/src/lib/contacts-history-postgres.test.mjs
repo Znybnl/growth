@@ -21,10 +21,26 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
     await db.exec(consentView);
     const pre = await readFile(new URL('../../../../scripts/precheck-contacts-history-read-1091.sql', import.meta.url), 'utf8');
     const post = await readFile(new URL('../../../../scripts/check-contacts-history-read-1091.sql', import.meta.url), 'utf8');
-    const rollback = await readFile(new URL('../../../../supabase/rollback/20261229120000_contacts_history_read_1091.sql', import.meta.url), 'utf8');
+    const rollback = await readFile(new URL('../../../../supabase/rollback/20261229190000_contacts_history_read_1091.sql', import.meta.url), 'utf8');
     assert.ok(Object.values((await db.query(pre)).rows[0]).every(Boolean));
-    const sql = await readFile(new URL('../../../../supabase/migrations/20261229120000_contacts_history_read_1091.sql', import.meta.url), 'utf8');
+    const sql = await readFile(new URL('../../../../supabase/migrations/20261229190000_contacts_history_read_1091.sql', import.meta.url), 'utf8');
+    const before = await readFile(new URL('./fixtures/contacts-history-1091-before.sql', import.meta.url), 'utf8');
+    await db.exec(`insert into campaign_events values
+      ('event-3','game-a','a2','game_played','{"sessionId":"session-2"}','2026-02-01T10:00:00Z'),
+      ('event-4','game-a','a2','lead_created','{"sessionId":"session-2"}','2026-02-01T10:00:00Z');`);
+    const equalityQuery = `select public.contacts_history_list_1091($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) result`;
+    const equalityArgs = [
+      ['user-a','wa','site-a','',1,25,true,null,'all','all','recent'],
+      ['user-a','wa','site-a','Jean-Pierre',1,25,true,null,'all','all','recent'],
+      ['user-a','wa','site-a','',1,25,true,'legacy:a1','all','all','recent'],
+      ['user-a','wa','site-b','',1,25,true,null,'all','all','recent'],
+    ];
+    await db.exec(before);
+    const expected=[];
+    for (const args of equalityArgs) expected.push((await db.query(equalityQuery,args)).rows[0].result);
+    await db.exec(rollback);
     await db.exec(sql);
+    for (let i=0;i<equalityArgs.length;i++) assert.deepEqual((await db.query(equalityQuery,equalityArgs[i])).rows[0].result,expected[i]);
     assert.ok(Object.values((await db.query(post)).rows[0]).every(Boolean));
     const cases = [' Alice@EXAMPLE.com ', 'a+b@example.test', 'a.b@example.test', 'bad', 'x..y@example.test', 'x@-bad.test', 'x@xn--name.test', 'X@example.test'];
     for (const value of cases) {
@@ -82,6 +98,17 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
     assert.equal(unified.sources,5);
     assert.deepEqual(unified.rows.find(row=>row.firstName==='Jean').sourceTypes,['game','manual']);
     assert.equal(unified.rows.find(row=>row.firstName==='Jean').marketing,'opposed');
+    const crmEqualityArgs=[
+      ['user-a','wa','site-a','',1,25,true,null,'manual','all','name'],
+      ['user-a','wa','site-a','',1,25,true,null,'all','opposed','recent'],
+      ['user-a','wa','site-a','',1,25,true,'crm:00000000-0000-4000-8000-000000000002:00000000-0000-4000-8000-000000000003','all','all','recent'],
+      ['user-a','wa','site-a','',1,25,false,null,'all','all','recent'],
+    ];
+    const optimized=[];
+    for (const args of crmEqualityArgs) optimized.push((await db.query(equalityQuery,args)).rows[0].result);
+    await db.exec(rollback); await db.exec(before);
+    for (let i=0;i<crmEqualityArgs.length;i++) assert.deepEqual((await db.query(equalityQuery,crmEqualityArgs[i])).rows[0].result,optimized[i]);
+    await db.exec(rollback); await db.exec(sql);
     // #1043 is optional. Once its journal/links are present, this reader has
     // no independent freshness proof yet: suppress the historical segment,
     // and exclude the bridge projection before grouping, detail and counts.
@@ -179,6 +206,10 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
       function collect(node){nodes.push({node:node['Node Type'],relation:node['Relation Name'],join:node['Join Type'],rows:node['Actual Rows'],loops:node['Actual Loops'],ms:Math.round((node['Actual Total Time']??0)*(node['Actual Loops']??0))});for(const child of node.Plans??[])collect(child);}
       collect(profiled.rows[0]['QUERY PLAN'][0].Plan);
       console.log('Synthétique PGlite — temps cumulés des principaux nœuds :',JSON.stringify(nodes.sort((a,b)=>b.ms-a.ms).slice(0,8)));
+      const loops=[];
+      function collectLoops(node){if(node['Node Type']==='Nested Loop')loops.push({join:node['Join Type'],rows:node['Actual Rows'],loops:node['Actual Loops'],removed:node['Rows Removed by Join Filter'],ms:Math.round((node['Actual Total Time']??0)*(node['Actual Loops']??0)),children:(node.Plans??[]).map(child=>({node:child['Node Type'],rows:child['Actual Rows'],loops:child['Actual Loops']}))});for(const child of node.Plans??[])collectLoops(child);}
+      collectLoops(profiled.rows[0]['QUERY PLAN'][0].Plan);
+      console.log('Synthétique PGlite — jointures imbriquées :',JSON.stringify(loops));
     }
     const {rows:[acl]} = await db.query(`select
       has_function_privilege('anon','public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean,text,text,text,text)','execute') as anon,

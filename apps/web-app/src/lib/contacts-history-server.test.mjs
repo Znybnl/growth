@@ -30,8 +30,8 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
   state.linked=null; assert.ok(await read(q)); assert.equal(state.calls.at(-1).args.p_crm_verified,false);
   state.authEmail='different@example.test'; assert.equal(await read(q),null);
   state.authEmail='synthetic@example.test'; state.linked='user-a';
-  state.failCrm=true; assert.equal((await read(q)).partial,true); assert.equal(state.calls.at(-1).args.p_crm_verified,false); state.failCrm=false;
-  state.historicalIncomplete=true; assert.equal((await read(q)).partial,true);
+  state.failCrm=true; {const result=await read(q);assert.equal(result.partial,true);assert.equal(result.crmAvailable,false);} assert.equal(state.calls.at(-1).args.p_crm_verified,false); state.failCrm=false;
+  state.historicalIncomplete=true; {const result=await read(q);assert.equal(result.partial,true);assert.equal(result.crmAvailable,true);}
   state.historicalIncomplete=undefined; assert.equal(await read(q),null); state.historicalIncomplete=false;
   state.role='manager'; assert.equal(await read({...q,perPage:1001},{forExport:true}),null);
   state.role='owner'; state.billing=false; assert.equal(await read({...q,perPage:1001},{forExport:true}),null);

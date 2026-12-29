@@ -27,7 +27,7 @@ try {
   const consentView = consent.match(/create view public\.crm_consent_preferences[\s\S]*?grant select on public\.crm_consent_preferences to service_role;/i)?.[0];
   assert.ok(view && consentView);
   await query(view); await query(consentView);
-  const migration = await file('supabase/migrations/20261229120000_contacts_history_read_1091.sql');
+  const migration = await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql');
   await query(migration);
   let planSql=migration.match(/as \$\$\s*(with permitted[\s\S]*?)\$\$;/i)?.[1];
   assert.ok(planSql);
@@ -88,7 +88,7 @@ try {
       explainExecutionMs:plan['Execution Time'],explainPlanningMs:plan['Planning Time'],
       nodes:nodes.sort((a,b)=>b.elapsedMs-a.elapsedMs).slice(0,8)}));
   }
-  await query(await file('supabase/rollback/20261229120000_contacts_history_read_1091.sql'));
+  await query(await file('supabase/rollback/20261229190000_contacts_history_read_1091.sql'));
   assert.equal((await query("select to_regprocedure('public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean,text,text,text,text)') is null ok")).rows[0].ok,true);
   console.log('Synthetic PostgreSQL Contacts checks completed.');
 } finally { await pool.end(); }
