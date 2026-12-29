@@ -53,6 +53,18 @@ test('synthetic hybrid projection is isolated, idempotent and keeps erased facts
     await db.exec("update contacts_hybrid_fixture_1091.synthetic_leads set revision=3,event_id='queued-3',erased=true where source_id='queued'");
     assert.equal(await process(true),'erased');
     assert.equal((await db.query("select count(*)::int n from contacts_hybrid_fixture_1091.groups where location_id='site-c'")).rows[0].n,0);
+    await db.exec(`insert into contacts_hybrid_fixture_1091.synthetic_leads
+      (workspace_id,location_id,source_id,revision,event_id,first_name,email,happened_at,marketing_state)
+      select 'workspace','site-d','initial-'||n,1,'initial-event-'||n,'Client','client'||n||'@example.test','2026-01-01','unknown'
+      from generate_series(1,3) n`);
+    const batch=async (covered,limit)=>(await db.query("select contacts_hybrid_fixture_1091.process_synthetic_batch('workspace','site-d',$1,$2) result",[covered,limit])).rows[0].result;
+    assert.deepEqual(await batch(false,2),{processed:0,status:'hold_coverage'});
+    assert.deepEqual(await batch(true,2),{processed:2,status:'limit'});
+    assert.equal((await db.query("select count(*)::int n from contacts_hybrid_fixture_1091.groups where location_id='site-d'")).rows[0].n,2);
+    assert.deepEqual(await batch(true,2),{processed:1,status:'idle'});
+    assert.deepEqual(await batch(true,2),{processed:0,status:'idle'});
+    assert.equal((await db.query("select count(*)::int n from contacts_hybrid_fixture_1091.groups where location_id='site-d'")).rows[0].n,3);
+    await assert.rejects(()=>batch(true,101),/Invalid synthetic batch size/);
     await db.exec('set role service_role');
     await assert.rejects(()=>db.query('select * from contacts_hybrid_fixture_1091.sources'),{code:'42501'});
     await db.exec('reset role');

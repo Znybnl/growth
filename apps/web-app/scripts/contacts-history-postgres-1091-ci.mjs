@@ -147,6 +147,15 @@ try {
     await firstClient.query('rollback');
     assert.equal((await secondClient.query("select contacts_hybrid_fixture_1091.process_synthetic_next('wa','site-b',true) result")).rows[0].result,'applied');
     assert.equal((await secondClient.query("select contacts_hybrid_fixture_1091.process_synthetic_next('wa','site-b',true) result")).rows[0].result,'idle');
+    await secondClient.query(`insert into contacts_hybrid_fixture_1091.synthetic_leads
+      (workspace_id,location_id,source_id,revision,event_id,first_name,email,happened_at,marketing_state)
+      select 'wa','site-c','batch-'||n,1,'batch-event-'||n,'Client','batch-'||n||'@example.test','2026-01-01','unknown' from generate_series(1,3) n`);
+    const batch=async(covered,limit)=>(await secondClient.query("select contacts_hybrid_fixture_1091.process_synthetic_batch('wa','site-c',$1,$2) result",[covered,limit])).rows[0].result;
+    assert.deepEqual(await batch(false,2),{processed:0,status:'hold_coverage'});
+    assert.deepEqual(await batch(true,2),{processed:2,status:'limit'});
+    assert.deepEqual(await batch(true,2),{processed:1,status:'idle'});
+    assert.deepEqual(await batch(true,2),{processed:0,status:'idle'});
+    assert.equal((await secondClient.query("select count(*)::int n from contacts_hybrid_fixture_1091.groups where location_id='site-c'")).rows[0].n,3);
     await firstClient.query('set role service_role');
     await assert.rejects(()=>firstClient.query('select * from contacts_hybrid_fixture_1091.sources'),{code:'42501'});
     await firstClient.query('reset role');

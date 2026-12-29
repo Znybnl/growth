@@ -134,3 +134,22 @@ begin
   return outcome;
 end $$;
 revoke all on function contacts_hybrid_fixture_1091.process_synthetic_next(text,text,boolean) from public, anon, authenticated, service_role;
+
+-- Test-only bounded initialization/reconciliation. Resuming consumes the same
+-- queue and never treats the synthetic coverage switch as a production proof.
+create function contacts_hybrid_fixture_1091.process_synthetic_batch(p_workspace text,p_site text,p_coverage boolean,p_limit integer)
+returns jsonb language plpgsql set search_path=pg_catalog,contacts_hybrid_fixture_1091 as $$
+declare outcome text; processed integer:=0;
+begin
+  if p_limit is null or p_limit<1 or p_limit>100 then raise exception 'Invalid synthetic batch size'; end if;
+  if p_coverage is distinct from true then return jsonb_build_object('processed',0,'status','hold_coverage'); end if;
+  while processed<p_limit loop
+    outcome:=contacts_hybrid_fixture_1091.process_synthetic_next(p_workspace,p_site,p_coverage);
+    if outcome in ('idle','hold_coverage','hold_missing_source') then
+      return jsonb_build_object('processed',processed,'status',outcome);
+    end if;
+    processed:=processed+1;
+  end loop;
+  return jsonb_build_object('processed',processed,'status','limit');
+end $$;
+revoke all on function contacts_hybrid_fixture_1091.process_synthetic_batch(text,text,boolean,integer) from public, anon, authenticated, service_role;
