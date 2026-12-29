@@ -35,17 +35,13 @@ with permitted as materialized (
   then not exists(select 1 from public.contacts_projection_sources_1091 s
       where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind<>'lead')
     and not exists (
-      with valid_leads as materialized (
-        select l.id::text as id,l.campaign_id::text as campaign_id,l.first_name,l.email,l.created_at
-        from public.leads l join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
-        where not exists(select 1 from public.archived_leads a where a.id=l.id)
-      )
-      select 1
+      select s.source_id,s.source_parent_id,s.first_name,s.email,s.source_at
       from public.contacts_projection_sources_1091 s
-      left join valid_leads l on l.id=s.source_id
       where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind='lead'
-        and (l.id is null or l.campaign_id is distinct from s.source_parent_id or l.first_name is distinct from s.first_name
-          or l.email is distinct from s.email or l.created_at is distinct from s.source_at)
+      except
+      select l.id::text,l.campaign_id::text,l.first_name,l.email,l.created_at
+      from public.leads l join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
+      where not exists(select 1 from public.archived_leads a where a.id=l.id)
     ) else false end as ok
 ), selected as materialized (
   select g.* from public.contacts_projection_groups_1091 g cross join ready
