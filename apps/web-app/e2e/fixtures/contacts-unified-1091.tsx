@@ -17,7 +17,7 @@ export function ContactsUnifiedFixture({query,partial=false,detail=false,row="a"
  if (detail) {
    const common={email:"client@example.test",campaignTitle:"Jeu de printemps",contactPending:false,status:"redeemed",prizeLabel:"Cadeau fictif",redeemedAt:"2026-04-02T10:00:00Z",historicalMarketingChoice:false,historicalChoiceAt:"2026-04-01T10:00:00Z",purpose:null,consentAction:null,noticeVersion:null,consentSource:null,recordedAt:null};
    data.rows=[rows[0]];
-   data.history=[{...common,id:"legacy:fixture-a",kind:"legacy",source:"game",firstName:"Jean",createdAt:"2026-04-01T10:00:00Z"},{...common,id:"legacy:fixture-old",kind:"legacy",source:"game",firstName:"Jean-Pierre",createdAt:"2026-02-01T10:00:00Z"}];
+   data.history=[{...common,id:"legacy:fixture-a",kind:"legacy",source:"game",firstName:"Jean",createdAt:"2026-04-01T10:00:00Z"},{...common,id:"reward-email:fixture",kind:"email",source:"email",firstName:null,email:null,prizeLabel:null,redeemedAt:null,status:"sent",createdAt:"2026-03-01T10:00:00Z"},{...common,id:"legacy:fixture-old",kind:"legacy",source:"game",firstName:"Jean-Pierre",createdAt:"2026-02-01T10:00:00Z"}];
    data.historyTotal=data.history.length;
    if (row === "b") {
      data.rows=[rows[1]];

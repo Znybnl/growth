@@ -76,6 +76,15 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
     assert.equal(detail1.history[0].campaignTitle,'Jeu');
     assert.equal(detail1.history[0].prizeLabel,'Récompense fictive');
     assert.equal((await db.query(query,['user-a','wa','site-a','',1,25,true,'legacy:b1','all','all','recent'])).rows[0].result.history.length,0);
+    await db.exec('begin');
+    await db.exec("insert into reward_email_deliveries values ('mail-sent','game-a','a2','2026-03-01'),('mail-not-sent','game-a','a1',null),('mail-other','game-b','b1','2026-03-01')");
+    const sent=(await db.query(query,['user-a','wa','site-a','',1,25,true,'legacy:a1','all','all','recent'])).rows[0].result;
+    assert.equal(sent.historyTotal,3);assert.equal(sent.history[0].kind,'email');assert.equal(sent.history[0].campaignTitle,'Jeu');
+    assert.ok(!JSON.stringify(sent.history).includes('mail-not-sent'));assert.ok(!JSON.stringify(sent.history).includes('mail-other'));
+    await db.exec("insert into archived_leads values ('a2')");
+    const archived=(await db.query(query,['user-a','wa','site-a','',1,25,true,'legacy:a1','all','all','recent'])).rows[0].result;
+    assert.ok(archived.history.every(event=>event.kind!=='email'));
+    await db.exec('rollback');
     assert.equal((await call('user-a','wa','site-a','Jean-Pierre',1,25)).rows[0].firstName,'Jean');
     assert.deepEqual((await call('user-a','wa','site-b','',1,25)).rows,[]);
     assert.equal((await call('user-a','wa','site-b','',1,25)).authorized,false);

@@ -132,6 +132,7 @@ async function setup() {
       available_after_hours integer default 0, availability_duration_days integer default 20);
     create table prizes(id text primary key,campaign_id text not null references campaigns,label text,remaining_quantity integer);
     create table campaign_events(id text primary key,campaign_id text,lead_id text,event_type text,metadata jsonb,created_at timestamptz);
+    create table reward_email_deliveries(id text primary key,campaign_id text,lead_id text,sent_at timestamptz);
     create table leads(id text primary key,campaign_id text not null references campaigns,email text not null,created_at timestamptz not null,status text,redeemed_at timestamptz,
       first_name text, prize_id text, contact_pending boolean default false, contact_visit_id uuid,
       prize_label_snapshot text, phone text, marketing_consent boolean, consent_timestamp timestamptz,

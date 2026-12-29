@@ -12,6 +12,7 @@
       create table public.leads(id text primary key,campaign_id text not null,first_name text,email text,created_at timestamptz not null,prize_id text,status text,contact_pending boolean not null default false,prize_label_snapshot text,redeemed_at timestamptz,marketing_consent boolean,consent_timestamp timestamptz);
       create table public.archived_leads(id text primary key);
       create table public.campaign_events(id text,campaign_id text,lead_id text,event_type text,metadata jsonb,created_at timestamptz);
+      create table public.reward_email_deliveries(id text primary key,campaign_id text,lead_id text,sent_at timestamptz);
       create table public.customer_scopes(id uuid primary key,workspace_id text not null,status text not null);
       create table public.customer_scope_locations(scope_id uuid not null,workspace_id text not null,location_id text not null,valid_from timestamptz not null,valid_until timestamptz);
       create table public.crm_contacts(id uuid primary key,workspace_id text not null,scope_id uuid not null,source text,created_at timestamptz not null);
@@ -21,6 +22,7 @@
       create index fixture_campaign_merchant on campaigns(merchant_id,id);
       create index fixture_leads_campaign on leads(campaign_id);
       create index fixture_event_lead on campaign_events(campaign_id,lead_id);
+      create index fixture_delivery_lead on reward_email_deliveries(campaign_id,lead_id);
       insert into merchants values ('site-a','wa','active'),('site-b','wb','active');
       insert into merchant_workspace_memberships values ('ma','wa','user-a','owner','active'),('mb','wb','user-b','owner','active');
       insert into merchant_membership_locations values ('ma','site-a'),('mb','site-b');

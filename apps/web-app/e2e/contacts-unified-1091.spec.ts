@@ -57,6 +57,7 @@ test("@visual-1280 contacts unifiés : états, recherche et vues adaptées",asyn
   await page.locator("main").evaluate(el=>{el.scrollTop=0;});
   await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
   await expect(page.getByText("Prénom renseigné : Jean-Pierre")).toBeVisible();
+  await expect(page.getByText("E-mail de gain envoyé")).toBeVisible();
   await expect(page.getByText("Première activité connue")).toBeVisible();
   await expect(page.getByText("Informations de fidélité indisponibles dans cette vue.")).toBeVisible();
   await expect(page.getByText(/Gain : Cadeau fictif · retiré/).first()).toBeVisible();

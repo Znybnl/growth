@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Gamepad2, ShieldCheck, UserRound } from "lucide-react";
+import { Gamepad2, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader,SectionCard } from "@/components/ui/workspace";
 import type { HistoryEvent, HistoryResult } from "@/lib/contacts-history-server";
@@ -11,10 +11,11 @@ const date=(value:string|null,withTime=false)=>value?new Intl.DateTimeFormat("fr
 function eventLabel(event:HistoryEvent) {
   if(event.kind==="consent") return "Préférence marketing";
   if(event.kind==="crm") return "Contact CRM";
+  if(event.kind==="email") return "E-mail de gain envoyé";
   return event.contactPending?"Coordonnées collectées":"Participation enregistrée";
 }
 function EventName({event}:{event:HistoryEvent}) {
-  const Icon=event.kind==="consent"?ShieldCheck:event.kind==="crm"?UserRound:Gamepad2;
+  const Icon=event.kind==="consent"?ShieldCheck:event.kind==="crm"?UserRound:event.kind==="email"?Mail:Gamepad2;
   return <span className="inline-flex items-center gap-2"><Icon size={16} aria-hidden="true" />{eventLabel(event)}</span>;
 }
 function eventDetails(event:HistoryEvent) {

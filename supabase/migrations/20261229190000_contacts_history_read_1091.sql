@@ -213,6 +213,15 @@ page_rows as (
     and k.crm_scope_id=e.scope_id
   join selected_group selected on selected.grouping_key=k.grouping_key
   where e.workspace_id=p_workspace
+  union all
+  -- Only a recorded send time is evidence of an outgoing reward email. The
+  -- recipient, provider identifier, subject and webhook payload stay private.
+  select 'reward-email:' || d.id::text, 'email'::text, null::text, null::text, d.sent_at,
+    k.campaign_title, null::boolean, 'sent'::text, null::text, null::timestamptz, null::boolean, null::timestamptz,
+    'email'::text, null::text, null::text, null::text, null::text, null::timestamptz
+  from scoped_keyed k join selected_group selected on selected.grouping_key=k.grouping_key
+  join public.reward_email_deliveries d on d.lead_id=k.legacy_id and d.campaign_id=k.campaign_id
+  where k.legacy_id is not null and d.sent_at is not null
 ), history_rows as (
   select * from history_items order by created_at desc, id desc limit p_limit offset (p_page - 1) * p_limit
 )

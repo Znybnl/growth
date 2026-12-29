@@ -57,6 +57,19 @@ try {
     assert.equal((await service.query(list,params)).rows[0].result.authorized,false);
     await second.query("update merchant_workspace_memberships set status='active' where id='ma'");
   } finally { service.release(); second.release(); }
+  const mailFixture=await pool.connect();
+  try {
+    await mailFixture.query('begin');
+    await mailFixture.query("insert into reward_email_deliveries values ('mail-sent','game-a','a2','2026-03-01'),('mail-not-sent','game-a','a1',null),('mail-other','game-b','b1','2026-03-01')");
+    const detail=[...params];detail[7]='legacy:a1';
+    const sent=(await mailFixture.query(list,detail)).rows[0].result;
+    assert.equal(sent.history.filter(event=>event.kind==='email').length,1);
+    assert.equal(sent.history.find(event=>event.kind==='email').status,'sent');
+    assert.ok(!JSON.stringify(sent.history).includes('mail-not-sent'));assert.ok(!JSON.stringify(sent.history).includes('mail-other'));
+    await mailFixture.query("insert into archived_leads values ('a2')");
+    assert.ok((await mailFixture.query(list,detail)).rows[0].result.history.every(event=>event.kind!=='email'));
+    await mailFixture.query('rollback');
+  } finally {mailFixture.release();}
   // Real PostgreSQL with the #1106 SQL fixture, on synthetic data only.
   // Its ready result is not operational evidence or a production reader.
   await verifySyntheticSourceContract1091(query);
