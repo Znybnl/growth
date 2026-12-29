@@ -9,6 +9,24 @@ begin
 end $$;
 
 
+-- The SQL Editor must not silently overwrite a different Contacts implementation.
+do $$
+begin
+  if not exists (
+    select 1 from pg_proc p
+    where p.oid=to_regprocedure('public.list_crm_contacts_1044(text,text,text,uuid,text,text,text,integer,integer,boolean,uuid)')
+      and p.prosecdef and p.provolatile='v'
+      and p.proconfig=array['search_path=pg_catalog, public']
+      and md5(btrim(regexp_replace(p.prosrc, '[[:space:]]+', ' ', 'g')))='49534e2265bd2c0cd5ac2be0ff134e85'
+      and has_function_privilege('service_role',p.oid,'EXECUTE')
+      and not has_function_privilege('anon',p.oid,'EXECUTE')
+      and not has_function_privilege('authenticated',p.oid,'EXECUTE')
+  ) then
+    raise exception 'Unexpected Contacts definition or permissions; rollback refused' using errcode='55000';
+  end if;
+end $$;
+
+
 create or replace function public.list_crm_contacts_1044(
   p_user text, p_workspace text, p_location text, p_scope uuid,
   p_query text, p_source text, p_marketing text, p_page integer, p_limit integer,

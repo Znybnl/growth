@@ -62,6 +62,49 @@ const input = { actorId: 'owner', workspaceId: 'workspace', locationId: 'shop', 
 const factQuery = "select jsonb_agg(to_jsonb(l) order by id) as facts from leads l";
 const apply = migration => fixture(`supabase/migrations/${migration}.sql`).then(body => sql(body));
 
+const contactsList = "select public.list_crm_contacts_1044('owner','workspace','shop',$1,'','all','all',1,25) as result";
+const unifiedList = "select public.contacts_history_list_1091('owner','workspace','shop','',1,25,true,null,'all','all','recent') as result";
+const optional1091 = process.env.P103_LOCAL_1091_SQL;
+const reverse1091 = process.env.P103_LOCAL_1091_AFTER_BRIDGE === 'true';
+const rollout = async () => (await sql(await fixture('scripts/audit-crm-history-delivery-1038.sql'))).rows[0];
+const definition = async name => (await sql(
+  "select pg_get_functiondef(oid) as body from pg_proc where proname=$1 and pronamespace='public'::regnamespace",
+  [name],
+)).rows[0]?.body;
+
+async function installGameRpcs() {
+  const games = await fixture('supabase/migrations/20261211120000_pre_game_contacts_and_visits_981.sql');
+  const metrics = games.match(/create or replace view public\.campaign_participations[\s\S]*?grant select on public\.campaign_participations to service_role;/)?.[0];
+  const finish = games.match(/create or replace function public\.finalize_draw_session_and_create_lead\([\s\S]*?\n\$\$;/)?.[0];
+  const legacy = await fixture('supabase/migrations/20260712_game_flow_integrity.sql');
+  const redeem = legacy.match(/create or replace function public\.redeem_campaign_lead_prize\([\s\S]*?\n\$\$;/)?.[0];
+  assert.ok(metrics && finish && redeem);
+  await sql(metrics);
+  await sql(finish);
+  await sql(redeem);
+  await sql(`
+    revoke all on function public.finalize_draw_session_and_create_lead(text,text,text,text,boolean),
+      public.redeem_campaign_lead_prize(text) from public,anon,authenticated;
+    grant execute on function public.finalize_draw_session_and_create_lead(text,text,text,text,boolean),
+      public.redeem_campaign_lead_prize(text) to service_role;
+  `);
+}
+
+async function playAndRedeem(id) {
+  await sql("insert into draw_sessions(id,campaign_id,status,prize_id) values ($1,'game','pending','fixture-prize')", [`draw-${id}`]);
+  const { rows: [win] } = await app.query(
+    'select prize_id, status, marketing_consent, redemption_code is not null as code from public.finalize_draw_session_and_create_lead($1,$2,$3,$4,false)',
+    [`draw-${id}`, id, 'Fixture', `${id}@example.test`],
+  );
+  const { rows: [redemption] } = await app.query('select prize_id,status from public.redeem_campaign_lead_prize($1)', [id]);
+  const { rows: [state] } = await sql(`select
+    (select count(*)::int from campaign_participations where participation_id=$1) as plays,
+    array(select event_type from campaign_events where lead_id=$2 order by event_type) as events,
+    (select remaining_quantity from prizes where id='fixture-prize') as stock`, [`session:draw-${id}`, id]);
+  return { win, redemption, state };
+}
+
+
 async function setup() {
   const identity = await sql("select current_database() as db, current_setting('data_directory') as dir");
   assert.equal(identity.rows[0].db, database);
@@ -79,11 +122,19 @@ async function setup() {
     create table merchants(id text primary key,workspace_id text not null,location_status text not null);
     create table merchant_workspace_memberships(id text primary key,workspace_id text not null,merchant_user_id text not null,role text,status text);
     create table merchant_membership_locations(membership_id text references merchant_workspace_memberships, merchant_id text references merchants, primary key(membership_id,merchant_id));
-    create table campaigns(id text primary key,merchant_id text not null references merchants);
-    create table leads(id text primary key,campaign_id text not null references campaigns,email text not null,created_at timestamptz not null,status text,redeemed_at timestamptz);
+    create table campaigns(id text primary key,merchant_id text not null references merchants,
+      title text default 'Fixture', is_active boolean default true, campaign_local_settings jsonb default '{}',
+      available_after_hours integer default 0, availability_duration_days integer default 20);
+    create table prizes(id text primary key,campaign_id text not null references campaigns,label text,remaining_quantity integer);
+    create table campaign_events(id text primary key,campaign_id text,lead_id text,event_type text,metadata jsonb,created_at timestamptz);
+    create table leads(id text primary key,campaign_id text not null references campaigns,email text not null,created_at timestamptz not null,status text,redeemed_at timestamptz,
+      first_name text, prize_id text, contact_pending boolean default false, contact_visit_id uuid,
+      prize_label_snapshot text, phone text, marketing_consent boolean, consent_timestamp timestamptz,
+      action_confirmed boolean, redemption_code text, reward_available_at timestamptz, reward_expires_at timestamptz);
     create table archived_leads(id text primary key);
     create table preview_participations(id text primary key);
-    create table draw_sessions(id text primary key,campaign_id text,lead_id text,status text);
+    create table draw_sessions(id text primary key,campaign_id text,lead_id text,status text,prize_id text,
+      expires_at timestamptz default (now()+interval '1 hour'),completed_at timestamptz,visit_id uuid);
     create table loyalty_presentations_1062(id uuid primary key);
     grant select,update on leads,campaigns to service_role;
     grant select on merchants,archived_leads,preview_participations to service_role;
@@ -91,27 +142,22 @@ async function setup() {
   for (const migration of [
     '20261219170000_customer_scope_foundation_1022','20261220170000_crm_contacts_1033',
     '20261220180000_crm_consent_1033','20261220190000_crm_erasure_journal_1038',
-    '20261220210000_crm_erasure_idempotent_1038','20261220220000_crm_lead_qualification_1038',
-    '20261220230000_crm_server_provenance_1038','20261221000000_contacts_list_1044',
+    '20261221000000_contacts_list_1044',
     '20261221130000_loyalty_identity_1049','20261225150000_loyalty_identity_restriction_1066',
   ]) await apply(migration);
-  const pre = await sql(await fixture('scripts/precheck-crm-history-bridge-1038.sql'));
-  assert.ok(Object.values(pre.rows[0]).every(Boolean));
-  await apply('20261229170000_crm_history_bridge_1038');
-  const post = await sql(await fixture('scripts/check-crm-history-bridge-1038.sql'));
-  assert.ok(Object.values(post.rows[0]).every(Boolean));
   await sql(`
     insert into merchant_workspaces values ('workspace'),('other');
     insert into merchants values ('shop','workspace','active'),('sister','workspace','active'),('foreign','other','active');
     insert into merchant_workspace_memberships values ('member','workspace','owner','owner','active');
     insert into merchant_membership_locations values ('member','shop');
-    insert into campaigns values ('game','shop'),('sistergame','sister'),('foreigngame','foreign');
+    insert into campaigns(id,merchant_id) values ('game','shop'),('sistergame','sister'),('foreigngame','foreign');
+    insert into prizes values ('fixture-prize','game','Fixture',3);
     insert into customer_scopes(id,workspace_id,display_name,legal_controller_label,status,verified_config_at)
       values ('${scope}','workspace','fixture','fixture','active',now()),('${other}','other','fixture','fixture','active',now());
     insert into customer_scope_locations(workspace_id,scope_id,location_id,valid_from)
       values ('workspace','${scope}','shop','2024-01-01'),('workspace','${scope}','sister','2024-01-01'),
       ('other','${other}','foreign','2024-01-01');
-    insert into leads values
+    insert into leads(id,campaign_id,email,created_at,status,redeemed_at) values
       ('source','game','Fixture@EXAMPLE.TEST','2025-01-01T00:00:00.000321Z','redeemed','2025-01-02'),
       ('foreign','foreigngame','Fixture@example.test','2025-01-01','won',null),
       ('collision-a','game','Collision@example.test','2025-01-01','won',null),
@@ -119,9 +165,101 @@ async function setup() {
       ('restricted','game','restriction@example.test','2025-01-01','lost',null),
       ('retry','game','interrupted@example.test','2025-01-01','lost',null),
       ('revoked','game','revocation@example.test','2025-01-01','lost',null);
-    insert into crm_lead_qualification(lead_id,workspace_id,qualification,evidence_ref,recorded_by)
-      select id,case when id='foreign' then 'other' else 'workspace' end,'reviewed_real','fixture','reviewer' from leads;
+
   `);
+  await installGameRpcs();
+  const baseline = await rollout();
+  assert.equal(baseline['20261220190000_journal'], 'présent');
+  assert.equal(baseline['20261229170000_bridge'], 'absent');
+  assert.ok(baseline.tables_private && baseline.rpc_private && baseline.grants_service_conformes && baseline.dependances_presentes && baseline.role_sql_peut_preparer);
+
+  await sql("insert into merchant_membership_locations values ('member','sister')");
+  const { rows: [manual] } = await app.query(
+    "select public.create_crm_contact_1044('owner','workspace','shop',$1,'manual@example.test') as id", [scope],
+  );
+  assert.ok(manual.id);
+  const oldList = (await app.query(contactsList, [scope])).rows[0].result;
+  assert.equal(oldList.total, 1);
+  const oldGame = await playAndRedeem('okado-before');
+  assert.equal(oldGame.win.status, 'claimed');
+  assert.equal(oldGame.win.marketing_consent, false);
+  assert.equal(oldGame.redemption.status, 'redeemed');
+  assert.equal(oldGame.state.plays, 1);
+  const retained = ['create_crm_contact_1044', 'finalize_draw_session_and_create_lead',
+    'redeem_campaign_lead_prize', 'loyalty_identity_restricted_1066'];
+  const existingDefinitions = await Promise.all(retained.map(definition));
+  assert.ok(existingDefinitions.every(Boolean));
+  await sql(`insert into loyalty_identities(workspace_id,scope_id,email) values ('workspace','${scope}','loyalty-before@example.test')`);
+  const installUnified = async () => sql(await readFile(optional1091, 'utf8'));
+  if (optional1091 && !reverse1091) await installUnified();
+  const olderContacts = optional1091 && !reverse1091 ? (await app.query(unifiedList)).rows[0].result : null;
+  const olderUnifiedBody = await definition('contacts_history_list_1091');
+  const versions = [
+    ['20261220210000_crm_erasure_idempotent_1038','20261220210000_append_idempotent'],
+    ['20261220220000_crm_lead_qualification_1038','20261220220000_qualification'],
+    ['20261220230000_crm_server_provenance_1038','20261220230000_provenance'],
+  ];
+  for (const [migration, state] of versions) {
+    assert.equal((await rollout())[state], 'absent');
+    await apply(migration);
+    const current = await rollout();
+    assert.equal(current[state], 'présent');
+    assert.ok(current.tables_private && current.rpc_private && current.grants_service_conformes);
+  }
+  const pre = await sql(await fixture('scripts/precheck-crm-history-bridge-1038.sql'));
+  assert.ok(Object.values(pre.rows[0]).every(Boolean));
+  const listSignature = 'public.list_crm_contacts_1044(text,text,text,uuid,text,text,text,integer,integer,boolean,uuid)';
+  const migration = await fixture('supabase/migrations/20261229170000_crm_history_bridge_1038.sql');
+  const migrationClient = await admin.connect();
+  try {
+    await migrationClient.query(`alter function ${listSignature} set search_path to public`);
+    await assert.rejects(migrationClient.query(migration), /Unexpected Contacts definition or permissions/);
+    await migrationClient.query('rollback');
+    await migrationClient.query(`alter function ${listSignature} set search_path to pg_catalog, public`);
+  } finally {
+    migrationClient.release();
+  }
+  await sql(migration);
+  const post = await sql(await fixture('scripts/check-crm-history-bridge-1038.sql'));
+  assert.ok(Object.values(post.rows[0]).every(Boolean));
+  assert.equal((await rollout())['20261229170000_bridge'], 'présent');
+  if (optional1091 && reverse1091) await installUnified();
+  const unifiedBeforeRollback = await definition('contacts_history_list_1091');
+  await sql(await fixture('supabase/rollback/20261229170000_crm_history_bridge_1038.sql'));
+  assert.equal((await rollout())['20261229170000_bridge'], 'absent');
+  assert.equal(await definition('contacts_history_list_1091'), unifiedBeforeRollback);
+  assert.deepEqual((await app.query(contactsList, [scope])).rows[0].result, oldList);
+  await sql(migration);
+  if (optional1091) {
+    const unified = (await app.query(unifiedList)).rows[0].result;
+    assert.equal(unified.authorized, true);
+    assert.ok(unified.rows.some(row => row.email === 'manual@example.test'));
+    if (await definition('contacts_history_erasure_unverified_1091')) {
+      assert.equal(unified.historicalIncomplete, true);
+      assert.equal(unified.rows.some(row => row.sourceTypes.includes('game')), false);
+    }
+    if (olderContacts) {
+      assert.deepEqual(unified, olderContacts);
+      assert.equal(await definition('contacts_history_list_1091'), olderUnifiedBody);
+    }
+    const unauthorized = await app.query(unifiedList.replace("'shop'","'foreign'"));
+    assert.equal(unauthorized.rows[0].result.authorized, false);
+    assert.equal((await sql(`select has_function_privilege('authenticated',
+      'public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean,text,text,text,text)','execute') as exposed`)).rows[0].exposed, false);
+    console.log(`#1091 and #1043 coexist with #1091 applied ${reverse1091 ? 'after' : 'before'} the bridge migration.`);
+  }
+  assert.deepEqual((await app.query(contactsList, [scope])).rows[0].result, oldList);
+  assert.deepEqual(await Promise.all(retained.map(definition)), existingDefinitions);
+  assert.deepEqual(await playAndRedeem('okado-after'), oldGame);
+  assert.equal((await sql("select qualification from crm_lead_qualification where lead_id='okado-after'")).rows[0].qualification, 'server_participation');
+  assert.equal((await sql("select count(*)::int n from crm_history_links_1038")).rows[0].n, 0);
+  assert.equal((await sql("select count(*)::int n from crm_consent_events")).rows[0].n, 0);
+  await sql('delete from crm_contact_points where contact_id=$1', [manual.id]);
+  await sql('delete from crm_contacts where id=$1', [manual.id]);
+  await sql("delete from merchant_membership_locations where merchant_id='sister'");
+  await sql(`insert into crm_lead_qualification(lead_id,workspace_id,qualification,evidence_ref,recorded_by)
+    select id,case when id='foreign' then 'other' else 'workspace' end,'reviewed_real','fixture','reviewer'
+    from leads where id not like 'okado-%'`);
 }
 
 async function race(write, operation) {
@@ -166,6 +304,18 @@ try {
   assert.deepEqual(concurrent.map(result => result.state).sort(), ['already_materialized', 'materialized']);
   const list = await app.query("select public.list_crm_contacts_1044('owner','workspace','shop',$1,'','all','all',1,25) as result", [scope]);
   assert.deepEqual(list.rows[0].result, { authorized: true, rows: [], total: 0 });
+  if (optional1091) {
+    const { rows: [{ result }] } = await app.query(unifiedList);
+    const group = result.rows.find(row => row.email.toLowerCase() === 'fixture@example.test');
+    if (await definition('contacts_history_erasure_unverified_1091')) {
+      assert.equal(group, undefined);
+      assert.equal(result.historicalIncomplete, true);
+      console.log('Protected #1091 omits bridge projections and flags unavailable history when the journal exists.');
+    } else {
+      assert.equal(group.sources, 2);
+      console.log('Initial #1091 counts the bridge projection when deliberately materialized in fixtures.');
+    }
+  }
   assert.equal((await app.query("select has_table_privilege('authenticated','public.crm_history_links_1038','select') as exposed")).rows[0].exposed, false);
 
   const identity = await sql("insert into loyalty_identities(workspace_id,scope_id,email) values ('workspace',$1,'restriction@example.test') returning id", [scope]);

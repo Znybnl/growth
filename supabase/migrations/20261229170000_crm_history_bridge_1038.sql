@@ -1,6 +1,24 @@
 begin;
 set local search_path = pg_catalog, public;
 
+-- The SQL Editor must not silently overwrite a different Contacts implementation.
+do $$
+begin
+  if not exists (
+    select 1 from pg_proc p
+    where p.oid=to_regprocedure('public.list_crm_contacts_1044(text,text,text,uuid,text,text,text,integer,integer,boolean,uuid)')
+      and p.prosecdef and p.provolatile='v'
+      and p.proconfig=array['search_path=pg_catalog, public']
+      and md5(btrim(regexp_replace(p.prosrc, '[[:space:]]+', ' ', 'g')))='dd737f0c62511e6b65dabbc783111314'
+      and has_function_privilege('service_role',p.oid,'EXECUTE')
+      and not has_function_privilege('anon',p.oid,'EXECUTE')
+      and not has_function_privilege('authenticated',p.oid,'EXECUTE')
+  ) then
+    raise exception 'Unexpected Contacts definition or permissions; migration refused' using errcode='55000';
+  end if;
+end $$;
+
+
 -- Restricted provenance. Only the server transaction manages the projection.
 create table public.crm_history_links_1038 (
   workspace_id text not null,
