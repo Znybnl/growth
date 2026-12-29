@@ -36,7 +36,7 @@ test('capture inactive par défaut, sans données personnelles et retour arrièr
     await db.exec("delete from leads where id='a'");
     assert.ok((await db.query("select revision::int r from contacts_projection_pending_1091 where campaign_id='game-b'")).rows[0].r>moved[1].revision);
     const columns=(await db.query("select column_name from information_schema.columns where table_schema='public' and table_name='contacts_projection_pending_1091'")).rows.map(r=>r.column_name);
-    assert.deepEqual(columns.sort(),['campaign_id','lead_id','queued_at','revision']);
+    assert.deepEqual(columns.sort(),['campaign_id','lead_id','priority','queued_at','revision']);
     await db.exec('set role service_role');
     await assert.rejects(()=>db.query('select * from public.contacts_projection_pending_1091'),{code:'42501'});
     await db.exec('reset role');

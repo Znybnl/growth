@@ -13,5 +13,7 @@ select count(*)=2 and bool_and(oid is not null) as tables_present,
          and not has_sequence_privilege('authenticated','public.contacts_projection_revision_1091','usage,select,update')
          and not has_sequence_privilege('service_role','public.contacts_projection_revision_1091','usage,select,update') end as sequence_private,
        exists(select 1 from pg_catalog.pg_trigger where tgrelid=to_regclass('public.leads')
-         and tgname='contacts_projection_enqueue_1091' and not tgisinternal and tgenabled<>'D') as trigger_installed
+         and tgname='contacts_projection_enqueue_1091' and not tgisinternal and tgenabled<>'D') as trigger_installed,
+       exists(select 1 from information_schema.columns where table_schema='public' and table_name='contacts_projection_pending_1091'
+         and column_name='priority' and data_type='smallint') as bounded_priority_present
 from objects;

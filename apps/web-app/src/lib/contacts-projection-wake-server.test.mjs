@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import test from 'node:test';
+import vm from 'node:vm';
+import ts from 'typescript';
+const require=createRequire(import.meta.url);
+test('projection wake is bounded, disabled by default and safely retryable',async()=>{
+  const env={},calls=[];let failure=false;
+  const deps={'server-only':{},'@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args});if(failure)throw new Error('private');return {data:{status:'progress'},error:null};}})}};
+  const mod={exports:{}},src=ts.transpileModule(readFileSync(new URL('./contacts-projection-wake-server.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  vm.runInNewContext(src,{module:mod,exports:mod.exports,process:{env},require:name=>deps[name]??require(name)});
+  const wake=mod.exports.wakeContactsProjection;
+  await wake('site-a');assert.equal(calls.length,0);
+  env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED='true';
+  await wake('');await wake('site\ninvalid');assert.equal(calls.length,0);
+  await wake('site-a');assert.equal(calls.length,1);assert.equal(calls[0].name,'contacts_projection_tick_1091');
+  assert.equal(calls[0].args.p_location,'site-a');assert.equal(calls[0].args.p_seed_limit,100);assert.equal(calls[0].args.p_work_limit,20);
+  failure=true;await assert.doesNotReject(()=>wake('site-a'));
+  const draw=readFileSync(new URL('../app/api/public/draw/finalize/route.ts',import.meta.url),'utf8');
+  assert.match(draw,/OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true"/);assert.match(draw,/after\(\(\)=>wakeContactsProjection\(locationId\)\)/);
+  assert.ok(draw.indexOf('const response = NextResponse.json(toPublicDrawResult(result)')>draw.indexOf('if (body.previewSessionToken)'));
+  assert.ok(draw.indexOf('after(()=>wakeContactsProjection(locationId))')>draw.indexOf('const response = NextResponse.json(toPublicDrawResult(result)'));
+  assert.doesNotMatch(draw.slice(draw.indexOf('if (body.previewSessionToken)'),draw.indexOf('const result = (await finalizeDrawSession(')),/wakeContactsProjection\(/);
+  const legacy=readFileSync(new URL('../app/api/public/draw/route.ts',import.meta.url),'utf8');
+  assert.ok(legacy.indexOf('after(()=>wakeContactsProjection(locationId))')>legacy.indexOf('const response = NextResponse.json(toPublicDrawResult(result)'));
+});

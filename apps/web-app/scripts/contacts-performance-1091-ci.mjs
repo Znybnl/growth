@@ -136,7 +136,8 @@ try {
     await query(await file('supabase/migrations/20261229210000_contacts_projection_queue_1091.sql'));
     await query(await file('supabase/migrations/20261229220000_contacts_projection_storage_1091.sql'));
     await query(await file('supabase/migrations/20261229230000_contacts_projection_lead_ingest_1091.sql'));
-    await query(await file('supabase/migrations/20261229240000_contacts_projection_reader_1091.sql'));
+    const projectionMigration=await file('supabase/migrations/20261229240000_contacts_projection_reader_1091.sql');
+    await query(projectionMigration);
     await query('update contacts_projection_capture_1091 set enabled=true');
     await query('create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as $$ select true $$');
     await query(`insert into contacts_projection_sources_1091(workspace_id,location_id,source_kind,source_id,group_key,source_revision,source_at,first_name,email,source_parent_id)
@@ -169,5 +170,12 @@ try {
     const plan=(await query(`explain (analyze,buffers,format json) ${projected}`,['user-a','wa','site-a','',1,25])).rows[0]['QUERY PLAN'][0];
     console.log(JSON.stringify({volume,variant:'projection_candidate',operation:'liste_plan',executionMs:rounded(plan['Execution Time']),
       note:'SQL function boundary; detailed internal plan not exposed by this explain'}));
+    let projectionBody=projectionMigration.match(/as \$\$\s*(with permitted[\s\S]*?)\$\$;/i)?.[1];assert.ok(projectionBody);
+    ['p_user','p_workspace','p_location','p_query','p_page','p_limit'].forEach((name,index)=>{
+      projectionBody=projectionBody.replace(new RegExp(`\\b${name}\\b`,'g'),()=>`$${index+1}`);
+    });
+    const detailPlan=(await query(`explain (analyze,buffers,format json) ${projectionBody}`,['user-a','wa','site-a','',1,25])).rows[0]['QUERY PLAN'][0];
+    console.log(JSON.stringify({volume,variant:'projection_candidate',operation:'liste_plan_interne',executionMs:rounded(detailPlan['Execution Time']),
+      planningMs:rounded(detailPlan['Planning Time']),nodes:summarizePlan(detailPlan.Plan)}));
   }
 } finally {await pool.end();}

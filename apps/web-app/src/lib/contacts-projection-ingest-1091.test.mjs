@@ -96,3 +96,43 @@ test('benchmark bulk fixture uses the real indexed reader with a synthetic readi
     const oldName=await list('Jean-Pierre');assert.equal(oldName.total,1);assert.equal(oldName.rows[0].firstName,'Jean');
   } finally {await db.close();}
 });
+
+test('bounded production-table wake checkpoints initialization and resumes after interruption',async()=>{
+  const db=new PGlite();
+  try {
+    await db.exec(await file('apps/web-app/src/lib/fixtures/contacts-history-1091-synthetic.sql'));
+    const metrics=await file('supabase/migrations/20261211120000_pre_game_contacts_and_visits_981.sql');
+    const view=metrics.match(/create or replace view public\.campaign_participations[\s\S]*?grant select on public\.campaign_participations to service_role;/i)?.[0];
+    assert.ok(view);await db.exec(view);
+    const history=await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql');
+    const normalize=history.match(/create function public\.contacts_history_email_1091\(p_value text\)[\s\S]*?end \$body\$;/i)?.[0];
+    assert.ok(normalize);await db.exec(normalize);
+    await db.exec('create function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select true $$');
+    for (const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql',
+      '20261229230000_contacts_projection_lead_ingest_1091.sql','20261229260000_contacts_projection_wake_1091.sql'])
+      await db.exec(await file(`supabase/migrations/${migration}`));
+    const tick=async()=>(await db.query("select public.contacts_projection_tick_1091('site-a',2,1) result")).rows[0].result;
+    assert.deepEqual(await tick(),{status:'blocked'});
+    await db.exec('create or replace function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select false $$');
+    assert.deepEqual(await tick(),{status:'disabled'});
+    await db.exec('update contacts_projection_capture_1091 set enabled=true');
+    await db.exec('begin');assert.deepEqual(await tick(),{status:'progress',seeded:2,processed:1});await db.exec('rollback');
+    assert.equal((await db.query('select count(*)::int n from contacts_projection_bootstrap_1091')).rows[0].n,0);
+    assert.deepEqual(await tick(),{status:'progress',seeded:2,processed:1});
+    await db.exec("update leads set first_name='Priorité fictive' where id='a1'");
+    assert.deepEqual(await tick(),{status:'progress',seeded:2,processed:1});
+    assert.equal((await db.query("select first_name from contacts_projection_sources_1091 where source_id='a1'")).rows[0].first_name,'Priorité fictive');
+    assert.deepEqual(await tick(),{status:'progress',seeded:0,processed:1});
+    assert.deepEqual(await tick(),{status:'progress',seeded:0,processed:1});
+    assert.deepEqual(await tick(),{status:'progress',seeded:0,processed:1});
+    assert.deepEqual(await tick(),{status:'progress',seeded:0,processed:0});
+    assert.equal((await db.query("select scan_complete from contacts_projection_bootstrap_1091 where location_id='site-a'")).rows[0].scan_complete,true);
+    assert.equal((await db.query("select count(*)::int n from contacts_projection_sources_1091 where location_id='site-a'")).rows[0].n,4);
+    await db.exec("update leads set first_name='Modification fictive' where id='a1'");
+    assert.deepEqual(await tick(),{status:'progress',seeded:0,processed:1});
+    assert.equal((await db.query("select first_name from contacts_projection_sources_1091 where source_id='a1'")).rows[0].first_name,'Modification fictive');
+    await db.exec('set role anon');await assert.rejects(()=>tick(),{code:'42501'});await db.exec('reset role');
+    const rollback=await file('supabase/rollback/20261229260000_contacts_projection_wake_1091.sql');
+    await assert.rejects(()=>db.exec(rollback),/Preserve projection checkpoints/);await db.exec('rollback');
+  } finally {await db.close();}
+});

@@ -6,6 +6,8 @@ import { resolveContactsContext } from "@/lib/customer-scope-server";
 import { getAuthenticatedSession } from "@/lib/auth";
 import { getMerchantBillingSummary } from "@/lib/billing";
 import { makeContactsAnchors, readContactsSearch } from "@/lib/contacts-private-state-server";
+import { after } from "next/server";
+import { wakeContactsProjection } from "@/lib/contacts-projection-wake-server";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +30,10 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
     data={...data,rows:data.rows.map((row,index)=>({...row,id:anchors[index]}))};
   } catch { return <div role="alert" className="rounded border border-fog p-5 text-sm">La lecture des contacts est momentanément indisponible.</div>; }
   const [context,session] = await Promise.all([resolveContactsContext("contacts_manage"),getAuthenticatedSession()]);
+  if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true" && session?.activeLocationId) {
+    const locationId=session.activeLocationId;
+    try { after(()=>wakeContactsProjection(locationId)); } catch { /* A later request can retry. */ }
+  }
   const canManage=Boolean(context), billingActive=Boolean(session && !getMerchantBillingSummary(session.merchant).isBillingLocked);
   const canExport=Boolean(session && ["owner","admin"].includes(session.user.role ?? "") && billingActive);
   return <ContactsUnifiedView data={data} query={query} canManage={canManage} canExport={canExport} canLegacyExport={billingActive} />;

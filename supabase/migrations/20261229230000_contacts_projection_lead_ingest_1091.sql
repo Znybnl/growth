@@ -23,8 +23,8 @@ begin
       and not exists(select 1 from public.archived_leads a where a.id=l.id)
     order by l.id::text limit p_limit
   ), queued as (
-    insert into public.contacts_projection_pending_1091(lead_id,campaign_id)
-    select lead_id,campaign_id from selected on conflict (lead_id,campaign_id) do nothing returning 1
+    insert into public.contacts_projection_pending_1091(lead_id,campaign_id,priority)
+    select lead_id,campaign_id,1 from selected on conflict (lead_id,campaign_id) do nothing returning 1
   )
   select count(*)::integer,max(lead_id) into count_rows,last_id from selected;
   return jsonb_build_object('status','seeded','count',count_rows,'cursor',coalesce(last_id,p_after));
@@ -75,7 +75,7 @@ declare item public.contacts_projection_pending_1091%rowtype; fact record; canon
   changed_groups jsonb; entry record;
 begin
   if public.contacts_history_erasure_unverified_1091() then return 'blocked'; end if;
-  select * into item from public.contacts_projection_pending_1091 order by queued_at,lead_id,campaign_id
+  select * into item from public.contacts_projection_pending_1091 order by priority,queued_at,lead_id,campaign_id
     for update skip locked limit 1;
   if not found then return 'idle'; end if;
   perform pg_advisory_xact_lock(hashtextextended('contacts-lead:'||item.lead_id,0));

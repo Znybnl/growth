@@ -176,12 +176,26 @@ try {
     assert.equal((await projectionList('user-a','wa','site-a')).authorized,false);
     await query("update merchant_workspace_memberships set status='active' where id='ma'");
     await query(await file('supabase/rollback/20261229240000_contacts_projection_reader_1091.sql'));
+    await query(await file('supabase/migrations/20261229260000_contacts_projection_wake_1091.sql'));
+    const wakeFirst=await pool.connect(),wakeSecond=await pool.connect();
+    try {
+      await wakeFirst.query('begin');
+      assert.equal((await wakeFirst.query("select public.contacts_projection_tick_1091('site-a',2,1) result")).rows[0].result.status,'progress');
+      await wakeSecond.query('begin');await wakeSecond.query("set local lock_timeout='300ms'");
+      await assert.rejects(()=>wakeSecond.query("select public.contacts_projection_tick_1091('site-a',2,1)"),{code:'55P03'});
+      await wakeSecond.query('rollback');await wakeFirst.query('rollback');
+      assert.equal((await wakeSecond.query("select public.contacts_projection_tick_1091('site-a',2,1) result")).rows[0].result.processed,1);
+    } finally {wakeFirst.release();wakeSecond.release();}
     await query("update leads set first_name='Prénom synthétique modifié' where id='a1'");
     assert.equal((await query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');
     assert.equal((await query("select first_name from contacts_projection_sources_1091 where source_id='a1'")).rows[0].first_name,'Prénom synthétique modifié');
     await query("update leads set first_name='Jean-Pierre' where id='a1'; update contacts_projection_capture_1091 set enabled=false");
     const denied=await pool.connect();try {await denied.query('set role service_role');await assert.rejects(()=>denied.query('select public.contacts_projection_ingest_lead_1091()'),{code:'42501'});await denied.query('reset role');} finally {denied.release();}
   } finally {
+    if ((await query("select to_regclass('public.contacts_projection_bootstrap_1091') is not null present")).rows[0].present) {
+      await query('delete from public.contacts_projection_bootstrap_1091');
+      await query(await file('supabase/rollback/20261229260000_contacts_projection_wake_1091.sql'));
+    }
     if ((await query("select to_regprocedure('public.contacts_projection_list_1091(text,text,text,text,integer,integer)') is not null present")).rows[0].present)
       await query(await file('supabase/rollback/20261229240000_contacts_projection_reader_1091.sql'));
     await query(guard.replace(/^create function/i,'create or replace function'));
