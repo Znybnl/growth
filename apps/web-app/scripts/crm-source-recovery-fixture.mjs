@@ -63,6 +63,8 @@ export async function testSourceRecoveryFixture({ admin, app, restored, restored
   });
   assert.equal((await observe(app, before, { segment: 'archives' })).state, 'uncovered');
   assert.equal((await observe(app, null)).state, 'unavailable');
+  assert.equal((await observe(app, [...checkpoint, 'infinity'])).state, 'unavailable');
+  assert.equal((await observe(restoredApp, before)).state, 'ready');
 
   // A file outside pg_dump models an independently supplied proof. The
   // fixture never promotes an old PostgreSQL checkpoint into that file.
