@@ -47,6 +47,7 @@ import {
   updateCampaignSetupInSupabase,
 } from "@/lib/campaign-repository";
 import { toPublicCampaignPresentation } from "@/lib/public-campaign";
+import { getCanadianContestPublicationError, toPublicCanadianContest } from "@/lib/canadian-contest";
 import {
   authenticateMerchantInSupabase,
   createMerchantAccountInSupabase,
@@ -826,6 +827,7 @@ function toPublicCampaign(campaign: Campaign, actions = campaign.actions): Publi
     logoText: campaign.logoText ?? merchant.companyName,
     logoUrl: campaign.logoUrl,
     accent: campaign.accent,
+    canadianContest: toPublicCanadianContest(campaign.canadianContest, merchant),
     prizes: getCampaignPrizes(campaign.id).map((prize) => ({
       id: prize.id,
       label: prize.label,
@@ -833,6 +835,7 @@ function toPublicCampaign(campaign: Campaign, actions = campaign.actions): Publi
       remainingQuantity: prize.remainingQuantity,
       probability: prize.probability,
       purchaseRequired: prize.purchaseRequired,
+      canadianRetailValueCents: campaign.canadianContest ? prize.canadianRetailValueCents : undefined,
     })),
     presentation: toPublicCampaignPresentation(campaign.presentation),
     actions,
@@ -988,8 +991,8 @@ function buildLeadFromSession(
     campaignId: campaign.id,
     firstName: input.firstName.trim(),
     email: input.email.trim().toLowerCase(),
-    marketingConsent: Boolean(input.marketingConsent),
-      consentTimestamp: input.marketingConsent ? now.toISOString() : undefined,
+    marketingConsent: input.marketingConsent === true,
+    consentTimestamp: input.marketingConsent === true ? now.toISOString() : undefined,
     status: "lost",
     createdAt: now.toISOString(),
     actionConfirmed: false,
@@ -1919,8 +1922,8 @@ export async function finalizePreviewParticipation(input: {
     campaignId: input.campaignId,
     firstName: input.firstName.trim(),
     email: input.email.trim().toLowerCase(),
-    marketingConsent: Boolean(input.marketingConsent),
-    consentTimestamp: input.marketingConsent ? now.toISOString() : undefined,
+    marketingConsent: input.marketingConsent === true,
+    consentTimestamp: input.marketingConsent === true ? now.toISOString() : undefined,
     prizeId: prize?.id,
     status: prize ? "claimed" : "lost",
     createdAt: now.toISOString(),
@@ -2045,11 +2048,6 @@ function finalizeDrawSessionFromMemory(input: FinalizeDrawSessionRequest): DrawR
 
   if (!campaign || !campaign.isActive) {
     throw new Error("Campagne indisponible");
-  }
-
-  const requiresContactCapture = campaign.emailCaptureEnabled;
-  if (requiresContactCapture && input.marketingConsent !== true) {
-    throw new Error("Le consentement est obligatoire pour participer à cette campagne.");
   }
 
   const context = marketingContextBySession.get(session.id);
@@ -2289,9 +2287,27 @@ function resetPrizeStockInMemory(prizeId: string) {
 
 function updateCampaignSetupInMemory(input: CampaignSetupInput) {
   const existing = input.id ? getCampaign(input.id) : undefined;
+  const canadianContest = input.canadianContest === undefined ? existing?.canadianContest : input.canadianContest;
+  const existingPrizes = existing ? getCampaignPrizes(existing.id) : [];
+  const prizeInputs = input.prizes.map((prize) => ({
+    ...prize,
+    canadianRetailValueCents: canadianContest
+      ? prize.canadianRetailValueCents === undefined
+        ? existingPrizes.find((item) => item.id === prize.id)?.canadianRetailValueCents
+        : prize.canadianRetailValueCents ?? undefined
+      : undefined,
+  }));
+  if (input.isActive) {
+    const error = getCanadianContestPublicationError(canadianContest, prizeInputs);
+    if (error) throw new Error(error);
+  }
+  const publishedContest = canadianContest ? {
+    contactEmail: canadianContest.contactEmail,
+    timeZone: canadianContest.timeZone,
+    publishedAt: existing?.canadianContest?.publishedAt ?? (input.isActive ? new Date().toISOString() : undefined),
+  } : undefined;
 
   if (existing) {
-    const existingPrizes = store.prizes.filter((prize) => prize.campaignId === existing.id);
     const remainingByPrizeId = new Map(
       existingPrizes.map((prize) => [prize.id, prize.remainingQuantity]),
     );
@@ -2322,9 +2338,10 @@ function updateCampaignSetupInMemory(input: CampaignSetupInput) {
     };
     existing.actions = input.actions;
     existing.rewardRules = input.rewardRules;
+    existing.canadianContest = publishedContest;
 
     store.prizes = store.prizes.filter((prize) => prize.campaignId !== existing.id);
-    input.prizes.forEach((prize) => {
+    prizeInputs.forEach((prize) => {
       const hasExplicitRemaining = prize.remainingQuantity !== undefined;
       store.prizes.push({
         id: prize.id ?? generateId("prize"),
@@ -2339,6 +2356,7 @@ function updateCampaignSetupInMemory(input: CampaignSetupInput) {
         purchaseRequired: Boolean(prize.purchaseRequired),
         usageConditions: prize.usageConditions,
         estimatedUnitCostKnown: prize.estimatedUnitCostKnown,
+        canadianRetailValueCents: prize.canadianRetailValueCents,
       });
     });
 
@@ -2368,11 +2386,12 @@ function updateCampaignSetupInMemory(input: CampaignSetupInput) {
     presentation: input.presentation,
     actions: input.actions,
     rewardRules: input.rewardRules,
+    canadianContest: publishedContest,
   };
 
   store.campaigns.unshift(campaign);
 
-  input.prizes.forEach((prize) => {
+  prizeInputs.forEach((prize) => {
     store.prizes.push({
       id: prize.id ?? generateId("prize"),
       campaignId,
@@ -2384,6 +2403,7 @@ function updateCampaignSetupInMemory(input: CampaignSetupInput) {
       purchaseRequired: Boolean(prize.purchaseRequired),
       usageConditions: prize.usageConditions,
       estimatedUnitCostKnown: prize.estimatedUnitCostKnown,
+      canadianRetailValueCents: prize.canadianRetailValueCents,
     });
   });
 
@@ -2419,6 +2439,9 @@ function duplicateCampaignInMemory(id: string, merchantId = merchantSeed.id) {
     googleClickAcceptanceId: undefined,
     id: campaignId,
     title: `${campaign.title} (copie)`,
+    canadianContest: campaign.canadianContest
+      ? { contactEmail: campaign.canadianContest.contactEmail, timeZone: campaign.canadianContest.timeZone }
+      : undefined,
     isActive: false,
     createdAt: new Date().toISOString(),
     actions: campaign.actions.map((action) => ({
@@ -2449,6 +2472,11 @@ function toggleCampaignInMemory(id: string, isActive: boolean) {
     throw new Error("Campagne introuvable");
   }
 
+  if (isActive && campaign.canadianContest) {
+    const error = getCanadianContestPublicationError(campaign.canadianContest, getCampaignPrizes(id));
+    if (error) throw new Error(error);
+    campaign.canadianContest.publishedAt ??= new Date().toISOString();
+  }
   campaign.isActive = isActive;
 
   return clone(campaign);

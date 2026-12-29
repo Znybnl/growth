@@ -61,7 +61,7 @@ test("le endpoint d'événements publics ne permet toujours pas d'inventer une p
   assert.equal(publicApi.isAllowedPublicEventType("game_lost"),true);
 });
 
-test("validation du formulaire : cookie de visite signé, refus des entrées invalides et échec réessayable", async () => {
+test("validation du formulaire : cookie signé, prospection facultative et échec réessayable", async () => {
   const visit = load("./public-visit.ts", { "./participation-token": tokens });
   const visitId = "00000000-0000-4000-8000-000000000001";
   const cookie = visit.publicVisitCookieName("campaign-test") + "=" + visit.publicVisitCookieValue("campaign-test", visitId);
@@ -89,7 +89,7 @@ test("validation du formulaire : cookie de visite signé, refus des entrées inv
   }));
   assert.equal((await submit(data, "")).status, 409);
   assert.equal((await submit(data, cookie + "x")).status, 409);
-  assert.equal((await submit({ ...data, marketingConsent: false })).status, 400);
+  assert.equal((await submit({ ...data, email: "invalide" })).status, 400);
   enabled = false;
   assert.equal((await submit(data)).status, 403);
   enabled = true;
@@ -103,8 +103,10 @@ test("validation du formulaire : cookie de visite signé, refus des entrées inv
   assert.equal(blocked.status, 409);
   assert.equal((await blocked.json()).code, "participation_cooldown");
   cooldown = false;
-  assert.equal((await submit(data)).status, 204);
-  assert.equal(inputs.length, 1);
+  for (const marketingConsent of [false, undefined, "true", true]) {
+    assert.equal((await submit({ ...data, marketingConsent })).status, 204);
+  }
+  assert.deepEqual(inputs.map(input => input.marketingConsent), [false, false, false, true]);
   assert.equal(inputs[0].visitId, visitId);
   assert.equal(inputs[0].email, "player@example.test");
   assert.equal(inputs[0].firstName, "Fictif");

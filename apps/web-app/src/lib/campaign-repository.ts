@@ -46,6 +46,8 @@ import {
   StaticBackgroundMode,
 } from "@/lib/types";
 import { toPublicCampaignPresentation } from "@/lib/public-campaign";
+import { getCanadianContestPublicationError, toPublicCanadianContest } from "@/lib/canadian-contest";
+import { CampaignComplianceError } from "@/lib/campaign-compliance";
 import { assertMerchantBillingAccess } from "@/lib/billing";
 import { getBillingDatesForEstablishment } from "@/lib/merchant-user-billing";
 import {
@@ -595,6 +597,7 @@ function toCampaign(
     successMetric: row.success_metric,
     targetUrl: row.target_url ?? undefined,
     isActive: row.is_active,
+    canadianContest: localSettings.canadianContest ?? undefined,
     createdAt: row.created_at,
     accent: {
       ink: row.accent_ink,
@@ -852,6 +855,7 @@ function toPublicCampaign(
     logoText: campaign.logoText ?? merchant.companyName,
     logoUrl: campaign.logoUrl,
     accent: campaign.accent,
+    canadianContest: toPublicCanadianContest(campaign.canadianContest, merchant),
     prizes: prizes.map((prize) => ({
       id: prize.id,
       label: prize.label,
@@ -859,6 +863,7 @@ function toPublicCampaign(
       remainingQuantity: prize.remainingQuantity,
       probability: prize.probability,
       purchaseRequired: prize.purchaseRequired,
+      canadianRetailValueCents: campaign.canadianContest ? prize.canadianRetailValueCents : undefined,
     })),
     presentation: toPublicCampaignPresentation(campaign.presentation),
     actions,
@@ -1036,6 +1041,7 @@ function buildPerformanceBundle(
         ...prize,
         usageConditions: localSettings.prizeSettings?.[prize.id]?.usageConditions,
         estimatedUnitCostKnown: localSettings.prizeSettings?.[prize.id]?.estimatedUnitCostKnown,
+        canadianRetailValueCents: localSettings.prizeSettings?.[prize.id]?.canadianRetailValueCents,
       }));
     const campaignLeads = leadRows.filter((item) => item.campaign_id === campaignId).map(toLead);
     const campaignEvents = eventRows.filter((item) => item.campaign_id === campaignId).map(toEvent);
@@ -2049,8 +2055,24 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
     atomicPrizes.map((prize, index) => ({ id: prize.id, reusedFromPrizeId: input.prizes[index]?.reusedFromPrizeId })),
     existingCampaignQuery?.data?.campaign_local_settings?.prizeSettings,
   );
+  const storedSettings = existingCampaignQuery?.data?.campaign_local_settings as CampaignLocalSettings | undefined;
+  const canadianContest = input.canadianContest === undefined ? storedSettings?.canadianContest : input.canadianContest;
+  const canadianPrizes = atomicPrizes.map((prize, index) => {
+    const suppliedValue = input.prizes[index]?.canadianRetailValueCents;
+    return {
+      label: prize.label,
+      canadianRetailValueCents: suppliedValue === undefined
+        ? storedSettings?.prizeSettings?.[prize.id]?.canadianRetailValueCents
+        : suppliedValue ?? undefined,
+    };
+  });
+  if (input.isActive) {
+    const error = getCanadianContestPublicationError(canadianContest, canadianPrizes);
+    if (error) throw new CampaignComplianceError(error);
+  }
   const localSettings = {
     ...(adminCreation ? { adminCreation } : {}),
+    canadianContest: canadianContest ?? null,
     googleClickRequired: input.googleClickRequired ?? existingCampaignQuery?.data?.campaign_local_settings?.googleClickRequired ?? false,
     googleClickAcceptanceId: input.googleClickAcceptanceId ?? existingCampaignQuery?.data?.campaign_local_settings?.googleClickAcceptanceId,
     emailCaptureEnabled: input.emailCaptureEnabled,
@@ -2079,6 +2101,7 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
         {
           usageConditions: input.prizes[index]?.usageConditions?.trim() || undefined,
           estimatedUnitCostKnown: input.prizes[index]?.estimatedUnitCostKnown === false ? false : undefined,
+          canadianRetailValueCents: canadianContest ? canadianPrizes[index]?.canadianRetailValueCents : undefined,
           ...reuseSettings[prize.id],
         },
       ]),
@@ -2286,6 +2309,9 @@ export async function duplicateCampaignInSupabase(id: string, merchant: Merchant
     subtitle: performance.campaign.subtitle,
     goalType: performance.campaign.goalType,
     emailCaptureEnabled: performance.campaign.emailCaptureEnabled,
+    canadianContest: performance.campaign.canadianContest
+      ? { contactEmail: performance.campaign.canadianContest.contactEmail, timeZone: performance.campaign.canadianContest.timeZone }
+      : undefined,
     ...buildDuplicatedGoogleClickSetting(performance.campaign),
     ctaLabel: performance.campaign.ctaLabel,
     successMetric: performance.campaign.successMetric,
@@ -2564,11 +2590,6 @@ export async function finalizeDrawSessionInSupabase(
   }
   await assertEffectiveMerchantBillingAccess(initialPerformance.merchant, "campaign_public");
 
-  const requiresContactCapture = initialPerformance.campaign.emailCaptureEnabled;
-  if (requiresContactCapture && input.marketingConsent !== true) {
-    throw new Error("Le consentement est obligatoire pour participer à cette campagne.");
-  }
-
   const leadId = generateId("lead");
   const { data, error } = await supabase
     .rpc("finalize_draw_session_and_create_lead", {
@@ -2576,7 +2597,7 @@ export async function finalizeDrawSessionInSupabase(
       p_lead_id: leadId,
       p_first_name: input.firstName,
       p_email: input.email,
-      p_marketing_consent: Boolean(input.marketingConsent),
+      p_marketing_consent: input.marketingConsent === true,
     })
     .single<FinalizeDrawSessionRpcRow>();
 
@@ -2647,7 +2668,7 @@ export async function drawForLeadInSupabase(
       p_lead_id: leadId,
       p_first_name: input.firstName,
       p_email: input.email,
-      p_marketing_consent: input.marketingConsent,
+      p_marketing_consent: input.marketingConsent === true,
     })
     .single<DrawLeadRpcRow>();
 

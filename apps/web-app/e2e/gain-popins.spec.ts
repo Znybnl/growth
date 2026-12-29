@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
+import { captureVisualAt1280 } from "./helpers/visual-1280";
 
 // A cold development server compiles both the game and its QR route on demand.
 test.setTimeout(90_000);
@@ -66,7 +67,9 @@ for (const isPreview of [false, true]) {
   for (const hasConditions of [true, false]) {
     for (const gameType of ["wheel", "scratch"]) {
       for (const collectBeforeGame of [false, true]) {
-        test(`gain reception and QR confirmation (${gameType}, ${isPreview ? "preview" : "public"}, ${hasConditions ? "with" : "without"} conditions, contact ${collectBeforeGame ? "before" : "after"} game)`, async ({
+        const optIn = collectBeforeGame && hasConditions;
+        const inspectOptionalConsent = collectBeforeGame && !optIn && !isPreview;
+        test(`gain reception and QR confirmation (${gameType}, ${isPreview ? "preview" : "public"}, ${hasConditions ? "with" : "without"} conditions, contact ${collectBeforeGame ? "before" : "after"} game)`, { tag: inspectOptionalConsent ? "@visual-1280" : [] }, async ({
           page,
         }, testInfo) => {
           const campaignId =
@@ -82,6 +85,7 @@ for (const isPreview of [false, true]) {
             usageConditions: hasConditions ? conditions : "",
           };
           let sessionPreviewToken: unknown;
+          let capturedConsent: unknown;
           let finalizedPayload: Record<string, unknown> | undefined;
           let finalizationCount = 0;
           const pageErrors: string[] = [];
@@ -92,6 +96,10 @@ for (const isPreview of [false, true]) {
           await page.route("**/api/public/event", (route) =>
             route.fulfill({ json: {} }),
           );
+          await page.route("**/api/public/contact", (route) => {
+            capturedConsent = route.request().postDataJSON().marketingConsent;
+            return route.fulfill({ status: 204 });
+          });
           await page.route("**/api/public/draw/session", (route) => {
             sessionPreviewToken = route.request().postDataJSON().previewToken;
             return route.fulfill({
@@ -153,14 +161,26 @@ for (const isPreview of [false, true]) {
             await beforeGame
               .getByPlaceholder("E-mail", { exact: true })
               .fill("e2e@okado.app");
-            await expect(beforeGame.getByRole("checkbox")).not.toBeChecked();
-            await beforeGame.getByRole("checkbox").check();
-            await beforeGame
-              .getByRole("button", {
-                name: "Continuer vers le jeu",
-                exact: true,
-              })
-              .click();
+            const consent = beforeGame.getByRole("checkbox", { name: /facultatif/ });
+            await expect(consent).not.toBeChecked();
+            await expect(consent).toHaveJSProperty("required", false);
+            if (optIn) await consent.check();
+            const continueButton = beforeGame.getByRole("button", {
+              name: "Continuer vers le jeu",
+              exact: true,
+            });
+            if (inspectOptionalConsent) {
+              await expect(continueButton).toBeInViewport();
+              await page.screenshot({
+                path: testInfo.outputPath(`consentement-facultatif-${gameType}-390x844.png`),
+                animations: "disabled",
+              });
+              await captureVisualAt1280(page, testInfo, `consentement-facultatif-${gameType}`);
+              await expect(continueButton).toBeInViewport();
+              await page.setViewportSize({ width: 390, height: 844 });
+            }
+            await continueButton.click();
+            expect(capturedConsent).toBe(isPreview ? undefined : optIn);
             expect(finalizationCount).toBe(0);
           }
           await page
@@ -314,7 +334,7 @@ for (const isPreview of [false, true]) {
             sessionId: "session-gain-popin",
             firstName: "Test",
             email: "e2e@okado.app",
-            marketingConsent: collectBeforeGame,
+            marketingConsent: optIn,
           });
           expect(finalizationCount).toBe(1);
           if (isPreview) {

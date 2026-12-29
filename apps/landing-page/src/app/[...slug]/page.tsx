@@ -72,7 +72,7 @@ export default async function ContentPage({ params }: Props) {
                 {page.sections.map((section, index) => (
                   <li key={section.title}>
                     <a
-                      href={`#section-${index + 1}`}
+                      href={`#${section.id ?? `section-${index + 1}`}`}
                       className="hover:text-[#6c00f6] hover:underline"
                     >
                       {section.title}
@@ -86,7 +86,7 @@ export default async function ContentPage({ params }: Props) {
             {page.sections.map((section, index) => (
               <section
                 key={section.title}
-                id={`section-${index + 1}`}
+                id={section.id ?? `section-${index + 1}`}
                 className="scroll-mt-36 border-b border-[#e5e7eb] py-7 first:pt-0 last:border-0"
               >
                 <h2 className="text-2xl font-semibold leading-snug tracking-[-0.025em]">

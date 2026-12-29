@@ -180,6 +180,8 @@ test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain su
     const leadsBeforeBackfill = (await summary(db, "scratch")).leads_count;
     await db.exec(source("20261216160000_pending_contact_without_outcome_981.sql"));
     await db.exec(source("20261219160000_resume_participation_1026.sql"));
+    await db.exec(source("20260727_lead_capture_consent_required.sql"));
+    await db.exec(source("20261227100000_optional_player_marketing_consent_1086.sql"));
     const [legacyContact] = (await db.query("select status, contact_pending, prize_id from leads where id = 'legacy-contact'")).rows;
     assert.equal(legacyContact.status, null);
     assert.equal(legacyContact.contact_pending, true);
@@ -187,7 +189,8 @@ test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain su
     assert.equal((await summary(db, "scratch")).leads_count, leadsBeforeBackfill);
     const visit = "00000000-0000-4000-8000-000000000001";
     await db.exec(`
-      update campaigns set campaign_local_settings = '{"emailCaptureEnabled":true}' where id = 'scratch';
+      update campaigns set goal_type = 'lead_capture',
+        campaign_local_settings = '{"emailCaptureEnabled":true}' where id = 'scratch';
       insert into campaign_actions(id,campaign_id,position,kind,label,url)
         values('google','scratch',0,'google','Avis','https://example.test');
       insert into prizes(id,campaign_id,label,probability,remaining_quantity)
@@ -198,7 +201,7 @@ test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain su
       ('opening-retry','scratch','scan',jsonb_build_object('visitId',$1::uuid))`, [visit]);
     for (const role of ["anon", "authenticated"]) {
       await db.exec("set role " + role);
-      await assert.rejects(() => db.query("select capture_pre_game_contact('scratch',$1,'fake','Fictif','fake@example.test',true)", [visit]), /permission denied/);
+      await assert.rejects(() => db.query("select capture_pre_game_contact('scratch',$1,'fake','Fictif','fake@example.test',false)", [visit]), /permission denied/);
       await assert.rejects(() => db.query("select * from leads"), /permission denied/);
       await db.exec("reset role");
     }
@@ -278,6 +281,38 @@ test("collecte avant jeu : reprise, abandon, rattachement au grattage et gain su
       ["00000000-0000-4000-8000-000000000002"]);
     assert.equal((await summary(db, "scratch")).scans_count, 2);
     assert.equal((await db.query("select sum(scans)::int n from get_merchant_participation_activity('m')")).rows[0].n, 2);
+
+    const refusalVisit = "00000000-0000-4000-8000-000000000004";
+    const captureRefusal = (id, consent) => db.query(
+      "select capture_pre_game_contact('scratch',$1,$2,'Fictif','refus@example.test',$3)",
+      [refusalVisit, id, consent],
+    );
+    await db.exec(source("20261227100000_optional_player_marketing_consent_1086.sql"));
+    await db.exec("set role service_role");
+    await captureRefusal("refused-contact", false);
+    await captureRefusal("refused-retry", null);
+    await assert.rejects(() => captureRefusal("different-retry", true), /Un formulaire différent/);
+    await db.exec("reset role");
+    const readRefusedContact = async () => (await db.query(`
+      select marketing_consent, consent_timestamp, consent_policy_version, consent_source,
+        contact_pending, status from leads where id = 'refused-contact'
+    `)).rows[0];
+    const refusedContact = {
+      marketing_consent: false, consent_timestamp: null, consent_policy_version: null,
+      consent_source: null, contact_pending: true, status: null,
+    };
+    assert.deepEqual(await readRefusedContact(), refusedContact);
+    await db.exec("update prizes set remaining_quantity = 1 where id = 'p'");
+    await db.query("select * from create_draw_session_with_visit('scratch','refused-ticket',null,'google',$1)", [refusalVisit]);
+    // The recorded choice is authoritative, even if finalization submits true.
+    const refusedResult = await db.query(
+      "select * from finalize_draw_session_and_create_lead('refused-ticket','unused','Fictif','refus@example.test',true)",
+    );
+    assert.equal(refusedResult.rows[0].lead_id, "refused-contact");
+    assert.equal(refusedResult.rows[0].prize_id, "p");
+    assert.deepEqual(await readRefusedContact(), { ...refusedContact, contact_pending: false, status: "claimed" });
+    assert.equal((await db.query("select count(*)::int n from leads where id in ('refused-retry','different-retry')")).rows[0].n, 0);
+
     await db.exec(readFileSync(new URL("../../../../supabase/rollback/20261219160000_resume_participation_1026.sql", import.meta.url), "utf8"));
     assert.equal((await db.query("select count(*)::int n from pg_trigger where tgname='pre_game_cooldown_1026'")).rows[0].n, 0);
   } finally { await db.close(); }

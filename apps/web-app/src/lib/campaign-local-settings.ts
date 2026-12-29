@@ -1,4 +1,5 @@
 import {
+  CanadianContestSettings,
   CampaignEmailSettings,
   CampaignPosterSettings,
   CampaignVisualSupports,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/supabase";
 
 type CampaignLocalSettings = {
+  canadianContest?: CanadianContestSettings | null;
   googleClickRequired?: boolean;
   googleClickAcceptanceId?: string;
   emailCaptureEnabled?: boolean;
@@ -36,7 +38,7 @@ type CampaignLocalSettings = {
   logoMode?: "none" | "image" | "text";
   logoText?: string;
   logoTextColor?: string;
-  prizeSettings?: Record<string, { usageConditions?: string; estimatedUnitCostKnown?: boolean;
+  prizeSettings?: Record<string, { usageConditions?: string; estimatedUnitCostKnown?: boolean; canadianRetailValueCents?: number;
     reusedFromPrizeId?: string; reusedAt?: string }>;
   poster?: Partial<CampaignPosterSettings>;
   visualSupports?: CampaignVisualSupports;

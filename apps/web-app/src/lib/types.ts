@@ -628,7 +628,14 @@ export interface CampaignRewardRules {
   isWinningEveryTime: boolean;
 }
 
+export interface CanadianContestSettings {
+  contactEmail: string;
+  timeZone?: string;
+  publishedAt?: string;
+}
+
 export interface Campaign {
+  canadianContest?: CanadianContestSettings | null;
   googleClickRequired?: boolean;
   googleClickAcceptanceId?: string;
   id: string;
@@ -654,6 +661,7 @@ export interface Campaign {
 }
 
 export interface Prize {
+  canadianRetailValueCents?: number | null;
   id: string;
   campaignId: string;
   label: string;
@@ -795,6 +803,7 @@ export interface MerchantSupportOverview {
 }
 
 export interface PublicCampaignPrize {
+  canadianRetailValueCents?: number | null;
   id: string;
   label: string;
   totalQuantity: null | number;
@@ -806,6 +815,9 @@ export interface PublicCampaignPrize {
 export type PublicCampaignPresentation = Omit<CampaignPresentation, "poster" | "visualSupports">;
 
 export interface PublicCampaign {
+  canadianContest?: (CanadianContestSettings & {
+    city?: string;
+  }) | null;
   googleClickRequired?: boolean;
   id: string;
   title: string;
@@ -1036,6 +1048,7 @@ export type CampaignResults = Omit<CampaignDataView, keyof CampaignResultContact
 };
 
 export interface CampaignSetupInput {
+  canadianContest?: Omit<CanadianContestSettings, "publishedAt"> | null;
   googleClickRequired?: boolean;
   googleClickAcceptanceId?: string;
   id?: string;
@@ -1063,6 +1076,7 @@ export interface CampaignSetupInput {
   actions: CampaignAction[];
   rewardRules: CampaignRewardRules;
   prizes: Array<{
+    canadianRetailValueCents?: number | null;
     id?: string;
     label: string;
     totalQuantity: null | number;

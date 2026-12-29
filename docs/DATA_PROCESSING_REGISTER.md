@@ -78,6 +78,48 @@ de conservation des événements ; le replay du dispositif livré reste désacti
 7. Vérifier le résultat et répondre à la personne/au marchand ; conserver une
    preuve minimale du traitement de la demande dans le suivi privé.
 
+## Dossier Québec — #1095
+
+La [notice publique](https://www.okado.app/confidentialite#canada), l’[annexe Canada](https://www.okado.app/cgv)
+et le courriel public de l’établissement dans le jeu s’appliquent aux flux
+canadiens concernés. Pour les renseignements des joueurs, l’établissement organise
+le jeu et décide des fins. Okado agit sur ses instructions. Pour le compte, le
+paiement et la sécurité de son service, Okado décide des fins. Documenter le
+responsable applicable chez chaque acteur et confirmer que la boîte publiée
+permet la réception, le suivi et la transmission des demandes.
+
+| Flux à évaluer | Fournisseurs concernés | Preuves à recueillir |
+| --- | --- | --- |
+| Jeu, retrait et envoi du gain | Vercel, Supabase et Resend | Régions effectives, sauvegardes, accès de support, sous-traitants, contrat applicable, effacement ou restitution. |
+| Compte professionnel, assistance et abonnement | Vercel, Supabase, Resend, Stripe et Brevo selon l’usage | Catégories de renseignements, pays de stockage et d’accès, finalités, règles de conservation et ententes de chaque fournisseur. |
+| Mesures de visite et fonctionnement | PostHog et Vercel selon la configuration | Configuration du projet, destination des requêtes, conservation, accès de support et exclusion des pages de jeu dans les mesures de visite. |
+
+Avant un transfert soumis à l’article 17 de la Loi québécoise sur le privé,
+consigner dans l’espace privé la décision de l’acteur responsable, le résultat de
+l’évaluation des facteurs relatifs à la vie privée, le régime juridique de chaque
+destination, les garanties et l’entente écrite. Une région annoncée ou un contrat
+public ne suffit pas à vérifier un accès de support, une sauvegarde ou le contrat
+applicable au compte. Pour chaque pièce, reporter uniquement son identifiant non
+sensible, sa version, sa date et son statut. Les pièces effectives et la
+conclusion de l’évaluation restent à réunir avant l’ouverture des flux concernés.
+
+Rejouer les exercices suivants avec des données fictives avant ouverture.
+
+1. Une personne demande l’accès à ses données de jeu au courriel de l’établissement.
+   Vérifier le rattachement au bon site, la transmission si la demande arrive chez
+   Okado, la justification des données conservées et la réponse dans le délai
+   applicable. Effectuer un exercice distinct pour une demande liée à un compte.
+2. Le joueur retire son accord de prospection. Vérifier la fin de cet usage dans
+   l’outil d’envoi et les éventuels exports, tout en préservant la remise d’un gain
+   encore utilisable. La [PR #1087](https://github.com/Znybnl/growth/pull/1087) et
+   sa migration couvrent le refus de prospection avant le jeu.
+3. Simuler l’accès indu à un fichier de participants et dérouler le [runbook
+   d’incident](INCIDENT_RUNBOOK.md). Conserver le résultat de l’exercice, sans
+   données personnelles dans GitHub.
+
+[CAI — Collecte](https://www.cai.gouv.qc.ca/protection-renseignements-personnels/information-entreprises-privees/collecte-renseignements-personnels_entreprises/)
+· [CAI — Communication hors Québec](https://www.cai.gouv.qc.ca/protection-renseignements-personnels/information-entreprises-privees/utilisation-communication-renseignements-personnels)
+
 ## Contrôle du cycle de vie existant
 
 - `npm run check:supabase` confirme les colonnes d'archives et le refus anonyme ;
