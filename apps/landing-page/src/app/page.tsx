@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { GiftSuggestions } from "@/components/marketing/gift-suggestions";
 import { canadaMonthlyPrice, franceMonthlyPrice } from "@/lib/marketing-prices";
 import { formatBillingOffer } from "@okado/billing-offers";
+import { CustomerCasesSection } from "@/components/marketing/customer-cases-section";
 import { BreakEven } from "@/components/marketing/break-even";
 import {
   HomeHero,
@@ -58,6 +59,7 @@ export default function IndexPage() {
     <GiftSuggestions />
     <FeaturedModels />
     <MerchantOverview />
+    <CustomerCasesSection />
     <BreakEven />
     <section id="faq" aria-labelledby="faq-title" className={styles.faq}>
       <div className={styles.faqInner}>

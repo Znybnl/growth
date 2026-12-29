@@ -1,13 +1,17 @@
 import { expect, test } from "@playwright/test";
 import { publicBlogPosts as blogPosts } from "../src/lib/blog";
+import { customerCasesPath } from "../src/lib/customer-cases";
 import { publicContent } from "../src/lib/public-content";
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_VERSION } from "../src/lib/analytics-consent";
 
 const routes = [
   "/",
   "/restaurants",
+  "/boutiques-commerces",
+  "/fleuristes",
   "/instituts-beaute",
   "/agences-voyages",
+  customerCasesPath,
   "/cgv",
   "/campaign/reglement",
   "/tarifs",

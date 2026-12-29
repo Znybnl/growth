@@ -527,6 +527,10 @@ Les choix sont disponibles dans le profil, l'onboarding et la gestion administra
 
 Les anciennes catégories ambiguës ne sont pas proposées à un nouveau profil ; une valeur déjà enregistrée reste sélectionnable pour ce profil. La migration ne remplace que les sept suggestions du catalogue standard restées strictement identiques à leur référence. Les personnalisations, les autres secteurs et les lots des jeux ne sont pas modifiés. [Migration, retour arrière et recette](releases/beauty-catalog-466.md).
 
+## Cas clients sur le site vitrine — #1107
+
+La page publique `/cas-clients` présente six opérations anonymisées. Le bloc de l’accueil présente six cartes paysage à défilement automatique en boucle dans le style Creative Editorial. Le défilement s’arrête au survol, au focus clavier ou sur commande. La préférence de réduction des animations désactive le mouvement automatique. Chaque carte donne accès à la section correspondante. Les chiffres de jeu décrivent l’opération observée. Les variations d’avis concernent la fiche publique de l’établissement. Chaque texte distingue les parties jouées, les gains attribués et les retraits confirmés. La démo et les exemples fictifs du site restent des parcours distincts.
+
 ## Site public — audit #506
 
 Le site public décrit Okado comme un logiciel de jeux par QR code pour commerces : roue, ticket à gratter, affiches et suivi des gains/retraits. Les pages métiers, fonctionnement, tarifs et guides partagent la marque étoile violette, la navigation et les mêmes définitions produit. Les exemples chiffrés et la démo simplifiée sont explicitement fictifs ; un clic Google ne prouve pas un avis publié, et ni le dépôt ni la note d'un avis ne conditionnent le jeu ou le gain. Collecte avant jeu et coordonnées du gagnant sont deux parcours, distincts du consentement marketing facultatif.
