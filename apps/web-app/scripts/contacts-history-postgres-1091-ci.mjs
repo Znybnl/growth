@@ -60,6 +60,16 @@ try {
   // Real PostgreSQL with the #1106 SQL fixture, on synthetic data only.
   // Its ready result is not operational evidence or a production reader.
   await verifySyntheticSourceContract1091(query);
+  const beforeLoyalty=(await query(list,params)).rows[0].result;
+  await query(`insert into customer_scopes values ('00000000-0000-4000-8000-000000000091','wa','active');
+    insert into customer_scope_locations values ('00000000-0000-4000-8000-000000000091','wa','site-a','2020-01-01',null);
+    insert into crm_contacts values ('00000000-0000-4000-8000-000000000092','wa','00000000-0000-4000-8000-000000000091','loyalty','2026-05-01');
+    insert into crm_contact_points values ('00000000-0000-4000-8000-000000000093','wa','00000000-0000-4000-8000-000000000091','00000000-0000-4000-8000-000000000092','email','person@example.test');`);
+  const afterLoyalty=(await query(list,params)).rows[0].result;
+  assert.equal(afterLoyalty.loyaltyIncomplete,true);
+  assert.equal(afterLoyalty.total,beforeLoyalty.total);assert.equal(afterLoyalty.sources,beforeLoyalty.sources);
+  assert.ok(afterLoyalty.rows.every(row=>!row.sourceTypes.includes('loyalty')));
+  await query("delete from crm_contact_points where id='00000000-0000-4000-8000-000000000093'; delete from crm_contacts where id='00000000-0000-4000-8000-000000000092'; delete from customer_scope_locations where scope_id='00000000-0000-4000-8000-000000000091'; delete from customer_scopes where id='00000000-0000-4000-8000-000000000091'");
   // Candidate capture stays disabled by default. This is a disposable CI
   // database; no worker, erasure proof, or production access is exercised.
   const queuePre=await file('scripts/precheck-contacts-projection-queue-1091.sql');

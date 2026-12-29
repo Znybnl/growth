@@ -8,14 +8,14 @@ const require = createRequire(import.meta.url);
 
 test('lecteur historique privé : identité liée, sélecteurs serveur, refus sûr et erreur expurgée', async () => {
   const env = { OKADO_CRM_UI_ENABLED:'false', OKADO_TEAMS_ENABLED:'false' };
-  const state = { session:true, linked:'user-a', authEmail:'synthetic@example.test', role:'owner', billing:true, failure:false, failCrm:false, authorized:true, historicalIncomplete:false, rows:[], history:[], calls:[] };
+  const state = { session:true, linked:'user-a', authEmail:'synthetic@example.test', role:'owner', billing:true, failure:false, failCrm:false, authorized:true, historicalIncomplete:false, loyaltyIncomplete:false, rows:[], history:[], calls:[] };
   const deps = {
     'server-only': {},
     '@/lib/auth': {getAuthenticatedSession:async()=>state.session?{workspace:{id:'wa'},merchant:{},activeLocationId:'site-a',user:{id:'user-a',email:'synthetic@example.test',role:state.role}}:null},
     '@/lib/billing': {assertMerchantBillingAccess:()=>{if(!state.billing)throw new Error('forbidden');}},
     '@/lib/supabase-server': {createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{email:state.authEmail,app_metadata:{merchant_user_id:state.linked}}}})}})},
     '@/lib/team-identity-server': {getVerifiedTeamMerchantUserId:async()=>null},
-    '@/lib/supabase': {getSupabaseAdmin:()=>({rpc:async(name,args)=>{state.calls.push({name,args});return state.failure || (state.failCrm && args.p_crm_verified)?{error:{message:'sensitive'},data:null}:{error:null,data:{authorized:state.authorized,crmIncomplete:false,historicalIncomplete:state.historicalIncomplete,total:0,uniqueAddresses:0,sources:0,participations:0,rows:state.rows,history:state.history,historyTotal:0}}}})},
+    '@/lib/supabase': {getSupabaseAdmin:()=>({rpc:async(name,args)=>{state.calls.push({name,args});return state.failure || (state.failCrm && args.p_crm_verified)?{error:{message:'sensitive'},data:null}:{error:null,data:{authorized:state.authorized,crmIncomplete:false,historicalIncomplete:state.historicalIncomplete,loyaltyIncomplete:state.loyaltyIncomplete,total:0,uniqueAddresses:0,sources:0,participations:0,rows:state.rows,history:state.history,historyTotal:0}}}})},
   };
   const mod={exports:{}};
   const src=ts.transpileModule(readFileSync(new URL('./contacts-history-server.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
@@ -37,6 +37,7 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
   state.role='owner'; state.billing=false; assert.equal(await read({...q,perPage:1001},{forExport:true}),null);
   state.billing=true; assert.ok(await read({...q,perPage:1001},{forExport:true}));
   env.OKADO_LOYALTY_ENABLED='true'; assert.equal((await read(q)).partial,true); env.OKADO_LOYALTY_ENABLED='false';
+  state.loyaltyIncomplete=undefined;assert.equal((await read(q)).partial,true);state.loyaltyIncomplete=true;{const result=await read(q);assert.equal(result.partial,true);assert.ok(!('loyaltyIncomplete' in result));}state.loyaltyIncomplete=false;
   assert.equal(await read({...q,source:'loyalty'}),null);
   state.rows=[{sourceTypes:['game','loyalty']}];state.history=[{source:'loyalty'}];
   {const result=await read(q);assert.equal(result.partial,true);assert.equal(result.rows[0].sourceTypes.join(','),'game');assert.equal(result.history[0].source,'unknown');assert.ok(!JSON.stringify(result).includes('loyalty'));}

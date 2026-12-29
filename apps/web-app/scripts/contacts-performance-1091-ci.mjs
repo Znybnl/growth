@@ -23,6 +23,12 @@ const scenarios=[
 ];
 function median(values){const sorted=[...values].sort((a,b)=>a-b);return sorted[Math.floor(sorted.length/2)];}
 function rounded(n){return Math.round(n*10)/10;}
+function comparable(row){
+  if(!row?.result)return row;
+  const {loyaltyIncomplete,...result}=row.result;
+  assert.equal(loyaltyIncomplete,false);
+  return {...row,result};
+}
 function bodyOf(sql){
   let body=sql.match(/as \$\$\s*(with permitted[\s\S]*?)\$\$;/i)?.[1];
   assert.ok(body);
@@ -104,7 +110,7 @@ try {
       const client=await pool.connect();
       try {for(let i=0;i<5;i++){const start=performance.now();result=(await client.query(statement,args)).rows[0];warm.push(performance.now()-start);}}
       finally {client.release();}
-      if(variant==='avant')expected.set(name,result);else assert.deepEqual(result,expected.get(name),`Mismatch for ${name}`);
+      if(variant==='avant')expected.set(name,result);else assert.deepEqual(comparable(result),expected.get(name),`Mismatch for ${name}`);
       warm.sort((a,b)=>a-b);
       console.log(JSON.stringify({volume,variant,operation:name,coldSessionMs:cold.map(rounded),coldSessionMedianMs:rounded(median(cold)),
         medianMs:rounded(median(warm)),p95IndicativeMs:rounded(warm[Math.ceil(warm.length*0.95)-1]),samples:warm.length}));

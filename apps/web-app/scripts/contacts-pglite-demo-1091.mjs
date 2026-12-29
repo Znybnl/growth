@@ -33,7 +33,7 @@ export async function createSyntheticDemo1091() {
     getSearch() { return search; },
     opaque(id) { let value=reverse.get(id);if(!value){value=randomUUID();reverse.set(id,value);anchors.set(value,id);}return value; },
     anchor(id) { return anchors.get(id)??null; },
-    async read(query) { const result=(await db.query(rpc,args(query))).rows[0].result;return {...result,partial:result.crmIncomplete||result.historicalIncomplete,crmAvailable:!result.crmIncomplete}; },
+    async read(query) { const result=(await db.query(rpc,args(query))).rows[0].result;const {loyaltyIncomplete,...safe}=result;return {...safe,partial:result.crmIncomplete||result.historicalIncomplete||loyaltyIncomplete!==false,crmAvailable:!result.crmIncomplete}; },
     async add(email) {
       if(typeof email!=='string'||email.length>254||!/^[a-z0-9][a-z0-9._+\-]*@example\.test$/i.test(email)) throw new Error('Synthetic address required');
       const id=randomUUID(),point=randomUUID();

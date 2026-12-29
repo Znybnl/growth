@@ -1,5 +1,5 @@
 import "server-only";
-import { existsSync } from "node:fs";
+import { existsSync,statSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { cookies } from "next/headers";
@@ -24,7 +24,8 @@ export async function syntheticDemo1091():Promise<SyntheticDemo> {
     if(sessions.size>=4) throw new Error("Synthetic session capacity reached");
     const cwd=process.cwd();
     const app=existsSync(resolve(cwd,"scripts/contacts-pglite-demo-1091.mjs"))?cwd:resolve(cwd,"apps/web-app");
-    const url=pathToFileURL(resolve(app,"scripts/contacts-pglite-demo-1091.mjs")).href;
+    const script=resolve(app,"scripts/contacts-pglite-demo-1091.mjs");
+    const url=`${pathToFileURL(script).href}?v=${statSync(script).mtimeMs}`;
     sessions.set(id,{touched:Date.now(),demo:import(/* webpackIgnore: true */ url).then(module=>module.createSyntheticDemo1091() as Promise<SyntheticDemo>)});
   }
   const session=sessions.get(id)!;session.touched=Date.now();return session.demo;

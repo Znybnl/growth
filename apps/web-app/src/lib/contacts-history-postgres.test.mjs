@@ -29,6 +29,7 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
       ('event-3','game-a','a2','game_played','{"sessionId":"session-2"}','2026-02-01T10:00:00Z'),
       ('event-4','game-a','a2','lead_created','{"sessionId":"session-2"}','2026-02-01T10:00:00Z');`);
     const equalityQuery = `select public.contacts_history_list_1091($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) result`;
+    const comparable=result=>{const {loyaltyIncomplete,...value}=result;assert.equal(loyaltyIncomplete,false);return value;};
     const equalityArgs = [
       ['user-a','wa','site-a','',1,25,true,null,'all','all','recent'],
       ['user-a','wa','site-a','Jean-Pierre',1,25,true,null,'all','all','recent'],
@@ -46,10 +47,10 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
     await db.exec('rollback');
     await db.exec(rollback);
     await db.exec(sql);
-    for (let i=0;i<equalityArgs.length;i++) assert.deepEqual((await db.query(equalityQuery,equalityArgs[i])).rows[0].result,expected[i]);
+    for (let i=0;i<equalityArgs.length;i++) assert.deepEqual(comparable((await db.query(equalityQuery,equalityArgs[i])).rows[0].result),expected[i]);
     await db.exec('begin');
     await db.exec("insert into leads(id,campaign_id,first_name,email,created_at,status) select 'bench-'||n,'game-a','Nom synthétique','synthetic-'||(n/10)||'@example.test','2026-01-01'::timestamptz,'lost' from generate_series(0,999) n");
-    assert.deepEqual((await db.query(equalityQuery,equalityArgs[2])).rows[0].result,expected[2]);
+    assert.deepEqual(comparable((await db.query(equalityQuery,equalityArgs[2])).rows[0].result),expected[2]);
     await db.exec('rollback');
     assert.ok(Object.values((await db.query(post)).rows[0]).every(Boolean));
     const cases = [' Alice@EXAMPLE.com ', 'a+b@example.test', 'a.b@example.test', 'bad', 'x..y@example.test', 'x@-bad.test', 'x@xn--name.test', 'X@example.test'];
@@ -108,6 +109,20 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
     assert.equal(unified.sources,5);
     assert.deepEqual(unified.rows.find(row=>row.firstName==='Jean').sourceTypes,['game','manual']);
     assert.equal(unified.rows.find(row=>row.firstName==='Jean').marketing,'opposed');
+    const detailBeforeLoyalty=(await db.query(equalityQuery,equalityArgs[2])).rows[0].result;
+    await db.exec(`insert into crm_contacts values
+      ('00000000-0000-4000-8000-000000000008','wa','00000000-0000-4000-8000-000000000001','loyalty','2026-05-01'),
+      ('00000000-0000-4000-8000-000000000009','wa','00000000-0000-4000-8000-000000000001','loyalty','2026-05-02');
+      insert into crm_contact_points values
+      ('00000000-0000-4000-8000-000000000010','wa','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000008','email','person@example.test'),
+      ('00000000-0000-4000-8000-000000000011','wa','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000009','email','loyaltyonly@example.test');`);
+    const protectedResult=await call('user-a','wa','site-a','',1,25);
+    assert.equal(protectedResult.loyaltyIncomplete,true);assert.equal(protectedResult.total,unified.total);assert.equal(protectedResult.sources,unified.sources);
+    assert.deepEqual(protectedResult.rows.find(row=>row.firstName==='Jean').sourceTypes,['game','manual']);
+    assert.equal((await call('user-a','wa','site-a','loyaltyonly',1,25)).total,0);
+    const protectedDetail=(await db.query(equalityQuery,equalityArgs[2])).rows[0].result;
+    assert.equal(protectedDetail.historyTotal,detailBeforeLoyalty.historyTotal);
+    await db.exec("delete from crm_contact_points where id in ('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000011'); delete from crm_contacts where id in ('00000000-0000-4000-8000-000000000008','00000000-0000-4000-8000-000000000009')");
     const crmEqualityArgs=[
       ['user-a','wa','site-a','',1,25,true,null,'manual','all','name'],
       ['user-a','wa','site-a','',1,25,true,null,'all','opposed','recent'],
@@ -115,7 +130,7 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
       ['user-a','wa','site-a','',1,25,false,null,'all','all','recent'],
     ];
     const optimized=[];
-    for (const args of crmEqualityArgs) optimized.push((await db.query(equalityQuery,args)).rows[0].result);
+    for (const args of crmEqualityArgs) optimized.push(comparable((await db.query(equalityQuery,args)).rows[0].result));
     await db.exec(rollback); await db.exec(before);
     for (let i=0;i<crmEqualityArgs.length;i++) assert.deepEqual((await db.query(equalityQuery,crmEqualityArgs[i])).rows[0].result,optimized[i]);
     await db.exec(rollback); await db.exec(sql);

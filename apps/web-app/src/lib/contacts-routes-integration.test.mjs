@@ -22,8 +22,9 @@ test('export CRM : origine Fidélité non révélée avant preuve de droits',asy
   const repo={listContacts:async()=>({total:1,rows:[{email:'fiction@example.test',source:'loyalty',marketing:'unknown',createdAt:'2026-01-01'}]})};
   const route=load('../app/(merchant)/contacts/export/route.ts',{'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-export.mjs':{CONTACTS_EXPORT_MAX_ROWS,serializeContactsCsv},'@/lib/contacts-repository':repo},{});
   const response=await route.GET(new Request('https://app.example.test/contacts/export'));
-  assert.equal(response.status,200);assert.ok(!(await response.text()).includes('loyalty'));
+  assert.equal(response.status,503);assert.ok(!(await response.text()).includes('loyalty'));
   assert.equal((await route.GET(new Request('https://app.example.test/contacts/export?source=loyalty'))).status,404);
+  assert.equal((await route.GET(new Request('https://app.example.test/contacts/export?q=fictif%40example.test'))).status,400);
 });
 
 test('real Contacts handlers and SQL with simulated verified Auth, scope changes and roles', async () => {

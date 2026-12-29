@@ -8,7 +8,7 @@ import { assertMerchantBillingAccess } from "@/lib/billing";
 export type HistoryQuery = { q: string; page: number; perPage: number; anchor?: string | null; source?: string; marketing?: string; sort?: string };
 export type HistoryRow = { id: string; email: string | null; firstName: string | null; sources: number; sourceTypes: string[]; marketing: "unknown" | "not_allowed" | "opposed"; prizeSources: number; participations: number; firstParticipationAt: string | null; lastParticipationAt: string | null; firstSourceAt: string; lastSourceAt: string };
 export type HistoryEvent = { id: string; kind: "legacy" | "crm" | "consent"; source: string; firstName: string | null; email: string | null; createdAt: string; campaignTitle: string | null; contactPending: boolean | null; status: string | null; prizeLabel: string | null; redeemedAt: string | null; historicalMarketingChoice: boolean | null; historicalChoiceAt: string | null; purpose: string | null; consentAction: string | null; noticeVersion: string | null; consentSource: string | null; recordedAt: string | null };
-export type HistoryResult = { authorized: boolean; crmIncomplete: boolean; historicalIncomplete: boolean; total: number; uniqueAddresses: number; sources: number; participations: number; rows: HistoryRow[]; history: HistoryEvent[]; historyTotal: number; partial?: boolean; crmAvailable?: boolean };
+export type HistoryResult = { authorized: boolean; crmIncomplete: boolean; historicalIncomplete: boolean; loyaltyIncomplete?: boolean; total: number; uniqueAddresses: number; sources: number; participations: number; rows: HistoryRow[]; history: HistoryEvent[]; historyTotal: number; partial?: boolean; crmAvailable?: boolean };
 
 /** Experimental private reader for the unified Contacts route. */
 export async function readHistoricalContacts(query: HistoryQuery, options: {forExport?:boolean} = {}): Promise<HistoryResult | null> {
@@ -54,10 +54,11 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   // The reader does not yet cover card-only holders or prove loyalty rights.
   // Never present a consolidated result as complete while loyalty is enabled,
   // and do not send a loyalty origin to the browser without such proof.
-  const loyaltyIncomplete=process.env.OKADO_LOYALTY_ENABLED === "true" ||
+  const {loyaltyIncomplete:sqlLoyaltyIncomplete,...safeResult}=result;
+  const loyaltyIncomplete=process.env.OKADO_LOYALTY_ENABLED === "true" || sqlLoyaltyIncomplete !== false ||
     result.rows.some(row=>row.sourceTypes.includes("loyalty")) || result.history.some(event=>event.source==="loyalty");
   const rows=result.rows.map(row=>({...row,sourceTypes:row.sourceTypes.filter(value=>value!=="loyalty")}));
   const history=result.history.map(event=>({...event,source:event.source==="loyalty"?"unknown":event.source}));
-  return {...result, rows, history, partial:partial || result.crmIncomplete || result.historicalIncomplete || loyaltyIncomplete,
+  return {...safeResult, rows, history, partial:partial || result.crmIncomplete || result.historicalIncomplete || loyaltyIncomplete,
     crmAvailable:!partial && !result.crmIncomplete};
 }

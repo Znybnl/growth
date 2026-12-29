@@ -123,7 +123,11 @@ with permitted as materialized (
   join crm_allowed s on s.scope_id=c.scope_id
   left join public.crm_contact_points cp on cp.workspace_id=c.workspace_id and cp.scope_id=c.scope_id
     and cp.contact_id=c.id and cp.kind='email'
-  where c.workspace_id=p_workspace and not public.contacts_history_is_projection_1091(c.id)
+  -- CRM origin alone does not establish a right to expose a loyalty source.
+  -- Exclude it before grouping, search, counts, detail and export until a
+  -- per-card link and authorization are available in the same snapshot.
+  where c.workspace_id=p_workspace and c.source is distinct from 'loyalty'
+    and not public.contacts_history_is_projection_1091(c.id)
 ), keyed as materialized (
   select *, (case when canonical is null then 'source:' || id else 'email:' || canonical end) collate "C" as grouping_key
   from facts
@@ -219,6 +223,8 @@ select jsonb_build_object(
     and exists(select 1 from public.customer_scope_locations candidate where candidate.workspace_id=p_workspace
       and candidate.location_id=p_location and candidate.valid_from<=now() and (candidate.valid_until is null or candidate.valid_until>now()))
     and not exists(select 1 from crm_allowed),
+  'loyaltyIncomplete', exists(select 1 from public.crm_contacts c join crm_allowed a on a.scope_id=c.scope_id
+    where c.workspace_id=p_workspace and c.source='loyalty'),
   'total', (select count(*) from filtered),
   'uniqueAddresses', (select count(*) from filtered where grouping_key like 'email:%'),
   'sources', coalesce((select sum(source_count) from filtered), 0),
