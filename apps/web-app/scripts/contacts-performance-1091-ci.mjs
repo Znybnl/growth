@@ -128,4 +128,46 @@ try {
     }
     await query(rollback);
   }
+  if (scenarioGroup==='all' || scenarioGroup==='list') {
+    // Measure the real candidate reader against bulk-loaded synthetic source
+    // rows. This deliberately does not claim to measure initialization,
+    // refresh latency, real proof, detail or export.
+    await query(variants[1][1]);
+    await query(await file('supabase/migrations/20261229210000_contacts_projection_queue_1091.sql'));
+    await query(await file('supabase/migrations/20261229220000_contacts_projection_storage_1091.sql'));
+    await query(await file('supabase/migrations/20261229230000_contacts_projection_lead_ingest_1091.sql'));
+    await query(await file('supabase/migrations/20261229240000_contacts_projection_reader_1091.sql'));
+    await query('update contacts_projection_capture_1091 set enabled=true');
+    await query('create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as $$ select true $$');
+    await query(`insert into contacts_projection_sources_1091(workspace_id,location_id,source_kind,source_id,group_key,source_revision,source_at,first_name,email,source_parent_id)
+      select 'wa','site-a','lead',l.id,case when public.contacts_history_email_1091(l.email) is null then 'source:legacy:'||l.id
+        else 'email:'||public.contacts_history_email_1091(l.email) end,1,l.created_at,l.first_name,l.email,l.campaign_id
+      from leads l join campaigns c on c.id=l.campaign_id and c.merchant_id='site-a'
+      where not exists(select 1 from archived_leads a where a.id=l.id);
+      insert into contacts_projection_groups_1091(workspace_id,location_id,group_key,email,first_name,first_source_at,last_source_at,source_count,participation_count,prize_count)
+      select s.workspace_id,s.location_id,s.group_key,(array_agg(s.email order by s.source_at desc,s.source_id desc))[1],
+        (array_agg(btrim(s.first_name) order by s.source_at desc,s.source_id desc) filter(where length(btrim(coalesce(s.first_name,'')))>0))[1],
+        min(s.source_at),max(s.source_at),count(*),count(*) filter(where not l.contact_pending),count(*) filter(where l.prize_id is not null)
+      from contacts_projection_sources_1091 s join leads l on l.id=s.source_id
+      group by s.workspace_id,s.location_id,s.group_key;
+      analyze contacts_projection_sources_1091; analyze contacts_projection_groups_1091;`);
+    const projected='select public.contacts_projection_list_1091($1,$2,$3,$4,$5,$6) result';
+    const checks=[['liste',['user-a','wa','site-a','',1,25]],['pagination',['user-a','wa','site-a','',2,25]],
+      ['recherche',['user-a','wa','site-a','synthetic-10',1,25]],['ancien_prenom',['user-a','wa','site-a','Jean-Pierre',1,25]]];
+    for (const [operation,args] of checks) {
+      const cold=[],warm=[];let result;
+      for(let i=0;i<3;i++){const client=new pg.Client(options);await client.connect();try{const start=performance.now();result=(await client.query(projected,args)).rows[0].result;cold.push(performance.now()-start);}finally{await client.end();}}
+      for(let i=0;i<5;i++){const start=performance.now();result=(await query(projected,args)).rows[0].result;warm.push(performance.now()-start);}
+      assert.equal(result.ready,true);assert.equal(result.authorized,true);assert.equal(result.crmIncomplete,true);
+      if(operation==='liste')assert.equal(result.total,expected.get('liste').result.total);
+      if(operation==='ancien_prenom'){assert.equal(result.total,1);assert.equal(result.rows[0].firstName,'Jean');}
+      warm.sort((a,b)=>a-b);
+      console.log(JSON.stringify({volume,variant:'projection_candidate',operation,fixture:'bulk synthetic; no production witness or initialization measurement',
+        coldSessionMs:cold.map(rounded),coldSessionMedianMs:rounded(median(cold)),medianMs:rounded(median(warm)),
+        p95IndicativeMs:rounded(warm[Math.ceil(warm.length*0.95)-1]),samples:warm.length}));
+    }
+    const plan=(await query(`explain (analyze,buffers,format json) ${projected}`,['user-a','wa','site-a','',1,25])).rows[0]['QUERY PLAN'][0];
+    console.log(JSON.stringify({volume,variant:'projection_candidate',operation:'liste_plan',executionMs:rounded(plan['Execution Time']),
+      note:'SQL function boundary; detailed internal plan not exposed by this explain'}));
+  }
 } finally {await pool.end();}
