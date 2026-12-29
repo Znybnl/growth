@@ -5,6 +5,6 @@ const merchant: Merchant={id:"site-a",workspaceId:"demo",companyName:"Maison Dou
 const user={id:"demo-user",merchantId:"site-a",role:"owner" as const,firstName:"Camille",lastName:"Durand",email:"camille@example.test",password:"",createdAt:merchant.createdAt};
 export function LoyaltyActivationFixture({active}:{active:boolean}) {
  return <MerchantShell merchant={merchant} user={user} locations={[{merchant,role:"owner"}]} activeLocationId={merchant.id} isSaasAdmin={false} loyaltyVisible>
-  <LoyaltyProgramForm programId="00000000-0000-4000-8000-000000000001" active={active} currentLocationId="site-a" locations={[{id:"site-a",name:"Maison Douceur"}]} initial={{threshold:3,reward:"Un café offert",conditions:"Sur place",locationIds:["site-a"]}} />
+  <LoyaltyProgramForm programId="00000000-0000-4000-8000-000000000001" active={active} currentLocationId="site-a" scopeId="00000000-0000-4000-8000-000000000022" locations={[{id:"site-a",name:"Maison Douceur"}]} initial={{threshold:3,reward:"Un café offert",conditions:"Sur place",locationIds:["site-a"]}} />
  </MerchantShell>;
 }

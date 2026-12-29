@@ -15,7 +15,8 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600
     await page.getByLabel("Nombre de tampons pour obtenir la récompense").fill("3");
     await page.getByLabel("Récompense", { exact: true }).fill("Un café offert");
     await page.getByLabel("Conditions de la récompense").fill("Sur place");
-    await page.getByLabel("Maison Douceur", { exact: true }).check();
+    await expect(page.getByLabel("Maison Douceur", { exact: true })).toBeChecked();
+    await expect(page.getByLabel("Maison Douceur — Centre", { exact: true })).not.toBeChecked();
     await expect(page.getByLabel("Prévisualisation du programme")).toContainText("Un café offert");
     await assertNoPageOverflow(page);
     if (viewport.width === 1280) await captureVisualAt1280(page, info, "fidelite", viewport.height);
@@ -26,9 +27,9 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600
     }
     await page.route("**/api/loyalty/program", route => route.fulfill({ status: 500, json: { error: "erreur" } }));
     const request = page.waitForRequest(request => request.url().includes("/api/loyalty/program") && request.method() === "POST");
-    await page.getByRole("button", { name: "Enregistrer le programme" }).click();
+    await page.getByRole("button", { name: "Enregistrer sans activer" }).click();
     expect((await request).postDataJSON()).toEqual({ programId: null, threshold: 3, reward: "Un café offert", conditions: "Sur place", locationIds: ["site-a"] });
-    await expect(page.getByRole("alert").filter({ hasText: "L’enregistrement a échoué" })).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "L’enregistrement n’a pas été confirmé" })).toBeVisible();
     if (viewport.width === 1280) await captureVisualAt1280(page, info, "fidelite-erreur", viewport.height);
   });
 }
