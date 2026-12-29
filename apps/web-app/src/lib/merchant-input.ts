@@ -26,6 +26,7 @@ import {
 } from "@/lib/campaign-defaults";
 import { MAX_POSTER_HEADLINE_LENGTH } from "@/lib/poster-utils";
 import { prizeRuleErrors } from "@/lib/prize-budget";
+import { getCanadianContestTimeZone } from "@/lib/canadian-contest";
 import { normalizeInstagramAccountInput } from "@/lib/marketing-action-library";
 import {
   normalizePosterBackgroundMotifStyles,
@@ -473,6 +474,7 @@ export function parseMerchantAccountSettingsInput(input: unknown): MerchantAccou
 export function parseCampaignSetupInput(input: unknown, merchantId: string): CampaignSetupInput {
   const payload = ensureObject(input);
   const presentation = ensureObject(payload.presentation);
+  const canadianContest = payload.canadianContest == null ? null : ensureObject(payload.canadianContest);
   const logo = ensureObject(presentation.logo);
   const background = ensureObject(presentation.background);
   const heading = ensureObject(presentation.heading);
@@ -507,6 +509,10 @@ export function parseCampaignSetupInput(input: unknown, merchantId: string): Cam
     const prize = ensureObject(item);
     const label = normalizeString(prize.label, 120);
     const hasRemainingQuantity = Object.prototype.hasOwnProperty.call(prize, "remainingQuantity");
+    const retailValue = prize.canadianRetailValueCents;
+    if (retailValue != null && (typeof retailValue !== "number" || !Number.isSafeInteger(retailValue) || retailValue < 0)) {
+      throw new MerchantInputValidationError(`La valeur marchande du lot ${index + 1} doit être un montant valide en dollars canadiens.`);
+    }
 
     if (isActive && !label) {
       throw new MerchantInputValidationError(`Le libellé du lot ${index + 1} est requis.`);
@@ -515,6 +521,7 @@ export function parseCampaignSetupInput(input: unknown, merchantId: string): Cam
     return {
       id: normalizeString(prize.id, 120),
       label,
+      canadianRetailValueCents: retailValue as number | null | undefined,
       totalQuantity: normalizeNullableInteger(prize.totalQuantity, 0, 1000000),
       expectedRemainingQuantity: prize.expectedRemainingQuantity === undefined ? undefined
         : normalizeNullableInteger(prize.expectedRemainingQuantity, 0, 1000000000),
@@ -595,6 +602,9 @@ export function parseCampaignSetupInput(input: unknown, merchantId: string): Cam
   return {
     id,
     merchantId,
+    canadianContest: canadianContest
+      ? { contactEmail: normalizeEmail(canadianContest.contactEmail), timeZone: getCanadianContestTimeZone(canadianContest.timeZone) }
+      : payload.canadianContest === null ? null : undefined,
     creationMode,
     title,
     subtitle: normalizeMultiline(payload.subtitle, 240),

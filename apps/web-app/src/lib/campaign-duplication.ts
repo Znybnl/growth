@@ -16,6 +16,7 @@ export type DuplicatedPrizeInput = Pick<
   | "estimatedUnitCostKnown"
   | "purchaseRequired"
   | "usageConditions"
+  | "canadianRetailValueCents"
 > & { id: string };
 
 export function buildDuplicatedPrizeInput(prize: Prize, id: string): DuplicatedPrizeInput {
@@ -28,5 +29,6 @@ export function buildDuplicatedPrizeInput(prize: Prize, id: string): DuplicatedP
     ...(prize.estimatedUnitCostKnown === false ? { estimatedUnitCostKnown: false } : {}),
     purchaseRequired: prize.purchaseRequired,
     usageConditions: prize.usageConditions,
+    ...(prize.canadianRetailValueCents === undefined ? {} : { canadianRetailValueCents: prize.canadianRetailValueCents }),
   };
 }

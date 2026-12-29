@@ -4,6 +4,7 @@ import { prizeFieldsFromSuggestion } from "@/lib/prize-suggestion-fields";
 import { usePrizeSuggestions } from "@/lib/use-prize-suggestions";
 import { canFilterBeautySuggestions, filterPrizeSuggestionsBySubsector } from "@/lib/prize-suggestion-filters";
 import { PrizeSuggestionSubsectorFilter } from "@/components/merchant/prize-suggestion-subsector-filter";
+import { CanadianContestFields } from "@/components/merchant/canadian-contest-fields";
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -1642,6 +1643,7 @@ function toEditorState(merchant: Merchant, campaign: CampaignPerformance | null)
     },
     // E-mail capture is now a dedicated option, not a marketing action.
     actions: campaign.campaign.actions.filter((action) => action.kind !== "crm"),
+    canadianContest: campaign.campaign.canadianContest,
     rewardRules: campaign.campaign.rewardRules,
     prizes: campaign.prizes.map((prize) => ({
       id: prize.id,
@@ -1651,6 +1653,7 @@ function toEditorState(merchant: Merchant, campaign: CampaignPerformance | null)
       probability: prize.probability,
       estimatedUnitCost: prize.estimatedUnitCost,
       estimatedUnitCostKnown: prize.estimatedUnitCostKnown,
+      canadianRetailValueCents: prize.canadianRetailValueCents,
       purchaseRequired: Boolean(prize.purchaseRequired),
       usageConditions: prize.usageConditions ?? "",
     })),
@@ -1829,6 +1832,7 @@ function buildClassicSetupPayload(form: EditorState) {
       probability: prize.probability,
       estimatedUnitCost: prize.estimatedUnitCost,
       estimatedUnitCostKnown: prize.estimatedUnitCostKnown,
+      canadianRetailValueCents: prize.canadianRetailValueCents,
       purchaseRequired: Boolean(prize.purchaseRequired),
       usageConditions: prize.usageConditions,
     })),
@@ -4449,6 +4453,17 @@ export function CampaignEditor({
                 </button>
               </div>
             </div>
+
+            <CanadianContestFields
+              contest={form.canadianContest}
+              prizes={form.prizes}
+              establishmentTimeZone={merchant.timeZone}
+              onContestChange={(canadianContest) => setForm((current) => ({ ...current, canadianContest }))}
+              onValueChange={(index, canadianRetailValueCents) => setForm((current) => ({
+                ...current,
+                prizes: current.prizes.map((prize, position) => position === index ? { ...prize, canadianRetailValueCents } : prize),
+              }))}
+            />
 
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <label className="flex min-h-[92px] cursor-pointer items-start gap-3 rounded-[20px] border border-[#d7e0ed] bg-white px-4 py-4 text-sm transition hover:border-[#b8c8e4]">

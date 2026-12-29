@@ -314,6 +314,8 @@ jobs:
         run: node --test scripts/da14/lcp-breakdown.test.mjs
       - name: Verify critical source files and encoding
         run: npm run verify:source
+      - name: Check Canadian contest publication and public data
+        run: npm run test:canadian-contest -w @okado/web-app
       - name: Test aggregate acquisition audit without external requests
         run: node --test scripts/conversion-audit-results.test.mjs
       - name: Test dependency audit guard
