@@ -20,6 +20,8 @@ test("@visual-1280 contacts unifiés : états, recherche et vues adaptées",asyn
   await page.goto("/dev/contacts-unified-1091?partial=true");
   await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
   await expect(page.getByRole("status")).toContainText("résultats affichés sont partiels");
+  await expect(page.getByRole("heading",{name:"Contacts accessibles (liste partielle)"})).toBeVisible();
+  await expect(page.getByRole("link",{name:/Exporter/})).toHaveCount(0);
   await captureVisualAt1280(page,info,"contacts-partiels");
   await page.setViewportSize({width:768,height:900}); await page.waitForTimeout(500); await assertNoPageOverflow(page);
   const tablet=info.outputPath("contacts-tablette.png"); await page.screenshot({path:tablet,fullPage:true}); await info.attach("tablette",{path:tablet,contentType:"image/png"});

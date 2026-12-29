@@ -8,9 +8,9 @@ import { assertMerchantBillingAccess } from "@/lib/billing";
 export type HistoryQuery = { q: string; page: number; perPage: number; anchor?: string | null; source?: string; marketing?: string; sort?: string };
 export type HistoryRow = { id: string; email: string | null; firstName: string | null; sources: number; sourceTypes: string[]; marketing: "unknown" | "not_allowed" | "opposed"; prizeSources: number; participations: number; firstParticipationAt: string | null; lastParticipationAt: string | null; firstSourceAt: string; lastSourceAt: string };
 export type HistoryEvent = { id: string; kind: "legacy" | "crm" | "consent"; source: string; firstName: string | null; email: string | null; createdAt: string; campaignTitle: string | null; contactPending: boolean | null; status: string | null; prizeLabel: string | null; redeemedAt: string | null; historicalMarketingChoice: boolean | null; historicalChoiceAt: string | null; purpose: string | null; consentAction: string | null; noticeVersion: string | null; consentSource: string | null; recordedAt: string | null };
-export type HistoryResult = { authorized: boolean; crmIncomplete: boolean; total: number; uniqueAddresses: number; sources: number; participations: number; rows: HistoryRow[]; history: HistoryEvent[]; historyTotal: number; partial?: boolean };
+export type HistoryResult = { authorized: boolean; crmIncomplete: boolean; historicalIncomplete: boolean; total: number; uniqueAddresses: number; sources: number; participations: number; rows: HistoryRow[]; history: HistoryEvent[]; historyTotal: number; partial?: boolean };
 
-/** Experimental private reader; no route calls it until the unified contract is complete. */
+/** Experimental private reader for the unified Contacts route. */
 export async function readHistoricalContacts(query: HistoryQuery, options: {forExport?:boolean} = {}): Promise<HistoryResult | null> {
   if (process.env.OKADO_CRM_UI_ENABLED !== "true") return null;
   if (typeof query.q !== "string" || query.q.length > 100 || (query.anchor != null && (typeof query.anchor !== "string" || query.anchor.length > 200 || /[\u0000-\u001f\u007f]/u.test(query.anchor))) || !Number.isInteger(query.page) || query.page < 1 || query.page > 99999 || !Number.isInteger(query.perPage) || query.perPage < 1 || query.perPage > (options.forExport ? 1001 : 100)) return null;
@@ -47,6 +47,6 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   }
   if (error) throw new Error("Lecture des contacts historiques indisponible.");
   const result = data as HistoryResult | null;
-  if (!result?.authorized || typeof result.crmIncomplete !== "boolean" || !Array.isArray(result.rows) || !Array.isArray(result.history) || !Number.isSafeInteger(result.total) || !Number.isSafeInteger(result.uniqueAddresses) || !Number.isSafeInteger(result.sources) || !Number.isSafeInteger(result.participations) || !Number.isSafeInteger(result.historyTotal)) return null;
-  return {...result, partial:partial || result.crmIncomplete};
+  if (!result?.authorized || typeof result.crmIncomplete !== "boolean" || typeof result.historicalIncomplete !== "boolean" || !Array.isArray(result.rows) || !Array.isArray(result.history) || !Number.isSafeInteger(result.total) || !Number.isSafeInteger(result.uniqueAddresses) || !Number.isSafeInteger(result.sources) || !Number.isSafeInteger(result.participations) || !Number.isSafeInteger(result.historyTotal)) return null;
+  return {...result, partial:partial || result.crmIncomplete || result.historicalIncomplete};
 }

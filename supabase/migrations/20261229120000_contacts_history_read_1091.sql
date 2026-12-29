@@ -22,6 +22,29 @@ begin
 end $body$;
 revoke all on function public.contacts_history_email_1091(text) from public, anon, authenticated, service_role;
 
+-- Until independent erasure coverage is integrated, historical sources must
+-- not be exposed when the journal or bridge is installed. A restored journal
+-- cannot prove its own freshness. Both objects can be absent before #1043.
+create function public.contacts_history_erasure_unverified_1091()
+returns boolean language sql stable set search_path = pg_catalog as $$
+  select to_regclass('public.crm_erasure_journal') is not null
+      or to_regclass('public.crm_history_links_1038') is not null
+$$;
+revoke all on function public.contacts_history_erasure_unverified_1091() from public, anon, authenticated, service_role;
+
+-- Dynamic lookup preserves compatibility before #1043 exists. The link is
+-- deliberately tested before grouping; no link or token leaves the database.
+create function public.contacts_history_is_projection_1091(p_contact uuid)
+returns boolean language plpgsql stable set search_path = pg_catalog as $body$
+declare found_projection boolean;
+begin
+  if to_regclass('public.crm_history_links_1038') is null then return false; end if;
+  execute 'select exists(select 1 from public.crm_history_links_1038 where contact_id = $1)'
+    into found_projection using p_contact;
+  return found_projection;
+end $body$;
+revoke all on function public.contacts_history_is_projection_1091(uuid) from public, anon, authenticated, service_role;
+
 -- This private function is a unified reader. The caller must
 -- obtain p_user from a verified server-side Auth session, never from a browser.
 create function public.contacts_history_list_1091(
@@ -79,7 +102,8 @@ with permitted as materialized (
   join public.campaigns c on c.id = l.campaign_id and c.merchant_id = p_location
   left join public.prizes prize on prize.id=l.prize_id and prize.campaign_id=c.id
   cross join permitted
-  where not exists (select 1 from public.archived_leads a where a.id = l.id)
+  where not public.contacts_history_erasure_unverified_1091()
+    and not exists (select 1 from public.archived_leads a where a.id = l.id)
   union all
   select 'crm:' || c.id::text || ':' || coalesce(cp.id::text, 'none'), null::text, cp.value,
     c.created_at, null::text, coalesce(c.source, 'unknown'), public.contacts_history_email_1091(cp.value),
@@ -99,7 +123,7 @@ with permitted as materialized (
   join crm_allowed s on s.scope_id=c.scope_id
   left join public.crm_contact_points cp on cp.workspace_id=c.workspace_id and cp.scope_id=c.scope_id
     and cp.contact_id=c.id and cp.kind='email'
-  where c.workspace_id=p_workspace
+  where c.workspace_id=p_workspace and not public.contacts_history_is_projection_1091(c.id)
 ), keyed as materialized (
   select *, (case when canonical is null then 'source:' || id else 'email:' || canonical end) collate "C" as grouping_key
   from facts
@@ -180,6 +204,7 @@ page_rows as (
 )
 select jsonb_build_object(
   'authorized', exists(select 1 from permitted),
+  'historicalIncomplete', exists(select 1 from permitted) and public.contacts_history_erasure_unverified_1091(),
   'crmIncomplete', exists(select 1 from permitted)
     and exists(select 1 from public.customer_scope_locations candidate where candidate.workspace_id=p_workspace
       and candidate.location_id=p_location and candidate.valid_from<=now() and (candidate.valid_until is null or candidate.valid_until>now()))

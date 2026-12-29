@@ -56,6 +56,12 @@ select
       and c.table_name=expected.table_name and c.column_name=expected.column_name and c.data_type='uuid')
   ) as types_uuid_conformes,
   to_regprocedure('public.contacts_history_email_1091(text)') is null as normalisation_absente,
+  to_regprocedure('public.contacts_history_is_projection_1091(uuid)') is null
+  and to_regprocedure('public.contacts_history_erasure_unverified_1091()') is null as controles_bridge_absents,
+  (to_regclass('public.crm_history_links_1038') is null or exists (
+    select 1 from information_schema.columns where table_schema='public' and table_name='crm_history_links_1038'
+      and column_name='contact_id' and data_type='uuid'
+  )) as bridge_optionnel_compatible,
   to_regprocedure('public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean,text,text,text,text)') is null as lecteur_absent,
   exists(select 1 from pg_roles where rolname='anon')
   and exists(select 1 from pg_roles where rolname='authenticated')

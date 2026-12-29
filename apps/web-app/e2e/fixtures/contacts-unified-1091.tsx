@@ -12,7 +12,7 @@ const rows:HistoryResult["rows"]=[
 ];
 export function ContactsUnifiedFixture({query,partial=false,detail=false}:{query:HistoryQuery;partial?:boolean;detail?:boolean}) {
  const matched=rows.filter(row=>!query.q || `${row.email} ${row.firstName} ${row.firstName==="Jean"?"Jean-Pierre":""}`.toLowerCase().includes(query.q.toLowerCase()));
- const data:HistoryResult={authorized:true,crmIncomplete:false,total:matched.length,uniqueAddresses:matched.length,sources:matched.reduce((n,r)=>n+r.sources,0),participations:matched.reduce((n,r)=>n+r.participations,0),rows:matched,history:[],historyTotal:0,partial};
+ const data:HistoryResult={authorized:true,crmIncomplete:false,historicalIncomplete:false,total:matched.length,uniqueAddresses:matched.length,sources:matched.reduce((n,r)=>n+r.sources,0),participations:matched.reduce((n,r)=>n+r.participations,0),rows:matched,history:[],historyTotal:0,partial};
  if (detail) {
    const common={email:"client@example.test",campaignTitle:"Jeu de printemps",contactPending:false,status:"redeemed",prizeLabel:"Cadeau fictif",redeemedAt:"2026-04-02T10:00:00Z",historicalMarketingChoice:false,historicalChoiceAt:"2026-04-01T10:00:00Z",purpose:null,consentAction:null,noticeVersion:null,consentSource:null,recordedAt:null};
    data.rows=[rows[0]];
