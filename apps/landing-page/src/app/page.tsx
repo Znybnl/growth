@@ -1,5 +1,5 @@
 import Link from "next/link";
-import localFont from "next/font/local";
+import { manrope } from "@/lib/editorial-font";
 import { GiftSuggestions } from "@/components/marketing/gift-suggestions";
 import { canadaMonthlyPrice, franceMonthlyPrice } from "@/lib/marketing-prices";
 import { formatBillingOffer } from "@okado/billing-offers";
@@ -19,13 +19,6 @@ import { PageSchema } from "@/components/marketing/structured-data";
 import { accountConnectionFaq } from "@/lib/marketing-faqs";
 import { APP_URL, pageMetadata, reviewIndependence } from "@/lib/site";
 import styles from "@/components/marketing/showcase.module.css";
-
-const manrope = localFont({
-  src: "../assets/fonts/manrope-variable-latin.woff2",
-  weight: "200 800",
-  display: "swap",
-  variable: "--font-hero-manrope",
-});
 
 export const metadata = pageMetadata("/", "Jeux par QR code pour commerces : roue et ticket à gratter | Okado",
   "Donnez à vos clients une raison de revenir avec une roue ou un ticket à gratter par QR code. Jeux personnalisables, lots et retraits suivis. Essai de 30 jours.");

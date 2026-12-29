@@ -529,7 +529,7 @@ Les anciennes catégories ambiguës ne sont pas proposées à un nouveau profil 
 
 ## Cas clients sur le site vitrine — #1107
 
-La page publique `/cas-clients` présente six opérations anonymisées. Le bloc de l’accueil présente six cartes paysage à défilement automatique en boucle dans le style Creative Editorial. Le défilement s’arrête au survol, au focus clavier ou sur commande. La préférence de réduction des animations désactive le mouvement automatique. Chaque carte donne accès à la section correspondante. Les chiffres de jeu décrivent l’opération observée. Les variations d’avis concernent la fiche publique de l’établissement. Chaque texte distingue les parties jouées, les gains attribués et les retraits confirmés. La démo et les exemples fictifs du site restent des parcours distincts.
+La page publique `/cas-clients` présente six opérations anonymisées. Le bloc de l’accueil présente six cartes paysage à défilement automatique en boucle dans le style Creative Editorial. Comme le reste de l’accueil Creative Editorial, le bloc utilise Manrope pour ses titres et ses textes. Le défilement se suspend au survol et au focus clavier. L’utilisation des flèches laisse la main au visiteur pour le reste de sa visite. La préférence de réduction des animations désactive le mouvement automatique. Chaque carte donne accès à la section correspondante. Les chiffres de jeu décrivent l’opération observée. Les variations d’avis concernent la fiche publique de l’établissement. Chaque texte distingue les parties jouées, les gains attribués et les retraits confirmés. La démo et les exemples fictifs du site restent des parcours distincts.
 
 ## Site public — audit #506
 

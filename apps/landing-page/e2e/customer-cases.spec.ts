@@ -19,7 +19,28 @@ test.describe("Cas clients", () => {
     const section = page.getByRole("region", { name: "Cas clients" });
     const cards = section.getByRole("list", { name: "Les six cas clients" }).getByRole("listitem");
     await expect(cards).toHaveCount(6);
+    await expect(section.getByRole("button")).toHaveCount(2);
     await expect(section.getByRole("link", { name: "Voir tous les cas clients" })).toHaveAttribute("href", customerCasesPath);
+
+    await page.evaluate(() => document.fonts.ready);
+    const typography = await page.evaluate(() => {
+      const stylesFor = (selector: string) => {
+        const { fontFamily, fontWeight, letterSpacing } = getComputedStyle(document.querySelector(selector)!);
+        return { fontFamily, fontWeight, letterSpacing };
+      };
+      return {
+        reference: stylesFor("#merchant-overview-title"),
+        heading: stylesFor("#cas-clients-titre"),
+        card: stylesFor("#cas-clients-cartes li h3"),
+        description: stylesFor("#cas-clients-cartes li p:nth-of-type(2)"),
+      };
+    });
+    expect(typography.reference.fontFamily).toMatch(/manrope/i);
+    expect(typography.heading.fontFamily).toBe(typography.reference.fontFamily);
+    expect(typography.heading.fontWeight).toBe(typography.reference.fontWeight);
+    expect(typography.card.fontFamily).toBe(typography.reference.fontFamily);
+    expect(typography.card.fontWeight).toBe(typography.reference.fontWeight);
+    expect(typography.description.fontFamily).toBe(typography.reference.fontFamily);
 
     for (const [index, story] of customerCases.entries()) {
       const card = cards.nth(index);
@@ -48,7 +69,6 @@ test.describe("Cas clients", () => {
 
     const previous = section.getByRole("button", { name: "Cas précédents" });
     const next = section.getByRole("button", { name: "Cas suivants" });
-    await expect(section.getByRole("button", { name: "Mettre le défilement en pause" })).toBeHidden();
     await next.focus();
     await expect(next).toBeFocused();
     expect(await next.evaluate(element => getComputedStyle(element).outlineStyle)).not.toBe("none");
@@ -82,7 +102,7 @@ test.describe("Cas clients", () => {
     await expect(page.getByRole("heading", { name: first.title })).toBeVisible();
   });
 
-  test("le défilement boucle, se suspend au survol et reprend sur demande", async ({ page }, testInfo) => {
+  test("le défilement boucle, se suspend au survol et laisse la main au clavier", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "Le survol est vérifié sur ordinateur");
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
@@ -108,20 +128,23 @@ test.describe("Cas clients", () => {
     await page.mouse.move(1, 1);
     await expect.poll(scrollPosition).toBeLessThan(80);
 
-    await section.getByRole("button", { name: "Mettre le défilement en pause" }).click();
-    await section.getByRole("heading", { name: "Cas clients" }).click();
-    await page.mouse.move(1, 1);
+    const next = section.getByRole("button", { name: "Cas suivants" });
+    await next.focus();
     await expect.poll(async () => viewport.evaluate(async element => {
       const start = element.scrollLeft;
       await new Promise(resolve => setTimeout(resolve, 300));
       return Math.abs(element.scrollLeft - start);
     })).toBeLessThanOrEqual(1);
 
-    await section.getByRole("button", { name: "Reprendre le défilement" }).click();
+    await page.keyboard.press("Enter");
+    await expect.poll(scrollPosition).toBeGreaterThan(200);
     await section.getByRole("heading", { name: "Cas clients" }).click();
     await page.mouse.move(1, 1);
-    const resumedAt = await scrollPosition();
-    await expect.poll(scrollPosition).toBeGreaterThan(resumedAt + 2);
+    await expect.poll(async () => viewport.evaluate(async element => {
+      const start = element.scrollLeft;
+      await new Promise(resolve => setTimeout(resolve, 350));
+      return Math.abs(element.scrollLeft - start);
+    })).toBeLessThanOrEqual(1);
   });
 
   test("les six accès directs fonctionnent sous le header et la page est référencée", async ({ page, request }) => {
@@ -144,6 +167,9 @@ test.describe("Cas clients", () => {
 
     await page.reload();
     await expect(page.locator("main section[id]")).toHaveCount(6);
+    const pageTitle = page.getByRole("heading", { name: "Cas clients", exact: true });
+    await expect(pageTitle).toHaveCSS("font-family", /manrope/i);
+
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
     await expect(page.getByRole("link", { name: "Voir les offres Okado" })).toHaveAttribute("href", "/tarifs");
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

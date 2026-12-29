@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./customer-cases.module.css";
 
@@ -10,7 +10,7 @@ const touchPauseMs = 1800;
 export function CustomerCasesCarousel({ children }: { children: ReactNode }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const touchTimer = useRef<number | undefined>(undefined);
-  const [paused, setPaused] = useState(false);
+  const [manualNavigation, setManualNavigation] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [touching, setTouching] = useState(false);
@@ -20,7 +20,7 @@ export function CustomerCasesCarousel({ children }: { children: ReactNode }) {
   useEffect(() => {
     const viewport = viewportRef.current;
     const cycle = viewport?.querySelector<HTMLElement>("[data-case-cycle]");
-    if (!viewport || !cycle || paused || hovered || focused || touching) return;
+    if (!viewport || !cycle || manualNavigation || hovered || focused || touching) return;
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
@@ -64,7 +64,7 @@ export function CustomerCasesCarousel({ children }: { children: ReactNode }) {
       motion.removeEventListener("change", updateAnimation);
       document.removeEventListener("visibilitychange", updateAnimation);
     };
-  }, [paused, hovered, focused, touching]);
+  }, [manualNavigation, hovered, focused, touching]);
 
   function scrollCards(direction: -1 | 1) {
     const viewport = viewportRef.current;
@@ -73,6 +73,8 @@ export function CustomerCasesCarousel({ children }: { children: ReactNode }) {
     const second = first?.nextElementSibling;
     if (!viewport || !cycle || !first || !second) return;
 
+    // A visitor who takes over with the arrows keeps control of the carousel.
+    setManualNavigation(true);
     const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
     const offset = viewport.scrollLeft % cycle.offsetWidth;
     const position = offset / step;
@@ -106,15 +108,6 @@ export function CustomerCasesCarousel({ children }: { children: ReactNode }) {
         </button>
         <button type="button" aria-label="Cas suivants" aria-controls="cas-clients-cartes" onClick={() => scrollCards(1)}>
           <ChevronRight size={20} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className={styles.autoControl}
-          aria-label={paused ? "Reprendre le défilement" : "Mettre le défilement en pause"}
-          aria-controls="cas-clients-cartes"
-          onClick={() => setPaused(!paused)}
-        >
-          {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
         </button>
       </div>
       <div

@@ -26,7 +26,7 @@ export function CustomerCasesSection() {
     <section id="cas-clients" aria-labelledby="cas-clients-titre" className={styles.homeSection}>
       <div className={styles.homeInner}>
         <header className={styles.homeHeading}>
-          <h2 id="cas-clients-titre" className="dplus-h2">Cas clients</h2>
+          <h2 id="cas-clients-titre">Cas clients</h2>
           <Link href={customerCasesPath} className={styles.textLink}>
             Voir tous les cas clients <ArrowRight size={17} aria-hidden="true" />
           </Link>

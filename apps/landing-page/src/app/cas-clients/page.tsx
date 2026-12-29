@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { customerCases, customerCasesIntro, customerCasesPath } from "@/lib/customer-cases";
 import { PageSchema } from "@/components/marketing/structured-data";
+import { manrope } from "@/lib/editorial-font";
 import { pageMetadata } from "@/lib/site";
 import styles from "@/components/marketing/customer-cases.module.css";
 
@@ -15,11 +16,11 @@ export const metadata = pageMetadata(
 
 export default function CustomerCasesPage() {
   return (
-    <main id="contenu" className={`okado-dplus ${styles.page}`}>
+    <main id="contenu" className={`okado-dplus ${styles.page} ${manrope.variable}`}>
       <PageSchema path={customerCasesPath} name="Cas clients" description={description} />
       <div className={styles.pageInner}>
         <header className={styles.hero}>
-          <h1 className="dplus-h1">Cas clients</h1>
+          <h1>Cas clients</h1>
           <p className={styles.intro}>{customerCasesIntro}</p>
         </header>
         <nav className={styles.caseNav} aria-label="Aller à un cas client">
@@ -33,7 +34,7 @@ export default function CustomerCasesPage() {
           <section key={id} id={id} aria-labelledby={`${id}-titre`} className={styles.story}>
             <div className={styles.storyHeading}>
               <p className={`dplus-kicker ${styles.sector}`}>{sector}</p>
-              <h2 id={`${id}-titre`} className="dplus-h2">{title}</h2>
+              <h2 id={`${id}-titre`}>{title}</h2>
             </div>
             <div className={styles.storyText}>
               {paragraphs.map((paragraph) => (
