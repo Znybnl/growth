@@ -15,3 +15,6 @@
     padding: 0.875rem 0.75rem;
   }
 }
+.posterAction:global(.okado-secondary-action) {
+  height: var(--okado-action-primary-height);
+}

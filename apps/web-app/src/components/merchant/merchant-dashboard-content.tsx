@@ -122,12 +122,12 @@ export function MerchantDashboardContent({
           description="Affichez le QR code de diffusion dans votre établissement pour permettre à vos clients de participer."
           icon={<Gamepad2 className="size-5" aria-hidden="true" />}
           action={singleActiveCampaign ? (
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <DashboardQrAction campaignId={singleActiveCampaign.campaign.id} />
+            <div className="grid gap-2 sm:grid-cols-2">
+              <DashboardQrAction key={singleActiveCampaign.campaign.id} campaignId={singleActiveCampaign.campaign.id} />
               <Link
-                href={`/campaigns/${encodeURIComponent(singleActiveCampaign.campaign.id)}/poster`}
+                href={`/campaigns/${encodeURIComponent(singleActiveCampaign.campaign.id)}/visuals`}
                 prefetch={false}
-                className="okado-secondary-action w-full justify-center px-4 sm:w-auto"
+                className={`okado-secondary-action px-4 ${styles.posterAction}`}
               >
                 Personnaliser l’affiche
               </Link>

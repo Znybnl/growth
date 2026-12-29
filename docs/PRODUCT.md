@@ -24,6 +24,10 @@ défaut, modifie le contour du QR, dont les modules restent foncés sur fond bla
 Son titre est personnalisable.
 Dans l’en-tête du wizard et le menu d’actions des jeux, l’entrée « Affiche »
 est masquée ; « Supports visuels » reste disponible.
+Depuis l’accueil marchand, « Personnaliser l’affiche » ouvre les Supports visuels
+du jeu. Le téléchargement de l’affiche se fait depuis les Supports visuels.
+L’accueil réaffiche le QR code déjà chargé quand le marchand rouvre la popin
+du même jeu sur la même page (#1109).
 Les modèles portrait se parcourent par pages de trois dans un carrousel ; les
 points permettent de passer d’une page à l’autre. Les miniatures gardent le
 dimensionnement de la grille précédente et s’adaptent à l’espace disponible.
