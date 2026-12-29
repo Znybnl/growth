@@ -9,6 +9,7 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600
     await page.route("**/api/**", route => route.fulfill({ json: { frequencies: [], enabled: false, days: 7, canEdit: true, updatedAt: null, counters: {}, items: [] } }));
     await page.goto("/dev/loyalty");
     await expect(page.getByRole("heading", { name: "Fidélité", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Fidélité", exact: true }).locator("xpath=ancestor::header").locator(".okado-page-header__icon")).toHaveCount(0);
     await page.waitForLoadState("networkidle");
     if (viewport.width === 1280) await captureVisualAt1280(page, info, "fidelite-initial", viewport.height);
     await expect(page.getByLabel("Nombre de tampons pour obtenir la récompense")).toHaveValue("10");

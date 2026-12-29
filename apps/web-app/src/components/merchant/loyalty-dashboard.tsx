@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { BarChart3 } from "lucide-react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { PageHeader, SectionCard } from "@/components/ui/workspace";
 import { Button } from "@/components/ui/button";
@@ -43,7 +42,7 @@ export function LoyaltyDashboardView() {
   }
   const totals = data?.totals;
   return <div className="space-y-6">
-    <PageHeader title="Statistiques de fidélité" icon={<BarChart3 />} description="Suivez l’activité de votre programme et les clients qui y participent." />
+    <PageHeader title="Statistiques de fidélité" description="Suivez l’activité de votre programme et les clients qui y participent." />
     <SectionCard>
       <form className="grid items-end gap-3 md:grid-cols-2 xl:grid-cols-4" onSubmit={apply}>
         <label className="text-sm font-medium">Période<select className={field} value={form.period} onChange={event => setForm({ ...form, period: event.target.value })}><option value="today">Aujourd’hui</option><option value="7d">7 derniers jours</option><option value="30d">30 derniers jours</option><option value="month">Mois en cours</option><option value="custom">Période personnalisée</option></select></label>

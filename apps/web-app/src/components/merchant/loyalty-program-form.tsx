@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, SectionCard } from "@/components/ui/workspace";
 import { parseLoyaltyProgram, type LoyaltyProgramInput } from "@/lib/loyalty-program";
@@ -73,7 +72,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
 
   const field = "mt-2 w-full rounded border border-fog bg-white px-3 py-2 font-normal";
   return <div className="space-y-6">
-    <PageHeader title="Fidélité" icon={<Gift />} description="Configurez votre programme et choisissez les établissements participants." />
+    <PageHeader title="Fidélité" description="Configurez votre programme et choisissez les établissements participants." />
     {programId && created === "active" && active && <p role="status" className="rounded border border-green-300 bg-green-50 p-4">Votre programme est créé et actif. Vous pouvez partager la carte et ouvrir la caisse fidélité.</p>}
     {programId && created === "inactive" && !active && <p role="status" className="rounded border border-fog p-4">Votre programme est enregistré et reste inactif. Activez-le lorsque vous êtes prêt.</p>}
     {programId && created === "activation_failed" && !active && <p role="alert" className="rounded border border-amber-300 bg-amber-50 p-4">Le programme est enregistré. Son activation n’a pas été confirmée : vérifiez son statut et vos droits avant de réessayer.</p>}
