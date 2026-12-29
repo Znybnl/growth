@@ -15,10 +15,14 @@ export async function GET(request: NextRequest) {
     const token=request.cookies.get(cookieName)?.value || "";
     const card = await readLoyaltyCard(scope, token);
     if (!card) return json({ error: "Session expirée" }, 401);
-    let appleWalletPrograms: Array<{id:string;name:string}>=[];
-    try { appleWalletPrograms=(await appleWalletOptions(scope,token) || []).map(option=>({id:option.programId,name:option.name})); } catch { /* The web card remains available. */ }
-    let googleWalletPrograms: Array<{id:string;name:string}>=[];
-    try { googleWalletPrograms=(await googleWalletOptions(scope,token) || []).map(option=>({id:option.programId,name:option.name})); } catch { /* The web card remains available. */ }
+    // Both provider lookups are independent and optional; a failure in either
+    // must not prevent the web card or the other provider from being returned.
+    const [appleOptions, googleOptions] = await Promise.all([
+      appleWalletOptions(scope,token).catch(() => null),
+      googleWalletOptions(scope,token).catch(() => null),
+    ]);
+    const appleWalletPrograms=(appleOptions || []).map(option=>({id:option.programId,name:option.name}));
+    const googleWalletPrograms=(googleOptions || []).map(option=>({id:option.programId,name:option.name}));
     return json({...card,appleWalletPrograms,googleWalletPrograms,...(appleWalletPrograms.length ? {appleWalletBadge:appleWalletBadge()} : {}),...(googleWalletPrograms.length ? {googleWalletBadge:googleWalletBadge()} : {})});
   } catch { return json({ error: "Carte momentanément indisponible." }, 503); }
 }

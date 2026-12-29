@@ -11,6 +11,7 @@ import { MerchantAlertsProvider, useMerchantAlerts } from "@/components/merchant
 import { EMPTY_MERCHANT_ALERTS, type MerchantAlerts } from "@/lib/merchant-alerts";
 import { MerchantSessionGuard } from "@/components/merchant/merchant-session-guard";
 import { MerchantPageSkeleton } from "@/components/merchant/merchant-page-skeleton";
+import { LoyaltyLoading } from "@/components/merchant/loyalty-loading";
 import { LocationSwitcher } from "@/components/merchant/location-switcher";
 import { Button } from "@/components/ui/button";
 import { APP_NAME_CAPITALIZED } from "@/lib/branding";
@@ -70,6 +71,8 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
   const router = useRouter();
   const adminNavItems = getPlatformAdminNavigationItems(isSaasAdmin);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [loyaltyNavigation, setLoyaltyNavigation] = useState<{ from: string; to: string } | null>(null);
+  const [loyaltyNavigationError, setLoyaltyNavigationError] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -80,6 +83,15 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
   const billing = useMemo(() => getMerchantBillingSummary(merchant), [merchant]);
   const accountDisplayName = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.email;
   const accountInitials = `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase() || "OK";
+
+  useEffect(() => {
+    if (!loyaltyNavigation) return;
+    const timer = window.setTimeout(() => {
+      if (pathname === loyaltyNavigation.from) setLoyaltyNavigationError(true);
+      setLoyaltyNavigation(null);
+    }, pathname === loyaltyNavigation.from ? 15000 : 0);
+    return () => window.clearTimeout(timer);
+  }, [pathname, loyaltyNavigation]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -222,6 +234,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
                 aria-current={isActive(href) ? (pathname === href ? "page" : "location") : undefined}
                 className="okado-sidebar-link"
                 onClick={() => setMenuOpen(false)}
+                onNavigate={() => { if ((href === "/loyalty" || href === "/loyalty/statistics") && href !== pathname) { setLoyaltyNavigationError(false); setLoyaltyNavigation({ from: pathname, to: href }); } }}
               >
                 <Icon size={16} aria-hidden="true" />
                 <span>{label}</span>
@@ -387,8 +400,9 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
           </div>
         </header>
 
-        <main aria-busy={locationChangeTarget !== null && locationChangeTarget !== activeLocationId} className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-6 lg:px-6">
-          {locationChangeTarget !== null && locationChangeTarget !== activeLocationId ? <MerchantPageSkeleton /> : children}
+        <main aria-busy={(locationChangeTarget !== null && locationChangeTarget !== activeLocationId) || (loyaltyNavigation?.from === pathname)} className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-6 lg:px-6">
+          {loyaltyNavigationError && <p role="alert" className="mb-4 text-sm text-red-700">La page n’a pas pu être ouverte. Réessayez depuis le menu.</p>}
+          {locationChangeTarget !== null && locationChangeTarget !== activeLocationId ? <MerchantPageSkeleton /> : loyaltyNavigation?.from === pathname ? <LoyaltyLoading statistics={loyaltyNavigation.to === "/loyalty/statistics"} /> : children}
         </main>
       </div>
     </div>

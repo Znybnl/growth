@@ -11,6 +11,8 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
   const [challenge, setChallenge] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
   const [card, setCard] = useState<Card | null>(null);
+  const [cardError, setCardError] = useState(false);
+  const [cardAttempt, setCardAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [presenting, setPresenting] = useState(false);
@@ -35,12 +37,12 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
       if (r.status === 401) { if (active) { setGoogleView(null); setCard(null); setAuthenticated(false); setMessage("Votre session a expiré. Connectez-vous à nouveau."); } return null; }
       if (!r.ok) throw new Error();
       return r.json();
-    }).then(data => { if (active && data) setCard(data); }).catch(() => { if (active) setMessage("Carte momentanément indisponible."); }).finally(() => {
+    }).then(data => { if (active && data) { setCard(data); setCardError(false); setMessage(current => current === "Carte momentanément indisponible." ? "" : current); } }).catch(() => { if (active) { setCardError(true); setMessage("Carte momentanément indisponible."); } }).finally(() => {
       if (active && checkoutEnabled) timer = setTimeout(refreshCard, 15_000);
     }); }
     refreshCard();
     return () => { active = false; if (timer) clearTimeout(timer); };
-  }, [scope, authenticated, checkoutEnabled]);
+  }, [scope, authenticated, checkoutEnabled, cardAttempt]);
   useEffect(() => {
     if(!authenticated || !selectedGoogleProgram || !card?.googleWalletBadge || card.reconnect) return;
     let active=true, controller:AbortController|undefined;
@@ -141,7 +143,7 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
     <h1 className="text-3xl font-bold tracking-tight">{authenticated ? "Votre carte de fidélité" : "Retrouvez vos avantages"}</h1>
     <p className="mt-3 text-sm leading-6 text-slate-600">{authenticated ? "Présentez cette page à votre commerçant lors de votre visite." : "Connectez-vous avec votre adresse e-mail, sans mot de passe."}</p>
     {authenticated ? <>
-      {!card && !message && <p className="mt-6 text-sm text-slate-600">Chargement de votre carte…</p>}
+      {!card && (cardError ? <div className="mt-6" role="alert"><p className="text-sm text-slate-600">Carte momentanément indisponible.</p><button type="button" className="mt-3 font-semibold text-violet-700 underline" onClick={() => { setCardError(false); setCardAttempt(value => value + 1); }}>Réessayer</button></div> : <div role="status" aria-label="Chargement de votre carte" className="mt-6 min-h-44 space-y-4 rounded-2xl border border-violet-100 p-4 motion-safe:animate-pulse"><div className="h-5 w-2/3 rounded bg-slate-200" /><div className="h-4 w-1/2 rounded bg-slate-200" /><div className="h-16 rounded-xl bg-slate-100" /></div>)}
       {card?.commerce && <p className="mt-5 text-lg font-bold">{card.commerce}</p>}
       {checkoutEnabled && card && !card.reconnect && <section className="mt-6 rounded-2xl border border-violet-100 p-4 text-center" aria-label="Code de présentation en caisse">
         <p className="text-sm font-semibold">Présentez votre code au personnel</p>
@@ -180,7 +182,7 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
         {program.conditions && <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{program.conditions}</p>}
         {program.rewards.length > 0 && <><h3 className="mt-6 font-bold">Récompenses acquises</h3><ul className="mt-2 space-y-3">{program.rewards.map((reward, i) => <li key={i} className="rounded-xl bg-white p-3 text-sm"><strong>{reward.terms.reward || "Récompense acquise"}</strong>{reward.terms.conditions && <p className="mt-1 whitespace-pre-wrap text-slate-600">{reward.terms.conditions}</p>}<p className="mt-1 text-slate-500">Acquise le {new Date(reward.awardedAt).toLocaleDateString("fr-FR")}</p>{reward.status && <p className="mt-1 font-semibold">{reward.status === "used" ? "Récompense utilisée" : "Récompense disponible"}</p>}</li>)}</ul></>}
       </section>)}
-      <button disabled={busy} onClick={() => void send("logout")} className="mt-8 w-full rounded-xl border border-violet-700 px-4 py-3 font-semibold text-violet-700 disabled:opacity-50">Se déconnecter</button>
+      <button disabled={busy} aria-busy={busy} onClick={() => void send("logout")} className="mt-8 w-full rounded-xl border border-violet-700 px-4 py-3 font-semibold text-violet-700 disabled:opacity-50">{busy ? "Déconnexion…" : "Se déconnecter"}</button>
     </> : <form onSubmit={submit} className="mt-8 space-y-5">
       <label className="block text-sm font-semibold">Adresse e-mail<input className={input} type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} disabled={busy || !!challenge} placeholder="vous@exemple.test" /></label>
       {challenge && <label className="block text-sm font-semibold">Code à 6 chiffres<input className={input} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} disabled={busy} /></label>}

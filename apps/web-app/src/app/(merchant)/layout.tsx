@@ -18,6 +18,12 @@ export default async function MerchantLayout({
     redirect("/onboarding");
   }
 
+  const [contactsContext, loyaltyContext, statisticsContext] = await Promise.all([
+    resolveContactsContext("contacts_read"),
+    resolveLoyaltyContext(),
+    resolveLoyaltyContext("statistics_aggregate_read"),
+  ]);
+
   return (
     <MerchantShell
       initialAlerts={getMerchantOperationalAlerts(session.merchant.id).catch(() => null)}
@@ -26,9 +32,9 @@ export default async function MerchantLayout({
       locations={session.switchableLocations}
       activeLocationId={session.activeLocationId}
       isSaasAdmin={isSaasAdminEmail(session.user.email)}
-      contactsVisible={Boolean(await resolveContactsContext("contacts_read"))}
-      loyaltyVisible={Boolean(await resolveLoyaltyContext())}
-      loyaltyStatisticsVisible={Boolean(await resolveLoyaltyContext("statistics_aggregate_read"))}
+      contactsVisible={Boolean(contactsContext)}
+      loyaltyVisible={Boolean(loyaltyContext)}
+      loyaltyStatisticsVisible={Boolean(statisticsContext)}
       teamVisible={process.env.OKADO_TEAMS_ENABLED === "true" && ["owner", "admin"].includes(session.user.role ?? "")}
     >
       <BetaReplayBoundary subject={`${session.user.merchantId}:${session.user.id}`} />

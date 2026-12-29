@@ -11,6 +11,23 @@ function load(path, dependencies, env) {
  vm.runInNewContext(source,{module:mod,exports:mod.exports,Request,Response,URL,console,process:{env},Error,TypeError,require:name=>dependencies[name] ?? (name.startsWith('@/') || name==='server-only'?{}:require(name))});
  return mod.exports;
 }
+test('statistiques : aucun programme ne charge le tableau et les lectures restent confinées au scope autorisé',async()=>{
+ let context=null, rows=[], failure=null, reads=0, filters={};
+ const view=()=>null;
+ const page=load('../app/(merchant)/loyalty/statistics/page.tsx',{
+  'next/link':{default:()=>null}, 'next/navigation':{notFound:()=>{throw Error('NOT_FOUND');}},
+  '@/components/merchant/loyalty-dashboard':{LoyaltyDashboardView:view},
+  '@/components/merchant/loyalty-statistics-empty':{LoyaltyStatisticsEmpty:'empty'},
+  '@/components/ui/workspace':{PageHeader:()=>null,SectionCard:()=>null},
+  '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async capability=>{assert.equal(capability,'statistics_aggregate_read');return context;}},
+  '@/lib/supabase':{getSupabaseAdmin:()=>({from(name){reads++;assert.equal(name,'loyalty_programs_1051');filters={};return {select(){return this;},eq(k,v){filters[k]=v;return this;},async limit(){return {data:rows,error:failure};}};}})},
+ },{});
+ await assert.rejects(page.default(),/NOT_FOUND/);assert.equal(reads,0);
+ context={workspaceId:'workspace-a',scopeId:'scope-a'};
+ const empty=await page.default(); assert.equal(empty.type,'empty'); assert.equal(filters.workspace_id,'workspace-a');assert.equal(filters.scope_id,'scope-a');
+ rows=[{id:'p'}];assert.equal((await page.default()).type,view);
+ failure=Error('base indisponible');await assert.rejects(page.default(),/Lecture du programme indisponible/);
+});
 test('la projection et le lien de partage utilisent le même contexte marchand vérifié',async()=>{
  let calls=0, parameters;
  const first={userId:'owner',workspaceId:'workspace-a',locationId:'site-a',scopeId:'scope-a'};

@@ -91,6 +91,30 @@ try {
  await a.query(`update loyalty_pilot_authorizations_1066 set state='active' where location_id='b'`);
  assert.ok((await stats()).rows[0].result);
  const dashboard=(await a.query(`select loyalty_dashboard_1063('u','wa','a',$1,null,null,null,null,'30d') result`,[scope])).rows[0].result; assert.ok(dashboard);
+ if(process.env.OKADO_D2_SQL_BENCHMARK==='true') {
+  // The fixture contains one program, one synthetic identity and three stamps;
+  // this isolated measurement does not model production network or data volume.
+  const samples=[];
+  for(let i=0;i<20;i++) {
+   const result=await a.query(`explain (analyze,format json) select loyalty_dashboard_1063('u','wa','a',$1,null,null,null,null,'30d')`,[scope]);
+   samples.push(result.rows[0]['QUERY PLAN'][0]['Execution Time']);
+  }
+  samples.sort((x,y)=>x-y);
+  console.log(JSON.stringify({fixture:'one-program-three-stamps',metric:'postgres-execution-ms',n:samples.length,median:samples[9],p75:samples[14],p95:samples[18]}));
+  const emptyProgram=(await a.query(`insert into loyalty_programs_1051(workspace_id,scope_id,active,threshold,reward_terms) values('wa',$1,false,3,'{"reward":"test"}') returning id`,[scope])).rows[0].id;
+  await a.query(`insert into loyalty_program_sites_1051(workspace_id,scope_id,program_id,location_id,active,selected) values('wa',$1,$2,'a',false,true)`,[scope,emptyProgram]);
+  const emptyDashboard=(await a.query(`select loyalty_dashboard_1063('u','wa','a',$1,null,null,$2,null,'30d') result`,[scope,emptyProgram])).rows[0].result;
+  assert.ok(emptyDashboard); assert.equal(emptyDashboard.totals.stamps,0);
+  const empty=[];
+  for(let i=0;i<20;i++) {
+   const result=await a.query(`explain (analyze,format json) select loyalty_dashboard_1063('u','wa','a',$1,null,null,$2,null,'30d')`,[scope,emptyProgram]);
+   empty.push(result.rows[0]['QUERY PLAN'][0]['Execution Time']);
+  }
+  empty.sort((x,y)=>x-y);
+  console.log(JSON.stringify({fixture:'program-without-activity',metric:'postgres-execution-ms',n:empty.length,median:empty[9],p75:empty[14],p95:empty[18]}));
+  await a.query('delete from loyalty_program_sites_1051 where program_id=$1',[emptyProgram]);
+  await a.query('delete from loyalty_programs_1051 where id=$1',[emptyProgram]);
+ }
  await a.query('begin'); await a.query(`update loyalty_pilot_authorizations_1066 set state='revoked' where location_id='a'`);
  let done=false; const blocked=api(b,'stamp',randomUUID()).then(x=>{done=true;return x}); await waitLock(); assert.equal(done,false); await a.query('commit'); assert.equal((await blocked).rows[0].result,null);
  await a.query(`update loyalty_pilot_authorizations_1066 set state='active' where location_id='a'`);

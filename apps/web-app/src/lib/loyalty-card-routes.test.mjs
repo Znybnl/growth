@@ -30,6 +30,26 @@ test("card route refuses disabled, invalid and unauthenticated requests before r
   walletError=true; const fallback=await get(scope,"okado-loyalty=valid"); assert.equal(fallback.status,200); assert.deepEqual((await fallback.json()).appleWalletPrograms,[]);
 });
 
+test("les lectures Wallet sont indépendantes et isolent une erreur fournisseur", async () => {
+  let release, googleCalled=false;
+  const blocker=new Promise(resolve => { release=resolve; });
+  const dependencies = {
+    '@/lib/loyalty-identity-server': { loyaltyEnabled: () => true },
+    '@/lib/loyalty-identity-service': { isLoyaltyScope: value => value === scope },
+    '@/lib/loyalty-card-server': { readLoyaltyCard: async () => ({ reconnect:false, programs:[] }) },
+    '@/lib/apple-wallet-service': { appleWalletOptions: async (s,t) => { assert.equal(s,scope); assert.equal(t,'valid'); await blocker; throw Error('unavailable'); }, appleWalletBadge: () => null },
+    '@/lib/google-wallet-customer-service': { googleWalletOptions: async (s,t) => { assert.equal(s,scope); assert.equal(t,'valid'); googleCalled=true; return [{programId:'program',name:'Test'}]; }, googleWalletBadge: () => 'badge' },
+  };
+  const mod={exports:{}};
+  const source=ts.transpileModule(readFileSync(new URL('../app/api/loyalty/card/route.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+  vm.runInNewContext(source,{module:mod,exports:mod.exports,process:{env:{NODE_ENV:'test'}},require:name=>dependencies[name]??require(name)});
+  const pending=mod.exports.GET(new NextRequest(`http://localhost/api/loyalty/card?scope=${scope}`,{headers:{cookie:'okado-loyalty=valid'}}));
+  await new Promise(resolve=>setTimeout(resolve,20));
+  const concurrent=googleCalled; release();
+  const response=await pending, body=await response.json();
+  assert.equal(concurrent,true);assert.equal(response.status,200);assert.deepEqual(body.appleWalletPrograms,[]);assert.equal(body.googleWalletPrograms[0].id,'program');
+});
+
 test("loyalty page refuses access when the flag is disabled", async () => {
   let scopeChecks = 0;
   const dependencies = {

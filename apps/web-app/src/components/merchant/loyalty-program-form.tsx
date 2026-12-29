@@ -125,7 +125,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
         {programId && <div className="space-y-2 border-t border-fog pt-4"><p className="text-sm font-semibold">Statut : {active ? "Actif" : "Inactif"}</p>
           <p className="text-sm text-ash">Pour activer, tous les établissements enregistrés doivent être autorisés, votre accès et votre abonnement valides et aucun autre programme actif ne doit les utiliser.</p>
           {dirty && <p className="text-sm text-ash">Enregistrez vos modifications avant de changer le statut.</p>}
-          <Button type="button" variant="secondary" disabled={saving || dirty} onClick={() => void transition()}>{active ? "Désactiver le programme" : "Activer le programme"}</Button>
+          <Button type="button" variant="secondary" disabled={saving || dirty} aria-busy={saving} onClick={() => void transition()}>{saving ? "Traitement…" : active ? "Désactiver le programme" : "Activer le programme"}</Button>
         </div>}
         {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
         {notice && <p role="status" className="text-sm">{notice}</p>}
