@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PageHeader, SectionCard } from "@/components/ui/workspace";
 import { parseLoyaltyProgram, type LoyaltyProgramInput } from "@/lib/loyalty-program";
 import { LoyaltyDistribution } from "@/components/merchant/loyalty-distribution";
+import { clearConfirmedCreation, preparePendingCreation, readPendingCreation, rememberCreatedProgram } from "@/lib/loyalty-creation-recovery";
 
 export type LoyaltyLocation = { id: string; name: string };
 
@@ -27,30 +28,55 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    if (!scopeId) return;
+    const timer = window.setTimeout(() => {
+      try {
+        if (programId) { clearConfirmedCreation(sessionStorage, scopeId, programId); return; }
+        const pending = readPendingCreation(sessionStorage, scopeId);
+        if (!pending) return;
+        setThreshold(pending.input.threshold); setReward(pending.input.reward);
+        setConditions(pending.input.conditions); setLocationIds(pending.input.locationIds);
+        setNotice("Une création attend sa confirmation. Vous pouvez la reprendre sans créer de doublon.");
+      } catch { setMessage("La reprise de la création est indisponible sur cet appareil."); }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [scopeId, programId]);
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const input = parseLoyaltyProgram({ threshold, reward, conditions, locationIds });
     if (!input || !input.locationIds.includes(currentLocationId)) { setMessage("Vérifiez le seuil, la récompense et sélectionnez l’établissement courant."); return; }
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const activateAfterSave = !programId && submitter?.value === "activate";
+    if (activateAfterSave && !window.confirm("Enregistrer et activer ce programme pour les établissements sélectionnés ?")) return;
     setSaving(true); setMessage(""); setNotice("");
     try {
-      const response = await fetch("/api/loyalty/program", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...input, programId: programId ?? null }),
-      });
-      if (!response.ok) throw new Error();
-      const result = await response.json() as { id: string };
+      let id = programId;
+      const pending = !programId && scopeId ? preparePendingCreation(sessionStorage, scopeId, input, () => crypto.randomUUID()) : null;
+      if (!programId && !pending) throw new Error("Création indisponible : périmètre manquant.");
+      if (pending?.programId) id = pending.programId;
+      else {
+        const response = await fetch("/api/loyalty/program", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...input, programId: programId ?? null, ...(pending ? { requestId: pending.requestId } : {}) }),
+        });
+        if (!response.ok) throw new Error();
+        const result = await response.json() as { id: string };
+        id = result.id;
+        if (pending && scopeId) rememberCreatedProgram(sessionStorage, scopeId, pending, id);
+      }
+      if (!id) throw new Error();
       let outcome = programId ? "saved" : "inactive";
       if (activateAfterSave) {
         try {
-          const activation = await fetch("/api/loyalty/program/transition", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ programId: result.id, activate: true }) });
+          const activation = await fetch("/api/loyalty/program/transition", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ programId: id, activate: true }) });
           outcome = activation.ok ? "active" : "activation_failed";
         } catch { outcome = "activation_failed"; }
       }
-      router.push(`/loyalty?program=${encodeURIComponent(result.id)}&created=${outcome}`);
+      router.push(`/loyalty?program=${encodeURIComponent(id)}&created=${outcome}`);
       router.refresh();
-    } catch { setMessage("L’enregistrement n’a pas été confirmé. Vérifiez vos programmes avant de réessayer."); }
+    } catch { setMessage("L’enregistrement n’a pas été confirmé. Vous pouvez reprendre cette création depuis cet onglet sans créer de doublon."); }
     finally { setSaving(false); }
   }
 
@@ -70,8 +96,8 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     finally { setSaving(false); }
   }
 
-  const field = "mt-2 w-full rounded border border-fog bg-white px-3 py-2 font-normal";
-  return <div className="space-y-6">
+  const field = "mt-2 w-full rounded-[12px] border border-fog bg-white px-3 py-2 font-normal";
+  return <div className="space-y-6 font-inter">
     <PageHeader title="Fidélité" description="Configurez votre programme et choisissez les établissements participants." />
     {programId && created === "active" && active && <p role="status" className="rounded border border-green-300 bg-green-50 p-4">Votre programme est créé et actif. Vous pouvez partager la carte et ouvrir la caisse fidélité.</p>}
     {programId && created === "inactive" && !active && <p role="status" className="rounded border border-fog p-4">Votre programme est enregistré et reste inactif. Activez-le lorsque vous êtes prêt.</p>}
@@ -80,7 +106,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     {programId && scopeId && <LoyaltyDistribution scopeId={scopeId} active={active} />}
     <form onSubmit={save} className="grid items-start gap-6 xl:grid-cols-2">
       <SectionCard className="space-y-5">
-        <div><h2 className="okado-section-title">{programId ? "Modifier le programme" : "Créer un programme"}</h2>{!programId && <p className="mt-2 text-sm text-ash">Le programme est créé inactif.</p>}</div>
+        <div><h2 className="okado-section-title">{programId ? "Modifier le programme" : "Créer un programme"}</h2>{!programId && <p className="mt-2 text-sm text-ash">Choisissez de l’activer maintenant ou de le conserver inactif.</p>}</div>
         <label className="block text-sm font-medium">Nombre de tampons pour obtenir la récompense
           <input className={field} type="number" min={3} max={20} step={1} required value={threshold} onChange={event => setThreshold(event.target.valueAsNumber)} />
           <span className="mt-1 block font-normal text-ash">Entre 3 et 20 tampons.</span>
@@ -104,14 +130,14 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
         {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
         {notice && <p role="status" className="text-sm">{notice}</p>}
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" variant="primary" value="save" disabled={saving}>{saving ? "Enregistrement…" : programId ? "Enregistrer les modifications" : "Enregistrer sans activer"}</Button>
-          {!programId && <Button type="submit" variant="secondary" value="activate" disabled={saving}>Enregistrer et activer</Button>}
+          {!programId && <Button type="submit" variant="primary" value="activate" disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer et activer"}</Button>}
+          <Button type="submit" variant={programId ? "primary" : "secondary"} value="save" disabled={saving}>{saving ? "Enregistrement…" : programId ? "Enregistrer les modifications" : "Enregistrer sans activer"}</Button>
         </div>
       </SectionCard>
       <SectionCard className="space-y-4" aria-label="Prévisualisation du programme">
         <h2 className="okado-section-title">Prévisualisation</h2>
         <p className="text-sm text-ash">Aperçu de votre carte de fidélité.</p>
-        <div className="rounded border border-fog p-5"><p className="font-medium">Votre carte de fidélité</p><p className="mt-2 text-sm">{Number.isInteger(threshold) && threshold >= 3 && threshold <= 20 ? threshold : "—"} tampons pour obtenir :</p><p className="mt-2 break-words text-lg font-semibold">{reward.trim() || "Votre récompense"}</p>{conditions.trim() && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-ash">{conditions}</p>}<div aria-hidden="true" className="mt-5 flex flex-wrap gap-2">{Array.from({ length: Number.isInteger(threshold) && threshold >= 3 && threshold <= 20 ? threshold : 0 }, (_, index) => <span key={index} className="h-8 w-8 rounded-full border-2 border-fog" />)}</div></div>
+        <div className="rounded-[16px] border border-fog p-5"><p className="font-medium">Votre carte de fidélité</p><p className="mt-2 text-sm">{Number.isInteger(threshold) && threshold >= 3 && threshold <= 20 ? threshold : "—"} tampons pour obtenir :</p><p className="mt-2 break-words text-lg font-semibold">{reward.trim() || "Votre récompense"}</p>{conditions.trim() && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-ash">{conditions}</p>}<div aria-hidden="true" className="mt-5 flex flex-wrap gap-2">{Array.from({ length: Number.isInteger(threshold) && threshold >= 3 && threshold <= 20 ? threshold : 0 }, (_, index) => <span key={index} className="h-8 w-8 rounded-full border-2 border-fog" />)}</div></div>
       </SectionCard>
     </form>
   </div>;

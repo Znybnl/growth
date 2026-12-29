@@ -15,10 +15,10 @@
 | R09 | Statistiques lentes sans données | Non traité : mesure nécessaire dans le lot statistiques/chargement. |
 | R10 | Adapter l'accueil à la carte de fidélité | Non traité : cadrage du parcours d'accueil. |
 | R11 | Confirmation de création peu visible | Corrigé après enregistrement/activation ; état non confirmé en cas de réponse ambiguë. |
-| R12 | Activation lors de la création | Choix explicite entre enregistrement inactif et enregistrement suivi d'une activation par la transition protégée. Deux opérations : le programme reste enregistré si l'activation n'est pas confirmée. |
+| R12 | Activation lors de la création | Action principale après confirmation explicite, ou enregistrement inactif. Deux opérations : le programme reste enregistré si l'activation n'est pas confirmée ; une clé de reprise évite la duplication de la même demande. Migration additive à autoriser avant livraison. |
 | R13 | Animation des traitements invisibles | Partiel : les boutons de sauvegarde sont désactivés et affichent un état d'enregistrement. Les autres traitements ne sont pas harmonisés ; lot chargement/navigation. |
 | R14 | Liste Nouveau programme / Programme 1 | Corrigé dans D1 : sélection du programme actif ou premier programme, libellé de récompense et statut. |
-| R15 | Suite du parcours et lien client | Corrigé dans D1 : lien, copie, QR téléchargeable/imprimable, aperçu et distinction du QR personnel ; recette réelle encore nécessaire. |
+| R15 | Suite du parcours et lien client | Corrigé dans D1 : lien, copie, QR téléchargeable/imprimable, aperçu et distinction du QR personnel ; le lien et le QR sont masqués pour le programme inactif, même si un autre programme du scope est actif. Recette réelle encore nécessaire. |
 | R16 | Caisse fidélité introuvable | Accès direct ajouté depuis le programme ; droits et flags continuent d'être vérifiés par la caisse. Tester avec une session marchande réelle. |
 | R17 | Logo Okado sur la page cliente | Non traité : lot présentation/identité. |
 | R18 | Expéditeur de l'email fidélité | Non traité : comparer nom et adresse effectivement reçus aux emails de gain sans déclencher d'envoi non autorisé. |

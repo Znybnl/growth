@@ -166,6 +166,26 @@ try {
  assert.equal((await competingReward).rows[0].result.result.status,'already_used');
  assert.equal((await a.query('select count(*)::int n from loyalty_reward_redemptions_1062 where reward_id=$1',[walletReward])).rows[0].n,1);
  assert.ok((await a.query('select version::int n from wallet_sync_jobs_1076')).rows[0].n>1);
+ // A lost response and two concurrent attempts with the same creation key
+ // must recover the same program, under the existing scope lock and guards.
+ await verifyChecks('precheck-loyalty-creation-1111.sql');
+ await a.query(await readFile(join(root,'supabase/migrations/20261230100000_loyalty_creation_idempotency_1111.sql'),'utf8'));
+ await verifyChecks('check-loyalty-creation-1111.sql');
+ const creationKey=randomUUID();
+ const create=(client,key=creationKey,reward='Test')=>client.query("select loyalty_create_once_1111('u','wa','a',$1,$2,3,$3,'',array['a']) id",[scope,key,reward]);
+ await a.query('begin'); const first=(await create(a)).rows[0].id; assert.ok(first); done=false;
+ const same= create(b).then(x=>{done=true;return x}); await waitLock(); assert.equal(done,false); await a.query('commit');
+ assert.equal((await same).rows[0].id,first); assert.equal((await create(a)).rows[0].id,first);
+ await assert.rejects(create(a,creationKey,'Différent'),/creation request mismatch/);
+ await a.query("update loyalty_pilot_authorizations_1066 set state='revoked' where location_id='a'");
+ assert.equal((await create(a)).rows[0].id,null);
+ await a.query("update loyalty_pilot_authorizations_1066 set state='active' where location_id='a'");
+ await a.query('set role authenticated'); await assert.rejects(create(a),/permission denied/); await a.query('reset role');
+ const rollbackCreation=await readFile(join(root,'supabase/rollback/20261230100000_loyalty_creation_idempotency_1111.sql'),'utf8');
+ await assert.rejects(a.query(rollbackCreation),/demandes de création existent/); await a.query('rollback');
+ await a.query('delete from loyalty_creation_requests_1111 where request_id=$1',[creationKey]);
+ await a.query('delete from loyalty_program_sites_1051 where program_id=$1',[first]); await a.query('delete from loyalty_programs_1051 where id=$1',[first]);
+ await a.query(rollbackCreation); await verifyChecks('precheck-loyalty-creation-1111.sql');
  await a.query('set role service_role'); await assert.rejects(a.query(`update loyalty_programs_1051 set active=false where id=$1`,[program]),/permission denied/); await a.query('reset role');
  const rollback=await readFile(join(root,'scripts/rollback-loyalty-program-transition-1066.sql'),'utf8'); await assert.rejects(a.query(rollback),/Rollback refused/); await a.query('rollback');
  await a.query(`set okado.pilot_rollback_confirmed='flags_off_and_drained'`); await assert.rejects(a.query(rollback),/active loyalty programs/); await a.query('rollback');
