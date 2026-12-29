@@ -10,6 +10,10 @@ test("les notices Canada restent accessibles depuis le jeu et dans les CGV @visu
     await expect(notice.getByRole("heading", { name: "Canada", exact: true })).toBeInViewport();
     await expect(notice).toContainText("Commission d’accès à l’information");
     await expect(notice).toContainText("hors du Québec");
+    const collection = notice.getByText(/L’accord de prospection est facultatif\./);
+    await collection.scrollIntoViewIfNeeded();
+    await expect(collection).toBeInViewport();
+    await expect(notice).toContainText("un prénom et un courriel");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`confidentialite-canada-${width}x${height}.png`) });
 
@@ -18,6 +22,9 @@ test("les notices Canada restent accessibles depuis le jeu et dans les CGV @visu
     await dpa.scrollIntoViewIfNeeded();
     await expect(dpa).toBeInViewport();
     await expect(page.getByText(/une entente écrite couvre ses conclusions/)).toBeVisible();
+    const incidentNotice = page.getByText(/avise sans délai le responsable de la protection des renseignements personnels du Client/);
+    await incidentNotice.scrollIntoViewIfNeeded();
+    await expect(incidentNotice).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`dpa-canada-${width}x${height}.png`) });
   }
