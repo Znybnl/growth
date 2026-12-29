@@ -62,6 +62,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/contacts/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
+      {
         source: "/mot-de-passe-oublie",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },

@@ -11,14 +11,16 @@ test('la fiche ne propose la caisse Fidélité que si ses contrôles existants l
   const deps={
     'next/navigation':{notFound:()=>{throw new Error('NOT_FOUND');}},
     '@/lib/contacts-history-server':{readHistoricalContacts:async()=>({rows:[{}],history:[],historyTotal:0})},
+    '@/lib/contacts-private-state-server':{readContactsAnchor:async()=> 'legacy:fixture'},
+    '@/lib/contacts-query.mjs':{parseContactsQuery:()=>({})},
     '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async capability=>{state.calls++;assert.equal(capability,'loyalty_card_read');return state.pilot?{}:null;}},
     '@/components/merchant/contacts-unified-detail':{ContactsUnifiedDetail:()=>null},
     '@/lib/contacts-repository':{listContacts:async()=>null},
     '@/components/ui/workspace':{},
   };
   const mod={exports:{}},src=ts.transpileModule(readFileSync(new URL('../app/(merchant)/contacts/[id]/page.tsx',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
-  vm.runInNewContext(src,{module:mod,exports:mod.exports,process:{env},require:name=>deps[name]??require(name)});
-  const props={params:Promise.resolve({id:'legacy:fixture'}),searchParams:Promise.resolve({})};
+  vm.runInNewContext(src,{module:mod,exports:mod.exports,process:{env},URLSearchParams,require:name=>deps[name]??require(name)});
+  const props={params:Promise.resolve({id:'p1_fixture'}),searchParams:Promise.resolve({})};
   assert.equal((await mod.exports.default(props)).props.canUseCheckout,false); assert.equal(state.calls,0);
   env.OKADO_LOYALTY_CHECKOUT_ENABLED='true';
   assert.equal((await mod.exports.default(props)).props.canUseCheckout,true);

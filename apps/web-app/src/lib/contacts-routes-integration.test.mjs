@@ -90,7 +90,7 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     // authenticated fixture. A disabled CRM must not even consult the DB.
     const navigation = {notFound:()=>{throw new Error('NOT_FOUND');}};
     const historyServer = load('./contacts-history-server.ts',{'@/lib/auth':auth,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
-    const pageDeps = {'next/navigation':navigation,'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-repository':repo,'@/lib/customer-scope-server':scopeServer,'@/lib/contacts-history-server':historyServer};
+    const pageDeps = {'next/navigation':navigation,'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-repository':repo,'@/lib/customer-scope-server':scopeServer,'@/lib/contacts-history-server':historyServer,'@/lib/contacts-private-state-server':{readContactsSearch:async()=>'',makeContactsAnchors:async values=>values,readContactsAnchor:async()=>null}};
     const listPage = load('../app/(merchant)/contacts/page.tsx',pageDeps,env);
     const detailPage = load('../app/(merchant)/contacts/[id]/page.tsx',pageDeps,env);
     const newPage = load('../app/(merchant)/contacts/new/page.tsx',pageDeps,env);

@@ -1,10 +1,18 @@
 import { parseContactsQuery } from "@/lib/contacts-query.mjs";
 import { CONTACTS_EXPORT_MAX_ROWS, serializeUnifiedContactsCsv } from "@/lib/contacts-export.mjs";
 import { readHistoricalContacts } from "@/lib/contacts-history-server";
+import { readContactsSearch } from "@/lib/contacts-private-state-server";
 
 export async function GET(request:Request) {
   let query;
-  try { query=parseContactsQuery(new URL(request.url).searchParams); }
+  try {
+    const params=new URL(request.url).searchParams;
+    if (params.has('q')) throw new Error('Invalid query');
+    query=parseContactsQuery(params);
+    const search=await readContactsSearch();
+    if (search === null) throw new Error('Invalid private state');
+    query.q=search;
+  }
   catch { return new Response("Paramètres invalides",{status:400,headers:{"Cache-Control":"no-store"}}); }
   let data;
   try { data=await readHistoricalContacts({...query,page:1,perPage:CONTACTS_EXPORT_MAX_ROWS+1},{forExport:true}); }

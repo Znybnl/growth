@@ -5,16 +5,31 @@ import { listContacts } from "@/lib/contacts-repository";
 import { readHistoricalContacts } from "@/lib/contacts-history-server";
 import { ContactsUnifiedDetail } from "@/components/merchant/contacts-unified-detail";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
+import { readContactsAnchor } from "@/lib/contacts-private-state-server";
+import { parseContactsQuery } from "@/lib/contacts-query.mjs";
 
 export const dynamic = "force-dynamic";
-export default async function ContactDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{page?:string}> }) {
+export default async function ContactDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{page?:string;source?:string;marketing?:string;sort?:string;back_page?:string;per_page?:string}> }) {
   const { id } = await params;
-  if (id.startsWith("legacy:") || id.startsWith("crm:")) {
-    const raw=(await searchParams).page ?? "1";
+  if (id.startsWith("p1_")) {
+    const anchor=await readContactsAnchor(id);
+    if (!anchor || !(anchor.startsWith("legacy:") || anchor.startsWith("crm:"))) notFound();
+    const rawParams=await searchParams;
+    const raw=rawParams.page ?? "1";
     if (!/^[1-9]\d{0,4}$/.test(raw)) notFound();
+    let returnParams="";
+    try {
+      const allowed=new Set(['page','source','marketing','sort','back_page','per_page']);
+      if (Object.keys(rawParams).some(key=>!allowed.has(key))) notFound();
+      const back=new URLSearchParams();
+      for (const key of ['source','marketing','sort','per_page'] as const) if (rawParams[key] !== undefined) back.set(key,rawParams[key]);
+      if (rawParams.back_page !== undefined) back.set('page',rawParams.back_page);
+      parseContactsQuery(back);
+      returnParams=back.toString();
+    } catch { notFound(); }
     const page=Number(raw), perPage=25;
     let data;
-    try { data=await readHistoricalContacts({q:"",page,perPage,anchor:id}); }
+    try { data=await readHistoricalContacts({q:"",page,perPage,anchor}); }
     catch { return <div role="alert" className="rounded border border-fog p-5 text-sm">La fiche est momentanément indisponible.</div>; }
     if (!data) notFound();
     if (!data.rows[0]) {
@@ -22,7 +37,7 @@ export default async function ContactDetail({ params, searchParams }: { params: 
       notFound();
     }
     const canUseCheckout=process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" && Boolean(await resolveLoyaltyContext("loyalty_card_read"));
-    return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} />;
+    return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} returnParams={returnParams} />;
   }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const data = await listContacts({ q: "", source: "all", marketing: "all", page: 1, perPage: 25 }, { contactId: id });

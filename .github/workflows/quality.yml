@@ -13,7 +13,7 @@ jobs:
   loyalty-concurrency:
     name: Verify loyalty concurrency on PostgreSQL
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -202,6 +202,42 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_LOYALTY_CI: "true"
+      - name: Test Contacts permissions, concurrency and volume on PostgreSQL
+        run: |
+          createdb okado_contacts_1091_ci
+          PGDATABASE=okado_contacts_1091_ci node apps/web-app/scripts/contacts-history-postgres-1091-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_CONTACTS_CI: "true"
+      # Fixed reference of #1043 while it is not yet merged. The separate
+      # checkout supplies its real migrations and synthetic PostgreSQL suite;
+      # #1091 is read from the pull request under test.
+      - name: Check out the bridge compatibility reference
+        uses: actions/checkout@v4
+        with:
+          ref: 502a8d4332cf6b8883bbd405ad29eb734378044b
+          path: .ci/bridge-1043-reference
+      - name: Test Contacts and bridge in both migration orders on PostgreSQL
+        run: |
+          for order in before after; do
+            createdb okado_crm_history_ci
+            if [ "$order" = after ]; then export P103_LOCAL_1091_AFTER_BRIDGE=true; else unset P103_LOCAL_1091_AFTER_BRIDGE; fi
+            PGDATABASE=okado_crm_history_ci node .ci/bridge-1043-reference/apps/web-app/scripts/crm-history-bridge-postgres-ci.mjs
+            dropdb okado_crm_history_restore_ci
+            dropdb okado_crm_history_ci
+          done
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_HISTORY_TEST: "true"
+          P103_LOCAL_1091_SQL: ${{ github.workspace }}/supabase/migrations/20261229120000_contacts_history_read_1091.sql
   visual-1280:
     name: Visual checks at 1280px
     runs-on: ubuntu-24.04
