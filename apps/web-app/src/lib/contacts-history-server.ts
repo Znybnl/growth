@@ -5,7 +5,7 @@ import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 import { getVerifiedTeamMerchantUserId } from "@/lib/team-identity-server";
 
 type HistoryQuery = { q: string; page: number; perPage: number };
-type HistoryRow = { id: string; email: string | null; firstName: string | null; sources: number; prizeSources: number; firstSourceAt: string; lastSourceAt: string };
+type HistoryRow = { id: string; email: string | null; firstName: string | null; sources: number; sourceTypes: string[]; prizeSources: number; firstSourceAt: string; lastSourceAt: string };
 type HistoryResult = { authorized: boolean; total: number; sources: number; rows: HistoryRow[] };
 
 /** Experimental private reader; no route calls it until the unified contract is complete. */

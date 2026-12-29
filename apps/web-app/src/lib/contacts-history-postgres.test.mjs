@@ -15,6 +15,10 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
       create table public.campaigns(id text primary key,merchant_id text not null);
       create table public.leads(id text primary key,campaign_id text not null,first_name text,email text,created_at timestamptz not null,prize_id text,status text);
       create table public.archived_leads(id text primary key);
+      create table public.customer_scopes(id text primary key,workspace_id text not null,status text not null);
+      create table public.customer_scope_locations(scope_id text not null,workspace_id text not null,location_id text not null,valid_from timestamptz not null,valid_until timestamptz);
+      create table public.crm_contacts(id text primary key,workspace_id text not null,scope_id text not null,source text,created_at timestamptz not null);
+      create table public.crm_contact_points(id text primary key,workspace_id text not null,scope_id text not null,contact_id text not null,kind text not null,value text not null);
       insert into merchants values ('site-a','wa','active'),('site-b','wb','active');
       insert into merchant_workspace_memberships values ('ma','wa','user-a','owner','active'),('mb','wb','user-b','owner','active');
       insert into merchant_membership_locations values ('ma','site-a'),('mb','site-b');
@@ -52,12 +56,37 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
     assert.equal((await call('user-a','wa','site-a','Jean-Pierre',1,25)).rows[0].firstName,'Jean');
     assert.deepEqual((await call('user-a','wa','site-b','',1,25)).rows,[]);
     assert.equal((await call('user-a','wa','site-b','',1,25)).authorized,false);
+    await db.exec(`insert into customer_scopes values ('scope-a','wa','active');
+      insert into customer_scope_locations values ('scope-a','wa','site-a','2020-01-01',null);
+      insert into crm_contacts values ('crm-a','wa','scope-a','manual','2026-04-01');
+      insert into crm_contact_points values ('point-a','wa','scope-a','crm-a','email','person@example.test');`);
+    const unified=await call('user-a','wa','site-a','',1,25);
+    assert.equal(unified.total,3);
+    assert.equal(unified.sources,5);
+    assert.deepEqual(unified.rows.find(row=>row.firstName==='Jean').sourceTypes,['game','manual']);
+    await db.exec("update merchant_workspace_memberships set role='cashier' where id='ma'");
+    assert.equal((await call('user-a','wa','site-a','',1,25)).sources,4);
+    await db.exec("update merchant_workspace_memberships set role='owner' where id='ma'");
+    await db.exec("insert into customer_scope_locations values ('scope-a','wa','former-site','2010-01-01','2011-01-01')");
+    assert.equal((await call('user-a','wa','site-a','',1,25)).sources,4);
+    await db.exec("delete from customer_scope_locations where location_id='former-site'");
     await db.exec('set role service_role');
     assert.equal((await call('user-a','wa','site-a','',1,25)).authorized,true);
     await assert.rejects(() => db.query("select public.contacts_history_email_1091('a@example.test')"));
     await db.exec('reset role');
     await db.exec("update merchant_workspace_memberships set status='suspended' where id='ma'");
     assert.equal((await call('user-a','wa','site-a','',1,25)).authorized,false);
+    await db.exec("update merchant_workspace_memberships set status='active' where id='ma'");
+    await db.exec(`insert into leads
+      select 'fixture-' || n, 'game-a', 'Prénom', 'u' || (n / 10)::text || '@example.test',
+        '2026-01-01'::timestamptz, null, 'lost'
+      from generate_series(0,9999) n`);
+    const volume=await call('user-a','wa','site-a','',1,25);
+    assert.equal(volume.total,1003);
+    assert.equal(volume.sources,10005);
+    assert.equal(volume.rows.length,25);
+    const plan=await db.query(`explain (format json) ${query}`,['user-a','wa','site-a','',1,25]);
+    assert.ok(plan.rows.length);
     const {rows:[acl]} = await db.query(`select
       has_function_privilege('anon','public.contacts_history_list_1091(text,text,text,text,integer,integer)','execute') as anon,
       has_function_privilege('authenticated','public.contacts_history_list_1091(text,text,text,text,integer,integer)','execute') as authenticated,
