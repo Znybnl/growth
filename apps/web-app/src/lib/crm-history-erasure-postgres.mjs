@@ -6,14 +6,31 @@ const TOKEN = /^[0-9a-f]{64}$/;
 const text = value => typeof value === 'string' && value.length > 0 && value.length <= 512;
 const canonicalScope = value => typeof value === 'string' && UUID.test(value) && value === value.toLowerCase();
 
-// Dedicated secret must be injected by a trusted server, kept independently of
-// backups, and must not be logged. Tokens do not grant any consent or access.
-export function deriveErasureTokens({key,workspaceId,scopeId,sourceId,email}) {
-  if (!(key instanceof Uint8Array) || key.byteLength < 32 || !text(workspaceId) || !UUID.test(scopeId ?? '') || !text(sourceId)) throw new TypeError('Invalid token input');
+export function historyTokenKeyId(key) {
+  if (!(key instanceof Uint8Array) || key.byteLength < 32) throw new TypeError('Invalid token key');
+  return createHmac('sha256', key).update('okado-p103-token-key-v1').digest('hex');
+}
+
+function erasureToken(key, kind, workspaceId, scopeId, value) {
+  if (!(key instanceof Uint8Array) || key.byteLength < 32 || !text(workspaceId) || !UUID.test(scopeId ?? '') || !text(value)) {
+    throw new TypeError('Invalid token input');
+  }
+  return createHmac('sha256', key).update(JSON.stringify(['okado-p103-v1', kind, workspaceId, scopeId.toLowerCase(), value]), 'utf8').digest('hex');
+}
+
+// The source token can be matched without an address or a current scope.
+export function deriveErasureSourceToken({ key, workspaceId, scopeId, sourceId }) {
+  return erasureToken(key, 'source', workspaceId, scopeId, sourceId);
+}
+
+// Dedicated secret stays outside database backups and logs.
+export function deriveErasureTokens({ key, workspaceId, scopeId, sourceId, email }) {
   const normalized = normalizeHistoricalEmail(email);
   if (!normalized) throw new TypeError('Unusable address');
-  const generate = (kind,value) => createHmac('sha256',key).update(JSON.stringify(['okado-p103-v1',kind,workspaceId,scopeId.toLowerCase(),value]),'utf8').digest('hex');
-  return {sourceToken:generate('source',sourceId),identityToken:generate('identity',normalized.potential)};
+  return {
+    sourceToken: deriveErasureSourceToken({ key, workspaceId, scopeId, sourceId }),
+    identityToken: erasureToken(key, 'identity', workspaceId, scopeId, normalized.potential),
+  };
 }
 
 // query must execute each call in an independent autocommitted transaction.
