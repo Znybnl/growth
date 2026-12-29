@@ -14,12 +14,15 @@ test('regroupe les participations autorisées et conserve la dernière valeur re
 });
 
 test('recherche sur ancien prénom et agrégats calculés avant pagination', () => {
-  const rows = [fact('1','Jean-Pierre','2026-01-01T00:00:00Z'), fact('2','Jean','2026-02-01T00:00:00Z'), fact('3','Jean-Pierre','2026-03-01T00:00:00Z',{email:'autre@example.test'})];
+  const rows = [fact('1','Jean-Pierre','2026-01-01T00:00:00Z',{lastName:'Ancien'}), fact('2','Jean','2026-02-01T00:00:00Z'), fact('3','Jean-Pierre','2026-03-01T00:00:00Z',{email:'autre@example.test'})];
   const result = referenceHistoricalPage(rows, { query:'jean-pierre', pageSize:1 });
   assert.equal(result.totalGroups, 2);
   assert.equal(result.totalParticipations, 3);
   assert.equal(result.rows.length, 1);
   assert.equal(referenceHistoricalPage(rows,{query:'jean-pierre', page:2, pageSize:1}).rows[0].displayName,'Jean');
+  const ancien = referenceHistoricalPage(rows,{query:'ancien'}).rows[0];
+  assert.equal(ancien.displayName,'Jean');
+  assert.equal(ancien.displayLastName,null);
 });
 
 test('volume synthétique : dix participations par adresse, sans changement du nombre de faits', () => {

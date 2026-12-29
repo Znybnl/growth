@@ -35,7 +35,7 @@ export function referenceHistoricalGroups(facts) {
     // Pick a whole source event: never combine first and last names from
     // different events into a fabricated identity.
     const named = rows.find(row => typeof row.firstName === 'string' && row.firstName.trim());
-    return { email: rows[0].canonicalEmail, displayName: named?.firstName.trim() ?? null, participationCount: rows.length, events: rows };
+    return { email: rows[0].canonicalEmail, displayName: named?.firstName.trim() ?? null, displayLastName: typeof named?.lastName === 'string' ? named.lastName.trim() || null : null, participationCount: rows.length, events: rows };
   });
 }
 
@@ -43,7 +43,7 @@ export function referenceHistoricalPage(facts, { query = '', page = 1, pageSize 
   if (typeof query !== 'string' || !Number.isInteger(page) || page < 1 || !Number.isInteger(pageSize) || pageSize < 1) throw new TypeError('Invalid query');
   const q = query.trim().toLowerCase();
   const filtered = referenceHistoricalGroups(facts).filter(group => !q || group.events.some(event =>
-    [event.firstName, event.email].some(value => typeof value === 'string' && value.toLowerCase().includes(q))));
+    [event.firstName, event.lastName, event.email].some(value => typeof value === 'string' && value.toLowerCase().includes(q))));
   filtered.sort((a, b) => {
     const x = a.events[0], y = b.events[0];
     const xTime = microseconds(x.occurredAt), yTime = microseconds(y.occurredAt);
