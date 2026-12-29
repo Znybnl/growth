@@ -160,6 +160,28 @@ try {
     assert.equal((await query("select count(*)::int n from contacts_projection_sources_1091 where workspace_id='wa' and location_id='site-a'")).rows[0].n,2);
     assert.deepEqual((await query("select source_count::int sources,participation_count::int plays,prize_count::int prizes from contacts_projection_groups_1091 where workspace_id='wa' and location_id='site-a'")).rows,[{sources:2,plays:2,prizes:1}]);
     await query('update contacts_projection_capture_1091 set enabled=true');
+    await query(await file('supabase/migrations/20261229270000_contacts_projection_event_capture_1091.sql'));
+    const eventClient=await pool.connect();
+    try {
+      await eventClient.query('begin');
+      await eventClient.query("insert into campaign_events values ('synthetic-play','game-a',null,'game_played','{\"sessionId\":\"session-2\"}','2026-03-01')");
+      assert.deepEqual((await eventClient.query('select lead_id,campaign_id,priority from contacts_projection_pending_1091')).rows,[{lead_id:'a2',campaign_id:'game-a',priority:0}]);
+      assert.equal((await eventClient.query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');
+      await eventClient.query("insert into archived_leads values ('a2')");
+      assert.equal((await eventClient.query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');
+      assert.equal((await eventClient.query("select count(*)::int n from contacts_projection_sources_1091 where source_id='a2'")).rows[0].n,0);
+      await eventClient.query('rollback');
+      const measurements={disabled:[],enabled:[]};
+      for (const [label,enabled] of [['disabled',false],['enabled',true]]) for(let i=0;i<3;i++) {
+        await eventClient.query('begin');await eventClient.query('update contacts_projection_capture_1091 set enabled=$1',[enabled]);
+        const start=performance.now();
+        await eventClient.query(`insert into campaign_events(id,campaign_id,lead_id,event_type,metadata,created_at)
+          select 'synthetic-overhead-'||n,'game-a',null,'game_played',jsonb_build_object('sessionId','unlinked-'||n),now() from generate_series(1,100) n`);
+        measurements[label].push(Math.round((performance.now()-start)*10)/10);await eventClient.query('rollback');
+      }
+      console.log(JSON.stringify({operation:'synthetic_event_capture_100',milliseconds:measurements,
+        note:'isolated inserts only; not end-to-end game latency or a freshness measurement'}));
+    } finally {eventClient.release();}
     await query(await file('supabase/migrations/20261229240000_contacts_projection_reader_1091.sql'));
     const projectionList=async(user,workspace,site,q='')=>(await query('select public.contacts_projection_list_1091($1,$2,$3,$4,1,25) result',[user,workspace,site,q])).rows[0].result;
     assert.equal((await projectionList('user-a','wa','site-a')).ready,false);
@@ -181,6 +203,7 @@ try {
     try {
       await wakeFirst.query('begin');
       assert.equal((await wakeFirst.query("select public.contacts_projection_tick_1091('site-a',2,1) result")).rows[0].result.status,'progress');
+      assert.equal((await wakeSecond.query('select public.contacts_projection_recover_1091(2,1) result')).rows[0].result.status,'idle');
       await wakeSecond.query('begin');await wakeSecond.query("set local lock_timeout='300ms'");
       await assert.rejects(()=>wakeSecond.query("select public.contacts_projection_tick_1091('site-a',2,1)"),{code:'55P03'});
       await wakeSecond.query('rollback');await wakeFirst.query('rollback');
@@ -199,7 +222,10 @@ try {
     if ((await query("select to_regprocedure('public.contacts_projection_list_1091(text,text,text,text,integer,integer)') is not null present")).rows[0].present)
       await query(await file('supabase/rollback/20261229240000_contacts_projection_reader_1091.sql'));
     await query(guard.replace(/^create function/i,'create or replace function'));
+    await query('update contacts_projection_capture_1091 set enabled=false');
     await query('delete from contacts_projection_groups_1091; delete from contacts_projection_sources_1091; delete from contacts_projection_pending_1091');
+    if ((await query("select to_regprocedure('public.contacts_projection_capture_event_1091()') is not null present")).rows[0].present)
+      await query(await file('supabase/rollback/20261229270000_contacts_projection_event_capture_1091.sql'));
     await query(await file('supabase/rollback/20261229230000_contacts_projection_lead_ingest_1091.sql'));
     await query(await file('supabase/rollback/20261229220000_contacts_projection_storage_1091.sql'));
     await query(await file('supabase/rollback/20261229210000_contacts_projection_queue_1091.sql'));

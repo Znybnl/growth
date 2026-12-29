@@ -11,6 +11,7 @@ registerHooks({
     if(name==="@/lib/campaign-repository")return {url:"data:text/javascript,export const getSupabaseRetryableRewardEmailCandidates=async()=>[];export const getSupabaseCampaignPerformance=async()=>null;export const getSupabaseRewardEmailResendPayload=async()=>null",shortCircuit:true};
     if(name==="@/lib/reward-email")return {url:"data:text/javascript,export const sendRewardEmail=async()=>{throw Error('Unexpected participant email')}",shortCircuit:true};
     if(name==="@/lib/merchant-image-storage")return {url:"data:text/javascript,export const purgeUnreferencedMerchantImages=async()=>0",shortCircuit:true};
+    if(name==="@/lib/contacts-projection-wake-server")return {url:"data:text/javascript,export const recoverContactsProjection=async()=>{globalThis.__notifyTest.projectionRecoveries=(globalThis.__notifyTest.projectionRecoveries??0)+1}",shortCircuit:true};
     if(name==="@/lib/support-log")return {url:"data:text/javascript,export const logSupportEvent=(...args)=>globalThis.__notifyTest.logs.push(args)",shortCircuit:true};
     if(name==="@/lib/google-wallet-sync-server")return {url:"data:text/javascript,export const optionalGoogleWalletSyncTransport=()=>undefined",shortCircuit:true};
     if(name==="@/lib/wallet-sync-scheduler-server")return {url:"data:text/javascript,export const runScheduledWalletSynchronization=async()=>{throw Error('Unexpected Wallet synchronization')}",shortCircuit:true};
@@ -30,6 +31,7 @@ const repo=await import("./merchant-gain-notifications.ts");
 let state;
 beforeEach(()=>{
   delete process.env.MAINTENANCE_ENABLED;
+  delete process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED;
   state=globalThis.__notifyTest={session:{user:{id:"u"},merchant:{id:"a"},locations:[{merchant:{id:"a"}},{merchant:{id:"b"}}]},calls:[],sends:[],jobs:[],afters:[],logs:[]};
   state.db={
     from(table){state.calls.push(table);const q={select(){return q},eq(){return q},async maybeSingle(){return {data:state.preference??null,error:state.dbError}}};return q;},
@@ -213,6 +215,14 @@ test("la maintenance explicitement activée conserve les purges sans envoyer de 
   assert.equal(response.status,200);
   assert.deepEqual(state.calls.map(c=>c[0]),["purge_operational_data","purge_personal_data"]);
   assert.equal(state.sends.length,0);assert.equal(state.afters.length,0);assert.equal(state.jobs.length,1);
+});
+
+test("la reprise Contacts reste protégée et indépendante des purges",async()=>{
+  config();process.env.CRON_SECRET="test-only";process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED="true";
+  const url="https://app.okado.app/api/internal/maintenance";
+  assert.equal((await maintenance.GET(new NextRequest(url))).status,401);assert.equal(state.projectionRecoveries,undefined);
+  const response=await maintenance.GET(new NextRequest(url,{headers:{authorization:"Bearer test-only"}}));
+  assert.deepEqual(await response.json(),{ok:true,skipped:true});assert.equal(state.projectionRecoveries,1);assert.equal(state.calls.length,0);
 });
 
 test("reprise protégée indépendante d'une purge en panne, erreur sans données sensibles",async()=>{

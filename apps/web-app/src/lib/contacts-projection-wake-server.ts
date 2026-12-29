@@ -9,3 +9,14 @@ export async function wakeContactsProjection(locationId:string):Promise<void> {
     await getSupabaseAdmin().rpc("contacts_projection_tick_1091",{p_location:locationId,p_seed_limit:100,p_work_limit:20});
   } catch { /* A later wake can retry the durable queue without logging personal data. */ }
 }
+
+/** Use the already-authorized maintenance invocation, with a bounded budget. */
+export async function recoverContactsProjection():Promise<void> {
+  if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED !== "true") return;
+  try {
+    for (let i=0;i<10;i++) {
+      const {data,error}=await getSupabaseAdmin().rpc("contacts_projection_recover_1091",{p_seed_limit:100,p_work_limit:50});
+      if (error || data?.status!=="progress" || (data.seeded===0 && data.processed===0)) break;
+    }
+  } catch { /* The durable checkpoint and queue are retried on a later invocation. */ }
+}

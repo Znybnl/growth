@@ -120,12 +120,14 @@ test('bounded production-table wake checkpoints initialization and resumes after
     assert.equal((await db.query('select count(*)::int n from contacts_projection_bootstrap_1091')).rows[0].n,0);
     assert.deepEqual(await tick(),{status:'progress',seeded:2,processed:1});
     await db.exec("update leads set first_name='Priorité fictive' where id='a1'");
-    assert.deepEqual(await tick(),{status:'progress',seeded:2,processed:1});
+    const recover=async()=>(await db.query('select public.contacts_projection_recover_1091(2,1) result')).rows[0].result;
+    assert.deepEqual(await recover(),{status:'progress',seeded:2,processed:1});
     assert.equal((await db.query("select first_name from contacts_projection_sources_1091 where source_id='a1'")).rows[0].first_name,'Priorité fictive');
     assert.deepEqual(await tick(),{status:'progress',seeded:0,processed:1});
     assert.deepEqual(await tick(),{status:'progress',seeded:0,processed:1});
     assert.deepEqual(await tick(),{status:'progress',seeded:0,processed:1});
     assert.deepEqual(await tick(),{status:'progress',seeded:0,processed:0});
+    assert.deepEqual(await recover(),{status:'idle'});
     assert.equal((await db.query("select scan_complete from contacts_projection_bootstrap_1091 where location_id='site-a'")).rows[0].scan_complete,true);
     assert.equal((await db.query("select count(*)::int n from contacts_projection_sources_1091 where location_id='site-a'")).rows[0].n,4);
     await db.exec("update leads set first_name='Modification fictive' where id='a1'");

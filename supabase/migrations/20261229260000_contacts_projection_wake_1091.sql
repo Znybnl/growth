@@ -39,8 +39,29 @@ begin
     if v_outcome<>'processed' then exit; end if;
     v_processed:=v_processed+1;
   end loop;
+  update public.contacts_projection_bootstrap_1091 set updated_at=clock_timestamp()
+    where workspace_id=v_workspace and location_id=p_location;
   return jsonb_build_object('status','progress','seeded',v_seeded,'processed',v_processed);
+end $$;
+
+-- Reuse an existing authenticated maintenance invocation; no scheduler is
+-- created here. SKIP LOCKED avoids two maintenance workers sharing a cursor.
+create function public.contacts_projection_recover_1091(p_seed_limit integer,p_work_limit integer)
+returns jsonb language plpgsql volatile security definer set search_path=pg_catalog,public as $$
+declare v_location text;
+begin
+  if p_seed_limit is null or p_seed_limit not between 1 and 200 or p_work_limit is null or p_work_limit not between 1 and 50 then raise exception 'Invalid projection recovery'; end if;
+  if public.contacts_history_erasure_unverified_1091() then return jsonb_build_object('status','blocked'); end if;
+  if not coalesce((select enabled from public.contacts_projection_capture_1091 where singleton),false) then return jsonb_build_object('status','disabled'); end if;
+  select b.location_id into v_location from public.contacts_projection_bootstrap_1091 b
+    join public.merchants m on m.id=b.location_id and m.workspace_id=b.workspace_id and m.location_status='active'
+    where not b.scan_complete or exists(select 1 from public.contacts_projection_pending_1091)
+    order by b.scan_complete,b.updated_at,b.workspace_id,b.location_id for update of b skip locked limit 1;
+  if not found then return jsonb_build_object('status','idle'); end if;
+  return public.contacts_projection_tick_1091(v_location,p_seed_limit,p_work_limit);
 end $$;
 revoke all on function public.contacts_projection_tick_1091(text,integer,integer) from public,anon,authenticated,service_role;
 grant execute on function public.contacts_projection_tick_1091(text,integer,integer) to service_role;
+revoke all on function public.contacts_projection_recover_1091(integer,integer) from public,anon,authenticated,service_role;
+grant execute on function public.contacts_projection_recover_1091(integer,integer) to service_role;
 commit;
