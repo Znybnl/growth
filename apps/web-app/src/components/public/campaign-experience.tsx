@@ -894,11 +894,6 @@ export function CampaignExperience({
   async function submitWinnerForm(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (requiresContactCapture && !marketingConsent) {
-      setError("Votre consentement est obligatoire pour participer à cette campagne.");
-      return;
-    }
-
     if (!drawSession && requiresContactCapture) {
       setError(null);
       if (!isPreview) {
@@ -1522,7 +1517,7 @@ export function CampaignExperience({
         </h2>
         <div className="mt-5 rounded-[22px] bg-[#f6f7fb] px-5 py-4 text-base leading-6 text-[#475067]">
           {isPreGameLeadCapture
-            ? "Saisissez vos coordonnées et acceptez le consentement pour participer au jeu."
+            ? "Vos coordonnées servent à gérer votre participation et à vous envoyer votre lot si vous gagnez."
             : previewResult?.prize
             ? "Vos informations sont nécessaires pour valider et envoyer votre gain."
             : "Laissez vos coordonnées pour recevoir les prochaines opportunités du commerce."}
@@ -1555,14 +1550,12 @@ export function CampaignExperience({
             <input
               id="marketing-consent"
               type="checkbox"
-              required={requiresContactCapture}
-              aria-required={requiresContactCapture}
               checked={marketingConsent}
               onChange={(event) => setMarketingConsent(event.target.checked)}
               className="mt-1 h-4 w-4 accent-[#111827]"
             />
             <span>
-              J&apos;accepte de recevoir des actualités et offres de la part de cet établissement.
+              J&apos;accepte de recevoir des actualités et offres de la part de cet établissement (facultatif).
             </span>
           </label>
 

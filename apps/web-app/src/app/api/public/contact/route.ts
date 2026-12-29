@@ -18,8 +18,8 @@ export async function POST(request: Request) {
   const firstName = typeof body?.firstName === "string" ? normalizePublicFirstName(body.firstName) : "";
   const email = typeof body?.email === "string" ? normalizePublicEmail(body.email) : "";
   if (!isValidPublicIdentifier(campaignId) || !isValidPublicFirstName(firstName) ||
-    !isValidPublicEmail(email) || body?.marketingConsent !== true) {
-    return NextResponse.json({ error: "Vérifiez votre prénom, votre adresse e-mail et votre consentement." }, { status: 400 });
+    !isValidPublicEmail(email)) {
+    return NextResponse.json({ error: "Vérifiez votre prénom et votre adresse e-mail." }, { status: 400 });
   }
 
   const visitId = publicVisitId(request, campaignId);
@@ -35,7 +35,9 @@ export async function POST(request: Request) {
     if (!campaign?.emailCaptureEnabled) {
       return NextResponse.json({ error: "La collecte avant jeu est indisponible." }, { status: 403 });
     }
-    await capturePreGameContact({ campaignId, visitId, firstName, email, marketingConsent: true });
+    await capturePreGameContact({
+      campaignId, visitId, firstName, email, marketingConsent: body.marketingConsent === true,
+    });
     return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof Error && error.message.startsWith("Vous avez déjà participé")) {

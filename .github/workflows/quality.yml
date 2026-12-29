@@ -215,6 +215,16 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
         working-directory: apps/web-app
+      - name: Verify pre-game contact and optional marketing consent
+        run: npx playwright test e2e/gain-popins.spec.ts --project=chromium --grep "contact before game" --output=test-results/player-consent
+        working-directory: apps/web-app
+      - name: Upload marketing consent captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: player-consent-visual
+          path: apps/web-app/test-results/player-consent
+          retention-days: 7
       - name: Verify 1280px screens and capture evidence
         run: npm run test:visual-1280 -w @okado/web-app
         env:
@@ -322,6 +332,8 @@ jobs:
         run: npm run test:halloween-scratch -w @okado/web-app
       - name: Test guaranteed draw weights, stock and private SQL functions
         run: npm run test:guaranteed-draw -w @okado/web-app
+      - name: Test participation, optional consent and private SQL functions
+        run: npm run test:participations -w @okado/web-app
       - name: Test Google click acceptance versions, API and private SQL controls
         run: npm run test:google-click -w @okado/web-app
       - name: Audit production dependencies in both apps

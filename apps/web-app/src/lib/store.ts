@@ -988,8 +988,8 @@ function buildLeadFromSession(
     campaignId: campaign.id,
     firstName: input.firstName.trim(),
     email: input.email.trim().toLowerCase(),
-    marketingConsent: Boolean(input.marketingConsent),
-      consentTimestamp: input.marketingConsent ? now.toISOString() : undefined,
+    marketingConsent: input.marketingConsent === true,
+    consentTimestamp: input.marketingConsent === true ? now.toISOString() : undefined,
     status: "lost",
     createdAt: now.toISOString(),
     actionConfirmed: false,
@@ -1919,8 +1919,8 @@ export async function finalizePreviewParticipation(input: {
     campaignId: input.campaignId,
     firstName: input.firstName.trim(),
     email: input.email.trim().toLowerCase(),
-    marketingConsent: Boolean(input.marketingConsent),
-    consentTimestamp: input.marketingConsent ? now.toISOString() : undefined,
+    marketingConsent: input.marketingConsent === true,
+    consentTimestamp: input.marketingConsent === true ? now.toISOString() : undefined,
     prizeId: prize?.id,
     status: prize ? "claimed" : "lost",
     createdAt: now.toISOString(),
@@ -2045,11 +2045,6 @@ function finalizeDrawSessionFromMemory(input: FinalizeDrawSessionRequest): DrawR
 
   if (!campaign || !campaign.isActive) {
     throw new Error("Campagne indisponible");
-  }
-
-  const requiresContactCapture = campaign.emailCaptureEnabled;
-  if (requiresContactCapture && input.marketingConsent !== true) {
-    throw new Error("Le consentement est obligatoire pour participer à cette campagne.");
   }
 
   const context = marketingContextBySession.get(session.id);

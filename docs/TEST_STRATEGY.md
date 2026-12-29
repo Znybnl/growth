@@ -588,6 +588,8 @@ aucune écriture métier réelle ni e-mail pendant les tests.
 
 #981 complète la même suite avec la validation du cookie signé, les erreurs de saisie et de stockage, les refus anon/authenticated et le SQL de collecte. Elle vérifie une seule fiche lors d’une reprise, aucun jeu ni gain au formulaire, la preuve du consentement conservée, le rattachement de la fiche au gain et le même identifiant sur l’ouverture, le formulaire, le clic et le grattage.
 
+#1086 vérifie dans `test:participations` le refus, l’absence de choix et l’accord explicite, ainsi que l’absence de preuve et d’opt-in après un refus. Le SQL couvre la reprise sans doublon et l’attribution d’un gain sur une ancienne campagne de collecte. `gain-popins.spec.ts` vérifie la roue et le ticket, en jeu et en prévisualisation, avec ou sans collecte préalable. Les cas de refus avant jeu utilisent le tag `@visual-1280` et capturent le formulaire à 1280 × 720, en complément du parcours mobile.
+
 ### Disposition de l’éditeur d’e-mail de gain — #921
 
 `e2e/reward-email-editor-layout.spec.ts` contrôle le formulaire à gauche et
