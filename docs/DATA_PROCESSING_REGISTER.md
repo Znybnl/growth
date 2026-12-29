@@ -83,14 +83,17 @@ de conservation des événements ; le replay du dispositif livré reste désacti
 La [notice publique](https://www.okado.app/confidentialite#canada), l’[annexe Canada](https://www.okado.app/cgv)
 et le courriel public de l’établissement dans le jeu s’appliquent aux flux
 canadiens concernés. Pour les renseignements des joueurs, l’établissement organise
-le jeu et décide des fins. Okado agit sur ses instructions. Pour le compte, le
-paiement et la sécurité de son service, Okado décide des fins.
+le jeu et décide des fins. La personne qui a créé l’établissement dans Okado
+traite les demandes du jeu via le courriel public renseigné par l’établissement.
+L’établissement gère ses envois promotionnels. Okado enregistre le choix
+facultatif du joueur sur instruction de l’établissement. Pour le compte,
+le paiement et la sécurité de son service, Okado décide des fins.
 
 L’[évaluation Québec](QUEBEC_PRIVACY_ASSESSMENT_1095.md) recense par fournisseur
-les flux, les preuves vérifiées, les pièces à obtenir et les exercices sur
-données fictives. Le plan Vercel Hobby et la région de calcul américaine des
-fonctions sont confirmés. La couverture contractuelle applicable et la
-conclusion de l’évaluation des transferts restent à établir.
+les trajets, les données en circulation, les localisations et les durées
+documentées. Elle indique les limites des preuves et consigne les exercices sur
+données fictives. La conclusion de l’évaluation des transferts reste à établir
+pour les flux insuffisamment documentés.
 
 Pour une demande d’accès ou de rectification, noter la date de réception et
 préparer la réponse écrite dans les 30 jours. Vérifier l’identité avec le
