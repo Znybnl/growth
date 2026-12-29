@@ -1,5 +1,15 @@
 # Produit — Okado
 
+## Présentation des écrans marchands — #1113
+
+L’accueil garde « Créer un jeu » en haut à droite sur ordinateur et propose
+un accès direct au retrait ainsi qu’une alerte de stock compacte. Les actions
+de création et de diffusion propres à chaque étape restent disponibles.
+Sur Mes jeux, les filtres par statut et leurs comptages précèdent la recherche
+sur ordinateur et sur mobile. Les deux vues de caisse partagent une navigation
+lorsque la caisse fidélité est accessible et présentent les étapes à suivre
+pour le retrait ou le scan. La maquette sert de référence de présentation.
+
 ## Supports visuels — #990 (complément de #972)
 
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).

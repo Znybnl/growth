@@ -1,5 +1,13 @@
 # Stratégie de test — Okado
 
+## Présentation des écrans marchands — #1113
+
+Les suites `dashboard-activation.spec.ts`, `campaign-list-mobile-pagination.spec.ts`
+et `loyalty-checkout-1062.spec.ts` contrôlent le CTA de création, l’alerte de stock,
+la combinaison recherche/statut et le passage de la vérification à la remise d’un gain.
+Elles utilisent le cadre marchand à 1280 × 720, à 1280 × 600 pour les vues denses
+et sur mobile. Les opérations de caisse de recette sont interceptées avec des données synthétiques.
+
 ## Fixture du tableau de bord — #1030
 
 La fixture de développement calcule ses échéances d’essai et d’expiration par rapport à la date de la requête ; les scénarios ne changent donc pas d’état lorsque le calendrier avance. `dashboard-activation.spec.ts` conserve les assertions de priorité du QR de diffusion, vérifie les états essai et accès expiré et produit des captures avec le cadre marchand à 1280 × 720 et 390 × 844. Les règles de facturation et données de production ne sont pas modifiées.

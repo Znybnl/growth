@@ -189,6 +189,19 @@ test("@visual-1280 : actions de diffusion alignées et aperçu QR réutilisé", 
   await expect(page.getByText(/Essai gratuit/)).toBeVisible();
   await page.getByRole("button", { name: "Fermer le menu" }).first().click();
   await expect(page.getByTestId("dashboard-guidance")).toBeVisible();
+
+  await page.route("**/api/merchant/email-alerts", (route) => route.fulfill({ json: { lowStockCount: 1, stockCampaignId: "dashboard-regular-0" } }));
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openScenario(page, "regular");
+  const create = page.getByRole("main").getByRole("link", { name: "Créer un jeu" });
+  const title = page.getByRole("heading", { name: "Pilotez votre activité" });
+  await expect(create).toBeInViewport();
+  expect((await create.boundingBox())!.x).toBeGreaterThan((await title.boundingBox())!.x);
+  const stockLink = page.getByRole("region", { name: "Alerte stock" }).getByRole("link");
+  await expect(stockLink).toHaveAttribute("href", "/data?campaign=dashboard-regular-0");
+  await expect(stockLink).toContainText("Stock faible sur 1 lot");
+  await expect(page.getByRole("main").getByRole("link", { name: "Valider un retrait" })).toHaveAttribute("href", "/caisse");
+  await captureVisualAt1280(page, info, "dashboard-alerte-stock");
 });
 
 test("captures les principaux états avec la vraie interface et des fixtures locales", async ({ page }, info) => {

@@ -18,3 +18,13 @@
 .posterAction:global(.okado-secondary-action) {
   height: var(--okado-action-primary-height);
 }
+
+@media (min-width: 768px) {
+  .header:global(.okado-page-header) {
+    align-items: flex-start;
+  }
+
+  .header :global(.okado-action-row) {
+    margin-top: 1.5rem;
+  }
+}

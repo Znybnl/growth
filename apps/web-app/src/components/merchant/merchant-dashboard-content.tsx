@@ -54,6 +54,7 @@ export function MerchantDashboardContent({
     0,
   );
   const showFirstParticipationGuidance = !isWorkspaceView && query.length === 0 && participationCount === 1;
+  const showCreateAction = !showFirstGameGuidance && !showFirstParticipationGuidance;
   const isMerchantBillingLocked = !dashboard.merchant.workspaceId &&
     getMerchantBillingSummary(dashboard.merchant).isBillingLocked;
   const showDiffusionGuidance = !isWorkspaceView && query.length === 0 && activeCampaigns.length > 0 && participationCount === 0 && !isMerchantBillingLocked;
@@ -81,14 +82,20 @@ export function MerchantDashboardContent({
     <div className="min-w-0 space-y-5 overflow-x-hidden">
       <OnboardingWelcomeDialog open={welcomeOpen} />
       <DashboardHeader
-        actions={!showFirstGameGuidance && !showFirstParticipationGuidance ? (
-          <Link
-            href="/campaigns/new/guided"
-            prefetch={false}
-            className={`${showDiffusionGuidance ? "okado-secondary-action" : "okado-filled-action"} px-5`}
-          >
-            Créer un jeu
-          </Link>
+        actions={!isWorkspaceView || showCreateAction ? (
+          <>
+            {!isWorkspaceView ? (
+              <Link href="/caisse" prefetch={false} className="okado-secondary-action gap-2 px-4">
+                <PackageCheck className="size-4" aria-hidden="true" /> Valider un retrait
+              </Link>
+            ) : null}
+            {showCreateAction ? (
+              <Link href="/campaigns/new/guided" prefetch={false}
+                className={`${showDiffusionGuidance ? "okado-secondary-action" : "okado-filled-action"} px-5`}>
+                Créer un jeu
+              </Link>
+            ) : null}
+          </>
         ) : undefined}
       />
 
