@@ -42,7 +42,21 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
     p_query: query.q, p_page: query.page, p_limit: query.perPage, p_crm_verified: crmVerified, p_anchor: query.anchor ?? null,
     p_source: source, p_marketing: marketing, p_sort: sort,
   };
-  let { data, error } = await getSupabaseAdmin().rpc("contacts_history_list_1091", args);
+  // The projected path is opt-in and its database readiness function is
+  // hard-closed until an independently verified production adapter exists.
+  // Details, exports and unsupported filters keep their existing reader.
+  let projected:HistoryResult | null = null;
+  if (process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && !options.forExport && !query.anchor &&
+      (source === "all" || source === "game") && (marketing === "all" || marketing === "unknown") && sort === "recent") {
+    const candidate=await getSupabaseAdmin().rpc("contacts_projection_list_1091",{
+      p_user:userId,p_workspace:workspaceId,p_location:locationId,p_query:query.q,p_page:query.page,p_limit:query.perPage,
+    });
+    if (!candidate.error && candidate.data?.ready === true) {
+      const result={...candidate.data};delete result.ready;
+      projected=result as HistoryResult;
+    }
+  }
+  let { data, error } = projected ? {data:projected,error:null} : await getSupabaseAdmin().rpc("contacts_history_list_1091", args);
   let partial = false;
   if (error && crmVerified) {
     ({ data, error } = await getSupabaseAdmin().rpc("contacts_history_list_1091", {...args, p_crm_verified:false}));

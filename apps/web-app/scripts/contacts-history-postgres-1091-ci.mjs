@@ -147,12 +147,30 @@ try {
     assert.equal((await query("select count(*)::int n from contacts_projection_sources_1091 where workspace_id='wa' and location_id='site-a'")).rows[0].n,2);
     assert.deepEqual((await query("select source_count::int sources,participation_count::int plays,prize_count::int prizes from contacts_projection_groups_1091 where workspace_id='wa' and location_id='site-a'")).rows,[{sources:2,plays:2,prizes:1}]);
     await query('update contacts_projection_capture_1091 set enabled=true');
+    await query(await file('supabase/migrations/20261229240000_contacts_projection_reader_1091.sql'));
+    const projectionList=async(user,workspace,site,q='')=>(await query('select public.contacts_projection_list_1091($1,$2,$3,$4,1,25) result',[user,workspace,site,q])).rows[0].result;
+    assert.equal((await projectionList('user-a','wa','site-a')).ready,false);
+    await query('create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as $$ select true $$');
+    const projected=await projectionList('user-a','wa','site-a','Jean-Pierre');
+    assert.equal(projected.ready,true);assert.equal(projected.total,1);assert.equal(projected.rows[0].firstName,'Jean');
+    assert.equal(projected.crmIncomplete,true);assert.equal(projected.loyaltyIncomplete,true);
+    assert.equal((await projectionList('user-b','wb','site-a')).authorized,false);
+    await query("insert into archived_leads values ('a1')");
+    assert.equal((await projectionList('user-a','wa','site-a')).ready,false);
+    assert.equal((await projectionList('user-a','wa','site-a')).total,0);
+    await query("delete from archived_leads where id='a1'");
+    await query("update merchant_workspace_memberships set status='suspended' where id='ma'");
+    assert.equal((await projectionList('user-a','wa','site-a')).authorized,false);
+    await query("update merchant_workspace_memberships set status='active' where id='ma'");
+    await query(await file('supabase/rollback/20261229240000_contacts_projection_reader_1091.sql'));
     await query("update leads set first_name='Prénom synthétique modifié' where id='a1'");
     assert.equal((await query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');
     assert.equal((await query("select first_name from contacts_projection_sources_1091 where source_id='a1'")).rows[0].first_name,'Prénom synthétique modifié');
     await query("update leads set first_name='Jean-Pierre' where id='a1'; update contacts_projection_capture_1091 set enabled=false");
     const denied=await pool.connect();try {await denied.query('set role service_role');await assert.rejects(()=>denied.query('select public.contacts_projection_ingest_lead_1091()'),{code:'42501'});await denied.query('reset role');} finally {denied.release();}
   } finally {
+    if ((await query("select to_regprocedure('public.contacts_projection_list_1091(text,text,text,text,integer,integer)') is not null present")).rows[0].present)
+      await query(await file('supabase/rollback/20261229240000_contacts_projection_reader_1091.sql'));
     await query(guard.replace(/^create function/i,'create or replace function'));
     await query('delete from contacts_projection_groups_1091; delete from contacts_projection_sources_1091; delete from contacts_projection_pending_1091');
     await query(await file('supabase/rollback/20261229230000_contacts_projection_lead_ingest_1091.sql'));

@@ -32,6 +32,26 @@ test('real lead ingestion remains private, resumable and blocked without erasure
     assert.equal((await sources()).rows[0].group_key,(await sources()).rows[1].group_key);
     const groups=()=>db.query('select workspace_id,location_id,source_count::int n,participation_count::int plays,prize_count::int prizes from contacts_projection_groups_1091 order by workspace_id,location_id');
     assert.deepEqual((await groups()).rows,[{workspace_id:'wa',location_id:'site-a',n:2,plays:2,prizes:1}]);
+    await db.exec(await file('supabase/migrations/20261229240000_contacts_projection_reader_1091.sql'));
+    const projected=async(user,workspace,site,q='')=>(await db.query('select public.contacts_projection_list_1091($1,$2,$3,$4,1,25) result',[user,workspace,site,q])).rows[0].result;
+    assert.equal((await projected('user-a','wa','site-a')).ready,false);
+    assert.equal((await projected('user-a','wa','site-a')).total,0);
+    // Test adapter only: intentionally cannot prove readiness in production.
+    await db.exec('create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as $$ select true $$');
+    assert.equal((await projected('user-a','wa','site-a')).ready,false);
+    await db.exec('update contacts_projection_capture_1091 set enabled=true');
+    const read=await projected('user-a','wa','site-a','Jean-Pierre');
+    assert.equal(read.ready,true);assert.equal(read.total,1);assert.equal(read.rows[0].firstName,'Jean');
+    assert.equal(read.rows[0].sources,2);assert.equal(read.rows[0].participations,2);
+    assert.equal(read.crmIncomplete,true);assert.equal(read.loyaltyIncomplete,true);
+    assert.equal((await projected('user-a','wa','site-b')).authorized,false);
+    assert.equal((await projected('user-b','wb','site-a')).total,0);
+    await db.exec("insert into archived_leads values ('a1')");
+    assert.equal((await projected('user-a','wa','site-a')).ready,false);
+    assert.equal((await projected('user-a','wa','site-a')).total,0);
+    await db.exec("delete from archived_leads where id='a1'");
+    await db.exec('set role anon');await assert.rejects(()=>projected('user-a','wa','site-a'),{code:'42501'});await db.exec('reset role');
+    await db.exec(await file('supabase/rollback/20261229240000_contacts_projection_reader_1091.sql'));
     await db.exec("update contacts_projection_capture_1091 set enabled=true; update leads set first_name='Prénom modifié' where id='a1'");
     await db.exec("insert into contacts_projection_sources_1091(workspace_id,location_id,source_kind,source_id,group_key,source_revision,source_at) select workspace_id,location_id,'crm','synthetic-crm',group_key,1,source_at from contacts_projection_sources_1091 where source_id='a1'");
     await assert.rejects(()=>ingest(),/Mixed projection group is not implemented/);
