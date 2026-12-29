@@ -152,6 +152,9 @@ try {
       from contacts_projection_sources_1091 s join leads l on l.id=s.source_id
       group by s.workspace_id,s.location_id,s.group_key;
       analyze contacts_projection_sources_1091; analyze contacts_projection_groups_1091;`);
+    // The bulk fixture uses revision 1 without consuming the real queue
+    // sequence; advance it so a later synthetic event is newer than the load.
+    await query("select setval('public.contacts_projection_revision_1091',1,true)");
     const projected='select public.contacts_projection_list_1091($1,$2,$3,$4,$5,$6) result';
     const checks=[['liste',['user-a','wa','site-a','',1,25]],['pagination',['user-a','wa','site-a','',2,25]],
       ['recherche',['user-a','wa','site-a','synthetic-10',1,25]],['ancien_prenom',['user-a','wa','site-a','Jean-Pierre',1,25]]];
@@ -177,5 +180,20 @@ try {
     const detailPlan=(await query(`explain (analyze,buffers,format json) ${projectionBody}`,['user-a','wa','site-a','',1,25])).rows[0]['QUERY PLAN'][0];
     console.log(JSON.stringify({volume,variant:'projection_candidate',operation:'liste_plan_interne',executionMs:rounded(detailPlan['Execution Time']),
       planningMs:rounded(detailPlan['Planning Time']),nodes:summarizePlan(detailPlan.Plan)}));
+    await query(await file('supabase/migrations/20261229260000_contacts_projection_wake_1091.sql'));
+    const directWake=[];
+    for(let i=0;i<5;i++) {
+      const name=`Nom synthétique actualisé ${i}`;
+      const start=performance.now();
+      await query("update leads set first_name=$1 where id='bench-0'",[name]);
+      const tick=(await query("select public.contacts_projection_tick_1091('site-a',1,1) result")).rows[0].result;
+      assert.equal(tick.status,'progress');assert.equal(tick.processed,1);
+      assert.equal((await query("select first_name from contacts_projection_sources_1091 where source_kind='lead' and source_id='bench-0'")).rows[0].first_name,name);
+      directWake.push(performance.now()-start);
+    }
+    directWake.sort((a,b)=>a-b);
+    console.log(JSON.stringify({volume,variant:'projection_candidate',operation:'mise_a_jour_tick_direct',samples:directWake.length,
+      medianMs:rounded(median(directWake)),p95IndicativeMs:rounded(directWake[Math.ceil(directWake.length*0.95)-1]),
+      note:'synthetic committed change followed immediately by direct tick; excludes after scheduling and queue delays'}));
   }
 } finally {await pool.end();}

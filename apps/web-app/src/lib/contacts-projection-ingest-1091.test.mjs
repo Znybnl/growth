@@ -125,9 +125,17 @@ test('benchmark bulk fixture uses the real indexed reader with a synthetic readi
     const benchmark=await file('apps/web-app/scripts/contacts-performance-1091-ci.mjs');
     const populate=benchmark.match(/await query\(`(insert into contacts_projection_sources_1091[\s\S]*?analyze contacts_projection_groups_1091;)`\);/)?.[1];
     assert.ok(populate);await db.exec(populate);
+    await db.exec("select setval('public.contacts_projection_revision_1091',1,true)");
     const list=async q=>(await db.query('select public.contacts_projection_list_1091($1,$2,$3,$4,1,25) result',['user-a','wa','site-a',q])).rows[0].result;
     const result=await list('');assert.equal(result.ready,true);assert.equal(result.total,13);
     const oldName=await list('Jean-Pierre');assert.equal(oldName.total,1);assert.equal(oldName.rows[0].firstName,'Jean');
+    await db.exec(await file('supabase/migrations/20261229260000_contacts_projection_wake_1091.sql'));
+    for(let i=0;i<3;i++) {
+      const name=`Nom synthétique actualisé ${i}`;
+      await db.query("update leads set first_name=$1 where id='bench-0'",[name]);
+      assert.equal((await db.query("select public.contacts_projection_tick_1091('site-a',1,1) result")).rows[0].result.processed,1);
+      assert.equal((await db.query("select first_name from contacts_projection_sources_1091 where source_id='bench-0'")).rows[0].first_name,name);
+    }
   } finally {await db.close();}
 });
 
