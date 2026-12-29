@@ -39,19 +39,22 @@ Ces objectifs internes ne constituent pas un engagement contractuel. Ils servent
    joueur traitées pour un établissement, prévenir son contact de confidentialité
    sans délai et communiquer les faits déjà établis. Okado traite en parallèle ses
    propres obligations pour les flux qu’il contrôle.
-2. Consigner dans le registre privé la date de connaissance, les circonstances,
-   les renseignements en cause, l’évaluation de la sensibilité et des conséquences,
-   les personnes touchées lorsque ce nombre est connu, les mesures prises et la
-   décision d’aviser. Évaluer le risque de préjudice sérieux avec le responsable de
-   la protection des renseignements personnels.
+2. Consigner dans le registre privé la période de l’incident et celle où il a
+   été découvert, les circonstances, les renseignements en cause, le nombre
+   estimé de personnes touchées, les mesures prises et la décision d’aviser.
+   Avec le responsable de la protection des renseignements personnels, évaluer
+   leur sensibilité, les conséquences et la probabilité d’un usage préjudiciable.
 3. En présence d’un risque de préjudice sérieux, le responsable de l’organisation
    concernée avise avec diligence la Commission d’accès à l’information et les
    personnes concernées conformément aux règles applicables. Documenter les dates,
    les mesures de mitigation et les compléments transmis.
-4. Conserver la fiche d’incident selon la durée réglementaire applicable. Pour un
-   exercice fictif, vérifier ces étapes sans envoyer d’avis réel.
+4. Tenir à jour les fiches du registre, y compris lorsque le risque de préjudice
+   sérieux est écarté. Conserver chaque entrée au moins cinq ans à compter de
+   la date ou de la période où l’organisation a pris connaissance de l’incident.
+   Pour un exercice fictif, vérifier ces étapes sans envoyer d’avis réel.
 
-[CAI — Principaux changements de la Loi 25](https://www.cai.gouv.qc.ca/protection-renseignements-personnels/sujets-et-domaines-dinteret/principaux-changements-loi-25)
+[CAI — Obligations en cas d’incident de confidentialité](https://www.cai.gouv.qc.ca/protection-renseignements-personnels/information-entreprises-privees/incidents-confidentialite-mesures-securite-entreprises)
+· [Exercice Québec #1095](QUEBEC_PRIVACY_ASSESSMENT_1095.md#exercices-sur-données-fictives)
 
 ## Saturation du stockage des fonctions Vercel
 
