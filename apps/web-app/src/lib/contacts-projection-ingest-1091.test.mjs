@@ -8,6 +8,9 @@ test('real lead ingestion remains private, resumable and blocked without erasure
   const db=new PGlite();
   try {
     await db.exec(await file('apps/web-app/src/lib/fixtures/contacts-history-1091-synthetic.sql'));
+    const metrics=await file('supabase/migrations/20261211120000_pre_game_contacts_and_visits_981.sql');
+    const view=metrics.match(/create or replace view public\.campaign_participations[\s\S]*?grant select on public\.campaign_participations to service_role;/i)?.[0];
+    assert.ok(view);await db.exec(view);
     const history=await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql');
     const normalization=history.match(/create function public\.contacts_history_email_1091\(p_value text\)[\s\S]*?end \$body\$;/i)?.[0];
     assert.ok(normalization);await db.exec(normalization);
@@ -27,12 +30,19 @@ test('real lead ingestion remains private, resumable and blocked without erasure
     const sources=()=>db.query("select source_id,group_key,first_name,source_parent_id from contacts_projection_sources_1091 order by source_id");
     assert.deepEqual((await sources()).rows.map(x=>x.source_id),['a1','a2']);
     assert.equal((await sources()).rows[0].group_key,(await sources()).rows[1].group_key);
+    const groups=()=>db.query('select workspace_id,location_id,source_count::int n,participation_count::int plays,prize_count::int prizes from contacts_projection_groups_1091 order by workspace_id,location_id');
+    assert.deepEqual((await groups()).rows,[{workspace_id:'wa',location_id:'site-a',n:2,plays:2,prizes:1}]);
     await db.exec("update contacts_projection_capture_1091 set enabled=true; update leads set first_name='Prénom modifié' where id='a1'");
+    await db.exec("insert into contacts_projection_sources_1091(workspace_id,location_id,source_kind,source_id,group_key,source_revision,source_at) select workspace_id,location_id,'crm','synthetic-crm',group_key,1,source_at from contacts_projection_sources_1091 where source_id='a1'");
+    await assert.rejects(()=>ingest(),/Mixed projection group is not implemented/);
+    assert.equal((await db.query('select count(*)::int n from contacts_projection_pending_1091')).rows[0].n,1);
+    await db.exec("delete from contacts_projection_sources_1091 where source_id='synthetic-crm'");
     assert.equal(await ingest(),'processed');assert.equal((await sources()).rows[0].first_name,'Prénom modifié');
     await db.exec("update leads set campaign_id='game-b' where id='a1'");
     assert.equal(await ingest(),'processed');assert.equal(await ingest(),'processed');
     const moved=(await db.query("select workspace_id,location_id,source_parent_id from contacts_projection_sources_1091 where source_id='a1'")).rows;
     assert.deepEqual(moved,[{workspace_id:'wb',location_id:'site-b',source_parent_id:'game-b'}]);
+    assert.deepEqual((await groups()).rows.map(({workspace_id,location_id,n})=>({workspace_id,location_id,n})),[{workspace_id:'wa',location_id:'site-a',n:1},{workspace_id:'wb',location_id:'site-b',n:1}]);
     await db.exec('set role service_role');
     await assert.rejects(()=>db.query('select public.contacts_projection_ingest_lead_1091()'),{code:'42501'});
     await db.exec('reset role');

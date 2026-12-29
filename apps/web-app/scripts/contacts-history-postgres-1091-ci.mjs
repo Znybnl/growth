@@ -138,10 +138,14 @@ try {
     try {
       await first.query('begin');
       assert.equal((await first.query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');
-      assert.equal((await second.query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');
+      await second.query('begin');await second.query("set local lock_timeout='300ms'");
+      await assert.rejects(()=>second.query('select public.contacts_projection_ingest_lead_1091()'),{code:'55P03'});
+      await second.query('rollback');
       await first.query('commit');
+      assert.equal((await second.query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');
     } finally {first.release();second.release();}
     assert.equal((await query("select count(*)::int n from contacts_projection_sources_1091 where workspace_id='wa' and location_id='site-a'")).rows[0].n,2);
+    assert.deepEqual((await query("select source_count::int sources,participation_count::int plays,prize_count::int prizes from contacts_projection_groups_1091 where workspace_id='wa' and location_id='site-a'")).rows,[{sources:2,plays:2,prizes:1}]);
     await query('update contacts_projection_capture_1091 set enabled=true');
     await query("update leads set first_name='Prénom synthétique modifié' where id='a1'");
     assert.equal((await query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');
@@ -150,7 +154,7 @@ try {
     const denied=await pool.connect();try {await denied.query('set role service_role');await assert.rejects(()=>denied.query('select public.contacts_projection_ingest_lead_1091()'),{code:'42501'});await denied.query('reset role');} finally {denied.release();}
   } finally {
     await query(guard.replace(/^create function/i,'create or replace function'));
-    await query('delete from contacts_projection_sources_1091; delete from contacts_projection_pending_1091');
+    await query('delete from contacts_projection_groups_1091; delete from contacts_projection_sources_1091; delete from contacts_projection_pending_1091');
     await query(await file('supabase/rollback/20261229230000_contacts_projection_lead_ingest_1091.sql'));
     await query(await file('supabase/rollback/20261229220000_contacts_projection_storage_1091.sql'));
     await query(await file('supabase/rollback/20261229210000_contacts_projection_queue_1091.sql'));
