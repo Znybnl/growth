@@ -1,0 +1,10 @@
+import { MerchantShell } from "@/components/merchant/merchant-shell";
+import { LoyaltyProgramForm } from "@/components/merchant/loyalty-program-form";
+import type { Merchant } from "@/lib/types";
+const merchant: Merchant={id:"site-a",workspaceId:"demo",companyName:"Maison Douceur",logoText:"Maison Douceur",industry:"Beauté",createdAt:"2026-01-01T00:00:00Z",onboardingCompleted:true};
+const user={id:"demo-user",merchantId:"site-a",role:"owner" as const,firstName:"Camille",lastName:"Durand",email:"camille@example.test",password:"",createdAt:merchant.createdAt};
+export function LoyaltyActivationFixture({active}:{active:boolean}) {
+ return <MerchantShell merchant={merchant} user={user} locations={[{merchant,role:"owner"}]} activeLocationId={merchant.id} isSaasAdmin={false} loyaltyVisible>
+  <LoyaltyProgramForm programId="00000000-0000-4000-8000-000000000001" active={active} currentLocationId="site-a" locations={[{id:"site-a",name:"Maison Douceur"}]} initial={{threshold:3,reward:"Un café offert",conditions:"Sur place",locationIds:["site-a"]}} />
+ </MerchantShell>;
+}

@@ -25,12 +25,39 @@ type VisualSupportsEditorProps = {
 type PreviewImage = { blob: Blob; url: string; key: string };
 type LoadedAssets = Partial<Record<VisualSupportFormat, Partial<Record<VisualSupportTemplateId, string>>>>;
 type LoadedQr = { templateId: VisualSupportTemplateId; primaryColor: string; secondaryColor: string; dataUrl: string };
-type ModelQr = { dataUrl?: string; whiteDataUrl?: string; giftDataUrl?: string; error?: boolean };
+type ModelQr = { dataUrl?: string; whiteDataUrl?: string; giftDataUrl?: string; botanicalDataUrl?: string; eleganceDataUrl?: string; ticketDataUrl?: string; basicDataUrl?: string; error?: boolean };
 type LoadedLogo = { imageUrl: string; dataUrl?: string; error?: string };
 type LoadedFlyerImage = { imageUrl: string; dataUrl?: string; error?: string };
-type AssetFailure = { format: VisualSupportFormat; message: string };
+type AssetFailures = Partial<Record<VisualSupportFormat, Partial<Record<VisualSupportTemplateId, string>>>>;
 type QrFailure = { templateId: VisualSupportTemplateId; primaryColor: string; secondaryColor: string; message: string };
 type RenderFailure = { svg: string; message: string };
+
+async function loadTemplateAsset(path: string): Promise<string> {
+  try {
+    const response = await fetch(path, { cache: "force-cache" });
+    if (!response.ok) throw new Error("Échec du chargement");
+    return await response.text();
+  } catch {
+    // Certains réseaux interrompent les grandes réponses : récupérer le fichier par blocs.
+    const chunkSize = 32768;
+    let offset = 0;
+    let total = Infinity;
+    const decoder = new TextDecoder();
+    let result = "";
+    while (offset < total) {
+      const response = await fetch(path, { headers: { Range: `bytes=${offset}-${offset + chunkSize - 1}` }, cache: "no-store" });
+      if (response.status !== 206) throw new Error("Le modèle n’a pas pu être chargé. Vérifiez votre connexion et réessayez.");
+      const range = response.headers.get("Content-Range")?.match(/^bytes (\d+)-(\d+)\/(\d+)$/);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (!range || Number(range[1]) !== offset || Number(range[2]) !== offset + bytes.length - 1 || !bytes.length) throw new Error("Le modèle n’a pas pu être chargé. Vérifiez votre connexion et réessayez.");
+      total = Number(range[3]);
+      if (!Number.isSafeInteger(total) || total > 10_000_000 || offset + bytes.length > total) throw new Error("Le modèle reçu est invalide.");
+      offset += bytes.length;
+      result += decoder.decode(bytes, { stream: offset < total });
+    }
+    return result;
+  }
+}
 
 async function renderSvgAsPng(svg: string, width: number, height: number) {
   const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
@@ -87,7 +114,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     () => normalizeCampaignVisualSupports(campaign.presentation.visualSupports),
   );
   const [loadedAssets, setLoadedAssets] = useState<LoadedAssets>({});
-  const [assetError, setAssetError] = useState<AssetFailure | null>(null);
+  const [assetErrors, setAssetErrors] = useState<AssetFailures>({});
   const [loadedQr, setLoadedQr] = useState<LoadedQr | null>(null);
   const [modelQr, setModelQr] = useState<ModelQr | null>(null);
   const [qrError, setQrError] = useState<QrFailure | null>(null);
@@ -107,11 +134,12 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const dimensions = VISUAL_SUPPORT_FORMATS[format];
   const templates = VISUAL_SUPPORT_TEMPLATES[format];
   const selectedTemplate = templates.find((template) => template.id === settings.templateId) ?? templates[0]!;
-  const selectedTemplateIndex = templates.findIndex((template) => template.id === selectedTemplate.id);
+  const selectableTemplates = templates.filter((template) => template.id !== "affiche-elegance");
+  const selectedTemplateIndex = Math.max(0, selectableTemplates.findIndex((template) => template.id === selectedTemplate.id));
   const portraitModelsPerPage = 3;
-  const portraitPageCount = Math.ceil(templates.length / portraitModelsPerPage);
+  const portraitPageCount = Math.ceil(selectableTemplates.length / portraitModelsPerPage);
   const currentPortraitPage = Math.floor(selectedTemplateIndex / portraitModelsPerPage);
-  const visiblePortraitTemplates = templates.slice(
+  const visiblePortraitTemplates = selectableTemplates.slice(
     currentPortraitPage * portraitModelsPerPage,
     (currentPortraitPage + 1) * portraitModelsPerPage,
   );
@@ -119,7 +147,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
   const qrDataUrl = loadedQr?.templateId === settings.templateId && loadedQr.primaryColor === settings.primaryColor && loadedQr.secondaryColor === settings.secondaryColor
     ? loadedQr.dataUrl
     : undefined;
-  const assetErrorMessage = assetError?.format === format ? assetError.message : null;
+  const assetErrorMessage = assetErrors[format]?.[selectedTemplate.id] ?? null;
   const qrErrorMessage = qrError?.templateId === settings.templateId && qrError.primaryColor === settings.primaryColor && qrError.secondaryColor === settings.secondaryColor
     ? qrError.message
     : null;
@@ -138,7 +166,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     !isUploadingImage;
 
   const svg = useMemo(() => {
-    if (!templateSvg || !qrDataUrl || (settings.templateId === "plv-personnalisable" && !plvFontReady) || logoPending || (selectedTemplate.supportsImageCustomization && customImagePending) || isUploadingImage) return null;
+    if (!templateSvg || !qrDataUrl || ((settings.templateId === "plv-personnalisable" || settings.templateId === "affiche-basique") && !plvFontReady) || (settings.templateId !== "affiche-jeu-ticket" && logoPending) || (selectedTemplate.supportsImageCustomization && customImagePending) || isUploadingImage) return null;
     return buildVisualSupportSvg({
       format,
       templateSvg,
@@ -153,20 +181,30 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     const warmBackgroundQrDataUrl = modelQr?.dataUrl;
     const whiteBackgroundQrDataUrl = modelQr?.whiteDataUrl;
     const giftQrDataUrl = modelQr?.giftDataUrl;
-    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl || !giftQrDataUrl || !plvFontReady) return {};
+    const botanicalQrDataUrl = modelQr?.botanicalDataUrl;
+    const eleganceQrDataUrl = modelQr?.eleganceDataUrl;
+    const ticketQrDataUrl = modelQr?.ticketDataUrl;
+    const basicQrDataUrl = modelQr?.basicDataUrl;
+    if (!warmBackgroundQrDataUrl || !whiteBackgroundQrDataUrl || !giftQrDataUrl || !botanicalQrDataUrl || !eleganceQrDataUrl || !ticketQrDataUrl || !basicQrDataUrl || !plvFontReady) return {};
     return Object.fromEntries(templates.flatMap((template) => {
       const asset = loadedAssets[format]?.[template.id];
       if (!asset) return [];
-      const isGiftPoster = template.id === "affiche-cadeau-v9";
+      const isGiftPoster = template.id === "affiche-cadeau-v9" || template.id === "affiche-botanique" || template.id === "affiche-elegance";
+      const isTicketPoster = template.id === "affiche-jeu-ticket";
+      const isBasicPoster = template.id === "affiche-basique";
       const previewSvg = buildVisualSupportSvg({
         format,
         templateSvg: asset,
         settings: {
           ...createDefaultVisualSupportSettings(format, template.id),
-          primaryColor: isGiftPoster ? template.defaultPrimaryColor : MODEL_PREVIEW_COLOR,
-          ...(template.usesSecondaryColor ? { secondaryColor: "#FFF8E0" } : {}),
+          primaryColor: isGiftPoster || isTicketPoster || isBasicPoster ? template.defaultPrimaryColor : MODEL_PREVIEW_COLOR,
+          ...(template.usesSecondaryColor && !isTicketPoster ? { secondaryColor: "#FFF8E0" } : {}),
         },
-        qrDataUrl: isGiftPoster
+        qrDataUrl: template.id === "affiche-botanique" ? botanicalQrDataUrl
+          : template.id === "affiche-elegance" ? eleganceQrDataUrl
+          : isTicketPoster ? ticketQrDataUrl
+          : isBasicPoster ? basicQrDataUrl
+          : isGiftPoster
           ? giftQrDataUrl
           : template.usesSecondaryColor ? warmBackgroundQrDataUrl : whiteBackgroundQrDataUrl,
         logoText: "Votre enseigne",
@@ -181,23 +219,15 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
 
   useEffect(() => {
     let active = true;
-    void Promise.all(templates.map(async (template) => {
-      const response = await fetch(template.assetPath, { cache: "force-cache" });
-      if (!response.ok) throw new Error("Le modèle PLV n’a pas pu être chargé.");
-      return [template.id, await response.text()] as const;
-    }))
-      .then((assets) => {
-        if (active) {
-          setLoadedAssets((current) => ({ ...current, [format]: Object.fromEntries(assets) }));
-          setAssetError(null);
-        }
-      })
-      .catch((error: unknown) => {
-        if (active) setAssetError({
-          format,
-          message: error instanceof Error ? error.message : "Le modèle PLV n’a pas pu être chargé.",
-        });
+    for (const template of templates) {
+      void loadTemplateAsset(template.assetPath).then((asset) => {
+        if (!active) return;
+        setLoadedAssets((current) => ({ ...current, [format]: { ...current[format], [template.id]: asset } }));
+        setAssetErrors((current) => ({ ...current, [format]: { ...current[format], [template.id]: undefined } }));
+      }).catch(() => {
+        if (active) setAssetErrors((current) => ({ ...current, [format]: { ...current[format], [template.id]: "Le modèle n’a pas pu être chargé. Vérifiez votre connexion et réessayez." } }));
       });
+    }
     return () => { active = false; };
   }, [format, templates]);
 
@@ -208,7 +238,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       width: 360,
       margin: 4,
       errorCorrectionLevel: "H",
-      color: { dark: settings.primaryColor, light: usesSecondaryColor ? settings.secondaryColor : "#FFFFFF" },
+      color: { dark: settings.templateId === "affiche-basique" ? "#171717" : settings.primaryColor, light: usesSecondaryColor && settings.templateId !== "affiche-jeu-ticket" ? settings.secondaryColor : "#FFFFFF" },
     }).then((dataUrl) => {
       if (active) {
         setLoadedQr({ templateId: settings.templateId, primaryColor: settings.primaryColor, secondaryColor: settings.secondaryColor, dataUrl });
@@ -253,8 +283,12 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: MODEL_PREVIEW_COLOR, light: "#FFF8E0" } }),
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: MODEL_PREVIEW_COLOR, light: "#FFFFFF" } }),
       QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: giftPosterColor, light: "#FFFFFF" } }),
-    ]).then(([dataUrl, whiteDataUrl, giftDataUrl]) => {
-      if (active) setModelQr({ dataUrl, whiteDataUrl, giftDataUrl });
+      QRCode.toDataURL("OKADO MODELE PLV", { ...options, color: { dark: "#171717", light: "#FFFFFF" } }),
+      ...["affiche-botanique", "affiche-elegance", "affiche-jeu-ticket"].map((id) => QRCode.toDataURL("OKADO MODELE PLV", {
+        ...options, color: { dark: VISUAL_SUPPORT_TEMPLATES.portrait.find((template) => template.id === id)!.defaultPrimaryColor, light: "#FFFFFF" },
+      })),
+    ]).then(([dataUrl, whiteDataUrl, giftDataUrl, basicDataUrl, botanicalDataUrl, eleganceDataUrl, ticketDataUrl]) => {
+      if (active) setModelQr({ dataUrl, whiteDataUrl, giftDataUrl, basicDataUrl, botanicalDataUrl, eleganceDataUrl, ticketDataUrl });
     }).catch(() => {
       if (active) setModelQr({ dataUrl: "", error: true });
     });
@@ -350,6 +384,9 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     const templateColors = { ...settings.templateColors, [selectedTemplate.id]: settings.primaryColor };
     const primaryColor = templateColors[nextTemplate.id] ?? nextTemplate.defaultPrimaryColor;
     templateColors[nextTemplate.id] = primaryColor;
+    const templateSecondaryColors = { ...settings.templateSecondaryColors, [selectedTemplate.id]: settings.secondaryColor };
+    const secondaryColor = templateSecondaryColors[nextTemplate.id] ?? nextTemplate.defaultSecondaryColor;
+    templateSecondaryColors[nextTemplate.id] = secondaryColor;
     const templateImageUrls = { ...settings.templateImageUrls };
     if (selectedTemplate.supportsImageCustomization && settings.backgroundImageUrl) {
       templateImageUrls[selectedTemplate.id] = settings.backgroundImageUrl;
@@ -363,9 +400,10 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       templateHeadlines,
       primaryColor,
       templateColors,
+      templateSecondaryColors,
       backgroundImageUrl,
       templateImageUrls,
-      secondaryColor: settings.secondaryColor === selectedTemplate.defaultSecondaryColor ? nextTemplate.defaultSecondaryColor : settings.secondaryColor,
+      secondaryColor,
     });
   }
 
@@ -402,13 +440,33 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
     saveBlob(preview.blob, `${campaign.id}-plv-${format}-${dimensions.width}x${dimensions.height}.png`);
   }
 
+  async function downloadPdf(twoPerPage: boolean) {
+    if (!preview || !previewIsCurrent || format !== "portrait") return;
+    try {
+      const { jsPDF } = await import("jspdf");
+      const pdf = new jsPDF({ orientation: twoPerPage ? "landscape" : "portrait", unit: "mm", format: "a4", compress: true });
+      const image = new Uint8Array(await preview.blob.arrayBuffer());
+      const cellWidth = twoPerPage ? 148.5 : 210;
+      const cellHeight = twoPerPage ? 210 : 297;
+      const imageWidth = Math.min(cellWidth, cellHeight * dimensions.width / dimensions.height);
+      const imageHeight = imageWidth * dimensions.height / dimensions.width;
+      const y = (cellHeight - imageHeight) / 2;
+      for (let i = 0; i < (twoPerPage ? 2 : 1); i++) {
+        pdf.addImage(image, "PNG", i * cellWidth + (cellWidth - imageWidth) / 2, y, imageWidth, imageHeight);
+      }
+      saveBlob(pdf.output("blob"), `${campaign.id}-plv-${twoPerPage ? "2-a5" : "a4"}.pdf`);
+    } catch {
+      setSaveMessage({ kind: "error", text: "La création du PDF a échoué. Réessayez." });
+    }
+  }
+
   function moveSelectedTemplate(direction: -1 | 1) {
     const nextPage = (currentPortraitPage + direction + portraitPageCount) % portraitPageCount;
     choosePortraitPage(nextPage);
   }
 
   function choosePortraitPage(page: number) {
-    const firstTemplate = templates[page * portraitModelsPerPage];
+    const firstTemplate = selectableTemplates[page * portraitModelsPerPage];
     if (firstTemplate) chooseTemplate(firstTemplate.id);
   }
 
@@ -429,7 +487,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
       className={buttonClass}
     >
       {selected ? <span className="absolute right-2 top-2 z-10 inline-flex size-8 items-center justify-center rounded-full bg-aubergine text-white shadow-sm"><Check size={17} aria-hidden="true" /></span> : null}
-      {modelPreviewSource ? <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className={imageClass} /> : <span className="flex h-32 w-24 items-center justify-center text-xs text-ash" role={modelQr?.error || assetErrorMessage ? "alert" : "status"}>{modelQr?.error || assetErrorMessage ? "Modèle indisponible" : "Chargement…"}</span>}
+      {modelPreviewSource ? <Image src={modelPreviewSource} alt="" width={dimensions.width} height={dimensions.height} unoptimized className={imageClass} /> : <span className="flex h-32 w-24 items-center justify-center text-xs text-ash" role={modelQr?.error || assetErrors[format]?.[template.id] ? "alert" : "status"}>{modelQr?.error || assetErrors[format]?.[template.id] ? "Modèle indisponible" : "Chargement…"}</span>}
     </button>;
   }
 
@@ -498,13 +556,13 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
                 {Array.from({ length: portraitPageCount }, (_unused, page) => {
                   const current = currentPortraitPage === page;
                   const firstModel = page * portraitModelsPerPage + 1;
-                  const lastModel = Math.min(firstModel + portraitModelsPerPage - 1, templates.length);
+                  const lastModel = Math.min(firstModel + portraitModelsPerPage - 1, selectableTemplates.length);
                   return <button key={page} type="button" onClick={() => choosePortraitPage(page)} aria-label={`Page ${page + 1} : modèles ${firstModel} à ${lastModel}`} aria-pressed={current} className="group flex size-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine">
                     <span className={current ? "h-2.5 w-6 rounded-full bg-aubergine transition-all duration-200" : "h-2.5 w-2.5 rounded-full bg-[#d6d3dc] transition-all duration-200 group-hover:bg-[#a879b3]"} />
                   </button>;
                 })}
               </div>
-              <p className="sr-only" aria-live="polite">{selectedTemplate.label}, modèle {templates.findIndex((template) => template.id === selectedTemplate.id) + 1} sur {templates.length}</p>
+              <p className="sr-only" aria-live="polite">{selectedTemplate.label}{selectableTemplates.some((template) => template.id === selectedTemplate.id) ? `, modèle ${selectedTemplateIndex + 1} sur ${selectableTemplates.length}` : ", modèle masqué"}</p>
             </div> : <div role="group" aria-label="Sélection du modèle" className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
               {templates.map((template) => renderModelCard(template))}
             </div>}
@@ -526,7 +584,7 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
               {selectedTemplate.usesSecondaryColor ? <label htmlFor="plv-secondary-color" className="block text-sm font-medium text-charcoal">
                 <span className="inline-flex items-center gap-2"><Palette size={16} className="text-aubergine" aria-hidden="true" /> Couleur secondaire</span>
                 <span className="mt-1.5 flex h-11 items-center gap-3 rounded-xl border border-[var(--okado-border-control)] bg-white px-2.5">
-                  <input id="plv-secondary-color" type="color" aria-label="Couleur secondaire" value={settings.secondaryColor} onChange={(event) => updateSettings({ secondaryColor: event.target.value.toUpperCase() })} className="size-8 cursor-pointer rounded border-0 bg-transparent p-0" />
+                  <input id="plv-secondary-color" type="color" aria-label="Couleur secondaire" value={settings.secondaryColor} onChange={(event) => { const secondaryColor = event.target.value.toUpperCase(); updateSettings({ secondaryColor, templateSecondaryColors: { ...settings.templateSecondaryColors, [selectedTemplate.id]: secondaryColor } }); }} className="size-8 cursor-pointer rounded border-0 bg-transparent p-0" />
                   <span className="font-mono text-xs uppercase text-ash">{settings.secondaryColor}</span>
                 </span>
               </label> : null}
@@ -557,10 +615,16 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
               </div> : null}
 
               <label htmlFor="plv-headline" className="block text-sm font-medium text-charcoal">
-                <span className="inline-flex items-center gap-2"><Type size={16} className="text-aubergine" aria-hidden="true" /> Titre principal</span>
-                <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={selectedTemplate.maxHeadlineLines} maxLength={(selectedTemplate.maxHeadlineTotalCharacters ?? selectedTemplate.maxHeadlineLines * selectedTemplate.maxHeadlineCharacters) + selectedTemplate.maxHeadlineLines - 1} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value, templateHeadlines: { ...settings.templateHeadlines, [selectedTemplate.id]: event.target.value } })} aria-describedby="plv-headline-help" />
+                <span className="inline-flex items-center gap-2"><Type size={16} className="text-aubergine" aria-hidden="true" /> {selectedTemplate.id === "affiche-jeu-ticket" ? "Texte du bas" : "Titre principal"}</span>
+                <textarea id="plv-headline" className={`${textareaClass} min-h-24`} rows={selectedTemplate.maxHeadlineLines} maxLength={selectedTemplate.id === "flyer-poke-graisse-700" || selectedTemplate.id === "flyer-repas-okado-g700-assombri" ? 50 : (selectedTemplate.maxHeadlineTotalCharacters ?? selectedTemplate.maxHeadlineLines * selectedTemplate.maxHeadlineCharacters) + selectedTemplate.maxHeadlineLines - 1} value={settings.headline} onChange={(event) => updateSettings({ headline: event.target.value, templateHeadlines: { ...settings.templateHeadlines, [selectedTemplate.id]: event.target.value } })} aria-describedby="plv-headline-help" />
                 <span id="plv-headline-help" className="mt-1 block text-xs font-normal text-ash">{selectedTemplate.autoWrapHeadline ? `${selectedTemplate.maxHeadlineLines} lignes maximum, retours à la ligne automatiques (${selectedTemplate.maxHeadlineTotalCharacters} caractères maximum).` : `${selectedTemplate.maxHeadlineLines} lignes maximum, ${selectedTemplate.maxHeadlineCharacters} caractères par ligne.`}</span>
               </label>
+
+              {selectedTemplate.id === "affiche-botanique" ? <label htmlFor="plv-bubble" className="block text-sm font-medium text-charcoal">
+                Texte de la bulle
+                <textarea id="plv-bubble" className={textareaClass} rows={3} maxLength={56} value={settings.bubbleText ?? ""} onChange={(event) => updateSettings({ bubbleText: event.target.value })} aria-describedby="plv-bubble-help" />
+                <span id="plv-bubble-help" className="mt-1 block text-xs font-normal text-ash">3 lignes maximum, 18 caractères par ligne.</span>
+              </label> : null}
 
               {selectedTemplate.showPrizeLabels ? <>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -611,6 +675,10 @@ export function VisualSupportsEditor({ campaign, settingsEndpoint, returnHref, a
           {renderErrorMessage && previewSource ? <StatusNotice tone="danger" className="mt-1">{renderErrorMessage}</StatusNotice> : null}
 
           <button type="button" className={`${actionClass} mt-1 w-full`} onClick={downloadPng} disabled={!previewIsCurrent}><Download size={17} aria-hidden="true" /> Télécharger le PNG</button>
+          {format === "portrait" ? <>
+            <button type="button" className={`${secondaryClass} mt-2 w-full`} onClick={() => void downloadPdf(false)} disabled={!previewIsCurrent}><Download size={17} aria-hidden="true" /> Télécharger le PDF A4</button>
+            <button type="button" className={`${secondaryClass} mt-2 w-full`} onClick={() => void downloadPdf(true)} disabled={!previewIsCurrent}><Download size={17} aria-hidden="true" /> Télécharger le PDF 2 × A5 sur A4</button>
+          </> : null}
           <p className="shrink-0 text-center text-xs leading-5 text-ash">Le QR code ouvre la page de ce jeu. Chaque format garde sa personnalisation.</p>
         </SectionCard>
       </div>

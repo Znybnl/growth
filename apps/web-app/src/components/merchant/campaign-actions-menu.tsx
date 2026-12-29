@@ -105,7 +105,7 @@ export function CampaignActionsMenu({
         <DropdownMenuContent
           align="end"
           sideOffset={8}
-          className="w-[min(264px,calc(100vw-24px))] rounded-[8px] border-lavender-mist bg-white p-1.5 shadow-product-card"
+          className="max-h-[var(--radix-dropdown-menu-content-available-height)] w-[min(264px,calc(100vw-24px))] overflow-y-auto rounded-[8px] border-lavender-mist bg-white p-1.5 shadow-product-card"
         >
           <DropdownMenuItem
             className={itemClass}
@@ -153,12 +153,6 @@ export function CampaignActionsMenu({
             <a href={`/campaigns/${campaignId}/visuals`}>
               <ImageIcon className="h-4 w-4" aria-hidden="true" />
               Supports visuels
-            </a>
-          </DropdownMenuItem>
-          <DropdownMenuItem className={itemClass} asChild>
-            <a href={`/campaigns/${campaignId}/poster`}>
-              <ImageIcon className="h-4 w-4" aria-hidden="true" />
-              Affiche
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem className={itemClass} onSelect={downloadPoster}>

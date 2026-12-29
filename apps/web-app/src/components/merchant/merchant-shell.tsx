@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, CircleAlert, CircleCheck, CircleDollarSign, CircleHelp, Clock3, Cookie, Gamepad2, LayoutDashboard, MailWarning, PackageX, Plus, Star, TriangleAlert, UserRound, X } from "lucide-react";
+import { BarChart3, CircleAlert, CircleCheck, CircleDollarSign, CircleHelp, Clock3, Cookie, Gamepad2, Gift, LayoutDashboard, MailWarning, PackageX, Plus, Star, TriangleAlert, UserRound, UsersRound, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
@@ -29,6 +29,10 @@ type MerchantShellProps = {
   locations: MerchantLocationAccess[];
   activeLocationId: string;
   isSaasAdmin: boolean;
+  contactsVisible?: boolean;
+  loyaltyVisible?: boolean;
+  loyaltyStatisticsVisible?: boolean;
+  teamVisible?: boolean;
 };
 
 const navItems: Array<{ href: string; label: string; icon: LucideIcon }> = [
@@ -61,7 +65,7 @@ export function MerchantShell(props: MerchantShellProps) {
   );
 }
 
-function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin }: MerchantShellProps) {
+function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin, contactsVisible, loyaltyVisible, loyaltyStatisticsVisible, teamVisible }: MerchantShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const adminNavItems = getPlatformAdminNavigationItems(isSaasAdmin);
@@ -152,6 +156,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
 
   function isActive(href: string) {
     if (href === "/") return pathname === "/";
+    if (href === "/loyalty") return pathname === href;
     // The administration overview must not remain active on its child pages.
     return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
   }
@@ -209,7 +214,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
           </Button>
 
           <nav aria-label="Navigation marchand" className="mt-1.5 space-y-0.5">
-            {navItems.map(({ href, label, icon: Icon }) => (
+            {[...navItems.slice(0, 3), ...(contactsVisible ? [{ href: "/contacts", label: "Contacts", icon: UsersRound }] : []), ...(loyaltyVisible ? [{ href: "/loyalty", label: "Fidélité", icon: Gift }] : []), ...(loyaltyStatisticsVisible ? [{ href: "/loyalty/statistics", label: "Statistiques fidélité", icon: BarChart3 }] : []), ...navItems.slice(3), ...(teamVisible ? [{ href: "/team", label: "Équipe", icon: UsersRound }] : [])].map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 href={href === "/campaigns" && campaignsVersion ? `/campaigns?updated=${campaignsVersion}` : href}

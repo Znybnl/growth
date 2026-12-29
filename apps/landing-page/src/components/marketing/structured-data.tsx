@@ -36,10 +36,10 @@ export function PageSchema({
       "@id": `${url}#page`,
       url,
       name,
+      ...(description ? { description } : {}),
       ...(article
         ? {
             headline: name,
-            ...(description ? { description } : {}),
             ...(unpublished ? {} : { datePublished: datePublished ?? CONTENT_REVIEWED_AT }),
             dateModified: dateModified ?? CONTENT_REVIEWED_AT,
             inLanguage: "fr",

@@ -36,7 +36,7 @@ Statut : sauf mention expresse, propositions du cahier des charges restant à va
 | D12 | Comparer Resend direct/Broadcasts, Brevo, SES, aucun choix anticipé | P+J/contrat, P1-17 puis activation |
 | D13 | Aucun tracking individuel ; alternative anonyme seulement si démontrée | P+J, activation marketing |
 | D14 | Isoler les responsables distincts et les données par défaut ; partage uniquement dans un scope commun explicitement établi et validé | Validé propriétaire ; validation juridique du périmètre avant partage effectif |
-| D15 | Lecture carte après expiration, nouvelles opérations bloquées ; modalités des droits à préciser | P+J, P1-10/11 |
+| D15 | Lecture de la carte et de l'historique après expiration de l'abonnement sous réserve d'une session valide et des règles de conservation ; nouvelles opérations bloquées ; récompenses acquises conservées sans suppression automatique et droits acquis non retirés rétroactivement | Principe fonctionnel validé par le propriétaire pour P1-10/11 ; modalités contractuelles et conservation à préciser avant activation commerciale |
 | D16 | Limites serveur explicites et ajustées en pilote ; pas d'illimité | P+T, activation pilote |
 | D17 | Import propriétaire CSV/XLSX, preuves explicites ; aucun achat de listes | P+J, P1-24 |
 | D18 | Contacts dédié, Accueil et navigation préservant routes | P, P1-04/25 |

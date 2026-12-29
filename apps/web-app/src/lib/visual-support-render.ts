@@ -1,6 +1,6 @@
 import { createPlvCanvasMeasure, layoutPlvText, PLV_FONT, PLV_WEIGHT, PLV_MARGIN, PLV_LINE_HEIGHT, type Measure } from "@/lib/plv-typographie";
 import type { VisualSupportSettings } from "@/lib/types";
-import { VISUAL_SUPPORT_FORMATS, wrapVisualSupportHeadline } from "@/lib/visual-supports";
+import { getEditorialHeadlineFontSize, VISUAL_SUPPORT_FORMATS, wrapVisualSupportHeadline } from "@/lib/visual-supports";
 
 function escapeXml(value: string) {
   return value
@@ -129,7 +129,7 @@ function setPokeHighlight(
   maxTextWidth: number,
   verticalOffset: number,
 ) {
-  const pattern = new RegExp(`(<rect\\b[^>]*\\bid="${id}"[^>]*)(/?>)`);
+  const pattern = new RegExp(`(<rect\\b[^>]*\\bid="${id}"[^>]*?)(/?>)`);
   return svg.replace(pattern, (_match, opening: string, closing: string) => {
     let updated = opening.replace(/\s+display="none"/, "");
     if (!line) return `${updated} display="none"${closing}`;
@@ -220,24 +220,35 @@ function setRootAttributes(svg: string, width: number, height: number, color: st
 }
 
 function setHeadline(svg: string, settings: VisualSupportSettings, format: "portrait" | "square") {
+  if (settings.templateId === "affiche-jeu-ticket") {
+    const textLines = lines(settings.headline, 2);
+    for (let index = 0; index < 2; index += 1) {
+      svg = replaceAutoWrappedTextElement(svg, `headline-${index + 1}`, textLines[index] ?? "", 831 + (index - (textLines.length - 1) / 2) * 40, 38, 559);
+    }
+    return svg;
+  }
   const isPokeFlyer = settings.templateId.startsWith("flyer-poke-");
   const isMealFlyer = settings.templateId === "flyer-repas-okado-g700-assombri";
-  const isGiftPoster = settings.templateId === "affiche-cadeau-v9";
+  const isBasicPoster = settings.templateId === "affiche-basique";
+  const isEditorialPoster = settings.templateId === "affiche-botanique" || settings.templateId === "affiche-elegance";
+  const isFourLinePoster = settings.templateId === "affiche-cadeau-v9" || settings.templateId === "affiche-botanique";
+  const isGiftPoster = settings.templateId === "affiche-cadeau-v9" || isEditorialPoster || isBasicPoster;
   const autoWrapHeadline = settings.templateId === "plv-personnalisable" || isGiftPoster;
-  const headlineLines = autoWrapHeadline
-    ? wrapVisualSupportHeadline(settings.headline, format, settings.templateId).slice(0, 3)
+  const headlineLines = autoWrapHeadline || isPokeFlyer && format === "portrait" || isMealFlyer
+    ? wrapVisualSupportHeadline(settings.headline, format, settings.templateId).slice(0, isFourLinePoster ? 4 : isPokeFlyer || isMealFlyer ? 2 : 3)
     : lines(settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
-  const headlineIds = ["headline-1", "headline-2", "headline-3"].filter((id) => hasText(svg, id));
+  const headlineIds = ["headline-1", "headline-2", "headline-3", ...(isFourLinePoster ? ["headline-4"] : [])].filter((id) => hasText(svg, id));
   const baselineValues = headlineIds.map((id) => templateY(svg, id)).filter((value): value is number => value !== null);
-  const fontSize = isGiftPoster ? 92 : autoWrapHeadline ? format === "square" ? 96 : 125 : isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
+  const fontSize = isEditorialPoster ? getEditorialHeadlineFontSize(settings.headline, format, settings.templateId) : isBasicPoster ? 100 : isGiftPoster ? 92 : autoWrapHeadline ? format === "square" ? 96 : 125 : isMealFlyer ? 180 : isPokeFlyer ? format === "square" ? 126 : 157 : format === "square" ? 108 : 144;
+  if (isEditorialPoster) svg = svg.replace(/(<g id="headline-text"[^>]*)(>)/, `$1 style="font-size:${fontSize}px"$2`);
   const baseLineCenter = baselineValues.length
     ? baselineValues.reduce((total, baseline) => total + baseline, 0) / baselineValues.length
     : 0;
-  const baseLineHeight = isGiftPoster ? 92 : fontSize * 0.94;
+  const baseLineHeight = isEditorialPoster ? fontSize * 1.06 : isBasicPoster ? 105 : isGiftPoster ? 92 : fontSize * 0.94;
   const baselines = autoWrapHeadline
     ? headlineLines.map((_line, index) => baseLineCenter + (index - (headlineLines.length - 1) / 2) * baseLineHeight)
     : positionsForLineCount(baselineValues, headlineLines.length);
-  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.95;
+  const maxWidth = isMealFlyer ? [896, 896] : isPokeFlyer ? 900 : isEditorialPoster ? 560 : isBasicPoster ? 694 : isGiftPoster ? 690 : VISUAL_SUPPORT_FORMATS[format].width * 0.95;
   const verticalOffset = isPokeFlyer ? format === "portrait" ? -30 : -24 : 0;
 
   for (let index = 0; index < headlineIds.length; index += 1) {
@@ -322,7 +333,7 @@ function setLogo(svg: string, logoDataUrl?: string, logoText?: string, logoScale
   // Toutes les créations utilisent la même zone circulaire, qu’il s’agisse
   // d’un SVG avec emplacement de logo ou du macaron de la PLV.
   const clipId = "merchant-logo-clip";
-  const clipPath = `<clipPath id="${clipId}"><circle cx="${circleX}" cy="${circleY}" r="${circleRadius}"/></clipPath>`;
+  const clipPath = `<clipPath id="${clipId}"><circle cx="${circleX}" cy="${circleY}" r="${circleRadius * 1.1}"/></clipPath>`;
   if (!new RegExp(`<clipPath\\b[^>]*\\bid="${clipId}"`).test(svg)) {
     svg = svg.replace(/<\/defs>/, `${clipPath}</defs>`);
   }
@@ -357,7 +368,7 @@ function setLogo(svg: string, logoDataUrl?: string, logoText?: string, logoScale
 
   if (!logoDataUrl && logoText?.trim()) {
     const logoTextLines = splitLogoText(logoText);
-    const maximumTextWidth = circleRadius * 1.8;
+    const maximumTextWidth = circleRadius * 1.8 * 1.1;
     const largestLineLength = Math.max(...logoTextLines.map((line) => textLength(line, 1, Number.MAX_SAFE_INTEGER)), 1);
     const logoFontSize = Math.min(circleRadius * 0.36 * logoScale, maximumTextWidth / largestLineLength);
     const logoMarkup = `<text id="merchant-logo" x="${circleX}" y="${circleY + (logoTextLines.length === 1 ? logoFontSize * 0.35 : -logoFontSize * 0.15)}" text-anchor="middle" fill="currentColor" font-family="Anton, Impact, 'Arial Narrow', sans-serif" font-size="${logoFontSize}" font-weight="700">${logoTextLines.map((line, index) => `<tspan x="${circleX}" dy="${index === 0 ? 0 : logoFontSize * 1.15}">${escapeXml(line.toLocaleUpperCase("fr-FR"))}</tspan>`).join("")}</text>`;
@@ -388,7 +399,7 @@ function setQrCode(svg: string, qrDataUrl: string, insetPx: number) {
   return cleanedSvg.replace(pattern, (_match, start: string, end: string) => `${start}${image}${end}`);
 }
 
-/** PLV uniquement : mesurer les glyphes, puis composer le SVG sans étirement. */
+/** Titres PLV et basique : mesurer les glyphes, puis composer sans étirement. */
 function setNaturalPlvText(svg: string, settings: VisualSupportSettings, format: "portrait" | "square", measure: Measure) {
   const root = svg.match(/<svg\b[^>]*>/)?.[0] ?? "";
   const vb = root.match(/\bviewBox="([^"]+)"/)?.[1].trim().split(/[ ,]+/).map(Number);
@@ -397,11 +408,13 @@ function setNaturalPlvText(svg: string, settings: VisualSupportSettings, format:
   }
   const [vx, vy, width] = vb;
   const centerX = vx + width / 2;
-  const nominalSize = format === "square" ? 96 : 125;
+  const isBasicPoster = settings.templateId === "affiche-basique";
+  const nominalSize = isBasicPoster ? 125 * width / 1024 : format === "square" ? 96 : 125;
   const layout = layoutPlvText(settings.headline, measure, {
-    width: width - 2 * PLV_MARGIN,
-    centerY: vy + (format === "square" ? 300 : 480) * width / 1024,
-    nominalSize, maxLines: 3, lineHeight: PLV_LINE_HEIGHT,
+    width: width - 2 * (isBasicPoster ? PLV_MARGIN * width / 1024 : PLV_MARGIN),
+    // Basique : milieu entre le bas du médaillon (167,5) et le cadre QR (637).
+    centerY: isBasicPoster ? (167.5 + 637) / 2 : vy + (format === "square" ? 300 : 480) * width / 1024,
+    nominalSize, maxLines: 4, lineHeight: PLV_LINE_HEIGHT,
   });
   function write(id: string, values: string[], ys: number[], size: number, x?: number) {
     const pattern = textPattern(id);
@@ -418,7 +431,10 @@ function setNaturalPlvText(svg: string, settings: VisualSupportSettings, format:
       : escapeXml(values[0] ?? "");
     svg = svg.replace(pattern, () => `${tag}${content}${match[2]}`);
   }
-  for (let i = 0; i < 3; i++) {
+  if (!hasText(svg, "headline-4")) {
+    svg = svg.replace(textPattern("headline-3"), (match) => `${match}${match.replace('id="headline-3"', 'id="headline-4"')}`);
+  }
+  for (let i = 0; i < 4; i++) {
     write(`headline-${i + 1}`, layout.lines[i] ? [layout.lines[i]] : [], [layout.baselines[i]], layout.fontSize, centerX);
   }
   // Reprendre les positions des libellés du template, sans modifier les flèches.
@@ -453,18 +469,25 @@ export function buildVisualSupportSvg(input: {
   const dimensions = VISUAL_SUPPORT_FORMATS[input.format];
   const isPokeFlyer = input.settings.templateId.startsWith("flyer-poke-");
   const isMealFlyer = input.settings.templateId === "flyer-repas-okado-g700-assombri";
-  const isGiftPoster = input.settings.templateId === "affiche-cadeau-v9";
+  const isEditorialPoster = input.settings.templateId === "affiche-botanique" || input.settings.templateId === "affiche-elegance";
+  const isGiftPoster = input.settings.templateId === "affiche-cadeau-v9" || isEditorialPoster;
   const isPlv = input.settings.templateId === "plv-personnalisable";
-  const headlineLines = isPlv ? [input.settings.headline] : isGiftPoster
-    ? wrapVisualSupportHeadline(input.settings.headline, input.format, input.settings.templateId).slice(0, 3)
+  const isTicketPoster = input.settings.templateId === "affiche-jeu-ticket";
+  const isBasicPoster = input.settings.templateId === "affiche-basique";
+  const headlineLines = isPlv || isBasicPoster ? [input.settings.headline] : isGiftPoster
+    ? wrapVisualSupportHeadline(input.settings.headline, input.format, input.settings.templateId).slice(0, input.settings.templateId === "affiche-cadeau-v9" || input.settings.templateId === "affiche-botanique" ? 4 : 3)
     : lines(input.settings.headline, isPokeFlyer || isMealFlyer ? 2 : 3);
   let svg = input.templateSvg.replace(
     /(<title\b[^>]*>)[\s\S]*?(<\/title>)/,
     (_match, opening: string, closing: string) => `${opening}${escapeXml(headlineLines.join(" ").toLocaleUpperCase("fr-FR"))}${closing}`,
   );
-  svg = setRootAttributes(svg, dimensions.width, dimensions.height, input.settings.primaryColor);
-  if (isGiftPoster) {
-    svg = setElementOpacity(svg, "photo", 0.65);
+  svg = setRootAttributes(svg, dimensions.width, dimensions.height, isBasicPoster ? "#171717" : input.settings.primaryColor);
+  if (isTicketPoster) {
+    svg = setElementFill(svg, "panneau", input.settings.secondaryColor);
+  } else if (isBasicPoster) {
+    svg = setElementFill(svg, "cadre-qr", input.settings.primaryColor, ["stroke"]);
+  } else if (isGiftPoster) {
+    if (!isEditorialPoster) svg = setElementOpacity(svg, "photo", 0.65);
   } else {
     svg = tintBackground(svg, input.settings.primaryColor, isPokeFlyer);
   }
@@ -472,13 +495,20 @@ export function buildVisualSupportSvg(input: {
     if (isPokeFlyer) svg = setPokeFlyerColors(svg, input.settings);
     svg = setPhoto(svg, input.backgroundImageDataUrl);
   }
-  if (isPlv) {
+  if (isPlv || isBasicPoster) {
     svg = setNaturalPlvText(svg, input.settings, input.format, input.plvMeasure ?? createPlvCanvasMeasure());
   } else {
     svg = setHeadline(svg, input.settings, input.format);
     svg = setLabels(svg, input.settings);
+    if (input.settings.templateId === "affiche-botanique") {
+      const bubbleLines = lines(input.settings.bubbleText ?? "De jolis\ncadeaux\nà gagner !", 3);
+      for (let index = 0; index < 3; index += 1) {
+        const id = `bubble-${index + 1}`;
+        svg = replaceAutoWrappedTextElement(svg, id, bubbleLines[index] ?? "", 695 + (index - (bubbleLines.length - 1) / 2) * 36, 32, 190);
+      }
+    }
   }
-  svg = setLogo(svg, input.logoDataUrl, input.logoText, 1.15);
+  if (!isTicketPoster) svg = setLogo(svg, input.logoDataUrl, input.logoText, 1.15 * 1.1);
   svg = setQrCode(svg, input.qrDataUrl, input.settings.templateId === "plv-personnalisable" ? 12 : 5);
   return svg;
 }

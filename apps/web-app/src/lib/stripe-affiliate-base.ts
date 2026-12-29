@@ -14,12 +14,14 @@ export class StripeAffiliateBaseReviewError extends Error {
 const review = (reason: AffiliateReviewReason): never => { throw new StripeAffiliateBaseReviewError(reason); };
 const integer = (n: unknown): n is number => typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
 
-export function eligibleAffiliatePrices(monthly: string, extra?: string): Set<string> {
+export function eligibleAffiliatePrices(monthly: string, extra?: string, multicurrency?: string): Set<string> {
   let additional: unknown = [];
   try { if (extra) additional = JSON.parse(extra); } catch { return review("affiliate_price_configuration"); }
-  if (!Array.isArray(additional) || ![monthly, ...additional].every(id => typeof id === "string" && /^price_[a-zA-Z0-9]+$/.test(id)))
+  if (!Array.isArray(additional)) return review("affiliate_price_configuration");
+  const prices = multicurrency ? [monthly, multicurrency, ...additional] : [monthly, ...additional];
+  if (!prices.every(id => typeof id === "string" && /^price_[a-zA-Z0-9]+$/.test(id)))
     return review("affiliate_price_configuration");
-  return new Set([monthly, ...additional]);
+  return new Set(prices);
 }
 
 // All amounts are Stripe minor units. Reconcile every line before accepting any eligible amount.
@@ -101,7 +103,11 @@ export async function stripeAffiliateBase(eventInvoice: Stripe.Invoice): Promise
   assertAffiliatePayment(invoice, payments);
   const lines: Stripe.InvoiceLineItem[] = [];
   for await (const line of stripe.invoices.listLineItems(invoice.id, {limit:100})) lines.push(line);
-  const allowed = eligibleAffiliatePrices(getStripeMonthlyPriceId(), process.env.STRIPE_AFFILIATE_ELIGIBLE_PRICES);
+  const allowed = eligibleAffiliatePrices(
+    getStripeMonthlyPriceId(),
+    process.env.STRIPE_AFFILIATE_ELIGIBLE_PRICES,
+    process.env.STRIPE_PRICE_ID_MONTHLY_MULTICURRENCY,
+  );
   const prices = new Map<string, Stripe.Price>();
   for (const line of lines) {
     const id = stripeId(line.pricing?.price_details?.price);

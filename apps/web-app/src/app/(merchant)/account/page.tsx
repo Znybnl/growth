@@ -7,6 +7,7 @@ import { getStripeBillingTarget } from "@/lib/merchant-user-billing";
 import { getSupabaseMerchantProfile, syncMerchantBillingFromStripeCustomerIdInSupabase } from "@/lib/merchant-account-repository";
 import { getMerchantBillingSummary } from "@/lib/billing";
 import { getMerchantRedemptionPinStates } from "@/lib/store";
+import { isStripeMulticurrencyEnabled } from "@/lib/stripe";
 
 type AccountPageProps = {
   searchParams?: Promise<{
@@ -56,6 +57,7 @@ async function AccountPageContent({ searchParams }: AccountPageProps) {
         locations={session.locations}
         redemptionPinStates={redemptionPinStates}
         billing={billing}
+        multicurrencyBilling={isStripeMulticurrencyEnabled()}
         paymentReturn={paymentReturn}
       />
     </div>

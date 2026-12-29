@@ -1,4 +1,4 @@
-import { MerchantWorkspaceRole } from "@/lib/types";
+import type { MerchantWorkspaceRole } from "@/lib/types";
 
 export function canAccessMerchantRole(
   role: MerchantWorkspaceRole | undefined,

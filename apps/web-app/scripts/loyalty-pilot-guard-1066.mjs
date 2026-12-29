@@ -1,0 +1,73 @@
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { randomUUID } from 'node:crypto';
+import { join, isAbsolute } from 'node:path';
+import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+const dir = process.env.P1051_PG_PACKAGE_DIR;
+if (!dir || !isAbsolute(dir) || process.platform !== 'win32') throw new Error('Absolute P1051_PG_PACKAGE_DIR and Windows required');
+const req = createRequire(join(dir, 'package.json'));
+const { default: EmbeddedPostgres } = await import(pathToFileURL(req.resolve('embedded-postgres')).href);
+const databaseDir = join(tmpdir(), 'okado-p1066-guard-' + randomUUID());
+const pg = new EmbeddedPostgres({ databaseDir, user: 'postgres', password: 'local-test', port: 56507, persistent: true });
+let db, other, observer, started = false;
+try {
+  await pg.initialise(); await pg.start(); started = true;
+  db = pg.getPgClient(); other = pg.getPgClient(); observer = pg.getPgClient(); await db.connect(); await other.connect(); await observer.connect();
+  await db.query(`create role anon; create role authenticated; create role service_role bypassrls;
+    create table public.merchant_workspaces(id text primary key);
+    create table public.merchants(id text primary key,workspace_id text not null references public.merchant_workspaces(id),location_status text not null default 'active');
+    create unique index on public.merchants(workspace_id,id);
+    create table public.customer_scopes(id uuid primary key,workspace_id text not null references public.merchant_workspaces(id),status text not null default 'active',unique(workspace_id,id));
+    create table public.customer_scope_locations(workspace_id text, scope_id uuid, location_id text, valid_from timestamptz, valid_until timestamptz);
+    insert into public.merchant_workspaces values ('wa'),('wb');
+    insert into public.merchants(id,workspace_id) values ('a','wa'),('b','wb');
+    insert into public.customer_scopes(id,workspace_id) values ('00000000-0000-4000-8000-000000000001','wa');
+    insert into public.customer_scope_locations values ('wa','00000000-0000-4000-8000-000000000001','a',now()-interval '1 day',null);`);
+  async function file(path) { return readFile(join(process.cwd(), path), 'utf8'); }
+  async function checks(path) { const result = await db.query(await file(path)); assert.ok(Object.values(result.rows[0]).every(Boolean), JSON.stringify(result.rows[0])); }
+  await checks('scripts/precheck-loyalty-pilot-1066.sql');
+  await db.query('alter default privileges in schema public grant all on tables to service_role');
+  await db.query(await file('supabase/migrations/20261225120000_loyalty_pilot_authorizations_1066.sql'));
+  await checks('scripts/check-loyalty-pilot-1066.sql');
+  const scope = '00000000-0000-4000-8000-000000000001';
+  await assert.rejects(db.query(`insert into public.loyalty_pilot_authorizations_1066(workspace_id,scope_id,location_id) values ('wa',$1,'b')`, [scope]), /foreign key/);
+  await db.query(await file('supabase/migrations/20261225121000_loyalty_pilot_guard_1066.sql'));
+  const allowed = (client, readOnly=false) => client.query(`select public.loyalty_pilot_site_allowed_1066('wa',$1,'a',$2) ok`, [scope,readOnly]);
+  assert.equal((await allowed(db)).rows[0].ok, false);
+  assert.equal((await allowed(db,true)).rows[0].ok, false);
+  await db.query(`insert into public.loyalty_pilot_authorizations_1066(workspace_id,scope_id,location_id) values ('wa',$1,'a')`, [scope]);
+  assert.equal((await db.query('select state from public.loyalty_pilot_authorizations_1066')).rows[0].state, 'suspended');
+  assert.equal((await allowed(db)).rows[0].ok, false);
+  assert.equal((await allowed(db,true)).rows[0].ok, true);
+  await db.query(`update public.loyalty_pilot_authorizations_1066 set state='active'`);
+  assert.equal((await allowed(db)).rows[0].ok, true);
+  assert.equal((await db.query(`select public.loyalty_pilot_site_allowed_1066('wb',$1,'b',false) ok`,[scope])).rows[0].ok, false);
+  const pid=(await other.query('select pg_backend_pid() pid')).rows[0].pid;
+  async function waitLock() { for(let i=0;i<100;i++) { if ((await observer.query('select wait_event_type from pg_stat_activity where pid=$1',[pid])).rows[0]?.wait_event_type==='Lock') return; await new Promise(resolve=>setTimeout(resolve,50)); } throw new Error('Lock not observed'); }
+  await db.query('begin'); await db.query(`update public.loyalty_pilot_authorizations_1066 set state='revoked'`);
+  let done=false; const blocked=allowed(other).then(r=>{done=true;return r});
+  await waitLock(); assert.equal(done,false); await db.query('commit'); assert.equal((await blocked).rows[0].ok,false);
+  await db.query(`update public.loyalty_pilot_authorizations_1066 set state='active'`);
+  await db.query('begin'); assert.equal((await allowed(db)).rows[0].ok,true);
+  done=false; const revoke=other.query(`update public.loyalty_pilot_authorizations_1066 set state='suspended'`).then(r=>{done=true;return r});
+  await waitLock(); assert.equal(done,false); await db.query('commit'); await revoke;
+  assert.equal((await allowed(db)).rows[0].ok,false); assert.equal((await allowed(db,true)).rows[0].ok,true);
+  await db.query(`update public.customer_scope_locations set valid_until=now()-interval '1 second'`);
+  assert.equal((await allowed(db,true)).rows[0].ok,false);
+  await db.query(await file('scripts/rollback-loyalty-pilot-guard-1066.sql'));
+  await db.query('set role service_role');
+  await assert.rejects(db.query('select * from public.loyalty_pilot_authorizations_1066'), /permission denied/);
+  await db.query('reset role');
+  await assert.rejects(db.query(await file('scripts/rollback-loyalty-pilot-1066.sql')), /Rollback refusé/);
+  await db.query('rollback');
+  await db.query('delete from public.loyalty_pilot_authorizations_1066');
+  await db.query(await file('scripts/rollback-loyalty-pilot-1066.sql'));
+  assert.equal((await db.query("select to_regclass('public.loyalty_pilot_authorizations_1066') is null as absent")).rows[0].absent, true);
+  console.log('Pilot guard primitive: isolated PostgreSQL ACL, isolation, suspension, concurrent revocation and rollback passed');
+} finally {
+  if (db) await db.end(); if (other) await other.end(); if (observer) await observer.end();
+  if (started) execFileSync(join(dir, 'node_modules', '@embedded-postgres', 'windows-x64', 'native', 'bin', 'pg_ctl.exe'), ['-D', databaseDir, '-m', 'fast', 'stop'], { stdio: 'ignore' });
+}

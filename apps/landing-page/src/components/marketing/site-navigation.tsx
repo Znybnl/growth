@@ -25,6 +25,7 @@ export function SiteHeader() {
           <div className="flex items-center gap-2 sm:gap-4 [&>a:last-of-type]:px-3 [&>a:last-of-type]:text-xs sm:[&>a:last-of-type]:px-5 sm:[&>a:last-of-type]:text-[15px]">
             <Link
               href={`${APP_URL}/connexion`}
+              data-header-login
               className="hidden text-sm font-semibold text-[#475569] md:inline-flex"
             >
               Connexion
@@ -57,6 +58,8 @@ const footerGroups = [
     links: [
       ["Instituts de beauté", "/instituts-beaute"],
       ["Restaurants", "/restaurants"],
+      ["Boutiques et commerces", "/boutiques-commerces"],
+      ["Fleuristes", "/fleuristes"],
       ["Agences de voyage", "/agences-voyages"],
       ["Guides pratiques", "/guides"],
       ["Blog marketing", "/blog"],
@@ -122,7 +125,8 @@ export function PricingReminder() {
     >
       <p>
         <strong className="text-[#0f172b]">
-          20 € HT / mois · 30 jours d’essai sans carte.
+          {process.env.NEXT_PUBLIC_STRIPE_MULTICURRENCY_ENABLED === "true" ? "" : "20 € HT / mois · "}
+          30 jours d’essai sans carte.
         </strong>
         <span className="mt-1 block">
           Sans engagement. Les lots sont choisis et financés par votre

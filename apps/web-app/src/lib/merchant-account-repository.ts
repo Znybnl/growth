@@ -20,6 +20,7 @@ import {
   MerchantUser,
 } from "@/lib/types";
 import { getMerchantBillingSummary } from "@/lib/billing";
+import { getVerifiedTeamMerchantUserId } from "@/lib/team-identity-server";
 import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
 import Stripe from "stripe";
 import { defaultMerchantLogoText, resolveMerchantLogoText } from "@/lib/merchant-logo-text";
@@ -547,10 +548,9 @@ export async function resolveMerchantSessionFromAuthUser(
   authUser: Pick<SupabaseAuthUser, "id" | "email" | "app_metadata" | "user_metadata">,
   activeLocationId?: string,
 ) {
-  const merchantUserId =
-    typeof authUser.app_metadata?.merchant_user_id === "string"
-      ? authUser.app_metadata.merchant_user_id
-      : null;
+  const merchantUserId = typeof authUser.app_metadata?.merchant_user_id === "string"
+    ? authUser.app_metadata.merchant_user_id
+    : process.env.OKADO_TEAMS_ENABLED === "true" ? await getVerifiedTeamMerchantUserId(authUser).catch(() => null) : null;
   // These reads share only a verified Auth metadata ID and are independent.
   const [initialUser, initialMembership] = await Promise.all([
     merchantUserId ? readSessionUser("id", merchantUserId) : null,

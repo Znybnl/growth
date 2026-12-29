@@ -7,27 +7,31 @@ export type InkMetrics = { width: number; ascent: number; descent: number };
 export type Measure = (text: string, size: number) => InkMetrics;
 export type Layout = { lines: string[]; fontSize: number; baselines: number[]; tooSmall: boolean };
 
-/** Le découpage conserve tous les mots. Un mot isolé trop long impose une réduction.
- * Les retours manuels sont traités comme des espaces : un seul champ, wrapping automatique. */
+/** Le découpage conserve les retours manuels et adapte les paragraphes à la largeur. */
 export function layoutPlvText(value: string, measure: Measure, opts: {
   width: number; centerY: number; nominalSize: number; maxLines: number;
   lineHeight?: number; minReadableSize?: number;
 }): Layout {
   const {width, centerY, nominalSize, maxLines, lineHeight = PLV_LINE_HEIGHT, minReadableSize = 60} = opts;
-  const words = value.trim().toLocaleUpperCase('fr-FR').split(/\s+/u).filter(Boolean);
-  if (!words.length) return {lines: [], fontSize: nominalSize, baselines: [], tooSmall: false};
+  let paragraphs = value.replaceAll('\r', '').toLocaleUpperCase('fr-FR').split('\n').map(line => line.trim().split(/\s+/u).filter(Boolean)).filter(words => words.length);
+  if (!paragraphs.length) return {lines: [], fontSize: nominalSize, baselines: [], tooSmall: false};
   function wrap(size: number): string[] | null {
     const result: string[] = [];
-    let line = '';
-    for (const word of words) {
-      if (measure(word, size).width > width) return null;
-      const candidate = line ? `${line} ${word}` : word;
-      if (measure(candidate, size).width <= width) line = candidate;
-      else { result.push(line); line = word; if (result.length >= maxLines) return null; }
+    for (const words of paragraphs) {
+      let line = '';
+      for (const word of words) {
+        if (measure(word, size).width > width) return null;
+        const candidate = line ? `${line} ${word}` : word;
+        if (measure(candidate, size).width <= width) line = candidate;
+        else { result.push(line); line = word; if (result.length >= maxLines) return null; }
+      }
+      if (line) result.push(line);
+      if (result.length > maxLines) return null;
     }
-    if (line) result.push(line);
     return result.length <= maxLines ? result : null;
   }
+  // Un texte temporairement invalide ne doit jamais faire planter l’aperçu.
+  if (paragraphs.length > maxLines) paragraphs = [paragraphs.flat()];
   let size = nominalSize, lines = wrap(size);
   if (!lines) {
     // Recherche de la plus grande taille compatible. Pas de taille réduite si la taille nominale tient.
@@ -37,9 +41,9 @@ export function layoutPlvText(value: string, measure: Measure, opts: {
       if (wrap(middle)) low = middle; else high = middle;
     }
     size = Math.floor(low * 10) / 10;
-    if (size <= 0) throw new RangeError('Titre trop long pour être rendu.');
-    lines = wrap(size);
-    if (!lines) throw new Error('Mesure typographique incohérente.');
+    // Une mesure impossible ne doit pas interrompre le rendu de l'éditeur.
+    lines = size > 0 ? wrap(size) : null;
+    if (!lines) return {lines: [], fontSize: nominalSize, baselines: [], tooSmall: true};
   }
   const metrics = lines.map(line => measure(line, size));
   const offsets = [0];
@@ -81,9 +85,13 @@ export function applyPlvHeadline(svg: SVGSVGElement, headline: string, measure: 
   const square = Math.abs(vb.width - vb.height) < 1;
   const margin = options.margin ?? PLV_MARGIN;
   if (margin < 0 || margin * 2 >= vb.width) throw new RangeError('Marge latérale invalide');
-  const layout = layoutPlvText(headline, measure, {width: vb.width - 2 * margin, centerY: options.centerY ?? vb.y + (square ? 300 : 480) * vb.width / 1024, nominalSize: options.nominalSize ?? (square ? 96 : 125), maxLines: 3, lineHeight: options.lineHeight ?? PLV_LINE_HEIGHT});
-  for (let i = 0; i < 3; i++) {
-    const node = svg.querySelector<SVGTextElement>(`[id="headline-${i + 1}"]`);
+  const layout = layoutPlvText(headline, measure, {width: vb.width - 2 * margin, centerY: options.centerY ?? vb.y + (square ? 300 : 480) * vb.width / 1024, nominalSize: options.nominalSize ?? (square ? 96 : 125), maxLines: 4, lineHeight: options.lineHeight ?? PLV_LINE_HEIGHT});
+  for (let i = 0; i < 4; i++) {
+    let node = svg.querySelector<SVGTextElement>(`[id="headline-${i + 1}"]`);
+    if (!node && i === 3) {
+      const previous = svg.querySelector<SVGTextElement>('[id="headline-3"]');
+      if (previous) { node = previous.cloneNode(true) as SVGTextElement; node.id = 'headline-4'; previous.after(node); }
+    }
     if (!node) throw new Error(`headline-${i + 1} manquant`);
     node.removeAttribute('textLength'); node.removeAttribute('lengthAdjust');
     node.setAttribute('x', String(vb.x + vb.width / 2));

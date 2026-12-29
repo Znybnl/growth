@@ -10,6 +10,198 @@ permissions:
   contents: read
 
 jobs:
+  loyalty-concurrency:
+    name: Verify loyalty concurrency on PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: synthetic-only
+          POSTGRES_DB: okado_loyalty_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d okado_loyalty_ci"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Test two independent sessions on an empty synthetic database
+        run: node apps/web-app/scripts/loyalty-concurrency-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent wallet issuance
+        run: node apps/web-app/scripts/wallet-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent wallet issuance operation
+        run: |
+          createdb okado_wallet_issue_ci
+          PGDATABASE=okado_wallet_issue_ci node apps/web-app/scripts/wallet-issue-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent wallet resolution
+        run: |
+          createdb okado_wallet_resolve_ci
+          PGDATABASE=okado_wallet_resolve_ci node apps/web-app/scripts/wallet-resolve-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent wallet revocation and reissuance
+        run: |
+          createdb okado_wallet_revoke_ci
+          PGDATABASE=okado_wallet_revoke_ci node apps/web-app/scripts/wallet-revoke-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test Google Wallet concurrent replacement and revocation
+        run: |
+          createdb okado_google_wallet_ci
+          PGDATABASE=okado_google_wallet_ci node apps/web-app/scripts/google-wallet-concurrency-1077-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent wallet synchronization leases
+        run: |
+          createdb okado_wallet_sync_ci
+          PGDATABASE=okado_wallet_sync_ci node apps/web-app/scripts/wallet-sync-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test Google Wallet encrypted material concurrency
+        run: |
+          createdb okado_google_material_ci
+          PGDATABASE=okado_google_material_ci node apps/web-app/scripts/google-wallet-material-concurrency-1077-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent Wallet reconciliation
+        run: |
+          createdb okado_wallet_schedule_ci
+          PGDATABASE=okado_wallet_schedule_ci node apps/web-app/scripts/wallet-schedule-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test loyalty checkout transactions and post-response wake-up
+        run: |
+          createdb okado_loyalty_checkout_ci
+          PGDATABASE=okado_loyalty_checkout_ci node apps/web-app/scripts/loyalty-checkout-api-concurrency-1062.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent wallet checkout
+        run: |
+          createdb okado_wallet_checkout_ci
+          PGDATABASE=okado_wallet_checkout_ci node apps/web-app/scripts/wallet-checkout-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test Google checkout validator on PostgreSQL
+        run: |
+          createdb okado_google_checkout_ci
+          PGDATABASE=okado_google_checkout_ci node --experimental-strip-types --import ./apps/web-app/scripts/ts-alias-loader.mjs apps/web-app/scripts/google-wallet-checkout-postgres-1077-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent Google Wallet customer issuance
+        run: |
+          createdb okado_google_customer_ci
+          PGDATABASE=okado_google_customer_ci node apps/web-app/scripts/google-wallet-customer-concurrency-1077-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test concurrent Apple Wallet reference issuance
+        run: |
+          createdb okado_apple_wallet_ci
+          PGDATABASE=okado_apple_wallet_ci node apps/web-app/scripts/apple-wallet-material-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test Apple Wallet registration and revocation concurrency
+        run: |
+          createdb okado_apple_updates_ci
+          PGDATABASE=okado_apple_updates_ci node apps/web-app/scripts/apple-wallet-updates-concurrency-1076-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
+      - name: Test P1-13 transactions on independent PostgreSQL connections
+        run: |
+          createdb okado_loyalty_ci_p113
+          PGDATABASE=okado_loyalty_ci_p113 node apps/web-app/scripts/loyalty-program-transition-1066.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_LOYALTY_CI: "true"
   visual-1280:
     name: Visual checks at 1280px
     runs-on: ubuntu-24.04
@@ -28,6 +220,21 @@ jobs:
         env:
           NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
           NEXT_PUBLIC_POSTHOG_ENABLED: "true"
+      - name: Verify synthetic loyalty identity interface
+        run: npx playwright test e2e/loyalty-identity.spec.ts e2e/loyalty-card-1058.spec.ts --project=chromium
+        working-directory: apps/web-app
+        env:
+          OKADO_LOYALTY_E2E: "true"
+          OKADO_LOYALTY_ENABLED: "true"
+          OKADO_LOYALTY_SIMULATE_EMAIL: "true"
+          OKADO_LOYALTY_CODE_SECRET: synthetic-code-key-not-for-production-0001
+          OKADO_LOYALTY_TEST_MAILBOX_KEY: synthetic-mailbox-key-not-for-production-0001
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:65432
+          SUPABASE_SERVICE_ROLE_KEY: synthetic-service-role-only
+          NODE_OPTIONS: --require ./scripts/loyalty-visual-supabase.cjs
+      - name: Verify loyalty statistics on mobile and tablet
+        run: npx playwright test e2e/loyalty-statistics-1063.spec.ts --project=chromium --grep-invert @visual-1280
+        working-directory: apps/web-app
       - name: Verify mobile filters and separate preview windows
         run: npx playwright test e2e/mobile-ux.spec.ts e2e/wizard-mobile-navigation.spec.ts e2e/campaign-list-mobile-pagination.spec.ts --grep-invert @visual-1280 --output=test-results/mobile-ux
         working-directory: apps/web-app
@@ -133,10 +340,59 @@ jobs:
         run: npm run test:onboarding-tracking -w @okado/web-app
       - name: Test historical personal data lifecycle in isolated PostgreSQL
         run: npm run test:data-lifecycle -w @okado/web-app
+      - name: Test loyalty identity routes, storage and isolation
+        run: npm run test:loyalty-identity -w @okado/web-app
+      - name: Test Google Wallet synthetic components
+        run: npm run test:google-wallet -w @okado/web-app
+      - name: Test loyalty card reads, isolation and identity association
+        run: npm run test:loyalty-card -w @okado/web-app
+      - name: Test wallet projection
+        run: node --experimental-strip-types --test apps/web-app/src/lib/wallet-pass-projection.test.mjs
+      - name: Test wallet association constraints
+        run: node --test apps/web-app/src/lib/wallet-cards-sql.test.mjs
+      - name: Test loyalty pilot routes, transaction boundaries and restore evidence
+        run: node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/loyalty-checkout-routes-1062.test.mjs src/lib/loyalty-checkout-page-1062.test.mjs src/lib/loyalty-pilot-admin-route.test.mjs src/lib/loyalty-program-transition-1066.test.mjs src/lib/loyalty-restore-evidence-1066.test.mjs
+        working-directory: apps/web-app
+      - name: Test authorized wallet issuance
+        run: node --test apps/web-app/src/lib/wallet-issue-1076.test.mjs
+      - name: Test authorized wallet resolution
+        run: node --test apps/web-app/src/lib/wallet-resolve-1076.test.mjs
+      - name: Test wallet revocation and reissuance
+        run: node --test apps/web-app/src/lib/wallet-revoke-1076.test.mjs
+      - name: Test wallet synchronization
+        run: node --experimental-strip-types --test apps/web-app/src/lib/wallet-sync-1076.test.mjs apps/web-app/src/lib/wallet-sync-worker.test.mjs apps/web-app/src/lib/apple-wallet-sync.test.mjs apps/web-app/src/lib/apple-wallet-sync-server.test.mjs apps/web-app/src/lib/apple-wallet-apns.test.mjs apps/web-app/src/lib/apple-wallet-service-auth.test.mjs
+      - name: Test Wallet scheduler and durable reconciliation
+        run: node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/wallet-sync-scheduler.test.mjs src/lib/wallet-schedule-sql.test.mjs
+        working-directory: apps/web-app
+      - name: Test wallet checkout context
+        run: node --test apps/web-app/src/lib/wallet-checkout-1076.test.mjs
+      - name: Test synthetic Apple Wallet pass signing
+        run: node --experimental-strip-types --test apps/web-app/src/lib/apple-wallet-pass.test.mjs
+      - name: Test Apple Wallet reference protection and storage
+        run: node --experimental-strip-types --test apps/web-app/src/lib/apple-wallet-reference.test.mjs apps/web-app/src/lib/apple-wallet-material-sql.test.mjs apps/web-app/src/lib/apple-wallet-route.test.mjs
+      - name: Test Apple Wallet update service and protected device registration
+        run: node --experimental-strip-types --test apps/web-app/src/lib/apple-wallet-service-auth.test.mjs apps/web-app/src/lib/apple-wallet-updates-sql.test.mjs apps/web-app/src/lib/apple-wallet-updates.test.mjs
+      - name: Test wallet registry projection
+        run: node --test apps/web-app/src/lib/wallet-registry-projection-sql.test.mjs
       - name: Test customer scope isolation and migration
         run: npm run test:customer-scope-sql -w @okado/web-app
       - name: Test CRM contacts SQL
         run: npm run test:crm-contacts-sql -w @okado/web-app
+      - name: Test loyalty ledger and isolation
+        run: node --test src/lib/loyalty-1051.test.mjs
+        working-directory: apps/web-app
+      - name: Test merchant Contacts
+        run: npm run test:contacts -w @okado/web-app
+      - name: Test merchant loyalty configuration and registry integration
+        run: npm run test:loyalty-configuration -w @okado/web-app
+      - name: Test loyalty statistics, access and redemption integration
+        run: node --experimental-strip-types --import ./scripts/ts-alias-loader.mjs --test src/lib/loyalty-statistics-sql.test.mjs src/lib/loyalty-statistics-cycles-sql.test.mjs src/lib/loyalty-access-server.test.mjs
+        working-directory: apps/web-app
+      - name: Test team access and invitations
+        run: |
+          npm run test:team-policy -w @okado/web-app
+          npm run test:team-invitations-sql -w @okado/web-app
+          npm run test:team-access-server -w @okado/web-app
       - name: Test CRM consent SQL
         run: npm run test:crm-consent-sql -w @okado/web-app
       - name: Test CRM history simulation
@@ -155,6 +411,8 @@ jobs:
         run: npm run test:poster-defaults -w @okado/web-app
       - name: Test poster subtitle layout and centered Botanical QR
         run: npm run test:poster-composition -w @okado/web-app
+      - name: Test visual support settings and rendering
+        run: npm run test:visual-supports -w @okado/web-app
       - name: Test merchant gain notifications and RLS
         run: npm run test:gain-notifications -w @okado/web-app
       - name: Test merchant contact delivery and reply address
@@ -235,17 +493,24 @@ jobs:
         env:
           NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
           NEXT_PUBLIC_POSTHOG_ENABLED: "true"
+          NEXT_PUBLIC_STRIPE_MULTICURRENCY_ENABLED: "true"
       - name: Install landing browser
         run: npx playwright install chromium
+      - name: Verify the three billing markets on the pricing page
+        working-directory: apps/landing-page
+        run: npx playwright test e2e/billing-market.spec.ts --project=desktop
       - name: Test production draft exclusion
         working-directory: apps/landing-page
         run: npx playwright test e2e/blog-drafts-production.spec.ts --project=desktop
       - name: Verify deferred loading, demo and consent
         working-directory: apps/landing-page
         run: npx playwright test e2e/mobile-performance.spec.ts e2e/landing-demo.spec.ts e2e/multisector-demo.spec.ts e2e/analytics-consent.spec.ts --project=desktop --project=mobile
+      - name: Verify featured model analytics
+        working-directory: apps/landing-page
+        run: npx playwright test e2e/landing-conversion.spec.ts --project=desktop --grep "telemetrie eventail|les choix multisectoriels et le ticket"
       - name: Verify landing chapters and scoped axe audits
         working-directory: apps/landing-page
-        run: npx playwright test e2e/homepage-da02-da03.spec.ts e2e/homepage-da04-da05.spec.ts e2e/da-08-da-09.spec.ts e2e/homepage-final.spec.ts --project=desktop
+        run: npx playwright test e2e/homepage-da02-da03.spec.ts e2e/homepage-da04-da05.spec.ts e2e/da-08-da-09.spec.ts e2e/homepage-final.spec.ts e2e/homepage-refonte-1080.spec.ts e2e/homepage-scroll-reveal.spec.ts --project=desktop
       - name: Verify operational privacy notice at desktop and mobile widths
         working-directory: apps/landing-page
         run: npx playwright test e2e/operational-privacy.spec.ts --project=desktop

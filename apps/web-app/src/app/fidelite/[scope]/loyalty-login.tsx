@@ -1,0 +1,192 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import Image from "next/image";
+import { selectedGoogleWalletProgram } from "@/lib/google-wallet-selection";
+
+type Card = { reconnect: boolean; commerce?: string; appleWalletBadge?: string; appleWalletPrograms?: { id: string; name: string }[]; googleWalletBadge?: string; googleWalletPrograms?: { id: string; name: string }[]; programs: { active: boolean; threshold: number; stamps: number; reward: string; conditions: string; locations: string[]; rewards: { terms: { reward?: string; conditions?: string }; awardedAt: string; status?: "used" | "available"; usedAt?: string | null }[] }[] };
+
+export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string; checkoutEnabled?: boolean }) {
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [challenge, setChallenge] = useState("");
+  const [authenticated, setAuthenticated] = useState(false);
+  const [card, setCard] = useState<Card | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [presenting, setPresenting] = useState(false);
+  const [qr, setQr] = useState("");
+  const [qrError, setQrError] = useState("");
+  const [qrAttempt, setQrAttempt] = useState(0);
+  const [appleProgram, setAppleProgram] = useState("");
+  const [appleBusy, setAppleBusy] = useState(false);
+  const [appleError, setAppleError] = useState("");
+  const [googleProgram, setGoogleProgram] = useState("");
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleError, setGoogleError] = useState("");
+  const [googleView, setGoogleView] = useState<{scope:string;programId:string;url:string}|null>(null);
+  const googleOptions=card?.googleWalletPrograms || [];
+  const selectedGoogleProgram=selectedGoogleWalletProgram(googleOptions,googleProgram);
+  useEffect(() => { fetch(`/api/loyalty/identity?scope=${encodeURIComponent(scope)}`, { cache: "no-store" }).then(r => r.json()).then(data => setAuthenticated(data.authenticated === true)).catch(() => setMessage("Service momentanément indisponible.")); }, [scope]);
+  useEffect(() => {
+    if (!authenticated) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    function refreshCard() { void fetch(`/api/loyalty/card?scope=${encodeURIComponent(scope)}`, { cache: "no-store" }).then(async r => {
+      if (r.status === 401) { if (active) { setGoogleView(null); setCard(null); setAuthenticated(false); setMessage("Votre session a expiré. Connectez-vous à nouveau."); } return null; }
+      if (!r.ok) throw new Error();
+      return r.json();
+    }).then(data => { if (active && data) setCard(data); }).catch(() => { if (active) setMessage("Carte momentanément indisponible."); }).finally(() => {
+      if (active && checkoutEnabled) timer = setTimeout(refreshCard, 15_000);
+    }); }
+    refreshCard();
+    return () => { active = false; if (timer) clearTimeout(timer); };
+  }, [scope, authenticated, checkoutEnabled]);
+  useEffect(() => {
+    if(!authenticated || !selectedGoogleProgram || !card?.googleWalletBadge || card.reconnect) return;
+    let active=true, controller:AbortController|undefined;
+    function refreshStatus() {
+      controller?.abort();controller=new AbortController(); const current=controller;
+      void fetch("/api/loyalty/google-wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"status",scope,programId:selectedGoogleProgram}),cache:"no-store",signal:current.signal})
+       .then(async response=>response.ok?response.json():null).then((data:unknown)=>{
+        if(!active || current.signal.aborted) return;
+        if(data && typeof data==="object" && "url" in data && typeof data.url==="string") {
+         try {const url=new URL(data.url);if(url.origin==="https://pay.google.com" && /^\/gp\/v\/object\/\d+\.[0-9a-f]{64}$/.test(url.pathname) && !url.search && !url.hash) {setGoogleView({scope,programId:selectedGoogleProgram,url:url.href});return;}} catch { /* Keep the add button available. */ }
+        }
+        setGoogleView(null);
+       }).catch(()=>{if(active && !current.signal.aborted)setGoogleView(null);});
+    }
+    function onVisible(){if(document.visibilityState==="visible") refreshStatus();}
+    refreshStatus();document.addEventListener("visibilitychange",onVisible);
+    return ()=>{active=false;controller?.abort();document.removeEventListener("visibilitychange",onVisible);};
+  },[authenticated,scope,selectedGoogleProgram,card?.googleWalletBadge,card?.reconnect]);
+  useEffect(() => {
+    if (!authenticated || !checkoutEnabled || !presenting) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let expiresAt = 0;
+    let inFlight = false;
+    async function refreshPresentation() {
+      if (inFlight) return;
+      inFlight = true;
+      setQr("");
+      try {
+        const response = await fetch("/api/loyalty/presentation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scope }), cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (!active) return;
+        if (typeof data.qr !== "string" || !data.qr.startsWith("data:image/png;base64,") || typeof data.validForSeconds !== "number") throw new Error();
+        setQr(data.qr); setQrError("");
+        expiresAt = Date.now() + data.validForSeconds * 1000;
+        timer = setTimeout(refreshPresentation, Math.max(1, Math.min(100, data.validForSeconds - 5)) * 1000);
+      } catch {
+        if (active) { setQr(""); setQrError("Code indisponible. Réessayez dans un instant."); }
+      } finally { inFlight = false; }
+    }
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible" && expiresAt && Date.now() >= expiresAt - 10_000) {
+        if (timer) clearTimeout(timer);
+        void refreshPresentation();
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    void refreshPresentation();
+    return () => { active = false; if (timer) clearTimeout(timer); document.removeEventListener("visibilitychange", onVisibilityChange); };
+  }, [scope, authenticated, checkoutEnabled, presenting, qrAttempt]);
+  async function send(action: string) {
+    setBusy(true); setMessage("");
+    try {
+      const res = await fetch("/api/loyalty/identity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, scope, email, code, challengeId: challenge }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Service momentanément indisponible.");
+      if (action === "request") { setChallenge(data.challengeId); setCode(""); setMessage("Si cette adresse est éligible, un code lui a été envoyé. Il est valable 10 minutes."); }
+      if (action === "verify") { setAuthenticated(true); setCode(""); setMessage("Votre adresse est vérifiée."); }
+      if (action === "logout") { setPresenting(false); setQr(""); setQrError(""); setAppleError(""); setAppleProgram(""); setGoogleError(""); setGoogleProgram(""); setGoogleView(null); setCard(null); setAuthenticated(false); setChallenge(""); setCode(""); setMessage("Vous êtes déconnecté."); }
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Service momentanément indisponible."); }
+    finally { setBusy(false); }
+  }
+  function submit(e: FormEvent) { e.preventDefault(); void send(challenge ? "verify" : "request"); }
+  async function addAppleWallet() {
+    const options=card?.appleWalletPrograms || [];
+    const programId=options.length===1 ? options[0].id : appleProgram;
+    if (!programId || appleBusy) return;
+    setAppleBusy(true); setAppleError("");
+    try {
+      const response=await fetch("/api/loyalty/apple-wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scope,programId}),cache:"no-store"});
+      if (!response.ok || !response.headers.get("content-type")?.startsWith("application/vnd.apple.pkpass")) throw new Error();
+      const url=URL.createObjectURL(await response.blob());
+      const link=document.createElement("a"); link.href=url; link.download="carte-fidelite.pkpass"; document.body.append(link); link.click(); link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(url),60_000);
+    } catch { setAppleError("Carte Apple Wallet indisponible. Réessayez ou utilisez votre carte web."); }
+    finally { setAppleBusy(false); }
+  }
+  async function addGoogleWallet() {
+    const options=card?.googleWalletPrograms || [];
+    const programId=selectedGoogleWalletProgram(options,googleProgram);
+    if (!programId || googleBusy) return;
+    setGoogleBusy(true); setGoogleError("");
+    try {
+      const response=await fetch("/api/loyalty/google-wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scope,programId}),cache:"no-store"});
+      if(!response.ok) throw new Error();
+      const data:unknown=await response.json();
+      if(!data || typeof data!=="object" || !("url" in data) || typeof data.url!=="string") throw new Error();
+      const url=new URL(data.url); if(url.origin!=="https://pay.google.com" || !url.pathname.startsWith("/gp/v/save/")) throw new Error();
+      window.location.assign(url.href);
+    } catch {setGoogleError("Carte Google Wallet indisponible. Réessayez ou utilisez votre carte web.");}
+    finally {setGoogleBusy(false);}
+  }
+  const input = "mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-200";
+  return <main className="flex min-h-screen items-center justify-center bg-[#f7f5ff] px-4 py-10 text-slate-900"><section className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl shadow-violet-100 sm:p-10">
+    <div className="mb-8 text-xl font-black tracking-tight text-violet-700">okado<span className="text-orange-500">.</span></div>
+    <p className="mb-2 text-sm font-bold uppercase tracking-widest text-violet-700">Fidélité</p>
+    <h1 className="text-3xl font-bold tracking-tight">{authenticated ? "Votre carte de fidélité" : "Retrouvez vos avantages"}</h1>
+    <p className="mt-3 text-sm leading-6 text-slate-600">{authenticated ? "Présentez cette page à votre commerçant lors de votre visite." : "Connectez-vous avec votre adresse e-mail, sans mot de passe."}</p>
+    {authenticated ? <>
+      {!card && !message && <p className="mt-6 text-sm text-slate-600">Chargement de votre carte…</p>}
+      {card?.commerce && <p className="mt-5 text-lg font-bold">{card.commerce}</p>}
+      {checkoutEnabled && card && !card.reconnect && <section className="mt-6 rounded-2xl border border-violet-100 p-4 text-center" aria-label="Code de présentation en caisse">
+        <p className="text-sm font-semibold">Présentez votre code au personnel</p>
+        {!presenting ? <button type="button" className="mt-3 rounded-xl bg-violet-700 px-5 py-3 font-semibold text-white" onClick={() => setPresenting(true)}>Afficher mon code</button> : <>
+          {qr ? <Image className="mx-auto mt-3" src={qr} alt="Code de fidélité à présenter en caisse" width={224} height={224} unoptimized /> : <p className="mt-3 text-sm text-slate-600">{qrError || "Chargement du code…"}</p>}
+          {qrError && <button type="button" className="mt-3 text-sm font-semibold text-violet-700 underline" onClick={() => setQrAttempt(value => value + 1)}>Réessayer</button>}
+          <button type="button" className="mt-3 block w-full text-sm font-semibold text-violet-700 underline" onClick={() => { setPresenting(false); setQr(""); setQrError(""); }}>Masquer le code</button>
+        </>}
+      </section>}
+      {card?.reconnect && <p className="mt-6 text-sm text-slate-700">Pour retrouver votre carte, déconnectez-vous puis vérifiez à nouveau votre adresse.</p>}
+      {card && !card.reconnect && !!card.appleWalletBadge && !!card.appleWalletPrograms?.length && <section className="mt-6" aria-label="Apple Wallet">
+        {card.appleWalletPrograms.length>1 && <label className="mb-3 block text-sm font-semibold">Choisissez votre programme<select className={input} value={appleProgram} onChange={event=>setAppleProgram(event.target.value)}><option value="">Sélectionner</option>{card.appleWalletPrograms.map(program=><option key={program.id} value={program.id}>{program.name}</option>)}</select></label>}
+        <button type="button" disabled={appleBusy || (card.appleWalletPrograms.length>1 && !appleProgram)} onClick={()=>void addAppleWallet()} aria-label="Ajouter à Apple Wallet" className="block">
+          <Image src={card.appleWalletBadge} alt="" width={190} height={60} unoptimized className="h-auto w-[190px] max-w-full" />
+        </button>
+        {appleBusy && <p role="status" className="mt-2 text-sm text-slate-600">Préparation de votre carte…</p>}
+        <p className="mt-2 text-xs leading-5 text-slate-600">Pour ajouter la carte, ouvrez cette page sur votre iPhone ou Mac.</p>
+        {appleError && <p role="alert" className="mt-3 rounded-xl bg-violet-50 p-3 text-sm text-slate-700">{appleError}</p>}
+      </section>}
+      {card && !card.reconnect && !!card.googleWalletBadge && !!card.googleWalletPrograms?.length && <section className="mt-6" aria-label="Google Wallet">
+        {card.googleWalletPrograms.length>1 && <label className="mb-3 block text-sm font-semibold">Choisissez votre programme<select className={input} value={googleProgram} onChange={event=>setGoogleProgram(event.target.value)}><option value="">Sélectionner</option>{card.googleWalletPrograms.map(program=><option key={program.id} value={program.id}>{program.name}</option>)}</select></label>}
+        {googleView?.scope===scope && googleView.programId===selectedGoogleProgram && <a href={googleView.url} aria-label="Voir dans Google Wallet" className="mb-3 block w-fit"><Image src="/google-wallet-voir-fr.svg" alt="" width={199} height={55} unoptimized style={{width:190,height:"auto",maxWidth:"100%"}} /></a>}
+        <button type="button" disabled={googleBusy || !selectedGoogleProgram} onClick={()=>void addGoogleWallet()} aria-label="Ajouter à Google Wallet" className="block"><Image src={card.googleWalletBadge} alt="" width={190} height={60} unoptimized className="h-auto w-[190px] max-w-full" /></button>
+        {googleView?.scope===scope && googleView.programId===selectedGoogleProgram && <p className="mt-2 text-xs leading-5 text-slate-600">Carte introuvable ? Vérifiez votre compte Google ou ajoutez-la à nouveau.</p>}
+        {googleBusy && <p role="status" className="mt-2 text-sm text-slate-600">Préparation de votre carte…</p>}
+        {googleError && <p role="alert" className="mt-3 rounded-xl bg-violet-50 p-3 text-sm text-slate-700">{googleError}</p>}
+      </section>}
+      {card && !card.reconnect && card.programs.length === 0 && <p className="mt-6 text-sm text-slate-700">Aucun programme de fidélité disponible pour le moment.</p>}
+      {card?.programs.map((program, index) => <section key={index} className="mt-6 rounded-2xl bg-violet-50 p-5">
+        <h2 className="text-lg font-bold">{program.locations.join(" · ") || "Programme de fidélité"}</h2>
+        {!program.active && <p className="mt-2 text-sm text-slate-600">Programme indisponible pour de nouvelles opérations.</p>}
+        <p className="mt-4 font-semibold">{program.stamps} / {program.threshold} tampons</p>
+        <div className="mt-3 flex flex-wrap gap-2" aria-hidden="true">{Array.from({ length: program.threshold }, (_, i) => <span key={i} className={`h-7 w-7 rounded-full border-2 ${i < program.stamps ? "border-violet-700 bg-violet-700" : "border-violet-300 bg-white"}`} />)}</div>
+        <p className="mt-4 text-sm">Encore {Math.max(0, program.threshold - program.stamps)} tampon(s) pour votre récompense.</p>
+        <p className="mt-3 font-semibold">{program.reward}</p>
+        {program.conditions && <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{program.conditions}</p>}
+        {program.rewards.length > 0 && <><h3 className="mt-6 font-bold">Récompenses acquises</h3><ul className="mt-2 space-y-3">{program.rewards.map((reward, i) => <li key={i} className="rounded-xl bg-white p-3 text-sm"><strong>{reward.terms.reward || "Récompense acquise"}</strong>{reward.terms.conditions && <p className="mt-1 whitespace-pre-wrap text-slate-600">{reward.terms.conditions}</p>}<p className="mt-1 text-slate-500">Acquise le {new Date(reward.awardedAt).toLocaleDateString("fr-FR")}</p>{reward.status && <p className="mt-1 font-semibold">{reward.status === "used" ? "Récompense utilisée" : "Récompense disponible"}</p>}</li>)}</ul></>}
+      </section>)}
+      <button disabled={busy} onClick={() => void send("logout")} className="mt-8 w-full rounded-xl border border-violet-700 px-4 py-3 font-semibold text-violet-700 disabled:opacity-50">Se déconnecter</button>
+    </> : <form onSubmit={submit} className="mt-8 space-y-5">
+      <label className="block text-sm font-semibold">Adresse e-mail<input className={input} type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} disabled={busy || !!challenge} placeholder="vous@exemple.test" /></label>
+      {challenge && <label className="block text-sm font-semibold">Code à 6 chiffres<input className={input} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} disabled={busy} /></label>}
+      <button disabled={busy} className="w-full rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800 disabled:opacity-50">{busy ? "Patientez…" : challenge ? "Vérifier mon code" : "Recevoir mon code"}</button>
+      {challenge && <div className="flex flex-wrap justify-between gap-3 text-sm"><button type="button" disabled={busy} className="font-semibold text-violet-700 underline" onClick={() => void send("request")}>Renvoyer le code</button><button type="button" disabled={busy} className="text-slate-600 underline" onClick={() => { setChallenge(""); setMessage(""); }}>Modifier l’adresse</button></div>}
+    </form>}
+    {message && <p role="status" aria-live="polite" className="mt-5 rounded-xl bg-violet-50 p-4 text-sm leading-6 text-slate-700">{message}</p>}
+  </section></main>;
+}

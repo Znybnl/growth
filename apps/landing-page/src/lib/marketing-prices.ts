@@ -1,2 +1,4 @@
-export const franceMonthlyPrice = 20;
-export const canadaMonthlyPrice = 29;
+import { billingOffers } from "@okado/billing-offers";
+
+export const franceMonthlyPrice = billingOffers.FR.amount / 100;
+export const canadaMonthlyPrice = billingOffers.CA.amount / 100;

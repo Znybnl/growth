@@ -99,6 +99,7 @@ function scratchGeneralTemplates(): Omit<TemplateGalleryOption, "category">[] {
 export function getTemplateGalleryOptions(gameType: GameType, industry?: string | null): TemplateGalleryOption[] {
   const isBeauty = (industry ?? "").trim().toLocaleLowerCase("fr") === "beauté";
   const isTravel = industry === "Agences de voyage";
+  const isFlorist = (industry ?? "").trim().toLocaleLowerCase("fr") === "fleuriste";
   const specialized: Omit<TemplateGalleryOption, "category">[] = gameType === "wheel"
     ? isBeauty
       ? [
@@ -109,7 +110,10 @@ export function getTemplateGalleryOptions(gameType: GameType, industry?: string 
         ]
       : isTravel
         ? TRAVEL_WHEEL_THEMES.map(({ id, name, description }) => ({ id, label: name, description }))
-        : [{ id: "travel-sunset-drive", label: "Sunset Drive", description: "Promenade au soleil couchant et roue corail." }]
+        : [
+            ...(isFlorist ? BEAUTY_WHEEL_THEMES.filter(({ id }) => id === "beauty-botanical").map(({ id, name, tagline }) => ({ id, label: name, description: tagline })) : []),
+            { id: "travel-sunset-drive", label: "Sunset Drive", description: "Promenade au soleil couchant et roue corail." },
+          ]
     : isBeauty
       ? [
           ...BEAUTY_SCRATCH_TEMPLATES.map(({ id, name, description }) => ({ id, label: name, description })),

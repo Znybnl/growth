@@ -122,7 +122,7 @@ test("l’accueil expose son parcours, les secteurs et un tableau de suivi expli
   await expect(hero.getByRole("link", { name: "Voir comment ça marche", exact: true })).toHaveAttribute("href", "#fonctionnement");
   await expect(hero.getByRole("link")).toHaveCount(2);
   await expect(hero.getByRole("img")).toHaveCount(1);
-  await expect(hero.getByRole("img", { name: /Commerçante souriante/ })).toBeVisible();
+  await expect(hero.getByRole("img", { name: /Cliente souriante/ })).toBeVisible();
   await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName("Faites jouer vos clients. Donnez-leur envie de revenir.");
   await expect(hero).toContainText("Vos clients jouent grâce à un simple QR code, sans application.");
   await expect(hero.locator("ul[aria-label='Conditions de l’essai Okado'] > li")).toHaveText(["30 jours gratuits", "Sans carte bancaire", "Sans engagement"]);
@@ -132,7 +132,7 @@ test("l’accueil expose son parcours, les secteurs et un tableau de suivi expli
   await expect(page.locator("#demo").getByRole("heading", { level: 2 })).toHaveText("À vous de jouer !");
   await expect(page.locator("#demo").getByTestId("demo-phone")).toHaveCount(1);
   const sectors = page.locator("#cas-usage");
-  for (const [label, href] of [["Explorer la beauté", "/instituts-beaute"], ["Explorer la restauration", "/restaurants"], ["Essayer le ticket boutique", "#demo-retail"]]) {
+  for (const [label, href] of [["Explorer la beauté", "/instituts-beaute"], ["Explorer la restauration", "/restaurants"], ["Découvrir les boutiques", "/boutiques-commerces"]]) {
     await expect(sectors.getByRole("link", { name: label })).toHaveAttribute("href", href);
   }
   await expect(page.locator("#suivi dt")).toHaveText(["Probabilité", "Stock", "Coût estimé"]);

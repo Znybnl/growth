@@ -128,3 +128,7 @@ pas les pièces contractuelles détenues par le propriétaire. Les choix cookies
 mesure d’audience restent distincts. Le passage en mode public désactive la capture
 bêta ; aucun accord public n’est déduit d’une inscription ou d’une date.
 [Activation, limites et arrêt](releases/2026-10-30-closed-beta-replay-712.md).
+
+## Données Fidélité P1-07 à P1-13 — paramètres de recette
+
+L'inventaire, les paramètres de recette validés, les restrictions d'accès, les limites d'effacement et la procédure préparatoire de restauration sont détaillés dans [le dossier Fidélité](loyalty-lifecycle-1066.md). Les durées de 24 heures après expiration, 30 jours pour les journaux opérationnels et 12 mois pour les traces administratives justifiées doivent être confirmées avant toute purge réelle ; aucune purge automatique n'est activée. Les questions propres aux droits acquis, aux copies fournisseur et à la preuve externe des restrictions restent ouvertes.

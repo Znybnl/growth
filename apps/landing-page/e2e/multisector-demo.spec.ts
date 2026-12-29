@@ -9,65 +9,41 @@ test.beforeEach(async ({ context, baseURL, page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
-test("les six parcours d’accueil gardent lot, e-mail, inscription et redémarrage cohérents", async ({ page }, testInfo) => {
+test("les trois parcours d’accueil gardent gain, aperçu, inscription et redémarrage cohérents", async ({ page }, testInfo) => {
   test.setTimeout(90000);
   const outgoing: string[] = [];
   const errors: string[] = [];
   page.on("request", request => { if (request.method() !== "GET") outgoing.push(request.url()); });
   page.on("pageerror", error => errors.push(error.message));
-  await page.goto("/?utm_source=da06_e2e&utm_campaign=six_combinations");
-  await page.evaluate(() => {
-    document.addEventListener("click", (event) => {
-      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("#demo a") : null;
-      if (link && new URL(link.href).origin === "https://app.okado.app") event.preventDefault();
-    }, true);
-  });
-
+  await page.goto("/?utm_source=da06_e2e&utm_campaign=three_scenarios");
+  await page.evaluate(() => document.addEventListener("click", event => {
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("#demo a") : null;
+    if (link && new URL(link.href).origin === "https://app.okado.app") event.preventDefault();
+  }, true));
   const demo = page.locator("#demo");
-  const sectors = page.getByRole("navigation", { name: "Activité de la démo" });
-  const mechanics = demo.getByRole("group", { name: "Type de jeu" });
-  const scenarios = [
-    ["Restaurants & cafés", "Le Comptoir", "1 dessert"],
-    ["Beauté & bien-être", "L’Institut", "un soin découverte"],
-    ["Boutiques & commerces", "La petite boutique", "un produit découverte"],
-  ] as const;
-  let finalSignup = demo.getByRole("link", { name: /Créer un jeu comme celui-ci/ });
-
-  for (const [sector, business, reward] of scenarios) {
+  const sectors = demo.getByRole("navigation", { name: "Activité de la démo" });
+  for (const [sector, business, reward, scratch] of [
+    ["Restaurants & cafés", "Au Café", "Un cookie offert", false],
+    ["Beauté & bien-être", "L’Institut", "Un soin visage offert", false],
+    ["Boutiques & commerces", "La petite boutique", "Un produit découverte offert", true],
+  ] as const) {
     await sectors.getByRole("link", { name: sector, exact: true }).click();
     await expect(sectors.getByRole("link", { name: sector, exact: true })).toHaveAttribute("aria-current", "true");
     await expect(demo.getByTestId("demo-phone")).toContainText(business);
-
-    for (const [mechanic, gameType] of [["Roue de la fortune", "wheel"], ["Ticket à gratter", "scratch"]] as const) {
-      const mechanicButton = mechanics.getByRole("button", { name: mechanic, exact: true });
-      await mechanicButton.click();
-      await expect(mechanicButton).toHaveAttribute("aria-pressed", "true");
-      await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-      await demo.getByRole("button", { name: "JOUER", exact: true }).click();
-      if (gameType === "scratch") await demo.getByRole("button", { name: "Révéler le ticket", exact: true }).click();
-      await expect(demo.getByRole("heading", { name: new RegExp(`Félicitations.*${reward}`) })).toBeFocused();
-      await expect(demo.getByLabel("Prénom de démonstration")).toHaveValue("Camille");
-      await expect(demo.getByLabel("E-mail de démonstration")).toHaveValue("camille@domaine.com");
-      await demo.getByRole("button", { name: "Recevoir mon gain", exact: true }).click();
-      await expect(demo.getByRole("heading", { name: "Votre gain est confirmé !" })).toBeFocused();
-      await demo.getByRole("button", { name: "Voir l’e-mail", exact: true }).click();
-      await expect(demo.getByTestId("demo-phone")).toContainText(reward);
-      await expect(demo.getByTestId("demo-phone")).not.toContainText("local-only@example.test");
-      finalSignup = demo.getByRole("link", { name: /Créer un jeu comme celui-ci/ });
-      await expect(finalSignup).toHaveAttribute("href", "https://app.okado.app/inscription");
-      if (sector === "Boutiques & commerces" && gameType === "scratch") {
-        await demo.getByTestId("demo-phone").screenshot({ path: testInfo.outputPath("da06-retail-scratch-email.png") });
-      }
-      await finalSignup.click();
-      await expect(finalSignup).toHaveAttribute("href", /app\.okado\.app\/inscription\?utm_source=da06_e2e&utm_campaign=six_combinations/);
-      if (!(sector === "Boutiques & commerces" && gameType === "scratch")) {
-        await demo.getByRole("button", { name: "Redémarrer la démo" }).click();
-        await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeFocused();
-        await expect(demo.getByLabel("E-mail de démonstration")).toHaveCount(0);
-      }
-    }
+    if (scratch) await demo.getByRole("button", { name: "Révéler sans gratter le ticket", exact: true }).click();
+    else await demo.getByRole("button", { name: "Jouer", exact: true }).click();
+    await expect(demo.getByRole("heading", { name: `Bravo ! ${reward}` })).toBeFocused();
+    await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
+    await expect(demo.getByRole("heading", { name: reward, exact: true })).toBeFocused();
+    await expect(demo.getByText("L’e-mail que reçoit votre client")).toBeVisible();
+    const signup = demo.getByRole("link", { name: "Créer mon jeu", exact: true });
+    await expect(signup).toHaveAttribute("href", "https://app.okado.app/inscription");
+    await signup.click();
+    await expect(signup).toHaveAttribute("href", /app\.okado\.app\/inscription\?utm_source=da06_e2e&utm_campaign=three_scenarios/);
+    if (scratch) await demo.getByTestId("demo-phone").screenshot({ path: testInfo.outputPath("retail-scratch-email.png") });
+    await demo.getByRole("button", { name: "Rejouer" }).click();
+    await expect(demo.getByRole("button", { name: scratch ? "Révéler sans gratter le ticket" : "Jouer", exact: true })).toBeFocused();
   }
-
   expect(catalog.filter(entry => !("kind" in entry) || entry.kind !== "marketing")).toHaveLength(40);
   expect(catalog.filter(entry => "kind" in entry && entry.kind === "marketing")).toHaveLength(6);
   expect(outgoing).toEqual([]);
@@ -102,12 +78,12 @@ test("l’espace marchand ne chevauche pas les fonctionnalités aux largeurs res
       const trackingRect = tracking.getBoundingClientRect();
       const featuresRect = features.getBoundingClientRect();
       return {
-        trackingBottom: trackingRect.bottom + window.scrollY,
-        featuresTop: featuresRect.top + window.scrollY,
+        trackingTop: trackingRect.top + window.scrollY,
+        featuresBottom: featuresRect.bottom + window.scrollY,
       };
     });
     expect(bounds, `sections présentes à ${width}px`).not.toBeNull();
-    expect(bounds!.featuresTop, `pas de chevauchement à ${width}px`).toBeGreaterThanOrEqual(bounds!.trackingBottom);
+    expect(bounds!.trackingTop, `pas de chevauchement à ${width}px`).toBeGreaterThanOrEqual(bounds!.featuresBottom);
   }
 });
 
@@ -117,6 +93,7 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   page.on("pageerror", error => errors.push(error.message));
   page.on("request", request => { if (request.method() !== "GET" || /posthog\.com/.test(request.url())) outgoing.push(request.url()); });
   await page.goto("/?utm_source=fixture&utm_campaign=multisector_607");
+  await page.getByText("Voir tous les modèles et les filtres").click();
   const homepageGallery = page.locator("#modeles").getByRole("region", { name: /Galerie des modèles Okado/ });
   await expect(homepageGallery.locator("article")).toHaveCount(catalog.length);
   await expect(homepageGallery.locator("article").nth(0)).toContainText("Beauty Pop");
@@ -135,7 +112,8 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
   const demo = page.locator("#demo");
   const choices = demo.getByRole("navigation", { name: "Activité de la démo" });
   const gifts = page.locator("#fonctionnalites");
-  for (const [label, business] of [["Beauté & bien-être", "L’Institut"], ["Restaurants & cafés", "Le Comptoir"], ["Boutiques & commerces", "La petite boutique"]]) {
+  await gifts.getByText("Voir plus d’idées de lots").click();
+  for (const [label, business] of [["Beauté & bien-être", "L’Institut"], ["Restaurants & cafés", "Au Café"], ["Boutiques & commerces", "La petite boutique"]]) {
     await choices.getByRole("link", { name: label }).click();
     await expect(choices.getByRole("link", { name: label })).toHaveAttribute("aria-current", "true");
     await expect(demo.getByTestId("demo-phone")).toContainText(business);
@@ -144,30 +122,29 @@ test("les trois secteurs, lots et destinations restent cohérents sans collecte"
     await gifts.getByRole("button", { name: label, exact: true }).click();
     await expect(gifts).toContainText(reward);
     await expect(gifts.getByRole("link", { name: "Essayer cet univers" })).toHaveAttribute("href", `#demo-${hash}`);
-    if (hash !== "beauty") await expect(gifts).not.toContainText("15 %");
+    if (hash !== "beauty") await expect(gifts.getByTestId("gift-suggestions-panel")).not.toContainText("15 %");
   }
   await gifts.screenshot({ path: info.outputPath("retail-gifts.png") });
-  await page.locator("#cas-usage").getByRole("link", { name: "Essayer le ticket boutique" }).click();
+  await page.locator("#cas-usage article").nth(2).getByRole("link", { name: "Idées pour les boutiques" }).click();
+  await expect(page).toHaveURL(/\/boutiques-commerces(?:\?.*)?$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Faites jouer vos clients");
+  await page.goto("/?utm_source=fixture#demo-retail");
   await expect(page).toHaveURL(/utm_source=fixture.*#demo-retail$/);
   await expect(demo.getByTestId("demo-phone")).toContainText("La petite boutique");
-  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "JOUER" }).click();
-  await expect(demo.getByRole("button", { name: "Révéler le ticket" })).toBeFocused();
+  await expect(demo.getByRole("button", { name: "Révéler sans gratter le ticket" })).toBeVisible();
+  await demo.getByRole("button", { name: "Révéler sans gratter le ticket" }).focus();
   await demo.getByTestId("demo-phone").screenshot({ path: info.outputPath("retail-ticket.png") });
   await page.keyboard.press("Enter");
-  await expect(demo.getByRole("heading", { name: /Félicitations.*un produit découverte/ })).toBeFocused();
-  await expect(demo.getByLabel("E-mail de démonstration")).toHaveValue("camille@domaine.com");
+  await expect(demo.getByRole("heading", { name: /Bravo ! Un produit découverte offert/ })).toBeFocused();
+  await expect(demo.getByLabel("E-mail de démonstration")).toHaveCount(0);
   await demo.getByRole("button", { name: "Recevoir mon gain" }).click();
-  await demo.getByRole("button", { name: "Voir l’e-mail" }).click();
-  await expect(demo.getByTestId("demo-phone")).toContainText("un produit découverte");
-  await expect(demo.getByTestId("demo-phone")).toContainText("prochaine visite");
+  await expect(demo.getByTestId("demo-phone")).toContainText("Un produit découverte offert");
+  await expect(demo.getByTestId("demo-phone")).toContainText("QR code au comptoir");
   await demo.getByTestId("demo-phone").screenshot({ path: info.outputPath("retail-mail.png") });
   await choices.getByRole("link", { name: "Beauté & bien-être" }).click();
   await choices.getByRole("link", { name: "Boutiques & commerces" }).click();
-  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "JOUER" }).click();
-  await demo.getByRole("button", { name: "Révéler le ticket" }).click();
-  await expect(demo.getByLabel("E-mail de démonstration")).toHaveValue("camille@domaine.com");
+  await demo.getByRole("button", { name: "Révéler sans gratter le ticket" }).click();
+  await expect(demo.getByLabel("E-mail de démonstration")).toHaveCount(0);
   expect(await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage)])).toEqual(storage);
   expect(outgoing).toEqual([]);
   expect(errors).toEqual([]);
@@ -179,8 +156,6 @@ test("le ticket se gratte au pointeur et les liens directs survivent au recharge
   await page.reload();
   const demo = page.locator("#demo");
   await expect(demo.getByTestId("demo-phone")).toContainText("La petite boutique");
-  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "JOUER" }).click();
   const canvas = demo.getByTestId("demo-scratch");
   // Wait for the layout to settle after closing the action panel before
   // calculating the coordinates of the real pointer gesture.
@@ -191,10 +166,10 @@ test("le ticket se gratte au pointeur et les liens directs survivent au recharge
   for (let y = 20; y < bounds.height - 10; y += 18) {
     await page.mouse.move(bounds.x + bounds.width - 15, bounds.y + y, { steps: 12 });
     await page.mouse.move(bounds.x + 15, bounds.y + y + 9, { steps: 12 });
-    if (await demo.getByRole("heading", { name: /Félicitations/ }).count()) break;
+    if (await demo.getByRole("heading", { name: /Bravo/ }).count()) break;
   }
   await page.mouse.up();
-  await expect(demo.getByRole("heading", { name: /Félicitations.*un produit découverte/ })).toBeVisible();
+  await expect(demo.getByRole("heading", { name: /Bravo ! Un produit découverte offert/ })).toBeVisible();
 });
 
 test("les six spécialités adaptent le lot jusqu’à l’e-mail dans la démo commune", async ({ page }) => {
@@ -220,18 +195,16 @@ test("le ticket accepte aussi les gestes tactiles natifs", async ({ page }, info
   test.skip(!info.project.use.hasTouch, "Contrôle du toucher sur les projets mobiles.");
   await page.goto("/#demo-retail");
   const demo = page.locator("#demo");
-  await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "JOUER" }).click();
   const canvas = demo.getByTestId("demo-scratch");
   await canvas.scrollIntoViewIfNeeded();
   const bounds = (await canvas.boundingBox())!;
   outer: for (let y = .15; y < .9; y += .2) {
     for (let x = .15; x < .9; x += .2) {
       await page.touchscreen.tap(bounds.x + bounds.width * x, bounds.y + bounds.height * y);
-      if (await demo.getByRole("heading", { name: /Félicitations/ }).count()) break outer;
+      if (await demo.getByRole("heading", { name: /Bravo/ }).count()) break outer;
     }
   }
-  await expect(demo.getByRole("heading", { name: /Félicitations.*un produit découverte/ })).toBeVisible();
+  await expect(demo.getByRole("heading", { name: /Bravo ! Un produit découverte offert/ })).toBeVisible();
 });
 
 test("changer d’activité annule la rotation et respecte l’historique", async ({ page }) => {
@@ -239,13 +212,12 @@ test("changer d’activité annule la rotation et respecte l’historique", asyn
   await page.goto("/#demo-restaurant");
   const demo = page.locator("#demo");
   await demo.getByRole("button", { name: "Jouer", exact: true }).click();
-  await demo.getByRole("button", { name: "JOUER" }).click();
   await demo.getByRole("navigation", { name: "Activité de la démo" }).getByRole("link", { name: "Boutiques & commerces" }).click();
   await page.waitForTimeout(2300);
-  await expect(demo.getByRole("heading", { name: /Félicitations/ })).toHaveCount(0);
-  await expect(demo.getByRole("button", { name: "Jouer", exact: true })).toBeVisible();
+  await expect(demo.getByRole("heading", { name: /Bravo/ })).toHaveCount(0);
+  await expect(demo.getByRole("button", { name: "Révéler sans gratter le ticket" })).toBeVisible();
   await page.goBack();
-  await expect(demo.getByTestId("demo-phone")).toContainText("Le Comptoir");
+  await expect(demo.getByTestId("demo-phone")).toContainText("Au Café");
 });
 
 test("@visual-1280 hero produit et sélecteur accessible", async ({ page }, info) => {
@@ -255,8 +227,8 @@ test("@visual-1280 hero produit et sélecteur accessible", async ({ page }, info
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const hero = page.getByRole("region", { name: /Faites jouer vos clients/ });
-    await expect(hero.getByRole("img")).toHaveCount(1);
-    await expect(hero.getByRole("link")).toHaveCount(2);
+    await expect(hero.locator("[class*=homeExperience]")).toHaveCSS("background-image", /scene-cafe/);
+    await expect(hero.locator("[class*=heroRefonteActions]").getByRole("link")).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: info.outputPath(`home-${width}.png`) });
     await page.goto("/#demo-retail");

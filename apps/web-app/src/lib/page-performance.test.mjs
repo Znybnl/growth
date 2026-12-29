@@ -18,7 +18,7 @@ function load(path, dependencies = {}, globals = {}) {
     require: name => dependencies[name] ?? (name.startsWith("@/") ? {} : require(name)), ...globals });
   return testModule.exports;
 }
-function workspace({ count = 8, cap = 500, archived = false, fail = false, hold = async () => {}, legacy = false, profileName = () => "Commerce", state = {} } = {}) {
+function workspace({ count = 8, cap = 500, archived = false, fail = false, hold = async () => {}, legacy = false, profileName = () => "Commerce", state = {}, teamEnabled = false, identityReader = async () => null } = {}) {
   const ids = Array.from({length:count},(_,i)=>"site-"+i);
   const reads = [];
   const repairs = [];
@@ -75,7 +75,8 @@ function workspace({ count = 8, cap = 500, archived = false, fail = false, hold 
     "@/lib/merchant-user-billing":{getBillingDatesForEstablishment:async()=>null},
     "@/lib/server-performance":{measureServerStage},
     "@/lib/paginated-read":{readAllRows},
-  });
+    "@/lib/team-identity-server":{getVerifiedTeamMerchantUserId:identityReader},
+  }, teamEnabled ? { process:{ env:{ OKADO_TEAMS_ENABLED:"true" } } } : {});
   return {repo,fallback,reads,repairs};
 }
 test("#743 workspace : profils joints aux sites autorisés, rôles et archivage conservés",async()=>{
@@ -317,6 +318,18 @@ test("#743 session : rapprochement par e-mail, droits relus pour le bon utilisat
   assert.equal(session.user.workspaceId,"workspace");
   assert.ok(session.locations.every(location=>location.merchant.id!=="foreign"));
   assert.equal(repairs.length,0);
+});
+
+test("#1048 identity mapping does not remove legacy session fallback on read failure", async () => {
+  const mapped = workspace({ teamEnabled:true, identityReader:async () => "user" });
+  const auth = { id:"auth", email:"test@example.test", app_metadata:{}, user_metadata:{} };
+  assert.equal((await mapped.repo.resolveMerchantSessionFromAuthUser(auth)).user.id, "user");
+  const unavailable = workspace({ teamEnabled:true, identityReader:async () => { throw new Error("unavailable"); } });
+  assert.equal((await unavailable.repo.resolveMerchantSessionFromAuthUser(auth)).user.id, "user");
+  let called = false;
+  const disabled = workspace({ identityReader:async () => { called = true; return "user"; } });
+  assert.equal((await disabled.repo.resolveMerchantSessionFromAuthUser(auth)).user.id, "user");
+  assert.equal(called, false);
 });
 
 test("#743 session : une navigation suivante relit les profils sans cache partagé", async () => {

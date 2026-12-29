@@ -1,0 +1,13 @@
+select coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.apple_wallet_references_1076')),false) as rls_active,
+ not has_table_privilege('service_role','public.apple_wallet_references_1076','select,insert,update,delete') as materiel_prive,
+ coalesce((select relrowsecurity from pg_class where oid=to_regclass('public.apple_wallet_issue_limits_1076')),false) as limites_privees,
+ not has_table_privilege('service_role','public.apple_wallet_issue_limits_1076','select,insert,update,delete') as compteurs_prives,
+ has_function_privilege('service_role','public.apple_wallet_material_1076(text,uuid,text,uuid,text,text,text)','execute') as serveur_autorise,
+ has_function_privilege('service_role','public.apple_wallet_reissue_1076(text,uuid,text,uuid,text,text,text,text)','execute') as reemission_serveur_autorisee,
+ not has_function_privilege('anon','public.apple_wallet_reissue_1076(text,uuid,text,uuid,text,text,text,text)','execute') as reemission_anon_refusee,
+ not has_function_privilege('authenticated','public.apple_wallet_reissue_1076(text,uuid,text,uuid,text,text,text,text)','execute') as reemission_client_refusee,
+ not has_function_privilege('anon','public.apple_wallet_material_1076(text,uuid,text,uuid,text,text,text)','execute') as anon_refuse,
+ not has_function_privilege('authenticated','public.apple_wallet_material_1076(text,uuid,text,uuid,text,text,text)','execute') as client_refuse,
+ has_function_privilege('service_role','public.apple_wallet_programs_1076(uuid,text)','execute') as liste_serveur_autorisee,
+ not has_function_privilege('anon','public.apple_wallet_programs_1076(uuid,text)','execute') as liste_anon_refusee,
+ not has_function_privilege('authenticated','public.apple_wallet_programs_1076(uuid,text)','execute') as liste_client_refusee;

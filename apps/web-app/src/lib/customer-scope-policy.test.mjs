@@ -12,6 +12,17 @@ test("verified same-scope access requires the independent feature flag", () => {
   assert.equal(isCustomerAccessAllowed({ ...request, capability: "contacts_import" }, evidence(), { crm_ui: true }), false);
 });
 
+test("disabled or unknown capabilities never call the evidence reader", async () => {
+  let calls = 0;
+  const reader = { readVerifiedEvidence: async () => { calls++; return evidence(); } };
+  assert.equal(await resolveCustomerAccess(request, reader, {}), false);
+  assert.equal(await resolveCustomerAccess(request, reader, { crm_ui: false }), false);
+  assert.equal(await resolveCustomerAccess({ ...request, capability: "unknown" }, reader, flags), false);
+  assert.equal(calls, 0);
+  assert.equal(await resolveCustomerAccess(request, reader, flags), true);
+  assert.equal(calls, 1);
+});
+
 test("rejects workspace, site and scope substitution", () => {
   for (const change of [{ workspaceId: "workspace-b" }, { locationId: "site-b" }, { scopeId: "scope-b" }]) assert.equal(isCustomerAccessAllowed({ ...request, ...change }, evidence(), flags), false);
   const foreignSite = evidence(); foreignSite.location.workspaceId = "workspace-b";
@@ -51,4 +62,43 @@ test("reader is consulted on each request; changed role, suspension and errors d
   state = evidence(); state.membership.role = "cashier";
   assert.equal(await resolveCustomerAccess(request, reader, flags), false);
   assert.equal(await resolveCustomerAccess(request, { readVerifiedEvidence: async () => { throw new Error("unavailable"); } }, flags), false);
+});
+
+test("P1-05: exact role matrix and independent feature gates", async () => {
+  const matrix = {
+    contacts_read: ["crm_ui", ["owner", "admin", "manager"]],
+    contacts_manage: ["crm_ui", ["owner", "admin"]],
+    contacts_import: ["crm_import", ["owner", "admin"]],
+    loyalty_configure: ["loyalty", ["owner", "admin"]],
+    loyalty_card_read: ["loyalty", ["owner", "admin", "manager", "cashier"]],
+    loyalty_stamp: ["loyalty", ["owner", "admin", "manager", "cashier"]],
+    loyalty_reward_validate: ["loyalty", ["owner", "admin", "manager", "cashier"]],
+    marketing_prepare: ["marketing", ["owner", "admin"]],
+    marketing_send_authorize: ["marketing", ["owner", "admin"]],
+    statistics_aggregate_read: ["statistics", ["owner", "admin", "manager", "analyst"]],
+  };
+  const allFlags = { crm_ui: true, crm_import: true, loyalty: true, marketing: true, statistics: true };
+  for (const [capability, [feature, allowed]] of Object.entries(matrix)) {
+    const req = { ...request, capability };
+    for (const role of ["owner", "admin", "manager", "cashier", "analyst", "unknown", ""]) {
+      const e = evidence(); e.membership.role = role;
+      assert.equal(isCustomerAccessAllowed(req, e, allFlags), allowed.includes(role), `${capability}/${role}`);
+      assert.equal(isCustomerAccessAllowed(req, e, { ...allFlags, [feature]: false }), false, `${capability} disabled`);
+      const missing = { ...allFlags }; delete missing[feature];
+      assert.equal(isCustomerAccessAllowed(req, e, missing), false, `${capability} absent`);
+    }
+    for (const change of [{ workspaceId: "workspace-b" }, { locationId: "site-b" }, { scopeId: "scope-b" }]) {
+      assert.equal(isCustomerAccessAllowed({ ...req, ...change }, evidence(), allFlags), false);
+    }
+    const suspended = evidence(); suspended.membership.status = "suspended";
+    assert.equal(isCustomerAccessAllowed(req, suspended, allFlags), false);
+    let reads = 0;
+    assert.equal(await resolveCustomerAccess(req, { readVerifiedEvidence: async () => { reads++; return evidence(); } }, {}), false);
+    assert.equal(reads, 0);
+  }
+  for (const capability of ["unknown", "toString", "constructor", "__proto__"]) {
+    const req = { ...request, capability };
+    assert.equal(isCustomerAccessAllowed(req, evidence(), allFlags), false);
+    assert.equal(await resolveCustomerAccess(req, { readVerifiedEvidence: async () => { throw new Error("must not read"); } }, allFlags), false);
+  }
 });

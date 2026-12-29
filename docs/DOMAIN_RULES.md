@@ -52,6 +52,10 @@ Les totaux restent globaux lorsque l'annuaire des utilisateurs est filtré.
 
 Chaque établissement est lié à un utilisateur titulaire. Cet utilisateur porte les dates d’essai et d’abonnement. Les parcours marchands et publics utilisent les échéances du titulaire de l’établissement. Une campagne publique applique ce droit même sans session utilisateur. Les échéances sont enregistrées au niveau du titulaire. Le rattachement de plusieurs établissements au même titulaire ne crée qu’un seul droit commercial.
 
+### Abonnement Pro multidevise — #1089
+
+Décision propriétaire du 28 décembre 2026. Pour les nouvelles souscriptions activées, l’offre mensuelle est de 20 EUR HT en France, 29 CAD HT au Canada et 20 CHF HT en Suisse. Le marchand confirme le pays de facturation avant d’ouvrir Checkout. Le pays détermine le tarif présenté et la devise, et Stripe Tax calcule les taxes selon l’adresse réelle et les immatriculations actives. Le tarif historique EUR reste actif pour les abonnements existants. Les deux tarifs sont éligibles à l’affiliation lorsque les autres conditions de commission sont remplies.
+
 ### Dernière connexion dans Pilotage — #411
 
 Chaque ligne affiche la dernière connexion réussie de son utilisateur, fournie
@@ -338,3 +342,15 @@ Décisions propriétaire du 12 octobre 2026 : préférence commune au compte mar
 - Décision propriétaire du 25 octobre 2026 (#609) : dans « Mes lots », la dernière utilisation correspond à la dernière réutilisation enregistrée dans un jeu. La date est produite côté serveur et sauvegardée atomiquement avec la copie ; annuler un ajout ou sauvegarder sans nouvelle réutilisation ne l'avance pas. Les preuves du jeu courant contribuent au classement, mais ses lots restent exclus des choix. Sans preuve historique, conserver la date de création connue sans inventer de date de réutilisation. Voir `docs/releases/2026-10-25-prize-last-reuse-609.md`.
 
 Toute modification de ce document exige une Issue non triviale, une analyse d'impact et les tests adaptés. Les changements de ce document priment sur les comportements implicites du code existant.
+
+## Fidélité — décisions P1-08 (#1051)
+
+Décisions du propriétaire : un seul programme actif par établissement ; le partage entre établissements est toujours explicite. Une action éligible donne un tampon, sans intégration aux logiciels de caisse externes dans la première version. Le seuil est configurable de 3 à 20 tampons, avec 10 par défaut ; les tampons d’un cycle en cours n’expirent pas.
+
+Le seuil et les conditions du cycle sont figés au démarrage de celui-ci. Les conditions de la récompense sont conservées lors de son attribution. Une modification ultérieure du programme ne retire ni les tampons ni les récompenses déjà acquis. Le registre de fidélité est indépendant des jeux et de leurs gains existants.
+
+## Fidélité — activation et arrêt d'un programme, P1-13 (#1066)
+
+L'habilitation pilote accordée par l'administration interne n'active pas le programme. Un propriétaire ou administrateur marchand autorisé déclenche l'activation après vérification des établissements sélectionnés, de leurs habilitations et des droits commerciaux. Un établissement ne peut disposer que d'un seul programme actif.
+
+La désactivation bloque les nouvelles opérations sans supprimer les tampons, cycles ou récompenses acquis ; leurs conditions initiales restent applicables à la consultation. Une réactivation ne crée aucune récompense et ne remet pas les compteurs à zéro. La désactivation reste possible après expiration de l'abonnement lorsque l'acteur et le périmètre restent autorisés. Pour changer les établissements sélectionnés, le programme doit d'abord être désactivé.

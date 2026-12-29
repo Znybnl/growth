@@ -36,6 +36,7 @@ test("miniatures au DPR mobile et aperçu agrandi conservent leur définition", 
     await context.route("**/_vercel/insights/**", route => route.abort());
     const page = await context.newPage();
     await page.goto("/");
+    await page.getByText("Voir tous les modèles et les filtres").click();
     const opener = page.getByRole("button", { name: /Nude Élégance.*Ticket à gratter.*Voir le modèle$/ });
     await opener.scrollIntoViewIfNeeded();
     const thumbnail = opener.locator("img");
