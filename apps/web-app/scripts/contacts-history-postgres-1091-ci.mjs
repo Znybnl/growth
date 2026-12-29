@@ -190,6 +190,13 @@ try {
     assert.equal(projected.ready,true);assert.equal(projected.total,1);assert.equal(projected.rows[0].firstName,'Jean');
     assert.equal(projected.crmIncomplete,true);assert.equal(projected.loyaltyIncomplete,true);
     assert.equal((await projectionList('user-b','wb','site-a')).authorized,false);
+    await query("update contacts_projection_capture_1091 set enabled=false; update leads set first_name='Modification non capturée' where id='a1'; update contacts_projection_capture_1091 set enabled=true");
+    assert.equal((await projectionList('user-a','wa','site-a')).ready,false);
+    await query("update contacts_projection_capture_1091 set enabled=false; update leads set first_name='Jean-Pierre' where id='a1'; update contacts_projection_capture_1091 set enabled=true");
+    assert.equal((await projectionList('user-a','wa','site-a')).ready,true);
+    await query("update campaigns set merchant_id='site-b' where id='game-a'");
+    assert.equal((await projectionList('user-a','wa','site-a')).ready,false);
+    await query("update campaigns set merchant_id='site-a' where id='game-a'");
     await query("insert into archived_leads values ('a1')");
     assert.equal((await projectionList('user-a','wa','site-a')).ready,false);
     assert.equal((await projectionList('user-a','wa','site-a')).total,0);

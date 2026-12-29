@@ -46,6 +46,13 @@ test('real lead ingestion remains private, resumable and blocked without erasure
     assert.equal(read.crmIncomplete,true);assert.equal(read.loyaltyIncomplete,true);
     assert.equal((await projected('user-a','wa','site-b')).authorized,false);
     assert.equal((await projected('user-b','wb','site-a')).total,0);
+    await db.exec("update contacts_projection_capture_1091 set enabled=false; update leads set first_name='Modification non capturée' where id='a1'; update contacts_projection_capture_1091 set enabled=true");
+    assert.equal((await projected('user-a','wa','site-a')).ready,false);
+    await db.exec("update contacts_projection_capture_1091 set enabled=false; update leads set first_name='Jean-Pierre' where id='a1'; update contacts_projection_capture_1091 set enabled=true");
+    assert.equal((await projected('user-a','wa','site-a')).ready,true);
+    await db.exec("update campaigns set merchant_id='site-b' where id='game-a'");
+    assert.equal((await projected('user-a','wa','site-a')).ready,false);
+    await db.exec("update campaigns set merchant_id='site-a' where id='game-a'");
     await db.exec("insert into archived_leads values ('a1')");
     assert.equal((await projected('user-a','wa','site-a')).ready,false);
     assert.equal((await projected('user-a','wa','site-a')).total,0);
