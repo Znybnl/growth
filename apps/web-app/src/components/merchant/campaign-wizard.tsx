@@ -8,6 +8,7 @@ import { copyReusablePrize, isReusablePrizeAdded, type ReusablePrize } from "@/l
 import { copyPrizeComposition, type PrizeComposition } from "@/lib/prize-compositions";
 import { isPrizeCostKnown, prizeRuleErrors } from "@/lib/prize-budget";
 import { WinningGameInfo } from "@/components/merchant/winning-game-info";
+import { CanadianContestFields } from "@/components/merchant/canadian-contest-fields";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -658,6 +659,7 @@ function draftFromCampaign(merchant: Merchant, performance: CampaignPerformance)
       ),
     },
     actions: campaign.actions.filter((action) => action.kind !== "crm"),
+    canadianContest: campaign.canadianContest,
     rewardRules: campaign.rewardRules,
     prizes: performance.prizes.map((prize) => ({
       id: prize.id,
@@ -667,6 +669,7 @@ function draftFromCampaign(merchant: Merchant, performance: CampaignPerformance)
       probability: prize.probability,
       estimatedUnitCost: prize.estimatedUnitCost,
       estimatedUnitCostKnown: prize.estimatedUnitCostKnown,
+      canadianRetailValueCents: prize.canadianRetailValueCents,
       purchaseRequired: Boolean(prize.purchaseRequired),
       usageConditions: prize.usageConditions ?? "",
     })),
@@ -2512,6 +2515,15 @@ export function CampaignWizard({
                   </div>
                 ) : null}
               </section>
+              <CanadianContestFields
+                contest={draft.canadianContest}
+                prizes={draft.prizes}
+                establishmentTimeZone={merchant.timeZone}
+                onContestChange={(canadianContest) => patchDraft({ canadianContest })}
+                onValueChange={(index, canadianRetailValueCents) => patchDraft({
+                  prizes: draft.prizes.map((prize, position) => position === index ? { ...prize, canadianRetailValueCents } : prize),
+                })}
+              />
               {!prizeEditor && !suggestionsOpen && totalProbability <= 100.0001 && prizeValidationMessages.length > 0 && (draft.prizes.length > 0 || shouldShowPrizeValidationMessages) ? (
                 <div
                   role="alert"

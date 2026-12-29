@@ -98,6 +98,15 @@ const sections = [
       "12. Obligations du Client et priorité. Le Client détermine les finalités, la base légale, les données nécessaires, les durées et les mentions adaptées à chaque jeu. Il distingue l’exécution du jeu de la prospection et documente les instructions correspondantes. Ces responsabilités ne dispensent pas l’Éditeur de ses propres obligations légales. En cas de contradiction portant sur la protection des données sous-traitées, la présente annexe prévaut sur les autres clauses contractuelles, sans écarter une disposition impérative applicable.",
     ],
   },
+  {
+    title: "Annexe Canada - Renseignements personnels",
+    paragraphs: [
+      "Pour les jeux destinés au Canada, l’établissement organisateur détermine les fins de la collecte et affiche son courriel public dans le règlement et au formulaire. Okado recueille, héberge, utilise et restitue les renseignements des joueurs pour fournir le service sur instruction du Client. Pour la gestion du compte professionnel, la facturation et la sécurité de son service, Okado détermine ses propres fins. Le responsable de la protection des renseignements personnels d’Okado est joignable à contact@okado.app.",
+      "Lorsque les dispositions québécoises sur le mandat ou le contrat de service s’appliquent, l’Éditeur protège la confidentialité des renseignements confiés et limite leur usage à l’exécution du service. À la fin du mandat, il cesse de les conserver pour cet usage et suit les instructions de restitution ou de destruction, sous réserve d’une conservation légale documentée. Il avise sans délai le responsable de la protection des renseignements personnels du Client de toute violation ou tentative de violation d’une obligation de confidentialité concernant les renseignements confiés. Il lui permet d’effectuer les vérifications relatives à la confidentialité.",
+      "Avant toute communication visée de renseignements hors Québec ou tout mandat permettant leur traitement hors Québec, les parties documentent le flux, le régime juridique applicable et les mesures de protection. La partie qui confie le traitement réalise l’évaluation des facteurs relatifs à la vie privée requise. La communication a lieu lorsque cette évaluation conclut à une protection adéquate et qu’une entente écrite couvre ses conclusions et les mesures convenues. L’Éditeur communique au Client les informations nécessaires sur les fournisseurs, les lieux de traitement et les accès de support concernés.",
+      "Pour les renseignements des joueurs, l’Éditeur transmet les demandes de droits au Client et l’aide à les traiter. En cas d’incident, il fournit les informations disponibles sur les circonstances, les mesures prises et les risques. Le Client et l’Éditeur tiennent les registres et effectuent les avis à l’autorité et aux personnes qui relèvent de leurs traitements, selon les exigences applicables. L’annexe générale continue de s’appliquer aux sujets que la présente annexe ne précise pas.",
+    ],
+  },
 ];
 
 export default function TermsOfSalePage() {
@@ -106,7 +115,7 @@ export default function TermsOfSalePage() {
       title="Conditions générales de vente et d’abonnement"
       subtitle="Conditions applicables à la souscription et à l’utilisation professionnelle de la plateforme SaaS Okado."
       sections={sections}
-      updatedAt="15 octobre 2026"
+      updatedAt="29 décembre 2026"
     />
   );
 }

@@ -1,0 +1,435 @@
+import { execFile } from 'node:child_process';
+import { mkdtemp, rm, rmdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import assert from 'node:assert/strict';
+import { realpathSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
+import pg from 'pg';
+import { createPostgresHistoryBridge } from '../src/lib/crm-history-bridge-postgres.mjs';
+import { calculateErasureHead } from '../src/lib/crm-history-erasure-guard.mjs';
+import { reconcileRestoredErasureJournal } from '../src/lib/crm-history-erasure-recovery.mjs';
+import { createPostgresErasureJournal, historyTokenKeyId } from '../src/lib/crm-history-erasure-postgres.mjs';
+
+const database = 'okado_crm_history_ci';
+const port = Number(process.env.PGPORT);
+if (process.env.PGHOST !== '127.0.0.1' || process.env.PGDATABASE !== database ||
+  process.env.OKADO_HISTORY_TEST !== 'true' || !Number.isInteger(port) || port < 1 || port > 65535 ||
+  (!process.env.P103_TEST_DATA_DIRECTORY && process.env.GITHUB_ACTIONS !== 'true')) {
+  throw new Error('Disposable local PostgreSQL database required');
+}
+const options = { host: '127.0.0.1', port, database, user: process.env.PGUSER, password: process.env.PGPASSWORD };
+const admin = new pg.Pool({ ...options, application_name: 'crm-history-test-admin' });
+const app = new pg.Pool({ ...options, application_name: 'crm-history-test-bridge', options: '-c role=service_role' });
+const sql = (statement, values) => admin.query(statement, values);
+const restoreName = 'okado_crm_history_restore_ci';
+const execute = promisify(execFile);
+const temp = await mkdtemp(join(tmpdir(), 'okado-crm-history-snapshot-'));
+const backup = join(temp, 'before-erasure.dump');
+let restored;
+let restoredApp;
+async function postgresTool(program, args, target) {
+  const clean = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^PG/i.test(name)));
+  try {
+    await execute(program, args, {
+      windowsHide: true,
+      env: { ...clean, PGHOST: '127.0.0.1', PGPORT: String(port), PGDATABASE: target,
+        PGUSER: options.user, PGPASSWORD: options.password },
+    });
+  } catch {
+    throw new Error('Disposable PostgreSQL backup or restore failed');
+  }
+}
+const fixture = file => readFile(new URL(`../../../${file}`, import.meta.url), 'utf8');
+const integrityKey = Buffer.alloc(32, 1);
+const tokenKey = Buffer.alloc(32, 2);
+let outside = { revision: 0, entries: [] };
+let head = { ...calculateErasureHead({ journal: outside, integrityKey }), tokenKeyId: historyTokenKeyId(tokenKey) };
+const witness = {
+  async readHead() { return head; },
+  async appendDurably({ entry, expectedHead, nextHead }) {
+    assert.deepEqual(expectedHead, head);
+    outside = { revision: entry.revision, entries: [...outside.entries, entry] };
+    head = nextHead;
+  },
+};
+const bridge = createPostgresHistoryBridge({ pool: app, witness, integrityKey, tokenKey, locked: false });
+const scope = '00000000-0000-4000-8000-000000000001';
+const other = '00000000-0000-4000-8000-000000000002';
+const input = { actorId: 'owner', workspaceId: 'workspace', locationId: 'shop', scopeId: scope, sourceId: 'source' };
+const factQuery = "select jsonb_agg(to_jsonb(l) order by id) as facts from leads l";
+const apply = migration => fixture(`supabase/migrations/${migration}.sql`).then(body => sql(body));
+
+const contactsList = "select public.list_crm_contacts_1044('owner','workspace','shop',$1,'','all','all',1,25) as result";
+const unifiedList = "select public.contacts_history_list_1091('owner','workspace','shop','',1,25,true,null,'all','all','recent') as result";
+const optional1091 = process.env.P103_LOCAL_1091_SQL;
+const reverse1091 = process.env.P103_LOCAL_1091_AFTER_BRIDGE === 'true';
+const rollout = async () => (await sql(await fixture('scripts/audit-crm-history-delivery-1038.sql'))).rows[0];
+const definition = async name => (await sql(
+  "select pg_get_functiondef(oid) as body from pg_proc where proname=$1 and pronamespace='public'::regnamespace",
+  [name],
+)).rows[0]?.body;
+
+async function installGameRpcs() {
+  const games = await fixture('supabase/migrations/20261211120000_pre_game_contacts_and_visits_981.sql');
+  const metrics = games.match(/create or replace view public\.campaign_participations[\s\S]*?grant select on public\.campaign_participations to service_role;/)?.[0];
+  const finish = games.match(/create or replace function public\.finalize_draw_session_and_create_lead\([\s\S]*?\n\$\$;/)?.[0];
+  const legacy = await fixture('supabase/migrations/20260712_game_flow_integrity.sql');
+  const redeem = legacy.match(/create or replace function public\.redeem_campaign_lead_prize\([\s\S]*?\n\$\$;/)?.[0];
+  assert.ok(metrics && finish && redeem);
+  await sql(metrics);
+  await sql(finish);
+  await sql(redeem);
+  await sql(`
+    revoke all on function public.finalize_draw_session_and_create_lead(text,text,text,text,boolean),
+      public.redeem_campaign_lead_prize(text) from public,anon,authenticated;
+    grant execute on function public.finalize_draw_session_and_create_lead(text,text,text,text,boolean),
+      public.redeem_campaign_lead_prize(text) to service_role;
+  `);
+}
+
+async function playAndRedeem(id) {
+  await sql("insert into draw_sessions(id,campaign_id,status,prize_id) values ($1,'game','pending','fixture-prize')", [`draw-${id}`]);
+  const { rows: [win] } = await app.query(
+    'select prize_id, status, marketing_consent, redemption_code is not null as code from public.finalize_draw_session_and_create_lead($1,$2,$3,$4,false)',
+    [`draw-${id}`, id, 'Fixture', `${id}@example.test`],
+  );
+  const { rows: [redemption] } = await app.query('select prize_id,status from public.redeem_campaign_lead_prize($1)', [id]);
+  const { rows: [state] } = await sql(`select
+    (select count(*)::int from campaign_participations where participation_id=$1) as plays,
+    array(select event_type from campaign_events where lead_id=$2 order by event_type) as events,
+    (select remaining_quantity from prizes where id='fixture-prize') as stock`, [`session:draw-${id}`, id]);
+  return { win, redemption, state };
+}
+
+
+async function setup() {
+  const identity = await sql("select current_database() as db, current_setting('data_directory') as dir");
+  assert.equal(identity.rows[0].db, database);
+  if (process.env.P103_TEST_DATA_DIRECTORY) {
+    assert.equal(realpathSync.native(identity.rows[0].dir), realpathSync.native(process.env.P103_TEST_DATA_DIRECTORY));
+  }
+  assert.equal((await sql("select count(*)::int as n from pg_tables where schemaname='public'")).rows[0].n, 0);
+  await sql(`
+    do $$ begin
+      if not exists(select 1 from pg_roles where rolname='anon') then create role anon; end if;
+      if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if;
+      if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role bypassrls; end if;
+    end $$;
+    -- Reproduce the seven default privileges observed on hosted Supabase.
+    alter default privileges in schema public
+      grant select, insert, update, delete, truncate, references, trigger on tables to service_role;
+    create table merchant_workspaces(id text primary key);
+    create table merchants(id text primary key,workspace_id text not null,location_status text not null);
+    create table merchant_workspace_memberships(id text primary key,workspace_id text not null,merchant_user_id text not null,role text,status text);
+    create table merchant_membership_locations(membership_id text references merchant_workspace_memberships, merchant_id text references merchants, primary key(membership_id,merchant_id));
+    create table campaigns(id text primary key,merchant_id text not null references merchants,
+      title text default 'Fixture', is_active boolean default true, campaign_local_settings jsonb default '{}',
+      available_after_hours integer default 0, availability_duration_days integer default 20);
+    create table prizes(id text primary key,campaign_id text not null references campaigns,label text,remaining_quantity integer);
+    create table campaign_events(id text primary key,campaign_id text,lead_id text,event_type text,metadata jsonb,created_at timestamptz);
+    create table leads(id text primary key,campaign_id text not null references campaigns,email text not null,created_at timestamptz not null,status text,redeemed_at timestamptz,
+      first_name text, prize_id text, contact_pending boolean default false, contact_visit_id uuid,
+      prize_label_snapshot text, phone text, marketing_consent boolean, consent_timestamp timestamptz,
+      action_confirmed boolean, redemption_code text, reward_available_at timestamptz, reward_expires_at timestamptz);
+    create table archived_leads(id text primary key);
+    create table preview_participations(id text primary key);
+    create table draw_sessions(id text primary key,campaign_id text,lead_id text,status text,prize_id text,
+      expires_at timestamptz default (now()+interval '1 hour'),completed_at timestamptz,visit_id uuid);
+    create table loyalty_presentations_1062(id uuid primary key);
+    grant select,update on leads,campaigns to service_role;
+    grant select on merchants,archived_leads,preview_participations to service_role;
+  `);
+  for (const migration of [
+    '20261219170000_customer_scope_foundation_1022','20261220170000_crm_contacts_1033',
+    '20261220180000_crm_consent_1033','20261220190000_crm_erasure_journal_1038',
+    '20261221000000_contacts_list_1044',
+    '20261221130000_loyalty_identity_1049','20261225150000_loyalty_identity_restriction_1066',
+  ]) await apply(migration);
+  await sql(`
+    insert into merchant_workspaces values ('workspace'),('other');
+    insert into merchants values ('shop','workspace','active'),('sister','workspace','active'),('foreign','other','active');
+    insert into merchant_workspace_memberships values ('member','workspace','owner','owner','active');
+    insert into merchant_membership_locations values ('member','shop');
+    insert into campaigns(id,merchant_id) values ('game','shop'),('sistergame','sister'),('foreigngame','foreign');
+    insert into prizes values ('fixture-prize','game','Fixture',3);
+    insert into customer_scopes(id,workspace_id,display_name,legal_controller_label,status,verified_config_at)
+      values ('${scope}','workspace','fixture','fixture','active',now()),('${other}','other','fixture','fixture','active',now());
+    insert into customer_scope_locations(workspace_id,scope_id,location_id,valid_from)
+      values ('workspace','${scope}','shop','2024-01-01'),('workspace','${scope}','sister','2024-01-01'),
+      ('other','${other}','foreign','2024-01-01');
+    insert into leads(id,campaign_id,email,created_at,status,redeemed_at) values
+      ('source','game','Fixture@EXAMPLE.TEST','2025-01-01T00:00:00.000321Z','redeemed','2025-01-02'),
+      ('foreign','foreigngame','Fixture@example.test','2025-01-01','won',null),
+      ('collision-a','game','Collision@example.test','2025-01-01','won',null),
+      ('collision-b','sistergame','collision@example.test','2025-01-01','lost',null),
+      ('restricted','game','restriction@example.test','2025-01-01','lost',null),
+      ('retry','game','interrupted@example.test','2025-01-01','lost',null),
+      ('revoked','game','revocation@example.test','2025-01-01','lost',null);
+
+  `);
+  await installGameRpcs();
+  const baseline = await rollout();
+  assert.equal(baseline['20261220190000_journal'], 'présent');
+  assert.equal(baseline['20261229170000_bridge'], 'absent');
+  assert.equal(baseline.grants_service_contacts_1033_conformes, false);
+  assert.ok(baseline.tables_private && baseline.rpc_private && baseline.grants_service_conformes && baseline.dependances_presentes && baseline.role_sql_peut_preparer);
+
+  await sql("insert into merchant_membership_locations values ('member','sister')");
+  const { rows: [manual] } = await app.query(
+    "select public.create_crm_contact_1044('owner','workspace','shop',$1,'manual@example.test') as id", [scope],
+  );
+  assert.ok(manual.id);
+  const oldList = (await app.query(contactsList, [scope])).rows[0].result;
+  assert.equal(oldList.total, 1);
+  const oldGame = await playAndRedeem('okado-before');
+  assert.equal(oldGame.win.status, 'claimed');
+  assert.equal(oldGame.win.marketing_consent, false);
+  assert.equal(oldGame.redemption.status, 'redeemed');
+  assert.equal(oldGame.state.plays, 1);
+  const retained = ['create_crm_contact_1044', 'finalize_draw_session_and_create_lead',
+    'redeem_campaign_lead_prize', 'loyalty_identity_restricted_1066'];
+  const existingDefinitions = await Promise.all(retained.map(definition));
+  assert.ok(existingDefinitions.every(Boolean));
+  await sql(`insert into loyalty_identities(workspace_id,scope_id,email) values ('workspace','${scope}','loyalty-before@example.test')`);
+  const installUnified = async () => sql(await readFile(optional1091, 'utf8'));
+  if (optional1091 && !reverse1091) await installUnified();
+  const olderContacts = optional1091 && !reverse1091 ? (await app.query(unifiedList)).rows[0].result : null;
+  const olderUnifiedBody = await definition('contacts_history_list_1091');
+  const versions = [
+    ['20261220210000_crm_erasure_idempotent_1038','20261220210000_append_idempotent'],
+    ['20261220220000_crm_lead_qualification_1038','20261220220000_qualification'],
+    ['20261220230000_crm_server_provenance_1038','20261220230000_provenance'],
+  ];
+  for (const [migration, state] of versions) {
+    assert.equal((await rollout())[state], 'absent');
+    await apply(migration);
+    const current = await rollout();
+    assert.equal(current[state], 'présent');
+    assert.ok(current.tables_private && current.rpc_private);
+    assert.equal(current.grants_service_conformes, state === '20261220210000_append_idempotent');
+  }
+  const pre = await sql(await fixture('scripts/precheck-crm-history-bridge-1038.sql'));
+  assert.ok(Object.values(pre.rows[0]).every(Boolean));
+  const listSignature = 'public.list_crm_contacts_1044(text,text,text,uuid,text,text,text,integer,integer,boolean,uuid)';
+  const migration = await fixture('supabase/migrations/20261229170000_crm_history_bridge_1038.sql');
+  const migrationClient = await admin.connect();
+  try {
+    await migrationClient.query(`alter function ${listSignature} set search_path to public`);
+    await assert.rejects(migrationClient.query(migration), /Unexpected Contacts definition or permissions/);
+    await migrationClient.query('rollback');
+    await migrationClient.query(`alter function ${listSignature} set search_path to pg_catalog, public`);
+  } finally {
+    migrationClient.release();
+  }
+  await sql(migration);
+  const post = await sql(await fixture('scripts/check-crm-history-bridge-1038.sql'));
+  assert.ok(Object.values(post.rows[0]).every(Boolean));
+  assert.equal((await rollout())['20261229170000_bridge'], 'présent');
+  const qualificationCheck = await fixture('scripts/check-crm-lead-qualification-grants-1038.sql');
+  const qualificationGrants = async () => (await sql(qualificationCheck)).rows[0];
+  assert.deepEqual(await qualificationGrants(), {
+    qualification_present: true, rls_enabled: true, service_select: true, service_insert: true, service_update: true,
+    service_without_delete: false, service_without_truncate: false,
+    service_without_references: false, service_without_trigger: false,
+  });
+  const grantFix = '20261229180000_crm_lead_qualification_grants_1038';
+  await apply(grantFix);
+  const corrected = await qualificationGrants();
+  assert.ok(Object.values(corrected).every(Boolean));
+  await apply(grantFix);
+  assert.deepEqual(await qualificationGrants(), corrected);
+  assert.equal((await rollout()).grants_service_conformes, true);
+  assert.equal((await rollout()).grants_service_contacts_1033_conformes, false);
+  await assert.rejects(app.query("delete from public.crm_lead_qualification where false"), { code: '42501' });
+  await assert.rejects(app.query('truncate public.crm_lead_qualification'), { code: '42501' });
+  for (const [privilege, check] of [['REFERENCES', 'service_without_references'], ['TRIGGER', 'service_without_trigger']]) {
+    await sql(`grant ${privilege} on public.crm_lead_qualification to service_role`);
+    assert.equal((await rollout()).grants_service_conformes, false);
+    assert.equal((await qualificationGrants())[check], false);
+    await apply(grantFix);
+  }
+  assert.equal((await rollout()).grants_service_conformes, true);
+  console.log('Qualification default privileges reproduced; exact REVOKE is idempotent and drift is detected.');
+  if (optional1091 && reverse1091) await installUnified();
+  const unifiedBeforeRollback = await definition('contacts_history_list_1091');
+  await sql(await fixture('supabase/rollback/20261229170000_crm_history_bridge_1038.sql'));
+  assert.equal((await rollout())['20261229170000_bridge'], 'absent');
+  assert.equal(await definition('contacts_history_list_1091'), unifiedBeforeRollback);
+  assert.deepEqual((await app.query(contactsList, [scope])).rows[0].result, oldList);
+  await sql(migration);
+  if (optional1091) {
+    const unified = (await app.query(unifiedList)).rows[0].result;
+    assert.equal(unified.authorized, true);
+    assert.ok(unified.rows.some(row => row.email === 'manual@example.test'));
+    if (await definition('contacts_history_erasure_unverified_1091')) {
+      assert.equal(unified.historicalIncomplete, true);
+      assert.equal(unified.rows.some(row => row.sourceTypes.includes('game')), false);
+    }
+    if (olderContacts) {
+      assert.deepEqual(unified, olderContacts);
+      assert.equal(await definition('contacts_history_list_1091'), olderUnifiedBody);
+    }
+    const unauthorized = await app.query(unifiedList.replace("'shop'","'foreign'"));
+    assert.equal(unauthorized.rows[0].result.authorized, false);
+    assert.equal((await sql(`select has_function_privilege('authenticated',
+      'public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean,text,text,text,text)','execute') as exposed`)).rows[0].exposed, false);
+    console.log(`#1091 and #1043 coexist with #1091 applied ${reverse1091 ? 'after' : 'before'} the bridge migration.`);
+  }
+  assert.deepEqual((await app.query(contactsList, [scope])).rows[0].result, oldList);
+  assert.deepEqual(await Promise.all(retained.map(definition)), existingDefinitions);
+  assert.deepEqual(await playAndRedeem('okado-after'), oldGame);
+  assert.equal((await sql("select qualification from crm_lead_qualification where lead_id='okado-after'")).rows[0].qualification, 'server_participation');
+  assert.equal((await sql("select count(*)::int n from crm_history_links_1038")).rows[0].n, 0);
+  assert.equal((await sql("select count(*)::int n from crm_consent_events")).rows[0].n, 0);
+  await sql('delete from crm_contact_points where contact_id=$1', [manual.id]);
+  await sql('delete from crm_contacts where id=$1', [manual.id]);
+  await sql("delete from merchant_membership_locations where merchant_id='sister'");
+  await sql(`insert into crm_lead_qualification(lead_id,workspace_id,qualification,evidence_ref,recorded_by)
+    select id,case when id='foreign' then 'other' else 'workspace' end,'reviewed_real','fixture','reviewer'
+    from leads where id not like 'okado-%'`);
+}
+
+async function race(write, operation) {
+  const writer = await admin.connect();
+  let reader;
+  try {
+    await writer.query('begin');
+    await write(writer);
+    reader = operation();
+    // Observe the separate backend actually waiting for the writer.
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const waiting = (await sql("select 1 from pg_stat_activity where application_name='crm-history-test-bridge' and wait_event_type='Lock'")).rowCount;
+      if (waiting) {
+        await writer.query('commit');
+        return await reader;
+      }
+      await delay(50);
+    }
+    throw new Error('Independent PostgreSQL lock was not observed');
+  } finally {
+    await writer.query('rollback');
+    writer.release();
+    await reader?.catch(() => undefined);
+  }
+}
+
+try {
+  await setup();
+  const before = (await sql(factQuery)).rows;
+  assert.equal((await bridge.process(input)).state, 'hold_unauthorized');
+  await sql("insert into merchant_membership_locations values ('member','sister')");
+  assert.equal((await bridge.process({ ...input, workspaceId: 'other', locationId: 'foreign', scopeId: other })).state, 'hold_unauthorized');
+  assert.equal((await bridge.process({ ...input, sourceId: 'foreign' })).state, 'hold_source');
+  assert.equal((await bridge.process({ ...input, sourceId: 'collision-a', materialize: true })).state, 'hold_source_collision');
+  const wrongKey = createPostgresHistoryBridge({ pool: app, witness, integrityKey, tokenKey: Buffer.alloc(32, 3), locked: false });
+  assert.equal((await wrongKey.process(input)).state, 'hold_recovery');
+  assert.equal((await bridge.process(input)).state, 'eligible');
+  assert.equal((await bridge.qualify({ ...input, qualification: 'reviewed_real', evidenceRef: 'review-fixture' })).state, 'qualified');
+  assert.equal((await sql('select count(*)::int n from crm_contacts')).rows[0].n, 0);
+
+  const concurrent = await Promise.all([bridge.process({ ...input, materialize: true }), bridge.process({ ...input, materialize: true })]);
+  assert.deepEqual(concurrent.map(result => result.state).sort(), ['already_materialized', 'materialized']);
+  const list = await app.query("select public.list_crm_contacts_1044('owner','workspace','shop',$1,'','all','all',1,25) as result", [scope]);
+  assert.deepEqual(list.rows[0].result, { authorized: true, rows: [], total: 0 });
+  if (optional1091) {
+    const { rows: [{ result }] } = await app.query(unifiedList);
+    const group = result.rows.find(row => row.email.toLowerCase() === 'fixture@example.test');
+    if (await definition('contacts_history_erasure_unverified_1091')) {
+      assert.equal(group, undefined);
+      assert.equal(result.historicalIncomplete, true);
+      console.log('Protected #1091 omits bridge projections and flags unavailable history when the journal exists.');
+    } else {
+      assert.equal(group.sources, 2);
+      console.log('Initial #1091 counts the bridge projection when deliberately materialized in fixtures.');
+    }
+  }
+  assert.equal((await app.query("select has_table_privilege('authenticated','public.crm_history_links_1038','select') as exposed")).rows[0].exposed, false);
+
+  const identity = await sql("insert into loyalty_identities(workspace_id,scope_id,email) values ('workspace',$1,'restriction@example.test') returning id", [scope]);
+  const restricted = await race(
+    writer => writer.query("select loyalty_restrict_identity_1066('workspace',$1,$2)", [scope, identity.rows[0].id]),
+    () => bridge.process({ ...input, sourceId: 'restricted', materialize: true }),
+  );
+  assert.equal(restricted.state, 'hold_restricted');
+  const revoked = await race(
+    writer => writer.query("update merchant_workspace_memberships set status='suspended' where id='member'"),
+    () => bridge.process({ ...input, sourceId: 'revoked', materialize: true }),
+  );
+  assert.equal(revoked.state, 'hold_unauthorized');
+  await sql("update merchant_workspace_memberships set status='active' where id='member'");
+
+  await sql(`create function test_interrupt() returns trigger language plpgsql as $$begin raise exception 'test interruption'; end$$;
+    create trigger test_interrupt before insert on crm_history_links_1038 for each row execute function test_interrupt()`);
+  const retry = { ...input, sourceId: 'retry', materialize: true };
+  await assert.rejects(bridge.process(retry), /transaction unconfirmed/);
+  assert.equal((await sql('select count(*)::int n from crm_contacts')).rows[0].n, 1);
+  await sql('drop trigger test_interrupt on crm_history_links_1038');
+  assert.equal((await bridge.process(retry)).state, 'materialized');
+
+  const rollback = await fixture('supabase/rollback/20261229170000_crm_history_bridge_1038.sql');
+  const rollbackClient = await admin.connect();
+  try {
+    await assert.rejects(rollbackClient.query(rollback), /Bridge links present/);
+    await rollbackClient.query('rollback');
+  } finally {
+    rollbackClient.release();
+  }
+  await postgresTool('pg_dump', ['--format=custom', '--file', backup], database);
+  // The erase transaction owns both locks when its independent append is paused.
+  let entered;
+  const arrived = new Promise(resolve => { entered = resolve; });
+  let release;
+  const pause = new Promise(resolve => { release = resolve; });
+  const slowWitness = { ...witness, async appendDurably(value) {
+    entered();
+    await pause;
+    await witness.appendDurably(value);
+  } };
+  const eraser = createPostgresHistoryBridge({ pool: app, witness: slowWitness, integrityKey, tokenKey, locked: false });
+  const erase = eraser.eraseProjection(input);
+  let replay;
+  try {
+    await Promise.race([arrived, erase.then(() => assert.fail('Erasure did not reach independent append'))]);
+    replay = bridge.process({ ...input, materialize: true });
+    let observed = false;
+    for (let attempt = 0; attempt < 50 && !observed; attempt++) {
+      observed = (await sql("select 1 from pg_stat_activity where application_name='crm-history-test-bridge' and wait_event_type='Lock'")).rowCount > 0;
+      if (!observed) await delay(50);
+    }
+    assert.equal(observed, true);
+  } finally {
+    release();
+    await erase.catch(() => undefined);
+    await replay?.catch(() => undefined);
+  }
+  assert.equal((await erase).state, 'erased_projection');
+  assert.equal((await replay).state, 'hold_erased');
+  assert.deepEqual((await sql(factQuery)).rows, before);
+  assert.equal((await sql('select count(*)::int n from crm_consent_events')).rows[0].n, 0);
+
+  // Restore a genuine pg_dump into a distinct, newly created local database.
+  await sql('create database okado_crm_history_restore_ci');
+  await postgresTool('pg_restore', ['--exit-on-error', '--dbname', restoreName, backup], restoreName);
+  restored = new pg.Pool({ ...options, database: restoreName });
+  restoredApp = new pg.Pool({ ...options, database: restoreName, options: '-c role=service_role' });
+  const restoredBridge = createPostgresHistoryBridge({ pool: restoredApp, witness, integrityKey, tokenKey, locked: false });
+  assert.equal((await restoredBridge.process(input)).state, 'hold_recovery');
+  assert.equal((await restoredBridge.reconcile(input)).state, 'hold_recovery');
+  const primary = createPostgresErasureJournal({ query: restoredApp.query.bind(restoredApp) });
+  await reconcileRestoredErasureJournal({ primary, archive: { read: async () => outside }, protectedHead: head, integrityKey });
+  assert.equal((await restoredBridge.reconcile(input)).state, 'hold_reconciliation');
+  assert.deepEqual(await restoredBridge.reconcile({ ...input, removeErased: true }), { state: 'reconciled', consistent: 1, erased: 1, incomplete: 0 });
+  assert.equal((await restoredBridge.process(input)).state, 'hold_erased');
+  await restored.query("delete from crm_contact_points where contact_id=(select contact_id from crm_history_links_1038 where source_id='retry')");
+  assert.equal((await restoredBridge.reconcile(input)).state, 'hold_reconciliation');
+  assert.equal((await restoredBridge.process(retry)).state, 'hold_reconciliation');
+  assert.deepEqual((await restored.query(factQuery)).rows, before);
+  console.log('PostgreSQL: authorization, concurrency, rollback, restore, collision and erasure checks passed.');
+} finally {
+  await Promise.all([admin.end(), app.end(), restored?.end(), restoredApp?.end()]);
+  await rm(backup, { force: true });
+  await rmdir(temp);
+}

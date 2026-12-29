@@ -6,14 +6,31 @@ const TOKEN = /^[0-9a-f]{64}$/;
 const text = value => typeof value === 'string' && value.length > 0 && value.length <= 512;
 const canonicalScope = value => typeof value === 'string' && UUID.test(value) && value === value.toLowerCase();
 
-// Dedicated secret must be injected by a trusted server, kept independently of
-// backups, and must not be logged. Tokens do not grant any consent or access.
-export function deriveErasureTokens({key,workspaceId,scopeId,sourceId,email}) {
-  if (!(key instanceof Uint8Array) || key.byteLength < 32 || !text(workspaceId) || !UUID.test(scopeId ?? '') || !text(sourceId)) throw new TypeError('Invalid token input');
+export function historyTokenKeyId(key) {
+  if (!(key instanceof Uint8Array) || key.byteLength < 32) throw new TypeError('Invalid token key');
+  return createHmac('sha256', key).update('okado-p103-token-key-v1').digest('hex');
+}
+
+function erasureToken(key, kind, workspaceId, scopeId, value) {
+  if (!(key instanceof Uint8Array) || key.byteLength < 32 || !text(workspaceId) || !UUID.test(scopeId ?? '') || !text(value)) {
+    throw new TypeError('Invalid token input');
+  }
+  return createHmac('sha256', key).update(JSON.stringify(['okado-p103-v1', kind, workspaceId, scopeId.toLowerCase(), value]), 'utf8').digest('hex');
+}
+
+// The source token can be matched without an address or a current scope.
+export function deriveErasureSourceToken({ key, workspaceId, scopeId, sourceId }) {
+  return erasureToken(key, 'source', workspaceId, scopeId, sourceId);
+}
+
+// Dedicated secret stays outside database backups and logs.
+export function deriveErasureTokens({ key, workspaceId, scopeId, sourceId, email }) {
   const normalized = normalizeHistoricalEmail(email);
   if (!normalized) throw new TypeError('Unusable address');
-  const generate = (kind,value) => createHmac('sha256',key).update(JSON.stringify(['okado-p103-v1',kind,workspaceId,scopeId.toLowerCase(),value]),'utf8').digest('hex');
-  return {sourceToken:generate('source',sourceId),identityToken:generate('identity',normalized.potential)};
+  return {
+    sourceToken: deriveErasureSourceToken({ key, workspaceId, scopeId, sourceId }),
+    identityToken: erasureToken(key, 'identity', workspaceId, scopeId, normalized.potential),
+  };
 }
 
 // query must execute each call in an independent autocommitted transaction.
@@ -22,6 +39,16 @@ export function deriveErasureTokens({key,workspaceId,scopeId,sourceId,email}) {
 export function createPostgresErasureJournal({query}) {
   if (typeof query !== 'function') throw new TypeError('Missing database query');
   return {
+    async recordIdempotently(entry) {
+      if (entry?.kind !== 'erasure' || !text(entry.workspaceId) || !canonicalScope(entry.scopeId) || !TOKEN.test(entry.sourceToken ?? '') || !TOKEN.test(entry.identityToken ?? '')) throw new TypeError('Invalid erasure journal entry');
+      let result;
+      try {
+        result = await query('select public.record_crm_erasure_idempotent_1038($1,$2,$3,$4)::text as revision',[entry.workspaceId,entry.scopeId,entry.sourceToken,entry.identityToken]);
+      } catch { throw new Error('Erasure journal append failed'); }
+      const value = Number(result?.rows?.[0]?.revision);
+      if (!Number.isSafeInteger(value) || value < 1) throw new Error('Erasure journal append not confirmed');
+      return value;
+    },
     async read() {
       let result;
       try {

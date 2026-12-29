@@ -213,20 +213,25 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_CONTACTS_CI: "true"
-      # Fixed reference of #1043 while it is not yet merged. The separate
-      # checkout supplies its real migrations and synthetic PostgreSQL suite;
-      # #1091 is read from the pull request under test.
-      - name: Check out the bridge compatibility reference
-        uses: actions/checkout@v4
-        with:
-          ref: 502a8d4332cf6b8883bbd405ad29eb734378044b
-          path: .ci/bridge-1043-reference
+      - name: Test CRM default grants, inactive migrations, game and contact RPCs, concurrency and restore
+        run: |
+          createdb okado_crm_history_ci
+          PGDATABASE=okado_crm_history_ci npm run test:crm-history-bridge-postgres -w @okado/web-app
+          dropdb okado_crm_history_restore_ci
+          dropdb okado_crm_history_ci
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_HISTORY_TEST: "true"
       - name: Test Contacts and bridge in both migration orders on PostgreSQL
         run: |
           for order in before after; do
             createdb okado_crm_history_ci
             if [ "$order" = after ]; then export P103_LOCAL_1091_AFTER_BRIDGE=true; else unset P103_LOCAL_1091_AFTER_BRIDGE; fi
-            PGDATABASE=okado_crm_history_ci node .ci/bridge-1043-reference/apps/web-app/scripts/crm-history-bridge-postgres-ci.mjs
+            PGDATABASE=okado_crm_history_ci node apps/web-app/scripts/crm-history-bridge-postgres-ci.mjs
             dropdb okado_crm_history_restore_ci
             dropdb okado_crm_history_ci
           done
@@ -350,6 +355,8 @@ jobs:
         run: node --test scripts/da14/lcp-breakdown.test.mjs
       - name: Verify critical source files and encoding
         run: npm run verify:source
+      - name: Check Canadian contest publication and public data
+        run: npm run test:canadian-contest -w @okado/web-app
       - name: Test aggregate acquisition audit without external requests
         run: node --test scripts/conversion-audit-results.test.mjs
       - name: Test dependency audit guard
@@ -449,6 +456,8 @@ jobs:
         run: npm run test:crm-history-replay-fixture -w @okado/web-app
       - name: Test CRM erasure PostgreSQL adapter
         run: npm run test:crm-history-erasure-postgres -w @okado/web-app
+      - name: Test CRM historical bridge safety contract
+        run: npm run test:crm-history-bridge-integration -w @okado/web-app
       - name: Test administrator campaign permissions
         run: npm run test:admin-campaigns -w @okado/web-app
       - name: Test authenticated preview QR and scoped test tokens

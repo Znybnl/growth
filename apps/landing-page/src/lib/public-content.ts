@@ -1,4 +1,5 @@
 export type ContentSection = {
+  id?: string;
   title: string;
   paragraphs: string[];
   items?: string[];
@@ -667,7 +668,7 @@ export const publicContent: PublicContent[] = [
   },
   {
     path: "/confidentialite",
-    reviewedAt: "2026-10-29",
+    reviewedAt: "2026-12-29",
     title: "Confidentialité et données personnelles dans Okado",
     eyebrow: "Informations sur les données",
     description:
@@ -715,6 +716,16 @@ export const publicContent: PublicContent[] = [
           "Pour un jeu, l’organisateur précise les durées ou critères nécessaires à la participation, à la validité et au retrait des gains, puis à la gestion justifiée des réclamations. Pour la prospection, le retrait ou l’opposition met fin à cet usage ; les éléments strictement nécessaires au respect de cette opposition sont distincts du fichier utilisé pour prospecter. Aucun délai uniforme de trois ou cinq ans ni mécanisme de suppression automatique de toutes les données n’est promis. Contactez le responsable concerné pour les modalités applicables à votre situation.",
         ],
       },
+      {
+        id: "canada",
+        title: "Canada",
+        paragraphs: [
+          "Pour un jeu canadien, l’établissement indiqué dans le règlement organise le jeu et décide de l’utilisation des renseignements des joueurs. Quand le jeu demande un prénom et un courriel, ces renseignements servent à enregistrer la participation ou à remettre un gain, selon l’étape indiquée dans le formulaire. L’accord de prospection est facultatif. Le courriel affiché dans le jeu permet de joindre l’établissement pour poser une question, exercer un droit ou retirer cet accord. Okado traite ces renseignements pour le compte de l’établissement.",
+          "Pour les traitements d’Okado liés notamment à votre compte professionnel, à l’abonnement et à la sécurité du service, communiquez avec le responsable de la protection des renseignements personnels d’Okado à contact@okado.app. Vous pouvez nous écrire pour demander l’accès à vos renseignements, leur rectification, retirer un consentement, obtenir une copie dans un format structuré lorsque le droit s’applique ou déposer une plainte. Les demandes relatives à un jeu sont orientées vers son organisateur. Au Québec, vous pouvez également vous adresser à la Commission d’accès à l’information.",
+          "Okado et ses fournisseurs techniques peuvent recueillir, conserver ou consulter des renseignements hors du Québec. Pour les jeux, ces opérations peuvent concerner l’hébergement et le stockage, l’envoi des courriels de gain et l’assistance. Pour votre compte professionnel, elles peuvent aussi concerner le paiement et la relation de service. Les fournisseurs sont indiqués ci-dessus. L’annexe de traitement des données décrit les évaluations et les ententes applicables aux communications hors du Québec.",
+          "Pour un jeu, l’établissement conserve les renseignements le temps nécessaire au déroulement, à la délivrance des gains et, lorsqu’il doit en garder une preuve, au traitement des réclamations. Le retrait d’un accord de prospection met fin à cet usage. Pour les renseignements gérés par Okado, les critères de conservation figurent dans la section précédente.",
+        ],
+      },
     ],
     related: [
       "/cgv",
@@ -726,6 +737,10 @@ export const publicContent: PublicContent[] = [
       {
         label: "CNIL — Vos droits",
         href: "https://www.cnil.fr/fr/les-droits-pour-maitriser-vos-donnees-personnelles",
+      },
+      {
+        label: "Québec — Commission d’accès à l’information",
+        href: "https://www.cai.gouv.qc.ca/",
       },
     ],
   },

@@ -78,6 +78,32 @@ de conservation des événements ; le replay du dispositif livré reste désacti
 7. Vérifier le résultat et répondre à la personne/au marchand ; conserver une
    preuve minimale du traitement de la demande dans le suivi privé.
 
+## Dossier Québec — #1095
+
+La [notice publique](https://www.okado.app/confidentialite#canada), l’[annexe Canada](https://www.okado.app/cgv)
+et le courriel public de l’établissement dans le jeu s’appliquent aux flux
+canadiens concernés. Pour les renseignements des joueurs, l’établissement organise
+le jeu et décide des fins. Okado agit sur ses instructions. Pour le compte, le
+paiement et la sécurité de son service, Okado décide des fins.
+
+L’[évaluation Québec](QUEBEC_PRIVACY_ASSESSMENT_1095.md) recense par fournisseur
+les flux, les preuves vérifiées, les pièces à obtenir et les exercices sur
+données fictives. Le plan Vercel Hobby et la région de calcul américaine des
+fonctions sont confirmés. La couverture contractuelle applicable et la
+conclusion de l’évaluation des transferts restent à établir.
+
+Pour une demande d’accès ou de rectification, noter la date de réception et
+préparer la réponse écrite dans les 30 jours. Vérifier l’identité avec le
+minimum nécessaire. Transmettre au responsable de l’établissement les demandes
+relatives à son jeu et lui préserver le temps de répondre. Traiter chez Okado
+les demandes relevant de ses propres finalités. Dans le suivi privé, indiquer
+le périmètre, la réponse, sa date, la transmission éventuelle et le motif d’une
+conservation ou d’un refus. Confirmer le responsable applicable et la capacité
+des boîtes publiées à recevoir, transmettre et suivre les demandes.
+
+[CAI — Collecte](https://www.cai.gouv.qc.ca/protection-renseignements-personnels/information-entreprises-privees/collecte-renseignements-personnels_entreprises/)
+· [CAI — Communication hors Québec](https://www.cai.gouv.qc.ca/protection-renseignements-personnels/information-entreprises-privees/utilisation-communication-renseignements-personnels)
+
 ## Contrôle du cycle de vie existant
 
 - `npm run check:supabase` confirme les colonnes d'archives et le refus anonyme ;

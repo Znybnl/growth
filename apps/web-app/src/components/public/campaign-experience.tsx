@@ -23,6 +23,7 @@ import { requiresGoogleClick } from "@/lib/google-click-policy";
 import { runOnceForSession } from "@/lib/session-action-guard";
 import { BrandMark } from "@/components/brand-mark";
 import { CocoricoPromoText } from "@/components/public/cocorico-promo-text";
+import { CanadianContestPrivacyNotice, CanadianContestRules } from "@/components/public/canadian-contest-rules";
 import { CocoricoWheel } from "@/components/public/cocorico-wheel";
 import { ImmersiveWheel } from "@/components/public/immersive-wheel";
 import { ImmersiveScratchTicket } from "@/components/public/immersive-scratch-ticket";
@@ -297,6 +298,7 @@ function RulesModal({
         </div>
 
         <div className="space-y-6 overflow-y-auto px-6 py-5 text-sm leading-7 text-[#4b5567]">
+          {campaign.canadianContest ? <CanadianContestRules campaign={{ ...campaign, canadianContest: campaign.canadianContest }} /> : <>
           <section>
             <h3 className="text-base font-semibold text-[#111827]">
               Préambule et définitions
@@ -465,6 +467,7 @@ function RulesModal({
               )}
             </div>
           </section>
+          </>}
         </div>
       </div>
     </div>
@@ -1543,6 +1546,12 @@ export function CampaignExperience({
             placeholder="E-mail"
             className="w-full rounded-[18px] border border-[#d8dce5] px-4 py-4 text-lg text-[#111827] outline-none placeholder:text-[#99a1b2]"
           />
+          {campaign.canadianContest ? (
+            <CanadianContestPrivacyNotice
+              campaign={{ ...campaign, canadianContest: campaign.canadianContest }}
+              beforeGame={isPreGameLeadCapture}
+            />
+          ) : null}
           <label
             htmlFor="marketing-consent"
             className="flex cursor-pointer items-start gap-3 rounded-[18px] bg-[#f6f7fb] px-4 py-3 text-left text-sm leading-5 text-[#475067]"
