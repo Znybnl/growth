@@ -1,5 +1,16 @@
 # Recette de livraison inactive du bridge CRM #1043
 
+## État de production confirmé par le propriétaire
+
+Le propriétaire a exécuté manuellement les quatre migrations #1043, puis retiré `DELETE`, `TRUNCATE`, `REFERENCES` et `TRIGGER` de `service_role` sur `public.crm_lead_qualification`. Il a confirmé les contrôles d’audit, le filtre Contacts et les cinq résultats du postcontrôle, dont la table de correspondance vide. Le journal préexistant #1042 a été conservé.
+
+La [migration corrective 20261229180000](../../supabase/migrations/20261229180000_crm_lead_qualification_grants_1038.sql) reprend exactement le `REVOKE … RESTRICT` déjà exécuté. Elle ne modifie aucun autre objet ou droit et s’applique sans effet supplémentaire lorsque les quatre droits ont déjà été retirés. Elle sert aux futurs environnements et à une reconstruction. En production, la correction est acquise. Ne rejouer aucun SQL déjà exécuté et ne créer aucune entrée de migration artificielle.
+
+Le [contrôle de qualification](../../scripts/check-crm-lead-qualification-grants-1038.sql) affiche séparément les droits attendus et les quatre droits excédentaires. Le Quality Gate reproduit les sept privilèges par défaut observés sur Supabase, valide deux exécutions du retrait et vérifie que la réapparition de `REFERENCES` ou de `TRIGGER` est détectée individuellement. Les migrations historiques de consentement, journal et correspondances révoquent explicitement les droits de `service_role` avant leurs grants. La migration historique des contacts #1033 ne le fait pas pour `crm_contacts` et `crm_contact_points`. Le lot corrige uniquement la qualification. `grants_service_contacts_1033_conformes` est un diagnostic séparé, sans changement de droits sur les contacts. Le test démontre le risque sous les privilèges par défaut reproduits. Les droits effectifs de ces deux tables en production n’ont pas été confirmés.
+
+La séquence plus bas conserve la trace de la préparation SQL. Les étapes déjà confirmées ne sont pas à réexécuter.
+
+
 ## Compatibilité avec Contacts #1091
 
 La branche locale de #1091 a été lue au commit de départ `e3b6b84`, sans modification de son worktree. Sa migration `20261229120000_contacts_history_read_1091.sql` crée `contacts_history_email_1091` et `contacts_history_list_1091`. Elle utilise les objets CRM de #1033 et #1045, les droits marchands, les scopes, et les participations canoniques de #981. La migration `20261229170000` de #1043 remplace exclusivement la RPC de liste existante `list_crm_contacts_1044` parmi les RPC Contacts. La RPC de création et les fonctions de #1091 conservent leurs définitions.
@@ -14,7 +25,7 @@ La recette PostgreSQL remonte les migrations CRM réelles sur un schéma de test
 
 La reprise est accessible par la seule commande opérateur explicite `crm-history:operator -- materialize`. Le code inspecté ne relie pas le traitement à une route, à un job d’intégration ou à un cron Vercel. `/api/internal/maintenance` conserve sa purge existante, qui ne constitue pas un raccordement au journal. Le trigger `crm_draw_provenance_1038` produit uniquement une qualification lors d’une finalisation admissible, y compris si aucune reprise n’est activée.
 
-## Production et contrôles SQL Editor
+## Préparation historique et contrôles SQL Editor
 
 La lecture de l’API du projet Supabase de production documenté, avec les identifiants locaux côté serveur, a confirmé les deux tables du journal #1042 et son RPC d’append. Elle a confirmé les RPC Contacts existantes et la RPC de restriction Fidélité. Elle n’a trouvé ni la table de qualification ni la table de correspondance dans l’API, ni les nouvelles RPC service de #1043, ni la RPC #1091. Le catalogue `pg_proc`, les triggers, les corps SQL et les droits effectifs nécessitent la vérification propriétaire dans le SQL Editor. Une absence dans l’API seule ne tranche pas un état partiellement appliqué. Aucune RPC métier de production n’a été invoquée.
 

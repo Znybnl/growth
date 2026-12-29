@@ -10,6 +10,9 @@ with objects as (
     to_regclass('public.crm_lead_qualification') as qualification,
     to_regprocedure('public.capture_crm_draw_provenance_1038()') as capture_provenance,
     to_regclass('public.crm_history_links_1038') as links,
+    to_regclass('public.crm_contacts') as contacts,
+    to_regclass('public.crm_contact_points') as contact_points,
+    to_regclass('public.crm_consent_events') as consent_events,
     to_regprocedure('public.lock_crm_history_scope_1038(text,text,text,uuid)') as scope_lock,
     to_regprocedure('public.lock_crm_history_journal_1038()') as journal_lock,
     to_regprocedure('public.list_crm_contacts_1044(text,text,text,uuid,text,text,text,integer,integer,boolean,uuid)') as contacts_list,
@@ -61,20 +64,28 @@ select
     else 'inattendue ou absente' end as definition_contacts,
   tables_private, rpc_private,
   not exists (
-    select 1 from unnest(array[journal_head,journal]) t(oid)
+    select 1 from unnest(array[journal_head,journal,consent_events]) t(oid)
     where t.oid is not null and (not has_table_privilege('service_role',t.oid,'SELECT')
-      or has_table_privilege('service_role',t.oid,'INSERT,UPDATE,DELETE,TRUNCATE'))
+      or has_table_privilege('service_role',t.oid,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))
   ) and (qualification is null or (
     has_table_privilege('service_role',qualification,'SELECT')
     and has_table_privilege('service_role',qualification,'INSERT')
     and has_table_privilege('service_role',qualification,'UPDATE')
-    and not has_table_privilege('service_role',qualification,'DELETE,TRUNCATE')
+    and not has_table_privilege('service_role',qualification,'DELETE,TRUNCATE,REFERENCES,TRIGGER')
   )) and (links is null or (
     has_table_privilege('service_role',links,'SELECT')
     and has_table_privilege('service_role',links,'INSERT')
     and has_table_privilege('service_role',links,'DELETE')
-    and not has_table_privilege('service_role',links,'UPDATE,TRUNCATE')
+    and not has_table_privilege('service_role',links,'UPDATE,TRUNCATE,REFERENCES,TRIGGER')
   )) as grants_service_conformes,
+  contacts is not null and contact_points is not null and not exists (
+    select 1 from unnest(array[contacts,contact_points]) t(oid)
+    where not has_table_privilege('service_role',t.oid,'SELECT')
+      or not has_table_privilege('service_role',t.oid,'INSERT')
+      or not has_table_privilege('service_role',t.oid,'UPDATE')
+      or not has_table_privilege('service_role',t.oid,'DELETE')
+      or has_table_privilege('service_role',t.oid,'TRUNCATE,REFERENCES,TRIGGER')
+  ) as grants_service_contacts_1033_conformes,
   contacts_create is not null and restriction is not null and (
     select count(*)=13
     from unnest(array[

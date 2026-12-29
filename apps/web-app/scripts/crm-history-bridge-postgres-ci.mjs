@@ -118,6 +118,9 @@ async function setup() {
       if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if;
       if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role bypassrls; end if;
     end $$;
+    -- Reproduce the seven default privileges observed on hosted Supabase.
+    alter default privileges in schema public
+      grant select, insert, update, delete, truncate, references, trigger on tables to service_role;
     create table merchant_workspaces(id text primary key);
     create table merchants(id text primary key,workspace_id text not null,location_status text not null);
     create table merchant_workspace_memberships(id text primary key,workspace_id text not null,merchant_user_id text not null,role text,status text);
@@ -171,6 +174,7 @@ async function setup() {
   const baseline = await rollout();
   assert.equal(baseline['20261220190000_journal'], 'présent');
   assert.equal(baseline['20261229170000_bridge'], 'absent');
+  assert.equal(baseline.grants_service_contacts_1033_conformes, false);
   assert.ok(baseline.tables_private && baseline.rpc_private && baseline.grants_service_conformes && baseline.dependances_presentes && baseline.role_sql_peut_preparer);
 
   await sql("insert into merchant_membership_locations values ('member','sister')");
@@ -204,7 +208,8 @@ async function setup() {
     await apply(migration);
     const current = await rollout();
     assert.equal(current[state], 'présent');
-    assert.ok(current.tables_private && current.rpc_private && current.grants_service_conformes);
+    assert.ok(current.tables_private && current.rpc_private);
+    assert.equal(current.grants_service_conformes, state === '20261220210000_append_idempotent');
   }
   const pre = await sql(await fixture('scripts/precheck-crm-history-bridge-1038.sql'));
   assert.ok(Object.values(pre.rows[0]).every(Boolean));
@@ -223,6 +228,31 @@ async function setup() {
   const post = await sql(await fixture('scripts/check-crm-history-bridge-1038.sql'));
   assert.ok(Object.values(post.rows[0]).every(Boolean));
   assert.equal((await rollout())['20261229170000_bridge'], 'présent');
+  const qualificationCheck = await fixture('scripts/check-crm-lead-qualification-grants-1038.sql');
+  const qualificationGrants = async () => (await sql(qualificationCheck)).rows[0];
+  assert.deepEqual(await qualificationGrants(), {
+    qualification_present: true, rls_enabled: true, service_select: true, service_insert: true, service_update: true,
+    service_without_delete: false, service_without_truncate: false,
+    service_without_references: false, service_without_trigger: false,
+  });
+  const grantFix = '20261229180000_crm_lead_qualification_grants_1038';
+  await apply(grantFix);
+  const corrected = await qualificationGrants();
+  assert.ok(Object.values(corrected).every(Boolean));
+  await apply(grantFix);
+  assert.deepEqual(await qualificationGrants(), corrected);
+  assert.equal((await rollout()).grants_service_conformes, true);
+  assert.equal((await rollout()).grants_service_contacts_1033_conformes, false);
+  await assert.rejects(app.query("delete from public.crm_lead_qualification where false"), { code: '42501' });
+  await assert.rejects(app.query('truncate public.crm_lead_qualification'), { code: '42501' });
+  for (const [privilege, check] of [['REFERENCES', 'service_without_references'], ['TRIGGER', 'service_without_trigger']]) {
+    await sql(`grant ${privilege} on public.crm_lead_qualification to service_role`);
+    assert.equal((await rollout()).grants_service_conformes, false);
+    assert.equal((await qualificationGrants())[check], false);
+    await apply(grantFix);
+  }
+  assert.equal((await rollout()).grants_service_conformes, true);
+  console.log('Qualification default privileges reproduced; exact REVOKE is idempotent and drift is detected.');
   if (optional1091 && reverse1091) await installUnified();
   const unifiedBeforeRollback = await definition('contacts_history_list_1091');
   await sql(await fixture('supabase/rollback/20261229170000_crm_history_bridge_1038.sql'));
