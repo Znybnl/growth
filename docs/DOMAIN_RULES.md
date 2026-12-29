@@ -214,6 +214,8 @@ Un même indicateur utilise la même source et la même formule à périmètre �
 
 Un jeu explicitement configuré pour le Canada affiche son règlement avant la participation. L’organisateur est l’établissement rattaché au jeu et le courriel public est saisi par le marchand. Le règlement indique le territoire de l’établissement, les personnes admissibles, la date et l’heure de publication et la disponibilité jusqu’à désactivation. La publication fixe la date, y compris via « Mes jeux ».
 
+La personne qui a créé l’établissement dans Okado traite les demandes de confidentialité des joueurs au nom de l’établissement, au courriel public renseigné pour le jeu. L’établissement gère ses envois promotionnels et les retraits. Okado enregistre le choix facultatif du joueur pour le compte de l’établissement.
+
 Le règlement affiche par lot la quantité initiale, le stock disponible et la valeur marchande approximative unitaire en CAD, distincte du coût de revient. Le retrait se fait par présentation du QR code au commerçant. La période de retrait figure dans la confirmation de gain. [#1096](https://github.com/Znybnl/growth/issues/1096)
 
 ## Prévisualisation

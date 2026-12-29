@@ -70,7 +70,9 @@ test("choix du Canada et valeur publique enregistrés par le Wizard @visual-1280
   const toggle = page.getByLabel("Ce jeu est destiné au Canada");
   await expect(toggle).not.toBeChecked();
   await toggle.check();
-  await page.getByLabel("Courriel public de l’établissement").fill("jeu@example.test");
+  const contactEmail = page.getByRole("textbox", { name: "Courriel public de l’établissement" });
+  await expect(contactEmail).toHaveAccessibleDescription(/la personne qui a créé l’établissement/);
+  await contactEmail.fill("jeu@example.test");
   await page.getByLabel("Fuseau horaire du jeu").selectOption("America/Halifax");
   const value = page.getByLabel(/Valeur marchande unitaire en CAD/).first();
   await value.fill("29.50");
@@ -95,7 +97,9 @@ test("choix du Canada et valeur publique enregistrés par le Wizard @visual-1280
 test("l’éditeur classique enregistre la valeur publique canadienne @visual-1280", async ({ page }, info) => {
   await page.goto("/dev/template-rendering-proof?mode=editor-prize-budget&business=beauty");
   await page.getByLabel("Ce jeu est destiné au Canada").check();
-  await page.getByLabel("Courriel public de l’établissement").fill("jeu@example.test");
+  const contactEmail = page.getByRole("textbox", { name: "Courriel public de l’établissement" });
+  await expect(contactEmail).toHaveAccessibleDescription(/la personne qui a créé l’établissement/);
+  await contactEmail.fill("jeu@example.test");
   const value = page.getByLabel(/Valeur marchande unitaire en CAD/).first();
   await value.fill("18");
   for (const height of [720, 600]) {

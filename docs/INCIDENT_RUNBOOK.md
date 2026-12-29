@@ -36,9 +36,10 @@ Ces objectifs internes ne constituent pas un engagement contractuel. Ils servent
 ## Incident de confidentialité touchant le Québec
 
 1. Contenir l’incident et identifier les traitements concernés. Pour les données
-   joueur traitées pour un établissement, prévenir son contact de confidentialité
-   sans délai et communiquer les faits déjà établis. Okado traite en parallèle ses
-   propres obligations pour les flux qu’il contrôle.
+   joueur traitées pour un établissement, prévenir sans délai la personne qui a
+   créé l’établissement dans Okado, via le courriel public renseigné pour le jeu,
+   et communiquer les faits déjà établis. Okado traite en parallèle ses propres
+   obligations pour les flux qu’il contrôle.
 2. Consigner dans le registre privé la période de l’incident et celle où il a
    été découvert, les circonstances, les renseignements en cause, le nombre
    estimé de personnes touchées, les mesures prises et la décision d’aviser.
