@@ -3,16 +3,24 @@ import { getAuthenticatedSession } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 import { getVerifiedTeamMerchantUserId } from "@/lib/team-identity-server";
+import { assertMerchantBillingAccess } from "@/lib/billing";
 
-type HistoryQuery = { q: string; page: number; perPage: number };
-type HistoryRow = { id: string; email: string | null; firstName: string | null; sources: number; sourceTypes: string[]; prizeSources: number; firstSourceAt: string; lastSourceAt: string };
-type HistoryResult = { authorized: boolean; total: number; sources: number; rows: HistoryRow[] };
+export type HistoryQuery = { q: string; page: number; perPage: number; anchor?: string | null; source?: string; marketing?: string; sort?: string };
+export type HistoryRow = { id: string; email: string | null; firstName: string | null; sources: number; sourceTypes: string[]; marketing: "unknown" | "not_allowed" | "opposed"; prizeSources: number; participations: number; firstParticipationAt: string | null; lastParticipationAt: string | null; firstSourceAt: string; lastSourceAt: string };
+export type HistoryEvent = { id: string; kind: "legacy" | "crm" | "consent"; source: string; firstName: string | null; email: string | null; createdAt: string; campaignTitle: string | null; contactPending: boolean | null; status: string | null; prizeLabel: string | null; redeemedAt: string | null; historicalMarketingChoice: boolean | null; historicalChoiceAt: string | null; purpose: string | null; consentAction: string | null; noticeVersion: string | null; consentSource: string | null; recordedAt: string | null };
+export type HistoryResult = { authorized: boolean; crmIncomplete: boolean; total: number; uniqueAddresses: number; sources: number; participations: number; rows: HistoryRow[]; history: HistoryEvent[]; historyTotal: number; partial?: boolean };
 
 /** Experimental private reader; no route calls it until the unified contract is complete. */
-export async function readHistoricalContacts(query: HistoryQuery): Promise<HistoryResult | null> {
+export async function readHistoricalContacts(query: HistoryQuery, options: {forExport?:boolean} = {}): Promise<HistoryResult | null> {
   if (process.env.OKADO_CRM_UI_ENABLED !== "true") return null;
-  if (typeof query.q !== "string" || query.q.length > 100 || !Number.isInteger(query.page) || query.page < 1 || query.page > 99999 || !Number.isInteger(query.perPage) || query.perPage < 1 || query.perPage > 100) return null;
+  if (typeof query.q !== "string" || query.q.length > 100 || (query.anchor != null && (typeof query.anchor !== "string" || query.anchor.length > 200 || /[\u0000-\u001f\u007f]/u.test(query.anchor))) || !Number.isInteger(query.page) || query.page < 1 || query.page > 99999 || !Number.isInteger(query.perPage) || query.perPage < 1 || query.perPage > (options.forExport ? 1001 : 100)) return null;
+  const source=query.source ?? "all", marketing=query.marketing ?? "all", sort=query.sort ?? "recent";
+  if (!['all','game','loyalty','import','manual'].includes(source) || !['all','unknown','not_allowed','opposed','allowed','unreachable'].includes(marketing) || !['recent','first','participations','gains','name'].includes(sort)) return null;
   const session = await getAuthenticatedSession();
+  if (options.forExport) {
+    if (!session || !["owner","admin"].includes(session.user.role ?? "")) return null;
+    try { assertMerchantBillingAccess(session.merchant,"csv_export"); } catch { return null; }
+  }
   const workspaceId = session?.workspace?.id, locationId = session?.activeLocationId, userId = session?.user.id;
   if (!workspaceId || !locationId || !userId) return null;
   const auth = await (await createAppRouterSupabaseServerClient()).auth.getUser();
@@ -26,12 +34,19 @@ export async function readHistoricalContacts(query: HistoryQuery): Promise<Histo
   const legacyEmail = typeof auth.data.user.email === "string" && typeof session?.user.email === "string" &&
     auth.data.user.email.trim().toLowerCase() === session.user.email.trim().toLowerCase();
   if (!crmVerified && (linkedId != null || !legacyEmail)) return null;
-  const { data, error } = await getSupabaseAdmin().rpc("contacts_history_list_1091", {
+  const args = {
     p_user: userId, p_workspace: workspaceId, p_location: locationId,
-    p_query: query.q, p_page: query.page, p_limit: query.perPage, p_crm_verified: crmVerified,
-  });
+    p_query: query.q, p_page: query.page, p_limit: query.perPage, p_crm_verified: crmVerified, p_anchor: query.anchor ?? null,
+    p_source: source, p_marketing: marketing, p_sort: sort,
+  };
+  let { data, error } = await getSupabaseAdmin().rpc("contacts_history_list_1091", args);
+  let partial = false;
+  if (error && crmVerified) {
+    ({ data, error } = await getSupabaseAdmin().rpc("contacts_history_list_1091", {...args, p_crm_verified:false}));
+    partial = !error;
+  }
   if (error) throw new Error("Lecture des contacts historiques indisponible.");
   const result = data as HistoryResult | null;
-  if (!result?.authorized || !Array.isArray(result.rows) || !Number.isSafeInteger(result.total) || !Number.isSafeInteger(result.sources)) return null;
-  return result;
+  if (!result?.authorized || typeof result.crmIncomplete !== "boolean" || !Array.isArray(result.rows) || !Array.isArray(result.history) || !Number.isSafeInteger(result.total) || !Number.isSafeInteger(result.uniqueAddresses) || !Number.isSafeInteger(result.sources) || !Number.isSafeInteger(result.participations) || !Number.isSafeInteger(result.historyTotal)) return null;
+  return {...result, partial:partial || result.crmIncomplete};
 }

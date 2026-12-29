@@ -2,15 +2,33 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, SectionCard } from "@/components/ui/workspace";
 import { listContacts } from "@/lib/contacts-repository";
+import { readHistoricalContacts } from "@/lib/contacts-history-server";
+import { ContactsUnifiedDetail } from "@/components/merchant/contacts-unified-detail";
+import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 
 export const dynamic = "force-dynamic";
-export default async function ContactDetail({ params }: { params: Promise<{ id: string }> }) {
+export default async function ContactDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{page?:string}> }) {
   const { id } = await params;
+  if (id.startsWith("legacy:") || id.startsWith("crm:")) {
+    const raw=(await searchParams).page ?? "1";
+    if (!/^[1-9]\d{0,4}$/.test(raw)) notFound();
+    const page=Number(raw), perPage=25;
+    let data;
+    try { data=await readHistoricalContacts({q:"",page,perPage,anchor:id}); }
+    catch { return <div role="alert" className="rounded border border-fog p-5 text-sm">La fiche est momentanément indisponible.</div>; }
+    if (!data) notFound();
+    if (!data.rows[0]) {
+      if (data.partial) return <div role="status" className="rounded border border-amber-300 bg-amber-50 p-5 text-sm">Certaines données ne sont pas accessibles. Réessayez plus tard.</div>;
+      notFound();
+    }
+    const canUseCheckout=process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" && Boolean(await resolveLoyaltyContext("loyalty_card_read"));
+    return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} />;
+  }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const data = await listContacts({ q: "", source: "all", marketing: "all", page: 1, perPage: 25 }, { contactId: id });
   const row = data?.rows[0];
   if (!row) notFound();
   const sources: Record<string, string> = { game: "Jeu", loyalty: "Fidélité", import: "Import", manual: "Ajout manuel", unknown: "Non renseignée" };
   const states: Record<string, string> = { unknown: "Non renseigné", not_allowed: "Non autorisé", opposed: "Opposition" };
-  return <div className="space-y-6"><Link className="text-sm text-primary hover:underline" href="/contacts">← Retour aux contacts</Link><PageHeader title="Fiche contact" description="Informations disponibles pour ce contact." /><SectionCard><dl className="grid gap-6 sm:grid-cols-2"><div><dt className="text-sm text-ash">Adresse e-mail</dt><dd className="mt-1 break-all font-medium">{row.email || "Non renseignée"}</dd></div><div><dt className="text-sm text-ash">Source</dt><dd className="mt-1">{sources[row.source] ?? "Non renseignée"}</dd></div><div><dt className="text-sm text-ash">État marketing</dt><dd className="mt-1">{states[row.marketing] ?? "Non renseigné"}</dd></div><div><dt className="text-sm text-ash">Date de création</dt><dd className="mt-1">{new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" }).format(new Date(row.createdAt))}</dd></div></dl><p className="mt-6 text-sm text-ash">L’absence de preuve ne signifie pas que le contact a accepté de recevoir des messages marketing.</p></SectionCard></div>;
+  return <div className="space-y-6 ph-no-capture" data-replay-private><Link className="text-sm text-primary hover:underline" href="/contacts">← Retour aux contacts</Link><PageHeader title="Fiche contact" description="Informations disponibles pour ce contact." /><SectionCard><dl className="grid gap-6 sm:grid-cols-2"><div><dt className="text-sm text-ash">Adresse e-mail</dt><dd className="mt-1 break-all font-medium">{row.email || "Non renseignée"}</dd></div><div><dt className="text-sm text-ash">Source</dt><dd className="mt-1">{sources[row.source] ?? "Non renseignée"}</dd></div><div><dt className="text-sm text-ash">État marketing</dt><dd className="mt-1">{states[row.marketing] ?? "Non renseigné"}</dd></div><div><dt className="text-sm text-ash">Date de création</dt><dd className="mt-1">{new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" }).format(new Date(row.createdAt))}</dd></div></dl><p className="mt-6 text-sm text-ash">L’absence de preuve ne signifie pas que le contact a accepté de recevoir des messages marketing.</p></SectionCard></div>;
 }

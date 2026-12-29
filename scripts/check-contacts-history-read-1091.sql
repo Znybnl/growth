@@ -1,6 +1,6 @@
 -- Lecture seule : à exécuter après la migration autorisée, sans données client.
 with f as (
- select to_regprocedure('public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean)') as reader,
+ select to_regprocedure('public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean,text,text,text,text)') as reader,
         to_regprocedure('public.contacts_history_email_1091(text)') as canonical
 )
 select reader is not null and canonical is not null as fonctions_presentes,

@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import test from 'node:test';
+import vm from 'node:vm';
+import ts from 'typescript';
+const require=createRequire(import.meta.url);
+
+test('la fiche ne propose la caisse Fidélité que si ses contrôles existants le permettent',async()=>{
+  const env={OKADO_LOYALTY_CHECKOUT_ENABLED:'false'}, state={pilot:true,calls:0};
+  const deps={
+    'next/navigation':{notFound:()=>{throw new Error('NOT_FOUND');}},
+    '@/lib/contacts-history-server':{readHistoricalContacts:async()=>({rows:[{}],history:[],historyTotal:0})},
+    '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async capability=>{state.calls++;assert.equal(capability,'loyalty_card_read');return state.pilot?{}:null;}},
+    '@/components/merchant/contacts-unified-detail':{ContactsUnifiedDetail:()=>null},
+    '@/lib/contacts-repository':{listContacts:async()=>null},
+    '@/components/ui/workspace':{},
+  };
+  const mod={exports:{}},src=ts.transpileModule(readFileSync(new URL('../app/(merchant)/contacts/[id]/page.tsx',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
+  vm.runInNewContext(src,{module:mod,exports:mod.exports,process:{env},require:name=>deps[name]??require(name)});
+  const props={params:Promise.resolve({id:'legacy:fixture'}),searchParams:Promise.resolve({})};
+  assert.equal((await mod.exports.default(props)).props.canUseCheckout,false); assert.equal(state.calls,0);
+  env.OKADO_LOYALTY_CHECKOUT_ENABLED='true';
+  assert.equal((await mod.exports.default(props)).props.canUseCheckout,true);
+  state.pilot=false; assert.equal((await mod.exports.default(props)).props.canUseCheckout,false);
+});

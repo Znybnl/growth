@@ -34,6 +34,7 @@ test("contacts routes classify static pages before IDs without emitting personal
   assert.equal(safeApplicationAnalyticsPage("/contacts/new"), "/contacts/new");
   assert.equal(safeApplicationAnalyticsPage("/contacts/client@example.test"), "/contacts/[id]");
   assert.equal(safeApplicationAnalyticsPage("/contacts/export"), undefined);
+  assert.equal(safeApplicationAnalyticsPage("/contacts/export-unified"), undefined);
   assert.equal(safeApplicationAnalyticsPage("/contacts/create"), undefined);
 });
 
