@@ -30,7 +30,7 @@ select
       and c.table_name=expected.table_name and c.column_name=expected.column_name)
   ) as colonnes_presentes,
   to_regprocedure('public.contacts_history_email_1091(text)') is null as normalisation_absente,
-  to_regprocedure('public.contacts_history_list_1091(text,text,text,text,integer,integer)') is null as lecteur_absent,
+  to_regprocedure('public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean)') is null as lecteur_absent,
   exists(select 1 from pg_roles where rolname='anon')
   and exists(select 1 from pg_roles where rolname='authenticated')
   and exists(select 1 from pg_roles where rolname='service_role') as roles_presents;

@@ -26,7 +26,7 @@ revoke all on function public.contacts_history_email_1091(text) from public, ano
 -- obtain p_user from a verified server-side Auth session, never from a browser.
 -- It is not yet connected to a route or to the Contacts interface.
 create function public.contacts_history_list_1091(
-  p_user text, p_workspace text, p_location text, p_query text, p_page integer, p_limit integer
+  p_user text, p_workspace text, p_location text, p_query text, p_page integer, p_limit integer, p_crm_verified boolean
 ) returns jsonb language sql volatile security definer set search_path = pg_catalog, public as $$
 with permitted as materialized (
   select m.id as membership_id, m.role
@@ -44,7 +44,7 @@ with permitted as materialized (
   join public.customer_scope_locations sl on sl.workspace_id=p_workspace and sl.location_id=p_location
     and sl.valid_from <= now() and (sl.valid_until is null or sl.valid_until > now())
   join public.customer_scopes s on s.workspace_id=p_workspace and s.id=sl.scope_id and s.status='active'
-  where p.role in ('owner','admin','manager')
+  where p_crm_verified is true and p.role in ('owner','admin','manager')
   for update of s for share of sl
 ), scope_locations as materialized (
   select historical.scope_id, historical.location_id
@@ -107,6 +107,6 @@ select jsonb_build_object(
   ) order by last_at desc, representative_id desc) from page_rows), '[]'::jsonb)
 );
 $$;
-revoke all on function public.contacts_history_list_1091(text,text,text,text,integer,integer) from public, anon, authenticated, service_role;
-grant execute on function public.contacts_history_list_1091(text,text,text,text,integer,integer) to service_role;
+revoke all on function public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean) from public, anon, authenticated, service_role;
+grant execute on function public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean) to service_role;
 commit;

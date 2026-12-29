@@ -19,10 +19,16 @@ export async function readHistoricalContacts(query: HistoryQuery): Promise<Histo
   if (auth.error || !auth.data.user) return null;
   const linkedId = auth.data.user.app_metadata?.merchant_user_id ??
     (process.env.OKADO_TEAMS_ENABLED === "true" ? await getVerifiedTeamMerchantUserId(auth.data.user) : null);
-  if (linkedId !== userId) return null;
+  const crmVerified = linkedId === userId;
+  // The existing 1.0 session resolver can find an account by the verified
+  // Auth user's email when no explicit link exists. Keep that legacy read
+  // available, but never extend this fallback to CRM or loyalty data.
+  const legacyEmail = typeof auth.data.user.email === "string" && typeof session?.user.email === "string" &&
+    auth.data.user.email.trim().toLowerCase() === session.user.email.trim().toLowerCase();
+  if (!crmVerified && (linkedId != null || !legacyEmail)) return null;
   const { data, error } = await getSupabaseAdmin().rpc("contacts_history_list_1091", {
     p_user: userId, p_workspace: workspaceId, p_location: locationId,
-    p_query: query.q, p_page: query.page, p_limit: query.perPage,
+    p_query: query.q, p_page: query.page, p_limit: query.perPage, p_crm_verified: crmVerified,
   });
   if (error) throw new Error("Lecture des contacts historiques indisponible.");
   const result = data as HistoryResult | null;

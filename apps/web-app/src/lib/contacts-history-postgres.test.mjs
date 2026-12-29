@@ -44,8 +44,8 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
       const {rows:[row]} = await db.query('select public.contacts_history_email_1091($1) as value', [value]);
       assert.equal(row.value, normalizeHistoricalEmail(value.trim())?.canonical ?? null);
     }
-    const query = `select public.contacts_history_list_1091($1,$2,$3,$4,$5,$6) as result`;
-    const call = async (...args) => (await db.query(query,args)).rows[0].result;
+    const query = `select public.contacts_history_list_1091($1,$2,$3,$4,$5,$6,$7) as result`;
+    const call = async (...args) => (await db.query(query,[...args,true])).rows[0].result;
     const result = await call('user-a','wa','site-a','',1,25);
     assert.equal(result.authorized,true);
     assert.equal(result.total,3);
@@ -64,6 +64,8 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
     assert.equal(unified.total,3);
     assert.equal(unified.sources,5);
     assert.deepEqual(unified.rows.find(row=>row.firstName==='Jean').sourceTypes,['game','manual']);
+    const noCrm=(await db.query(query,['user-a','wa','site-a','',1,25,false])).rows[0].result;
+    assert.equal(noCrm.sources,4);
     await db.exec("update merchant_workspace_memberships set role='cashier' where id='ma'");
     assert.equal((await call('user-a','wa','site-a','',1,25)).sources,4);
     await db.exec("update merchant_workspace_memberships set role='owner' where id='ma'");
@@ -85,12 +87,12 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
     assert.equal(volume.total,1003);
     assert.equal(volume.sources,10005);
     assert.equal(volume.rows.length,25);
-    const plan=await db.query(`explain (format json) ${query}`,['user-a','wa','site-a','',1,25]);
+    const plan=await db.query(`explain (format json) ${query}`,['user-a','wa','site-a','',1,25,true]);
     assert.ok(plan.rows.length);
     const {rows:[acl]} = await db.query(`select
-      has_function_privilege('anon','public.contacts_history_list_1091(text,text,text,text,integer,integer)','execute') as anon,
-      has_function_privilege('authenticated','public.contacts_history_list_1091(text,text,text,text,integer,integer)','execute') as authenticated,
-      has_function_privilege('service_role','public.contacts_history_list_1091(text,text,text,text,integer,integer)','execute') as service`);
+      has_function_privilege('anon','public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean)','execute') as anon,
+      has_function_privilege('authenticated','public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean)','execute') as authenticated,
+      has_function_privilege('service_role','public.contacts_history_list_1091(text,text,text,text,integer,integer,boolean)','execute') as service`);
     assert.deepEqual(acl,{anon:false,authenticated:false,service:true});
     await db.exec(rollback);
     assert.ok(Object.values((await db.query(pre)).rows[0]).every(Boolean));
