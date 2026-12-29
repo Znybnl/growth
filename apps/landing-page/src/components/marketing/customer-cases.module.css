@@ -10,13 +10,13 @@
   border-block: 1px solid #eadfed;
 }
 
-.homeInner,
 .pageInner {
   width: min(100% - 2 * clamp(1.25rem, 5vw, 4.5rem), 81rem);
   margin-inline: auto;
 }
 
 .homeInner {
+  --case-page-gutter: max(clamp(1.25rem, 5vw, 4.5rem), calc((100% - 81rem) / 2));
   position: relative;
 }
 
@@ -26,6 +26,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
+  margin-inline: var(--case-page-gutter);
   padding-inline-end: 7rem;
 }
 
@@ -64,7 +65,7 @@
 .controls {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: var(--case-page-gutter);
   display: flex;
   gap: 0.5rem;
 }
@@ -281,7 +282,6 @@
 @media (max-width: 30rem) {
   .viewport {
     --case-card-width: calc(100vw - 3.75rem);
-    margin-inline: -0.5rem;
   }
 
   .card {
@@ -306,7 +306,6 @@
 @media (max-width: 22.5rem) {
   .viewport {
     --case-card-width: calc(100vw - 1.65rem);
-    margin-inline: -1rem;
   }
 
   .cards {

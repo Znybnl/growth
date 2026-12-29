@@ -55,6 +55,9 @@ test.describe("Cas clients", () => {
       return {
         scrollWidth: element.scrollWidth,
         clientWidth: element.clientWidth,
+        left: bounds.left,
+        right: bounds.right,
+        pageWidth: document.documentElement.clientWidth,
         followingCardVisible: secondCard.left < bounds.right,
         landscape: Array.from(element.querySelectorAll("li")).every(card => {
           const box = card.getBoundingClientRect();
@@ -63,6 +66,8 @@ test.describe("Cas clients", () => {
       };
     });
     expect(dimensions.scrollWidth).toBeGreaterThan(dimensions.clientWidth);
+    expect(Math.abs(dimensions.left)).toBeLessThan(1);
+    expect(Math.abs(dimensions.right - dimensions.pageWidth)).toBeLessThan(1);
     expect(dimensions.followingCardVisible).toBe(true);
     expect(dimensions.landscape).toBe(true);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -178,6 +183,43 @@ test.describe("Cas clients", () => {
     const sitemap = await request.get("/sitemap.xml");
     expect(sitemap.ok()).toBe(true);
     expect(await sitemap.text()).toContain(`<loc>${canonical}</loc>`);
+  });
+
+  test("sur grand écran, le rail atteint les bords et les commandes restent dans la grille", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "Recette grand écran");
+    await page.setViewportSize({ width: 1920, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/#cas-clients");
+
+    const section = page.getByRole("region", { name: "Cas clients" });
+    const dimensions = await section.evaluate((element) => {
+      const rail = element.querySelector<HTMLElement>("#cas-clients-cartes")!;
+      const railBounds = rail.getBoundingClientRect();
+      const heading = element.querySelector("h2")!.getBoundingClientRect();
+      const reference = document.querySelector("#merchant-overview-title")!.getBoundingClientRect();
+      const next = element.querySelector('button[aria-label="Cas suivants"]')!.getBoundingClientRect();
+      rail.scrollLeft = 250;
+
+      return {
+        railLeft: railBounds.left,
+        railRight: railBounds.right,
+        windowWidth: document.documentElement.clientWidth,
+        pageWidth: document.documentElement.scrollWidth,
+        headingLeft: heading.left,
+        referenceLeft: reference.left,
+        controlsRight: next.right,
+        leftCardVisible: rail.querySelector("li")!.getBoundingClientRect().right > railBounds.left,
+      };
+    });
+
+    expect(dimensions.railLeft).toBeCloseTo(0);
+    expect(dimensions.railRight).toBeCloseTo(dimensions.windowWidth);
+    expect(dimensions.pageWidth).toBe(dimensions.windowWidth);
+    expect(dimensions.headingLeft).toBeCloseTo(dimensions.referenceLeft);
+    expect(dimensions.controlsRight).toBeCloseTo(dimensions.windowWidth - dimensions.headingLeft);
+    expect(dimensions.leftCardVisible).toBe(true);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: testInfo.outputPath("accueil-cas-clients-1920.png") });
   });
 
   test("@visual-1280 recette visuelle de la page et du bloc d’accueil", async ({ page }, testInfo) => {
