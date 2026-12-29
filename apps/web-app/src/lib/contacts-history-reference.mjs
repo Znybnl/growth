@@ -19,7 +19,7 @@ export function referenceHistoricalGroups(facts) {
   for (const fact of facts) {
     if (!fact || typeof fact.id !== 'string' || !fact.id || typeof fact.workspaceId !== 'string' || !fact.workspaceId || typeof fact.locationId !== 'string' || !fact.locationId || microseconds(fact.occurredAt) === null || seen.has(fact.id)) throw new TypeError('Invalid source');
     seen.add(fact.id);
-    const email = normalizeHistoricalEmail(fact.email);
+    const email = normalizeHistoricalEmail(typeof fact.email === 'string' ? fact.email.trim() : fact.email);
     // Keep case of the local part as in P1-03; lowercase the domain only.
     // Invalid or absent addresses never share a group.
     const key = JSON.stringify([fact.workspaceId, fact.locationId, email ? ['email', email.canonical] : ['source', fact.id]]);

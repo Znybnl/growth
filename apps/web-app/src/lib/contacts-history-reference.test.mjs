@@ -34,6 +34,7 @@ test('volume synthétique : dix participations par adresse, sans changement du n
 test('pas de rapprochement intersite, intercommerce, adresse invalide ou variante locale', () => {
   const rows = [fact('a','A','2026-01-01T00:00:00Z'), fact('b','B','2026-01-01T00:00:00Z',{locationId:'site2'}), fact('c','C','2026-01-01T00:00:00Z',{workspaceId:'w2'}), fact('d','D','2026-01-01T00:00:00Z',{email:'invalid'}), fact('e','E','2026-01-01T00:00:00Z',{email:'invalid'}), fact('f','F','2026-01-01T00:00:00Z',{email:'Person@example.test'}), fact('g','G','2026-01-01T00:00:00Z',{email:'person+tag@example.test'}), fact('h','H','2026-01-01T00:00:00Z',{email:'per.son@example.test'})];
   assert.equal(referenceHistoricalGroups(rows).length, 8);
+  assert.equal(referenceHistoricalGroups([fact('i','I','2026-01-01T00:00:00Z',{email:'\tperson@example.test\u00a0'}), fact('j','J','2026-01-01T00:00:00Z')]).length, 1);
 });
 
 test('ordre déterministe pour des événements simultanés et refus des sources incomplètes', () => {
