@@ -119,6 +119,42 @@ try {
     await projectionClient.query(rollback);
     assert.ok(Object.values((await projectionClient.query(pre)).rows[0]).every(Boolean));
   } finally {projectionClient.release();}
+  // Candidate production-table ingestion, only on the dedicated synthetic CI
+  // database. The guard override models a proof and is never shipped as one.
+  await query(await file('supabase/migrations/20261229210000_contacts_projection_queue_1091.sql'));
+  await query(await file('supabase/migrations/20261229220000_contacts_projection_storage_1091.sql'));
+  await query(await file('supabase/migrations/20261229230000_contacts_projection_lead_ingest_1091.sql'));
+  const guard=migration.match(/create function public\.contacts_history_erasure_unverified_1091\(\)[\s\S]*?\$\$;/i)?.[0];
+  assert.ok(guard);
+  try {
+    await query('create or replace function public.contacts_history_erasure_unverified_1091() returns boolean language sql stable as $$ select true $$');
+    assert.equal((await query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'blocked');
+    assert.equal((await query("select public.contacts_projection_seed_leads_1091('site-a',null,2) result")).rows[0].result.status,'blocked');
+    await query('create or replace function public.contacts_history_erasure_unverified_1091() returns boolean language sql stable as $$ select false $$');
+    const seed=async(cursor)=>(await query("select public.contacts_projection_seed_leads_1091('site-a',$1,2) result",[cursor])).rows[0].result;
+    assert.deepEqual(await seed(null),{status:'seeded',count:2,cursor:'a2'});
+    assert.deepEqual(await seed(null),{status:'seeded',count:2,cursor:'a2'});
+    const first=await pool.connect(),second=await pool.connect();
+    try {
+      await first.query('begin');
+      assert.equal((await first.query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');
+      assert.equal((await second.query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');
+      await first.query('commit');
+    } finally {first.release();second.release();}
+    assert.equal((await query("select count(*)::int n from contacts_projection_sources_1091 where workspace_id='wa' and location_id='site-a'")).rows[0].n,2);
+    await query('update contacts_projection_capture_1091 set enabled=true');
+    await query("update leads set first_name='Prénom synthétique modifié' where id='a1'");
+    assert.equal((await query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');
+    assert.equal((await query("select first_name from contacts_projection_sources_1091 where source_id='a1'")).rows[0].first_name,'Prénom synthétique modifié');
+    await query("update leads set first_name='Jean-Pierre' where id='a1'; update contacts_projection_capture_1091 set enabled=false");
+    const denied=await pool.connect();try {await denied.query('set role service_role');await assert.rejects(()=>denied.query('select public.contacts_projection_ingest_lead_1091()'),{code:'42501'});await denied.query('reset role');} finally {denied.release();}
+  } finally {
+    await query(guard.replace(/^create function/i,'create or replace function'));
+    await query('delete from contacts_projection_sources_1091; delete from contacts_projection_pending_1091');
+    await query(await file('supabase/rollback/20261229230000_contacts_projection_lead_ingest_1091.sql'));
+    await query(await file('supabase/rollback/20261229220000_contacts_projection_storage_1091.sql'));
+    await query(await file('supabase/rollback/20261229210000_contacts_projection_queue_1091.sql'));
+  }
   // Isolated prototype only: no game trigger, production reader or real
   // erasure witness is wired. Exercise replay and locking on real PostgreSQL.
   await query(await file('apps/web-app/src/lib/fixtures/contacts-hybrid-prototype-1091.sql'));
