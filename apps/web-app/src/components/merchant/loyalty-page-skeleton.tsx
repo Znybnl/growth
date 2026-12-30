@@ -24,7 +24,7 @@ export function LoyaltyPageSkeleton({ statistics = false, immediate = false }: {
         <div className="space-y-2 border-t border-fog pt-5">
           <LoadingSkeleton className="h-12 w-48 max-w-full" />
           <div className="grid gap-5 lg:grid-cols-[minmax(0,51fr)_minmax(0,49fr)]">
-            <SkeletonPanel><LoadingSkeleton className="h-64 w-full sm:h-72" /></SkeletonPanel>
+            <SkeletonPanel><LoadingSkeleton className="aspect-[500/266] w-full max-w-[500px]" /></SkeletonPanel>
             <SkeletonPanel><LoadingSkeleton className="h-64 w-full sm:h-72" /></SkeletonPanel>
           </div>
         </div>

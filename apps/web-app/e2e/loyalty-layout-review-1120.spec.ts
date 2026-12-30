@@ -11,6 +11,13 @@ for (const [width, height] of [[1280, 720], [1280, 600], [768, 900], [390, 844]]
     const link = page.getByLabel("Lien d’inscription");
     await expect(link).toBeVisible();
     await expect(link).not.toBeEditable();
+    const card = page.getByRole("group", { name: "Carte de fidélité", exact: true });
+    const { width: cardWidth, height: cardHeight } = await card.evaluate(node => {
+      const { width, height } = node.getBoundingClientRect();
+      return { width, height };
+    });
+    expect(cardWidth).toBeLessThanOrEqual(500);
+    expect(cardHeight).toBeCloseTo(cardWidth * 266 / 500, 0);
     await assertNoPageOverflow(page);
     if (width === 1280 && height === 720) await captureVisualAt1280(page, info, "fidelite");
     else await page.screenshot({ path: info.outputPath(`fidelite-${width}x${height}.png`), animations: "disabled" });
@@ -40,6 +47,27 @@ for (const [width, height] of [[1280, 720], [1280, 600], [768, 900], [390, 844]]
     await expect(sites.getByText("Cocher un établissement ne l’active pas.", { exact: false })).toBeHidden();
   });
 }
+
+test("Fidélité : 20 tampons restent visibles dans la carte sur petit mobile", async ({ page, context, baseURL }, info) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  await page.route("**/api/**", route => route.fulfill({ json: {} }));
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/dev/loyalty-activation?active=1");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await page.getByLabel("Tampons nécessaires", { exact: true }).fill("20");
+  await page.getByLabel("Récompense", { exact: true }).fill("Un café offert avec une pâtisserie au choix de la maison");
+  await page.getByLabel("Conditions de la récompense").fill("Sur place uniquement, dans la limite des produits disponibles en boutique.");
+  const card = page.getByRole("group", { name: "Carte de fidélité", exact: true });
+  await expect(card.getByText("Après 20 tampons")).toBeVisible();
+  await expect(card.getByLabel("Exemple : 3 sur 20 tampons")).toBeVisible();
+  const measured = await card.evaluate(node => {
+    const { width, height } = node.getBoundingClientRect();
+    return { width, height, overflow: node.scrollHeight - node.clientHeight };
+  });
+  expect(measured.height).toBeCloseTo(measured.width * 266 / 500, 0);
+  expect(measured.overflow).toBeLessThanOrEqual(1);
+  await card.screenshot({ path: info.outputPath("carte-20-tampons-320.png"), animations: "disabled" });
+});
 
 test("Fidélité : contenu aligné à gauche sur grand écran", async ({ page, context, baseURL }) => {
   await rejectAnalyticsForVisualTests(context, baseURL!);

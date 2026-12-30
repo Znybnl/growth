@@ -105,6 +105,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
   }
 
   const previewThreshold = Number.isInteger(threshold) && threshold >= 3 && threshold <= 20 ? threshold : 0;
+  const densePreview = previewThreshold > 8;
   const exampleStamps = previewThreshold ? Math.min(3, previewThreshold - 1) : 0;
   const commerce = locations.find(location => location.id === currentLocationId)?.name;
   const participants = locations.filter(location => locationIds.includes(location.id)).map(location => location.name).join(" · ");
@@ -152,24 +153,28 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
       <a href="#modifier-programme" className="okado-secondary-action inline-flex min-h-10 items-center gap-2 px-4 text-sm sm:ml-auto"><Pencil size={15} aria-hidden="true" />Modifier le programme</a>
     </div>}
     <div className={programId && scopeId ? "grid items-stretch gap-5 lg:grid-cols-[minmax(0,51fr)_minmax(0,49fr)] min-[1440px]:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]" : ""}>
-      <SectionCard className="flex min-w-0 flex-col gap-3" aria-label="Prévisualisation du programme">
+      <SectionCard className="flex min-w-0 flex-col gap-3 self-start" aria-label="Prévisualisation du programme">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="okado-section-title">Aperçu de la carte</h2>
           {previewThreshold > 0 && <span className="text-xs text-ash">Exemple · {exampleStamps} tampons</span>}
         </div>
-        <div className="flex min-h-64 flex-1 flex-col rounded-2xl bg-aubergine p-5 text-white sm:min-h-72 sm:p-7">
-          {commerce && <p className="break-words text-sm font-semibold uppercase">{commerce}</p>}
-          <p className="mt-4 break-words text-2xl font-bold sm:text-3xl">{reward.trim() || "Votre récompense"}</p>
-          {previewThreshold > 0 && <p className="mt-1 text-sm">Après {previewThreshold} tampons</p>}
-          <div className="mt-auto flex items-end justify-between gap-3 pt-6">
-            <div aria-hidden="true" className="flex flex-wrap gap-2">
-              {Array.from({ length: previewThreshold }, (_, index) => <span key={index} className={`flex size-9 items-center justify-center rounded-full text-sm ${index < exampleStamps ? "bg-[#fce5d4] text-aubergine" : "border border-dashed border-white/65"}`}>
-                {index < exampleStamps ? <Check size={17} /> : index === previewThreshold - 1 ? <Gift size={16} /> : index + 1}
-              </span>)}
-            </div>
-            {previewThreshold > 0 && <p aria-label={`Exemple : ${exampleStamps} sur ${previewThreshold} tampons`} className="whitespace-nowrap text-lg font-bold">{exampleStamps} / {previewThreshold}</p>}
+        <div className="@container w-full max-w-[500px]">
+          <div role="group" aria-label="Carte de fidélité" className="flex aspect-[500/266] flex-col rounded-2xl bg-aubergine p-[5.4cqw] pb-[4cqw] text-white">
+            {commerce && <p title={commerce} className="truncate text-[clamp(0.6875rem,2.6cqw,0.8125rem)] leading-tight font-semibold uppercase">{commerce}</p>}
+            <p title={reward.trim() || undefined} className={`truncate text-[clamp(1.125rem,5.8cqw,1.8125rem)] leading-tight font-bold ${densePreview ? "mt-[2.5cqw]" : "mt-[5cqw]"}`}>{reward.trim() || "Votre récompense"}</p>
+            {previewThreshold > 0 && <>
+              <p className="mt-1 text-[clamp(0.75rem,3.2cqw,1rem)] leading-tight">Après {previewThreshold} tampons</p>
+              <div className={`mt-auto flex items-end justify-between gap-2 ${densePreview ? "pt-[0.75cqw]" : "pt-[2cqw]"}`}>
+                <div aria-hidden="true" className={`flex min-w-0 flex-wrap ${densePreview ? "gap-[1.25cqw]" : "gap-[2cqw]"}`}>
+                  {Array.from({ length: previewThreshold }, (_, index) => <span key={index} className={`flex shrink-0 items-center justify-center rounded-full text-[clamp(0.625rem,3cqw,0.9375rem)] ${densePreview ? "size-[5.5cqw]" : "size-[8.8cqw]"} ${index < exampleStamps ? "bg-[#fce5d4] text-aubergine" : "border border-dashed border-white/65"}`}>
+                    {index < exampleStamps ? <Check className="size-1/2" /> : index === previewThreshold - 1 ? <Gift className="size-1/2" /> : index + 1}
+                  </span>)}
+                </div>
+                <p aria-label={`Exemple : ${exampleStamps} sur ${previewThreshold} tampons`} className="shrink-0 whitespace-nowrap text-[clamp(0.875rem,4.2cqw,1.3125rem)] leading-tight font-bold">{exampleStamps} / {previewThreshold}</p>
+              </div>
+            </>}
+            {conditions.trim() && <p title={conditions} className={`truncate text-[clamp(0.6875rem,2.6cqw,0.8125rem)] leading-tight ${densePreview ? "mt-[1.5cqw]" : "mt-[3cqw]"}`}>{conditions}</p>}
           </div>
-          {conditions.trim() && <p className="mt-4 whitespace-pre-wrap break-words text-sm">{conditions}</p>}
         </div>
       </SectionCard>
       {programId && scopeId && <LoyaltyDistribution scopeId={scopeId} active={active} />}
