@@ -144,11 +144,14 @@ await checkRpc("get_merchant_participation_activity", {p_merchant_id:"schema-pro
 await checkRpc("get_merchant_participation_counts", {p_merchant_id:"schema-probe-no-merchant"});
 await checkRpc("get_campaign_metric_counts", {p_campaign_ids:["schema-probe-no-campaign"]});
 await checkRpc("get_merchant_metric_details", {p_merchant_id:"schema-probe-no-merchant"});
+const attentionProbe = {p_merchant_id:"schema-probe-no-merchant",p_campaign_id:"schema-probe-no-campaign"};
+await checkRpc("get_campaign_attention_leads", attentionProbe);
 await checkRpc("mutate_merchant_lead_prize_1121", {p_lead_id:"schema-probe-no-lead",p_merchant_id:"schema-probe-no-merchant",p_action:"reset"});
 await checkRpc("get_platform_operational_metrics", {});
 for (const [name,args] of [
   ["get_campaign_metric_counts", {p_campaign_ids:["schema-probe-no-campaign"]}],
   ["get_merchant_metric_details", {p_merchant_id:"schema-probe-no-merchant"}],
+  ["get_campaign_attention_leads", attentionProbe],
   ["get_platform_operational_metrics", {}],
   ["record_marketing_click", {p_campaign_id:"schema-probe-no-campaign",p_event_id:"probe",p_event_type:"social_clicked",p_action_id:"probe",p_session_id:"probe"}],
   ["create_draw_session_with_marketing", {p_campaign_id:"schema-probe-no-campaign",p_session_id:"probe",p_click_event_id:null,p_proposed_action_id:null}],

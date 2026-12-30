@@ -247,6 +247,7 @@ test("#500 timings : résultat/erreur préservés, données exclues, désactivat
 
 test("#500 Résultats : projection JSON des conditions, pagination et opt-ins conservés",async()=>{
   const selections=[];
+  const attentionRequests=[];
   let releaseSummary;
   const pendingSummary = new Promise(resolve => { releaseSummary = resolve; });
   let releaseContacts;
@@ -256,12 +257,18 @@ test("#500 Résultats : projection JSON des conditions, pagination et opt-ins co
     leads_count:11,wins_count:10,redeemed_count:3,actions_count:14,estimated_spend:20};
   function query(data,table) {
     const q={select(columns){selections.push({table,columns});return q},eq(){return q},
-      order(){return q},limit(){return q},range(){return q},maybeSingle(){return q},
+      order(){return q},limit(){return q},range(start,end){if(table==="get_campaign_attention_leads")attentionRequests.push([start,end]);return q},maybeSingle(){return q},
       async then(resolve,reject){if(table==="leads") await pendingContacts;if(table==="get_campaign_data_summary") await pendingSummary;return Promise.resolve({data,count:Array.isArray(data)?data.length:undefined,error:null}).then(resolve,reject)}};
     return q;
   }
-  const db={rpc(name) {
+  const db={rpc(name,args,options) {
     if(name==="get_merchant_page_overview")return query([{campaign_id:"c",campaign,metrics,pending_redemptions:[]}],name);
+    if(name==="get_campaign_attention_leads") {
+      assert.equal(args.p_merchant_id,"m");
+      assert.equal(args.p_campaign_id,"c");
+      assert.equal(options.count,"exact");
+      return query([],name);
+    }
     assert.equal(name,"get_campaign_data_summary");
     return query([{...metrics,games_count:13,daily_stats:[],action_volumes:[]}],name);
   },from(table){
@@ -294,6 +301,15 @@ test("#500 Résultats : projection JSON des conditions, pagination et opt-ins co
   assert.equal((await result.contacts).leadOffset,50);
   assert.equal(result.performance.prizes[0].usageConditions,"Avec un soin");
   assert.equal(selections.find(r=>r.table==="campaigns").columns,"prizeSettings:campaign_local_settings->prizeSettings");
+  assert.equal(await repo.getSupabaseCampaignResults("foreign",{id:"m"},{emailStatus:"attention"}),null);
+  assert.deepEqual(attentionRequests,[]);
+  selections.length=0;
+  const attention=await repo.getSupabaseCampaignResults("c",{id:"m",companyName:"Commerce fictif"},
+    {emailStatus:"attention",leadOffset:50,leadLimit:50});
+  assert.equal(attention.performance.kpis.optIns,9);
+  assert.equal((await attention.contacts).leadTotal,0);
+  assert.deepEqual(attentionRequests,[[50,99]]);
+  assert.ok(!selections.some(r=>r.table==="leads" || r.table==="reward_email_deliveries"));
 });
 
 
