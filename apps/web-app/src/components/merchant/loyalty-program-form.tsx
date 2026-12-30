@@ -122,7 +122,8 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     {programId && created === "inactive" && !active && <p role="status" className="rounded border border-fog p-4">Votre programme est enregistré et reste inactif. Activez-le lorsque vous êtes prêt.</p>}
     {programId && created === "activation_failed" && !active && <p role="alert" className="rounded border border-amber-300 bg-amber-50 p-4">Le programme est enregistré. Son activation n’a pas été confirmée : vérifiez son statut et vos droits avant de réessayer.</p>}
     {programId && created === "activation_failed" && active && <p role="status" className="rounded border border-green-300 bg-green-50 p-4">Le programme est enregistré et actif.</p>}
-    {programId && <div className="flex flex-wrap items-center gap-3 border-t border-fog pt-4">
+    <div className="grid gap-2">
+    {programId && <div className="flex flex-wrap items-center gap-3 border-t border-fog pt-2">
       <div className="relative min-w-0 max-w-full">
         <select
           aria-label="Programme de fidélité"
@@ -164,6 +165,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
       </SectionCard>
       {programId && scopeId && <LoyaltyDistribution scopeId={scopeId} active={active} />}
     </div>
+    </div>
     {programId && <SectionCard><dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {[
         ["Tampons nécessaires", `${initial.threshold} tampons`],
@@ -175,9 +177,9 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     <form id="modifier-programme" onSubmit={save} className="scroll-mt-4">
       <SectionCard className="space-y-5">
         <div><h2 className="okado-section-title">{programId ? "Modifier le programme" : "Créer un programme"}</h2>{!programId && <p className="mt-2 text-sm text-ash">Choisissez de l’activer maintenant ou de le conserver inactif.</p>}</div>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-5 md:grid-cols-2 lg:gap-x-14">
         <div>
-          <label htmlFor="loyalty-threshold" className="text-sm font-medium">Nombre de tampons pour obtenir la récompense</label>
+          <label htmlFor="loyalty-threshold" className="text-sm font-medium">Tampons nécessaires</label>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Button type="button" variant="secondary" aria-label="Retirer un tampon" disabled={saving || previewThreshold <= 3} onClick={() => setThreshold(previewThreshold - 1)}>−</Button>
             <input id="loyalty-threshold" className="h-11 w-20 rounded-xl border border-fog bg-white px-2 text-center" type="number" min={3} max={20} step={1} required value={Number.isFinite(threshold) ? threshold : ""} onChange={event => setThreshold(event.target.valueAsNumber)} />
@@ -191,9 +193,9 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
         <label className="block text-sm font-medium">Conditions de la récompense
           <textarea className={field} maxLength={2000} rows={3} value={conditions} onChange={event => setConditions(event.target.value)} placeholder="Précisez les conditions applicables" />
         </label>
-        <fieldset><legend className="text-sm font-medium">Établissements participants</legend><p className="mt-1 text-sm text-ash">Sélectionnez l’établissement courant et, si souhaité, les autres établissements qui partagent ce programme. Leur sélection ne les active pas.</p>
-          {active && <p className="mt-1 text-sm text-ash">Pour modifier les établissements, désactivez d’abord le programme.</p>}
-          <div className="mt-3 space-y-2">{locations.map(location => <label key={location.id} className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={active} checked={locationIds.includes(location.id)} onChange={event => setLocationIds(ids => event.target.checked ? [...ids, location.id] : ids.filter(id => id !== location.id))} />{location.name}</label>)}</div>
+        <fieldset><legend className="text-sm font-medium">Établissements participants</legend>
+          <div className="mt-2 space-y-2">{locations.map(location => <label key={location.id} className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={active} checked={locationIds.includes(location.id)} onChange={event => setLocationIds(ids => event.target.checked ? [...ids, location.id] : ids.filter(id => id !== location.id))} />{location.name}</label>)}</div>
+          <p className="mt-2 text-xs text-ash">{active ? "Désactivez le programme pour modifier les établissements." : "L’établissement courant doit être sélectionné."}</p>
         </fieldset>
         </div>
         <p className="text-sm text-ash">Les cycles déjà commencés et les récompenses acquises conservent leurs conditions initiales.</p>
