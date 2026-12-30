@@ -195,9 +195,14 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
     await otherPage.getByRole("button",{name:"Ajouter un contact"}).click();
     const otherEmail=`autre${Date.now()}@example.test`;
     await otherPage.getByLabel("Adresse e-mail").fill(otherEmail);
-    await otherPage.getByRole("button",{name:"Créer le contact"}).click();
-    await expect(otherPage.getByText("Contact enregistré.",{exact:true})).toBeVisible();
+    const [saved]=await Promise.all([
+      otherPage.waitForResponse(response=>response.request().method()==="POST" && new URL(response.url()).pathname==="/dev/contacts-sql-1091/create"),
+      otherPage.getByRole("button",{name:"Créer le contact"}).click(),
+    ]);
+    expect(saved.status()).toBe(200);
+    await expect(otherPage.getByText("Contact enregistré.",{exact:true})).toBeVisible({timeout:15_000});
     await otherPage.getByRole("link",{name:/Retour aux contacts/}).click();
+    await expect(otherPage.getByRole("heading",{name:"Contacts",exact:true})).toBeVisible();
     await page.getByRole("button",{name:"Réinitialiser mes données fictives"}).click();
     await expect.poll(async()=> (await context.cookies()).find(cookie=>cookie.name==="okado_demo_contacts_1091")?.value).not.toBe(firstSession);
     await page.getByLabel("Source",{exact:true}).selectOption("manual");

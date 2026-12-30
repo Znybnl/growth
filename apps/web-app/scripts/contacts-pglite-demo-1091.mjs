@@ -143,7 +143,7 @@ export async function createSyntheticDemo1091({ inMemory = false } = {}) {
       return result;
     },
     async read(query) {
-      if(pending) await pending;
+      if(pending && !query.anchor) await pending;
       const source=query.source??'all';
       const projected=['all','game','manual','loyalty'].includes(source) && !query.anchor && query.perPage<=1001;
       const detail=Boolean(query.anchor);
