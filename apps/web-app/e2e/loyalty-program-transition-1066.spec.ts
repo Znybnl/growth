@@ -8,6 +8,8 @@ test("@visual-1280 statut fidélité, confirmation, refus et mobile",async({page
  let posts=0;
  await page.route('**/api/loyalty/program/transition',async route=>{posts++;await route.fulfill({status:409,json:{error:'Un établissement possède déjà un programme actif.'}});});
  await page.goto('/dev/loyalty-activation'); await page.addStyleTag({content:'nextjs-portal { display: none !important; }'});
+ await expect(page.getByRole('combobox',{name:'Programme de fidélité'})).toBeVisible();
+ await expect(page.getByRole('combobox',{name:'Programme de fidélité'}).locator('option')).toHaveCount(1);
  await expect(page.getByLabel('Statut : Inactif')).toBeVisible();
  await expect(page.getByText('Activez ce programme pour afficher et partager son lien et son QR code.',{exact:false})).toBeVisible();
  await expect(page.getByLabel('Lien d’inscription')).toHaveCount(0);
@@ -55,6 +57,21 @@ test("@visual-1280 statut fidélité, confirmation, refus et mobile",async({page
  const mobileShare=info.outputPath('partage-mobile.png'); await page.screenshot({path:mobileShare,fullPage:false}); await info.attach('partage mobile',{path:mobileShare,contentType:'image/png'});
  await page.getByRole('button',{name:'Désactiver le programme'}).scrollIntoViewIfNeeded(); await assertNoPageOverflow(page);
  const path=info.outputPath('programme-mobile.png'); await page.screenshot({path,fullPage:false}); await info.attach('mobile',{path,contentType:'image/png'});
+});
+
+test('@visual-1280 choisir un autre programme depuis son titre', async ({page,context,baseURL}) => {
+ await rejectAnalyticsForVisualTests(context,baseURL!);
+ await page.route('**/api/**',route=>route.fulfill({json:{}}));
+ const target = '00000000-0000-4000-8000-000000000002';
+ const destination = (url: URL) => url.pathname === '/loyalty' && url.searchParams.get('program') === target;
+ await page.route(destination, route=>route.fulfill({status:200,contentType:'text/html',body:'Programme sélectionné'}));
+ await page.goto('/dev/loyalty-activation?active=1&multiple=1');
+ const selector = page.getByRole('combobox',{name:'Programme de fidélité'});
+ await expect(selector).toBeVisible();
+ await expect(selector.locator('option')).toHaveText(['Un café offert','Un thé offert']);
+ const request = page.waitForRequest(request=>destination(new URL(request.url())));
+ await selector.selectOption({label:'Un thé offert'});
+ await request;
 });
 
 test('@visual-1280 création avec activation utilise les deux opérations existantes', async ({page,context,baseURL})=>{

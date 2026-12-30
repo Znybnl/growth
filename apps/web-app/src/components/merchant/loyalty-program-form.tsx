@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Gift, MapPin, Pencil, Plus, ScanLine } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Gift, MapPin, Pencil, Plus, ScanLine } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PageHeader, SectionCard } from "@/components/ui/workspace";
@@ -123,8 +123,20 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     {programId && created === "activation_failed" && !active && <p role="alert" className="rounded border border-amber-300 bg-amber-50 p-4">Le programme est enregistré. Son activation n’a pas été confirmée : vérifiez son statut et vos droits avant de réessayer.</p>}
     {programId && created === "activation_failed" && active && <p role="status" className="rounded border border-green-300 bg-green-50 p-4">Le programme est enregistré et actif.</p>}
     {programId && <div className="flex flex-wrap items-center gap-3 border-t border-fog pt-4">
-      {programs.length > 1 ? <select aria-label="Programme de fidélité" value={programId} onChange={event => router.push(`/loyalty?program=${encodeURIComponent(event.target.value)}`)} className="max-w-full rounded-xl border border-fog bg-white px-3 py-2 font-semibold">{programs.map(program => <option key={program.id} value={program.id}>{program.reward} · {program.active ? "Actif" : "Inactif"}</option>)}</select>
-        : <h2 className="break-words text-xl font-semibold">{initial.reward}</h2>}
+      <div className="relative min-w-0 max-w-full">
+        <select
+          aria-label="Programme de fidélité"
+          value={programId}
+          disabled={saving}
+          onChange={event => router.push(`/loyalty?program=${encodeURIComponent(event.target.value)}`)}
+          className="min-h-11 max-w-full cursor-pointer appearance-none truncate rounded-[4px] bg-transparent! py-2 pl-0 pr-8 text-xl! font-semibold! text-carbon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine disabled:cursor-wait"
+        >
+          {(programs.length ? programs : [{ id: programId, reward: initial.reward }]).map(program => (
+            <option key={program.id} value={program.id}>{program.reward}</option>
+          ))}
+        </select>
+        <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-aubergine" />
+      </div>
       <span aria-label={active ? "Statut : Actif" : "Statut : Inactif"} className={`rounded px-3 py-1 text-xs ${active ? "bg-emerald-50 text-emerald-800" : "bg-fog text-carbon"}`}>{active ? "Actif" : "Inactif"}</span>
       {participants && <span className="inline-flex min-w-0 items-center gap-2 text-sm text-ash"><MapPin size={16} className="shrink-0" aria-hidden="true" />{participants}</span>}
       <a href="#modifier-programme" className="okado-secondary-action inline-flex min-h-10 items-center gap-2 px-4 text-sm sm:ml-auto"><Pencil size={15} aria-hidden="true" />Modifier le programme</a>
