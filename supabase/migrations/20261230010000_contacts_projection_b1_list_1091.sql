@@ -69,6 +69,14 @@ with permitted as materialized (
     max((select max(e.occurred_at) from public.crm_consent_events e where e.workspace_id=p_workspace and e.scope_id=f.scope_id
       and e.contact_id=f.contact_id and e.contact_point_id=f.point_id)) as consent_at
   from manual_expected f cross join ready where ready.ok group by f.group_key
+), search_hits as materialized (
+  -- Search stored source names and addresses once. A join by group key then
+  -- keeps the result identical for groups with an older name or address.
+  select distinct s.group_key
+  from public.contacts_projection_sources_1091 s cross join ready
+  where ready.ok and coalesce(p_query,'')<>'' and s.workspace_id=p_workspace and s.location_id=p_location
+    and (position(lower(p_query) in lower(coalesce(s.first_name,'')))>0
+      or position(lower(p_query) in lower(coalesce(s.email,'')))>0)
 ), groups as (
   select g.*,coalesce(p.manual_count,0) as manual_count,
     case when p.opposed then 'opposed' when p.not_allowed then 'not_allowed' else 'unknown' end as marketing,
@@ -78,11 +86,7 @@ with permitted as materialized (
   where ready.ok and g.workspace_id=p_workspace and g.location_id=p_location
     and (p_source='all' or (p_source='manual' and p.manual_count>0)
       or (p_source='game' and g.source_count>coalesce(p.manual_count,0)))
-    and (coalesce(p_query,'')='' or position(lower(p_query) in lower(coalesce(g.email,'')))>0
-      or exists(select 1 from public.contacts_projection_sources_1091 s
-        where s.workspace_id=p_workspace and s.location_id=p_location and s.group_key=g.group_key
-          and (position(lower(p_query) in lower(coalesce(s.first_name,'')))>0
-            or position(lower(p_query) in lower(coalesce(s.email,'')))>0)))
+    and (coalesce(p_query,'')='' or g.group_key in (select group_key from search_hits))
 ), filtered as materialized (
   select * from groups where p_marketing='all' or marketing=p_marketing
 ), page_rows as (
