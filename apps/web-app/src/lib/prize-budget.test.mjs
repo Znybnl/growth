@@ -136,3 +136,23 @@ test("réutilisation : parseur, nouveaux IDs et métadonnées dans la même sauv
   assert.equal(state.calls.length,calls);
   state.db.rpc=rpc;
 });
+
+test("RPC de sauvegarde indisponible : aucune écriture de secours pour créer ou modifier", async () => {
+  const state = globalThis.__budget;
+  const setup = payload({ title: "Jeu", creationMode: "editor", prizes: [prize(20, 1)] });
+  const id = await updateCampaignSetupInSupabase(parseCampaignSetupInput(setup, "site"));
+  const from = state.db.from;
+  state.db.from = table => {
+    const query = from(table);
+    for (const method of ["upsert", "insert", "delete", "update"]) {
+      query[method] = () => assert.fail(`Écriture hors transaction : ${table}.${method}`);
+    }
+    return query;
+  };
+  state.db.rpc = async () => ({ error: { code: "PGRST202", message: "save_campaign_setup indisponible" } });
+
+  for (const campaignId of [undefined, id]) {
+    const input = parseCampaignSetupInput({ ...setup, id: campaignId }, "site");
+    await assert.rejects(() => updateCampaignSetupInSupabase(input), /campagne n'a pas pu être enregistrée: save_campaign_setup/);
+  }
+});

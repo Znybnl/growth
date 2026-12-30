@@ -70,9 +70,9 @@ for (const [table, columns] of [
   ["affiliate_referrals", "id,affiliate_workspace_id,referred_workspace_id,first_subscription_paid_at,commission_eligible_until"],
   ["merchants", "id,billing_user_id,restaurant_email,redemption_pin_hash,appointment_url,google_place_name,google_place_address,google_place_rating,google_place_review_count"],
   ["merchant_user_billing", "user_id,trial_start_date,trial_end_date,subscription_current_period_end"],
-  ["campaigns", "id,merchant_id"],
+  ["campaigns", "id,merchant_id,campaign_local_settings"],
   ["leads", "id,campaign_id,redemption_code,contact_visit_id,contact_pending"],
-  ["prizes", "id,campaign_id,remaining_quantity"],
+  ["prizes", "id,campaign_id,total_quantity,remaining_quantity,purchase_required"],
   ["campaign_events", "id,campaign_id,event_type"],
   ["draw_sessions", "id,campaign_id,status,marketing_click_context,visit_id"],
   ["google_click_warning_acceptances", "id,merchant_id,actor_user_id,accepted_at,warning_version,warning_text,campaign_id"],
@@ -81,7 +81,7 @@ for (const [table, columns] of [
   ["campaign_counted_scans", "campaign_id,scan_id,created_at"],
   ["campaign_participations", "campaign_id,participation_id,created_at"],
   ["campaign_effective_redemptions", "lead_id,campaign_id,redeemed_at"],
-  ["campaign_actions", "id,campaign_id,position"],
+  ["campaign_actions", "id,campaign_id,position,kind,label,url"],
   ["reward_email_deliveries", "id,lead_id,status,support_handled_at,support_handled_by,support_handled_event_at,support_handled_status,support_is_handled"],
   ["merchant_gain_notification_preferences", "user_id,merchant_id,frequency,updated_at"],
   ["merchant_gain_notification_user_preferences", "user_id,enabled_frequencies,updated_at"],
@@ -99,6 +99,16 @@ for (const [table, columns] of [
 ]) {
   await checkTable(table, columns);
 }
+
+// The function rejects an absent campaign ID before any write.
+const campaignSetupProbe = await supabase.rpc("save_campaign_setup", {
+  p_campaign: {}, p_actions: [], p_prizes: [], p_settings: {},
+});
+if (campaignSetupProbe.error?.code !== "P0001" ||
+    campaignSetupProbe.error.message !== "Identifiant campagne ou marchand manquant") {
+  throw new Error(`RPC save_campaign_setup : refus de validation attendu (${campaignSetupProbe.error?.code ?? "aucune erreur"}).`);
+}
+checks.push({ type: "rpc", name: "save_campaign_setup", ok: true });
 
 for (const table of ["merchants", "campaigns", "leads", "reward_email_deliveries"]) {
   await checkPublicAccessIsBlocked(table);
