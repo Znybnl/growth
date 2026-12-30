@@ -5,7 +5,7 @@ import { selectedGoogleWalletProgram } from "@/lib/google-wallet-selection";
 
 type Card = { reconnect: boolean; commerce?: string; appleWalletBadge?: string; appleWalletPrograms?: { id: string; name: string }[]; googleWalletBadge?: string; googleWalletPrograms?: { id: string; name: string }[]; programs: { active: boolean; threshold: number; stamps: number; reward: string; conditions: string; locations: string[]; rewards: { terms: { reward?: string; conditions?: string }; awardedAt: string; status?: "used" | "available"; usedAt?: string | null }[] }[] };
 
-export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string; checkoutEnabled?: boolean }) {
+export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: { scope: string; commerceName?: string | null; checkoutEnabled?: boolean }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [challenge, setChallenge] = useState("");
@@ -135,14 +135,13 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
     finally {setGoogleBusy(false);}
   }
   const input = "mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-200";
-  return <main className="flex min-h-screen items-center justify-center bg-[#f7f5ff] px-4 py-10 text-slate-900"><section className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl shadow-violet-100 sm:p-10">
-    <div className="mb-8 text-xl font-black tracking-tight text-violet-700">okado<span className="text-orange-500">.</span></div>
+  return <main className="flex min-h-screen flex-col items-center justify-center bg-[#f7f5ff] px-4 py-10 text-slate-900"><section className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl shadow-violet-100 sm:p-10">
+    <p className="mb-8 break-words text-xl font-bold tracking-tight text-slate-900">{commerceName || card?.commerce || "Programme de fidélité"}</p>
     <p className="mb-2 text-sm font-bold uppercase tracking-widest text-violet-700">Fidélité</p>
     <h1 className="text-3xl font-bold tracking-tight">{authenticated ? "Votre carte de fidélité" : "Retrouvez vos avantages"}</h1>
     <p className="mt-3 text-sm leading-6 text-slate-600">{authenticated ? "Présentez cette page à votre commerçant lors de votre visite." : "Connectez-vous avec votre adresse e-mail, sans mot de passe."}</p>
     {authenticated ? <>
       {!card && !message && <p className="mt-6 text-sm text-slate-600">Chargement de votre carte…</p>}
-      {card?.commerce && <p className="mt-5 text-lg font-bold">{card.commerce}</p>}
       {checkoutEnabled && card && !card.reconnect && <section className="mt-6 rounded-2xl border border-violet-100 p-4 text-center" aria-label="Code de présentation en caisse">
         <p className="text-sm font-semibold">Présentez votre code au personnel</p>
         {!presenting ? <button type="button" className="mt-3 rounded-xl bg-violet-700 px-5 py-3 font-semibold text-white" onClick={() => setPresenting(true)}>Afficher mon code</button> : <>
@@ -188,5 +187,5 @@ export function LoyaltyLogin({ scope, checkoutEnabled = false }: { scope: string
       {challenge && <div className="flex flex-wrap justify-between gap-3 text-sm"><button type="button" disabled={busy} className="font-semibold text-violet-700 underline" onClick={() => void send("request")}>Renvoyer le code</button><button type="button" disabled={busy} className="text-slate-600 underline" onClick={() => { setChallenge(""); setMessage(""); }}>Modifier l’adresse</button></div>}
     </form>}
     {message && <p role="status" aria-live="polite" className="mt-5 rounded-xl bg-violet-50 p-4 text-sm leading-6 text-slate-700">{message}</p>}
-  </section></main>;
+  </section><footer className="mt-6 flex w-full max-w-md justify-center"><Image src="/okado-horizontal-principal.svg" alt="Okado" width={107} height={36} className="h-auto w-[84px]" /></footer></main>;
 }

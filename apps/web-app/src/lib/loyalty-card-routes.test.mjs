@@ -8,6 +8,24 @@ const require = createRequire(import.meta.url);
 const { NextRequest } = require("next/server");
 const scope = "00000000-0000-4000-8000-000000000001";
 
+test("nom commercial : périmètre exact, liens actifs et repli multisite sûr", async () => {
+  let filters={}, error=null, data;
+  const record=(name, overrides={}) => ({valid_from:'2020-01-01T00:00:00Z',valid_until:null,merchants:{company_name:name,location_status:'active'},...overrides});
+  const db={from(table){assert.equal(table,'customer_scopes');filters={};return {select(){return this;},eq(key,value){filters[key]=value;return this;},limit(n,options){assert.equal(n,1001);assert.equal(options.referencedTable,'customer_scope_locations');return this;},async maybeSingle(){return {data,error};}};}};
+  const dependencies={'server-only':{},'@/lib/supabase':{getSupabaseAdmin:()=>db}};
+  const mod={exports:{}};
+  const source=ts.transpileModule(readFileSync(new URL('./loyalty-commerce-name.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  vm.runInNewContext(source,{module:mod,exports:mod.exports,Date,Set,Array,Number,Infinity,require:name=>dependencies[name]??require(name)});
+  data={display_name:'Réseau partagé',customer_scope_locations:[record(' Boutique Démo '),record('Ancien', {valid_until:'2020-02-01T00:00:00Z'})]};
+  assert.equal(await mod.exports.loyaltyCommerceName(scope),'Boutique Démo');assert.equal(filters.id,scope);assert.equal(filters.status,'active');
+  data.customer_scope_locations=[record('unused',{merchants:[{company_name:'Boutique Démo',location_status:'active'}]})];assert.equal(await mod.exports.loyaltyCommerceName(scope),'Boutique Démo');
+  data.customer_scope_locations=[record('Maison A'),record('Maison B')];assert.equal(await mod.exports.loyaltyCommerceName(scope),'Réseau partagé');
+  data.customer_scope_locations=[record('Maison A'),record('Maison A')];assert.equal(await mod.exports.loyaltyCommerceName(scope),'Maison A');
+  data.customer_scope_locations=[record('Autre',{valid_from:'invalid'}),record('Inactif',{merchants:{company_name:'Inactif',location_status:'inactive'}})];assert.equal(await mod.exports.loyaltyCommerceName(scope),null);
+  data.customer_scope_locations=Array.from({length:1000},()=>record('Maison'));assert.equal(await mod.exports.loyaltyCommerceName(scope),null);
+  error=Error('unavailable');assert.equal(await mod.exports.loyaltyCommerceName(scope),null);
+});
+
 test("card route refuses disabled, invalid and unauthenticated requests before returning any card", async () => {
   let enabled = false, calls = 0, walletError=false;
   const dependencies = {
@@ -36,6 +54,7 @@ test("loyalty page refuses access when the flag is disabled", async () => {
     "next/navigation": { notFound: () => { throw new Error("NOT_FOUND"); } },
     "@/lib/loyalty-identity-server": { loyaltyEnabled: () => false },
     "@/lib/loyalty-identity-service": { isLoyaltyScope: () => { scopeChecks++; return true; } },
+    "@/lib/loyalty-commerce-name": { loyaltyCommerceName: async () => { throw Error('Must not read name'); } },
     "./loyalty-login": { LoyaltyLogin: () => null },
   };
   const mod = { exports: {} };
@@ -46,12 +65,13 @@ test("loyalty page refuses access when the flag is disabled", async () => {
 });
 
 test("la page refuse les périmètres non habilités et préserve la lecture d'une session suspendue", async () => {
-  let enabled = false, active = false, session = false, checks = 0;
+  let enabled = false, active = false, session = false, checks = 0, nameReads = 0;
   const dependencies = {
     "next/navigation": { notFound: () => { throw new Error("NOT_FOUND"); } },
     "next/headers": { cookies: async () => ({ get: () => ({ value: "token" }) }) },
     "@/lib/loyalty-identity-server": { loyaltyEnabled: () => enabled, loyaltyPublicScopeAllowed: async () => { checks++; return active; }, readLoyaltySession: async () => session ? {} : null },
     "@/lib/loyalty-identity-service": { isLoyaltyScope: value => value === scope },
+    "@/lib/loyalty-commerce-name": { loyaltyCommerceName: async value => { nameReads++; assert.equal(value,scope); return "Maison des fleurs"; } },
     "./loyalty-login": { LoyaltyLogin: () => null },
   };
   const mod = { exports: {} };
@@ -59,8 +79,8 @@ test("la page refuse les périmètres non habilités et préserve la lecture d'u
   vm.runInNewContext(source, { module: mod, exports: mod.exports, process: { env: { NODE_ENV: "test" } }, require: name => dependencies[name] ?? require(name) });
   const page = () => mod.exports.default({ params: Promise.resolve({ scope }) });
   await assert.rejects(page, /NOT_FOUND/); assert.equal(checks, 0);
-  enabled = true; await assert.rejects(page, /NOT_FOUND/);
-  active = true; assert.ok(await page());
-  active = false; session = true; assert.ok(await page());
-  session = false; await assert.rejects(page, /NOT_FOUND/);
+  enabled = true; await assert.rejects(page, /NOT_FOUND/); assert.equal(nameReads,0);
+  active = true; assert.equal((await page()).props.commerceName,"Maison des fleurs");
+  active = false; session = true; assert.equal((await page()).props.commerceName,"Maison des fleurs");
+  session = false; await assert.rejects(page, /NOT_FOUND/); assert.equal(nameReads,2);
 });
