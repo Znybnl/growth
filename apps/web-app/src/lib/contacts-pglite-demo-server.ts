@@ -3,6 +3,7 @@ import { existsSync,statSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import type { HistoryQuery,HistoryResult } from "@/lib/contacts-history-server";
 import type { parseManualAnchor, readManualSubmission } from "@/lib/contacts-manual-b2";
 
@@ -52,5 +53,10 @@ export async function releaseSyntheticDemo1091():Promise<void> {
   if(process.env.NODE_ENV!=="development") throw new Error("Synthetic development database only");
   const id=(await cookies()).get(cookieName)?.value ?? "";
   const sessions=shared.__contactsSyntheticSessions1091,entry=sessions?.get(id);
-  if(entry){sessions?.delete(id);await (await entry.demo).close();}
+  if(!entry) return;
+  sessions?.delete(id);
+  // The old cookie no longer reaches its database. File disposal can wait
+  // until the browser has received its reset or end response.
+  const dispose=()=>entry.demo.then(demo=>demo.close()).catch(()=>{});
+  try { after(dispose); } catch { void dispose(); }
 }

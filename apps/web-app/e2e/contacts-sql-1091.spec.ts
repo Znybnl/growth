@@ -2,6 +2,7 @@ import { expect,test,type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { assertNoPageOverflow,captureVisualAt1280,rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 
+test.use({actionTimeout:15_000});
 test.afterEach(async({context,baseURL})=>{const response=await context.request.post(`${baseURL}/dev/contacts-sql-1091/end`,{headers:{origin:baseURL!}});expect(response.status()).toBe(204);});
 
 async function submitEditor(page:Page,buttonName:string) {
@@ -200,7 +201,10 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
     await otherPage.getByRole("button",{name:"Filtrer"}).click();
     await expect(otherPage.getByText("Aucun contact ne correspond à votre recherche.")).toBeVisible();
     await otherPage.getByLabel("Source",{exact:true}).selectOption("manual");
-    await otherPage.getByRole("button",{name:"Filtrer"}).click();
+    await Promise.all([
+      otherPage.waitForURL(url=>url.searchParams.get("source")==="manual"),
+      otherPage.getByRole("button",{name:"Filtrer"}).click(),
+    ]);
     await expect(otherPage.getByText("Aucun contact ne correspond à votre recherche.")).toBeVisible();
     await otherPage.getByRole("button",{name:"Ajouter un contact"}).click();
     const otherEmail=`autre${Date.now()}@example.test`;
@@ -209,12 +213,18 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
     await expect(otherPage.getByText("Contact enregistré.",{exact:true})).toBeVisible({timeout:15_000});
     await otherPage.getByRole("link",{name:/Retour aux contacts/}).click();
     await expect(otherPage.getByRole("heading",{name:"Contacts",exact:true})).toBeVisible();
-    await page.getByRole("button",{name:"Réinitialiser mes données fictives"}).click();
+    await page.bringToFront();
+    await Promise.all([
+      page.waitForURL(url=>url.pathname==="/dev/contacts-sql-1091" && url.search===""),
+      page.getByRole("button",{name:"Réinitialiser mes données fictives"}).click(),
+    ]);
     await expect.poll(async()=> (await context.cookies()).find(cookie=>cookie.name==="okado_demo_contacts_1091")?.value).not.toBe(firstSession);
+    await expect(page.getByText("Les résultats affichés sont partiels.",{exact:false})).toHaveCount(0);
     await page.getByLabel("Source",{exact:true}).selectOption("manual");
     await page.getByLabel("Recherche").fill(email);
     await page.getByRole("button",{name:"Filtrer"}).click();
     await expect(page.getByText("Aucun contact ne correspond à votre recherche.")).toBeVisible();
+    await otherPage.bringToFront();
     await otherPage.getByLabel("Recherche").fill(otherEmail);
     await otherPage.getByRole("button",{name:"Filtrer"}).click();
     await expect(otherPage.getByRole("table").getByText(otherEmail)).toBeVisible();
