@@ -6,7 +6,7 @@ import { getVerifiedTeamMerchantUserId } from "@/lib/team-identity-server";
 import { assertMerchantBillingAccess } from "@/lib/billing";
 
 export type HistoryQuery = { q: string; page: number; perPage: number; anchor?: string | null; source?: string; marketing?: string; sort?: string };
-export type HistoryRow = { id: string; email: string | null; firstName: string | null; sources: number; sourceTypes: string[]; marketing: "unknown" | "not_allowed" | "opposed"; prizeSources: number; participations: number; firstParticipationAt: string | null; lastParticipationAt: string | null; firstSourceAt: string; lastSourceAt: string };
+export type HistoryRow = { id: string; email: string | null; firstName: string | null; sources: number; sourceTypes: string[]; marketing: "unknown" | "not_allowed" | "opposed"; prizeSources: number; participations: number; firstParticipationAt: string | null; lastParticipationAt: string | null; firstSourceAt: string; lastSourceAt: string; crmCreatedAt?: string | null };
 export type HistoryEvent = { id: string; kind: "legacy" | "crm" | "consent" | "email" | "loyalty_stamp" | "loyalty_reward" | "loyalty_redemption"; source: string; firstName: string | null; email: string | null; createdAt: string; campaignTitle: string | null; contactPending: boolean | null; status: string | null; prizeLabel: string | null; redeemedAt: string | null; historicalMarketingChoice: boolean | null; historicalChoiceAt: string | null; purpose: string | null; consentAction: string | null; noticeVersion: string | null; consentSource: string | null; recordedAt: string | null };
 export type HistoryResult = { authorized: boolean; crmIncomplete: boolean; historicalIncomplete: boolean; loyaltyIncomplete?: boolean; total: number; uniqueAddresses: number; sources: number; participations: number; rows: HistoryRow[]; history: HistoryEvent[]; historyTotal: number; partial?: boolean; crmAvailable?: boolean };
 
@@ -44,9 +44,9 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   };
   // The projected path is opt-in and its database readiness function is
   // hard-closed until an independently verified production adapter exists.
-  // Details, exports and unsupported filters keep their existing reader.
+  // Details and unsupported filters keep their existing reader.
   let projected:HistoryResult | null = null;
-  if (process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && !options.forExport && !query.anchor) {
+  if (process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && !query.anchor) {
     const baseArgs = {
       p_user:userId,p_workspace:workspaceId,p_location:locationId,p_query:query.q,p_page:query.page,p_limit:query.perPage,
     };

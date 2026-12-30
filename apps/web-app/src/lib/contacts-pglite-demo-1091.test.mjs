@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
 import vm from 'node:vm';
 import ts from 'typescript';
 import {createSyntheticDemo1091} from '../../scripts/contacts-pglite-demo-1091.mjs';
@@ -10,7 +11,7 @@ test('recette locale : accès uniquement développement, données fictives et le
   process.env.NODE_ENV='production';
   await assert.rejects(()=>createSyntheticDemo1091(),/Synthetic development database only/);
   process.env.NODE_ENV='development';
-  const demo=await createSyntheticDemo1091();
+  const demo=await createSyntheticDemo1091({inMemory:process.env.OKADO_CONTACTS_TEST_IN_MEMORY==='1'});
   try {
     const query={q:'',page:1,perPage:25};
     const before=await demo.read(query);
@@ -47,6 +48,40 @@ test('recette locale : accès uniquement développement, données fictives et le
     assert.deepEqual((await demo.read({...query,q:'Jean-Pierre'})).rows[0].sourceTypes,['game']);
     assert.equal((await demo.read({...query,q:'Jean-Pierre',source:'manual'})).total,0);
 
+  } finally {await demo.close();if(original===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=original;}
+});
+
+test('éditeur B2 : noms projetés, tentative idempotente et séparation explicite',async()=>{
+  const original=process.env.NODE_ENV;
+  process.env.NODE_ENV='development';
+  const demo=await createSyntheticDemo1091({inMemory:process.env.OKADO_CONTACTS_TEST_IN_MEMORY==='1'});
+  try {
+    const input={requestId:randomUUID(),email:'person@example.test',firstName:'Agnès',lastName:'Clément',revision:null,confirmSplit:false};
+    const saved=await demo.save(input,null);
+    assert.equal(saved.code,'saved');
+    assert.deepEqual(await demo.save(input,null),saved);
+    assert.equal((await demo.save({...input,firstName:'Anna'},null)).code,'conflict');
+    assert.equal((await demo.save({...input,requestId:randomUUID()},null)).code,'duplicate');
+    const query={q:'Jean-Pierre',page:1,perPage:25};
+    const mixed=await demo.read(query);
+    assert.equal(mixed.reader,'projection');
+    assert.equal(mixed.total,1);
+    assert.equal(mixed.rows[0].firstName,'Agnès Clément');
+    assert.deepEqual(mixed.rows[0].sourceTypes,['game','manual']);
+    const target={contact:saved.contact,point:saved.point};
+    const prior=await demo.readEditor(target.contact,target.point);
+    assert.deepEqual(prior,{email:input.email,firstName:'Agnès',lastName:'Clément',revision:1});
+    const change={...input,requestId:randomUUID(),revision:prior.revision,email:'agnes@example.test'};
+    assert.equal((await demo.save(change,target)).code,'split');
+    const moved=await demo.save({...change,confirmSplit:true},target);
+    assert.equal(moved.code,'saved');
+    assert.notEqual(moved.point,target.point);
+    assert.equal(await demo.readEditor(target.contact,target.point),null);
+    assert.deepEqual((await demo.read(query)).rows[0].sourceTypes,['game']);
+    const named=await demo.read({...query,q:'Clément'});
+    assert.equal(named.reader,'projection');
+    assert.equal(named.rows[0].email,change.email);
+    assert.deepEqual(named.rows[0].sourceTypes,['manual']);
   } finally {await demo.close();if(original===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=original;}
 });
 

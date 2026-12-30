@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import {verifySyntheticSourceContract1091} from './contacts-source-contract-fixture-1091.mjs';
 
@@ -244,6 +245,21 @@ try {
       const manualSql=(await file('supabase/migrations/20261229290000_contacts_projection_crm_queue_1091.sql')).replace(/^begin;\s*/i,'').replace(/commit;\s*$/i,'');
       await manualClient.query(manualSql);
       await manualClient.query((await file('supabase/migrations/20261230010000_contacts_projection_b1_list_1091.sql')).replace(/^begin;\s*/i,'').replace(/commit;\s*$/i,''));
+      await manualClient.query(`alter table crm_contacts alter column id set default gen_random_uuid(), alter column created_at set default now();
+        alter table crm_contact_points alter column id set default gen_random_uuid(),
+          add constraint crm_contact_points_kind_check check (kind='email');`);
+      const b2Name='20261230110000_contacts_manual_editor_b2.sql';
+      const insideTransaction=text=>text.replace(/^begin;\s*/i,'').replace(/commit;\s*$/i,'');
+      const preEditor=await file('scripts/precheck-contacts-manual-editor-b2.sql');
+      const postEditor=await file('scripts/check-contacts-manual-editor-b2.sql');
+      const editorSql=insideTransaction(await file(`supabase/migrations/${b2Name}`));
+      const rollbackEditor=insideTransaction(await file(`supabase/rollback/${b2Name}`));
+      assert.ok(Object.values((await manualClient.query(preEditor)).rows[0]).every(Boolean));
+      await manualClient.query(editorSql);
+      assert.ok(Object.values((await manualClient.query(postEditor)).rows[0]).every(Boolean));
+      await manualClient.query(rollbackEditor);
+      assert.ok(Object.values((await manualClient.query(preEditor)).rows[0]).every(Boolean));
+      await manualClient.query(editorSql);
       const tick=()=>manualClient.query("select public.contacts_projection_tick_1091('site-a',100,50)");
       const read=async(q='',source='all',marketing='all',user='user-a')=>(await manualClient.query(
         "select public.contacts_projection_b1_list_1091($1,'wa','site-a',$2,1,25,$3,$4,'recent') r",[user,q,source,marketing])).rows[0].r;
@@ -309,6 +325,43 @@ try {
       await manualClient.query('delete from crm_contact_points where id=$1',[point]);
       await manualClient.query('delete from crm_contacts where id=$1',[contact]);
       await tick();assert.equal((await read('resumed@example.test')).total,0);
+      const save=async args=>(await manualClient.query(
+        'select public.contacts_manual_save_b2($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) result',args)).rows[0].result;
+      const create=['user-a','wa','site-a',sc,randomUUID(),null,null,null,'person@example.test','Agnès','Clément',false];
+      const b2Start=performance.now(),saved=await save(create);
+      assert.equal(saved.code,'saved');
+      assert.deepEqual(await save(create),saved);
+      assert.equal((await save(['user-b',...create.slice(1)])).code,'unavailable');
+      assert.equal((await read('Agnès')).ready,false);
+      await tick();
+      const named=await read('Agnès');
+      assert.equal(named.ready,true);
+      assert.deepEqual(named.rows[0].sourceTypes,['game','manual']);
+      assert.equal(named.rows[0].firstName,'Agnès Clément');
+      assert.equal(named.participations,1,'covered erasure stays excluded with named manual CRM');
+      const b2Detail=[...params];b2Detail[7]=`crm:${saved.contact}:${saved.point}`;
+      const editorDetail=(await manualClient.query(list,b2Detail)).rows[0].result;
+      assert.equal(editorDetail.rows[0].firstName,named.rows[0].firstName);
+      assert.ok(editorDetail.rows[0].crmCreatedAt);
+      const exported=(await manualClient.query(
+        "select public.contacts_projection_b1_list_1091('user-a','wa','site-a','Agnès',1,1001,'all','all','recent') result")).rows[0].result;
+      assert.equal(exported.rows[0].id,named.rows[0].id);
+      process.stdout.write(`B2 CRM synthetic PostgreSQL save, worker and reads: ${Math.round(performance.now()-b2Start)} ms\n`);
+      await manualClient.query("insert into crm_consent_events(id,workspace_id,scope_id,contact_id,contact_point_id,purpose,action,occurred_at) values(gen_random_uuid(),'wa',$1,$2,$3,'marketing_email','withdrawn',now())",[sc,saved.contact,saved.point]);
+      const change=[...create.slice(0,4),randomUUID(),saved.contact,saved.point,1,'nouvelle@example.test','Agnès','Clément',false];
+      assert.equal((await save(change)).code,'split');
+      change[11]=true;
+      const moved=await save(change);
+      assert.equal(moved.code,'saved');assert.notEqual(moved.point,saved.point);
+      assert.equal((await save([...change.slice(0,4),randomUUID(),...change.slice(5)])).code,'conflict');
+      await tick();
+      assert.equal((await read('nouvelle@example.test')).rows[0].marketing,'unknown');
+      assert.equal((await read('person@example.test')).rows[0].sources,1);
+      assert.equal((await manualClient.query("select kind from crm_contact_points where id=$1",[saved.point])).rows[0].kind,'retired_email');
+      assert.equal((await manualClient.query("select count(*)::int n from crm_consent_events where contact_point_id=$1",[saved.point])).rows[0].n,1);
+      await manualClient.query('savepoint b2_protected_rollback');
+      await assert.rejects(()=>manualClient.query(rollbackEditor),/Contacts editor contains data/);
+      await manualClient.query('rollback to savepoint b2_protected_rollback');
       await manualClient.query('update crm_source_recovery_fixture.checkpoint set revision=2');
       assert.equal((await read()).ready,false,'stale reconciliation proof closes the projected list');
     } finally {await revoker.query('rollback').catch(()=>{});await manualClient.query('rollback').catch(()=>{});revoker.release();manualClient.release();}

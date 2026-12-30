@@ -17,6 +17,8 @@ test('la fiche ne propose la caisse Fidélité que si ses contrôles existants l
     '@/lib/contacts-loyalty-summary-server':{readContactsLoyaltySummary:async()=>{state.summaryCalls++;return env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED==='true'?{programs:[],events:[],timelineIncomplete:false}:null;}},
     '@/lib/contacts-loyalty-history':{mergeContactsLoyaltyHistory:(base)=>({...base,historyTotal:42})},
     '@/components/merchant/contacts-unified-detail':{ContactsUnifiedDetail:()=>null},
+    '@/components/merchant/contact-editor':{ContactEditor:()=>null},
+    '@/lib/contacts-manual-reader-b2':{readManualEditor:async()=>null},
     '@/lib/contacts-repository':{listContacts:async()=>null},
     '@/components/ui/workspace':{},
   };

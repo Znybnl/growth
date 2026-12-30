@@ -36,5 +36,6 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
   }
   const canManage=Boolean(context), billingActive=Boolean(session && !getMerchantBillingSummary(session.merchant).isBillingLocked);
   const canExport=Boolean(session && ["owner","admin"].includes(session.user.role ?? "") && billingActive);
-  return <ContactsUnifiedView data={data} query={query} canManage={canManage} canExport={canExport} canLegacyExport={billingActive} />;
+  const editorAction=process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" ? "/contacts/create" : undefined;
+  return <ContactsUnifiedView data={data} query={query} canManage={canManage} canExport={canExport} canLegacyExport={billingActive} editorAction={editorAction} />;
 }

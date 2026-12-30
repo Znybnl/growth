@@ -16,10 +16,10 @@ function validateEmail(email) {
   if(typeof email!=='string'||email.length>254||!/^[a-z0-9][a-z0-9._+\-]*@example\.test$/i.test(email)) throw new Error('Synthetic address required');
 }
 
-export async function createSyntheticDemo1091() {
+export async function createSyntheticDemo1091({ inMemory = false } = {}) {
   if (process.env.NODE_ENV !== 'development') throw new Error('Synthetic development database only');
-  const directory=await mkdtemp(join(tmpdir(),'okado-contacts-1091-synthetic-'));
-  const db=new PGlite(directory);
+  const directory=inMemory ? null : await mkdtemp(join(tmpdir(),'okado-contacts-1091-synthetic-'));
+  const db=new PGlite(directory ?? 'memory://');
   try {
   await db.exec(await file('apps/web-app/src/lib/fixtures/contacts-history-1091-synthetic.sql'));
   const metrics=await file('supabase/migrations/20261211120000_pre_game_contacts_and_visits_981.sql');
@@ -37,6 +37,10 @@ export async function createSyntheticDemo1091() {
     '20261229260000_contacts_projection_wake_1091.sql','20261229270000_contacts_projection_event_capture_1091.sql',
     '20261229280000_contacts_projection_reconcile_1091.sql','20261229290000_contacts_projection_crm_queue_1091.sql',
     '20261230010000_contacts_projection_b1_list_1091.sql']) await db.exec(await file(`supabase/migrations/${migration}`));
+  await db.exec(`alter table crm_contacts alter column id set default gen_random_uuid(), alter column created_at set default now();
+    alter table crm_contact_points alter column id set default gen_random_uuid(),
+      add constraint crm_contact_points_kind_check check (kind='email');`);
+  await db.exec(await file('supabase/migrations/20261230110000_contacts_manual_editor_b2.sql'));
   await db.exec('create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as $$ select true $$');
   await db.query('insert into customer_scopes values ($1,$2,$3)',[scope,'wa','active']);
   await db.query('insert into customer_scope_locations values ($1,$2,$3,$4,null)',[scope,'wa','site-a','2020-01-01']);
@@ -63,10 +67,22 @@ export async function createSyntheticDemo1091() {
     getSearch() { return search; },
     opaque(id) { let value=reverse.get(id);if(!value){value=randomUUID();reverse.set(id,value);anchors.set(value,id);}return value; },
     anchor(id) { return anchors.get(id)??null; },
+    async readEditor(contact,point) {
+      return (await db.query('select public.contacts_manual_editor_b2($1,$2,$3,$4,$5,$6) result',
+        ['user-a','wa','site-a',scope,contact,point])).rows[0].result;
+    },
+    async save(input,target,schedule) {
+      validateEmail(input.email);
+      const {rows:[{result}]}=await db.query('select public.contacts_manual_save_b2($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) result',
+        ['user-a','wa','site-a',scope,input.requestId,target?.contact??null,target?.point??null,
+          input.revision,input.email,input.firstName,input.lastName,input.confirmSplit]);
+      if(result.code==='saved') await wake(schedule);
+      return result;
+    },
     async read(query) {
       if(pending) await pending;
       const source=query.source??'all';
-      const projected=['all','game','manual'].includes(source) && !query.anchor && query.perPage<=100;
+      const projected=['all','game','manual'].includes(source) && !query.anchor && query.perPage<=1001;
       const result=projected
         ? (await db.query('select public.contacts_projection_b1_list_1091($1,$2,$3,$4,$5,$6,$7,$8,$9) result',
           ['user-a','wa','site-a',query.q,query.page,query.perPage,source,query.marketing??'all',query.sort??'recent'])).rows[0].result
@@ -101,6 +117,7 @@ export async function createSyntheticDemo1091() {
     },
     async close(){
       await db.close();
+      if(directory===null) return;
       const target=resolve(directory),temp=resolve(tmpdir());
       if(dirname(target)!==temp||!basename(target).startsWith('okado-contacts-1091-synthetic-')) throw new Error('Invalid synthetic cleanup target');
       await rm(target,{recursive:true,force:true});
@@ -109,7 +126,7 @@ export async function createSyntheticDemo1091() {
   } catch(error) {
     await db.close().catch(()=>{});
     // The path comes directly from mkdtemp above, never from user input.
-    await rm(directory,{recursive:true,force:true});
+    if(directory!==null) await rm(directory,{recursive:true,force:true});
     throw error;
   }
 }

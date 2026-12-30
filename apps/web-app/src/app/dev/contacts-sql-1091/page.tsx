@@ -16,5 +16,5 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   const demo=await syntheticDemo1091();query.q=demo.getSearch();
   const data=await demo.read(query);
   data.rows=data.rows.map(row=>({...row,id:demo.opaque(row.id)}));
-  return <SyntheticShell><div data-contacts-reader={data.reader}><ContactsUnifiedView data={data} query={query} canManage canExport canLegacyExport={false} canCrmExport={false} basePath="/dev/contacts-sql-1091" filterAction="/dev/contacts-sql-1091/filter" addPath="/dev/contacts-sql-1091/new" exportPath="/dev/contacts-sql-1091/export" privateSearch /></div></SyntheticShell>;
+  return <SyntheticShell><div data-contacts-reader={data.reader}><ContactsUnifiedView data={data} query={query} canManage canExport canLegacyExport={false} canCrmExport={false} basePath="/dev/contacts-sql-1091" filterAction="/dev/contacts-sql-1091/filter" addPath="/dev/contacts-sql-1091/new" exportPath="/dev/contacts-sql-1091/export" editorAction="/dev/contacts-sql-1091/create" privateSearch synthetic /></div></SyntheticShell>;
 }

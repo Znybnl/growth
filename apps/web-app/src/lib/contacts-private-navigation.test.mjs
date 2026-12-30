@@ -45,7 +45,9 @@ test('rendered Contacts links and form action do not contain the search or a sou
   const source=ts.transpileModule(readFileSync(new URL(path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   const box=({children})=>React.createElement('div',null,children);
   const deps={'next/link':{__esModule:true,default:({href,children,...props})=>React.createElement('a',{href,...props},children)},
-    'lucide-react':{UsersRound:()=>null},'@/components/ui/button':{Button:box},
+    'lucide-react':{ChevronRight:()=>null},'@/components/ui/button':{Button:box},
+    './contact-editor':{ContactEditor:()=>null},
+    './contacts-secondary-filters':{ContactsSecondaryFilters:box},
     './contacts-scroll-memory':{ContactsScrollMemory:()=>null},
     '@/components/ui/workspace':{PageHeader:box,SectionCard:box}};
   vm.runInNewContext(source,{module:mod,exports:mod.exports,URLSearchParams,Intl,Date,require:name=>deps[name]??require(name)});

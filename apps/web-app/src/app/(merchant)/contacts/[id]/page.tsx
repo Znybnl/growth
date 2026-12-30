@@ -9,9 +9,11 @@ import { readContactsAnchor } from "@/lib/contacts-private-state-server";
 import { parseContactsQuery } from "@/lib/contacts-query.mjs";
 import { readContactsLoyaltySummary } from "@/lib/contacts-loyalty-summary-server";
 import { mergeContactsLoyaltyHistory } from "@/lib/contacts-loyalty-history";
+import { ContactEditor } from "@/components/merchant/contact-editor";
+import { readManualEditor } from "@/lib/contacts-manual-reader-b2";
 
 export const dynamic = "force-dynamic";
-export default async function ContactDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{page?:string;source?:string;marketing?:string;sort?:string;back_page?:string;per_page?:string}> }) {
+export default async function ContactDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{page?:string;source?:string;marketing?:string;sort?:string;back_page?:string;per_page?:string;saved?:string}> }) {
   const { id } = await params;
   if (id.startsWith("p1_")) {
     const anchor=await readContactsAnchor(id);
@@ -21,8 +23,8 @@ export default async function ContactDetail({ params, searchParams }: { params: 
     if (!/^[1-9]\d{0,4}$/.test(raw)) notFound();
     let returnParams="";
     try {
-      const allowed=new Set(['page','source','marketing','sort','back_page','per_page']);
-      if (Object.keys(rawParams).some(key=>!allowed.has(key))) notFound();
+      const allowed=new Set(['page','source','marketing','sort','back_page','per_page','saved']);
+      if (Object.keys(rawParams).some(key=>!allowed.has(key)) || (rawParams.saved !== undefined && rawParams.saved !== "1")) notFound();
       const back=new URLSearchParams();
       for (const key of ['source','marketing','sort','per_page'] as const) if (rawParams[key] !== undefined) back.set(key,rawParams[key]);
       if (rawParams.back_page !== undefined) back.set('page',rawParams.back_page);
@@ -53,7 +55,11 @@ export default async function ContactDetail({ params, searchParams }: { params: 
         ? mergeContactsLoyaltyHistory(fullHistory,loyalty,page,perPage) : null;
       data=merged ? {...merged,partial:data.partial || merged.partial} : {...data,partial:true};
     }
-    return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} loyalty={loyalty} returnParams={returnParams} />;
+    const manualAnchors = data.history.filter(event => event.kind === "crm" && event.source === "manual").map(event => event.id);
+    const manualAnchor = anchor.startsWith("crm:") ? anchor : manualAnchors.length === 1 ? manualAnchors[0] : null;
+    const editor = manualAnchor ? await readManualEditor(manualAnchor,data.rows[0].sources > 1).catch(() => null) : null;
+    return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} loyalty={loyalty} returnParams={returnParams}
+      saved={rawParams.saved === "1"} editor={editor && <ContactEditor action="/contacts/create" basePath="/contacts" target={editor} />} />;
   }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const data = await listContacts({ q: "", source: "all", marketing: "all", page: 1, perPage: 25 }, { contactId: id });

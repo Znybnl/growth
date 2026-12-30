@@ -31,6 +31,8 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
   assert.ok(await read(q));assert.equal(state.calls.at(-2).name,'contacts_projection_b1_list_1091');assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');
   state.projectedReady=true;{const result=await read(q);assert.equal(result.partial,false);assert.ok(!('ready' in result));assert.equal(state.calls.at(-1).name,'contacts_projection_b1_list_1091');}
   assert.ok(await read({...q,anchor:'legacy:a1'}));assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');
+  assert.ok(await read({...q,perPage:1001},{forExport:true}));assert.equal(state.calls.at(-1).name,'contacts_projection_b1_list_1091');
+  state.projectedReady=false;
   assert.ok(await read({...q,perPage:1001},{forExport:true}));assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');
   env.OKADO_CONTACTS_PROJECTED_READ_ENABLED='false';state.projectedReady=false;
   state.linked=null; assert.ok(await read(q)); assert.equal(state.calls.at(-1).args.p_crm_verified,false);
