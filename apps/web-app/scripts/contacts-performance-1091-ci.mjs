@@ -247,12 +247,12 @@ try {
       console.log(JSON.stringify({volume,variant:'projection_b1',operation,coldSessionMedianMs:rounded(median(cold)),
         medianMs:rounded(median(warm)),p95IndicativeMs:rounded(Math.max(...warm)),samples:warm.length}));
     }
-    let leadCheck=projectionMigration.match(/set enable_nestloop=off set jit=off as \$\$([\s\S]*?)\$\$;/i)?.[1];
+    let leadCheck=projectionMigration.match(/set enable_nestloop=off set jit=off set work_mem='24MB' as \$\$([\s\S]*?)\$\$;/i)?.[1];
     assert.ok(leadCheck);
     leadCheck=leadCheck.replace(/\bp_workspace\b/g,'$1').replace(/\bp_location\b/g,'$2');
     const planSession=await pool.connect();
     try {
-      await planSession.query('begin');await planSession.query('set local enable_nestloop=off; set local jit=off');
+      await planSession.query('begin');await planSession.query("set local enable_nestloop=off; set local jit=off; set local work_mem='24MB'");
       const measured=(await planSession.query(`explain (analyze,buffers,format json) ${leadCheck}`,['wa','site-a'])).rows[0]['QUERY PLAN'][0];
       console.log(JSON.stringify({volume,variant:'projection_b1',operation:'coherence_plan',executionMs:rounded(measured['Execution Time']),
         planningMs:rounded(measured['Planning Time']),nodes:summarizePlan(measured.Plan)}));

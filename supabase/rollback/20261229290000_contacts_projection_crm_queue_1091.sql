@@ -18,7 +18,6 @@ drop trigger contacts_projection_capture_crm_1091 on public.crm_contacts;
 drop function public.contacts_projection_capture_crm_1091();
 drop function public.contacts_projection_seed_manual_1091(text,text,integer);
 drop function public.contacts_projection_ingest_manual_1091();
-drop function public.contacts_projection_manual_ready_1091(text,text,text);
 drop function public.contacts_projection_queue_crm_id_1091(uuid);
 drop function public.contacts_projection_manual_facts_1091(text,uuid);
 drop index public.contacts_projection_crm_parent_1091;

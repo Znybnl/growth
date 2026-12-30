@@ -34,6 +34,7 @@ create table public.contacts_projection_sources_1091 (
   primary key(workspace_id,location_id,source_kind,source_id)
 );
 create index contacts_projection_sources_group_1091 on public.contacts_projection_sources_1091(workspace_id,location_id,group_key,source_at desc,source_id);
+create index contacts_projection_sources_lead_1091 on public.contacts_projection_sources_1091(source_id) where source_kind='lead';
 create table public.contacts_projection_receipts_1091 (
   workspace_id text not null,
   location_id text not null,

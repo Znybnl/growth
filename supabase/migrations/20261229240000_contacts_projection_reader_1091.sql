@@ -14,10 +14,11 @@ revoke all on function public.contacts_projection_bootstrap_complete_1091(text,t
 
 -- Compare the private source rows with authoritative facts without sorting
 -- both sets. A keyed anti join preserves the previous exact null semantics.
--- Disabling nested loops applies only to this comparison, not page selection.
+-- Limit the planner settings to the consistency check. The bounded memory
+-- budget avoids repeated disk batches for the hash of a large establishment.
 create function public.contacts_projection_leads_current_1091(p_workspace text,p_location text)
 returns boolean language sql stable set search_path=pg_catalog,public
-set enable_nestloop=off set jit=off as $$
+set enable_nestloop=off set jit=off set work_mem='24MB' as $$
   select not exists (
     select 1 from public.contacts_projection_sources_1091 s
     where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind='lead'

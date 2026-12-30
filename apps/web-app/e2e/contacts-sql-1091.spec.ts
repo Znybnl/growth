@@ -82,6 +82,7 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   const visibilityMs=Math.round(performance.now()-b1Start);
   await info.attach("b1-fraicheur-navigateur",{body:JSON.stringify({visibilityMs,scenario:"synthetic manual commit, worker and projected list"}),contentType:"application/json"});
   await page.getByLabel("Source",{exact:true}).selectOption("manual");
+  await page.getByLabel("Trier par",{exact:true}).selectOption("participations");
   await page.getByLabel("Recherche").fill("Jean-Pierre");
   await page.getByRole("button",{name:"Filtrer"}).click();
   await expect(mixed.getByText("Jeu",{exact:true})).toBeVisible();
