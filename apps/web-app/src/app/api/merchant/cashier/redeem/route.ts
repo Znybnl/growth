@@ -51,6 +51,7 @@ export async function POST(request: Request) {
 
     const leadId = body.leadId?.trim() ?? "";
     const idempotencyKey = body.idempotencyKey?.trim() ?? "";
+    const purchaseConfirmed = body.purchaseConfirmed === true;
     const forceRedemption = Boolean(body.forceRedemption);
     const forceReason = body.forceReason?.trim() ?? "";
     if (!leadId || !idempotencyKey) {
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
       leadId,
       merchantId: session.merchant.id,
       operatorUserId: session.user.id,
-      purchaseConfirmed: Boolean(body.purchaseConfirmed),
+      purchaseConfirmed,
       idempotencyKey,
       forceRedemption,
       forceReason: forceRedemption ? forceReason : undefined,
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
       merchantUserId: session.user.id,
       leadId,
       campaignId: context.campaignId,
-      purchaseConfirmed: Boolean(body.purchaseConfirmed),
+      purchaseConfirmed,
       forceRedemption,
     });
     void captureProductEvent(
@@ -101,7 +102,7 @@ export async function POST(request: Request) {
         merchantId: session.merchant.id,
         merchantUserId: session.user.id,
         campaignId: context.campaignId,
-        purchaseConfirmed: Boolean(body.purchaseConfirmed),
+        purchaseConfirmed,
         forceRedemption,
       },
     );

@@ -192,6 +192,7 @@ export function ResultsCampaignView({
             <ResultsContacts
               campaignId={campaignId}
               contacts={dataView.contacts}
+              purchaseRequiredPrizes={new Set(dataView.performance.prizes.filter((prize) => prize.purchaseRequired).map((prize) => prize.id))}
               query={query}
               emailStatus={emailStatus}
             />
@@ -502,6 +503,7 @@ function MarketingActionsChart({
 function LeadsExportSection({
   campaignId,
   leads,
+  purchaseRequiredPrizes,
   total,
   offset,
   limit,
@@ -510,6 +512,7 @@ function LeadsExportSection({
 }: {
   campaignId: string;
   leads: MerchantLeadRow[];
+  purchaseRequiredPrizes: ReadonlySet<string>;
   total: number;
   offset: number;
   limit: number;
@@ -575,9 +578,9 @@ function LeadsExportSection({
                     </div>
                   ) : null}
                 </td>
-                <td data-label="E-mail gain" className="w-[150px] max-w-[150px] border-b border-[#eef2f7] px-3 py-4 align-top text-slate">
+                <td data-label="E-mail gain" className="border-b border-[#eef2f7] px-3 py-4 align-top text-slate md:w-[150px] md:max-w-[150px]">
                   {!lead.contactPending ? (
-                  <div className="w-[140px] max-w-[140px] overflow-hidden">
+                  <div className="w-[140px] max-w-full overflow-hidden">
                     <StatusBadge
                       tone={rewardEmailTone(lead.emailDeliveryStatus)}
                       className="max-w-full truncate"
@@ -607,6 +610,7 @@ function LeadsExportSection({
                     leadId={lead.id}
                     status={lead.status}
                     hasPrize={Boolean(lead.prizeId)}
+                    purchaseRequired={Boolean(lead.prizeId && purchaseRequiredPrizes.has(lead.prizeId))}
                     isExpired={isRewardExpired(lead.status, lead.rewardExpiresAt)}
                     contactPending={lead.contactPending}
                   />
@@ -646,28 +650,16 @@ function LeadsExportSection({
   );
 }
 
-function ResultsContacts({
+async function ResultsContacts({
   campaignId,
   contacts,
+  purchaseRequiredPrizes,
   query,
   emailStatus,
 }: {
   campaignId: string;
   contacts: Promise<CampaignResultContacts>;
-  query: string;
-  emailStatus?: "attention";
-}) {
-  return <ResultsContactsContent campaignId={campaignId} contacts={contacts} query={query} emailStatus={emailStatus} />;
-}
-
-async function ResultsContactsContent({
-  campaignId,
-  contacts,
-  query,
-  emailStatus,
-}: {
-  campaignId: string;
-  contacts: Promise<CampaignResultContacts>;
+  purchaseRequiredPrizes: ReadonlySet<string>;
   query: string;
   emailStatus?: "attention";
 }) {
@@ -695,6 +687,7 @@ async function ResultsContactsContent({
       <LeadsExportSection
         campaignId={campaignId}
         leads={result.leads}
+        purchaseRequiredPrizes={purchaseRequiredPrizes}
         total={result.leadTotal}
         offset={result.leadOffset}
         limit={result.leadLimit}

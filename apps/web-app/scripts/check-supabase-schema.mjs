@@ -144,6 +144,7 @@ await checkRpc("get_merchant_participation_activity", {p_merchant_id:"schema-pro
 await checkRpc("get_merchant_participation_counts", {p_merchant_id:"schema-probe-no-merchant"});
 await checkRpc("get_campaign_metric_counts", {p_campaign_ids:["schema-probe-no-campaign"]});
 await checkRpc("get_merchant_metric_details", {p_merchant_id:"schema-probe-no-merchant"});
+await checkRpc("mutate_merchant_lead_prize_1121", {p_lead_id:"schema-probe-no-lead",p_merchant_id:"schema-probe-no-merchant",p_action:"reset"});
 await checkRpc("get_platform_operational_metrics", {});
 for (const [name,args] of [
   ["get_campaign_metric_counts", {p_campaign_ids:["schema-probe-no-campaign"]}],
