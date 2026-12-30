@@ -214,11 +214,17 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
     await otherPage.getByRole("link",{name:/Retour aux contacts/}).click();
     await expect(otherPage.getByRole("heading",{name:"Contacts",exact:true})).toBeVisible();
     await page.bringToFront();
-    await Promise.all([
-      page.waitForURL(url=>url.pathname==="/dev/contacts-sql-1091" && url.search===""),
-      page.getByRole("button",{name:"Réinitialiser mes données fictives"}).click(),
+    const [reset]=await Promise.all([
+      page.waitForResponse(item=>item.request().method()==="POST" && new URL(item.url()).pathname==="/dev/contacts-sql-1091/reset"),
+      // Recreating an isolated SQL database on a cold Windows session can take over 15 seconds.
+      page.getByRole("button",{name:"Réinitialiser mes données fictives"}).click({timeout:45_000}),
     ]);
-    await expect.poll(async()=> (await context.cookies()).find(cookie=>cookie.name==="okado_demo_contacts_1091")?.value).not.toBe(firstSession);
+    expect(reset.status()).toBe(303);
+    await expect(page).toHaveURL(url=>url.pathname==="/dev/contacts-sql-1091" && url.search==="");
+    await expect.poll(async()=> {
+      const current=(await context.cookies()).find(cookie=>cookie.name==="okado_demo_contacts_1091")?.value;
+      return Boolean(current && current!==firstSession);
+    }).toBe(true);
     await expect(page.getByText("Les résultats affichés sont partiels.",{exact:false})).toHaveCount(0);
     await page.getByLabel("Source",{exact:true}).selectOption("manual");
     await page.getByLabel("Recherche").fill(email);

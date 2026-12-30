@@ -79,18 +79,20 @@ test("@visual-1280 contacts unifiés : états, recherche et vues adaptées",asyn
 
 test("@visual-1280 contacts : le retour restaure la position sans stocker de données personnelles",async({page,context,baseURL})=>{
   await rejectAnalyticsForVisualTests(context,baseURL!);
-  await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({width:390,height:600});
   await page.goto("/dev/contacts-unified-1091");
-  await page.getByRole("link",{name:"Jean",exact:true}).scrollIntoViewIfNeeded();
-  const before=await page.locator("main").evaluate(el=>Math.round(el.scrollTop));
+  const contact=page.getByRole("link",{name:"Jean",exact:true});
+  const scrollOffset=()=>page.locator("main").evaluate(el=>Math.round(el.scrollTop));
+  await contact.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+  await expect(contact).toBeInViewport();
+  const before=await scrollOffset();
   expect(before).toBeGreaterThan(0);
-  await page.getByRole("link",{name:"Jean",exact:true}).click();
+  await contact.click();
   const stored=await page.evaluate(()=>sessionStorage.getItem("okado-contacts-scroll-1091"));
-  expect(stored).toMatch(/^\d+:[1-9]\d{0,2}$/);
-  expect(Number(stored?.split(":")[0])).toBeGreaterThan(0);
+  expect(stored).toBe(`${before}:1`);
   await page.getByRole("link",{name:/Retour aux contacts/}).click();
-  await expect.poll(()=>page.locator("main").evaluate(el=>Math.round(el.scrollTop))).toBeGreaterThan(0);
-  await expect(page.getByRole("link",{name:"Jean",exact:true})).toBeFocused();
+  await expect.poll(scrollOffset).toBe(before);
+  await expect(contact).toBeFocused();
   expect(await page.evaluate(()=>sessionStorage.getItem("okado-contacts-scroll-1091"))).toBeNull();
 });
 
