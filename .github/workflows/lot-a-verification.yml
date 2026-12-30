@@ -20,7 +20,7 @@ jobs:
             revision: 11f853d580d2c228ede077a090471f47dc28eb4d
             tests: npm run test:contacts -w @okado/web-app && npm run test:affiliates -w @okado/web-app
           - label: Retraits
-            revision: 5285a072b9806b0983ca76913d636dda6c175029
+            revision: 55b168e8b29403783dfd94ffdff33cd0125dc918
             tests: npm run test:metrics -w @okado/web-app
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5285a072b9806b0983ca76913d636dda6c175029
+          ref: 55b168e8b29403783dfd94ffdff33cd0125dc918
       - uses: actions/setup-node@v4
         with:
           node-version: 22
