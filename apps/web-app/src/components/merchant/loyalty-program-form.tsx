@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useContext, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Gift, Info, MapPin, Pencil, Plus, ScanLine } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PageHeader, SectionCard } from "@/components/ui/workspace";
 import { parseLoyaltyProgram, type LoyaltyProgramInput } from "@/lib/loyalty-program";
+import { LoyaltyNavigationContext } from "@/components/merchant/loyalty-navigation";
+import { loyaltyDescription, loyaltyTitle } from "@/components/merchant/loyalty-page-skeleton";
 import { LoyaltyDistribution } from "@/components/merchant/loyalty-distribution";
 import { clearConfirmedCreation, preparePendingCreation, readPendingCreation, rememberCreatedProgram } from "@/lib/loyalty-creation-recovery";
 
@@ -25,6 +27,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
   active?: boolean;
 }) {
   const router = useRouter();
+  const navigateToLoyalty = useContext(LoyaltyNavigationContext);
   const [threshold, setThreshold] = useState(initial.threshold);
   const [reward, setReward] = useState(initial.reward);
   const [conditions, setConditions] = useState(initial.conditions);
@@ -114,8 +117,8 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     setNotice("");
   }
   const field = "mt-2 w-full rounded-[12px] border border-fog bg-white px-3 py-2 font-normal";
-  return <div className="okado-loyalty-program space-y-6 font-inter">
-    <PageHeader title="Fidélité" description="Gérez votre programme et partagez la carte avec vos clients." actions={programId ? <>
+  return <div className="okado-loyalty-page space-y-6 font-inter">
+    <PageHeader title={loyaltyTitle} description={loyaltyDescription} actions={programId ? <>
       <Button asChild variant="outline" className="hidden sm:inline-flex"><Link href="/loyalty?new=1"><Plus size={16} aria-hidden="true" />Créer un programme</Link></Button>
       {scopeId && <Button asChild variant="primary"><Link href="/caisse/fidelite"><ScanLine size={16} aria-hidden="true" />Ouvrir la caisse fidélité</Link></Button>}
     </> : programs.length > 0 ? <Link href="/loyalty" className="okado-secondary-action px-4 py-2 text-sm">Revenir aux programmes</Link> : undefined} />
@@ -229,7 +232,11 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
       </SectionCard>
     </form>
     {programId && <div className="flex flex-wrap items-center justify-between gap-4">
-      {statisticsVisible && <Link href="/loyalty/statistics" className="inline-flex items-center gap-2 text-sm font-semibold text-aubergine">Voir les statistiques fidélité <ArrowRight size={16} aria-hidden="true" /></Link>}
+      {statisticsVisible && <Link href="/loyalty/statistics" prefetch={false} onNavigate={event => {
+        if (!navigateToLoyalty) return;
+        event.preventDefault();
+        navigateToLoyalty("/loyalty/statistics");
+      }} className="inline-flex items-center gap-2 text-sm font-semibold text-aubergine">Voir les statistiques fidélité <ArrowRight size={16} aria-hidden="true" /></Link>}
       <Button asChild variant="outline" className="w-full sm:hidden"><Link href="/loyalty?new=1"><Plus size={16} aria-hidden="true" />Créer un programme</Link></Button>
     </div>}
   </div>;

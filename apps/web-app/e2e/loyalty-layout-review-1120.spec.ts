@@ -45,7 +45,7 @@ test("Fidélité : contenu aligné à gauche sur grand écran", async ({ page, c
   await rejectAnalyticsForVisualTests(context, baseURL!);
   await page.setViewportSize({ width: 1680, height: 900 });
   await page.goto("/dev/loyalty-activation?active=1");
-  const content = page.locator("main > .okado-loyalty-program");
+  const content = page.locator("main > .okado-loyalty-page");
   await expect(content).toHaveCSS("margin-left", "0px");
   await expect(content).toHaveCSS("max-width", "1200px");
   await assertNoPageOverflow(page);
