@@ -75,3 +75,40 @@ test("@visual-1280 carte Google enregistrée, récupération et affichage non bl
  await page.setViewportSize({width:390,height:844});await assertNoPageOverflow(page);const mobile=info.outputPath("google-enregistree-mobile.png");await page.screenshot({path:mobile,fullPage:true});await info.attach("google-enregistree-mobile",{path:mobile,contentType:"image/png"});
  deleted=true;await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));await expect(view).toHaveCount(0);await expect(page.getByRole("button",{name:"Ajouter à Google Wallet"})).toBeVisible();
 });
+
+test("@visual-1280 carte cliente : squelette et reprise après une erreur", async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/loyalty/identity**", route => route.fulfill({ json: { authenticated: true } }));
+  let attempts = 0;
+  let failFirstRequest!: () => void;
+  const firstRequest = new Promise<void>(resolve => { failFirstRequest = resolve; });
+  await page.route("**/api/loyalty/card**", async route => {
+    if (++attempts === 1) {
+      await firstRequest;
+      return route.fulfill({ status: 503, json: {} });
+    }
+    return route.fulfill({ json: { reconnect: false, commerce: "Maison des fleurs", programs: [{
+      active: true, threshold: 3, stamps: 1, reward: "Un café offert", conditions: "", locations: [], rewards: [],
+    }] } });
+  });
+
+  await page.goto("/fidelite/00000000-0000-4000-8000-000000000001");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  const skeleton = page.getByRole("status", { name: "Chargement de votre carte" });
+  try {
+    await expect(skeleton).toBeVisible();
+    await assertNoPageOverflow(page);
+    await page.screenshot({ path: info.outputPath("carte-chargement-mobile.png") });
+    await captureVisualAt1280(page, info, "carte-chargement");
+  } finally {
+    failFirstRequest();
+  }
+  const cardError = page.getByRole("alert").filter({ hasText: "Carte momentanément indisponible." });
+  await expect(cardError).toBeVisible();
+  await page.getByRole("button", { name: "Réessayer" }).click();
+  await expect(page.getByText("1 / 3 tampons")).toBeVisible();
+  await expect(cardError).toHaveCount(0);
+  await expect(page.getByText("Maison des fleurs", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Okado" })).toBeVisible();
+  expect(attempts).toBe(2);
+});
