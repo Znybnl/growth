@@ -18,8 +18,8 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600
     await expect(page.getByRole("heading", { name: "Fidélité", exact: true }).locator("xpath=ancestor::header").locator(".okado-page-header__icon")).toHaveCount(0);
     await page.waitForLoadState("networkidle");
     if (viewport.width === 1280) await captureVisualAt1280(page, info, "fidelite-initial", viewport.height);
-    await expect(page.getByLabel("Nombre de tampons pour obtenir la récompense")).toHaveValue("10");
-    await page.getByLabel("Nombre de tampons pour obtenir la récompense").fill("3");
+    await expect(page.getByLabel("Tampons nécessaires")).toHaveValue("10");
+    await page.getByLabel("Tampons nécessaires").fill("3");
     await page.getByLabel("Récompense", { exact: true }).fill("Un café offert");
     await page.getByLabel("Conditions de la récompense").fill("Sur place");
     await expect(page.getByLabel("Maison Douceur", { exact: true })).toBeChecked();

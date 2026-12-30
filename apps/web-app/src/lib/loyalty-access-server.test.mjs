@@ -32,10 +32,11 @@ test('un programme inactif reste inactif même si un autre programme du scope es
  const page=load('../app/(merchant)/loyalty/page.tsx',{
   'next/link':{default:()=>null},'next/navigation':{notFound:()=>{throw Error('NOT_FOUND');}},
   '@/components/merchant/loyalty-program-form':{LoyaltyProgramForm:()=>null},
+  '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>null},
   '@/lib/loyalty-repository':{loyaltyOverview:async()=>({overview:{programs:[active,inactive],locations:[]},context:{locationId:'a',scopeId:'scope'}})},
  },{});
  const result=await page.default({searchParams:Promise.resolve({program:'inactive'})});
- const form=result.props.children[1];
+ const form=result;
  assert.equal(form.props.programId,'inactive'); assert.equal(form.props.active,false); assert.equal(form.props.scopeId,'scope');
 });
 test('le dépôt utilise le flag et les preuves serveur à chaque requête',async()=>{
