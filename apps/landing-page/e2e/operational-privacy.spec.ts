@@ -10,10 +10,10 @@ test("les notices Canada restent accessibles depuis le jeu et dans les CGV @visu
     await expect(notice.getByRole("heading", { name: "Canada", exact: true })).toBeInViewport();
     await expect(notice).toContainText("Commission d’accès à l’information");
     await expect(notice).toContainText("hors du Québec");
-    const collection = notice.getByText(/Le jeu ne propose pas d’inscription aux envois promotionnels/);
+    const collection = notice.getByText(/L’accord facultatif concerne les actualités et les offres de l’établissement/);
     await collection.scrollIntoViewIfNeeded();
     await expect(collection).toBeInViewport();
-    await expect(collection).toContainText("L’établissement gère ses propres envois.");
+    await expect(collection).toContainText("Celui-ci gère ses envois et les retraits d’accord.");
     await expect(collection).toContainText("la personne qui a créé l’établissement dans Okado");
     await expect(notice).toContainText("un prénom et un courriel");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

@@ -46,7 +46,7 @@ import {
   updateCampaignSetupInSupabase,
 } from "@/lib/campaign-repository";
 import { toPublicCampaignPresentation } from "@/lib/public-campaign";
-import { getCanadianContestPublicationError, getCanadianPrizeValueCents, isCanadianEstablishment, resolveCanadianContest, toPublicCanadianContest } from "@/lib/canadian-contest";
+import { getCanadianContestPublicationError, getCanadianPrizeValueCents, resolveCanadianContest, toPublicCanadianContest } from "@/lib/canadian-contest";
 import {
   authenticateMerchantInSupabase,
   createMerchantAccountInSupabase,
@@ -1899,7 +1899,6 @@ export async function finalizePreviewParticipation(input: {
     throw new Error("Campagne indisponible");
   }
   const campaign = toPublicCampaignFromPerformance(performance);
-  const marketingConsent = !campaign.canadianContest && input.marketingConsent === true;
 
   const prize = input.prizeId
     ? performance.prizes.find((item) => item.id === input.prizeId) ?? null
@@ -1923,8 +1922,8 @@ export async function finalizePreviewParticipation(input: {
     campaignId: input.campaignId,
     firstName: input.firstName.trim(),
     email: input.email.trim().toLowerCase(),
-    marketingConsent,
-    consentTimestamp: marketingConsent ? now.toISOString() : undefined,
+    marketingConsent: input.marketingConsent === true,
+    consentTimestamp: input.marketingConsent === true ? now.toISOString() : undefined,
     prizeId: prize?.id,
     status: prize ? "claimed" : "lost",
     createdAt: now.toISOString(),
@@ -2057,10 +2056,7 @@ function finalizeDrawSessionFromMemory(input: FinalizeDrawSessionRequest): DrawR
   if (captured && captured.email !== input.email.trim().toLowerCase()) {
     throw new Error("Coordonnées incompatibles avec cette session.");
   }
-  const lead = buildLeadFromSession(campaign, session, captured ? { ...input, ...captured } : {
-    ...input,
-    marketingConsent: !isCanadianEstablishment(getMerchant(campaign.merchantId)) && input.marketingConsent === true,
-  });
+  const lead = buildLeadFromSession(campaign, session, captured ? { ...input, ...captured } : input);
   if (captured) {
     lead.id = captured.id;
     lead.consentTimestamp = captured.consentTimestamp;

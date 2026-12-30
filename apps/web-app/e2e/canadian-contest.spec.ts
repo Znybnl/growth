@@ -36,7 +36,9 @@ test("règlement et avis du jeu canadien, règlement historique hors Canada @vis
   await expect(page.getByRole("dialog").getByRole("link", { name: "Confidentialité" })).toHaveAttribute("href", /#canada$/);
   await expect(page.getByRole("dialog").getByRole("link", { name: /Exercer vos droits/ })).toHaveAttribute("href", "mailto:jeu@example.test");
   await expect(page.getByRole("dialog")).toContainText("enregistrer votre participation");
-  await expect(page.getByRole("dialog").getByRole("checkbox")).toHaveCount(0);
+  const optIn = page.getByRole("dialog").getByRole("checkbox", { name: /actualités et offres.*facultatif/ });
+  await expect(optIn).toBeVisible();
+  await expect(optIn).not.toBeChecked();
   await page.screenshot({ path: info.outputPath("avis-canada-mobile.png") });
   const continueButton = page.getByRole("button", { name: "Continuer vers le jeu", exact: true });
   await continueButton.scrollIntoViewIfNeeded();
@@ -54,7 +56,8 @@ test("règlement et avis du jeu canadien, règlement historique hors Canada @vis
   await page.getByRole("button", { name: "JOUER", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Jouer", exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("vous envoyer et vous remettre votre gain", { timeout: 15_000 });
-  await expect(page.getByRole("dialog").getByRole("checkbox")).toHaveCount(0);
+  await expect(optIn).toBeVisible();
+  await expect(optIn).not.toBeChecked();
   await page.screenshot({ path: info.outputPath("avis-canada-apres-gain-mobile.png") });
   const receiveButton = page.getByRole("button", { name: "Recevoir mon gain", exact: true });
   await receiveButton.scrollIntoViewIfNeeded();
@@ -126,4 +129,17 @@ test("l’éditeur classique détecte le Canada par la fiche Google et enregistr
   const payload = (await request).postDataJSON();
   expect(payload.canadianContest.contactEmail).toBe("jeu@example.test");
   expect(payload.prizes[0].canadianRetailValueCents).toBe(1800);
+});
+
+test("la case Canada et les champs dédiés sont absents des éditeurs en métropole", async ({ page }) => {
+  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&business=beauty");
+  await selectWizardStep(page, 3);
+  await expect(page.getByTestId("wizard-prizes-step")).toBeVisible();
+  await expect(page.getByLabel("Ce jeu est destiné au Canada")).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Règlement du jeu" })).toHaveCount(0);
+
+  await page.goto("/dev/template-rendering-proof?mode=editor-prize-budget&business=beauty");
+  await expect(page.getByRole("button", { name: "Enregistrer", exact: true })).toBeVisible();
+  await expect(page.getByLabel("Ce jeu est destiné au Canada")).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Règlement du jeu" })).toHaveCount(0);
 });

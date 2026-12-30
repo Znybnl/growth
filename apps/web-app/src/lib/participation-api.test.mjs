@@ -65,7 +65,7 @@ test("validation du formulaire : cookie signé, prospection facultative et éche
   const visit = load("./public-visit.ts", { "./participation-token": tokens });
   const visitId = "00000000-0000-4000-8000-000000000001";
   const cookie = visit.publicVisitCookieName("campaign-test") + "=" + visit.publicVisitCookieValue("campaign-test", visitId);
-  let enabled = true, failed = false, cooldown = false, canadianContest;
+  let enabled = true, failed = false, cooldown = false;
   const inputs = [];
   const { POST } = load("../app/api/public/contact/route.ts", {
     "next/server": { NextResponse: Object.assign(function (body, options) { return new Response(body, options); }, {
@@ -75,7 +75,7 @@ test("validation du formulaire : cookie signé, prospection facultative et éche
     "@/lib/public-visit": visit,
     "@/lib/public-security-store": { assertPersistentPublicRateLimit: async () => {} },
     "@/lib/store": {
-      getPublicCampaign: async () => ({ emailCaptureEnabled: enabled, canadianContest }),
+      getPublicCampaign: async () => ({ emailCaptureEnabled: enabled }),
       capturePreGameContact: async input => {
         if (failed) throw Error("Internal exception player@example.test");
         if (cooldown) throw Error("Vous avez déjà participé à cette animation. Revenez plus tard pour rejouer.");
@@ -106,9 +106,7 @@ test("validation du formulaire : cookie signé, prospection facultative et éche
   for (const marketingConsent of [false, undefined, "true", true]) {
     assert.equal((await submit({ ...data, marketingConsent })).status, 204);
   }
-  canadianContest = { contactEmail: "commerce@example.test" };
-  assert.equal((await submit(data)).status, 204);
-  assert.deepEqual(inputs.map(input => input.marketingConsent), [false, false, false, true, false]);
+  assert.deepEqual(inputs.map(input => input.marketingConsent), [false, false, false, true]);
   assert.equal(inputs[0].visitId, visitId);
   assert.equal(inputs[0].email, "player@example.test");
   assert.equal(inputs[0].firstName, "Fictif");

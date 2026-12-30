@@ -36,7 +36,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "La collecte avant jeu est indisponible." }, { status: 403 });
     }
     await capturePreGameContact({
-      campaignId, visitId, firstName, email, marketingConsent: !campaign.canadianContest && body.marketingConsent === true,
+      campaignId, visitId, firstName, email, marketingConsent: body.marketingConsent === true,
     });
     return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   } catch (error) {

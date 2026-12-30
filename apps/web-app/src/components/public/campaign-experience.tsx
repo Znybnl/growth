@@ -851,7 +851,7 @@ export function CampaignExperience({
         sessionId: drawSession.id,
         firstName,
         email,
-        marketingConsent: !campaign.canadianContest && marketingConsent,
+        marketingConsent,
         previewSessionToken: drawSession.previewSessionToken,
       };
       const response = await fetch("/api/public/draw/finalize", {
@@ -908,7 +908,7 @@ export function CampaignExperience({
           const response = await fetch("/api/public/contact", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ campaignId, firstName, email, marketingConsent: !campaign.canadianContest && marketingConsent }),
+            body: JSON.stringify({ campaignId, firstName, email, marketingConsent }),
           });
           if (!response.ok) {
             const failure = await response.json().catch(() => null);
@@ -1552,7 +1552,7 @@ export function CampaignExperience({
               beforeGame={isPreGameLeadCapture}
             />
           ) : null}
-          {!campaign.canadianContest && <label
+          <label
             htmlFor="marketing-consent"
             className="flex cursor-pointer items-start gap-3 rounded-[18px] bg-[#f6f7fb] px-4 py-3 text-left text-sm leading-5 text-[#475067]"
           >
@@ -1566,7 +1566,7 @@ export function CampaignExperience({
             <span>
               J&apos;accepte de recevoir des actualités et offres de la part de cet établissement (facultatif).
             </span>
-          </label>}
+          </label>
 
           {error ? (
             <div className="rounded-[18px] bg-[#fff1f0] px-4 py-3 text-sm text-[#b42318]">

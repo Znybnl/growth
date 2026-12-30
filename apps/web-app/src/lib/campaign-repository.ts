@@ -46,7 +46,7 @@ import {
   StaticBackgroundMode,
 } from "@/lib/types";
 import { toPublicCampaignPresentation } from "@/lib/public-campaign";
-import { getCanadianContestPublicationError, getCanadianPrizeValueCents, isCanadianEstablishment, resolveCanadianContest, toPublicCanadianContest } from "@/lib/canadian-contest";
+import { getCanadianContestPublicationError, getCanadianPrizeValueCents, resolveCanadianContest, toPublicCanadianContest } from "@/lib/canadian-contest";
 import { CampaignComplianceError } from "@/lib/campaign-compliance";
 import { assertMerchantBillingAccess } from "@/lib/billing";
 import { getBillingDatesForEstablishment } from "@/lib/merchant-user-billing";
@@ -2611,7 +2611,7 @@ export async function finalizeDrawSessionInSupabase(
       p_lead_id: leadId,
       p_first_name: input.firstName,
       p_email: input.email,
-      p_marketing_consent: !isCanadianEstablishment(initialPerformance.merchant) && input.marketingConsent === true,
+      p_marketing_consent: input.marketingConsent === true,
     })
     .single<FinalizeDrawSessionRpcRow>();
 
@@ -2682,7 +2682,7 @@ export async function drawForLeadInSupabase(
       p_lead_id: leadId,
       p_first_name: input.firstName,
       p_email: input.email,
-      p_marketing_consent: !isCanadianEstablishment(performance.merchant) && input.marketingConsent === true,
+      p_marketing_consent: input.marketingConsent === true,
     })
     .single<DrawLeadRpcRow>();
 

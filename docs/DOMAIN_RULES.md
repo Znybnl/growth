@@ -214,7 +214,7 @@ Un même indicateur utilise la même source et la même formule à périmètre �
 
 Un établissement est canadien si son fuseau est canadien ou si l’adresse de sa fiche Google est située au Canada. Ses jeux affichent le règlement canadien avant la participation. Dans l’éditeur, le courriel public est proposé à partir du compte utilisateur, le fuseau à partir de l’établissement et la valeur unitaire publique en CAD à partir du coût de revient connu du lot. Les valeurs déjà saisies restent prioritaires. Le règlement indique le territoire de l’établissement, les personnes admissibles, la date et l’heure de publication et la disponibilité jusqu’à désactivation. La publication fixe la date, y compris via « Mes jeux ».
 
-La personne qui a créé l’établissement dans Okado traite les demandes de confidentialité des joueurs au nom de l’établissement, au courriel public renseigné pour le jeu. L’établissement gère ses envois promotionnels et les retraits. Les jeux canadiens ne recueillent pas de nouvel accord de prospection. Les accords historiques restent tracés.
+La personne qui a créé l’établissement dans Okado traite les demandes de confidentialité des joueurs au nom de l’établissement, au courriel public renseigné pour le jeu. L’établissement gère ses envois promotionnels et les retraits. Okado enregistre le choix facultatif du joueur pour le compte de l’établissement.
 
 Le règlement affiche par lot la quantité initiale, le stock disponible et la valeur marchande approximative unitaire en CAD, distincte du coût de revient. Le retrait se fait par présentation du QR code au commerçant. La période de retrait figure dans la confirmation de gain. [#1096](https://github.com/Znybnl/growth/issues/1096)
 
