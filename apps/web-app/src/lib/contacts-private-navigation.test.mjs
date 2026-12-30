@@ -11,7 +11,7 @@ import * as primitive from './contacts-private-state-1091.mjs';
 const require=createRequire(import.meta.url);
 function load(path,deps,env) {
   const mod={exports:{}};
-  const source=ts.transpileModule(readFileSync(new URL(path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  const source=ts.transpileModule(readFileSync(new URL(path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   vm.runInNewContext(source,{module:mod,exports:mod.exports,process:{env},Buffer,URL,URLSearchParams,Request,Response,require:name=>deps[name]??require(name)});
   return mod.exports;
 }
@@ -45,8 +45,9 @@ test('rendered Contacts links and form action do not contain the search or a sou
   const source=ts.transpileModule(readFileSync(new URL(path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   const box=({children})=>React.createElement('div',null,children);
   const deps={'next/link':{__esModule:true,default:({href,children,...props})=>React.createElement('a',{href,...props},children)},
-    'lucide-react':{ChevronRight:()=>null},'@/components/ui/button':{Button:box},
+    '@/components/ui/button':{Button:box},
     './contact-editor':{ContactEditor:()=>null},
+    './contacts-display':load('../components/merchant/contacts-display.tsx',{},{}),
     './contacts-secondary-filters':{ContactsSecondaryFilters:box},
     './contacts-scroll-memory':{ContactsScrollMemory:()=>null,
       ContactsRowLink:({href,children})=>React.createElement('a',{href},children)},

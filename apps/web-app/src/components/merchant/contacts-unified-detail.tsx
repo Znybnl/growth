@@ -6,9 +6,8 @@ import { PageHeader,SectionCard } from "@/components/ui/workspace";
 import type { HistoryEvent, HistoryResult } from "@/lib/contacts-history-server";
 import type { ContactsLoyaltySummary } from "@/lib/contacts-loyalty-summary-server";
 import { historyFilters,type HistoryFilter } from "@/lib/contacts-history-filters";
+import { ContactSourceTags, contactPreferences } from "./contacts-display";
 
-const sources:Record<string,string>={game:"Jeu",loyalty:"Carte de fidélité",manual:"Ajout manuel",import:"Import",unknown:"Non renseignée"};
-const preferences:Record<string,string>={unknown:"Non renseigné",not_allowed:"Refus ou retrait sur une source",opposed:"Opposition sur une source"};
 const date=(value:string|null,withTime=false)=>value?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",...(withTime?{timeStyle:"short" as const}:{}),timeZone:"Europe/Paris"}).format(new Date(value)):"—";
 function eventLabel(event:HistoryEvent) {
   if(event.kind==="consent") return "Préférence marketing";
@@ -51,7 +50,7 @@ export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contac
     <Link href={`${basePath}${returnParams ? `?${returnParams}` : ""}${returnRow?`#contact-${returnRow}`:""}`} scroll={false} className="text-sm text-primary hover:underline">← Retour aux contacts</Link>
     <PageHeader title={<span className="break-all">{row.firstName || row.email || "Fiche contact"}</span>} description={row.firstName ? <span className="break-all">{row.email ?? "Adresse non renseignée"}</span> : undefined} descriptionOnMobile
       actions={editor ?? <span className="text-sm text-ash">Lecture seule</span>} />
-    <div className="flex flex-wrap gap-2">{row.sourceTypes.map(source=><span key={source} className="rounded-md bg-purple-haze px-2 py-1 text-xs text-primary">{sources[source]??sources.unknown}</span>)}</div>
+    <ContactSourceTags sources={row.sourceTypes} />
     {saved && <p role="status" className="text-sm text-primary">Contact enregistré.</p>}
     {data.partial&&<p role="status" className="rounded border border-amber-300 bg-amber-50 p-4 text-sm">Certaines données ne sont pas accessibles. Cet historique est partiel.</p>}
     <div className="grid gap-4 lg:grid-cols-2">
@@ -59,7 +58,7 @@ export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contac
         <h2 className="okado-section-title">Informations du contact</h2>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           <div><dt className="text-sm text-ash">{row.crmCreatedAt?"Création du contact CRM":"Première activité connue"}</dt><dd className="font-medium">{date(row.crmCreatedAt ?? row.firstSourceAt)}</dd></div>
-          <div><dt className="text-sm text-ash">Préférence e-mail</dt><dd>{preferences[row.marketing]}</dd></div>
+          <div><dt className="text-sm text-ash">Préférence e-mail</dt><dd>{contactPreferences[row.marketing]}</dd></div>
           <div><dt className="text-sm text-ash">Participations aux jeux</dt><dd>{row.participations}</dd></div>
           <div><dt className="text-sm text-ash">Gains</dt><dd>{row.prizeSources}</dd></div>
         </dl>

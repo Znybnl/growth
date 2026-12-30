@@ -186,7 +186,7 @@ with permitted as materialized (
     bool_or(exists(select 1 from public.crm_consent_preferences pref where pref.workspace_id=p_workspace and pref.scope_id=f.scope_id
       and pref.contact_id=f.contact_id and pref.contact_point_id=f.point_id and pref.purpose='marketing_email'
       and pref.latest_action in ('refused','withdrawn'))) as not_allowed,
-    count(*) as manual_count, min(f.source_at) as crm_created_at,
+    count(*) as manual_count, min(f.source_at) as crm_created_at, max(f.source_at) as manual_at,
     max((select max(e.occurred_at) from public.crm_consent_events e where e.workspace_id=p_workspace and e.scope_id=f.scope_id
       and e.contact_id=f.contact_id and e.contact_point_id=f.point_id)) as consent_at
   from manual_expected f group by f.group_key
@@ -208,20 +208,30 @@ with permitted as materialized (
   where ps.workspace_id=p_workspace and ps.location_id=p_location and ps.selected and exists(select 1 from cards)
   for share of ps
 ), card_events as (
-  select c.contact_id,c.card_created_at as happened_at from cards c
+  select c.contact_id,c.card_created_at as happened_at,'loyalty_card' as kind from cards c
   union all
-  select c.contact_id,t.created_at from cards c join public.loyalty_stamps_1051 t
+  select c.contact_id,t.created_at,'loyalty_stamp' from cards c join public.loyalty_stamps_1051 t
     on t.workspace_id=p_workspace and t.scope_id=c.scope_id and t.contact_id=c.contact_id
   join card_programs p on p.workspace_id=t.workspace_id and p.scope_id=t.scope_id and p.program_id=t.program_id
   union all
-  select c.contact_id,greatest(r.awarded_at,d.used_at) from cards c join public.loyalty_rewards_1051 r
+  select c.contact_id,greatest(r.awarded_at,d.used_at),
+    case when d.used_at>=r.awarded_at then 'loyalty_redemption' else 'loyalty_reward' end
+  from cards c join public.loyalty_rewards_1051 r
     on r.workspace_id=p_workspace and r.scope_id=c.scope_id and r.contact_id=c.contact_id
   join card_programs p on p.workspace_id=r.workspace_id and p.scope_id=r.scope_id and p.program_id=r.program_id
   left join public.loyalty_reward_redemptions_1062 d on d.workspace_id=r.workspace_id and d.scope_id=r.scope_id and d.reward_id=r.id
 ), card_activity as materialized (
-  select contact_id,max(happened_at) as last_at from card_events group by contact_id
+  select contact_id,max(happened_at) as last_at,
+    case max(happened_at)
+      when max(happened_at) filter (where kind='loyalty_redemption') then 'loyalty_redemption'
+      when max(happened_at) filter (where kind='loyalty_reward') then 'loyalty_reward'
+      when max(happened_at) filter (where kind='loyalty_stamp') then 'loyalty_stamp'
+      when max(happened_at) filter (where kind='loyalty_card') then 'loyalty_card'
+    end as kind
+  from card_events group by contact_id
 ), linked_cards as materialized (
-  select f.group_key,array_agg(c.contact_id order by c.contact_id) as related_cards,max(a.last_at) as last_at
+  select f.group_key,array_agg(c.contact_id order by c.contact_id) as related_cards,max(a.last_at) as last_at,
+    (array_agg(a.kind order by a.last_at desc nulls last,c.contact_id))[1] as kind
   from manual_expected f join cards c on c.contact_id=f.contact_id and c.scope_id=f.scope_id and not c.card_only
   join card_activity a on a.contact_id=c.contact_id
   group by f.group_key
@@ -231,7 +241,13 @@ with permitted as materialized (
     greatest(g.last_source_at,p.consent_at,l.last_at) as last_at,p.crm_created_at,
     coalesce(p.manual_count,0) as manual_count,
     case when p.opposed then 'opposed' when p.not_allowed then 'not_allowed' else 'unknown' end as marketing,
-    l.related_cards,case when g.group_key like 'email:%' then substr(g.group_key,7) end as unique_email
+    l.related_cards,case when g.group_key like 'email:%' then substr(g.group_key,7) end as unique_email,
+    case greatest(g.last_source_at,g.last_participation_at,p.consent_at,l.last_at)
+      when l.last_at then l.kind
+      when p.consent_at then 'consent'
+      when g.last_participation_at then 'participation'
+      when p.manual_at then 'manual'
+    end as last_activity_kind
   from public.contacts_projection_groups_1091 g cross join ready
   left join manual_preferences p on p.group_key=g.group_key
   left join linked_cards l on l.group_key=g.group_key
@@ -249,18 +265,23 @@ with permitted as materialized (
     min(f.source_at),count(*),0,0,'crm:'||(array_agg(f.source_id order by f.source_at desc,f.source_id desc))[1],
     null::timestamptz,null::timestamptz,greatest(max(f.source_at),max(p.consent_at),max(l.last_at)),min(f.source_at),
     count(*),case when bool_or(p.opposed) then 'opposed' when bool_or(p.not_allowed) then 'not_allowed' else 'unknown' end,
-    l.related_cards,case when f.group_key like 'email:%' then substr(f.group_key,7) end
+    l.related_cards,case when f.group_key like 'email:%' then substr(f.group_key,7) end,
+    case greatest(max(f.source_at),max(p.consent_at),max(l.last_at))
+      when max(l.last_at) then l.kind
+      when max(p.consent_at) then 'consent'
+      when max(f.source_at) then 'manual'
+    end
   from manual_expected f cross join ready
   join manual_preferences p on p.group_key=f.group_key
   left join linked_cards l on l.group_key=f.group_key
   where not ready.ok and (p_source in ('all','manual') or (p_source='loyalty' and l.related_cards is not null))
-  group by f.group_key,l.related_cards
+  group by f.group_key,l.related_cards,l.kind
   having coalesce(p_query,'')='' or bool_or(position(lower(p_query) in lower(coalesce(f.display_name,'')))>0
     or position(lower(p_query) in lower(coalesce(f.email,'')))>0)
   union all
   select 'loyalty:'||c.contact_id::text,null::text,c.email,c.created_at,1,0,0,
     'loyalty:'||c.contact_id::text,null::timestamptz,null::timestamptz,a.last_at,c.created_at,0,'unknown',
-    array[c.contact_id],public.contacts_history_email_1091(c.email)
+    array[c.contact_id],public.contacts_history_email_1091(c.email),a.kind
   from cards c join card_activity a on a.contact_id=c.contact_id where c.card_only and p_source in ('all','loyalty')
     and (coalesce(p_query,'')='' or position(lower(p_query) in lower(c.email))>0)
 ), filtered as materialized (
@@ -299,7 +320,8 @@ select jsonb_build_object('ready',(select ok from ready),'partialAvailable',exis
     'loyaltyPrograms',c.programs,
     'marketing',r.marketing,'prizeSources',r.prize_count,'participations',r.participation_count,
     'firstParticipationAt',r.first_participation_at,'lastParticipationAt',r.last_participation_at,
-    'firstSourceAt',r.first_source_at,'lastSourceAt',r.last_at,'crmCreatedAt',r.crm_created_at) order by r.sort_rank)
+    'firstSourceAt',r.first_source_at,'lastSourceAt',r.last_at,'lastActivityKind',r.last_activity_kind,
+    'crmCreatedAt',r.crm_created_at) order by r.sort_rank)
     from page_rows r left join page_cards c on c.group_key=r.group_key),'[]'::jsonb))
 from indicators i;
 $$;

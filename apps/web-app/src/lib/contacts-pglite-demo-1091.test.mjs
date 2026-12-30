@@ -64,6 +64,7 @@ test('recette locale : accès uniquement développement, données fictives et le
     assert.deepEqual(camille.sourceTypes,['game','manual','loyalty']);
     assert.equal(camille.loyaltyPrograms[0][0].threshold,10);
     assert.equal(camille.loyaltyPrograms[0][0].stamps,7);
+    assert.equal(camille.lastActivityKind,'loyalty_stamp');
     const loyaltyHistory=await demo.read({...query,anchor:camille.id,event:'loyalty',perPage:3});
     assert.equal(loyaltyHistory.detailProjected,true);
     assert.equal(loyaltyHistory.historyTotal,8);
@@ -76,7 +77,9 @@ test('recette locale : accès uniquement développement, données fictives et le
     await demo.recordStamp();
     assert.equal((await demo.read({...query,q:'Camille Martin'})).rows[0].loyaltyPrograms[0][0].stamps,8);
     await demo.recordGame();
-    assert.equal((await demo.read({...query,q:'Jeu de recette'})).rows[0].participations,1);
+    const newGame=(await demo.read({...query,q:'Jeu de recette'})).rows[0];
+    assert.equal(newGame.participations,1);
+    assert.equal(newGame.lastActivityKind,'participation');
     assert.equal((await demo.read({...query,q:'efface@example.test'})).total,0);
     await demo.pauseHistory();
     const closed=await demo.read(query);

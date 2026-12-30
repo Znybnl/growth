@@ -91,6 +91,7 @@ test("@visual-1280 contacts : le retour restaure la position sans stocker de don
   const stored=await page.evaluate(()=>sessionStorage.getItem("okado-contacts-scroll-1091"));
   expect(stored).toBe(`${before}:1`);
   await page.getByRole("link",{name:/Retour aux contacts/}).click();
+  await expect(page).toHaveURL(/\/dev\/contacts-unified-1091$/,{timeout:20_000});
   await expect.poll(scrollOffset).toBe(before);
   await expect(contact).toBeFocused();
   expect(await page.evaluate(()=>sessionStorage.getItem("okado-contacts-scroll-1091"))).toBeNull();

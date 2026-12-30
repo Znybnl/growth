@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { X } from "lucide-react";
+import { Pencil, UserRoundPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export type ContactEditorValues = { email: string; firstName: string; lastName: string };
@@ -141,7 +141,9 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
   );
 
   return <>
-    <Button ref={trigger} type="button" variant="primary" aria-haspopup="dialog" disabled={!hydrated} onClick={open}>{title}</Button>
+    <Button ref={trigger} type="button" variant="primary" aria-haspopup="dialog" disabled={!hydrated} onClick={open}>
+      {target ? <Pencil aria-hidden="true" /> : <UserRoundPlus aria-hidden="true" />}{title}
+    </Button>
     <dialog ref={dialog} aria-labelledby={titleId}
       className="ph-no-capture fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-full border-0 bg-white p-0 text-foreground shadow-lg backdrop:bg-black/35 sm:w-[470px]"
       data-replay-private onCancel={event => { event.preventDefault(); close(); }}
