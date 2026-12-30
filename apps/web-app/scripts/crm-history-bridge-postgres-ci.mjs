@@ -146,7 +146,7 @@ async function setup() {
     create table cashier_redemption_audits(id text, merchant_id text, campaign_id text, lead_id text,
       redemption_code text, operator_user_id text, status text, purchase_verified boolean,
       idempotency_key text, reason text, created_at timestamptz);
-    create table reward_email_deliveries(id text, lead_id text, campaign_id text, sent_at timestamptz);
+    create table reward_email_deliveries(id text primary key,campaign_id text,lead_id text,sent_at timestamptz);
     create table preview_participations(id text primary key);
     create table draw_sessions(id text primary key,campaign_id text,lead_id text,status text,prize_id text,
       expires_at timestamptz default (now()+interval '1 hour'),completed_at timestamptz,visit_id uuid);
