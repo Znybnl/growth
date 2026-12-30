@@ -1,11 +1,21 @@
-import { expect,test } from "@playwright/test";
+import { expect,test,type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { assertNoPageOverflow,captureVisualAt1280,rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 
 test.afterEach(async({context,baseURL})=>{const response=await context.request.post(`${baseURL}/dev/contacts-sql-1091/end`,{headers:{origin:baseURL!}});expect(response.status()).toBe(204);});
 
+async function submitEditor(page:Page,buttonName:string) {
+  const [response]=await Promise.all([
+    page.waitForResponse(item=>item.request().method()==="POST" && new URL(item.url()).pathname==="/dev/contacts-sql-1091/create"),
+    page.getByRole("dialog").getByRole("button",{name:buttonName,exact:true}).click(),
+  ]);
+  expect(response.status()).toBe(200);
+}
+
 test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et export",async({page,context,baseURL,browser},info)=>{
-  test.setTimeout(180_000);
+  // The flow includes dev compilation and two independent database sessions.
+  // Capture actual visibility timings independently of the test time budget.
+  test.setTimeout(240_000);
   await rejectAnalyticsForVisualTests(context,baseURL!);
   const requestUrls:string[]=[];page.on("request",request=>requestUrls.push(request.url()));
   const unexpected:string[]=[];
@@ -73,8 +83,8 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   await expect(editor.getByText("Abandonner les modifications en cours", {exact:false})).toBeVisible();
   await editor.getByRole("button",{name:"Continuer la saisie"}).click();
   await captureVisualAt1280(page,info,"contacts-b2-creation");
-  await editor.getByRole("button",{name:"Créer le contact"}).click();
-  await expect(page.getByRole("heading",{name:"Élise Lefèvre",exact:true})).toBeVisible();
+  await submitEditor(page,"Créer le contact");
+  await expect(page.getByRole("heading",{name:"Élise Lefèvre",exact:true})).toBeVisible({timeout:15_000});
   await expect(page.getByText("Contact enregistré.",{exact:true})).toBeVisible();
   await page.getByRole("link",{name:/Retour aux contacts/}).click();
   await expect(page.getByRole("heading",{name:"Contacts",exact:true})).toBeVisible();
@@ -93,8 +103,8 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   await page.getByRole("button",{name:"Ajouter un contact"}).click();
   await editor.getByLabel("Adresse e-mail").fill("person@example.test");
   const b1Start=performance.now();
-  await editor.getByRole("button",{name:"Créer le contact"}).click();
-  await expect(page.getByText("Contact enregistré.",{exact:true})).toBeVisible();
+  await submitEditor(page,"Créer le contact");
+  await expect(page.getByText("Contact enregistré.",{exact:true})).toBeVisible({timeout:15_000});
   await page.getByRole("link",{name:/Retour aux contacts/}).click();
   await page.getByLabel("Recherche").fill("Jean-Pierre");
   await page.getByRole("button",{name:"Filtrer"}).click();
@@ -127,8 +137,8 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   await expect(editor.getByRole("alert")).toHaveText(/Confirmez/);
   await editor.getByRole("checkbox",{name:/Je confirme/}).check();
   const editStarted=performance.now();
-  await editor.getByRole("button",{name:"Enregistrer",exact:true}).click();
-  await expect(page.getByText(changed,{exact:true})).toBeVisible();
+  await submitEditor(page,"Enregistrer");
+  await expect(page.getByText(changed,{exact:true})).toBeVisible({timeout:15_000});
   await page.setViewportSize({width:1280,height:720});
   await page.getByRole("link",{name:/Retour aux contacts/}).click();
   await page.getByLabel("Recherche").fill(changed);
@@ -195,11 +205,7 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
     await otherPage.getByRole("button",{name:"Ajouter un contact"}).click();
     const otherEmail=`autre${Date.now()}@example.test`;
     await otherPage.getByLabel("Adresse e-mail").fill(otherEmail);
-    const [saved]=await Promise.all([
-      otherPage.waitForResponse(response=>response.request().method()==="POST" && new URL(response.url()).pathname==="/dev/contacts-sql-1091/create"),
-      otherPage.getByRole("button",{name:"Créer le contact"}).click(),
-    ]);
-    expect(saved.status()).toBe(200);
+    await submitEditor(otherPage,"Créer le contact");
     await expect(otherPage.getByText("Contact enregistré.",{exact:true})).toBeVisible({timeout:15_000});
     await otherPage.getByRole("link",{name:/Retour aux contacts/}).click();
     await expect(otherPage.getByRole("heading",{name:"Contacts",exact:true})).toBeVisible();
