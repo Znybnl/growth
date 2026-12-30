@@ -130,16 +130,118 @@ try {
       add column purchase_verified boolean,add column original_created_at timestamptz;
   `);
   const migrate = path => script(path).then(exec);
+  await exec("alter table public.merchants add unique(workspace_id,id),add column company_name text; " +
+    "alter table public.customer_scopes add unique(workspace_id,id); " +
+    "update public.merchants set company_name='Boutique Démo' where id='site-a'");
+  await migrate('supabase/migrations/20261225120000_loyalty_pilot_authorizations_1066.sql');
+  const pilotGuard = await script('supabase/migrations/20261225121000_loyalty_pilot_guard_1066.sql');
+  await exec(pilotGuard.replace('create function','create or replace function'));
+  await exec("insert into public.loyalty_pilot_authorizations_1066(workspace_id,scope_id,location_id,state) " +
+    "values ('wa',$1,'site-a','active')",[request.p_loyalty_scope]);
+  const queryPilot = (operation,args,connection=app) => connection.query(
+    'select public.contacts_pilot_1098($1,$2,$3) result',
+    [operation,request.p_loyalty_scope,{...request,...args}]).then(r=>r.rows[0].result);
+  const audit = async () => Object.fromEntries((await migrate('scripts/audit-contacts-recovery-1098-1100.sql')).rows
+    .filter(row=>row.section==='protection').map(row=>[row.controle,row.valeur]));
+  const unavailableCandidate = {
+    erasure_copy_index_present:false, copy_discard_trigger_present:false, service_can_call:null,
+    anon_can_call:null, authenticated_can_call:null, journal_visible_or_writable:null,
+    projection_visible_or_writable:false, pilot_service_can_call:null,
+    pilot_anon_can_call:null, pilot_authenticated_can_call:null,
+  };
+  assert.deepEqual(await audit(),unavailableCandidate);
+  const scopeAudit=(await migrate('scripts/audit-contacts-recovery-1098-1100.sql')).rows.find(row=>row.section==='recette');
+  assert.equal(scopeAudit.valeur,true);
+  assert.deepEqual(scopeAudit.details,[{
+    location_id:'site-a',workspace_id:'wa',location_active:true,scope_id:request.p_loyalty_scope,
+    scope_active:true,scope_single_site:true,loyalty_pilot_active:true,loyalty_active_programs:1,
+  }]);
+  await assert.rejects(queryPilot('list',{}),{code:'42883'});
+  await assert.rejects(app.query("select public.crm_legacy_history_available_1098('site-a',false,null)"),{code:'42883'});
+  const historicalBefore = (await exec("select id from public.leads where campaign_id='game-a' order by id")).rows;
+  assert.ok(historicalBefore.some(row=>row.id==='a1'));
   await migrate('supabase/migrations/'+candidate);
+  assert.deepEqual(await audit(),{...unavailableCandidate,journal_visible_or_writable:false});
+  await assert.rejects(queryPilot('list',{}),{code:'42883'});
   await migrate('supabase/migrations/'+integration);
   await migrate('supabase/rollback/'+integration);
   await migrate('supabase/migrations/'+integration);
-  const audit=await migrate('scripts/audit-contacts-recovery-1098-1100.sql');
-  assert.deepEqual(audit[2].rows[0], {
+  assert.deepEqual(await audit(), {
     erasure_copy_index_present:true, copy_discard_trigger_present:true, service_can_call:true,
     anon_can_call:false, authenticated_can_call:false, journal_visible_or_writable:false,
-    projection_visible_or_writable:false,
+    projection_visible_or_writable:false, pilot_service_can_call:true,
+    pilot_anon_can_call:false, pilot_authenticated_can_call:false,
   });
+  assert.equal((await app.query("select public.crm_legacy_history_available_1098('site-a',false,null) as ready")).rows[0].ready,true);
+
+  const manual = p_query => queryPilot('list',{p_query,p_source:'manual',p_loyalty_scope:null});
+  const save = ({contact=null,point=null,revision=null,first='Fictif'}={}) => queryPilot('save',{
+    p_request:randomUUID(),p_contact:contact,p_point:point,p_revision:revision,p_email:'pilot-crm@example.test',
+    p_first_name:first,p_last_name:'Exemple',p_confirm_split:false,
+  });
+  const added=await save();
+  assert.equal(added.code,'saved');
+  const editing=await queryPilot('editor',{p_contact:added.contact,p_point:added.point});
+  assert.equal(editing.firstName,'Fictif');
+  assert.equal((await manual('Fictif Exemple')).total,1);
+  assert.equal((await save({...added,revision:editing.revision,first:'Modifié'})).code,'saved');
+  assert.equal((await manual('Fictif Exemple')).total,0);
+  assert.equal((await manual('Modifié Exemple')).rows[0].email,'pilot-crm@example.test');
+  await exec("update public.merchant_workspace_memberships set role='manager' where id='ma'");
+  assert.equal((await manual('Modifié Exemple')).total,1);
+  assert.equal((await save()).code,'unavailable');
+  await exec("update public.merchant_workspace_memberships set role='owner' where id='ma'");
+
+  const matches=await queryPilot('list',{p_query:'camille.martin@example.test'});
+  assert.equal(matches.total,1);
+  assert.equal(matches.uniqueAddresses,1);
+  assert.equal(matches.participations,0);
+  assert.equal(matches.historicalIncomplete,true);
+  assert.deepEqual(matches.rows[0].sourceTypes,['manual','loyalty']);
+  assert.equal(matches.rows[0].loyaltyPrograms[0][0].stamps,7);
+  assert.equal((await queryPilot('list',{p_query:'Jean-Pierre'})).total,0);
+  assert.equal((await queryPilot('list',{p_query:'camille',p_source:'game'})).total,0);
+  assert.equal((await queryPilot('list',{p_query:'camille',p_source:'import'})).total,0);
+  assert.equal((await queryPilot('list',{p_query:'camille',p_marketing:'opposed'})).total,0);
+  assert.equal((await queryPilot('list',{p_query:'camille',p_page:2,p_limit:1})).total,1);
+  assert.equal((await queryPilot('list',{p_query:'camille',p_page:2,p_limit:1})).rows.length,0);
+  assert.equal(await queryPilot('list',{p_limit:1001}),null);
+  assert.equal(await queryPilot('detail',{p_anchor:'legacy:demo-camille'}),null);
+  const imported=randomUUID();
+  await exec("insert into public.crm_contacts(id,workspace_id,scope_id,source,created_at) values ($1,'wa',$2,'import',now())",
+    [imported,request.p_loyalty_scope]);
+  await exec("insert into public.crm_contact_points(workspace_id,scope_id,contact_id,kind,value) values ('wa',$1,$2,'email','camille.martin@example.test')",
+    [request.p_loyalty_scope,imported]);
+  const detail=await queryPilot('detail',{p_anchor:matches.rows[0].id});
+  assert.equal(detail.rows[0].participations,0);
+  assert.equal(detail.rows[0].sources,1);
+  assert.ok(detail.history.some(event=>event.kind==='loyalty_stamp'));
+  assert.ok(!JSON.stringify(detail).includes(imported));
+  assert.ok(detail.history.every(event=>['crm','consent','loyalty_card','loyalty_stamp','loyalty_reward','loyalty_redemption'].includes(event.kind)));
+  const cards=await queryPilot('list',{p_query:'louise.robert',p_source:'loyalty'});
+  assert.equal(cards.total,1);
+  const card=await queryPilot('card',{p_contact:cards.rows[0].id.split(':')[1]});
+  assert.equal(card.programs[0].stamps,3);
+  assert.equal(card.programs[0].threshold,10);
+  assert.ok(card.events.some(event=>event.kind==='loyalty_redemption'));
+  await exec("update public.loyalty_pilot_authorizations_1066 set state='suspended' where location_id='site-a'");
+  assert.equal(await queryPilot('card',{p_contact:cards.rows[0].id.split(':')[1]}),null);
+  const independent=await queryPilot('list',{p_query:'camille'});
+  assert.equal(independent.loyaltyAvailable,false);
+  assert.deepEqual(independent.rows[0].sourceTypes,['manual']);
+  await exec("update public.loyalty_pilot_authorizations_1066 set state='active' where location_id='site-a'");
+  assert.equal(await queryPilot('list',{p_workspace:'wb',p_user:'user-b',p_location:'site-b'}),null);
+  assert.equal(await queryPilot('card',{p_workspace:'wb',p_user:'user-b',p_location:'site-b',p_contact:cards.rows[0].id.split(':')[1]}),null);
+  await exec("insert into public.customer_scope_locations values ($1,'wa','site-b','2000-01-01','2001-01-01')",[request.p_loyalty_scope]);
+  assert.equal(await queryPilot('list',{}),null);
+  assert.equal(await save(),null);
+  await exec("delete from public.customer_scope_locations where workspace_id='wa' and location_id='site-b'");
+  await exec("delete from public.crm_contact_points where contact_id=$1",[imported]);
+  await exec("delete from public.crm_contacts where id=$1",[imported]);
+  await exec("delete from public.crm_contact_points where contact_id=$1",[added.contact]);
+  await exec("delete from public.crm_contacts where id=$1",[added.contact]);
+  assert.deepEqual((await exec("select id from public.leads where campaign_id='game-a' order by id")).rows,historicalBefore);
+  console.log('Contacts pilot: independent sources, targeted site, create/edit, loyalty, totals and missing migrations verified.');
   await exec("delete from public.leads where id='demo-erased'");
   const unproven=await read('loyalty_projection',{},null);
   assert.equal(unproven.historicalIncomplete,true);
@@ -150,6 +252,7 @@ try {
   try {
     await anon.query('set role anon');
     await assert.rejects(anon.query("select public.contacts_with_recovery_1098('history','{}',null)"),{ code:'42501' });
+    await assert.rejects(queryPilot('list',{},anon),{ code:'42501' });
   } finally { await anon.query('reset role'); anon.release(); }
 
   const { rows:[initial] }=await exec('update crm_source_recovery.checkpoint set armed=true,suspended=false returning generation,revision,receipt');

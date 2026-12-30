@@ -132,6 +132,80 @@ revoke all on function crm_source_recovery.contacts_covered(text) from public, a
 revoke all on function public.contacts_with_recovery_1098(text, jsonb, jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.contacts_with_recovery_1098(text, jsonb, jsonb) to service_role;
 
+create or replace function public.contacts_history_is_projection_1091(p_contact uuid)
+returns boolean language plpgsql stable set search_path = pg_catalog as $body$
+declare found_projection boolean;
+begin
+  -- In a pilot detail, imports and legacy CRM records cannot join a manual
+  -- contact by address. Card-only reads use their independent exact link.
+  if current_setting('okado.contacts_pilot_manual_detail_1098', true) = 'on'
+    and not exists(select 1 from public.crm_contacts where id=p_contact and source='manual') then return true; end if;
+  if to_regclass('public.crm_history_links_1038') is null then return false; end if;
+  execute 'select exists(select 1 from public.crm_history_links_1038 where contact_id = $1)'
+    into found_projection using p_contact;
+  return found_projection;
+end $body$;
+-- Isolated one-site pilot. Existing B2 RPCs recheck row and operation rights.
+-- A pilot call never accepts or inherits evidence for historical participations.
+create function public.contacts_pilot_1098(p_operation text, p_scope uuid, p_args jsonb)
+returns jsonb language plpgsql volatile security definer set search_path = pg_catalog
+set okado.contacts_recovery_1098 = ''
+set okado.contacts_workspace_1098 = ''
+set okado.contacts_pilot_manual_detail_1098 = '' as $$
+declare a record;
+begin
+  select * into a from jsonb_to_record(p_args) as x(
+    p_user text, p_workspace text, p_location text, p_query text, p_page integer, p_limit integer,
+    p_anchor text, p_source text, p_marketing text, p_sort text, p_event text, p_loyalty_scope uuid,
+    p_request uuid, p_contact uuid, p_point uuid, p_revision integer, p_email text,
+    p_first_name text, p_last_name text, p_confirm_split boolean);
+  perform 1 from public.merchant_workspace_memberships m
+    join public.merchants l on l.id=a.p_location and l.workspace_id=m.workspace_id and l.location_status='active'
+    join public.merchant_membership_locations ml on ml.membership_id=m.id and ml.merchant_id=l.id
+    where m.merchant_user_id=a.p_user and m.workspace_id=a.p_workspace and m.status='active'
+      and m.role in ('owner','admin','manager') for share of m,l,ml;
+  if not found then return null; end if;
+
+  perform 1 from public.customer_scopes sc where sc.id=p_scope and sc.workspace_id=a.p_workspace
+    and sc.status='active' for update;
+  if not found then return null; end if;
+  perform 1 from public.customer_scope_locations sl
+    where sl.workspace_id=a.p_workspace and (sl.location_id=a.p_location or sl.scope_id=p_scope) for share;
+  if not exists (
+    select 1 from public.customer_scope_locations sl where sl.workspace_id=a.p_workspace and sl.scope_id=p_scope
+      and sl.location_id=a.p_location and sl.valid_from<=now() and (sl.valid_until is null or sl.valid_until>now())
+  ) or exists (
+    select 1 from public.customer_scope_locations sl where sl.workspace_id=a.p_workspace and sl.scope_id=p_scope
+      and sl.location_id<>a.p_location
+  ) or (select count(*) from public.customer_scope_locations sl where sl.workspace_id=a.p_workspace
+      and sl.location_id=a.p_location and sl.valid_from<=now() and (sl.valid_until is null or sl.valid_until>now()))<>1
+  then return null; end if;
+  if a.p_loyalty_scope is distinct from p_scope then a.p_loyalty_scope := null; end if;
+
+  case p_operation
+    when 'list' then
+      if a.p_limit not between 1 and 100 then return null; end if;
+      return public.contacts_projection_b2_list_1091(a.p_user,a.p_workspace,a.p_location,a.p_query,a.p_page,a.p_limit,
+        case when a.p_source='import' then 'game' else a.p_source end,a.p_marketing,a.p_sort,a.p_loyalty_scope);
+    when 'detail' then
+      if not coalesce(starts_with(a.p_anchor,'crm:'), false) then return null; end if;
+      perform set_config('okado.contacts_pilot_manual_detail_1098', 'on', true);
+      return public.contacts_history_detail_b2(a.p_user,a.p_workspace,a.p_location,a.p_page,a.p_limit,
+        true,a.p_anchor,a.p_event,a.p_loyalty_scope);
+    when 'card' then
+      return public.contacts_loyalty_card_b2(a.p_user,a.p_workspace,a.p_location,p_scope,a.p_contact,a.p_page,a.p_limit);
+    when 'editor' then
+      return public.contacts_manual_editor_b2(a.p_user,a.p_workspace,a.p_location,p_scope,a.p_contact,a.p_point);
+    when 'save' then
+      return public.contacts_manual_save_b2(a.p_user,a.p_workspace,a.p_location,p_scope,a.p_request,
+        a.p_contact,a.p_point,a.p_revision,a.p_email,a.p_first_name,a.p_last_name,a.p_confirm_split);
+    else raise exception 'Unknown Contacts pilot operation';
+  end case;
+end
+$$;
+revoke all on function public.contacts_pilot_1098(text,uuid,jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.contacts_pilot_1098(text,uuid,jsonb) to service_role;
+
 -- Used after a legacy read and before publication. The server captures the
 -- proof before issuing the read and must reuse that proof for this check.
 create function public.crm_legacy_history_available_1098(p_location text, p_configured boolean, p_proof jsonb)

@@ -18,11 +18,14 @@ function load(path,deps,env) {
 test('search POST and opaque anchors keep contact data out of navigation URLs',async()=>{
   const jar=new Map(), options=[];
   let user='synthetic-user';
-  const env={NODE_ENV:'production',SUPABASE_SERVICE_ROLE_KEY:'synthetic-server-secret-0000000000000000'};
+  const env={NODE_ENV:'production',OKADO_CRM_UI_ENABLED:'true',SUPABASE_SERVICE_ROLE_KEY:'synthetic-server-secret-0000000000000000'};
   const auth={getAuthenticatedSession:async()=>({user:{id:user},workspace:{id:'workspace'},activeLocationId:'site'})};
   const cookieStore={get:name=>jar.has(name)?{value:jar.get(name)}:undefined,set:(name,value,opts)=>{jar.set(name,value);options.push(opts);}};
   const server=load('./contacts-private-state-server.ts',{'server-only':{},'next/headers':{cookies:async()=>cookieStore},'@/lib/auth':auth,'@/lib/contacts-private-state-1091.mjs':primitive},env);
   const route=load('../app/(merchant)/contacts/filter/route.ts',{
+    '@/lib/auth':auth,
+    '@/lib/contacts-pilot-server':load('./contacts-pilot-server.ts',{'server-only':{}},env),
+    '@/lib/customer-scope-server':{resolveContactsContext:async()=>null},
     '@/lib/request-security':{assertTrustedMutationRequest:req=>{if(req.headers.get('origin')!=='https://app.example.test') throw Error('untrusted');}},
     '@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-private-state-server':server,
   },env);
@@ -36,6 +39,11 @@ test('search POST and opaque anchors keep contact data out of navigation URLs',a
   assert.equal(options[0].httpOnly,true); assert.equal(options[0].secure,true); assert.equal(options[0].sameSite,'lax');
   const [id]=await server.makeContactsAnchors(['legacy:synthetic-lead']);
   assert.ok(!id.includes('synthetic-lead')); assert.equal(await server.readContactsAnchor(id),'legacy:synthetic-lead');
+  env.OKADO_CRM_UI_ENABLED='pilot';
+  env.OKADO_CONTACTS_PROJECTED_READ_ENABLED='true';
+  env.OKADO_CONTACTS_PILOT_LOCATION_ID='other-site';
+  assert.equal((await route.POST(request('https://app.example.test'))).status,404);
+  assert.equal(options.length,1);
   user='other-user'; assert.equal(await server.readContactsSearch(),null); assert.equal(await server.readContactsAnchor(id),null);
 });
 
@@ -65,4 +73,12 @@ test('rendered Contacts links and form action do not contain the search or a sou
   assert.ok(partial.includes('/contacts/export?'));
   assert.ok(!partial.includes('/contacts/export-unified?'));
   assert.ok(!partial.includes('/api/merchant/leads?'));
+  const pilot=renderToStaticMarkup(React.createElement(mod.exports.ContactsUnifiedView,{
+    data:{...data,rows:[],total:0,uniqueAddresses:0,participations:0,partial:true,independentOnly:true},
+    query:{q:'',page:1,perPage:25,source:'all',marketing:'all',sort:'recent'},
+    canManage:false,canExport:true,canLegacyExport:true,
+  }));
+  assert.match(pilot,/totaux portent sur les contacts accessibles/);
+  assert.match(pilot,/Aucun contact accessible/);
+  assert.doesNotMatch(pilot,/export-unified|format=csv|0 participation|value="game"|value="import"/);
 });

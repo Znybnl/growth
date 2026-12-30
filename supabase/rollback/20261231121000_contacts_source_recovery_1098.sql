@@ -17,6 +17,17 @@ drop index public.contacts_projection_source_erasure_1098;
 drop function public.contacts_with_recovery_1098(text,jsonb,jsonb);
 drop function public.crm_legacy_history_available_1098(text,boolean,jsonb);
 
+drop function public.contacts_pilot_1098(text,uuid,jsonb);
+
+create or replace function public.contacts_history_is_projection_1091(p_contact uuid)
+returns boolean language plpgsql stable set search_path = pg_catalog as $body$
+declare found_projection boolean;
+begin
+  if to_regclass('public.crm_history_links_1038') is null then return false; end if;
+  execute 'select exists(select 1 from public.crm_history_links_1038 where contact_id = $1)'
+    into found_projection using p_contact;
+  return found_projection;
+end $body$;
 create or replace function public.contacts_history_erasure_unverified_1091()
 returns boolean language sql stable set search_path = pg_catalog as $$
   select to_regclass('public.crm_erasure_journal') is not null
