@@ -11,13 +11,23 @@ for (const [width, height] of [[1280, 720], [1280, 600], [768, 900], [390, 844]]
     const link = page.getByLabel("Lien d’inscription");
     await expect(link).toBeVisible();
     await expect(link).not.toBeEditable();
-    const card = page.getByRole("group", { name: "Carte de fidélité", exact: true });
+    const preview = page.getByRole("region", { name: "Prévisualisation du programme" });
+    const registration = page.getByRole("region", { name: "Partager la carte de fidélité" });
+    const card = preview.getByRole("group", { name: "Carte de fidélité", exact: true });
     const { width: cardWidth, height: cardHeight } = await card.evaluate(node => {
       const { width, height } = node.getBoundingClientRect();
       return { width, height };
     });
     expect(cardWidth).toBeLessThanOrEqual(500);
     expect(cardHeight).toBeCloseTo(cardWidth * 266 / 500, 0);
+    const previewBox = (await preview.boundingBox())!;
+    const registrationBox = (await registration.boundingBox())!;
+    if (width >= 1024) {
+      expect(previewBox.y).toBeCloseTo(registrationBox.y, 0);
+      expect(previewBox.height).toBeCloseTo(registrationBox.height, 0);
+    } else {
+      expect(registrationBox.y).toBeGreaterThan(previewBox.y + previewBox.height);
+    }
     await assertNoPageOverflow(page);
     if (width === 1280 && height === 720) await captureVisualAt1280(page, info, "fidelite");
     else await page.screenshot({ path: info.outputPath(`fidelite-${width}x${height}.png`), animations: "disabled" });
@@ -34,6 +44,12 @@ for (const [width, height] of [[1280, 720], [1280, 600], [768, 900], [390, 844]]
     await page.goto("/dev/loyalty-activation");
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     await expect(link).toHaveCount(0);
+    if (width >= 1024) {
+      const inactivePreviewBox = (await preview.boundingBox())!;
+      const inactiveRegistrationBox = (await registration.boundingBox())!;
+      expect(inactivePreviewBox.y).toBeCloseTo(inactiveRegistrationBox.y, 0);
+      expect(inactivePreviewBox.height).toBeCloseTo(inactiveRegistrationBox.height, 0);
+    }
     const sites = page.getByRole("group", { name: "Établissements participants" });
     const help = sites.locator("summary");
     const checkbox = sites.getByRole("checkbox");

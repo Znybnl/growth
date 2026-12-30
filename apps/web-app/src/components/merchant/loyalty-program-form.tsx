@@ -153,7 +153,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
       <a href="#modifier-programme" className="okado-secondary-action inline-flex min-h-10 items-center gap-2 px-4 text-sm sm:ml-auto"><Pencil size={15} aria-hidden="true" />Modifier le programme</a>
     </div>}
     <div className={programId && scopeId ? "grid items-stretch gap-5 lg:grid-cols-[minmax(0,51fr)_minmax(0,49fr)] min-[1440px]:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]" : ""}>
-      <SectionCard className="flex min-w-0 flex-col gap-3 self-start" aria-label="Prévisualisation du programme">
+      <SectionCard className="flex min-w-0 flex-col gap-3" aria-label="Prévisualisation du programme">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="okado-section-title">Aperçu de la carte</h2>
           {previewThreshold > 0 && <span className="text-xs text-ash">Exemple · {exampleStamps} tampons</span>}
