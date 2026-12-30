@@ -345,7 +345,7 @@ jobs:
           NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
           NEXT_PUBLIC_POSTHOG_ENABLED: "true"
       - name: Verify synthetic loyalty identity interface
-        run: npx playwright test e2e/loyalty-identity.spec.ts e2e/loyalty-card-1058.spec.ts --project=chromium
+        run: npx playwright test e2e/loyalty-identity.spec.ts e2e/loyalty-card-1058.spec.ts --project=chromium --output=test-results/loyalty-customer
         working-directory: apps/web-app
         env:
           OKADO_LOYALTY_E2E: "true"
@@ -357,7 +357,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: synthetic-service-role-only
           NODE_OPTIONS: --require ./scripts/loyalty-visual-supabase.cjs
       - name: Verify loyalty statistics on mobile and tablet
-        run: npx playwright test e2e/loyalty-statistics-1063.spec.ts --project=chromium --grep-invert @visual-1280
+        run: npx playwright test e2e/loyalty-statistics-1063.spec.ts --project=chromium --grep-invert @visual-1280 --output=test-results/loyalty-statistics-responsive
         working-directory: apps/web-app
       - name: Verify mobile filters and separate preview windows
         run: npx playwright test e2e/mobile-ux.spec.ts e2e/wizard-mobile-navigation.spec.ts e2e/campaign-list-mobile-pagination.spec.ts --grep-invert @visual-1280 --output=test-results/mobile-ux

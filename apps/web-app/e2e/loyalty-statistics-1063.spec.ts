@@ -23,6 +23,8 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600
     sites: [{ id: "site-a", name: "Maison Douceur", stamps: 10, clients: 5, usedRewards: 1 }, { id: "site-b", name: "Maison Douceur Centre", stamps: 8, clients: 3, usedRewards: 1 }] } });
   });
   await page.goto("/dev/loyalty-statistics"); await expect(page.getByText("Clients actifs", { exact: true }).first()).toBeVisible(); await expect(page.getByText("18", { exact: true }).first()).toBeVisible();
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await expect(page.locator(".recharts-wrapper svg").first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Statistiques de fidélité", exact: true }).locator("xpath=ancestor::header").locator(".okado-page-header__icon")).toHaveCount(0);
   const program = page.getByRole("combobox", { name: "Programme" });
   await expect(program.locator("option")).toHaveText(["Tous les programmes", "Un café offert", "Un thé offert (inactif)"]);
@@ -67,3 +69,30 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600
   await assertNoPageOverflow(page);
  });
 }
+
+test("@visual-1280 statistiques sans programme : une invitation sans lecture du tableau", async ({ page, context, baseURL }, info) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  let requests = 0;
+  await page.route("**/api/**", route => {
+    if (new URL(route.request().url()).pathname === "/api/loyalty/statistics") requests++;
+    return route.fulfill({ json: {} });
+  });
+  await page.goto("/dev/loyalty-statistics?empty=1");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await expect(page.getByRole("heading", { name: "Créez votre programme de fidélité" })).toBeVisible();
+  const create = page.getByRole("link", { name: "Créer mon programme" });
+  await expect(create).toHaveAttribute("href", "/loyalty?new=1");
+  await expect(create).toHaveAttribute("data-variant", "primary");
+  await expect(create).toHaveCSS("background-color", "rgb(97, 31, 105)");
+  await page.setViewportSize({ width: 1680, height: 900 });
+  const content = page.locator("main > .okado-loyalty-page");
+  await expect(content).toHaveCSS("max-width", "1200px");
+  await expect(content).toHaveCSS("margin-left", "0px");
+  await expect(page.getByRole("heading", { name: "Évolution de l’activité" })).toHaveCount(0);
+  await captureVisualAt1280(page, info, "statistiques-sans-programme");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await assertNoPageOverflow(page);
+  await page.screenshot({ path: info.outputPath("statistiques-sans-programme-mobile.png") });
+  expect(requests).toBe(0);
+});
