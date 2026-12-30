@@ -80,10 +80,17 @@ test('manual CRM projection updates mixed groups and removes stale address sourc
     await db.query("insert into crm_contacts(id,workspace_id,scope_id,source,created_at) values ($1,'wa',$2,'manual',now())",[c,scope]);
     await db.query("insert into crm_contact_points(id,workspace_id,scope_id,contact_id,kind,value) values($1,'wa',$2,$3,'email','person@example.test')",[p,scope,c]);
     const ingest=async()=>(await db.query('select public.contacts_projection_ingest_manual_1091() r')).rows[0].r;
+    const ready=async(user='user-a',workspace='wa',site='site-a')=>(await db.query('select public.contacts_projection_manual_ready_1091($1,$2,$3) r',[user,workspace,site])).rows[0].r;
+    assert.equal(await ready(),false,'pending CRM updates close the segment');
     assert.equal(await ingest(),'processed');assert.equal(await ingest(),'idle');
+    assert.equal(await ready(),true);assert.equal(await ready('user-b','wb','site-a'),false);
+    await db.exec("insert into merchants values ('site-c','wa','active')");
+    await db.query("insert into customer_scope_locations values ($1,'wa','site-c','2020-01-01','2021-01-01')",[scope]);
+    assert.equal(await ready(),false,'historical shared sites require explicit membership');
+    await db.exec("delete from customer_scope_locations where location_id='site-c'");assert.equal(await ready(),true);
     const counts=async()=>(await db.query("select group_key,source_count::int n,participation_count::int plays from contacts_projection_groups_1091 where group_key in ('email:person@example.test','email:changed@example.test') order by group_key")).rows;
     assert.deepEqual(await counts(),[{group_key:'email:person@example.test',n:3,plays:2}]);
-    await db.query("update crm_contact_points set value='changed@example.test' where id=$1",[p]);assert.equal(await ingest(),'processed');
+    await db.query("update crm_contact_points set value='changed@example.test' where id=$1",[p]);assert.equal(await ready(),false);assert.equal(await ingest(),'processed');
     assert.deepEqual(await counts(),[{group_key:'email:changed@example.test',n:1,plays:0},{group_key:'email:person@example.test',n:2,plays:2}]);
     const otherScope='00000000-0000-4000-8000-000000000104',otherContact='00000000-0000-4000-8000-000000000105';
     await db.query("insert into customer_scopes values ($1,'wb','active')",[otherScope]);
@@ -92,6 +99,7 @@ test('manual CRM projection updates mixed groups and removes stale address sourc
     assert.equal(await ingest(),'processed');
     assert.equal((await db.query("select count(*)::int n from contacts_projection_sources_1091 where source_kind='crm' and source_parent_id=$1 and location_id='site-a'",[otherContact])).rows[0].n,0);
     await db.exec("create or replace function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select $1='00000000-0000-4000-8000-000000000101'::uuid $$");
+    assert.equal(await ready(),false,'a newly excluded bridge source closes the segment before reconciliation');
     await db.query('update crm_contacts set created_at=created_at where id=$1',[c]);assert.equal(await ingest(),'processed');
     assert.deepEqual(await counts(),[{group_key:'email:person@example.test',n:2,plays:2}],'bridge-linked source cannot survive in the projection');
     await db.exec('create or replace function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');

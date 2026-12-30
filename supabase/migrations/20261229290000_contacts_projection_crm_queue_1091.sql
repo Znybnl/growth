@@ -108,6 +108,52 @@ begin
 end $$;
 revoke all on function public.contacts_projection_seed_manual_1091(text,text,integer) from public,anon,authenticated,service_role;
 revoke all on function public.contacts_projection_ingest_manual_1091() from public,anon,authenticated,service_role;
+
+-- Internal readiness only: no data is returned and no reader is enabled.
+-- Authorization and every historical location are rechecked in this snapshot.
+create function public.contacts_projection_manual_ready_1091(p_user text,p_workspace text,p_location text)
+returns boolean language sql volatile security definer set search_path=pg_catalog,public as $$
+with permitted as materialized (
+  select m.id from public.merchant_workspace_memberships m
+  join public.merchants l on l.id=p_location and l.workspace_id=m.workspace_id and l.location_status='active'
+  join public.merchant_membership_locations ml on ml.membership_id=m.id and ml.merchant_id=l.id
+  where m.merchant_user_id=p_user and m.workspace_id=p_workspace and m.status='active' and m.role in ('owner','admin','manager')
+  for share of m,l,ml
+), scopes as materialized (
+  select sc.id from public.customer_scopes sc join public.customer_scope_locations sl on sl.workspace_id=sc.workspace_id and sl.scope_id=sc.id
+  cross join permitted where sc.workspace_id=p_workspace and sc.status='active' and sl.location_id=p_location
+    and sl.valid_from<=now() and (sl.valid_until is null or sl.valid_until>now())
+  for share of sc,sl
+), history_sites as materialized (
+  select sl.scope_id,sl.location_id from public.customer_scope_locations sl join scopes s on s.id=sl.scope_id
+  where sl.workspace_id=p_workspace for share of sl
+), allowed as materialized (
+  select s.id from scopes s cross join permitted p where (select count(*) from scopes)=1
+    and not exists(select 1 from history_sites sl where sl.scope_id=s.id
+      and not exists(select 1 from public.merchant_membership_locations ml where ml.membership_id=p.id and ml.merchant_id=sl.location_id for share))
+), expected as materialized (
+  select c.id::text||':'||coalesce(cp.id::text,'none') as source_id,c.id::text as parent_id,c.created_at as source_at,cp.value as email,
+    case when public.contacts_history_email_1091(cp.value) is null then 'source:crm:'||c.id::text||':'||coalesce(cp.id::text,'none')
+      else 'email:'||public.contacts_history_email_1091(cp.value) end as group_key
+  from public.crm_contacts c join allowed a on a.id=c.scope_id
+  left join public.crm_contact_points cp on cp.contact_id=c.id and cp.scope_id=c.scope_id and cp.workspace_id=c.workspace_id and cp.kind='email'
+  where c.workspace_id=p_workspace and c.source='manual' and not public.contacts_history_is_projection_1091(c.id)
+), actual as materialized (
+  select source_id,source_parent_id as parent_id,source_at,email,group_key from public.contacts_projection_sources_1091
+  where workspace_id=p_workspace and location_id=p_location and source_kind='crm'
+)
+select case when not exists(select 1 from permitted) or not exists(select 1 from allowed)
+  or public.contacts_history_erasure_unverified_1091()
+  or not coalesce((select enabled from public.contacts_projection_capture_1091 where singleton),false)
+  or exists(select 1 from public.contacts_projection_crm_pending_1091)
+  then false else
+    not exists(select 1 from public.crm_contacts c join allowed a on a.id=c.scope_id
+      where c.workspace_id=p_workspace and c.source is distinct from 'manual' and c.source is distinct from 'loyalty'
+        and not public.contacts_history_is_projection_1091(c.id))
+    and not exists((select * from expected except select * from actual) union all (select * from actual except select * from expected))
+  end;
+$$;
+revoke all on function public.contacts_projection_manual_ready_1091(text,text,text) from public,anon,authenticated,service_role;
 revoke all on function public.contacts_projection_queue_crm_id_1091(uuid) from public,anon,authenticated,service_role;
 revoke all on function public.contacts_projection_capture_crm_1091() from public,anon,authenticated,service_role;
 commit;
