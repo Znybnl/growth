@@ -81,7 +81,14 @@ test("@visual-1280 statistiques sans programme : une invitation sans lecture du 
   await page.goto("/dev/loyalty-statistics?empty=1");
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await expect(page.getByRole("heading", { name: "Créez votre programme de fidélité" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Créer mon programme" })).toHaveAttribute("href", "/loyalty?new=1");
+  const create = page.getByRole("link", { name: "Créer mon programme" });
+  await expect(create).toHaveAttribute("href", "/loyalty?new=1");
+  await expect(create).toHaveAttribute("data-variant", "primary");
+  await expect(create).toHaveCSS("background-color", "rgb(97, 31, 105)");
+  await page.setViewportSize({ width: 1680, height: 900 });
+  const content = page.locator("main > .okado-loyalty-page");
+  await expect(content).toHaveCSS("max-width", "1200px");
+  await expect(content).toHaveCSS("margin-left", "0px");
   await expect(page.getByRole("heading", { name: "Évolution de l’activité" })).toHaveCount(0);
   await captureVisualAt1280(page, info, "statistiques-sans-programme");
   await page.setViewportSize({ width: 390, height: 844 });
