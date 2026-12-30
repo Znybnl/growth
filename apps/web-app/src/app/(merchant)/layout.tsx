@@ -4,7 +4,6 @@ import { requireAuthenticatedSession } from "@/lib/auth";
 import { isSaasAdminEmail } from "@/lib/admin";
 import { redirect } from "next/navigation";
 import { BetaReplayBoundary } from "@/components/merchant/beta-replay-boundary";
-import { resolveContactsContext } from "@/lib/customer-scope-server";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 
 export default async function MerchantLayout({
@@ -19,8 +18,7 @@ export default async function MerchantLayout({
   }
 
   const initialAlerts = getMerchantOperationalAlerts(session.merchant.id).catch(() => null);
-  const [contacts, loyalty, loyaltyStatistics] = await Promise.all([
-    resolveContactsContext("contacts_read"),
+  const [loyalty, loyaltyStatistics] = await Promise.all([
     resolveLoyaltyContext(),
     resolveLoyaltyContext("statistics_aggregate_read"),
   ]);
@@ -33,7 +31,7 @@ export default async function MerchantLayout({
       locations={session.switchableLocations}
       activeLocationId={session.activeLocationId}
       isSaasAdmin={isSaasAdminEmail(session.user.email)}
-      contactsVisible={Boolean(contacts)}
+      contactsVisible={process.env.OKADO_CRM_UI_ENABLED === "true" && Boolean(session.workspace?.id && session.activeLocationId)}
       loyaltyVisible={Boolean(loyalty)}
       loyaltyStatisticsVisible={Boolean(loyaltyStatistics)}
       teamVisible={process.env.OKADO_TEAMS_ENABLED === "true" && ["owner", "admin"].includes(session.user.role ?? "")}

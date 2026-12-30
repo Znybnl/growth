@@ -27,6 +27,6 @@ const routes = APPLICATION_ANALYTICS_PAGES.map(route => ({
 
 export function safeApplicationAnalyticsPage(pathname: string) {
   if (/[?#]/.test(pathname)) return undefined;
-  if (pathname === "/contacts/create" || pathname === "/contacts/export") return undefined;
+  if (pathname === "/contacts/create" || pathname === "/contacts/export" || pathname === "/contacts/export-unified" || pathname === "/contacts/filter") return undefined;
   return routes.find(({ pattern }) => pattern.test(pathname))?.route;
 }

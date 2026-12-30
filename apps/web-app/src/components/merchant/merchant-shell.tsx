@@ -35,6 +35,7 @@ type MerchantShellProps = {
   loyaltyVisible?: boolean;
   loyaltyStatisticsVisible?: boolean;
   teamVisible?: boolean;
+  syntheticOnly?: boolean;
 };
 
 const navItems: Array<{ href: string; label: string; icon: LucideIcon }> = [
@@ -60,6 +61,7 @@ function AlertContents({ icon: Icon, children, count }: { icon: LucideIcon; chil
 }
 
 export function MerchantShell(props: MerchantShellProps) {
+  if (process.env.NODE_ENV === "development" && props.syntheticOnly) return <MerchantShellContent {...props} />;
   return (
     <MerchantAlertsProvider key={props.user.id + ":" + props.activeLocationId} initialAlerts={props.initialAlerts}>
       <MerchantShellContent {...props} />
@@ -67,7 +69,8 @@ export function MerchantShell(props: MerchantShellProps) {
   );
 }
 
-function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin, contactsVisible, loyaltyVisible, loyaltyStatisticsVisible, teamVisible }: MerchantShellProps) {
+function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin, contactsVisible, loyaltyVisible, loyaltyStatisticsVisible, teamVisible, syntheticOnly }: MerchantShellProps) {
+  const isolated=process.env.NODE_ENV === "development" && syntheticOnly === true;
   const pathname = usePathname();
   const router = useRouter();
   const adminNavItems = getPlatformAdminNavigationItems(isSaasAdmin);
@@ -175,8 +178,8 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
 
   return (
     <div className="okado-workspace-shell h-screen overflow-hidden bg-soft-white text-carbon">
-      <MerchantAnalyticsIdentity accountMerchantId={user.merchantId} userId={user.id} activeMerchantId={merchant.id} email={user.email} />
-      <MerchantSessionGuard userId={user.id} />
+      {!isolated && <MerchantAnalyticsIdentity accountMerchantId={user.merchantId} userId={user.id} activeMerchantId={merchant.id} email={user.email} />}
+      {!isolated && <MerchantSessionGuard userId={user.id} />}
       {menuOpen ? (
         <button
           type="button"
@@ -189,6 +192,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
 
       <aside
         ref={menuRef}
+        inert={isolated || undefined}
         id="merchant-navigation"
         aria-label="Navigation de l’espace de travail"
         onKeyDown={handleMenuKeyDown}
@@ -387,6 +391,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
             <button
               ref={menuButtonRef}
               type="button"
+              disabled={isolated}
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-border bg-white lg:hidden"
               onClick={() => setMenuOpen((current) => !current)}
               aria-expanded={menuOpen}

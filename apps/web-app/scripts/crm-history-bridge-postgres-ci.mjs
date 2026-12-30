@@ -132,6 +132,7 @@ async function setup() {
       available_after_hours integer default 0, availability_duration_days integer default 20);
     create table prizes(id text primary key,campaign_id text not null references campaigns,label text,remaining_quantity integer);
     create table campaign_events(id text primary key,campaign_id text,lead_id text,event_type text,metadata jsonb,created_at timestamptz);
+    create table reward_email_deliveries(id text primary key,campaign_id text,lead_id text,sent_at timestamptz);
     create table leads(id text primary key,campaign_id text not null references campaigns,email text not null,created_at timestamptz not null,status text,redeemed_at timestamptz,
       first_name text, prize_id text, contact_pending boolean default false, contact_visit_id uuid,
       prize_label_snapshot text, phone text, marketing_consent boolean, consent_timestamp timestamptz,
@@ -148,7 +149,8 @@ async function setup() {
     '20261219170000_customer_scope_foundation_1022','20261220170000_crm_contacts_1033',
     '20261220180000_crm_consent_1033','20261220190000_crm_erasure_journal_1038',
     '20261221000000_contacts_list_1044',
-    '20261221130000_loyalty_identity_1049','20261225150000_loyalty_identity_restriction_1066',
+    '20261221130000_loyalty_identity_1049','20261223170000_loyalty_identity_contact_1058',
+    '20261225150000_loyalty_identity_restriction_1066',
   ]) await apply(migration);
   await sql(`
     insert into merchant_workspaces values ('workspace'),('other');
