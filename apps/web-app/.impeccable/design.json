@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T21:55:29Z",
+  "title": "Système de design — SaaS marchand et jeux Okado",
+  "extensions": {
+    "colorMeta": {
+      "aubergine": {
+        "role": "primary",
+        "displayName": "Aubergine",
+        "canonical": "#611f69",
+        "tonalRamp": [
+          "oklch(15% 0.030 323.2)",
+          "oklch(26% 0.061 323.2)",
+          "oklch(37% 0.095 323.2)",
+          "oklch(49% 0.122 323.2)",
+          "oklch(61% 0.136 323.2)",
+          "oklch(73% 0.088 323.2)",
+          "oklch(85% 0.047 323.2)",
+          "oklch(95% 0.016 323.2)"
+        ]
+      },
+      "deep-plum": {
+        "role": "primary",
+        "displayName": "Prune profond",
+        "canonical": "#481a54",
+        "tonalRamp": [
+          "oklch(15% 0.024 318.7)",
+          "oklch(26% 0.049 318.7)",
+          "oklch(37% 0.076 318.7)",
+          "oklch(49% 0.098 318.7)",
+          "oklch(61% 0.109 318.7)",
+          "oklch(73% 0.071 318.7)",
+          "oklch(85% 0.038 318.7)",
+          "oklch(95% 0.013 318.7)"
+        ]
+      },
+      "purple-haze": {
+        "role": "secondary",
+        "displayName": "Fond lavande",
+        "canonical": "#f9f0ff",
+        "tonalRamp": [
+          "oklch(15% 0.005 312.2)",
+          "oklch(26% 0.010 312.2)",
+          "oklch(37% 0.015 312.2)",
+          "oklch(49% 0.020 312.2)",
+          "oklch(61% 0.022 312.2)",
+          "oklch(73% 0.014 312.2)",
+          "oklch(85% 0.008 312.2)",
+          "oklch(95% 0.003 312.2)"
+        ]
+      },
+      "lavender-mist": {
+        "role": "secondary",
+        "displayName": "Bordure lavande",
+        "canonical": "#eac8fe",
+        "tonalRamp": [
+          "oklch(15% 0.018 312.9)",
+          "oklch(26% 0.037 312.9)",
+          "oklch(37% 0.057 312.9)",
+          "oklch(49% 0.073 312.9)",
+          "oklch(61% 0.081 312.9)",
+          "oklch(73% 0.053 312.9)",
+          "oklch(85% 0.028 312.9)",
+          "oklch(95% 0.010 312.9)"
+        ]
+      },
+      "carbon": {
+        "role": "neutral",
+        "displayName": "Carbone",
+        "canonical": "#1d1c1d",
+        "tonalRamp": [
+          "oklch(15% 0.001 325.7)",
+          "oklch(26% 0.001 325.7)",
+          "oklch(37% 0.002 325.7)",
+          "oklch(49% 0.002 325.7)",
+          "oklch(61% 0.002 325.7)",
+          "oklch(73% 0.002 325.7)",
+          "oklch(85% 0.001 325.7)",
+          "oklch(95% 0.000 325.7)"
+        ]
+      },
+      "charcoal": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#454245",
+        "tonalRamp": [
+          "oklch(15% 0.001 325.7)",
+          "oklch(26% 0.003 325.7)",
+          "oklch(37% 0.004 325.7)",
+          "oklch(49% 0.006 325.7)",
+          "oklch(61% 0.006 325.7)",
+          "oklch(73% 0.004 325.7)",
+          "oklch(85% 0.002 325.7)",
+          "oklch(95% 0.001 325.7)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Fond doux",
+        "canonical": "#fefbff",
+        "tonalRamp": [
+          "oklch(15% 0.001 317.8)",
+          "oklch(26% 0.003 317.8)",
+          "oklch(37% 0.004 317.8)",
+          "oklch(49% 0.006 317.8)",
+          "oklch(61% 0.006 317.8)",
+          "oklch(73% 0.004 317.8)",
+          "oklch(85% 0.002 317.8)",
+          "oklch(95% 0.001 317.8)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Blanc",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0.0)",
+          "oklch(26% 0.000 0.0)",
+          "oklch(37% 0.000 0.0)",
+          "oklch(49% 0.000 0.0)",
+          "oklch(61% 0.000 0.0)",
+          "oklch(73% 0.000 0.0)",
+          "oklch(85% 0.000 0.0)",
+          "oklch(95% 0.000 0.0)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Bordure de champ",
+        "canonical": "#edeaed",
+        "tonalRamp": [
+          "oklch(15% 0.001 325.6)",
+          "oklch(26% 0.002 325.6)",
+          "oklch(37% 0.004 325.6)",
+          "oklch(49% 0.005 325.6)",
+          "oklch(61% 0.005 325.6)",
+          "oklch(73% 0.003 325.6)",
+          "oklch(85% 0.002 325.6)",
+          "oklch(95% 0.001 325.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "page-title": {
+        "displayName": "Titre de page",
+        "purpose": "Titre fluide de PageHeader."
+      },
+      "section-title": {
+        "displayName": "Titre de section",
+        "purpose": "Intitulé d’un groupe de contenu."
+      },
+      "metric": {
+        "displayName": "Valeur d’indicateur",
+        "purpose": "Valeur principale de MetricCard."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating",
+        "value": "0 0 32px rgba(0,0,0,0.1)",
+        "purpose": "Ombre de la modale SaaS."
+      }
+    ],
+    "motion": [
+      {
+        "name": "dialog-dismiss",
+        "value": "border-color 160ms ease, background-color 160ms ease",
+        "purpose": "Retour visuel du bouton de fermeture."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "dialog-centered",
+        "value": "640px"
+      },
+      {
+        "name": "table-desktop",
+        "value": "768px"
+      },
+      {
+        "name": "workspace-wide",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton primaire",
+      "kind": "button",
+      "description": "Action principale du SaaS.",
+      "html": "<button class=\"ds-primary\" type=\"button\">Enregistrer</button>",
+      "css": ".ds-primary{height:44px;padding:0 12px;border:1px solid transparent;border-radius:4px;background:#611f69;color:#fff;font:500 14px Inter, Arial, sans-serif;cursor:pointer} .ds-primary:hover:enabled{background:#481a54} .ds-primary:focus-visible{outline:3px solid #611f694d;outline-offset:2px} .ds-primary:active:enabled{transform:translateY(1px)} .ds-primary:disabled{opacity:.5;cursor:not-allowed}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Bouton secondaire",
+      "kind": "button",
+      "description": "Action complémentaire ou de retour.",
+      "html": "<button class=\"ds-secondary\" type=\"button\">Retour</button>",
+      "css": ".ds-secondary{height:40px;padding:0 10px;border:1px solid transparent;border-radius:4px;background:#f9f0ff;color:#1d1c1d;font:500 12.8px Inter, Arial, sans-serif;cursor:pointer} .ds-secondary:hover:enabled{background:color-mix(in oklch,#f9f0ff,#1d1c1d 5%)} .ds-secondary:focus-visible{outline:3px solid #611f6980;outline-offset:2px} .ds-secondary:active:enabled{transform:translateY(1px)} .ds-secondary:disabled{opacity:.5;cursor:not-allowed}",
+      "refersTo": "button-secondary"
+    },
+    {
+      "name": "Champ avec libellé",
+      "kind": "input",
+      "description": "Saisie explicite avec focus et état désactivé.",
+      "html": "<label class=\"ds-field-label\" for=\"ds-name\">Nom du jeu</label><input class=\"ds-field\" id=\"ds-name\" placeholder=\"Nom du jeu\">",
+      "css": ".ds-field-label{display:block;color:#1d1c1d;font:400 14px Inter, Arial, sans-serif} .ds-field{box-sizing:border-box;width:100%;min-height:44px;padding:10px 16px;border:1px solid #edeaed;border-radius:12px;background:#fff;color:#1d1c1d;font:400 14px Inter, Arial, sans-serif} .ds-field::placeholder{color:#454245} .ds-field:focus-visible{outline:none;border-color:#611f69;box-shadow:0 0 0 4px #611f691f} .ds-field:disabled{opacity:.7;background:#f9f0ff;cursor:not-allowed}",
+      "refersTo": "input"
+    },
+    {
+      "name": "Statut actif",
+      "kind": "chip",
+      "description": "Badge avec un libellé visible et une couleur sémantique.",
+      "html": "<span class=\"ds-status\">Actif</span>",
+      "css": ".ds-status{display:inline-flex;box-sizing:border-box;align-items:center;min-height:24px;border-radius:4px;padding:3px 10px;background:#ecfdf3;color:#047857;font:500 11px/1.2 Inter, Arial, sans-serif;white-space:nowrap}"
+    },
+    {
+      "name": "Surface de modale",
+      "kind": "custom",
+      "description": "Cadre d’une fenêtre de l’espace marchand.",
+      "html": "<section class=\"ds-modal\" aria-labelledby=\"ds-modal-title\"><h3 class=\"ds-modal-title\" id=\"ds-modal-title\">Modifier le jeu</h3><p class=\"ds-modal-description\">Vérifiez les informations avant d’enregistrer.</p></section>",
+      "css": ".ds-modal{box-sizing:border-box;width:100%;max-width:42rem;border:1px solid #eac8fe;border-radius:32px;background:#fff;padding:24px;color:#1d1c1d;box-shadow:0 0 32px rgba(0,0,0,.1);font-family:Inter, Arial, sans-serif} .ds-modal-title{margin:20px 0 0;font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.02em} .ds-modal-description{margin:12px 0 0;color:#454245;font-size:15px;line-height:1.6} @media(min-width:640px){.ds-modal{padding:32px}}",
+      "refersTo": "modal"
+    },
+    {
+      "name": "Indicateur marchand",
+      "kind": "card",
+      "description": "Valeur de synthèse dans le cadre marchand.",
+      "html": "<section class=\"ds-metric\"><p class=\"ds-metric-label\">Participations</p><p class=\"ds-metric-value\">37</p></section>",
+      "css": ".ds-metric{border-left:3px solid #eac8fe;padding:8px 0 8px 16px;color:#1d1c1d;font-family:Inter, Arial, sans-serif} .ds-metric-label{margin:0;color:#454245;font-size:12px;font-weight:700;letter-spacing:.68px;text-transform:uppercase} .ds-metric-value{margin:16px 0 0;font-size:32px;font-weight:600;line-height:1;letter-spacing:-.04em}"
+    }
+  ],
+  "narrative": {
+    "overview": "L'espace marchand met en évidence l'établissement actif, l'action principale et l'état du travail. Les tokens couvrent le SaaS, l'administration, l'authentification, l'onboarding et les commandes d'édition. Les interfaces de jeu suivent leurs templates et personnalisations. [Fiche produit](../../docs/PRODUCT.md)"
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "2ce23098dd0c3d35704f9e29f536634332712347c9fcc978dc2a4ff3a8607ab3"
+  }
+}
