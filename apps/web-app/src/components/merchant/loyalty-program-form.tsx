@@ -229,10 +229,10 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
         {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
         {notice && <p role="status" className="text-sm">{notice}</p>}
         <div className="flex flex-wrap items-center gap-3 border-t border-fog pt-4">
-          {programId && <Button type="button" variant="secondary" disabled={saving || dirty} onClick={() => void transition()}>{saving ? "Traitement…" : active ? "Désactiver le programme" : "Activer le programme"}</Button>}
+          {programId && <Button type="button" variant="secondary" disabled={saving || dirty} aria-busy={saving} onClick={() => void transition()}>{saving ? "Traitement…" : active ? "Désactiver le programme" : "Activer le programme"}</Button>}
           {programId && <Button type="button" variant="secondary" className="sm:ml-auto" disabled={saving || !dirty} onClick={reset}>Annuler</Button>}
-          {!programId && <Button type="submit" variant="primary" value="activate" disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer et activer"}</Button>}
-          <Button type="submit" variant={programId ? "primary" : "secondary"} value="save" disabled={saving}>{saving ? "Enregistrement…" : programId ? "Enregistrer les modifications" : "Enregistrer sans activer"}</Button>
+          {!programId && <Button type="submit" variant="primary" value="activate" disabled={saving} aria-busy={saving}>{saving ? "Enregistrement…" : "Enregistrer et activer"}</Button>}
+          <Button type="submit" variant={programId ? "primary" : "secondary"} value="save" disabled={saving} aria-busy={saving}>{saving ? "Enregistrement…" : programId ? "Enregistrer les modifications" : "Enregistrer sans activer"}</Button>
         </div>
       </SectionCard>
     </form>

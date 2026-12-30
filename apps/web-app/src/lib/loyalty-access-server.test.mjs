@@ -11,6 +11,47 @@ function load(path, dependencies, env) {
  vm.runInNewContext(source,{module:mod,exports:mod.exports,Request,Response,URL,console,process:{env},Error,TypeError,require:name=>dependencies[name] ?? (name.startsWith('@/') || name==='server-only'?{}:require(name))});
  return mod.exports;
 }
+test('statistiques : sans programme, pas de tableau et un lien réservé aux gestionnaires autorisés', async () => {
+ let context = null, configuration = null, rows = [], failure = null, reads = 0;
+ const filters = {};
+ const dashboard = () => null;
+ const empty = () => null;
+ const page = load('../app/(merchant)/loyalty/statistics/page.tsx', {
+  'next/navigation': { notFound: () => { throw Error('NOT_FOUND'); } },
+  '@/components/merchant/loyalty-dashboard': { LoyaltyDashboardView: dashboard },
+  '@/components/merchant/loyalty-statistics-empty': { LoyaltyStatisticsEmpty: empty },
+  '@/lib/loyalty-scope-server': {
+   resolveLoyaltyContext: async capability => capability === 'statistics_aggregate_read' ? context : configuration,
+  },
+  '@/lib/supabase': { getSupabaseAdmin: () => ({
+   from(table) {
+    reads++;
+    assert.equal(table, 'loyalty_programs_1051');
+    return {
+     select(columns) { assert.equal(columns, 'id'); return this; },
+     eq(key, value) { filters[key] = value; return this; },
+     async limit(count) { assert.equal(count, 1); return { data: rows, error: failure }; },
+    };
+   },
+  }) },
+ }, {});
+ await assert.rejects(page.default(), /NOT_FOUND/);
+ assert.equal(reads, 0);
+ context = { workspaceId: 'workspace-a', scopeId: 'scope-a' };
+ const result = await page.default();
+ assert.equal(result.type, empty);
+ assert.equal(result.props.canConfigure, false);
+ assert.deepEqual(filters, { workspace_id: 'workspace-a', scope_id: 'scope-a' });
+ configuration = { ...context, scopeId: 'scope-b' };
+ assert.equal((await page.default()).props.canConfigure, false);
+ configuration = context;
+ assert.equal((await page.default()).props.canConfigure, true);
+ rows = [{ id: 'existing-program' }];
+ assert.equal((await page.default()).type, dashboard);
+ failure = Error('base indisponible');
+ await assert.rejects(page.default(), /Lecture du programme indisponible/);
+});
+
 test('la projection et le lien de partage utilisent le même contexte marchand vérifié',async()=>{
  let calls=0, parameters;
  const first={userId:'owner',workspaceId:'workspace-a',locationId:'site-a',scopeId:'scope-a'};
