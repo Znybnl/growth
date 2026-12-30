@@ -20,6 +20,7 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600
     sites: [{ id: "site-a", name: "Maison Douceur", stamps: 10, clients: 5, usedRewards: 1 }, { id: "site-b", name: "Maison Douceur Centre", stamps: 8, clients: 3, usedRewards: 1 }] } });
   });
   await page.goto("/dev/loyalty-statistics"); await expect(page.getByText("Clients actifs", { exact: true }).first()).toBeVisible(); await expect(page.getByText("18", { exact: true }).first()).toBeVisible();
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await expect(page.locator(".recharts-wrapper svg").first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Statistiques de fidélité", exact: true }).locator("xpath=ancestor::header").locator(".okado-page-header__icon")).toHaveCount(0);
   await assertNoPageOverflow(page);

@@ -48,11 +48,13 @@ test('un programme inactif reste inactif même si un autre programme du scope es
  const inactive={id:'inactive',active:false,reward:'Récompense B',threshold:3,conditions:'',locationIds:['a']};
  const page=load('../app/(merchant)/loyalty/page.tsx',{
   'next/link':{default:()=>null},'next/navigation':{notFound:()=>{throw Error('NOT_FOUND');}},
+  '@/components/ui/workspace':{PageHeader:'header'},
   '@/components/merchant/loyalty-program-form':{LoyaltyProgramForm:()=>null},
   '@/lib/loyalty-repository':{loyaltyOverview:async()=>({overview:{programs:[active,inactive],locations:[]},context:{locationId:'a',scopeId:'scope'}})},
  },{});
  const result=await page.default({searchParams:Promise.resolve({program:'inactive'})});
- const form=result.props.children[1];
+ assert.equal(result.props.children[0].type,'header');
+ const form=result.props.children[2]; assert.equal(form.props.showHeader,false);
  assert.equal(form.props.programId,'inactive'); assert.equal(form.props.active,false); assert.equal(form.props.scopeId,'scope');
 });
 test('le dépôt utilise le flag et les preuves serveur à chaque requête',async()=>{
