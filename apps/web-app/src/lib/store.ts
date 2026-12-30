@@ -35,10 +35,9 @@ import {
   duplicateCampaignInSupabase,
   duplicateCampaignToMerchantInSupabase,
   markActionConfirmedInSupabase,
+  mutateMerchantLeadPrizeInSupabase,
   recordEventInSupabase,
-  redeemLeadPrizeInSupabase,
   resetPrizeStockInSupabase,
-  resetLeadPrizeInSupabase,
   toggleCampaignInSupabase,
   toggleCampaignForMerchantInSupabase,
   updatePrizeStockInSupabase,
@@ -2116,13 +2115,16 @@ function markActionConfirmedInMemory(leadId: string, campaignId?: string) {
   return clone(lead);
 }
 
-function redeemLeadPrizeInMemory(leadId: string, options?: { forceRedemption?: boolean }) {
+function findMerchantLeadInMemory(leadId: string, merchantId: string) {
   const lead = store.leads.find((item) => item.id === leadId);
+  return lead && getCampaign(lead.campaignId)?.merchantId === merchantId ? lead : null;
+}
 
-  if (!lead) {
-    throw new Error("Lead introuvable");
-  }
-
+function redeemLeadPrizeInMemory(lead: Lead, input: {
+  purchaseConfirmed: boolean;
+  operatorUserId: string;
+  forceRedemption?: boolean;
+}) {
   if (lead.status === "redeemed") {
     throw new Error("Lot déjà retiré");
   }
@@ -2131,7 +2133,7 @@ function redeemLeadPrizeInMemory(leadId: string, options?: { forceRedemption?: b
     throw new Error("Aucun lot à retirer");
   }
 
-  const forceRedemption = Boolean(options?.forceRedemption);
+  const forceRedemption = Boolean(input.forceRedemption);
   if (forceRedemption && lead.status !== "expired"
     && (!lead.rewardAvailableAt || new Date(lead.rewardAvailableAt).getTime() <= Date.now())
     && (!lead.rewardExpiresAt || new Date(lead.rewardExpiresAt).getTime() >= Date.now())) {
@@ -2147,11 +2149,17 @@ function redeemLeadPrizeInMemory(leadId: string, options?: { forceRedemption?: b
     throw new Error("Lot expiré");
   }
 
-  if (forceRedemption && lead.status !== "claimed" && lead.status !== "expired") {
+  if (lead.status !== "claimed" && !(forceRedemption && lead.status === "expired")) {
     throw new Error("Lot indisponible");
   }
+  const prize = store.prizes.find((item) => item.id === lead.prizeId && item.campaignId === lead.campaignId);
+  if (!prize) throw new Error("Lot introuvable");
+  if (prize.purchaseRequired && !input.purchaseConfirmed) throw new Error("Achat à confirmer avant le retrait");
 
   lead.status = "redeemed";
+  lead.purchaseVerified = input.purchaseConfirmed;
+  lead.redeemedAt = new Date().toISOString();
+  lead.redeemedByUserId = input.operatorUserId;
   recordEventInMemory(lead.campaignId, "prize_redeemed", lead.id);
 
   return clone(lead);
@@ -2210,27 +2218,15 @@ function findMerchantLeadByRedemptionCodeInMemory(
 function redeemMerchantLeadPrizeInMemory(input: {
   leadId: string;
   merchantId: string;
+  operatorUserId: string;
   purchaseConfirmed: boolean;
   forceRedemption?: boolean;
   forceReason?: string;
 }): CashierRedemptionContext {
-  const lead = store.leads.find((item) => item.id === input.leadId);
+  const lead = findMerchantLeadInMemory(input.leadId, input.merchantId);
   if (!lead) throw new Error("Gain introuvable");
 
-  const performance = getCampaignPerformanceFromMemory(lead.campaignId);
-  if (!performance || performance.merchant.id !== input.merchantId) throw new Error("Gain introuvable");
-  const prize = lead.prizeId
-    ? performance.prizes.find((item) => item.id === lead.prizeId)
-    : undefined;
-  if (prize?.purchaseRequired && !input.purchaseConfirmed) {
-    throw new Error("Achat à confirmer avant le retrait");
-  }
-
-  const redeemedAt = new Date().toISOString();
-  lead.purchaseVerified = input.purchaseConfirmed;
-  lead.redeemedAt = redeemedAt;
-  lead.redeemedByUserId = undefined;
-  const updated = redeemLeadPrizeInMemory(input.leadId, { forceRedemption: input.forceRedemption });
+  const updated = redeemLeadPrizeInMemory(lead, input);
   return findMerchantLeadByRedemptionCodeInMemory(input.merchantId, updated.redemptionCode ?? "") ?? {
     status: "redeemed",
     leadId: updated.id,
@@ -2240,17 +2236,11 @@ function redeemMerchantLeadPrizeInMemory(input: {
     prizeLabel: toLeadRow(updated).prizeLabel,
     redemptionCode: updated.redemptionCode,
     purchaseVerified: input.purchaseConfirmed,
-    redeemedAt,
+    redeemedAt: updated.redeemedAt,
   };
 }
 
-function resetLeadPrizeInMemory(leadId: string) {
-  const lead = store.leads.find((item) => item.id === leadId);
-
-  if (!lead) {
-    throw new Error("Lead introuvable");
-  }
-
+function resetLeadPrizeInMemory(lead: Lead) {
   if (!lead.prizeId) {
     throw new Error("Aucun lot à réinitialiser");
   }
@@ -2875,12 +2865,18 @@ export async function markActionConfirmed(leadId: string, campaignId?: string) {
   return markActionConfirmedInMemory(leadId, campaignId);
 }
 
-export async function redeemLeadPrize(leadId: string) {
+export async function redeemLeadPrize(input: {
+  leadId: string;
+  merchantId: string;
+  operatorUserId: string;
+  purchaseConfirmed: boolean;
+}) {
   if (getDataBackend("le retrait d'un lot") === "supabase") {
-    return redeemLeadPrizeInSupabase(leadId);
+    return mutateMerchantLeadPrizeInSupabase({ ...input, action: "redeem" });
   }
 
-  return redeemLeadPrizeInMemory(leadId);
+  const lead = findMerchantLeadInMemory(input.leadId, input.merchantId);
+  return lead ? redeemLeadPrizeInMemory(lead, input) : null;
 }
 
 export async function findMerchantLeadByRedemptionCode(merchantId: string, code: string) {
@@ -2942,12 +2938,13 @@ export async function redeemMerchantLeadPrizeFromCashier(input: {
   return redeemMerchantLeadPrizeInMemory(input);
 }
 
-export async function resetLeadPrize(leadId: string) {
+export async function resetLeadPrize(leadId: string, merchantId: string) {
   if (getDataBackend("la réinitialisation d'un lot") === "supabase") {
-    return resetLeadPrizeInSupabase(leadId);
+    return mutateMerchantLeadPrizeInSupabase({ leadId, merchantId, action: "reset" });
   }
 
-  return resetLeadPrizeInMemory(leadId);
+  const lead = findMerchantLeadInMemory(leadId, merchantId);
+  return lead ? resetLeadPrizeInMemory(lead) : null;
 }
 
 export async function updatePrizeStock(prizeId: string, remainingQuantity: number | null) {

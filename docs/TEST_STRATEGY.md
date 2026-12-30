@@ -659,6 +659,12 @@ mentions répétées de simulation dans le téléphone. Un seul avertissement re
 de retrait réel ni téléchargement n'est exposé. Rejouer les mêmes parcours,
 radios clavier, reset et protections réseau/stockage après l'allègement.
 
+## Retraits dans Résultats — #1121
+
+`npm run test:metrics -w @okado/web-app` vérifie les droits d’exécution SQL, le refus inter-établissements, l’achat explicite, les états du gain, le journal et la réinitialisation. Les handlers Résultats et l’ancien point d’entrée authentifié transmettent l’établissement de session à une seule fonction SQL par commande. Le Quality Gate vérifie également deux connexions PostgreSQL indépendantes sur le même gain, depuis Résultats et la caisse.
+
+`npm run test:visual-1280 -w @okado/web-app -- results-prize-redemption.spec.ts` couvre l’annulation de la confirmation, le retour du focus, le refus serveur et la confirmation de l’achat sous le cadre marchand à 1280 × 720, 1280 × 600 et 390 px, avec des données synthétiques.
+
 ## E2E : mise en place progressive
 
 Complément #536 : la démo ne propose plus de validation marchand ni son CTA,

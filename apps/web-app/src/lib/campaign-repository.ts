@@ -2669,15 +2669,25 @@ export async function drawForLeadInSupabase(
   };
 }
 
-export async function redeemLeadPrizeInSupabase(leadId: string) {
+export async function mutateMerchantLeadPrizeInSupabase(input: {
+  leadId: string;
+  merchantId: string;
+  action: "redeem" | "reset";
+  operatorUserId?: string;
+  purchaseConfirmed?: boolean;
+}) {
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
-    .rpc("redeem_campaign_lead_prize", { p_lead_id: leadId })
-    .single<Omit<LeadRow, "phone">>();
-  if (error || !data) {
-    throw new Error(error?.message || "Le lot n'a pas pu être marqué comme récupéré.");
-  }
-  return toLead({ ...data, phone: null } as LeadRow);
+    .rpc("mutate_merchant_lead_prize_1121", {
+      p_lead_id: input.leadId,
+      p_merchant_id: input.merchantId,
+      p_action: input.action,
+      p_operator_user_id: input.operatorUserId ?? null,
+      p_purchase_confirmed: input.purchaseConfirmed ?? false,
+    })
+    .maybeSingle<Omit<LeadRow, "phone">>();
+  if (error) throw new Error(error.code === "P0001" ? error.message : "La commande de retrait est indisponible.");
+  return data ? toLead({ ...data, phone: null }) : null;
 }
 
 function maskCashierEmail(email: string) {
@@ -3000,28 +3010,7 @@ export async function redeemSupabaseCashierLeadPrize(input: {
 
   if (error || !data) {
     if (input.forceRedemption) throw new Error("Le retrait forcé n’a pas pu être confirmé. Vérifiez la migration et réessayez.");
-    const functionUnavailable = /function|schema cache|does not exist|ambiguous/i.test(error?.message ?? "");
-    if (!functionUnavailable) {
-      throw new Error(error?.message || "Le retrait n'a pas pu être validé.");
-    }
-
-    const { data: leadCodeRow } = await supabase
-      .from("leads")
-      .select("redemption_code")
-      .eq("id", input.leadId)
-      .maybeSingle<{ redemption_code: string | null }>();
-    const before = leadCodeRow?.redemption_code
-      ? await findSupabaseMerchantLeadByRedemptionCode(input.merchantId, leadCodeRow.redemption_code)
-      : null;
-    if (!before?.leadId) throw new Error("Gain introuvable");
-    if (before.status === "redeemed") throw new Error("Lot déjà retiré");
-    if (before.status === "expired") throw new Error("Lot expiré");
-    if (before.status === "not_available") throw new Error("Lot pas encore disponible");
-    if (before.purchaseRequired && !input.purchaseConfirmed) {
-      throw new Error("Achat à confirmer avant le retrait");
-    }
-    await redeemLeadPrizeInSupabase(input.leadId);
-    return { ...before, status: "redeemed", purchaseVerified: input.purchaseConfirmed, redeemedAt: new Date().toISOString() };
+    throw new Error(error?.message || "Le retrait n'a pas pu être validé.");
   }
 
   const context = await findSupabaseMerchantLeadByRedemptionCode(
@@ -3042,17 +3031,6 @@ export async function redeemSupabaseCashierLeadPrize(input: {
     redeemedAt: data.redeemed_at ?? undefined,
     purchaseVerified: data.purchase_verified ?? input.purchaseConfirmed,
   };
-}
-
-export async function resetLeadPrizeInSupabase(leadId: string) {
-  const supabase = getSupabaseAdmin();
-  const { data, error } = await supabase
-    .rpc("reset_campaign_lead_prize", { p_lead_id: leadId })
-    .single<Omit<LeadRow, "phone">>();
-  if (error || !data) {
-    throw new Error(error?.message || "Le lot n'a pas pu être réinitialisé.");
-  }
-  return toLead({ ...data, phone: null } as LeadRow);
 }
 
 export async function updatePrizeStockInSupabase(

@@ -265,6 +265,16 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
+      - name: Verify concurrent prize redemption and reset on PostgreSQL
+        run: |
+          createdb okado_prize_mutation_ci
+          node --experimental-strip-types --test --test-name-pattern='deux sessions PostgreSQL' apps/web-app/src/lib/consistent-metrics.test.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          OKADO_PRIZE_MUTATION_POSTGRES: "true"
   contacts-performance:
     name: Contacts PostgreSQL benchmark (${{ matrix.volume }}, ${{ matrix.group }})
     runs-on: ubuntu-24.04
