@@ -265,6 +265,10 @@ with permitted as materialized (
     and (coalesce(p_query,'')='' or position(lower(p_query) in lower(c.email))>0)
 ), filtered as materialized (
   select * from groups where p_marketing='all' or marketing=p_marketing
+), indicators as (
+  select count(*) as total,count(distinct unique_email) as unique_addresses,
+    coalesce(sum(source_count),0) as source_count,coalesce(sum(participation_count),0) as participations
+  from filtered
 ), page_rows as materialized (
   select *,row_number() over(order by
     case when p_sort='name' then lower(coalesce(first_name,email,'')) end,
@@ -284,8 +288,7 @@ select jsonb_build_object('ready',(select ok from ready),'partialAvailable',exis
   'authorized',exists(select 1 from permitted),
   'crmIncomplete',not (select ok from ready),'historicalIncomplete',not (select ok from ready),
   'loyaltyAvailable',exists(select 1 from loyalty_scope),'loyaltyIncomplete',not exists(select 1 from loyalty_scope),
-  'total',(select count(*) from filtered),'uniqueAddresses',(select count(distinct unique_email) from filtered),
-  'sources',coalesce((select sum(source_count) from filtered),0),'participations',coalesce((select sum(participation_count) from filtered),0),
+  'total',i.total,'uniqueAddresses',i.unique_addresses,'sources',i.source_count,'participations',i.participations,
   'historyTotal',0,'history','[]'::jsonb,
   'rows',coalesce((select jsonb_agg(jsonb_build_object(
     'id',r.representative_id,'email',r.email,'firstName',r.first_name,'sources',r.source_count,
@@ -297,7 +300,8 @@ select jsonb_build_object('ready',(select ok from ready),'partialAvailable',exis
     'marketing',r.marketing,'prizeSources',r.prize_count,'participations',r.participation_count,
     'firstParticipationAt',r.first_participation_at,'lastParticipationAt',r.last_participation_at,
     'firstSourceAt',r.first_source_at,'lastSourceAt',r.last_at,'crmCreatedAt',r.crm_created_at) order by r.sort_rank)
-    from page_rows r left join page_cards c on c.group_key=r.group_key),'[]'::jsonb));
+    from page_rows r left join page_cards c on c.group_key=r.group_key),'[]'::jsonb))
+from indicators i;
 $$;
 revoke all on function public.contacts_projection_b2_list_1091(text,text,text,text,integer,integer,text,text,text,uuid)
   from public,anon,authenticated,service_role;
