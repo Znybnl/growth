@@ -8,6 +8,8 @@ import { createRequire } from "node:module";
 import vm from "node:vm";
 import ts from "typescript";
 import { readAllRows } from "./paginated-read.ts";
+import * as contactSearch from "./contact-search.ts";
+import { createClient } from "@supabase/supabase-js";
 const require = createRequire(import.meta.url);
 const measureServerStage = (_stage, work) => work();
 function load(path, dependencies = {}, globals = {}) {
@@ -385,7 +387,6 @@ test("#747 : les contacts récents utilisent une lecture limitée au site et con
     eq(field, value) { queries.push(["eq", field, value]); return query; },
     order() { return query; },
     limit(value) { queries.push(["limit", value]); return query; },
-    or(value) { queries.push(["or", value]); return query; },
     async overrideTypes() { return { data: rows, error: null }; },
   };
   const repo = load("./campaign-repository.ts", {
@@ -406,10 +407,36 @@ test("#747 : les contacts récents utilisent une lecture limitée au site et con
   assert.match(queries[0][1], /leads_campaign_id_fkey!inner/);
   assert.doesNotMatch(queries[0][1], /phone|consent|redemption_code|email_deliveries/);
   assert.deepEqual(queries[2], ["limit", 5]);
-  assert.equal((await repo.getSupabaseMerchantRecentLeads("site", 2, "Camille")).length, 2);
-  assert.equal((await repo.getSupabaseMerchantRecentLeads("site", 5, "aucune correspondance")).length, 0);
 });
 
+test("#1141 : recherche récente et recherche de jeu envoient le même littéral avec le site de session", async () => {
+  const requests = [];
+  const db = createClient("https://database.example.test", "synthetic-anon-key", {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: async (url) => {
+      requests.push(new URL(url));
+      return Response.json([{ campaign_id: "c", campaign: { title: "Test" } }]);
+    } },
+  });
+  const repo = load("./campaign-repository.ts", {
+    "@/lib/contact-search": contactSearch,
+    "@/lib/supabase": { getSupabaseAdmin: () => db, unwrapSupabaseResult: result => result.data },
+  });
+  assert.equal(await repo.findSupabaseMerchantLeadCampaign("site-a", "  "), null);
+  assert.equal((await repo.getSupabaseMerchantRecentLeads("site-a", 5, "É'(+),_%")).length, 1);
+  assert.equal(await repo.findSupabaseMerchantLeadCampaign("site-a", "É'(+),_%"), "c");
+  assert.equal(requests.length, 2);
+  assert.deepEqual(requests.map(url => url.searchParams.get("limit")), ["5", "1"]);
+  for (const { pathname, searchParams } of requests) {
+    assert.equal(pathname, "/rest/v1/leads");
+    assert.equal(searchParams.get("campaign.merchant_id"), "eq.site-a");
+    assert.match(searchParams.get("select"), /campaigns!leads_campaign_id_fkey!inner/);
+    assert.equal(searchParams.get("lead_contact_search"), "match." + contactSearch.contactSearchPattern("É'(+),_%"));
+    assert.equal(searchParams.get("or"), null);
+    assert.equal(searchParams.get("campaign_id"), null);
+    assert.equal(searchParams.get("order"), "created_at.desc,id.asc");
+  }
+});
 
 test("#747 : le replay utilise l’identité Auth vérifiée et résout le compte historique si nécessaire", async () => {
   const identity = { id: "user", merchantId: "site-0" };

@@ -1,6 +1,7 @@
 import { AssignedPrizeRemoval, PrizeStockConflict } from "@/lib/campaign-setup-errors";
 import { cache } from "react";
 import { measureServerStage } from "@/lib/server-performance";
+import { contactSearchPattern } from "@/lib/contact-search";
 import { readAllRows } from "@/lib/paginated-read";
 import { preparePrizeReuseSettings } from "@/lib/reusable-prize-repository";
 import { countedMarketingClicks, countedScans, conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
@@ -1382,85 +1383,64 @@ export async function getSupabaseMerchantRecentLeads(
   limit = 5,
   query = "",
 ): Promise<MerchantRecentContact[]> {
-  const normalizedQuery = query.trim().toLowerCase();
+  const search = query.trim();
   const columns = [
     "id", "campaign_id", "first_name", "email", "status", "created_at", "contact_pending",
     "prize_id", "prize_label_snapshot",
     "campaign:campaigns!leads_campaign_id_fkey!inner(title)",
     "prize:prizes!leads_prize_id_fkey(label,campaign_id)",
   ];
-  if (normalizedQuery) columns.push("redemption_code");
-
   // The inner join restricts the contacts before ordering and limiting them.
   let request = getSupabaseAdmin().from("leads")
     .select(columns.join(","))
     .eq("campaign.merchant_id", merchantId)
     .order("created_at", { ascending: false })
     .order("id")
-    .limit(normalizedQuery ? Math.max(limit * 4, 20) : limit);
+    .limit(limit);
 
-  if (normalizedQuery) {
-    const escapedQuery = normalizedQuery.replaceAll("%", "\\%").replaceAll("_", "\\_");
-    request = request.or(
-      `first_name.ilike.%${escapedQuery}%,email.ilike.%${escapedQuery}%,redemption_code.ilike.%${escapedQuery}%`,
-    );
+  if (search) {
+    request = request.filter("lead_contact_search", "match", contactSearchPattern(search));
   }
 
   type ContactRow = Pick<LeadRow, "id" | "campaign_id" | "first_name" | "email" |
     "status" | "created_at" | "prize_id" | "prize_label_snapshot" | "contact_pending"> & {
       campaign: { title: string };
       prize: { label: string; campaign_id: string } | null;
-      redemption_code?: string | null;
     };
   const rows = unwrapSupabaseResult(
     await request.overrideTypes<ContactRow[], { merge: false }>(),
     "Lecture des contacts impossible",
   ) ?? [];
 
-  return rows
-    .filter((row) => !normalizedQuery ||
-      `${row.first_name} ${row.email} ${row.campaign.title} ${row.redemption_code ?? ""}`
-        .toLowerCase().includes(normalizedQuery))
-    .slice(0, limit)
-    .map((row) => ({
-      id: row.id,
-      campaignId: row.campaign_id,
-      campaignTitle: row.campaign.title,
-      firstName: row.first_name,
-      email: row.email,
-      status: row.status,
-      createdAt: row.created_at,
-      contactPending: row.contact_pending === true, prizeLabel: row.contact_pending ? "" : row.prize_label_snapshot ?? (row.prize_id
-        ? (row.prize?.campaign_id === row.campaign_id ? row.prize.label : "Lot inconnu")
-        : "Perdu"),
-    }));
+  return rows.map((row) => ({
+    id: row.id,
+    campaignId: row.campaign_id,
+    campaignTitle: row.campaign.title,
+    firstName: row.first_name,
+    email: row.email,
+    status: row.status,
+    createdAt: row.created_at,
+    contactPending: row.contact_pending === true, prizeLabel: row.contact_pending ? "" : row.prize_label_snapshot ?? (row.prize_id
+      ? (row.prize?.campaign_id === row.campaign_id ? row.prize.label : "Lot inconnu")
+      : "Perdu"),
+  }));
 }
 
 export async function findSupabaseMerchantLeadCampaign(
   merchantId: string,
   query: string,
 ): Promise<string | null> {
-  const normalizedQuery = query.trim();
-  if (!normalizedQuery) return null;
+  const search = query.trim();
+  if (!search) return null;
 
   const supabase = getSupabaseAdmin();
-  const campaignsResult = await readAllRows((offset,end) => supabase
-    .from("campaigns")
-    .select("id", { count: "exact" })
-    .eq("merchant_id", merchantId).order("id").range(offset,end));
-  const campaignsData = unwrapSupabaseResult(campaignsResult, "Lecture des campagnes impossible");
-  const campaignIds = ((campaignsData as Array<{ id: string }> | null) ?? []).map((item) => item.id);
-  if (!campaignIds.length) return null;
-
-  const escapedQuery = normalizedQuery.replaceAll("%", "\\%").replaceAll("_", "\\_");
   const leadResult = await supabase
     .from("leads")
-    .select("campaign_id")
-    .in("campaign_id", campaignIds)
-    .or(
-      `first_name.ilike.%${escapedQuery}%,email.ilike.%${escapedQuery}%,redemption_code.ilike.%${escapedQuery}%`,
-    )
+    .select("campaign_id,campaign:campaigns!leads_campaign_id_fkey!inner()")
+    .eq("campaign.merchant_id", merchantId)
+    .filter("lead_contact_search", "match", contactSearchPattern(search))
     .order("created_at", { ascending: false })
+    .order("id")
     .limit(1)
     .maybeSingle();
   const data = unwrapSupabaseResult(leadResult, "Recherche du contact impossible");
@@ -1692,13 +1672,11 @@ async function readCampaignResultsContacts(
     .select(dataLeadColumns, { count: "exact" })
     .eq("campaign_id", campaignId)
     .order("created_at", { ascending: false })
+    .order("id")
     .range(leadOffset, leadOffset + leadLimit - 1);
 
   if (query) {
-    const escapedQuery = query.replaceAll("%", "\\%").replaceAll("_", "\\_");
-    leadsQuery = leadsQuery.or(
-      `first_name.ilike.%${escapedQuery}%,email.ilike.%${escapedQuery}%,redemption_code.ilike.%${escapedQuery}%`,
-    );
+    leadsQuery = leadsQuery.filter("lead_contact_search", "match", contactSearchPattern(query));
   }
 
   if (attentionLeadIds) {
