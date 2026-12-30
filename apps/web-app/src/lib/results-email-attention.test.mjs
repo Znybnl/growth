@@ -6,7 +6,8 @@ import { isPendingGain } from "./metric-rules.ts";
 import { readAllRows } from "./paginated-read.ts";
 
 const migration = "20261231130000_results_email_attention_1142.sql";
-const read = folder => readFileSync(new URL(`../../../../supabase/${folder}/${migration}`, import.meta.url), "utf8");
+const read = (folder, file = migration) =>
+  readFileSync(new URL(`../../../../supabase/${folder}/${file}`, import.meta.url), "utf8");
 const statuses = "('failed','bounced','complained','suppressed')";
 
 test("les incidents éligibles sont dédupliqués, comptés et paginés avant de franchir l’API", async () => {
@@ -19,7 +20,7 @@ test("les incidents éligibles sont dédupliqués, comptés et paginés avant de
         reward_expires_at timestamptz, created_at timestamptz, first_name text);
       create table reward_email_deliveries(id text primary key, campaign_id text, lead_id text,
         status text, support_is_handled boolean);
-      create index on reward_email_deliveries(campaign_id,status,lead_id);
+      create index reward_email_deliveries_campaign_status_idx on reward_email_deliveries(campaign_id,status,lead_id);
       create index on reward_email_deliveries(campaign_id,lead_id);
       create index on leads(campaign_id, created_at);
       grant select on campaigns, leads, reward_email_deliveries to service_role;
@@ -88,7 +89,9 @@ test("les incidents éligibles sont dédupliqués, comptés et paginés avant de
     }
     const baseline = await sample(before);
     if (process.env.OKADO_BENCHMARK === "before") return;
+    await db.exec(read("checks", "20261231130000_results_email_attention_pre.sql"));
     await db.exec(read("migrations"));
+    await db.exec(read("checks", "20261231130000_results_email_attention_post.sql"));
     await db.exec("set role service_role");
     const optimized = await sample(after);
     assert.deepEqual(optimized, baseline);

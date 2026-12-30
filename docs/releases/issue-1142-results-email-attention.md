@@ -8,6 +8,8 @@ Le parcours conserve le total des contacts éligibles, le filtre de recherche et
 
 Après autorisation, appliquer la migration avant le code web selon le [runbook](../MIGRATION_RELEASE_RUNBOOK.md). Contrôler le cache de schéma PostgREST et le résultat de `npm run check:supabase`, puis ouvrir le filtre, faire une recherche et parcourir deux pages sur un jeu de recette. Pour revenir en arrière, rétablir d'abord le code précédent, puis utiliser le SQL de `supabase/rollback/` si le retrait de la fonction est souhaité.
 
+Exécuter les scripts en lecture seule de `supabase/checks/` avec `psql -X -v ON_ERROR_STOP=1` et la connexion vers la cible approuvée. Le fichier `20261231130000_results_email_attention_pre.sql` vérifie les colonnes, l’index attendu et l’absence de la fonction. Le fichier `20261231130000_results_email_attention_post.sql` vérifie le contrat SQL, les droits et un appel sans jeu. Les scripts ne lisent ni n’affichent de données de contacts.
+
 ## Mesures reproductibles
 
 Avec `OKADO_BENCHMARK=both`, lancer `node --experimental-strip-types --test apps/web-app/src/lib/results-email-attention.test.mjs` depuis la racine. Le scénario utilise PostgreSQL embarqué (PGlite), 12 003 contacts et 18 003 livraisons fictifs. L'ancienne lecture reproduit les pages de 500 lignes, les totaux et les listes d'identifiants. Le temps local inclut les lectures SQL et le filtrage JavaScript. L'enrichissement des contacts visibles est identique dans les deux cas et exclu de la mesure.
