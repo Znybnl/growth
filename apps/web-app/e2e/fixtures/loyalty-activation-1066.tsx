@@ -7,7 +7,7 @@ export function LoyaltyActivationFixture({active,multiple=false}:{active:boolean
  const id = "00000000-0000-4000-8000-000000000001";
  const programs = [{ id, reward: "Un café offert", active }];
  if (multiple) programs.push({ id: "00000000-0000-4000-8000-000000000002", reward: "Un thé offert", active: false });
- return <MerchantShell merchant={merchant} user={user} locations={[{merchant,role:"owner"}]} activeLocationId={merchant.id} isSaasAdmin={false} loyaltyVisible>
+ return <MerchantShell merchant={merchant} user={user} locations={[{merchant,role:"owner"}]} activeLocationId={merchant.id} isSaasAdmin={false} loyaltyVisible loyaltyStatisticsVisible>
   <LoyaltyProgramForm programId={id} programs={programs} active={active} currentLocationId="site-a" scopeId="00000000-0000-4000-8000-000000000022" locations={[{id:"site-a",name:"Maison Douceur"}]} initial={{threshold:3,reward:"Un café offert",conditions:"Sur place",locationIds:["site-a"]}} />
  </MerchantShell>;
 }
