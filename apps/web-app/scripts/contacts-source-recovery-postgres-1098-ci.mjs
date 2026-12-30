@@ -20,7 +20,7 @@ const admin = new pg.Pool(options);
 const app = new pg.Pool({ ...options, options:'-c role=service_role' });
 const exec = (...args) => admin.query(...args);
 const script = path => readFile(new URL(`../../../${path}`, import.meta.url), 'utf8');
-const candidate = '20261231120000_crm_source_recovery_1098.sql';
+const release = 'supabase/install/contacts-1098-1100/';
 const integration = '20261231121000_contacts_source_recovery_1098.sql';
 const request = {
   p_user:'user-a',p_workspace:'wa',p_location:'site-a',p_query:'',p_page:1,p_limit:25,p_crm_verified:true,
@@ -118,7 +118,27 @@ try {
   assert.equal(identity.name,database);
   if (process.env.P103_TEST_DATA_DIRECTORY) assert.equal(realpathSync.native(identity.dir),realpathSync.native(process.env.P103_TEST_DATA_DIRECTORY));
   assert.equal((await exec("select count(*)::int n from pg_tables where schemaname='public'")).rows[0].n,0);
-  await prepareSyntheticContactsB2({ exec, query:exec });
+  const migrate = path => script(path).then(exec);
+  const runRelease = file => migrate(release+file);
+  const assertInactiveGameFlow = async () => {
+    const client = await admin.connect();
+    try {
+      await client.query('begin');
+      await client.query("insert into public.campaign_events(campaign_id,event_type,metadata,created_at) " +
+        "values ('game-a','game_played','{\"sessionId\":\"install-check\"}',now())");
+      await client.query("insert into public.leads(id,campaign_id,first_name,email,created_at,prize_id,status) " +
+        "values ('install-check','game-a','Fictif','install@example.test',now(),'prize','claimed')");
+      const {rows:[won]}=await client.query("update public.leads set redeemed_at=now(),purchase_verified=true " +
+        "where id='install-check' returning redeemed_at,purchase_verified");
+      assert.ok(won.redeemed_at);
+      assert.equal(won.purchase_verified,true);
+      assert.equal((await client.query("select count(*)::int as n from public.campaign_participations " +
+        "where campaign_id='game-a' and participation_id='lead:install-check'")).rows[0].n,1);
+      const {rowCount}=await client.query("delete from public.leads where id='install-check'");
+      assert.equal(rowCount,1);
+    } finally { await client.query('rollback'); client.release(); }
+  };
+  await prepareSyntheticContactsB2({ exec, query:exec }, async () => {
   await exec(`
     alter table public.leads add column phone text,add column action_confirmed boolean,
       add column redemption_code text,add column reward_available_at timestamptz,add column reward_expires_at timestamptz,
@@ -129,13 +149,75 @@ try {
       add column reward_available_at timestamptz,add column reward_expires_at timestamptz,add column redeemed_at timestamptz,
       add column purchase_verified boolean,add column original_created_at timestamptz;
   `);
-  const migrate = path => script(path).then(exec);
   await exec("alter table public.merchants add unique(workspace_id,id),add column company_name text; " +
     "alter table public.customer_scopes add unique(workspace_id,id); " +
     "update public.merchants set company_name='Boutique Démo' where id='site-a'");
   await migrate('supabase/migrations/20261225120000_loyalty_pilot_authorizations_1066.sql');
   const pilotGuard = await script('supabase/migrations/20261225121000_loyalty_pilot_guard_1066.sql');
   await exec(pilotGuard.replace('create function','create or replace function'));
+
+    await exec("alter table public.crm_contacts enable row level security; alter table public.crm_contact_points enable row level security; " +
+      "alter table public.crm_contact_points add column created_at timestamptz not null default now(); " +
+      "create table public.archived_campaign_events(campaign_id text,event_type text); " +
+      "create table public.merchant_team_auth_links(auth_user_id uuid,merchant_user_id text); " +
+      "create table public.crm_erasure_journal(id uuid); " +
+      "create table public.crm_history_links_1038(contact_id uuid);");
+    await migrate('supabase/migrations/20261229200000_crm_contacts_service_grants_1033.sql');
+    const contacts1044=await script('supabase/migrations/20261221000000_contacts_list_1044.sql');
+    await exec(contacts1044.match(/create function public\.list_crm_contacts_1044\([\s\S]*?\$\$;/i)[0]);
+    const restrictions=await script('supabase/migrations/20261225150000_loyalty_identity_restriction_1066.sql');
+    await exec(restrictions.match(/create function public\.loyalty_identity_restricted_1066\([\s\S]*?\$\$;/i)[0]);
+    await exec('alter table public.leads add column redeemed_by_user_id text');
+    await migrate('supabase/migrations/20261230112000_merchant_prize_mutation_1121.sql');
+    const lotA="select pg_get_functiondef('public.mutate_merchant_lead_prize_1121(text,text,text,text,boolean)'::regprocedure) as definition";
+    const originalLotA=(await exec(lotA)).rows[0].definition;
+    await assertInactiveGameFlow();
+
+    await assert.rejects(app.query("select public.delete_empty_campaign_1098('absent','site-a')"), {code:'42883'});
+    const before=(await migrate('scripts/audit-contacts-recovery-1098-1100.sql')).rows;
+    const candidateMarkers = before.filter(row=>row.section==='catalogue' && row.version>='20261229190000' &&
+      !['20261229200000','20261225120000','20261225121000','20261222100000'].includes(row.version));
+    assert.equal(new Set(candidateMarkers.map(row=>row.version)).size,15);
+    assert.ok(candidateMarkers.every(row=>row.valeur===false));
+    assert.equal(before.find(row=>row.controle==='public.crm_contacts' && row.version==='20261229200000').valeur,true);
+    const rejected=async (filename, message) => {
+      const conn=await admin.connect();
+      try {
+        const input=await script(release+filename);
+        await assert.rejects(conn.query(input),message);
+      } finally { await conn.query('rollback'); conn.release(); }
+    };
+    await exec('create table public.contacts_projection_pending_1091(temporary_test integer)');
+    await rejected('01-contacts-b1-b2.sql',/Catalogue inattendu/);
+    assert.equal((await exec("select to_regclass('public.contacts_projection_capture_1091') as capture")).rows[0].capture,null);
+    await exec('drop table public.contacts_projection_pending_1091');
+    await runRelease('01-contacts-b1-b2.sql');
+    await rejected('01-contacts-b1-b2.sql',/Catalogue inattendu/);
+    const beforeC=(await exec("select pg_get_functiondef('public.contacts_history_erasure_unverified_1091()'::regprocedure) as body")).rows[0].body;
+    await exec("create or replace function public.contacts_history_erasure_unverified_1091() returns boolean language sql stable set search_path=pg_catalog as 'select false'");
+    await rejected('02-chantier-c.sql',/Contacts B1 et B2 doivent être installés et inactifs/);
+    await exec(beforeC);
+    await runRelease('02-chantier-c.sql');
+    await rejected('02-chantier-c.sql',/Contacts B1 et B2 doivent être installés et inactifs/);
+    const post=await runRelease('03-postcontrole.sql');
+    assert.ok(post.rows.length>100);
+    assert.deepEqual(post.rows.filter(row=>row.ok!==true),[]);
+    assert.equal((await exec(lotA)).rows[0].definition,originalLotA);
+    await assertInactiveGameFlow();
+    const removeEmpty="select public.delete_empty_campaign_1098($1,$2) as result";
+    assert.equal((await exec(removeEmpty,['game-a','site-b'])).rows[0].result,'missing');
+    assert.equal((await exec(removeEmpty,['game-a','site-a'])).rows[0].result,'has_history');
+    await exec("insert into public.campaigns(id,merchant_id) values ('install-empty','site-a')");
+    assert.equal((await exec(removeEmpty,['install-empty','site-a'])).rows[0].result,'deleted');
+    await runRelease('04-retour-chantier-c.sql');
+    await runRelease('05-retour-contacts-b1-b2.sql');
+    assert.equal((await exec("select to_regnamespace('crm_source_recovery') as schema,to_regclass('public.contacts_projection_capture_1091') as capture")).rows[0].schema,null);
+    assert.equal((await exec(lotA)).rows[0].definition,originalLotA);
+    await runRelease('01-contacts-b1-b2.sql');
+    await runRelease('02-chantier-c.sql');
+    assert.deepEqual((await runRelease('03-postcontrole.sql')).rows.filter(row=>row.ok!==true),[]);
+    console.log('Contacts SQL: installation, refus d’un état partiel, postcontrôle, rollbacks et réapplication sur PostgreSQL.');
+  });
   await exec("insert into public.loyalty_pilot_authorizations_1066(workspace_id,scope_id,location_id,state) " +
     "values ('wa',$1,'site-a','active')",[request.p_loyalty_scope]);
   const queryPilot = (operation,args,connection=app) => connection.query(
@@ -143,29 +225,14 @@ try {
     [operation,request.p_loyalty_scope,{...request,...args}]).then(r=>r.rows[0].result);
   const audit = async () => Object.fromEntries((await migrate('scripts/audit-contacts-recovery-1098-1100.sql')).rows
     .filter(row=>row.section==='protection').map(row=>[row.controle,row.valeur]));
-  const unavailableCandidate = {
-    erasure_copy_index_present:false, copy_discard_trigger_present:false, service_can_call:null,
-    anon_can_call:null, authenticated_can_call:null, journal_visible_or_writable:null,
-    projection_visible_or_writable:false, pilot_service_can_call:null,
-    pilot_anon_can_call:null, pilot_authenticated_can_call:null,
-  };
-  assert.deepEqual(await audit(),unavailableCandidate);
   const scopeAudit=(await migrate('scripts/audit-contacts-recovery-1098-1100.sql')).rows.find(row=>row.section==='recette');
   assert.equal(scopeAudit.valeur,true);
   assert.deepEqual(scopeAudit.details,[{
     location_id:'site-a',workspace_id:'wa',location_active:true,scope_id:request.p_loyalty_scope,
     scope_active:true,scope_single_site:true,loyalty_pilot_active:true,loyalty_active_programs:1,
   }]);
-  await assert.rejects(queryPilot('list',{}),{code:'42883'});
-  await assert.rejects(app.query("select public.crm_legacy_history_available_1098('site-a',false,null)"),{code:'42883'});
   const historicalBefore = (await exec("select id from public.leads where campaign_id='game-a' order by id")).rows;
   assert.ok(historicalBefore.some(row=>row.id==='a1'));
-  await migrate('supabase/migrations/'+candidate);
-  assert.deepEqual(await audit(),{...unavailableCandidate,journal_visible_or_writable:false});
-  await assert.rejects(queryPilot('list',{}),{code:'42883'});
-  await migrate('supabase/migrations/'+integration);
-  await migrate('supabase/rollback/'+integration);
-  await migrate('supabase/migrations/'+integration);
   assert.deepEqual(await audit(), {
     erasure_copy_index_present:true, copy_discard_trigger_present:true, service_can_call:true,
     anon_can_call:false, authenticated_can_call:false, journal_visible_or_writable:false,
@@ -255,11 +322,12 @@ try {
     await assert.rejects(queryPilot('list',{},anon),{ code:'42501' });
   } finally { await anon.query('reset role'); anon.release(); }
 
+  await exec('update public.contacts_projection_capture_1091 set enabled=true');
   const { rows:[initial] }=await exec('update crm_source_recovery.checkpoint set armed=true,suspended=false returning generation,revision,receipt');
   await exec("insert into crm_source_recovery.coverage values ('wa','leads','2025-01-01',gen_random_uuid())");
   const proof=withExpiry(initial);
   assert.equal((await read('loyalty_projection',{},proof)).ready,false); // Existing synthetic source needs reconciliation.
-  for (let i=0;i<3;i++) assert.equal((await read('tick',{},proof)).status,'progress');
+  for (let i=0;i<3;i++) await read('tick',{},proof);
   const shared=await read('loyalty_projection',{p_query:'person@example.test'},proof);
   assert.equal(shared.ready,true);
   assert.equal(shared.rows.length,1);

@@ -16,7 +16,7 @@ function validateEmail(email) {
   if(typeof email!=='string'||email.length>254||!/^[a-z0-9][a-z0-9._+\-]*@example\.test$/i.test(email)) throw new Error('Synthetic address required');
 }
 
-export async function prepareSyntheticContactsB2(db) {
+export async function prepareSyntheticContactsB2(db, installB2 = installDemoMigrations) {
   await db.exec(await file('apps/web-app/src/lib/fixtures/contacts-history-1091-synthetic.sql'));
   const metrics=await file('supabase/migrations/20261211120000_pre_game_contacts_and_visits_981.sql');
   const view=metrics.match(/create or replace view public\.campaign_participations[\s\S]*?grant select on public\.campaign_participations to service_role;/i)?.[0];
@@ -26,31 +26,12 @@ export async function prepareSyntheticContactsB2(db) {
   const stamp=loyalty.match(/create function public\.loyalty_stamp_1051\([\s\S]*?\$\$;/i)?.[0];
   if (!view || !consentView || !stamp) throw new Error('Synthetic fixture definitions missing');
   await db.exec(view);await db.exec(consentView);
-  await db.exec(await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql'));
-  // The local switch is a synthetic fixture for loss of coverage. It is
-  // never accepted by the application's operational readiness mechanism.
-  await db.exec(`create table demo_history_state(available boolean not null);
-    insert into demo_history_state values (true);
-    create or replace function public.contacts_history_erasure_unverified_1091()
-    returns boolean language sql stable as $proof$ select not available from demo_history_state $proof$`);
-  for (const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql',
-    '20261229230000_contacts_projection_lead_ingest_1091.sql','20261229240000_contacts_projection_reader_1091.sql',
-    '20261229260000_contacts_projection_wake_1091.sql','20261229270000_contacts_projection_event_capture_1091.sql',
-    '20261229280000_contacts_projection_reconcile_1091.sql','20261229290000_contacts_projection_crm_queue_1091.sql',
-    '20261230010000_contacts_projection_b1_list_1091.sql']) await db.exec(await file(`supabase/migrations/${migration}`));
   await db.exec(`alter table crm_contacts alter column id set default gen_random_uuid(), alter column created_at set default now();
     alter table crm_contact_points alter column id set default gen_random_uuid(),
       add constraint crm_contact_points_kind_check check (kind='email');`);
-  await db.exec(await file('supabase/migrations/20261230110000_contacts_manual_editor_b2.sql'));
   await db.exec(await file('apps/web-app/src/lib/fixtures/contacts-loyalty-b2-synthetic.sql'));
   await db.exec(stamp);
-  await db.exec(await file('supabase/migrations/20261230111000_contacts_loyalty_reader_b2.sql'));
-  await db.exec(`create table demo_erased_leads(id text primary key);
-    create or replace function public.contacts_history_lead_visible_1091(p_workspace text,p_lead text)
-    returns boolean language sql stable as $proof$
-      select p_workspace='wa' and not exists(select 1 from demo_erased_leads d where d.id=p_lead)
-    $proof$`);
-  await db.exec('create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as $$ select true $$');
+  await installB2(db);
   await db.query('insert into customer_scopes values ($1,$2,$3)',[scope,'wa','active']);
   await db.query('insert into customer_scope_locations values ($1,$2,$3,$4,null)',[scope,'wa','site-a','2020-01-01']);
   await db.exec("insert into leads(id,campaign_id,first_name,email,created_at,status) select 'demo-'||n,'game-a','Client fictif '||n,'client'||n||'@example.test','2026-04-01'::timestamptz,'lost' from generate_series(1,35) n");
@@ -92,10 +73,34 @@ export async function prepareSyntheticContactsB2(db) {
     insert into public.prizes values ('demo-redeemed-prize','game-a','Bon fictif');
     update public.leads set prize_id='demo-redeemed-prize',prize_label_snapshot='Bon fictif',
       status='redeemed',redeemed_at='2026-04-05' where id='demo-camille';
-    insert into demo_erased_leads values ('demo-erased');
     insert into public.reward_email_deliveries values ('demo-email','game-a','demo-camille','2026-04-03');
     insert into public.reward_email_events values ('demo-email-delivered','demo-email','email.delivered','2026-04-04');`);
-  await db.exec("update contacts_projection_capture_1091 set enabled=true; select public.contacts_projection_tick_1091('site-a',200,50)");
+  if (installB2 === installDemoMigrations) {
+    await db.exec("insert into demo_erased_leads values ('demo-erased'); update contacts_projection_capture_1091 set enabled=true; select public.contacts_projection_tick_1091('site-a',200,50)");
+  }
+}
+
+async function installDemoMigrations(db) {
+  await db.exec(await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql'));
+  // The local switch is a synthetic fixture for loss of coverage. It is
+  // never accepted by the application's operational readiness mechanism.
+  await db.exec(`create table demo_history_state(available boolean not null);
+    insert into demo_history_state values (true);
+    create or replace function public.contacts_history_erasure_unverified_1091()
+    returns boolean language sql stable as $proof$ select not available from demo_history_state $proof$`);
+  for (const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql',
+    '20261229230000_contacts_projection_lead_ingest_1091.sql','20261229240000_contacts_projection_reader_1091.sql',
+    '20261229260000_contacts_projection_wake_1091.sql','20261229270000_contacts_projection_event_capture_1091.sql',
+    '20261229280000_contacts_projection_reconcile_1091.sql','20261229290000_contacts_projection_crm_queue_1091.sql',
+    '20261230010000_contacts_projection_b1_list_1091.sql']) await db.exec(await file(`supabase/migrations/${migration}`));
+  await db.exec(await file('supabase/migrations/20261230110000_contacts_manual_editor_b2.sql'));
+  await db.exec(await file('supabase/migrations/20261230111000_contacts_loyalty_reader_b2.sql'));
+  await db.exec(`create table demo_erased_leads(id text primary key);
+    create or replace function public.contacts_history_lead_visible_1091(p_workspace text,p_lead text)
+    returns boolean language sql stable as $proof$
+      select p_workspace='wa' and not exists(select 1 from demo_erased_leads d where d.id=p_lead)
+    $proof$`);
+  await db.exec('create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as $$ select true $$');
 }
 
 export async function createSyntheticDemo1091({ inMemory = false } = {}) {
