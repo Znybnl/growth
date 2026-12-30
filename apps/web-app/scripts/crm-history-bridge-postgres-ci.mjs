@@ -13,6 +13,7 @@ import { calculateErasureHead } from '../src/lib/crm-history-erasure-guard.mjs';
 import { reconcileRestoredErasureJournal } from '../src/lib/crm-history-erasure-recovery.mjs';
 import { createPostgresErasureJournal, historyTokenKeyId } from '../src/lib/crm-history-erasure-postgres.mjs';
 import { prepareSourceRecoveryFixture, testSourceRecoveryFixture } from './crm-source-recovery-fixture.mjs';
+import { prepareSourceOperations, testSourceOperations } from './crm-source-recovery-operations-ci.mjs';
 
 const database = 'okado_crm_history_ci';
 const port = Number(process.env.PGPORT);
@@ -57,7 +58,10 @@ const witness = {
     head = nextHead;
   },
 };
-const bridge = createPostgresHistoryBridge({ pool: app, witness, integrityKey, tokenKey, locked: false });
+let readSourceLease;
+const bridge = createPostgresHistoryBridge({
+  pool: app, witness, integrityKey, tokenKey, locked: false, readSourceLease: () => readSourceLease(),
+});
 const scope = '00000000-0000-4000-8000-000000000001';
 const other = '00000000-0000-4000-8000-000000000002';
 const input = { actorId: 'owner', workspaceId: 'workspace', locationId: 'shop', scopeId: scope, sourceId: 'source' };
@@ -131,25 +135,34 @@ async function setup() {
       title text default 'Fixture', is_active boolean default true, campaign_local_settings jsonb default '{}',
       available_after_hours integer default 0, availability_duration_days integer default 20);
     create table prizes(id text primary key,campaign_id text not null references campaigns,label text,remaining_quantity integer);
-    create table campaign_events(id text primary key,campaign_id text,lead_id text,event_type text,metadata jsonb,created_at timestamptz);
-    create table leads(id text primary key,campaign_id text not null references campaigns,email text not null,created_at timestamptz not null,status text,redeemed_at timestamptz,
+    create table campaign_events(id text primary key,campaign_id text references campaigns on delete cascade,lead_id text,event_type text,metadata jsonb,created_at timestamptz);
+    create table leads(id text primary key,campaign_id text not null references campaigns on delete cascade,email text not null,created_at timestamptz not null,status text,redeemed_at timestamptz,
       first_name text, prize_id text, contact_pending boolean default false, contact_visit_id uuid,
       prize_label_snapshot text, phone text, marketing_consent boolean, consent_timestamp timestamptz,
-      action_confirmed boolean, redemption_code text, reward_available_at timestamptz, reward_expires_at timestamptz);
-    create table archived_leads(id text primary key);
+      action_confirmed boolean, redemption_code text, reward_available_at timestamptz, reward_expires_at timestamptz,
+      purchase_verified boolean not null default false);
+    create schema auth;
+    create function auth.role() returns text language sql stable as 'select current_user::text';
+    create table cashier_redemption_audits(id text, merchant_id text, campaign_id text, lead_id text,
+      redemption_code text, operator_user_id text, status text, purchase_verified boolean,
+      idempotency_key text, reason text, created_at timestamptz);
+    create table reward_email_deliveries(id text, lead_id text, campaign_id text, sent_at timestamptz);
     create table preview_participations(id text primary key);
     create table draw_sessions(id text primary key,campaign_id text,lead_id text,status text,prize_id text,
       expires_at timestamptz default (now()+interval '1 hour'),completed_at timestamptz,visit_id uuid);
     create table loyalty_presentations_1062(id uuid primary key);
     grant select,update on leads,campaigns to service_role;
-    grant select on merchants,archived_leads,preview_participations to service_role;
+    grant select on merchants,preview_participations to service_role;
   `);
   for (const migration of [
+    '20260831_personal_data_lifecycle',
     '20261219170000_customer_scope_foundation_1022','20261220170000_crm_contacts_1033',
     '20261220180000_crm_consent_1033','20261220190000_crm_erasure_journal_1038',
     '20261221000000_contacts_list_1044',
-    '20261221130000_loyalty_identity_1049','20261225150000_loyalty_identity_restriction_1066',
+    '20261221130000_loyalty_identity_1049','20261223170000_loyalty_identity_contact_1058',
+    '20261225150000_loyalty_identity_restriction_1066',
   ]) await apply(migration);
+  await sql('grant select on archived_leads to service_role');
   await sql(`
     insert into merchant_workspaces values ('workspace'),('other');
     insert into merchants values ('shop','workspace','active'),('sister','workspace','active'),('foreign','other','active');
@@ -320,15 +333,37 @@ async function race(write, operation) {
 
 try {
   await setup();
+  await apply('20261229200000_crm_contacts_service_grants_1033');
+  assert.equal((await rollout()).grants_service_contacts_1033_conformes, true);
+  await apply('20261231120000_crm_source_recovery_1098');
+  const checkCandidate = await fixture('scripts/check-crm-source-recovery-1098.sql');
+  const rollbackCandidate = await fixture('supabase/rollback/20261231120000_crm_source_recovery_1098.sql');
+  assert.deepEqual((await sql(checkCandidate)).rows[0], {
+    candidate_present: true, archive_present: true, archived_events_present: true,
+    lifecycle_present: true, campaign_delete_present: true, source_guards: '6',
+    browser_schema_access: false, service_can_stage: false, service_can_access_journal: false,
+    service_can_check_segment: true, anon_can_delete_campaign: false,
+  });
+  await sql(rollbackCandidate);
+  assert.equal((await sql(checkCandidate)).rows[0].candidate_present, false);
+  await apply('20261231120000_crm_source_recovery_1098');
+  readSourceLease = await prepareSourceOperations(admin);
+  const rollbackAttempt = await admin.connect();
+  try {
+    await assert.rejects(rollbackAttempt.query(rollbackCandidate), /preserve the journal/);
+  } finally {
+    await rollbackAttempt.query('rollback');
+    rollbackAttempt.release();
+  }
   const { rows: [sourceCatalogue] } = await sql(await fixture('scripts/audit-crm-source-recovery-1098.sql'));
   assert.equal(sourceCatalogue.leads_present, true);
   assert.equal(sourceCatalogue.archives_present, true);
   assert.equal(sourceCatalogue.archive_id_is_primary_key, true);
   assert.equal(sourceCatalogue.projection_journal_present, true);
-  assert.equal(sourceCatalogue.purge_present, false);
-  assert.equal(sourceCatalogue.campaign_delete_cascades_to_leads, false);
+  assert.equal(sourceCatalogue.purge_present, true);
+  assert.equal(sourceCatalogue.campaign_delete_cascades_to_leads, true);
   assert.ok(sourceCatalogue.inbound_foreign_keys.some(key =>
-    key.label === 'campaigns' && key.referencing_table === 'leads' && key.on_delete === 'no_action'));
+    key.label === 'campaigns' && key.referencing_table === 'leads' && key.on_delete === 'cascade'));
   const before = (await sql(factQuery)).rows;
   assert.equal((await bridge.process(input)).state, 'hold_unauthorized');
   await sql("insert into merchant_membership_locations values ('member','sister')");
@@ -427,7 +462,9 @@ try {
   await postgresTool('pg_restore', ['--exit-on-error', '--dbname', restoreName, backup], restoreName);
   restored = new pg.Pool({ ...options, database: restoreName });
   restoredApp = new pg.Pool({ ...options, database: restoreName, options: '-c role=service_role' });
-  const restoredBridge = createPostgresHistoryBridge({ pool: restoredApp, witness, integrityKey, tokenKey, locked: false });
+  const restoredBridge = createPostgresHistoryBridge({
+    pool: restoredApp, witness, integrityKey, tokenKey, locked: false, readSourceLease,
+  });
   assert.equal((await restoredBridge.process(input)).state, 'hold_recovery');
   assert.equal((await restoredBridge.reconcile(input)).state, 'hold_recovery');
   const primary = createPostgresErasureJournal({ query: restoredApp.query.bind(restoredApp) });
@@ -442,6 +479,7 @@ try {
   await testSourceRecoveryFixture({
     admin, app, restored, restoredApp, checkpoint: sourceCheckpoint, witnessFile: sourceWitness,
   });
+  await testSourceOperations({ admin, app, restored, restoredApp, initial: await readSourceLease() });
   console.log('PostgreSQL: source filtering, historical availability and recovery leases verified on synthetic rows.');
   console.log('PostgreSQL: authorization, concurrency, rollback, restore, collision and erasure checks passed.');
 } finally {

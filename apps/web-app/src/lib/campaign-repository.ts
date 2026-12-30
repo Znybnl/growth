@@ -2410,61 +2410,22 @@ export async function toggleCampaignForMerchantInSupabase(
   if (error) throw new Error(error.message || "Campagne introuvable");
 }
 
-export async function deleteCampaignInSupabase(id: string) {
-  const supabase = getSupabaseAdmin();
-
-  const { count } = await supabase
-    .from("leads")
-    .select("id", { count: "exact", head: true })
-    .eq("campaign_id", id);
-  if ((count ?? 0) > 0) {
+export async function deleteCampaignInSupabase(id: string, merchantId?: string) {
+  const { data, error } = await getSupabaseAdmin().rpc("delete_empty_campaign_1098", {
+    p_campaign_id: id,
+    p_merchant_id: merchantId ?? null,
+  });
+  if (error) throw new Error("Suppression de la campagne indisponible.");
+  if (data === "has_history") {
     throw new Error("Cette animation possède des participations ou des gains. Désactivez-la plutôt que de la supprimer.");
   }
-
-  await supabase.from("campaign_events").delete().eq("campaign_id", id);
-  await supabase.from("leads").delete().eq("campaign_id", id);
-  await supabase.from("campaign_actions").delete().eq("campaign_id", id);
-  await supabase.from("prizes").delete().eq("campaign_id", id);
-
-  const { error } = await supabase.from("campaigns").delete().eq("id", id);
-  if (error) throw new Error("Campagne introuvable");
+  if (data === "missing" && merchantId === undefined) return;
+  if (data !== "deleted") throw new Error("Campagne introuvable");
 }
 
 export async function deleteCampaignForMerchantInSupabase(id: string, merchantId: string) {
-  const supabase = getSupabaseAdmin();
-  const { data: campaign, error: campaignError } = await supabase
-    .from("campaigns")
-    .select("id")
-    .eq("id", id)
-    .eq("merchant_id", merchantId)
-    .maybeSingle();
-
-  if (campaignError || !campaign) {
-    throw new Error("Campagne introuvable");
-  }
-
-  const { count } = await supabase
-    .from("leads")
-    .select("id", { count: "exact", head: true })
-    .eq("campaign_id", id);
-  if ((count ?? 0) > 0) {
-    throw new Error("Cette animation possède des participations ou des gains. Désactivez-la plutôt que de la supprimer.");
-  }
-
-  await supabase.from("campaign_events").delete().eq("campaign_id", id);
-  await supabase.from("leads").delete().eq("campaign_id", id);
-  await supabase.from("campaign_actions").delete().eq("campaign_id", id);
-  await supabase.from("prizes").delete().eq("campaign_id", id);
-
-  const { error } = await supabase
-    .from("campaigns")
-    .delete()
-    .eq("id", id)
-    .eq("merchant_id", merchantId);
-
-  if (error) throw new Error("Campagne introuvable");
+  return deleteCampaignInSupabase(id, merchantId);
 }
-
 export async function recordEventInSupabase(
   campaignId: string,
   eventType: CampaignEvent["eventType"],

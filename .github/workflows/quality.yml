@@ -202,7 +202,7 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_LOYALTY_CI: "true"
-      - name: Test CRM grants, game and contact RPCs, source filtering and PostgreSQL restore
+      - name: Test CRM grants, game and contact RPCs, transactional source erasure and PostgreSQL restore
         run: |
           createdb okado_crm_history_ci
           PGDATABASE=okado_crm_history_ci npm run test:crm-history-bridge-postgres -w @okado/web-app
