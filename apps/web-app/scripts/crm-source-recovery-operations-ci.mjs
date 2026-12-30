@@ -111,8 +111,13 @@ export async function testSourceOperations({ admin, app, restored, restoredApp, 
   await suspension;
   assert.equal(await readGate(app, initial), 'unavailable');
 
+  const { rows: [newSource] } = await admin.query(`
+    insert into leads(id,campaign_id,email,created_at,status)
+    values ('source-after-backup','source-operations','later@example.test',now(),'lost')
+    returning ${schema}.source_key(id,created_at) as key
+  `);
   const receipt = randomUUID();
-  const intent = [receipt, initial.generation, initial.revision, initial.receipt, [archive.key, erased.key]];
+  const intent = [receipt, initial.generation, initial.revision, initial.receipt, [archive.key, erased.key, newSource.key]];
   await assert.rejects(transaction(admin, async writer => {
     await writer.query(stageSql, intent);
     // An individually valid deletion still rolls back with an incomplete batch.
@@ -120,16 +125,21 @@ export async function testSourceOperations({ admin, app, restored, restoredApp, 
   }), /did not match intent/);
   assert.equal((await admin.query("select 1 from leads where id='source-erased'")).rowCount, 1);
 
-  const erase = async (pool, observePending) => transaction(pool, async writer => {
+  const erase = async (pool, recovery = false) => transaction(pool, async writer => {
     assert.equal((await writer.query(stageSql, intent)).rows[0].staged, true);
-    await writer.query("delete from leads where id='source-erased'");
+    if (recovery) {
+      const { rows: [absent] } = await writer.query(`select ${schema}.confirm_restored_absence($1) as n`, [receipt]);
+      assert.equal(absent.n, '1');
+    }
+    await writer.query("delete from leads where id in ('source-erased','source-after-backup')");
     await purge(writer);
-    if (observePending) {
+    if (!recovery) {
       assert.equal((await admin.query("select 1 from leads where id='source-erased'")).rowCount, 1);
       assert.equal(await readGate(app, initial), 'unavailable');
     }
   });
-  await erase(admin, true);
+  await erase(admin);
+  assert.equal((await admin.query(`select writer from ${schema}.operation where id=$1`, [receipt])).rows[0].writer, null);
   assert.equal((await admin.query(stageSql, intent)).rows[0].staged, false);
   assert.equal((await app.query(`select ${schema}.source_erased($1) as erased`, [retained.key])).rows[0].erased, false);
   assert.equal((await admin.query("select 1 from archived_leads where id='source-archive'")).rowCount, 0);
@@ -143,7 +153,8 @@ export async function testSourceOperations({ admin, app, restored, restoredApp, 
   assert.equal((await restoredApp.query("select 1 from leads where id='source-erased'")).rowCount, 1);
 
   await restored.query(`update ${schema}.checkpoint set suspended=true`);
-  await erase(restored, false);
+  await erase(restored, true);
+  assert.equal((await restoredApp.query(`select ${schema}.source_erased($1) as erased`, [newSource.key])).rows[0].erased, true);
   const recovered = { ...current, generation: randomUUID(), receipt: randomUUID(), expiresAt: deadline() };
   await restored.query(`update ${schema}.checkpoint set generation=$1, receipt=$2, suspended=false`, [recovered.generation, recovered.receipt]);
   assert.equal(await readGate(restoredApp, current), 'unavailable');

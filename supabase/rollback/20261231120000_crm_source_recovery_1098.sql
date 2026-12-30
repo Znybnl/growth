@@ -23,6 +23,7 @@ drop trigger crm_guard_archive_truncate on public.archived_leads;
 drop trigger verify_erasure on crm_source_recovery.operation;
 drop function crm_source_recovery.guard_source();
 drop function crm_source_recovery.verify_erasure();
+drop function crm_source_recovery.confirm_restored_absence(uuid);
 drop function crm_source_recovery.stage_erasure(uuid, uuid, bigint, uuid, text[]);
 drop function crm_source_recovery.lock_segment(text, text, uuid, bigint, uuid, timestamptz);
 drop function crm_source_recovery.segment_state(text, text, uuid, bigint, uuid, timestamptz);

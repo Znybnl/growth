@@ -341,7 +341,8 @@ try {
   assert.deepEqual((await sql(checkCandidate)).rows[0], {
     candidate_present: true, archive_present: true, archived_events_present: true,
     lifecycle_present: true, campaign_delete_present: true, source_guards: '6',
-    browser_schema_access: false, service_can_stage: false, service_can_access_journal: false,
+    browser_schema_access: false, service_can_stage: false, service_can_confirm_absence: false,
+    service_can_access_journal: false,
     service_can_check_segment: true, anon_can_delete_campaign: false,
   });
   await sql(rollbackCandidate);

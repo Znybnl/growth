@@ -29,7 +29,7 @@ create table crm_source_recovery.operation (
   generation uuid not null,
   previous_receipt uuid not null,
   expected_count integer not null check (expected_count > 0),
-  writer xid8 not null unique
+  writer xid8 unique
 );
 create table crm_source_recovery.erasure (
   source_token text primary key check (source_token ~ '^[0-9a-f]{64}$'),
@@ -137,11 +137,40 @@ begin
     select count(*) from crm_source_recovery.erasure
     where operation_id = new.id and observed
   ) then raise exception 'Source erasure did not match intent'; end if;
+  -- Transaction IDs belong to one PostgreSQL cluster and may repeat after a
+  -- logical restore. A committed operation never retains a write permit.
+  update crm_source_recovery.operation set writer = null where id = new.id;
   return null;
 end
 $$;
 create constraint trigger verify_erasure after insert on crm_source_recovery.operation
   deferrable initially deferred for each row execute function crm_source_recovery.verify_erasure();
+
+-- Owner only, during isolated recovery and only for an externally confirmed
+-- result. A backup can predate the creation of a source subsequently erased.
+create function crm_source_recovery.confirm_restored_absence(p_operation uuid)
+returns bigint language plpgsql set search_path = pg_catalog as $$
+declare
+  v_count bigint;
+begin
+  if not exists (
+    select 1 from crm_source_recovery.operation o
+    join crm_source_recovery.checkpoint c on c.singleton and c.suspended and c.receipt = o.id
+    where o.id = p_operation and o.writer = pg_current_xact_id_if_assigned()
+  ) then raise exception 'Source erasure replay is not staged'; end if;
+  lock table public.leads, public.archived_leads in share row exclusive mode;
+  with present as materialized (
+    select crm_source_recovery.source_key(id, created_at) as token from public.leads
+    union all
+    select crm_source_recovery.source_key(id, original_created_at) from public.archived_leads
+  )
+  update crm_source_recovery.erasure e set observed = true
+    where e.operation_id = p_operation and not e.observed
+      and not exists (select 1 from present p where p.token = e.source_token);
+  get diagnostics v_count = row_count;
+  return v_count;
+end
+$$;
 
 create function crm_source_recovery.guard_source()
 returns trigger language plpgsql security definer set search_path = pg_catalog as $$
@@ -181,6 +210,7 @@ begin
 
   update crm_source_recovery.erasure e set observed = true
     from crm_source_recovery.operation o
+    join crm_source_recovery.checkpoint c on c.singleton and c.suspended and c.receipt = o.id
     where o.writer = pg_current_xact_id()
       and e.operation_id = o.id and e.source_token = v_token;
   if not found then raise exception 'Source erasure requires a staged intent'; end if;

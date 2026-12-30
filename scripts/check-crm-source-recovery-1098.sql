@@ -11,6 +11,8 @@ select to_regclass('crm_source_recovery.checkpoint') is not null as candidate_pr
   pg_catalog.has_schema_privilege('authenticated', to_regnamespace('crm_source_recovery'), 'usage') as browser_schema_access,
   pg_catalog.has_function_privilege('service_role',
     to_regprocedure('crm_source_recovery.stage_erasure(uuid,uuid,bigint,uuid,text[])'), 'execute') as service_can_stage,
+  pg_catalog.has_function_privilege('service_role',
+    to_regprocedure('crm_source_recovery.confirm_restored_absence(uuid)'), 'execute') as service_can_confirm_absence,
   pg_catalog.has_table_privilege('service_role',
     to_regclass('crm_source_recovery.erasure'), 'select,insert,update,delete,truncate,references,trigger') as service_can_access_journal,
   pg_catalog.has_function_privilege('service_role',
