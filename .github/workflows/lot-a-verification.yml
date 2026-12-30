@@ -1,0 +1,55 @@
+name: Verification locale deleguee du lot A
+
+on:
+  push:
+    branches: [codex/lot-a-verification]
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: SaaS (${{ matrix.label }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: CSV
+            revision: 11f853d580d2c228ede077a090471f47dc28eb4d
+            tests: npm run test:contacts -w @okado/web-app && npm run test:affiliates -w @okado/web-app
+          - label: Retraits
+            revision: 5285a072b9806b0983ca76913d636dda6c175029
+            tests: npm run test:metrics -w @okado/web-app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.revision }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint:web
+      - run: ${{ matrix.tests }}
+      - run: npm run build -w @okado/web-app -- --webpack
+
+  browser:
+    name: Captures des retraits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5285a072b9806b0983ca76913d636dda6c175029
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:visual-1280 -w @okado/web-app -- results-prize-redemption.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lot-a-retrait-captures
+          path: apps/web-app/test-results
