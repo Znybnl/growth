@@ -14,12 +14,12 @@ Windows local, Next.js en mode développement Webpack, Chromium sans interface �
 | Carte cliente mobile, progression visible | 1971 / 2314 / 2364 | 2269 / 2390 / 2583 | 20 |
 | Statistiques sans programme, premier octet | 135 / 146 / 156 | 121 / 135 / 146 | 20 |
 | Statistiques sans programme, contenu visible | 2081 / 2198 / 2389 | 285 / 320 / 330 | 20 |
-| Statistiques avec activité, premier octet | 67 / 133 / 141 | 38 / 44 / 48 | 20 |
-| Statistiques avec activité, indicateur visible | 1084 / 1907 / 2140 | 1050 / 1068 / 1077 | 20 |
+| Statistiques avec activité, premier octet | 42 / 46 / 54 | 49 / 56 / 88 | 20 |
+| Statistiques avec activité, indicateur visible | 1012 / 1088 / 1448 | 976 / 1010 / 1655 | 20 |
 
 Ces chiffres ne démontrent ni une amélioration statistiquement significative, ni les objectifs en production. Ils ne mesurent pas la navigation interne ou les autres scénarios. La réponse API est simulée et ne représente pas les latences réseau, les contrôles d'habilitation ni la charge d'une base réelle.
 
-Pour le cas sans programme, l'avant détecte le premier indicateur que l'ancienne interface affichait malgré l'absence de programme ; l'après détecte l'invitation à créer. Les contenus ne sont donc pas équivalents. Pour le cas avec activité, la réponse simulée contient 18 tampons et 7 clients actifs. Ces séries ont été réalisées alors que la charge de la machine variait : elles servent au diagnostic, pas à une estimation fiable du gain.
+Pour le cas sans programme, l'avant détecte le premier indicateur que l'ancienne interface affichait malgré l'absence de programme ; l'après détecte l'invitation à créer. Les contenus ne sont donc pas équivalents. Pour le cas avec activité, la réponse simulée contient 18 tampons, 7 clients actifs et dix points de graphique ; le délai mesuré est celui du premier indicateur, pas du graphique. Ces séries ont été réalisées alors que la charge de la machine variait : elles servent au diagnostic, pas à une estimation fiable du gain.
 
 La carte cliente est mesurée séparément avec `node scripts/measure-loyalty-card-d2.mjs` : route cliente réelle, scope et contrôles fournisseur simulés localement, identité et projection interceptées, délai artificiel de 100 ms pour la réponse de carte et viewport 390 × 844. Le temps de progression inclut la détection par Playwright, pas uniquement le rendu navigateur. Chaque série utilise un seul serveur de développement à la fois. Les réponses affichent un programme et un tampon fictifs. Le p75 dépasse deux secondes dans les deux séries ; il ne valide pas l'objectif. Une première série avant, dans une charge machine différente, donnait 946 ms de p75 : cette dispersion impose de répéter sur un environnement et une charge contrôlés.
 
