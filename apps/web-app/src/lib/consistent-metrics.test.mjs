@@ -155,7 +155,7 @@ test("#1121 deux sessions PostgreSQL sérialisent retrait et réinitialisation",
     ]);
     assert.equal((await first.query("select count(*)::int as count from cashier_redemption_audits where lead_id='free'")).rows[0].count, 1);
     const [overview] = (await first.query("select * from public.get_merchant_campaign_overview('m')")).rows;
-    assert.equal(Number(overview.metrics.redeemed_count), 1);
+    assert.equal(Number(overview.redeemed_count), 1);
   } finally {
     await first.query("rollback").catch(() => {});
     await first.end();
