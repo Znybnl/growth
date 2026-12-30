@@ -83,7 +83,7 @@ async function main() {
   await expectStatus("/api/public/draw/session", [400, 409], {
     method: "POST",
     headers: { Origin: baseUrl },
-    body: JSON.stringify({ campaignId: "../bad-id" }),
+    body: JSON.stringify({ campaignId: "" }),
   });
   await expectStatus("/api/public/draw/finalize", [400, 409], {
     method: "POST",

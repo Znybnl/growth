@@ -1,6 +1,6 @@
 # Lot A — Retraits et contrôle de l’achat
 
-Suivi de la [PR #1124](https://github.com/Znybnl/growth/pull/1124) et de l’[#1121](https://github.com/Znybnl/growth/issues/1121).
+Suivi de la [PR #1124](https://github.com/Znybnl/growth/pull/1124) et de l’[issue #1121](https://github.com/Znybnl/growth/issues/1121).
 
 ## Migration de production
 
