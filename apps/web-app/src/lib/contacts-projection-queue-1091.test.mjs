@@ -51,3 +51,85 @@ test('capture inactive par défaut, sans données personnelles et retour arrièr
     assert.ok(Object.values((await db.query(pre)).rows[0]).every(Boolean));
   } finally { await db.close(); }
 });
+
+test('manual CRM projection updates mixed groups and removes stale address sources',async()=>{
+  const db=new PGlite();const file=path=>readFile(new URL(`../../../../${path}`,import.meta.url),'utf8');
+  try {
+    await db.exec(await file('apps/web-app/src/lib/fixtures/contacts-history-1091-synthetic.sql'));
+    const metrics=await file('supabase/migrations/20261211120000_pre_game_contacts_and_visits_981.sql');
+    await db.exec(metrics.match(/create or replace view public\.campaign_participations[\s\S]*?grant select on public\.campaign_participations to service_role;/i)[0]);
+    const history=await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql');
+    await db.exec(history.match(/create function public\.contacts_history_email_1091\(p_value text\)[\s\S]*?end \$body\$;/i)[0]);
+    await db.exec('create function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select false $$; create function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');
+    for(const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql','20261229230000_contacts_projection_lead_ingest_1091.sql','20261229290000_contacts_projection_crm_queue_1091.sql']) await db.exec(await file(`supabase/migrations/${migration}`));
+    const scope='00000000-0000-4000-8000-000000000103',c='00000000-0000-4000-8000-000000000101',p='00000000-0000-4000-8000-000000000102';
+    await db.query("insert into customer_scopes values ($1,'wa','active')",[scope]);
+    await db.query("insert into customer_scope_locations values ($1,'wa','site-a','2020-01-01',null)",[scope]);
+    const initial='00000000-0000-4000-8000-000000000106';
+    await db.query("insert into crm_contacts(id,workspace_id,scope_id,source,created_at) values ($1,'wa',$2,'manual',now())",[initial,scope]);
+    await db.exec("update contacts_projection_capture_1091 set enabled=true; select public.contacts_projection_seed_leads_1091('site-a',null,100)");
+    const seeded=(await db.query("select public.contacts_projection_seed_manual_1091('site-a',null,100) r")).rows[0].r;
+    assert.equal(seeded.status,'seeded');assert.equal(seeded.count,1);
+    const rev=(await db.query('select revision::int r from contacts_projection_crm_pending_1091')).rows[0].r;
+    await db.query("select public.contacts_projection_seed_manual_1091('site-a',null,100)");
+    assert.equal((await db.query('select revision::int r from contacts_projection_crm_pending_1091')).rows[0].r,rev,'replayed initialization must not replace an event revision');
+    assert.equal((await db.query('select public.contacts_projection_ingest_manual_1091() r')).rows[0].r,'processed');
+    await db.query('delete from crm_contacts where id=$1',[initial]);
+    assert.equal((await db.query('select public.contacts_projection_ingest_manual_1091() r')).rows[0].r,'processed');
+    for(let i=0;i<4;i++)assert.equal((await db.query('select public.contacts_projection_ingest_lead_1091() r')).rows[0].r,'processed');
+    await db.query("insert into crm_contacts(id,workspace_id,scope_id,source,created_at) values ($1,'wa',$2,'manual',now())",[c,scope]);
+    await db.query("insert into crm_contact_points(id,workspace_id,scope_id,contact_id,kind,value) values($1,'wa',$2,$3,'email','person@example.test')",[p,scope,c]);
+    const ingest=async()=>(await db.query('select public.contacts_projection_ingest_manual_1091() r')).rows[0].r;
+    assert.equal(await ingest(),'processed');assert.equal(await ingest(),'idle');
+    const counts=async()=>(await db.query("select group_key,source_count::int n,participation_count::int plays from contacts_projection_groups_1091 where group_key in ('email:person@example.test','email:changed@example.test') order by group_key")).rows;
+    assert.deepEqual(await counts(),[{group_key:'email:person@example.test',n:3,plays:2}]);
+    await db.query("update crm_contact_points set value='changed@example.test' where id=$1",[p]);assert.equal(await ingest(),'processed');
+    assert.deepEqual(await counts(),[{group_key:'email:changed@example.test',n:1,plays:0},{group_key:'email:person@example.test',n:2,plays:2}]);
+    const otherScope='00000000-0000-4000-8000-000000000104',otherContact='00000000-0000-4000-8000-000000000105';
+    await db.query("insert into customer_scopes values ($1,'wb','active')",[otherScope]);
+    await db.query("insert into customer_scope_locations values ($1,'wb','site-b','2020-01-01',null)",[otherScope]);
+    await db.query("insert into crm_contacts(id,workspace_id,scope_id,source,created_at) values ($1,'wb',$2,'manual',now())",[otherContact,otherScope]);
+    assert.equal(await ingest(),'processed');
+    assert.equal((await db.query("select count(*)::int n from contacts_projection_sources_1091 where source_kind='crm' and source_parent_id=$1 and location_id='site-a'",[otherContact])).rows[0].n,0);
+    await db.exec("create or replace function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select $1='00000000-0000-4000-8000-000000000101'::uuid $$");
+    await db.query('update crm_contacts set created_at=created_at where id=$1',[c]);assert.equal(await ingest(),'processed');
+    assert.deepEqual(await counts(),[{group_key:'email:person@example.test',n:2,plays:2}],'bridge-linked source cannot survive in the projection');
+    await db.exec('create or replace function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');
+    await db.query('delete from crm_contact_points where id=$1',[p]);await db.query('delete from crm_contacts where id=$1',[c]);assert.equal(await ingest(),'processed');
+    assert.deepEqual(await counts(),[{group_key:'email:person@example.test',n:2,plays:2}]);
+  } finally {await db.close();}
+});
+
+test('CRM change capture queues identifiers only, keeps revisions and refuses unsafe rollback',async()=>{
+  const db=new PGlite();
+  const file=path=>readFile(new URL(`../../../../${path}`,import.meta.url),'utf8');
+  try {
+    await db.exec(await file('apps/web-app/src/lib/fixtures/contacts-history-1091-synthetic.sql'));
+    const metrics=await file('supabase/migrations/20261211120000_pre_game_contacts_and_visits_981.sql');
+    await db.exec(metrics.match(/create or replace view public\.campaign_participations[\s\S]*?grant select on public\.campaign_participations to service_role;/i)[0]);
+    const history=await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql');
+    await db.exec(history.match(/create function public\.contacts_history_email_1091\(p_value text\)[\s\S]*?end \$body\$;/i)[0]);
+    await db.exec('create function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select false $$; create function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');
+    await db.exec(await file('supabase/migrations/20261229210000_contacts_projection_queue_1091.sql'));
+    await db.exec(await file('supabase/migrations/20261229220000_contacts_projection_storage_1091.sql'));
+    await db.exec(await file('supabase/migrations/20261229230000_contacts_projection_lead_ingest_1091.sql'));
+    await db.exec(await file('supabase/migrations/20261229290000_contacts_projection_crm_queue_1091.sql'));
+    const c='00000000-0000-4000-8000-000000000101',p='00000000-0000-4000-8000-000000000102',scope='00000000-0000-4000-8000-000000000103';
+    await db.query("insert into crm_contacts(id,workspace_id,scope_id,source,created_at) values ($1,'wa',$2,'manual',now())",[c,scope]);
+    assert.equal((await db.query('select count(*)::int n from contacts_projection_crm_pending_1091')).rows[0].n,0);
+    await db.exec('update contacts_projection_capture_1091 set enabled=true');
+    await db.query("insert into crm_contact_points(id,workspace_id,scope_id,contact_id,kind,value) values($1,'wa',$2,$3,'email','fixture@example.test')",[p,scope,c]);
+    const first=(await db.query('select revision::int r from contacts_projection_crm_pending_1091')).rows[0].r;
+    await db.query("update crm_contact_points set value='changed@example.test' where id=$1",[p]);
+    assert.ok((await db.query('select revision::int r from contacts_projection_crm_pending_1091')).rows[0].r>first);
+    await db.query('delete from crm_contact_points where id=$1',[p]);
+    await db.query('delete from crm_contacts where id=$1',[c]);
+    const cols=(await db.query("select column_name from information_schema.columns where table_schema='public' and table_name='contacts_projection_crm_pending_1091'")).rows.map(r=>r.column_name).sort();
+    assert.deepEqual(cols,['contact_id','queued_at','revision']);
+    await db.exec('set role service_role');await assert.rejects(()=>db.query('select * from public.contacts_projection_crm_pending_1091'),{code:'42501'});await db.exec('reset role');
+    const rollback=await file('supabase/rollback/20261229290000_contacts_projection_crm_queue_1091.sql');
+    await assert.rejects(()=>db.exec(rollback),/Stop capture and reconcile CRM/);await db.exec('rollback');
+    await db.exec('update contacts_projection_capture_1091 set enabled=false; delete from contacts_projection_crm_pending_1091');
+    await db.exec(rollback);
+  } finally {await db.close();}
+});

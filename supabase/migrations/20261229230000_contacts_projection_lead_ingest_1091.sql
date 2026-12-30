@@ -30,15 +30,10 @@ begin
   return jsonb_build_object('status','seeded','count',count_rows,'cursor',coalesce(last_id,p_after));
 end $$;
 
--- Recompute only one affected group, from currently existing game facts.
--- CRM participation is deliberately rejected until its own contract is wired.
+-- Recompute one group from authoritative game and admissible manual CRM facts.
 create function public.contacts_projection_refresh_lead_group_1091(p_workspace text,p_location text,p_group text)
 returns void language plpgsql security definer set search_path=pg_catalog,public as $$
 begin
-  if exists(select 1 from public.contacts_projection_sources_1091 s
-    where s.workspace_id=p_workspace and s.location_id=p_location and s.group_key=p_group and s.source_kind<>'lead') then
-    raise exception 'Mixed projection group is not implemented';
-  end if;
   delete from public.contacts_projection_groups_1091 where workspace_id=p_workspace and location_id=p_location and group_key=p_group;
   with visible as materialized (
     select s.source_id,s.source_at,s.first_name,s.email,l.campaign_id,l.prize_id
@@ -47,6 +42,20 @@ begin
     join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
     where s.workspace_id=p_workspace and s.location_id=p_location and s.group_key=p_group and s.source_kind='lead'
       and not exists(select 1 from public.archived_leads a where a.id=l.id)
+    union all
+    select s.source_id,s.source_at,s.first_name,s.email,null::text as campaign_id,null::text as prize_id
+    from public.contacts_projection_sources_1091 s
+    join public.crm_contacts c on c.id::text=s.source_parent_id and c.workspace_id=s.workspace_id and c.source='manual'
+    join public.customer_scopes sc on sc.id=c.scope_id and sc.workspace_id=c.workspace_id and sc.status='active'
+    join public.customer_scope_locations sl on sl.scope_id=sc.id and sl.workspace_id=sc.workspace_id
+      and sl.location_id=s.location_id and sl.valid_from<=now() and (sl.valid_until is null or sl.valid_until>now())
+    left join public.crm_contact_points cp on cp.contact_id=c.id and cp.workspace_id=c.workspace_id and cp.scope_id=c.scope_id
+      and cp.kind='email' and s.source_id=c.id::text||':'||cp.id::text
+    where s.workspace_id=p_workspace and s.location_id=p_location and s.group_key=p_group and s.source_kind='crm'
+      and not public.contacts_history_is_projection_1091(c.id)
+      and (cp.id is not null or (s.source_id=c.id::text||':none' and not exists(
+        select 1 from public.crm_contact_points anycp where anycp.contact_id=c.id and anycp.workspace_id=c.workspace_id
+          and anycp.scope_id=c.scope_id and anycp.kind='email')))
   ), play_keys as materialized (
     select campaign_id,'lead:'||source_id as participation_id from visible
     union

@@ -13,6 +13,7 @@ test('real event and archive capture queues only source references and remains p
     const history=await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql');
     const normalize=history.match(/create function public\.contacts_history_email_1091\(p_value text\)[\s\S]*?end \$body\$;/i)?.[0];assert.ok(normalize);await db.exec(normalize);
     await db.exec('create function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select false $$');
+    await db.exec('create function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');
     for (const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql',
       '20261229230000_contacts_projection_lead_ingest_1091.sql'])
       await db.exec(await file(`supabase/migrations/${migration}`));

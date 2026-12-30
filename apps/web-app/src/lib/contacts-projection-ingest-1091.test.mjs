@@ -19,6 +19,7 @@ test('real lead ingestion remains private, resumable and blocked without erasure
     assert.ok(normalization);await db.exec(normalization);
     // Explicit isolated adapter: not a production proof of erasure coverage.
     await db.exec('create function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select true $$');
+    await db.exec('create function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');
     await db.exec(await file('supabase/migrations/20261229210000_contacts_projection_queue_1091.sql'));
     await db.exec(await file('supabase/migrations/20261229220000_contacts_projection_storage_1091.sql'));
     await db.exec(await file('supabase/migrations/20261229230000_contacts_projection_lead_ingest_1091.sql'));
@@ -93,10 +94,10 @@ test('real lead ingestion remains private, resumable and blocked without erasure
     await db.exec(await file('supabase/rollback/20261229240000_contacts_projection_reader_1091.sql'));
     await db.exec("update contacts_projection_capture_1091 set enabled=true; update leads set first_name='Prénom modifié' where id='a1'");
     await db.exec("insert into contacts_projection_sources_1091(workspace_id,location_id,source_kind,source_id,group_key,source_revision,source_at) select workspace_id,location_id,'crm','synthetic-crm',group_key,1,source_at from contacts_projection_sources_1091 where source_id='a1'");
-    await assert.rejects(()=>ingest(),/Mixed projection group is not implemented/);
-    assert.equal((await db.query('select count(*)::int n from contacts_projection_pending_1091')).rows[0].n,1);
+    assert.equal(await ingest(),'processed');
+    assert.equal((await groups()).rows[0].n,2,'unknown CRM projection is not counted');
     await db.exec("delete from contacts_projection_sources_1091 where source_id='synthetic-crm'");
-    assert.equal(await ingest(),'processed');assert.equal((await sources()).rows[0].first_name,'Prénom modifié');
+    assert.equal((await sources()).rows[0].first_name,'Prénom modifié');
     await db.exec("update leads set campaign_id='game-b' where id='a1'");
     assert.equal(await ingest(),'processed');assert.equal(await ingest(),'processed');
     const moved=(await db.query("select workspace_id,location_id,source_parent_id from contacts_projection_sources_1091 where source_id='a1'")).rows;
@@ -121,6 +122,7 @@ test('benchmark bulk fixture uses the real indexed reader with a synthetic readi
     const normalize=history.match(/create function public\.contacts_history_email_1091\(p_value text\)[\s\S]*?end \$body\$;/i)?.[0];
     assert.ok(normalize);await db.exec(normalize);
     await db.exec('create function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select false $$');
+    await db.exec('create function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');
     for (const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql',
       '20261229230000_contacts_projection_lead_ingest_1091.sql','20261229240000_contacts_projection_reader_1091.sql',
       '20261229260000_contacts_projection_wake_1091.sql'])
@@ -161,6 +163,7 @@ test('bounded production-table wake checkpoints initialization and resumes after
     const normalize=history.match(/create function public\.contacts_history_email_1091\(p_value text\)[\s\S]*?end \$body\$;/i)?.[0];
     assert.ok(normalize);await db.exec(normalize);
     await db.exec('create function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select true $$');
+    await db.exec('create function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');
     for (const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql',
       '20261229230000_contacts_projection_lead_ingest_1091.sql','20261229240000_contacts_projection_reader_1091.sql',
       '20261229260000_contacts_projection_wake_1091.sql'])
