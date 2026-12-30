@@ -2,9 +2,10 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, Gift, Info, MapPin, Pencil, Plus, ScanLine } from "lucide-react";
+import { ArrowRight, Check, Gift, Info, MapPin, Pencil, Plus, ScanLine } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PageHeader, SectionCard } from "@/components/ui/workspace";
 import { parseLoyaltyProgram, type LoyaltyProgramInput } from "@/lib/loyalty-program";
 import { LoyaltyDistribution } from "@/components/merchant/loyalty-distribution";
@@ -113,7 +114,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     setNotice("");
   }
   const field = "mt-2 w-full rounded-[12px] border border-fog bg-white px-3 py-2 font-normal";
-  return <div className="space-y-6 font-inter">
+  return <div className="okado-loyalty-program space-y-6 font-inter">
     <PageHeader title="Fidélité" description="Gérez votre programme et partagez la carte avec vos clients." actions={programId ? <>
       <Button asChild variant="outline" className="hidden sm:inline-flex"><Link href="/loyalty?new=1"><Plus size={16} aria-hidden="true" />Créer un programme</Link></Button>
       {scopeId && <Button asChild variant="primary"><Link href="/caisse/fidelite"><ScanLine size={16} aria-hidden="true" />Ouvrir la caisse fidélité</Link></Button>}
@@ -123,36 +124,41 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     {programId && created === "activation_failed" && !active && <p role="alert" className="rounded border border-amber-300 bg-amber-50 p-4">Le programme est enregistré. Son activation n’a pas été confirmée : vérifiez son statut et vos droits avant de réessayer.</p>}
     {programId && created === "activation_failed" && active && <p role="status" className="rounded border border-green-300 bg-green-50 p-4">Le programme est enregistré et actif.</p>}
     <div className="grid gap-2">
-    {programId && <div className="flex flex-wrap items-center gap-3 border-t border-fog pt-2">
-      <div className="relative min-w-0 max-w-full">
-        <select
-          aria-label="Programme de fidélité"
-          value={programId}
-          disabled={saving}
-          onChange={event => router.push(`/loyalty?program=${encodeURIComponent(event.target.value)}`)}
-          className="min-h-11 max-w-full cursor-pointer appearance-none truncate rounded-[4px] bg-transparent! py-2 pl-0 pr-8 text-xl! font-semibold! text-carbon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine disabled:cursor-wait"
-        >
-          {(programs.length ? programs : [{ id: programId, reward: initial.reward }]).map(program => (
-            <option key={program.id} value={program.id}>{program.reward}</option>
+    {programId && <div className="flex flex-wrap items-center gap-3 border-t border-fog pt-5">
+      <Select
+        value={programId}
+        disabled={saving}
+        onValueChange={id => router.push(`/loyalty?program=${encodeURIComponent(id)}`)}
+      >
+        <SelectTrigger aria-label="Programme de fidélité" className="w-auto min-w-0 max-w-full gap-3 text-left text-xl! font-semibold! hover:border-aubergine hover:bg-purple-haze sm:max-w-sm">
+          <SelectValue>{initial.reward}</SelectValue>
+        </SelectTrigger>
+        <SelectContent align="start" sideOffset={6} className="w-[max(16rem,var(--radix-select-trigger-width))] max-w-[var(--radix-select-content-available-width)]">
+          {(programs.length ? programs : [{ id: programId, reward: initial.reward, active }]).map(program => (
+            <SelectItem key={program.id} value={program.id} textValue={program.reward}>
+              <span className="flex min-w-0 flex-1 items-start justify-between gap-3">
+                <span className="min-w-0 [overflow-wrap:anywhere]">{program.reward}</span>
+                <span className={`shrink-0 rounded px-2 py-0.5 text-xs ${program.active ? "bg-emerald-50 text-emerald-800" : "bg-fog text-carbon"}`}>{program.active ? "Actif" : "Inactif"}</span>
+              </span>
+            </SelectItem>
           ))}
-        </select>
-        <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-aubergine" />
-      </div>
+        </SelectContent>
+      </Select>
       <span aria-label={active ? "Statut : Actif" : "Statut : Inactif"} className={`rounded px-3 py-1 text-xs ${active ? "bg-emerald-50 text-emerald-800" : "bg-fog text-carbon"}`}>{active ? "Actif" : "Inactif"}</span>
       {participants && <span className="inline-flex min-w-0 items-center gap-2 text-sm text-ash"><MapPin size={16} className="shrink-0" aria-hidden="true" />{participants}</span>}
       <a href="#modifier-programme" className="okado-secondary-action inline-flex min-h-10 items-center gap-2 px-4 text-sm sm:ml-auto"><Pencil size={15} aria-hidden="true" />Modifier le programme</a>
     </div>}
-    <div className={programId && scopeId ? "grid items-stretch gap-5 lg:grid-cols-2" : ""}>
-      <SectionCard className="min-w-0 space-y-3" aria-label="Prévisualisation du programme">
+    <div className={programId && scopeId ? "grid items-stretch gap-5 lg:grid-cols-[minmax(0,51fr)_minmax(0,49fr)] min-[1440px]:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]" : ""}>
+      <SectionCard className="flex min-w-0 flex-col gap-3" aria-label="Prévisualisation du programme">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="okado-section-title">Aperçu de la carte</h2>
           {previewThreshold > 0 && <span className="text-xs text-ash">Exemple · {exampleStamps} tampons</span>}
         </div>
-        <div className="min-h-56 rounded-2xl bg-aubergine p-5 text-white sm:p-6">
+        <div className="flex min-h-64 flex-1 flex-col rounded-2xl bg-aubergine p-5 text-white sm:min-h-72 sm:p-7">
           {commerce && <p className="break-words text-sm font-semibold uppercase">{commerce}</p>}
-          <p className="mt-4 break-words text-2xl font-bold">{reward.trim() || "Votre récompense"}</p>
+          <p className="mt-4 break-words text-2xl font-bold sm:text-3xl">{reward.trim() || "Votre récompense"}</p>
           {previewThreshold > 0 && <p className="mt-1 text-sm">Après {previewThreshold} tampons</p>}
-          <div className="mt-6 flex items-end justify-between gap-3">
+          <div className="mt-auto flex items-end justify-between gap-3 pt-6">
             <div aria-hidden="true" className="flex flex-wrap gap-2">
               {Array.from({ length: previewThreshold }, (_, index) => <span key={index} className={`flex size-9 items-center justify-center rounded-full text-sm ${index < exampleStamps ? "bg-[#fce5d4] text-aubergine" : "border border-dashed border-white/65"}`}>
                 {index < exampleStamps ? <Check size={17} /> : index === previewThreshold - 1 ? <Gift size={16} /> : index + 1}

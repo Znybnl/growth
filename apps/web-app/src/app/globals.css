@@ -320,6 +320,10 @@ select {
   width: 100%;
   max-width: 1200px;
   margin-inline: auto;
+
+  &.okado-loyalty-program {
+    margin-inline-start: 0;
+  }
 }
 
 @media (max-width: 767px) {
