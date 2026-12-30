@@ -143,11 +143,8 @@ test('@visual-1280 une réponse d’activation perdue reprend le programme sans 
  await page.goto('/dev/loyalty'); await page.getByLabel('Récompense',{exact:true}).fill('Récompense test');
  page.once('dialog',dialog=>dialog.accept()); await page.getByRole('button',{name:'Enregistrer et activer'}).click();
  await expect.poll(()=>activationIds.length).toBe(1);
- await expect.poll(async()=>page.evaluate(()=>{
-  const raw=sessionStorage.getItem('okado:loyalty-create:1111:00000000-0000-4000-8000-000000000022');
-  return raw ? JSON.parse(raw).programId : null;
- })).toBe('00000000-0000-4000-8000-000000000001');
  await page.goto('/dev/loyalty'); await expect(page.getByLabel('Récompense',{exact:true})).toHaveValue('Récompense test');
+ await expect(page.getByRole('status').filter({hasText:'Une création attend sa confirmation'})).toBeVisible();
  const response=page.waitForResponse(r=>r.url().includes('/api/loyalty/program/transition'));
  page.once('dialog',dialog=>dialog.accept()); await page.getByRole('button',{name:'Enregistrer et activer'}).click();
  await response; expect(creations).toBe(1); expect(activationIds).toEqual(['00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001']);
