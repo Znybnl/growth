@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { ArrowRight, Copy, Download, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { SectionCard } from "@/components/ui/workspace";
@@ -42,25 +42,30 @@ export function LoyaltyDistribution({ scopeId, active }: { scopeId: string; acti
     image.onload = () => { page.focus(); page.print(); };
   }
 
-  return <SectionCard className="space-y-4" aria-label="Partager la carte de fidélité">
-    <div><h2 className="okado-section-title">Partager votre carte de fidélité</h2>
-      <p className="mt-2 text-sm text-ash">Ce QR code permet aux clients de s’inscrire. En caisse, chaque client présente ensuite son propre QR code personnel.</p>
-      {!active && <p className="mt-2 text-sm text-ash">Activez ce programme pour afficher et partager son lien et son QR code. Un autre programme peut être actif dans ce périmètre : vérifiez son statut avant de le diffuser.</p>}
+  return <SectionCard className="min-w-0 space-y-4" aria-label="Partager la carte de fidélité">
+    <div className="flex flex-wrap items-start justify-between gap-2">
+      <h2 className="okado-section-title">Inscription des clients</h2>
+      {active && url && <a className="inline-flex items-center gap-2 text-sm font-semibold text-aubergine" href={url} target="_blank" rel="noreferrer">Aperçu du parcours client <ArrowRight size={16} aria-hidden="true" /></a>}
     </div>
-    {active && url && <div className="space-y-3"><label className="block text-sm font-medium">Lien d’inscription
-      <input className="mt-2 w-full rounded border border-fog bg-white px-3 py-2 font-normal" value={url} readOnly onFocus={event => event.currentTarget.select()} />
-    </label><div className="flex flex-wrap gap-3">
-      <button type="button" className="okado-secondary-action px-4 py-2 text-sm" onClick={() => void copy()}>Copier le lien</button>
-      <a className="okado-secondary-action px-4 py-2 text-sm" href={url} target="_blank" rel="noreferrer">Aperçu du parcours client</a>
-    </div></div>}
-    <Link className="okado-primary-action px-4 py-2 text-sm" href="/caisse/fidelite">Ouvrir la caisse fidélité</Link>
+    {active ? <p className="text-sm text-ash">Affichez ce QR code en boutique ou envoyez le lien à vos clients.</p>
+      : <p className="text-sm text-ash">Activez ce programme pour afficher et partager son lien et son QR code. Un autre programme peut être actif dans ce périmètre : vérifiez son statut avant de le diffuser.</p>}
     {active && qr && <div className="flex flex-wrap items-center gap-4">
-      {/* Data URL is generated locally from the public enrollment link. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={qr} alt="QR code d’inscription au programme de fidélité" width={150} height={150} />
-      <div className="flex flex-wrap gap-3"><a className="okado-secondary-action px-4 py-2 text-sm" href={qr} download="inscription-fidelite.png">Télécharger le QR code</a>
-        <button type="button" className="okado-secondary-action px-4 py-2 text-sm" onClick={print}>Imprimer</button></div>
+      <img className="rounded-xl border border-fog" src={qr} alt="QR code d’inscription au programme de fidélité" width={136} height={136} />
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-semibold">QR code d’inscription</p>
+        <a className="okado-secondary-action inline-flex items-center gap-2 px-4 py-2 text-sm" href={qr} download="inscription-fidelite.png"><Download size={16} aria-hidden="true" />Télécharger le QR code</a>
+        <button type="button" className="okado-secondary-action inline-flex items-center gap-2 px-4 py-2 text-sm" onClick={print}><Printer size={16} aria-hidden="true" />Imprimer</button>
+      </div>
     </div>}
+    {active && url && <div className="space-y-2">
+      <label htmlFor="loyalty-registration-link" className="block text-sm font-medium">Lien d’inscription</label>
+      <div className="flex flex-wrap gap-2">
+        <input id="loyalty-registration-link" className="min-w-0 flex-1 rounded-xl border border-fog bg-soft-white px-3 py-2 text-sm" value={url} readOnly onFocus={event => event.currentTarget.select()} />
+        <button type="button" className="okado-secondary-action inline-flex items-center gap-2 px-4 py-2 text-sm" onClick={() => void copy()}><Copy size={16} aria-hidden="true" />Copier le lien</button>
+      </div>
+    </div>}
+    <p className="text-xs text-ash">En caisse, chaque client présente ensuite son propre QR code personnel.</p>
     {message && <p role="status" className="text-sm">{message}</p>}
   </SectionCard>;
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { ArrowRight, Check, Gift, MapPin, Pencil, Plus, ScanLine } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PageHeader, SectionCard } from "@/components/ui/workspace";
@@ -10,13 +12,15 @@ import { clearConfirmedCreation, preparePendingCreation, readPendingCreation, re
 
 export type LoyaltyLocation = { id: string; name: string };
 
-export function LoyaltyProgramForm({ locations, initial, programId, currentLocationId, scopeId, active = false, created }: {
+export function LoyaltyProgramForm({ locations, initial, programId, currentLocationId, scopeId, active = false, created, programs = [], statisticsVisible = false }: {
   locations: LoyaltyLocation[];
   initial: LoyaltyProgramInput;
   programId?: string;
   currentLocationId: string;
   scopeId?: string;
   created?: string;
+  programs?: { id: string; reward: string; active: boolean }[];
+  statisticsVisible?: boolean;
   active?: boolean;
 }) {
   const router = useRouter();
@@ -96,21 +100,79 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     finally { setSaving(false); }
   }
 
+  const previewThreshold = Number.isInteger(threshold) && threshold >= 3 && threshold <= 20 ? threshold : 0;
+  const exampleStamps = previewThreshold ? Math.min(3, previewThreshold - 1) : 0;
+  const commerce = locations.find(location => location.id === currentLocationId)?.name;
+  const participants = locations.filter(location => locationIds.includes(location.id)).map(location => location.name).join(" · ");
+  function reset() {
+    setThreshold(initial.threshold);
+    setReward(initial.reward);
+    setConditions(initial.conditions);
+    setLocationIds(initial.locationIds);
+    setMessage("");
+    setNotice("");
+  }
   const field = "mt-2 w-full rounded-[12px] border border-fog bg-white px-3 py-2 font-normal";
   return <div className="space-y-6 font-inter">
-    <PageHeader title="Fidélité" description="Configurez votre programme et choisissez les établissements participants." />
+    <PageHeader title="Fidélité" description="Gérez votre programme et partagez la carte avec vos clients." actions={programId ? <>
+      <Button asChild variant="outline" className="hidden sm:inline-flex"><Link href="/loyalty?new=1"><Plus size={16} aria-hidden="true" />Créer un programme</Link></Button>
+      {scopeId && <Button asChild variant="primary"><Link href="/caisse/fidelite"><ScanLine size={16} aria-hidden="true" />Ouvrir la caisse fidélité</Link></Button>}
+    </> : programs.length > 0 ? <Link href="/loyalty" className="okado-secondary-action px-4 py-2 text-sm">Revenir aux programmes</Link> : undefined} />
     {programId && created === "active" && active && <p role="status" className="rounded border border-green-300 bg-green-50 p-4">Votre programme est créé et actif. Vous pouvez partager la carte et ouvrir la caisse fidélité.</p>}
     {programId && created === "inactive" && !active && <p role="status" className="rounded border border-fog p-4">Votre programme est enregistré et reste inactif. Activez-le lorsque vous êtes prêt.</p>}
     {programId && created === "activation_failed" && !active && <p role="alert" className="rounded border border-amber-300 bg-amber-50 p-4">Le programme est enregistré. Son activation n’a pas été confirmée : vérifiez son statut et vos droits avant de réessayer.</p>}
     {programId && created === "activation_failed" && active && <p role="status" className="rounded border border-green-300 bg-green-50 p-4">Le programme est enregistré et actif.</p>}
-    {programId && scopeId && <LoyaltyDistribution scopeId={scopeId} active={active} />}
-    <form onSubmit={save} className="grid items-start gap-6 xl:grid-cols-2">
+    {programId && <div className="flex flex-wrap items-center gap-3 border-t border-fog pt-4">
+      {programs.length > 1 ? <select aria-label="Programme de fidélité" value={programId} onChange={event => router.push(`/loyalty?program=${encodeURIComponent(event.target.value)}`)} className="max-w-full rounded-xl border border-fog bg-white px-3 py-2 font-semibold">{programs.map(program => <option key={program.id} value={program.id}>{program.reward} · {program.active ? "Actif" : "Inactif"}</option>)}</select>
+        : <h2 className="break-words text-xl font-semibold">{initial.reward}</h2>}
+      <span aria-label={active ? "Statut : Actif" : "Statut : Inactif"} className={`rounded px-3 py-1 text-xs ${active ? "bg-emerald-50 text-emerald-800" : "bg-fog text-carbon"}`}>{active ? "Actif" : "Inactif"}</span>
+      {participants && <span className="inline-flex min-w-0 items-center gap-2 text-sm text-ash"><MapPin size={16} className="shrink-0" aria-hidden="true" />{participants}</span>}
+      <a href="#modifier-programme" className="okado-secondary-action inline-flex min-h-10 items-center gap-2 px-4 text-sm sm:ml-auto"><Pencil size={15} aria-hidden="true" />Modifier le programme</a>
+    </div>}
+    <div className={programId && scopeId ? "grid items-stretch gap-5 lg:grid-cols-2" : ""}>
+      <SectionCard className="min-w-0 space-y-3" aria-label="Prévisualisation du programme">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="okado-section-title">Aperçu de la carte</h2>
+          {previewThreshold > 0 && <span className="text-xs text-ash">Exemple · {exampleStamps} tampons</span>}
+        </div>
+        <div className="min-h-56 rounded-2xl bg-aubergine p-5 text-white sm:p-6">
+          {commerce && <p className="break-words text-sm font-semibold uppercase">{commerce}</p>}
+          <p className="mt-4 break-words text-2xl font-bold">{reward.trim() || "Votre récompense"}</p>
+          {previewThreshold > 0 && <p className="mt-1 text-sm">Après {previewThreshold} tampons</p>}
+          <div className="mt-6 flex items-end justify-between gap-3">
+            <div aria-hidden="true" className="flex flex-wrap gap-2">
+              {Array.from({ length: previewThreshold }, (_, index) => <span key={index} className={`flex size-9 items-center justify-center rounded-full text-sm ${index < exampleStamps ? "bg-[#fce5d4] text-aubergine" : "border border-dashed border-white/65"}`}>
+                {index < exampleStamps ? <Check size={17} /> : index === previewThreshold - 1 ? <Gift size={16} /> : index + 1}
+              </span>)}
+            </div>
+            {previewThreshold > 0 && <p aria-label={`Exemple : ${exampleStamps} sur ${previewThreshold} tampons`} className="whitespace-nowrap text-lg font-bold">{exampleStamps} / {previewThreshold}</p>}
+          </div>
+          {conditions.trim() && <p className="mt-4 whitespace-pre-wrap break-words text-sm">{conditions}</p>}
+        </div>
+      </SectionCard>
+      {programId && scopeId && <LoyaltyDistribution scopeId={scopeId} active={active} />}
+    </div>
+    {programId && <SectionCard><dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {[
+        ["Tampons nécessaires", `${initial.threshold} tampons`],
+        ["Récompense", initial.reward],
+        ["Conditions", initial.conditions || "Sans conditions"],
+        ["Établissements", locations.filter(location => initial.locationIds.includes(location.id)).map(location => location.name).join(" · ") || "—"],
+      ].map(([label, value]) => <div key={label} className="min-w-0 lg:border-l lg:border-fog lg:pl-4 lg:first:border-0 lg:first:pl-0"><dt className="text-sm text-ash">{label}</dt><dd className="mt-2 break-words text-sm font-semibold">{value}</dd></div>)}
+    </dl></SectionCard>}
+    <form id="modifier-programme" onSubmit={save} className="scroll-mt-4">
       <SectionCard className="space-y-5">
         <div><h2 className="okado-section-title">{programId ? "Modifier le programme" : "Créer un programme"}</h2>{!programId && <p className="mt-2 text-sm text-ash">Choisissez de l’activer maintenant ou de le conserver inactif.</p>}</div>
-        <label className="block text-sm font-medium">Nombre de tampons pour obtenir la récompense
-          <input className={field} type="number" min={3} max={20} step={1} required value={threshold} onChange={event => setThreshold(event.target.valueAsNumber)} />
-          <span className="mt-1 block font-normal text-ash">Entre 3 et 20 tampons.</span>
-        </label>
+        <div className="grid gap-5 md:grid-cols-2">
+        <div>
+          <label htmlFor="loyalty-threshold" className="text-sm font-medium">Nombre de tampons pour obtenir la récompense</label>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <Button type="button" variant="secondary" aria-label="Retirer un tampon" disabled={saving || previewThreshold <= 3} onClick={() => setThreshold(previewThreshold - 1)}>−</Button>
+            <input id="loyalty-threshold" className="h-11 w-20 rounded-xl border border-fog bg-white px-2 text-center" type="number" min={3} max={20} step={1} required value={Number.isFinite(threshold) ? threshold : ""} onChange={event => setThreshold(event.target.valueAsNumber)} />
+            <Button type="button" variant="secondary" aria-label="Ajouter un tampon au seuil" disabled={saving || previewThreshold >= 20} onClick={() => setThreshold(previewThreshold ? previewThreshold + 1 : 3)}>+</Button>
+            <span className="text-sm text-ash">De 3 à 20 tampons</span>
+          </div>
+        </div>
         <label className="block text-sm font-medium">Récompense
           <input className={field} required maxLength={200} value={reward} onChange={event => setReward(event.target.value)} placeholder="Ex. : un café offert" />
         </label>
@@ -121,24 +183,22 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
           {active && <p className="mt-1 text-sm text-ash">Pour modifier les établissements, désactivez d’abord le programme.</p>}
           <div className="mt-3 space-y-2">{locations.map(location => <label key={location.id} className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={active} checked={locationIds.includes(location.id)} onChange={event => setLocationIds(ids => event.target.checked ? [...ids, location.id] : ids.filter(id => id !== location.id))} />{location.name}</label>)}</div>
         </fieldset>
+        </div>
         <p className="text-sm text-ash">Les cycles déjà commencés et les récompenses acquises conservent leurs conditions initiales.</p>
-        {programId && <div className="space-y-2 border-t border-fog pt-4"><p className="text-sm font-semibold">Statut : {active ? "Actif" : "Inactif"}</p>
-          <p className="text-sm text-ash">Pour activer, tous les établissements enregistrés doivent être autorisés, votre accès et votre abonnement valides et aucun autre programme actif ne doit les utiliser.</p>
-          {dirty && <p className="text-sm text-ash">Enregistrez vos modifications avant de changer le statut.</p>}
-          <Button type="button" variant="secondary" disabled={saving || dirty} onClick={() => void transition()}>{active ? "Désactiver le programme" : "Activer le programme"}</Button>
-        </div>}
+        {programId && dirty && <p className="text-sm text-ash">Enregistrez vos modifications avant de changer le statut.</p>}
         {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
         {notice && <p role="status" className="text-sm">{notice}</p>}
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3 border-t border-fog pt-4">
+          {programId && <Button type="button" variant="secondary" disabled={saving || dirty} onClick={() => void transition()}>{saving ? "Traitement…" : active ? "Désactiver le programme" : "Activer le programme"}</Button>}
+          {programId && <Button type="button" variant="secondary" className="sm:ml-auto" disabled={saving || !dirty} onClick={reset}>Annuler</Button>}
           {!programId && <Button type="submit" variant="primary" value="activate" disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer et activer"}</Button>}
           <Button type="submit" variant={programId ? "primary" : "secondary"} value="save" disabled={saving}>{saving ? "Enregistrement…" : programId ? "Enregistrer les modifications" : "Enregistrer sans activer"}</Button>
         </div>
       </SectionCard>
-      <SectionCard className="space-y-4" aria-label="Prévisualisation du programme">
-        <h2 className="okado-section-title">Prévisualisation</h2>
-        <p className="text-sm text-ash">Aperçu de votre carte de fidélité.</p>
-        <div className="rounded-[16px] border border-fog p-5"><p className="font-medium">Votre carte de fidélité</p><p className="mt-2 text-sm">{Number.isInteger(threshold) && threshold >= 3 && threshold <= 20 ? threshold : "—"} tampons pour obtenir :</p><p className="mt-2 break-words text-lg font-semibold">{reward.trim() || "Votre récompense"}</p>{conditions.trim() && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-ash">{conditions}</p>}<div aria-hidden="true" className="mt-5 flex flex-wrap gap-2">{Array.from({ length: Number.isInteger(threshold) && threshold >= 3 && threshold <= 20 ? threshold : 0 }, (_, index) => <span key={index} className="h-8 w-8 rounded-full border-2 border-fog" />)}</div></div>
-      </SectionCard>
     </form>
+    {programId && <div className="flex flex-wrap items-center justify-between gap-4">
+      {statisticsVisible && <Link href="/loyalty/statistics" className="inline-flex items-center gap-2 text-sm font-semibold text-aubergine">Voir les statistiques fidélité <ArrowRight size={16} aria-hidden="true" /></Link>}
+      <Button asChild variant="outline" className="w-full sm:hidden"><Link href="/loyalty?new=1"><Plus size={16} aria-hidden="true" />Créer un programme</Link></Button>
+    </div>}
   </div>;
 }
