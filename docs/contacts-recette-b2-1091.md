@@ -13,7 +13,7 @@ La [démo locale](http://127.0.0.1:3191/dev/contacts-sql-1091) ouvre une base SQ
 | Recherche, retour et export | Filtrer, changer de page, ouvrir au clavier et revenir à la liste. Vérifier le focus, les filtres et l’exactitude du CSV exporté. |
 | Effacement et couverture | Rechercher **efface@example.test**, puis simuler une couverture historique manquante. Vérifier le signalement de la lecture partielle, l’accès aux ajouts manuels admissibles et l’indisponibilité de l’export unifié. |
 
-La liste et l’export utilisent les groupes de jeu et CRM persistants lorsque leurs contrôles de cohérence passent. Les cartes proviennent des liens et du registre Fidélité déjà persistants. Les opérations du cycle et les éventuels retraits sont vérifiés dans ce registre. Une adresse commune peut regrouper des faits de jeu et des coordonnées manuelles. Elle ne rattache jamais une carte.
+La liste et l’export utilisent les groupes de jeu et CRM persistants lorsque leurs contrôles de cohérence passent. Les cartes proviennent des liens et du registre Fidélité déjà persistants. Les opérations du cycle et les éventuels retraits sont vérifiés dans ce registre. Une adresse commune peut regrouper des faits de jeu et des coordonnées manuelles. Le rattachement d’une carte repose sur un lien d’identité vérifié.
 
 L’historique affiche les envois horodatés et les événements de livraison enregistrés. Les corrections de tampons et la date d’attribution d’un gain sont uniquement affichables si une source métier les atteste. L’attribution d’un gain apparaît avec sa participation et son retrait est daté lorsqu’il est enregistré.
 

@@ -48,7 +48,8 @@ test('rendered Contacts links and form action do not contain the search or a sou
     'lucide-react':{ChevronRight:()=>null},'@/components/ui/button':{Button:box},
     './contact-editor':{ContactEditor:()=>null},
     './contacts-secondary-filters':{ContactsSecondaryFilters:box},
-    './contacts-scroll-memory':{ContactsScrollMemory:()=>null},
+    './contacts-scroll-memory':{ContactsScrollMemory:()=>null,
+      ContactsRowLink:({href,children})=>React.createElement('a',{href},children)},
     '@/components/ui/workspace':{PageHeader:box,SectionCard:box}};
   vm.runInNewContext(source,{module:mod,exports:mod.exports,URLSearchParams,Intl,Date,require:name=>deps[name]??require(name)});
   const data={partial:false,total:1,uniqueAddresses:1,participations:1,rows:[{id:'p1_opaque',email:'person@example.test',firstName:'Person',participations:1,prizeSources:0,firstParticipationAt:null,lastParticipationAt:null,lastSourceAt:'2026-01-01',sourceTypes:['game'],marketing:'unknown'}]};

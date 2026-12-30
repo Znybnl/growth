@@ -67,8 +67,11 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
         ...baseArgs,p_source:source,p_marketing:marketing,p_sort:sort,
       })
       : null;
-    if (!candidate?.error && candidate?.data?.ready === true) {
-      const result={...candidate.data};delete result.ready;
+    if (!candidate?.error && candidate?.data &&
+        (candidate.data.ready === true || (loyaltyScope && candidate.data.partialAvailable === true))) {
+      const result={...candidate.data};
+      delete result.ready;
+      delete result.partialAvailable;
       projected=result as HistoryResult;
     }
   }

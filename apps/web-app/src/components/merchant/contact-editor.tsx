@@ -38,7 +38,9 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
   const requestId = useRef("");
   const titleId = useId();
   const errorId = useId();
-  const initial = target ?? (prefillEmail ? {...empty,email:prefillEmail} : empty);
+  const initial:ContactEditorValues = target
+    ? {email:target.email,firstName:target.firstName,lastName:target.lastName}
+    : prefillEmail ? {...empty,email:prefillEmail} : empty;
   const [values, setValues] = useState<ContactEditorValues>(initial);
   const [pending, setPending] = useState(false);
   const [confirmSplit, setConfirmSplit] = useState(false);
@@ -103,7 +105,7 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
     setFailure({});
     try {
       const body = new URLSearchParams({
-        ...values, email, requestId: requestId.current,
+        email, firstName:values.firstName, lastName:values.lastName, requestId:requestId.current,
         ...(target ? { target: target.token, revision: String(target.revision), confirmSplit: confirmSplit ? "yes" : "no" } : {}),
       });
       const response = await fetch(action, {

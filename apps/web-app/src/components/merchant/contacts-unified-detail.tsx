@@ -34,10 +34,11 @@ function result(event:HistoryEvent) {
   if(event.kind==="loyalty_reward" || event.kind==="loyalty_redemption") return <>Récompense : {event.prizeLabel}</>;
   return <>Gain : {event.prizeLabel}{event.status==="redeemed"?` · retiré${event.redeemedAt?` le ${date(event.redeemedAt)}`:""}`:event.status==="claimed"?" · à retirer":""}</>;
 }
-export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contacts",canUseCheckout=false,loyalty=null,returnParams="",editor,saved=false,event="all"}:{data:HistoryResult;id:string;page:number;perPage?:number;basePath?:string;canUseCheckout?:boolean;loyalty?:ContactsLoyaltySummary|null;returnParams?:string;editor?:ReactNode;saved?:boolean;event?:HistoryFilter}) {
+export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contacts",canUseCheckout=false,loyalty=null,returnParams="",returnRow,editor,saved=false,event="all"}:{data:HistoryResult;id:string;page:number;perPage?:number;basePath?:string;canUseCheckout?:boolean;loyalty?:ContactsLoyaltySummary|null;returnParams?:string;returnRow?:string;editor?:ReactNode;saved?:boolean;event?:HistoryFilter}) {
   const row=data.rows[0],pages=Math.max(1,Math.ceil(data.historyTotal/perPage));
   const detailReturn=new URLSearchParams(returnParams);
   if (detailReturn.has("page")) { detailReturn.set("back_page",detailReturn.get("page")!); detailReturn.delete("page"); }
+  if (returnRow) detailReturn.set("back_row",returnRow);
   const detailHref=(targetPage:number,filter=event)=>{
     const params=new URLSearchParams(detailReturn);
     params.set("page",String(targetPage));
@@ -47,7 +48,7 @@ export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contac
   if (!row) return null;
   const cards=row.loyaltyPrograms ?? (loyalty ? [loyalty.programs] : []);
   return <div className="space-y-5 ph-no-capture" data-replay-private>
-    <Link href={`${basePath}${returnParams ? `?${returnParams}` : ""}`} scroll={false} className="text-sm text-primary hover:underline">← Retour aux contacts</Link>
+    <Link href={`${basePath}${returnParams ? `?${returnParams}` : ""}${returnRow?`#contact-${returnRow}`:""}`} scroll={false} className="text-sm text-primary hover:underline">← Retour aux contacts</Link>
     <PageHeader title={<span className="break-all">{row.firstName || row.email || "Fiche contact"}</span>} description={row.firstName ? <span className="break-all">{row.email ?? "Adresse non renseignée"}</span> : undefined}
       actions={editor ?? <span className="text-sm text-ash">Lecture seule</span>} />
     {row.firstName && row.email && <p className="break-all text-sm text-ash md:hidden">{row.email}</p>}

@@ -154,9 +154,10 @@ export async function createSyntheticDemo1091({ inMemory = false } = {}) {
           ['user-a','wa','site-a',query.page,query.perPage,true,query.anchor,query.event??'all',scope])).rows[0].result
         : (await db.query(rpc,args(query))).rows[0].result;
       const projectionUsed=projected && result.ready===true;
-      if(projected && !projectionUsed) result=(await db.query(rpc,args(query))).rows[0].result;
+      if(projected && !projectionUsed && !result.partialAvailable) result=(await db.query(rpc,args(query))).rows[0].result;
       const {loyaltyIncomplete,...safe}=result;
       delete safe.ready;
+      delete safe.partialAvailable;
       return {...safe,reader:projectionUsed?'projection':detail?'detail':'historical',detailFilters:detail,
         partial:result.crmIncomplete||result.historicalIncomplete||loyaltyIncomplete!==false,crmAvailable:!result.crmIncomplete};
     },

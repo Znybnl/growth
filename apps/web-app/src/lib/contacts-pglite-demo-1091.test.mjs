@@ -75,6 +75,16 @@ test('recette locale : accès uniquement développement, données fictives et le
     await demo.recordGame();
     assert.equal((await demo.read({...query,q:'Jeu de recette'})).rows[0].participations,1);
     assert.equal((await demo.read({...query,q:'efface@example.test'})).total,0);
+    await demo.pauseHistory();
+    const closed=await demo.read(query);
+    assert.equal(closed.historicalIncomplete,true);
+    assert.equal(closed.partial,true);
+    assert.equal(closed.participations,0);
+    assert.ok(closed.rows.some(row=>row.sourceTypes.includes('manual')));
+    assert.ok(closed.rows.some(row=>row.id===only.id));
+    await demo.restrictDemoCard();
+    assert.equal(await demo.readCard(only.id.slice('loyalty:'.length),1,25),null);
+    assert.equal((await demo.read({...query,source:'loyalty',q:'louise.robert@example.test'})).total,0);
   } finally {await demo.close();if(original===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=original;}
 });
 

@@ -401,8 +401,14 @@ try {
       assert.equal(projectedDetail.detailProjected,true);
       assert.equal(projectedDetail.rows[0].participations,1);
       assert.ok(projectedDetail.history.every(event=>event.id!=='legacy:a1'));
+      await manualClient.query("delete from loyalty_identity_restrictions_1066 where workspace_id='wa' and scope_id=$1 and identity_id=$2",[sc,identity]);
       await manualClient.query('update crm_source_recovery_fixture.checkpoint set revision=2');
       assert.equal((await read()).ready,false,'stale reconciliation proof closes the projected list');
+      const partialCards=await readB2('loyalty');
+      assert.equal(partialCards.ready,false);
+      assert.equal(partialCards.historicalIncomplete,true);
+      assert.equal(partialCards.total,1,'coverage of the game segment is independent of the verified card ledger');
+      assert.equal(partialCards.participations,0);
     } finally {await revoker.query('rollback').catch(()=>{});await manualClient.query('rollback').catch(()=>{});revoker.release();manualClient.release();}
     await query("update leads set first_name='Prénom synthétique modifié' where id='a1'");
     assert.equal((await query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');

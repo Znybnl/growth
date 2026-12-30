@@ -189,7 +189,7 @@ with permitted as materialized (
     count(*) as manual_count, min(f.source_at) as crm_created_at,
     max((select max(e.occurred_at) from public.crm_consent_events e where e.workspace_id=p_workspace and e.scope_id=f.scope_id
       and e.contact_id=f.contact_id and e.contact_point_id=f.point_id)) as consent_at
-  from manual_expected f cross join ready where ready.ok group by f.group_key
+  from manual_expected f group by f.group_key
 ), search_hits as materialized (
   -- Search stored source names and addresses once. A join by group key then
   -- keeps the result identical for groups with an older name or address.
@@ -200,9 +200,8 @@ with permitted as materialized (
       or position(lower(p_query) in lower(coalesce(s.email,'')))>0)
 
 ), cards as materialized (
-  select s.id as scope_id,f.* from loyalty_scope s cross join ready
+  select s.id as scope_id,f.* from loyalty_scope s
   cross join lateral public.contacts_loyalty_facts_b2(p_workspace,p_location,s.id) f
-  where ready.ok
 ), card_programs as materialized (
   select ps.workspace_id,ps.scope_id,ps.program_id from public.loyalty_program_sites_1051 ps
   join loyalty_scope s on s.id=ps.scope_id
@@ -242,6 +241,23 @@ with permitted as materialized (
       or (p_source='loyalty' and l.related_cards is not null))
     and (coalesce(p_query,'')='' or g.group_key in (select group_key from search_hits))
   union all
+  -- The game segment can lose coverage while CRM and the verified card
+  -- ledger remain readable. Build only the authorized CRM groups then.
+  select f.group_key,(array_agg(f.display_name order by f.source_at desc,f.source_id desc)
+      filter(where f.display_name is not null))[1],
+    (array_agg(f.email order by f.source_at desc,f.source_id desc))[1],
+    min(f.source_at),count(*),0,0,'crm:'||(array_agg(f.source_id order by f.source_at desc,f.source_id desc))[1],
+    null::timestamptz,null::timestamptz,greatest(max(f.source_at),max(p.consent_at),max(l.last_at)),min(f.source_at),
+    count(*),case when bool_or(p.opposed) then 'opposed' when bool_or(p.not_allowed) then 'not_allowed' else 'unknown' end,
+    l.related_cards,case when f.group_key like 'email:%' then substr(f.group_key,7) end
+  from manual_expected f cross join ready
+  join manual_preferences p on p.group_key=f.group_key
+  left join linked_cards l on l.group_key=f.group_key
+  where not ready.ok and (p_source in ('all','manual') or (p_source='loyalty' and l.related_cards is not null))
+  group by f.group_key,l.related_cards
+  having coalesce(p_query,'')='' or bool_or(position(lower(p_query) in lower(coalesce(f.display_name,'')))>0
+    or position(lower(p_query) in lower(coalesce(f.email,'')))>0)
+  union all
   select 'loyalty:'||c.contact_id::text,null::text,c.email,c.created_at,1,0,0,
     'loyalty:'||c.contact_id::text,null::timestamptz,null::timestamptz,a.last_at,c.created_at,0,'unknown',
     array[c.contact_id],public.contacts_history_email_1091(c.email)
@@ -264,7 +280,8 @@ with permitted as materialized (
   cross join lateral unnest(r.related_cards) c(contact_id)
   group by r.group_key
 )
-select jsonb_build_object('ready',(select ok from ready),'authorized',exists(select 1 from permitted),
+select jsonb_build_object('ready',(select ok from ready),'partialAvailable',exists(select 1 from loyalty_scope),
+  'authorized',exists(select 1 from permitted),
   'crmIncomplete',not (select ok from ready),'historicalIncomplete',not (select ok from ready),
   'loyaltyAvailable',exists(select 1 from loyalty_scope),'loyaltyIncomplete',not exists(select 1 from loyalty_scope),
   'total',(select count(*) from filtered),'uniqueAddresses',(select count(distinct unique_email) from filtered),
@@ -294,7 +311,8 @@ create index contacts_crm_address_b2 on public.crm_contact_points(workspace_id,s
 create function public.contacts_history_detail_b2(
   p_user text,p_workspace text,p_location text,p_page integer,p_limit integer,
   p_crm_verified boolean,p_anchor text,p_event text,p_loyalty_scope uuid
-) returns jsonb language sql volatile security definer set search_path = pg_catalog, public as $$
+) returns jsonb language sql volatile security definer
+set search_path=pg_catalog,public set jit=off as $$
 with permitted as materialized (
   select m.id as membership_id, m.role
   from public.merchant_workspace_memberships m

@@ -23,9 +23,13 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   await expect(page.getByText("Données fictives",{exact:true})).toBeVisible();
   await expect(page.getByRole("heading",{name:"Contacts",exact:true})).toBeVisible();
   await page.getByLabel("Recherche").fill("");
-  await page.getByRole("button",{name:"Filtrer"}).click();
+  await Promise.all([
+    page.waitForURL(url=>url.searchParams.get("source")==="all"),
+    page.getByRole("button",{name:"Filtrer"}).click(),
+  ]);
+  await page.waitForLoadState("domcontentloaded");
   await expect.poll(()=>new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
-  await expect(page.locator("#merchant-navigation")).toHaveAttribute("inert","");
+  await expect.poll(()=>page.locator("#merchant-navigation").evaluate(node=>(node as HTMLElement).inert)).toBe(true);
   await captureVisualAt1280(page,info,"contacts-sql-liste");
   await captureVisualAt1280(page,info,"contacts-sql-liste",600);
   await page.setViewportSize({width:768,height:900});await page.waitForTimeout(500);await assertNoPageOverflow(page);
@@ -168,6 +172,14 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   freshness.gameMs=Math.round(performance.now()-gameStarted);
   await expect(page.locator('[data-contacts-reader="projection"]')).toBeVisible();
   await info.attach("b2-fraicheur-navigateur",{body:JSON.stringify(freshness),contentType:"application/json"});
+  await page.getByText("Actions de recette",{exact:true}).click();
+  await page.getByRole("button",{name:/Simuler une couverture historique manquante/}).click();
+  await expect(page.getByText("Les résultats affichés sont partiels.",{exact:false})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Exporter",exact:true})).toHaveCount(0);
+  await page.getByLabel("Recherche").fill("louise.robert@example.test");
+  await page.getByLabel("Source",{exact:true}).selectOption("loyalty");
+  await page.getByRole("button",{name:"Filtrer"}).click();
+  await expect(page.getByRole("table").getByRole("link",{name:"louise.robert@example.test",exact:true})).toBeVisible();
   expect(requestUrls.every(url=>!url.includes("Jean-Pierre")&&!url.includes(email))).toBe(true);
   expect(unexpected).toEqual([]);
   const other=await browser.newContext({baseURL});

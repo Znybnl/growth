@@ -1,37 +1,48 @@
 "use client";
 
-import { useEffect } from "react";
+import Link from "next/link";
+import { useEffect,type ReactNode } from "react";
+
+const storageKey="okado-contacts-scroll-1091";
+
+function scrollContainer() {
+  const main=document.querySelector("main");
+  return main && ["auto","scroll"].includes(getComputedStyle(main).overflowY) ? main : null;
+}
+
+export function ContactsRowLink({href,position,className,children}:{href:string;position:number;className:string;children:ReactNode}) {
+  function remember() {
+    try {
+      const offset=Math.max(0,Math.round(scrollContainer()?.scrollTop ?? window.scrollY));
+      sessionStorage.setItem(storageKey,`${offset}:${position}`);
+    } catch { /* The return fragment is still available. */ }
+  }
+  return <Link href={href} data-contact-link={position} className={className} onNavigate={remember}>{children}</Link>;
+}
 
 // The only saved values are the scroll offset and ordinal in the visible list.
 export function ContactsScrollMemory() {
   useEffect(() => {
-    const key="okado-contacts-scroll-1091";
-    const main=document.querySelector("main");
-    const container=main && ["auto","scroll"].includes(getComputedStyle(main).overflowY) ? main : null;
-    const links=()=>Array.from(document.querySelectorAll<HTMLAnchorElement>("a[data-contact-link]"))
-      .filter(link=>link.getClientRects().length>0);
+    const container=scrollContainer();
+    const fragment=location.hash.match(/^#contact-([1-9]\d{0,2})$/)?.[1];
+    let saved:string|null=null;
     try {
-      const position=sessionStorage.getItem(key);
-      sessionStorage.removeItem(key);
-      if (position && /^\d+:[0-9]+$/.test(position)) {
-        const [offset,index]=position.split(":").map(Number);
-        requestAnimationFrame(()=>{
-          links()[index]?.focus({preventScroll:true});
-          if(container) container.scrollTop=offset;
-          else window.scrollTo(0,offset);
-        });
-      }
+      saved=sessionStorage.getItem(storageKey);
+      sessionStorage.removeItem(storageKey);
     } catch { /* Optional UX when storage is unavailable. */ }
-    const remember=(event:MouseEvent) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
-      const link=event.target.closest<HTMLAnchorElement>("a[data-contact-link]");
+    const [offset,index]=saved && /^\d+:[1-9]\d{0,2}$/.test(saved) ? saved.split(":") : [];
+    const target=fragment ?? index;
+    if (!target) return;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const link=Array.from(document.querySelectorAll<HTMLAnchorElement>(`a[data-contact-link="${target}"]`))
+        .find(item=>item.getClientRects().length>0);
       if (!link) return;
-      const index=links().indexOf(link);
-      if (index<0) return;
-      try { sessionStorage.setItem(key,`${Math.max(0,Math.round(container?.scrollTop ?? window.scrollY))}:${index}`); } catch { /* Optional UX only. */ }
-    };
-    document.addEventListener("click",remember);
-    return ()=>document.removeEventListener("click",remember);
+      link.focus({preventScroll:offset!==undefined});
+      if (offset!==undefined) {
+        if(container) container.scrollTop=Number(offset);
+        else window.scrollTo({top:Number(offset),behavior:"instant"});
+      }
+    }));
   },[]);
   return null;
 }
