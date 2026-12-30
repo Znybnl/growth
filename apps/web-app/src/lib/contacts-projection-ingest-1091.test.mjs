@@ -142,6 +142,11 @@ test('benchmark bulk fixture uses the real indexed reader with a synthetic readi
       assert.equal((await db.query("select public.contacts_projection_tick_1091('site-a',1,1) result")).rows[0].result.processed,1);
       assert.equal((await db.query("select first_name from contacts_projection_sources_1091 where source_id='bench-0'")).rows[0].first_name,name);
     }
+    await db.exec("insert into leads(id,campaign_id,first_name,email,created_at,status) values ('fresh-1','game-a','Recette fictive','fresh-1@example.test',now(),'lost')");
+    assert.equal((await list('fresh-1@example.test')).ready,false,'a captured but unprocessed fact must close the projection');
+    assert.equal((await db.query("select public.contacts_projection_tick_1091('site-a',1,1) result")).rows[0].result.processed,1);
+    const fresh=await list('fresh-1@example.test');
+    assert.equal(fresh.ready,true);assert.equal(fresh.total,1);assert.equal(fresh.rows[0].participations,1);
   } finally {await db.close();}
 });
 

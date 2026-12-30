@@ -43,9 +43,13 @@ export async function createSyntheticDemo1091() {
     opaque(id) { let value=reverse.get(id);if(!value){value=randomUUID();reverse.set(id,value);anchors.set(value,id);}return value; },
     anchor(id) { return anchors.get(id)??null; },
     async read(query) {
-      // Only the supported game-only list uses the actual projection. Details,
+      // Only the supported game slice uses the actual projection. Details,
       // export, other sources and filters continue through the existing reader.
-      const projected=query.source==='game' && !query.anchor && query.perPage<=100 &&
+      const source=query.source??'all';
+      // Until CRM projection is implemented, never hide a manual contact to
+      // make the default list appear projected. Use the complete old reader.
+      const hasCrm=source==='all' && (await db.query('select exists(select 1 from public.crm_contacts) present')).rows[0].present;
+      const projected=(source==='game' || (source==='all' && !hasCrm)) && !query.anchor && query.perPage<=100 &&
         (query.marketing??'all')==='all' && (query.sort??'recent')==='recent';
       const result=projected
         ? (await db.query('select public.contacts_projection_list_1091($1,$2,$3,$4,$5,$6) result',['user-a','wa','site-a',query.q,query.page,query.perPage])).rows[0].result

@@ -196,5 +196,30 @@ try {
     console.log(JSON.stringify({volume,variant:'projection_candidate',operation:'mise_a_jour_tick_direct',samples:directWake.length,
       medianMs:rounded(median(directWake)),p95IndicativeMs:rounded(directWake[Math.ceil(directWake.length*0.95)-1]),
       note:'synthetic committed change followed immediately by direct tick; excludes after scheduling and queue delays'}));
+    // Measure committed game fact -> transactional capture -> actual worker ->
+    // projected list, including a simulated interruption before the worker.
+    // This is a PostgreSQL-path measurement, not an HTTP or scheduler SLA.
+    const availability=[];
+    for(let i=0;i<3;i++) {
+      const id=`freshness-${i}`,email=`freshness-${i}@example.test`;
+      const start=performance.now();
+      await query("insert into leads(id,campaign_id,first_name,email,created_at,status) values($1,'game-a','Recette fictive',$2,now(),'lost')",[id,email]);
+      const blocked=(await query(projected,['user-a','wa','site-a',email,1,25])).rows[0].result;
+      assert.equal(blocked.ready,false);assert.equal(blocked.total,0);
+      const tick=(await query("select public.contacts_projection_tick_1091('site-a',1,1) result")).rows[0].result;
+      assert.equal(tick.status,'progress');assert.equal(tick.processed,1);
+      const displayed=(await query(projected,['user-a','wa','site-a',email,1,25])).rows[0].result;
+      availability.push(performance.now()-start);
+      assert.equal(displayed.ready,true);assert.equal(displayed.total,1);
+      assert.equal(displayed.rows[0].email,email);assert.equal(displayed.rows[0].participations,1);
+      const dynamic=(await query(rpc,set({3:email}))).rows[0].result;
+      assert.equal(dynamic.total,displayed.total);assert.equal(dynamic.participations,displayed.participations);
+      const denied=(await query(projected,['user-b','wb','site-a',email,1,25])).rows[0].result;
+      assert.equal(denied.authorized,false);assert.equal(denied.total,0);
+    }
+    availability.sort((a,b)=>a-b);
+    console.log(JSON.stringify({volume,variant:'projection_candidate',operation:'disponibilite_sql_apres_participation',samples:availability.length,
+      medianMs:rounded(median(availability)),maxMs:rounded(availability.at(-1)),
+      note:'committed insert, interruption check, direct worker and list; excludes HTTP and scheduler delays; synthetic readiness adapter'}));
   }
 } finally {await pool.end();}

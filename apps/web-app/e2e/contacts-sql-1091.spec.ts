@@ -76,6 +76,9 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
     const otherPage=await other.newPage();await otherPage.goto("/dev/contacts-sql-1091");
     await otherPage.getByLabel("Recherche").fill(email);
     await otherPage.getByRole("button",{name:"Filtrer"}).click();
+    await expect(otherPage.getByText("Aucun contact accessible ne correspond à votre recherche ; d’autres données sont indisponibles.")).toBeVisible();
+    await otherPage.getByLabel("Source",{exact:true}).selectOption("manual");
+    await otherPage.getByRole("button",{name:"Filtrer"}).click();
     await expect(otherPage.getByText("Aucun contact ne correspond à votre recherche.")).toBeVisible();
   } finally {
     expect((await other.request.post(`${baseURL}/dev/contacts-sql-1091/end`,{headers:{origin:baseURL!}})).status()).toBe(204);

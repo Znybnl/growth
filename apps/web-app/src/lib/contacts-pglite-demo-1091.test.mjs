@@ -11,6 +11,7 @@ test('recette locale : accès uniquement développement, données fictives et le
   try {
     const query={q:'',page:1,perPage:25};
     const before=await demo.read(query);
+    assert.equal(before.crmIncomplete,true,'default list uses the partial projected reader before a CRM source exists');
     const games=await demo.read({...query,source:'game'});
     assert.equal(games.authorized,true);
     assert.equal(games.partial,true);
@@ -23,6 +24,7 @@ test('recette locale : accès uniquement développement, données fictives et le
     await assert.rejects(()=>demo.add('contact@real.example'),/Synthetic address required/);
     await demo.add('ajout@example.test');
     const found=await demo.read({...query,q:'ajout@example.test'});
+    assert.equal(found.crmIncomplete,false,'manual contact forces the complete dynamic reader until CRM projection exists');
     assert.equal(found.total,1);
     assert.equal(found.rows[0].email,'ajout@example.test');
     assert.deepEqual(found.rows[0].sourceTypes,['manual']);
