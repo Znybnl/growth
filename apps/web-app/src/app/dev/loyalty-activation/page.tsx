@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { LoyaltyActivationFixture } from "../../../../e2e/fixtures/loyalty-activation-1066";
-export default async function Page({searchParams}:{searchParams:Promise<{active?:string}>}) {
+export default async function Page({searchParams}:{searchParams:Promise<{active?:string; multiple?:string}>}) {
  if(process.env.NODE_ENV!=="development") notFound();
- return <LoyaltyActivationFixture active={(await searchParams).active==="1"} />;
+ const params = await searchParams;
+ return <LoyaltyActivationFixture active={params.active==="1"} multiple={params.multiple==="1"} />;
 }
