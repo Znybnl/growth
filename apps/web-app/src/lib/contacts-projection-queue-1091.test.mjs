@@ -61,7 +61,9 @@ test('manual CRM projection updates mixed groups and removes stale address sourc
     const history=await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql');
     await db.exec(history.match(/create function public\.contacts_history_email_1091\(p_value text\)[\s\S]*?end \$body\$;/i)[0]);
     await db.exec('create function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select false $$; create function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');
-    for(const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql','20261229230000_contacts_projection_lead_ingest_1091.sql','20261229290000_contacts_projection_crm_queue_1091.sql']) await db.exec(await file(`supabase/migrations/${migration}`));
+    await db.exec(history.match(/create function public\.contacts_history_lead_visible_1091[\s\S]*?\$\$;/i)[0]);
+    await db.exec(history.match(/create function public\.contacts_history_manual_visible_1091[\s\S]*?end \$\$;/i)[0]);
+    for(const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql','20261229230000_contacts_projection_lead_ingest_1091.sql','20261229240000_contacts_projection_reader_1091.sql','20261229260000_contacts_projection_wake_1091.sql','20261229290000_contacts_projection_crm_queue_1091.sql']) await db.exec(await file(`supabase/migrations/${migration}`));
     const scope='00000000-0000-4000-8000-000000000103',c='00000000-0000-4000-8000-000000000101',p='00000000-0000-4000-8000-000000000102';
     await db.query("insert into customer_scopes values ($1,'wa','active')",[scope]);
     await db.query("insert into customer_scope_locations values ($1,'wa','site-a','2020-01-01',null)",[scope]);
@@ -118,10 +120,12 @@ test('CRM change capture queues identifiers only, keeps revisions and refuses un
     const history=await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql');
     await db.exec(history.match(/create function public\.contacts_history_email_1091\(p_value text\)[\s\S]*?end \$body\$;/i)[0]);
     await db.exec('create function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select false $$; create function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');
+    await db.exec(history.match(/create function public\.contacts_history_lead_visible_1091[\s\S]*?\$\$;/i)[0]);
+    await db.exec(history.match(/create function public\.contacts_history_manual_visible_1091[\s\S]*?end \$\$;/i)[0]);
     await db.exec(await file('supabase/migrations/20261229210000_contacts_projection_queue_1091.sql'));
     await db.exec(await file('supabase/migrations/20261229220000_contacts_projection_storage_1091.sql'));
     await db.exec(await file('supabase/migrations/20261229230000_contacts_projection_lead_ingest_1091.sql'));
-    await db.exec(await file('supabase/migrations/20261229290000_contacts_projection_crm_queue_1091.sql'));
+    for(const migration of ['20261229240000_contacts_projection_reader_1091.sql','20261229260000_contacts_projection_wake_1091.sql','20261229290000_contacts_projection_crm_queue_1091.sql']) await db.exec(await file(`supabase/migrations/${migration}`));
     const c='00000000-0000-4000-8000-000000000101',p='00000000-0000-4000-8000-000000000102',scope='00000000-0000-4000-8000-000000000103';
     await db.query("insert into crm_contacts(id,workspace_id,scope_id,source,created_at) values ($1,'wa',$2,'manual',now())",[c,scope]);
     assert.equal((await db.query('select count(*)::int n from contacts_projection_crm_pending_1091')).rows[0].n,0);

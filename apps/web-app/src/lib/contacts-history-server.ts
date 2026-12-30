@@ -46,12 +46,17 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   // hard-closed until an independently verified production adapter exists.
   // Details, exports and unsupported filters keep their existing reader.
   let projected:HistoryResult | null = null;
-  if (process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && !options.forExport && !query.anchor &&
-      (source === "all" || source === "game") && (marketing === "all" || marketing === "unknown") && sort === "recent") {
-    const candidate=await getSupabaseAdmin().rpc("contacts_projection_list_1091",{
+  if (process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && !options.forExport && !query.anchor) {
+    const baseArgs = {
       p_user:userId,p_workspace:workspaceId,p_location:locationId,p_query:query.q,p_page:query.page,p_limit:query.perPage,
-    });
-    if (!candidate.error && candidate.data?.ready === true) {
+    };
+    const canUseB1 = crmVerified && ["all","game","manual"].includes(source);
+    const candidate = canUseB1
+      ? await getSupabaseAdmin().rpc("contacts_projection_b1_list_1091", {
+        ...baseArgs,p_source:source,p_marketing:marketing,p_sort:sort,
+      })
+      : null;
+    if (!candidate?.error && candidate?.data?.ready === true) {
       const result={...candidate.data};delete result.ready;
       projected=result as HistoryResult;
     }

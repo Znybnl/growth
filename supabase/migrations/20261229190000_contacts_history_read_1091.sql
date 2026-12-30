@@ -32,6 +32,13 @@ returns boolean language sql stable set search_path = pg_catalog as $$
 $$;
 revoke all on function public.contacts_history_erasure_unverified_1091() from public, anon, authenticated, service_role;
 
+-- Only callers that already verified the historical segment may consult this
+-- hook. No journal-backed segment is verified by the default guard above.
+-- Isolated tests replace it with a per-source decision from the #1106 fixture.
+create function public.contacts_history_lead_visible_1091(p_workspace text,p_lead text)
+returns boolean language sql stable set search_path=pg_catalog as $$ select true $$;
+revoke all on function public.contacts_history_lead_visible_1091(text,text) from public,anon,authenticated,service_role;
+
 -- Dynamic lookup preserves compatibility before #1043 exists. The link is
 -- deliberately tested before grouping; no link or token leaves the database.
 create function public.contacts_history_is_projection_1091(p_contact uuid)
@@ -44,6 +51,22 @@ begin
   return found_projection;
 end $body$;
 revoke all on function public.contacts_history_is_projection_1091(uuid) from public, anon, authenticated, service_role;
+
+-- Only explicit identity links can carry a restriction into the manual segment.
+-- This helper also works before the loyalty tables have been installed.
+create function public.contacts_history_manual_visible_1091(p_workspace text,p_scope uuid,p_contact uuid)
+returns boolean language plpgsql stable set search_path=pg_catalog as $$
+declare restricted boolean;
+begin
+  if to_regclass('public.loyalty_identity_restrictions_1066') is null then return true; end if;
+  if to_regclass('public.loyalty_identity_contacts_1058') is null then return false; end if;
+  execute 'select exists(select 1 from public.loyalty_identity_contacts_1058 l
+    join public.loyalty_identity_restrictions_1066 r using(workspace_id,scope_id,identity_id)
+    where l.workspace_id=$1 and l.scope_id=$2 and l.contact_id=$3)'
+  into restricted using p_workspace,p_scope,p_contact;
+  return not restricted;
+end $$;
+revoke all on function public.contacts_history_manual_visible_1091(text,uuid,uuid) from public,anon,authenticated,service_role;
 
 -- This private function is a unified reader. The caller must
 -- obtain p_user from a verified server-side Auth session, never from a browser.
@@ -103,6 +126,7 @@ with permitted as materialized (
   left join public.prizes prize on prize.id=l.prize_id and prize.campaign_id=c.id
   cross join permitted
   where not public.contacts_history_erasure_unverified_1091()
+    and public.contacts_history_lead_visible_1091(p_workspace,l.id::text) is true
     and not exists (select 1 from public.archived_leads a where a.id = l.id)
   union all
   select 'crm:' || c.id::text || ':' || coalesce(cp.id::text, 'none'), null::text, cp.value,
@@ -127,6 +151,7 @@ with permitted as materialized (
   -- Exclude it before grouping, search, counts, detail and export until a
   -- per-card link and authorization are available in the same snapshot.
   where c.workspace_id=p_workspace and c.source is distinct from 'loyalty'
+    and (c.source is distinct from 'manual' or public.contacts_history_manual_visible_1091(c.workspace_id,c.scope_id,c.id))
     and not public.contacts_history_is_projection_1091(c.id)
 ), keyed as materialized (
   select *, (case when canonical is null then 'source:' || id else 'email:' || canonical end) collate "C" as grouping_key

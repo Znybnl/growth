@@ -19,7 +19,7 @@ begin
     select l.id::text as lead_id,l.campaign_id::text as campaign_id
     from public.leads l join public.campaigns c on c.id=l.campaign_id
     join public.merchants m on m.id=c.merchant_id and m.location_status='active'
-    where c.merchant_id=p_location and (p_after is null or l.id::text>p_after)
+    where c.merchant_id=p_location and public.contacts_history_lead_visible_1091(m.workspace_id,l.id::text) is true and (p_after is null or l.id::text>p_after)
       and not exists(select 1 from public.archived_leads a where a.id=l.id)
     order by l.id::text limit p_limit
   ), queued as (
@@ -36,14 +36,15 @@ returns void language plpgsql security definer set search_path=pg_catalog,public
 begin
   delete from public.contacts_projection_groups_1091 where workspace_id=p_workspace and location_id=p_location and group_key=p_group;
   with visible as materialized (
-    select s.source_id,s.source_at,s.first_name,s.email,l.campaign_id,l.prize_id
+    select 'legacy:'||s.source_id as source_id,s.source_at,s.first_name,s.email,l.campaign_id,l.prize_id
     from public.contacts_projection_sources_1091 s
     join public.leads l on l.id::text=s.source_id and l.campaign_id::text=s.source_parent_id
     join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
     where s.workspace_id=p_workspace and s.location_id=p_location and s.group_key=p_group and s.source_kind='lead'
+      and public.contacts_history_lead_visible_1091(p_workspace,l.id::text) is true
       and not exists(select 1 from public.archived_leads a where a.id=l.id)
     union all
-    select s.source_id,s.source_at,s.first_name,s.email,null::text as campaign_id,null::text as prize_id
+    select 'crm:'||s.source_id as source_id,s.source_at,s.first_name,s.email,null::text as campaign_id,null::text as prize_id
     from public.contacts_projection_sources_1091 s
     join public.crm_contacts c on c.id::text=s.source_parent_id and c.workspace_id=s.workspace_id and c.source='manual'
     join public.customer_scopes sc on sc.id=c.scope_id and sc.workspace_id=c.workspace_id and sc.status='active'
@@ -57,21 +58,23 @@ begin
         select 1 from public.crm_contact_points anycp where anycp.contact_id=c.id and anycp.workspace_id=c.workspace_id
           and anycp.scope_id=c.scope_id and anycp.kind='email')))
   ), play_keys as materialized (
-    select campaign_id,'lead:'||source_id as participation_id from visible
+    select campaign_id,'lead:'||substr(source_id,8) as participation_id from visible
     union
     select v.campaign_id,'session:'||(e.metadata->>'sessionId')
-    from visible v join public.campaign_events e on e.campaign_id=v.campaign_id and e.lead_id=v.source_id
+    from visible v join public.campaign_events e on e.campaign_id=v.campaign_id and e.lead_id=substr(v.source_id,8)
     where e.event_type in ('lead_created','game_played') and nullif(e.metadata->>'sessionId','') is not null
   ), plays as materialized (
-    select distinct cp.campaign_id,cp.participation_id from play_keys k
+    select distinct cp.campaign_id,cp.participation_id,cp.created_at from play_keys k
     join public.campaign_participations cp using(campaign_id,participation_id)
   )
   insert into public.contacts_projection_groups_1091(workspace_id,location_id,group_key,email,first_name,
-      first_source_at,last_source_at,source_count,participation_count,prize_count)
+      first_source_at,last_source_at,source_count,participation_count,prize_count,representative_id,first_participation_at,last_participation_at)
     select p_workspace,p_location,p_group,
       (array_agg(email order by source_at desc,source_id desc))[1],
       (array_agg(btrim(first_name) order by source_at desc,source_id desc) filter(where length(btrim(coalesce(first_name,'')))>0))[1],
-      min(source_at),max(source_at),count(*),(select count(*) from plays),count(*) filter(where prize_id is not null)
+      min(source_at),max(source_at),count(*),(select count(*) from plays),count(*) filter(where prize_id is not null),
+      (array_agg(source_id order by source_at desc,source_id desc))[1],
+      (select min(created_at) from plays),(select max(created_at) from plays)
     from visible having count(*)>0;
 end $$;
 
@@ -93,6 +96,7 @@ begin
   into fact from public.leads l join public.campaigns c on c.id=l.campaign_id
   join public.merchants m on m.id=c.merchant_id and m.location_status='active'
   where l.id::text=item.lead_id and l.campaign_id::text=item.campaign_id
+    and public.contacts_history_lead_visible_1091(m.workspace_id,l.id::text) is true
     and not exists(select 1 from public.archived_leads a where a.id=l.id);
   has_fact:=found;
   select coalesce(jsonb_agg(jsonb_build_object('workspace_id',s.workspace_id,'location_id',s.location_id,'group_key',s.group_key)),'[]'::jsonb)

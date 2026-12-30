@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { cookies } from "next/headers";
 import type { HistoryQuery,HistoryResult } from "@/lib/contacts-history-server";
 
-type SyntheticDemo = { setSearch(value:string):void;getSearch():string;opaque(id:string):string;anchor(id:string):string|null;read(query:HistoryQuery):Promise<HistoryResult>;add(email:string):Promise<void>;close():Promise<void> };
+type SyntheticDemo = { setSearch(value:string):void;getSearch():string;opaque(id:string):string;anchor(id:string):string|null;read(query:HistoryQuery):Promise<HistoryResult & {reader:"projection"|"historical"}>;add(email:string):Promise<void>;edit(anchor:string,email:string):Promise<void>;close():Promise<void> };
 const shared=globalThis as typeof globalThis & {__contactsSyntheticSessions1091?:Map<string,{touched:number;demo:Promise<SyntheticDemo>}>};
 const cookieName="okado_demo_contacts_1091";
 

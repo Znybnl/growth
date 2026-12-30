@@ -14,6 +14,9 @@ create table public.contacts_projection_groups_1091 (
   source_count bigint not null check (source_count > 0),
   participation_count bigint not null check (participation_count >= 0),
   prize_count bigint not null check (prize_count >= 0),
+  representative_id text,
+  first_participation_at timestamptz,
+  last_participation_at timestamptz,
   primary key(workspace_id,location_id,group_key)
 );
 create index contacts_projection_groups_recent_1091 on public.contacts_projection_groups_1091(workspace_id,location_id,last_source_at desc,group_key);

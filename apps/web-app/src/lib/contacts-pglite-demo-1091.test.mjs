@@ -14,10 +14,10 @@ test('recette locale : accès uniquement développement, données fictives et le
   try {
     const query={q:'',page:1,perPage:25};
     const before=await demo.read(query);
-    assert.equal(before.crmIncomplete,true,'default list uses the partial projected reader before a CRM source exists');
+    assert.equal(before.reader,'projection');assert.equal(before.partial,false);
     const games=await demo.read({...query,source:'game'});
     assert.equal(games.authorized,true);
-    assert.equal(games.partial,true);
+    assert.equal(games.partial,false);
     assert.ok(games.total>0);
     const oldName=await demo.read({...query,source:'game',q:'Jean-Pierre'});
     assert.equal(oldName.total,1);
@@ -27,7 +27,7 @@ test('recette locale : accès uniquement développement, données fictives et le
     await assert.rejects(()=>demo.add('contact@real.example'),/Synthetic address required/);
     await demo.add('ajout@example.test');
     const found=await demo.read({...query,q:'ajout@example.test'});
-    assert.equal(found.crmIncomplete,false,'manual contact forces the complete dynamic reader until CRM projection exists');
+    assert.equal(found.reader,'projection','manual contacts must not switch the reader');
     assert.equal(found.total,1);
     assert.equal(found.rows[0].email,'ajout@example.test');
     assert.deepEqual(found.rows[0].sourceTypes,['manual']);
@@ -35,6 +35,18 @@ test('recette locale : accès uniquement développement, données fictives et le
     const id=demo.opaque(found.rows[0].id);
     assert.ok(!id.includes('crm:'));assert.equal(demo.anchor(id),found.rows[0].id);
     assert.equal(demo.anchor('unknown'),null);
+    await demo.add('person@example.test');
+    const mixed=await demo.read({...query,q:'Jean-Pierre',source:'manual',sort:'participations'});
+    assert.equal(mixed.reader,'projection');assert.equal(mixed.total,1);
+    assert.deepEqual(mixed.rows[0].sourceTypes,['game','manual']);
+    assert.equal(mixed.rows[0].sources,3);assert.equal(mixed.rows[0].participations,2);
+    assert.equal((await demo.read({...query,anchor:mixed.rows[0].id})).rows[0].sources,3);
+    await demo.edit(mixed.rows[0].id,'separe@example.test');
+    const moved=await demo.read({...query,q:'separe@example.test'});
+    assert.deepEqual(moved.rows[0].sourceTypes,['manual']);
+    assert.deepEqual((await demo.read({...query,q:'Jean-Pierre'})).rows[0].sourceTypes,['game']);
+    assert.equal((await demo.read({...query,q:'Jean-Pierre',source:'manual'})).total,0);
+
   } finally {await demo.close();if(original===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=original;}
 });
 

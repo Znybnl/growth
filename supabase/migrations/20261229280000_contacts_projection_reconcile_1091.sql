@@ -16,6 +16,7 @@ begin
   where s.location_id=p_location and s.source_kind='lead' and s.source_parent_id is not null
     and (l.id is null or c.id is null or l.campaign_id::text is distinct from s.source_parent_id
       or l.first_name is distinct from s.first_name or l.email is distinct from s.email or l.created_at is distinct from s.source_at
+      or public.contacts_history_lead_visible_1091(s.workspace_id,s.source_id) is distinct from true
       or exists(select 1 from public.archived_leads a where a.id=l.id))
   order by s.workspace_id,s.source_id limit p_limit on conflict(lead_id,campaign_id) do nothing;
   get diagnostics v_count=row_count;

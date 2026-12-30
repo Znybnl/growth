@@ -12,6 +12,10 @@ const scope='00000000-0000-4000-8000-000000000001';
 const args=query=>['user-a','wa','site-a',query.q,query.page,query.perPage,true,query.anchor??null,query.source??'all',query.marketing??'all',query.sort??'recent'];
 const rpc='select public.contacts_history_list_1091($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) result';
 
+function validateEmail(email) {
+  if(typeof email!=='string'||email.length>254||!/^[a-z0-9][a-z0-9._+\-]*@example\.test$/i.test(email)) throw new Error('Synthetic address required');
+}
+
 export async function createSyntheticDemo1091() {
   if (process.env.NODE_ENV !== 'development') throw new Error('Synthetic development database only');
   const directory=await mkdtemp(join(tmpdir(),'okado-contacts-1091-synthetic-'));
@@ -31,7 +35,8 @@ export async function createSyntheticDemo1091() {
   for (const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql',
     '20261229230000_contacts_projection_lead_ingest_1091.sql','20261229240000_contacts_projection_reader_1091.sql',
     '20261229260000_contacts_projection_wake_1091.sql','20261229270000_contacts_projection_event_capture_1091.sql',
-    '20261229280000_contacts_projection_reconcile_1091.sql']) await db.exec(await file(`supabase/migrations/${migration}`));
+    '20261229280000_contacts_projection_reconcile_1091.sql','20261229290000_contacts_projection_crm_queue_1091.sql',
+    '20261230010000_contacts_projection_b1_list_1091.sql']) await db.exec(await file(`supabase/migrations/${migration}`));
   await db.exec('create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as $$ select true $$');
   await db.query('insert into customer_scopes values ($1,$2,$3)',[scope,'wa','active']);
   await db.query('insert into customer_scope_locations values ($1,$2,$3,$4,null)',[scope,'wa','site-a','2020-01-01']);
@@ -44,27 +49,38 @@ export async function createSyntheticDemo1091() {
     opaque(id) { let value=reverse.get(id);if(!value){value=randomUUID();reverse.set(id,value);anchors.set(value,id);}return value; },
     anchor(id) { return anchors.get(id)??null; },
     async read(query) {
-      // Only the supported game slice uses the actual projection. Details,
-      // export, other sources and filters continue through the existing reader.
       const source=query.source??'all';
-      // Until CRM projection is implemented, never hide a manual contact to
-      // make the default list appear projected. Use the complete old reader.
-      const hasCrm=source==='all' && (await db.query('select exists(select 1 from public.crm_contacts) present')).rows[0].present;
-      const projected=(source==='game' || (source==='all' && !hasCrm)) && !query.anchor && query.perPage<=100 &&
-        (query.marketing??'all')==='all' && (query.sort??'recent')==='recent';
+      const projected=['all','game','manual'].includes(source) && !query.anchor && query.perPage<=100;
       const result=projected
-        ? (await db.query('select public.contacts_projection_list_1091($1,$2,$3,$4,$5,$6) result',['user-a','wa','site-a',query.q,query.page,query.perPage])).rows[0].result
+        ? (await db.query('select public.contacts_projection_b1_list_1091($1,$2,$3,$4,$5,$6,$7,$8,$9) result',
+          ['user-a','wa','site-a',query.q,query.page,query.perPage,source,query.marketing??'all',query.sort??'recent'])).rows[0].result
         : (await db.query(rpc,args(query))).rows[0].result;
       if(projected && !result.ready) throw new Error('Synthetic projection unavailable');
-      const {loyaltyIncomplete,ready,...safe}=result;
-      return {...safe,partial:result.crmIncomplete||result.historicalIncomplete||loyaltyIncomplete!==false,crmAvailable:!result.crmIncomplete};
+      const {loyaltyIncomplete,...safe}=result;
+      delete safe.ready;
+      return {...safe,reader:projected?'projection':'historical',partial:result.crmIncomplete||result.historicalIncomplete||loyaltyIncomplete!==false,crmAvailable:!result.crmIncomplete};
     },
     async add(email) {
-      if(typeof email!=='string'||email.length>254||!/^[a-z0-9][a-z0-9._+\-]*@example\.test$/i.test(email)) throw new Error('Synthetic address required');
+      validateEmail(email);
       const id=randomUUID(),point=randomUUID();
       await db.transaction(async tx=>{
         await tx.query('insert into crm_contacts(id,workspace_id,scope_id,source,created_at) values ($1,$2,$3,$4,now())',[id,'wa',scope,'manual']);
         await tx.query('insert into crm_contact_points(id,workspace_id,scope_id,contact_id,kind,value) values ($1,$2,$3,$4,$5,$6)',[point,'wa',scope,id,'email',email]);
+        await tx.query("select public.contacts_projection_tick_1091('site-a',100,20)");
+      });
+    },
+    async edit(anchor,email) {
+      validateEmail(email);
+      const match=/^crm:([0-9a-f-]{36}):([0-9a-f-]{36})$/i.exec(anchor);
+      if(!match) throw new Error('Invalid synthetic contact');
+      await db.transaction(async tx=>{
+        const changed=await tx.query(`update crm_contact_points p set value=$1 from crm_contacts c
+          where p.id=$2 and p.contact_id=$3 and c.id=p.contact_id and c.scope_id=p.scope_id
+            and c.workspace_id=p.workspace_id and c.source='manual' and p.workspace_id='wa' and p.scope_id=$4
+            and p.kind='email' and public.contacts_history_manual_visible_1091(c.workspace_id,c.scope_id,c.id)
+            and not public.contacts_history_is_projection_1091(c.id) returning p.id`,[email,match[2],match[1],scope]);
+        if(changed.rows.length!==1) throw new Error('Invalid synthetic contact');
+        await tx.query("select public.contacts_projection_tick_1091('site-a',100,20)");
       });
     },
     async close(){

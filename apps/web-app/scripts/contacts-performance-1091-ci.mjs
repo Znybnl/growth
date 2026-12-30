@@ -217,6 +217,46 @@ try {
       const denied=(await query(projected,['user-b','wb','site-a',email,1,25])).rows[0].result;
       assert.equal(denied.authorized,false);assert.equal(denied.total,0);
     }
+    // B1 uses the same bulk fixture, with the representative references that
+    // the real ingestion worker writes for each group.
+    await query(`update contacts_projection_groups_1091 g set
+      representative_id=(select 'legacy:'||s.source_id from contacts_projection_sources_1091 s
+        where s.workspace_id=g.workspace_id and s.location_id=g.location_id and s.group_key=g.group_key
+        order by s.source_at desc,s.source_id desc limit 1),
+      first_participation_at=case when participation_count>0 then first_source_at end,
+      last_participation_at=case when participation_count>0 then last_source_at end`);
+    await query(await file('supabase/migrations/20261229290000_contacts_projection_crm_queue_1091.sql'));
+    await query(await file('supabase/migrations/20261230010000_contacts_projection_b1_list_1091.sql'));
+    await query(`insert into customer_scopes values ('00000000-0000-4000-8000-000000000101','wa','active');
+      insert into customer_scope_locations values ('00000000-0000-4000-8000-000000000101','wa','site-a','2020-01-01',null);
+      insert into crm_contacts values ('00000000-0000-4000-8000-000000000102','wa','00000000-0000-4000-8000-000000000101','manual',now());
+      insert into crm_contact_points values ('00000000-0000-4000-8000-000000000103','wa','00000000-0000-4000-8000-000000000101','00000000-0000-4000-8000-000000000102','email','person@example.test');
+      select public.contacts_projection_tick_1091('site-a',100,20)`);
+    const b1Sql="select public.contacts_projection_b1_list_1091('user-a','wa','site-a',$1,$2,25,$3,'all','recent') result";
+    for (const [operation,input] of [['liste',['',1,'all']],['pagination',['',2,'all']],['ancien_prenom',['Jean-Pierre',1,'manual']]]) {
+      const cold=[],warm=[];
+      const measure=async(client,times)=>{
+        const start=performance.now();
+        const result=(await client.query(b1Sql,input)).rows[0].result;
+        times.push(performance.now()-start);
+        assert.equal(result.ready,true);assert.equal(result.crmIncomplete,false);
+        if(operation==='ancien_prenom') assert.deepEqual(result.rows[0].sourceTypes,['game','manual']);
+      };
+      for(let i=0;i<3;i++){const client=new pg.Client(options);await client.connect();try{await measure(client,cold);}finally{await client.end();}}
+      for(let i=0;i<5;i++) await measure(pool,warm);
+      console.log(JSON.stringify({volume,variant:'projection_b1',operation,coldSessionMedianMs:rounded(median(cold)),
+        medianMs:rounded(median(warm)),p95IndicativeMs:rounded(Math.max(...warm)),samples:warm.length}));
+    }
+    let leadCheck=projectionMigration.match(/set enable_nestloop=off set jit=off as \$\$([\s\S]*?)\$\$;/i)?.[1];
+    assert.ok(leadCheck);
+    leadCheck=leadCheck.replace(/\bp_workspace\b/g,'$1').replace(/\bp_location\b/g,'$2');
+    const planSession=await pool.connect();
+    try {
+      await planSession.query('begin');await planSession.query('set local enable_nestloop=off; set local jit=off');
+      const measured=(await planSession.query(`explain (analyze,buffers,format json) ${leadCheck}`,['wa','site-a'])).rows[0]['QUERY PLAN'][0];
+      console.log(JSON.stringify({volume,variant:'projection_b1',operation:'coherence_plan',executionMs:rounded(measured['Execution Time']),
+        planningMs:rounded(measured['Planning Time']),nodes:summarizePlan(measured.Plan)}));
+    } finally {await planSession.query('rollback');planSession.release();}
     availability.sort((a,b)=>a-b);
     console.log(JSON.stringify({volume,variant:'projection_candidate',operation:'disponibilite_sql_apres_participation',samples:availability.length,
       medianMs:rounded(median(availability)),maxMs:rounded(availability.at(-1)),

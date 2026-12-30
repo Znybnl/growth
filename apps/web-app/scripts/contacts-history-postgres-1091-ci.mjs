@@ -184,29 +184,6 @@ try {
       console.log(JSON.stringify({operation:'synthetic_event_capture_100',milliseconds:measurements,
         note:'isolated inserts only; not end-to-end game latency or a freshness measurement'}));
     } finally {eventClient.release();}
-    // B1 intermediate: real PostgreSQL, isolated transaction and synthetic
-    // witness. It does not enable the projected reader or prove production erasure.
-    const manualClient=await pool.connect(),revoker=await pool.connect();
-    try {
-      await manualClient.query('begin');
-      const manualSql=(await file('supabase/migrations/20261229290000_contacts_projection_crm_queue_1091.sql')).replace(/^begin;\s*/i,'').replace(/commit;\s*$/i,'');
-      await manualClient.query(manualSql);
-      const sc='00000000-0000-4000-8000-000000000121',contact='00000000-0000-4000-8000-000000000122',point='00000000-0000-4000-8000-000000000123';
-      await manualClient.query("insert into customer_scopes values ($1,'wa','active')",[sc]);
-      await manualClient.query("insert into customer_scope_locations values ($1,'wa','site-a','2020-01-01',null)",[sc]);
-      await manualClient.query("insert into crm_contacts values ($1,'wa',$2,'manual',now())",[contact,sc]);
-      await manualClient.query("insert into crm_contact_points values ($1,'wa',$2,$3,'email','person@example.test')",[point,sc,contact]);
-      const ready=async()=>(await manualClient.query("select public.contacts_projection_manual_ready_1091('user-a','wa','site-a') r")).rows[0].r;
-      assert.equal(await ready(),false);
-      assert.equal((await manualClient.query('select public.contacts_projection_ingest_manual_1091() r')).rows[0].r,'processed');
-      assert.equal(await ready(),true);
-      assert.deepEqual((await manualClient.query("select source_count::int sources,participation_count::int plays from contacts_projection_groups_1091 where group_key='email:person@example.test'")).rows,[{sources:3,plays:2}]);
-      await revoker.query('begin');await revoker.query("set local lock_timeout='300ms'");
-      await assert.rejects(()=>revoker.query("update merchant_workspace_memberships set status='suspended' where id='ma'"),{code:'55P03'});
-      await revoker.query('rollback');
-      await manualClient.query("update crm_contact_points set value='changed@example.test' where id=$1",[point]);assert.equal(await ready(),false);
-      assert.equal((await manualClient.query('select public.contacts_projection_ingest_manual_1091() r')).rows[0].r,'processed');assert.equal(await ready(),true);
-    } finally {await revoker.query('rollback').catch(()=>{});await manualClient.query('rollback').catch(()=>{});revoker.release();manualClient.release();}
     await query(await file('supabase/migrations/20261229240000_contacts_projection_reader_1091.sql'));
     await query(await file('supabase/migrations/20261229260000_contacts_projection_wake_1091.sql'));
     assert.ok(Object.values((await query(await file('scripts/precheck-contacts-projection-reconcile-1091.sql'))).rows[0]).every(Boolean));
@@ -260,6 +237,81 @@ try {
       assert.equal((await gap.query("select count(*)::int n from contacts_projection_sources_1091 where source_id='a2'")).rows[0].n,0);
       await gap.query('rollback');
     } finally {gap.release();}
+    // B1 on PostgreSQL server with an isolated #1106 witness fixture.
+    const manualClient=await pool.connect(),revoker=await pool.connect();
+    try {
+      await manualClient.query('begin');
+      const manualSql=(await file('supabase/migrations/20261229290000_contacts_projection_crm_queue_1091.sql')).replace(/^begin;\s*/i,'').replace(/commit;\s*$/i,'');
+      await manualClient.query(manualSql);
+      await manualClient.query((await file('supabase/migrations/20261230010000_contacts_projection_b1_list_1091.sql')).replace(/^begin;\s*/i,'').replace(/commit;\s*$/i,''));
+      const tick=()=>manualClient.query("select public.contacts_projection_tick_1091('site-a',100,50)");
+      const read=async(q='',source='all',marketing='all',user='user-a')=>(await manualClient.query(
+        "select public.contacts_projection_b1_list_1091($1,'wa','site-a',$2,1,25,$3,$4,'recent') r",[user,q,source,marketing])).rows[0].r;
+
+      const sc='00000000-0000-4000-8000-000000000121',contact='00000000-0000-4000-8000-000000000122',point='00000000-0000-4000-8000-000000000123';
+      await manualClient.query("insert into customer_scopes values ($1,'wa','active')",[sc]);
+      await manualClient.query("insert into customer_scope_locations values ($1,'wa','site-a','2020-01-01',null)",[sc]);
+      await manualClient.query("insert into crm_contacts values ($1,'wa',$2,'manual',now())",[contact,sc]);
+      await manualClient.query("insert into crm_contact_points values ($1,'wa',$2,$3,'email','person@example.test')",[point,sc,contact]);
+      assert.equal((await read()).ready,false);
+      await tick();
+      const mixed=await read('Jean-Pierre','manual');
+      assert.equal(mixed.ready,true);assert.equal(mixed.total,1);assert.equal(mixed.sources,3);assert.equal(mixed.participations,2);
+      assert.deepEqual(mixed.rows[0].sourceTypes,['game','manual']);
+      assert.equal((await read('','all','all','user-b')).total,0);
+      await revoker.query('begin');await revoker.query("set local lock_timeout='300ms'");
+      await assert.rejects(()=>revoker.query("update merchant_workspace_memberships set status='suspended' where id='ma'"),{code:'55P03'});
+      await revoker.query('rollback');
+      await manualClient.query("insert into crm_consent_events(id,workspace_id,scope_id,contact_id,contact_point_id,purpose,action,occurred_at) values(gen_random_uuid(),'wa',$1,$2,$3,'marketing_email','opposed',now())",[sc,contact,point]);
+      assert.equal((await read('person@example.test','all','opposed')).rows[0].marketing,'opposed');
+      await manualClient.query("update crm_contact_points set value='changed@example.test' where id=$1",[point]);
+      assert.equal((await read()).total,0);
+      await tick();
+      assert.deepEqual((await read('changed@example.test')).rows[0].sourceTypes,['manual']);
+      assert.deepEqual((await read('Jean-Pierre')).rows[0].sourceTypes,['game']);
+      assert.equal((await read('Jean-Pierre','all','opposed')).total,0);
+      await manualClient.query(await file('apps/web-app/scripts/crm-source-recovery-fixture.sql'));
+      await manualClient.query(`insert into crm_source_recovery_fixture.checkpoint values(true,'00000000-0000-4000-8000-000000000011',1,'00000000-0000-4000-8000-000000000012');
+        insert into crm_source_recovery_fixture.coverage values('wa','leads');
+        insert into crm_source_recovery_fixture.historical_row
+          select l.id,'wa','leads',case when l.id='a1' then repeat('a',64) else repeat('b',64) end,l.email
+          from public.leads l where l.campaign_id='game-a' and l.email is not null;
+        create or replace function public.contacts_history_erasure_unverified_1091() returns boolean language sql stable as $proof$
+          select crm_source_recovery_fixture.segment_state('wa','leads','00000000-0000-4000-8000-000000000011',1,'00000000-0000-4000-8000-000000000012','2099-01-01')<>'ready'
+        $proof$;
+        create or replace function public.contacts_history_lead_visible_1091(p_workspace text,p_lead text) returns boolean language sql stable as $proof$
+          select crm_source_recovery_fixture.source_erased(h.source_token) is false from crm_source_recovery_fixture.historical_row h
+          where h.workspace_id=p_workspace and h.id=p_lead and h.segment='leads'
+        $proof$;
+        insert into crm_source_recovery_fixture.erasure values(repeat('a',64),1);
+        create table public.crm_history_links_1038(contact_id uuid);
+        create table public.loyalty_identity_contacts_1058(workspace_id text,scope_id uuid,identity_id uuid,contact_id uuid);
+        create table public.loyalty_identity_restrictions_1066(workspace_id text,scope_id uuid,identity_id uuid)`);
+      assert.equal((await read('Jean-Pierre')).ready,false);
+      await tick();
+      assert.equal((await read('Jean-Pierre')).ready,true);assert.equal((await read('Jean-Pierre')).total,0);
+      assert.equal((await read('person@example.test')).sources,1);
+      await manualClient.query("insert into loyalty_identity_contacts_1058 values('wa',$1,$2,$2)",[sc,contact]);
+      await manualClient.query("insert into loyalty_identity_restrictions_1066 values('wa',$1,$2)",[sc,contact]);
+      assert.equal((await read()).ready,false);
+      await tick();assert.equal((await read('changed@example.test')).total,0);
+      await manualClient.query('delete from public.loyalty_identity_restrictions_1066');
+      await tick();assert.equal((await read('changed@example.test')).total,1);
+      await manualClient.query('insert into public.crm_history_links_1038 values($1)',[contact]);
+      assert.equal((await read()).ready,false);
+      await tick();assert.equal((await read('changed@example.test')).total,0);
+      await manualClient.query("update contacts_projection_capture_1091 set enabled=false; delete from public.crm_history_links_1038");
+      await manualClient.query("update crm_contact_points set value='resumed@example.test' where id=$1",[point]);
+      await manualClient.query('update contacts_projection_capture_1091 set enabled=true');
+      assert.equal((await read()).ready,false);
+      await tick();assert.equal((await read('resumed@example.test')).total,1);
+      assert.equal((await read('Jean-Pierre')).total,0,'seed replay cannot revive a covered erased source');
+      await manualClient.query('delete from crm_contact_points where id=$1',[point]);
+      await manualClient.query('delete from crm_contacts where id=$1',[contact]);
+      await tick();assert.equal((await read('resumed@example.test')).total,0);
+      await manualClient.query('update crm_source_recovery_fixture.checkpoint set revision=2');
+      assert.equal((await read()).ready,false,'stale reconciliation proof closes the projected list');
+    } finally {await revoker.query('rollback').catch(()=>{});await manualClient.query('rollback').catch(()=>{});revoker.release();manualClient.release();}
     await query("update leads set first_name='Prénom synthétique modifié' where id='a1'");
     assert.equal((await query('select public.contacts_projection_ingest_lead_1091() result')).rows[0].result,'processed');
     assert.equal((await query("select first_name from contacts_projection_sources_1091 where source_id='a1'")).rows[0].first_name,'Prénom synthétique modifié');

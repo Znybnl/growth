@@ -19,6 +19,7 @@ test('real lead ingestion remains private, resumable and blocked without erasure
     assert.ok(normalization);await db.exec(normalization);
     // Explicit isolated adapter: not a production proof of erasure coverage.
     await db.exec('create function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select true $$');
+    await db.exec(history.match(/create function public\.contacts_history_lead_visible_1091[\s\S]*?\$\$;/i)[0]);
     await db.exec('create function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');
     await db.exec(await file('supabase/migrations/20261229210000_contacts_projection_queue_1091.sql'));
     await db.exec(await file('supabase/migrations/20261229220000_contacts_projection_storage_1091.sql'));
@@ -59,13 +60,13 @@ test('real lead ingestion remains private, resumable and blocked without erasure
       '@/lib/auth':{getAuthenticatedSession:async()=>({workspace:{id:'wa'},activeLocationId:'site-a',user:{id:'user-a',email:'fixture@example.test'}})},
       '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{email:'fixture@example.test',app_metadata:{merchant_user_id:'user-a'}}}})}})},
       '@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>null},
-      '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,p)=>{calls.push(name);if(name!=='contacts_projection_list_1091')return {data:null,error:{}};
+      '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,p)=>{calls.push(name);if(name!=='contacts_projection_b1_list_1091')return {data:null,error:{}};
         return {data:(await db.query('select public.contacts_projection_list_1091($1,$2,$3,$4,$5,$6) result',[p.p_user,p.p_workspace,p.p_location,p.p_query,p.p_page,p.p_limit])).rows[0].result,error:null};}})},
     };
     const mod={exports:{}},server=ts.transpileModule(await file('apps/web-app/src/lib/contacts-history-server.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
     vm.runInNewContext(server,{module:mod,exports:mod.exports,process:{env:{OKADO_CRM_UI_ENABLED:'true',OKADO_CONTACTS_PROJECTED_READ_ENABLED:'true'}},require:name=>deps[name]??require(name)});
     const integrated=await mod.exports.readHistoricalContacts({q:'Jean-Pierre',page:1,perPage:25});
-    assert.equal(integrated.rows[0].firstName,'Jean');assert.equal(integrated.partial,true);assert.ok(!('ready' in integrated));assert.deepEqual(calls,['contacts_projection_list_1091']);
+    assert.equal(integrated.rows[0].firstName,'Jean');assert.equal(integrated.partial,true);assert.ok(!('ready' in integrated));assert.deepEqual(calls,['contacts_projection_b1_list_1091']);
     assert.equal((await projected('user-a','wa','site-b')).authorized,false);
     assert.equal((await projected('user-b','wb','site-a')).total,0);
     await db.exec("update contacts_projection_capture_1091 set enabled=false; update leads set first_name='Modification non capturée' where id='a1'; update contacts_projection_capture_1091 set enabled=true");
@@ -122,6 +123,7 @@ test('benchmark bulk fixture uses the real indexed reader with a synthetic readi
     const normalize=history.match(/create function public\.contacts_history_email_1091\(p_value text\)[\s\S]*?end \$body\$;/i)?.[0];
     assert.ok(normalize);await db.exec(normalize);
     await db.exec('create function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select false $$');
+    await db.exec(history.match(/create function public\.contacts_history_lead_visible_1091[\s\S]*?\$\$;/i)[0]);
     await db.exec('create function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');
     for (const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql',
       '20261229230000_contacts_projection_lead_ingest_1091.sql','20261229240000_contacts_projection_reader_1091.sql',
@@ -163,6 +165,7 @@ test('bounded production-table wake checkpoints initialization and resumes after
     const normalize=history.match(/create function public\.contacts_history_email_1091\(p_value text\)[\s\S]*?end \$body\$;/i)?.[0];
     assert.ok(normalize);await db.exec(normalize);
     await db.exec('create function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select true $$');
+    await db.exec(history.match(/create function public\.contacts_history_lead_visible_1091[\s\S]*?\$\$;/i)[0]);
     await db.exec('create function public.contacts_history_is_projection_1091(uuid) returns boolean language sql as $$ select false $$');
     for (const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql',
       '20261229230000_contacts_projection_lead_ingest_1091.sql','20261229240000_contacts_projection_reader_1091.sql',

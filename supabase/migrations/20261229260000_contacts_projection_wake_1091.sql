@@ -21,12 +21,20 @@ create function public.contacts_projection_reconcile_1091(p_location text,p_limi
 returns integer language sql stable set search_path=pg_catalog as $$ select 0 $$;
 revoke all on function public.contacts_projection_reconcile_1091(text,integer) from public,anon,authenticated,service_role;
 
+-- B1 installs the CRM worker after the existing game worker.
+create function public.contacts_projection_tick_manual_1091(text,integer,integer)
+returns jsonb language sql volatile set search_path=pg_catalog as $$ select '{"seeded":0,"processed":0}'::jsonb $$;
+revoke all on function public.contacts_projection_tick_manual_1091(text,integer,integer) from public,anon,authenticated,service_role;
+create function public.contacts_projection_manual_needs_work_1091(text,text)
+returns boolean language sql stable set search_path=pg_catalog as $$ select false $$;
+revoke all on function public.contacts_projection_manual_needs_work_1091(text,text) from public,anon,authenticated,service_role;
+
 -- Service-only bounded wake. Its checkpoint and queue consumption commit in
 -- one transaction; failed or interrupted attempts are safe to retry. It is
 -- inert until capture is separately enabled and the existing barrier passes.
 create function public.contacts_projection_tick_1091(p_location text,p_seed_limit integer,p_work_limit integer)
 returns jsonb language plpgsql volatile security definer set search_path=pg_catalog,public as $$
-declare v_workspace text; v_cursor text; v_complete boolean; v_page jsonb; v_seeded integer:=0; v_processed integer:=0; v_outcome text;
+declare v_workspace text; v_cursor text; v_complete boolean; v_page jsonb; v_seeded integer:=0; v_processed integer:=0; v_outcome text; v_manual jsonb;
 begin
   if p_location is null or length(p_location)>200 or p_seed_limit not between 1 and 200
     or p_seed_limit is null or p_work_limit not between 1 and 50 or p_work_limit is null then raise exception 'Invalid projection wake'; end if;
@@ -53,7 +61,9 @@ begin
   end loop;
   update public.contacts_projection_bootstrap_1091 set updated_at=clock_timestamp()
     where workspace_id=v_workspace and location_id=p_location;
-  return jsonb_build_object('status','progress','seeded',v_seeded,'processed',v_processed);
+  v_manual:=public.contacts_projection_tick_manual_1091(p_location,p_seed_limit,p_work_limit);
+  return jsonb_build_object('status','progress','seeded',v_seeded+(v_manual->>'seeded')::integer,
+    'processed',v_processed+(v_manual->>'processed')::integer);
 end $$;
 
 -- Reuse an existing authenticated maintenance invocation; no scheduler is
@@ -68,6 +78,7 @@ begin
   select b.location_id into v_location from public.contacts_projection_bootstrap_1091 b
     join public.merchants m on m.id=b.location_id and m.workspace_id=b.workspace_id and m.location_status='active'
     where not b.scan_complete or exists(select 1 from public.contacts_projection_pending_1091)
+      or public.contacts_projection_manual_needs_work_1091(b.workspace_id,b.location_id)
     order by b.scan_complete,b.updated_at,b.workspace_id,b.location_id for update of b skip locked limit 1;
   if not found then return jsonb_build_object('status','idle'); end if;
   return public.contacts_projection_tick_1091(v_location,p_seed_limit,p_work_limit);

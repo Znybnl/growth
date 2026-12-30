@@ -15,7 +15,7 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
     '@/lib/billing': {assertMerchantBillingAccess:()=>{if(!state.billing)throw new Error('forbidden');}},
     '@/lib/supabase-server': {createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{email:state.authEmail,app_metadata:{merchant_user_id:state.linked}}}})}})},
     '@/lib/team-identity-server': {getVerifiedTeamMerchantUserId:async()=>null},
-    '@/lib/supabase': {getSupabaseAdmin:()=>({rpc:async(name,args)=>{state.calls.push({name,args});return state.failure || (state.failCrm && args.p_crm_verified)?{error:{message:'sensitive'},data:null}:{error:null,data:{...(name==='contacts_projection_list_1091'?{ready:state.projectedReady}:{}),authorized:state.authorized,crmIncomplete:name==='contacts_projection_list_1091',historicalIncomplete:state.historicalIncomplete,loyaltyIncomplete:state.loyaltyIncomplete,total:0,uniqueAddresses:0,sources:0,participations:0,rows:state.rows,history:state.history,historyTotal:0}}}})},
+    '@/lib/supabase': {getSupabaseAdmin:()=>({rpc:async(name,args)=>{state.calls.push({name,args});return state.failure || (state.failCrm && args.p_crm_verified)?{error:{message:'sensitive'},data:null}:{error:null,data:{...(name==='contacts_projection_b1_list_1091'?{ready:state.projectedReady}:{}),authorized:state.authorized,crmIncomplete:false,historicalIncomplete:state.historicalIncomplete,loyaltyIncomplete:state.loyaltyIncomplete,total:0,uniqueAddresses:0,sources:0,participations:0,rows:state.rows,history:state.history,historyTotal:0}}}})},
   };
   const mod={exports:{}};
   const src=ts.transpileModule(readFileSync(new URL('./contacts-history-server.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
@@ -28,8 +28,8 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
   assert.equal(state.calls[0].name,'contacts_history_list_1091');
   assert.deepEqual({...state.calls[0].args},{p_user:'user-a',p_workspace:'wa',p_location:'site-a',p_query:'',p_page:1,p_limit:25,p_crm_verified:true,p_anchor:null,p_source:'all',p_marketing:'all',p_sort:'recent'});
   env.OKADO_CONTACTS_PROJECTED_READ_ENABLED='true';
-  assert.ok(await read(q));assert.equal(state.calls.at(-2).name,'contacts_projection_list_1091');assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');
-  state.projectedReady=true;{const result=await read(q);assert.equal(result.partial,true);assert.ok(!('ready' in result));assert.equal(state.calls.at(-1).name,'contacts_projection_list_1091');}
+  assert.ok(await read(q));assert.equal(state.calls.at(-2).name,'contacts_projection_b1_list_1091');assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');
+  state.projectedReady=true;{const result=await read(q);assert.equal(result.partial,false);assert.ok(!('ready' in result));assert.equal(state.calls.at(-1).name,'contacts_projection_b1_list_1091');}
   assert.ok(await read({...q,anchor:'legacy:a1'}));assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');
   assert.ok(await read({...q,perPage:1001},{forExport:true}));assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');
   env.OKADO_CONTACTS_PROJECTED_READ_ENABLED='false';state.projectedReady=false;

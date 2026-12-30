@@ -12,6 +12,27 @@ create function public.contacts_projection_bootstrap_complete_1091(p_workspace t
 returns boolean language sql stable set search_path=pg_catalog as $$ select false $$;
 revoke all on function public.contacts_projection_bootstrap_complete_1091(text,text) from public,anon,authenticated,service_role;
 
+-- Compare the private source rows with authoritative facts without sorting
+-- both sets. A keyed anti join preserves the previous exact null semantics.
+-- Disabling nested loops applies only to this comparison, not page selection.
+create function public.contacts_projection_leads_current_1091(p_workspace text,p_location text)
+returns boolean language sql stable set search_path=pg_catalog,public
+set enable_nestloop=off set jit=off as $$
+  select not exists (
+    select 1 from public.contacts_projection_sources_1091 s
+    where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind='lead'
+    and not exists (
+      select 1 from public.leads l join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
+      where l.id::text=s.source_id and l.campaign_id::text=s.source_parent_id
+        and l.first_name is not distinct from s.first_name and l.email is not distinct from s.email
+        and l.created_at=s.source_at
+        and public.contacts_history_lead_visible_1091(p_workspace,l.id::text) is true
+        and not exists(select 1 from public.archived_leads a where a.id=l.id)
+    )
+  )
+$$;
+revoke all on function public.contacts_projection_leads_current_1091(text,text) from public,anon,authenticated,service_role;
+
 -- First indexed-list slice: game contacts only, marked partial. Detail, CRM,
 -- loyalty and export remain on their existing independent paths.
 create function public.contacts_projection_list_1091(p_user text,p_workspace text,p_location text,p_query text,p_page integer,p_limit integer)
@@ -34,15 +55,7 @@ with permitted as materialized (
     and not exists(select 1 from public.contacts_projection_pending_1091)
   then not exists(select 1 from public.contacts_projection_sources_1091 s
       where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind<>'lead')
-    and not exists (
-      select s.source_id,s.source_parent_id,s.first_name,s.email,s.source_at
-      from public.contacts_projection_sources_1091 s
-      where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind='lead'
-      except
-      select l.id::text,l.campaign_id::text,l.first_name,l.email,l.created_at
-      from public.leads l join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
-      where not exists(select 1 from public.archived_leads a where a.id=l.id)
-    ) else false end as ok
+    and public.contacts_projection_leads_current_1091(p_workspace,p_location) else false end as ok
 ), selected as materialized (
   select g.* from public.contacts_projection_groups_1091 g cross join ready
   where ready.ok and g.workspace_id=p_workspace and g.location_id=p_location

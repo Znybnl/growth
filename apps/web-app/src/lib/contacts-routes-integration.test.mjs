@@ -69,13 +69,24 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     const auth = {getAuthenticatedSession:async()=>({workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'user-a'}})};
     const scopeServer = load('./customer-scope-server.ts',{'@/lib/auth':auth,'@/lib/customer-scope-context':scopePolicy,'@/lib/supabase':{getSupabaseAdmin:()=>admin},'@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>state.teamLinked?'user-a':null},'@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:state.verified?{merchant_user_id:'user-a'}:state.teamLinked?{}:{merchant_user_id:'other'}}}})}})}},env);
     const repo = load('./contacts-repository.ts',{'@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
-    const create = load('../app/(merchant)/contacts/create/route.ts',{'@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
+    const wakeCallbacks=[],woken=[];
+    const create = load('../app/(merchant)/contacts/create/route.ts',{
+      '@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin},
+      'next/server':{after:callback=>wakeCallbacks.push(callback)},
+      '@/lib/contacts-projection-wake-server':{wakeContactsProjection:async id=>woken.push(id)},
+    },env);
     const exportRoute = load('../app/(merchant)/contacts/export/route.ts',{'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-export.mjs':{CONTACTS_EXPORT_MAX_ROWS,serializeContactsCsv},'@/lib/contacts-repository':repo},env);
     const q={q:'',source:'all',marketing:'all',page:1,perPage:25};
     const post = (origin='https://app.example.test') => new Request('https://app.example.test/contacts/create',{method:'POST',headers:{origin,'content-type':'application/x-www-form-urlencoded','content-length':'26'},body:'email=alice%40example.test'});
     assert.equal((await create.POST(post('https://other.example.test'))).status,403);
+    env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED='true';
     const added = await create.POST(post());
     assert.equal(added.status,303);
+    assert.deepEqual(woken,[]);
+    assert.equal(wakeCallbacks.length,1);
+    await wakeCallbacks[0]();
+    assert.deepEqual(woken,['site-a']);
+    delete env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED;
     const id = new URL(added.headers.get('location')).pathname.split('/').at(-1);
     assert.equal((await repo.listContacts({...q,q:'alice'})).total,1);
     assert.equal((await repo.listContacts(q,{contactId:id})).rows[0].marketing,'unknown');
