@@ -1,6 +1,6 @@
 import "server-only";
 import { getAuthenticatedSession } from "@/lib/auth";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { createContactsRecoveryRpc } from "@/lib/contacts-recovery-rpc";
 import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 import { getVerifiedTeamMerchantUserId } from "@/lib/team-identity-server";
 import { assertMerchantBillingAccess } from "@/lib/billing";
@@ -55,16 +55,17 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   // The projected path is opt-in and its database readiness function is
   // hard-closed until an independently verified production adapter exists.
   // Details and unsupported filters keep their existing reader.
+  const rpc = await createContactsRecoveryRpc();
   let projected:HistoryResult | null = null;
   if (process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && !query.anchor) {
     const baseArgs = {
       p_user:userId,p_workspace:workspaceId,p_location:locationId,p_query:query.q,p_page:query.page,p_limit:query.perPage,
     };
     const candidate = loyaltyScope
-      ? await getSupabaseAdmin().rpc("contacts_projection_b2_list_1091", {
+      ? await rpc("contacts_projection_b2_list_1091", {
         ...baseArgs,p_source:source,p_marketing:marketing,p_sort:sort,p_loyalty_scope:loyaltyScope,
       })
-      : crmVerified && ["all","game","manual"].includes(source) ? await getSupabaseAdmin().rpc("contacts_projection_b1_list_1091", {
+      : crmVerified && ["all","game","manual"].includes(source) ? await rpc("contacts_projection_b1_list_1091", {
         ...baseArgs,p_source:source,p_marketing:marketing,p_sort:sort,
       })
       : null;
@@ -79,17 +80,17 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   if (source==="loyalty" && !projected?.loyaltyAvailable) return null;
   const event=query.event ?? "all";
   const detail = process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && query.anchor
-    ? await getSupabaseAdmin().rpc("contacts_history_detail_b2", {
+    ? await rpc("contacts_history_detail_b2", {
       p_user:userId,p_workspace:workspaceId,p_location:locationId,p_page:query.page,p_limit:query.perPage,
       p_crm_verified:crmVerified,p_anchor:query.anchor,p_event:event,p_loyalty_scope:loyaltyScope,
     }) : null;
   const indexedDetail=detail && !detail.error;
   if (event!=="all" && !indexedDetail) throw new Error("Filtre d’historique indisponible.");
   let { data, error } = projected ? {data:projected,error:null}
-    : indexedDetail ? detail : await getSupabaseAdmin().rpc("contacts_history_list_1091", args);
+    : indexedDetail ? detail : await rpc("contacts_history_list_1091", args);
   let partial = false;
   if (error && crmVerified) {
-    ({ data, error } = await getSupabaseAdmin().rpc("contacts_history_list_1091", {...args, p_crm_verified:false}));
+    ({ data, error } = await rpc("contacts_history_list_1091", {...args, p_crm_verified:false}));
     partial = !error;
   }
   if (error) throw new Error("Lecture des contacts historiques indisponible.");

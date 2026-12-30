@@ -6,6 +6,7 @@ import { assertTrustedMutationRequest, getRequestSecurityErrorStatus } from "@/l
 import { isCashierCodeCandidate, normalizeCashierCode, cashierStatusMessage } from "@/lib/cashier";
 import { logSupportEvent } from "@/lib/support-log";
 import { assertMerchantRole } from "@/lib/merchant-access";
+import { readLegacyContactData } from "@/lib/crm-legacy-history-server";
 
 export async function POST(request: Request) {
   try {
@@ -40,7 +41,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const context = await findMerchantLeadByRedemptionCode(session.merchant.id, code);
+    const result = await readLegacyContactData(session.merchant.id, async () => ({
+      context: await findMerchantLeadByRedemptionCode(session.merchant.id, code),
+    }));
+    if (!result) {
+      return NextResponse.json({ error: "Recherche temporairement indisponible." }, {
+        status: 503, headers: { "Cache-Control": "private, no-store" },
+      });
+    }
+    const { context } = result;
     if (!context) {
       return NextResponse.json(
         { error: cashierStatusMessage("invalid"), status: "invalid" },
@@ -48,7 +57,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ context }, { status: 200 });
+    return NextResponse.json({ context }, { status: 200, headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     logSupportEvent("error", "cashier_lookup_failed", {
       error: error instanceof Error ? error.message : "Cashier lookup failed",

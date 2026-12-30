@@ -2,6 +2,8 @@
 
 Ce lot prolonge le [contrat et la recette #1106](crm-source-erasure-recovery-1098-1100.md) pour [#1098](https://github.com/Znybnl/growth/issues/1098), [#1099](https://github.com/Znybnl/growth/issues/1099) et [#1100](https://github.com/Znybnl/growth/issues/1100).
 
+La [livraison consolidée avec Contacts B2](contacts-b2-recovery-1098-1100.md) complète ces mécanismes sur la version fusionnée de #1101.
+
 ## Couverture
 
 | Action | Traitement du candidat | Preuve encore requise |
@@ -18,9 +20,9 @@ Le SQL #508 calcule trois et cinq ans depuis la création. Il utilise un cutoff 
 
 ## Contrat serveur et SQL pour B (#1101)
 
-Le candidat #1101 lu sur GitHub est `3f7dd2ab3e490f67154d5d618ac29c8c287b5dc9`, en brouillon. Son témoin de recette et ses contrôles de cohérence restent applicables avant raccordement, tests de compatibilité et validation.
+Contacts B2 est fusionné par #1101 à `c1d5b401a45963c368d42b70974594284ff29bd1`. Les garde-fous de cohérence issus de cette branche sont conservés dans le [raccordement B2](contacts-b2-recovery-1098-1100.md).
 
-Sur des bases jetables, la migration du lecteur #1091 de ce candidat cohabite avec #1043 dans les deux ordres, avec les privilèges corrigés de #1105 et la recette #1106. Le lecteur #1091 conserve les fiches manuelles autorisées et signale le segment historique indisponible. Ce contrôle porte sur le lecteur historique, indépendamment de la livraison B2 de la projection et de l’interface.
+Sur des bases jetables, le lecteur historique #1091 cohabite avec #1043 dans les deux ordres, avec les privilèges corrigés de #1105 et la recette #1106. La recette B2 complémentaire utilise les migrations de projection et vérifie que les fiches manuelles et la Fidélité autorisées restent lisibles si le segment historique est indisponible.
 
 | Interface de `crm_source_recovery` | Contrat |
 | --- | --- |

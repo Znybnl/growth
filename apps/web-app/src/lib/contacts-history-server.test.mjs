@@ -20,6 +20,7 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
     '@/lib/supabase': {getSupabaseAdmin:()=>({rpc:async(name,args)=>{state.calls.push({name,args});return state.failure || (state.failCrm && args.p_crm_verified)?{error:{message:'sensitive'},data:null}:{error:null,data:{...(name==='contacts_projection_b1_list_1091'?{ready:state.projectedReady}:{}),authorized:state.authorized,crmIncomplete:false,historicalIncomplete:state.historicalIncomplete,loyaltyIncomplete:state.loyaltyIncomplete,total:0,uniqueAddresses:0,sources:0,participations:0,rows:state.rows,history:state.history,historyTotal:0}}}})},
   };
   const mod={exports:{}};
+  deps['@/lib/contacts-recovery-rpc']={createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc};
   const src=ts.transpileModule(readFileSync(new URL('./contacts-history-server.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   vm.runInNewContext(src,{module:mod,exports:mod.exports,process:{env},require:name=>deps[name]??require(name)});
   const read=mod.exports.readHistoricalContacts, q={q:'',page:1,perPage:25};
@@ -56,4 +57,38 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
   state.authorized=false; assert.equal(await read(q),null);
   state.failure=true; await assert.rejects(()=>read(q),error=>error.message==='Lecture des contacts historiques indisponible.');
   state.session=false; assert.equal(await read(q),null);
+});
+
+test('la preuve reste côté serveur et son refus laisse le lecteur indépendant', async () => {
+  const mod={exports:{}};
+  const calls=[];
+  let proof={generation:'fixture-generation',revision:'2',receipt:'fixture-receipt',
+    expiresAt:new Date(Date.now()+60_000).toISOString()};
+  let rejected=false;
+  const src=ts.transpileModule(readFileSync(new URL('./contacts-recovery-rpc.ts',import.meta.url),'utf8'),
+    {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  const deps={
+    'server-only':{},
+    '@/lib/crm-source-recovery-reader.mjs':{readCrmSourceRecoveryLease:async()=>proof},
+    '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async (name,args)=>{
+      calls.push({name,args});
+      return name==='contacts_with_recovery_1098' && rejected
+        ? {data:null,error:{}} : {data:{historicalIncomplete:name!=='contacts_with_recovery_1098'},error:null};
+    }})},
+  };
+  vm.runInNewContext(src,{module:mod,exports:mod.exports,require:name=>deps[name]??require(name)});
+  const args={p_workspace:'wa',p_location:'site-a'};
+  const rpc=await mod.exports.createContactsRecoveryRpc();
+  assert.equal((await rpc('contacts_history_detail_b2',args)).data.historicalIncomplete,false);
+  assert.equal(calls[0].name,'contacts_with_recovery_1098');
+  assert.equal(calls[0].args.p_operation,'detail');
+  assert.deepEqual(calls[0].args.p_proof,proof);
+  rejected=true;
+  assert.equal((await rpc('contacts_history_detail_b2',args)).data.historicalIncomplete,true);
+  assert.equal(calls.at(-1).name,'contacts_history_detail_b2');
+  assert.deepEqual(calls.at(-1).args,args);
+  proof=null;
+  const withoutProof=await mod.exports.createContactsRecoveryRpc();
+  await withoutProof('contacts_projection_recover_1091',{p_seed_limit:100,p_work_limit:50});
+  assert.equal(calls.at(-1).name,'contacts_projection_recover_1091');
 });

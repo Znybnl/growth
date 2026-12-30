@@ -9,6 +9,7 @@ test('projection wake is bounded, disabled by default and safely retryable',asyn
   const env={},calls=[];let failure=false,recoverCalls=0;
   const deps={'server-only':{},'@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args});if(failure)throw new Error('private');if(name==='contacts_projection_recover_1091')return {data:++recoverCalls<=2?{status:'progress',seeded:2,processed:1}:{status:'idle'},error:null};return {data:{status:'progress'},error:null};}})}};
   const mod={exports:{}},src=ts.transpileModule(readFileSync(new URL('./contacts-projection-wake-server.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  deps['@/lib/contacts-recovery-rpc']={createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc};
   vm.runInNewContext(src,{module:mod,exports:mod.exports,process:{env},require:name=>deps[name]??require(name)});
   const wake=mod.exports.wakeContactsProjection,recover=mod.exports.recoverContactsProjection;
   await wake('site-a');await recover();assert.equal(calls.length,0);

@@ -16,11 +16,7 @@ function validateEmail(email) {
   if(typeof email!=='string'||email.length>254||!/^[a-z0-9][a-z0-9._+\-]*@example\.test$/i.test(email)) throw new Error('Synthetic address required');
 }
 
-export async function createSyntheticDemo1091({ inMemory = false } = {}) {
-  if (process.env.NODE_ENV !== 'development') throw new Error('Synthetic development database only');
-  const directory=inMemory ? null : await mkdtemp(join(tmpdir(),'okado-contacts-1091-synthetic-'));
-  const db=new PGlite(directory ?? 'memory://');
-  try {
+export async function prepareSyntheticContactsB2(db) {
   await db.exec(await file('apps/web-app/src/lib/fixtures/contacts-history-1091-synthetic.sql'));
   const metrics=await file('supabase/migrations/20261211120000_pre_game_contacts_and_visits_981.sql');
   const view=metrics.match(/create or replace view public\.campaign_participations[\s\S]*?grant select on public\.campaign_participations to service_role;/i)?.[0];
@@ -100,6 +96,14 @@ export async function createSyntheticDemo1091({ inMemory = false } = {}) {
     insert into public.reward_email_deliveries values ('demo-email','game-a','demo-camille','2026-04-03');
     insert into public.reward_email_events values ('demo-email-delivered','demo-email','email.delivered','2026-04-04');`);
   await db.exec("update contacts_projection_capture_1091 set enabled=true; select public.contacts_projection_tick_1091('site-a',200,50)");
+}
+
+export async function createSyntheticDemo1091({ inMemory = false } = {}) {
+  if (process.env.NODE_ENV !== 'development') throw new Error('Synthetic development database only');
+  const directory=inMemory ? null : await mkdtemp(join(tmpdir(),'okado-contacts-1091-synthetic-'));
+  const db=new PGlite(directory ?? 'memory://');
+  try {
+  await prepareSyntheticContactsB2(db);
   const anchors=new Map(),reverse=new Map();let search='';
   let pending;
   const tick=()=>db.query("select public.contacts_projection_tick_1091('site-a',100,20)");

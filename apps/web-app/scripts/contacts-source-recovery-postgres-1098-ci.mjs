@@ -1,0 +1,266 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { performance } from 'node:perf_hooks';
+import { promisify } from 'node:util';
+import pg from 'pg';
+import { prepareSyntheticContactsB2 } from './contacts-pglite-demo-1091.mjs';
+
+const database = 'okado_contacts_recovery_ci';
+if (process.env.PGHOST !== '127.0.0.1' || process.env.PGDATABASE !== database ||
+    process.env.OKADO_CONTACTS_CI !== 'true' || (!process.env.P103_TEST_DATA_DIRECTORY && process.env.GITHUB_ACTIONS !== 'true')) {
+  throw new Error('Disposable local PostgreSQL database required');
+}
+const options = { host:'127.0.0.1', port:Number(process.env.PGPORT), database, user:process.env.PGUSER, password:process.env.PGPASSWORD };
+const admin = new pg.Pool(options);
+const app = new pg.Pool({ ...options, options:'-c role=service_role' });
+const exec = (...args) => admin.query(...args);
+const script = path => readFile(new URL(`../../../${path}`, import.meta.url), 'utf8');
+const candidate = '20261231120000_crm_source_recovery_1098.sql';
+const integration = '20261231121000_contacts_source_recovery_1098.sql';
+const request = {
+  p_user:'user-a',p_workspace:'wa',p_location:'site-a',p_query:'',p_page:1,p_limit:25,p_crm_verified:true,
+  p_anchor:null,p_source:'all',p_marketing:'all',p_sort:'recent',p_event:'all',
+  p_loyalty_scope:'00000000-0000-4000-8000-000000000001',p_seed_limit:200,p_work_limit:50,
+};
+const legacy = {
+  loyalty_projection: 'select public.contacts_projection_b2_list_1091($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) result',
+  detail: 'select public.contacts_history_detail_b2($1,$2,$3,$4,$5,$6,$7,$8,$9) result',
+};
+const read = async (op, args, proof, connection = app) => {
+  const a={ ...request, ...args };
+  const query = proof === undefined ? legacy[op] : 'select public.contacts_with_recovery_1098($1,$2,$3) result';
+  const params = proof !== undefined ? [op,a,proof] : op === 'detail'
+    ? [a.p_user,a.p_workspace,a.p_location,a.p_page,a.p_limit,a.p_crm_verified,a.p_anchor,a.p_event,a.p_loyalty_scope]
+    : [a.p_user,a.p_workspace,a.p_location,a.p_query,a.p_page,a.p_limit,a.p_source,a.p_marketing,a.p_sort,a.p_loyalty_scope];
+  return (await connection.query(query, params)).rows[0].result;
+};
+const postgresTool = promisify(execFile);
+const restoreName = 'okado_contacts_recovery_restore_ci';
+let temp, restored, restoredApp;
+const tool = (program, args, target) => postgresTool(program, args, {
+  windowsHide:true, env:{ ...Object.fromEntries(Object.entries(process.env).filter(([name])=>!/^PG/i.test(name))),
+    PGHOST:options.host,PGPORT:String(options.port),PGDATABASE:target,PGUSER:options.user,PGPASSWORD:options.password },
+});
+const stageSql = 'select crm_source_recovery.stage_erasure($1,$2,$3,$4,$5)';
+const eraseSql = "delete from public.leads where id='a1'; delete from public.archived_leads where id='archive-case'";
+const withExpiry = state => ({ ...state, expiresAt:new Date(Date.now()+60_000).toISOString() });
+const median = values => values.sort((a,b)=>a-b)[Math.floor(values.length/2)].toFixed(1);
+const series = [
+  ['liste','loyalty_projection',{}], ['pagination','loyalty_projection',{p_page:2}],
+  ['recherche','loyalty_projection',{p_query:'synthetic-10'}],
+  ['ancien_prenom','loyalty_projection',{p_query:'Jean-Pierre'}],
+  ['fiche','detail',{p_anchor:'legacy:a2'}], ['export_1000','loyalty_projection',{p_limit:1000}],
+];
+
+async function benchmark(label, volume, proof) {
+  for (const [operation, route, args] of series) {
+    const times=[];
+    for (let i=0;i<6;i++) {
+      const start=performance.now();
+      const result=await read(route,args,proof && withExpiry(proof));
+      assert.equal(result.authorized,true);
+      assert.equal(result.historicalIncomplete,false);
+      if (route==='loyalty_projection') assert.equal(result.ready,true);
+      if (i>0) times.push(performance.now()-start);
+    }
+    console.log(JSON.stringify({ label,volume,operation,medianMs:Number(median(times)) }));
+  }
+  const check=(await exec("select pg_get_functiondef('public.contacts_projection_leads_current_1091(text,text)'::regprocedure) body")).rows[0].body;
+  const body=check.match(/AS \$function\$\r?\n([\s\S]*?)\$function\$/)?.[1];
+  assert.ok(body);
+  const conn=await admin.connect();
+  try {
+    await conn.query('begin');
+    await conn.query("set local enable_nestloop=off; set local jit=off; set local work_mem='24MB'");
+    if (proof) await conn.query("select set_config('okado.contacts_recovery_1098',$1,true)",[JSON.stringify(proof)]);
+    const plan=(await conn.query('explain (analyze, buffers, format json) '+body
+      .replace(/\bp_workspace\b/g,"'wa'").replace(/\bp_location\b/g,"'site-a'"))).rows[0]['QUERY PLAN'][0];
+    const nodes=[];
+    function collect(node) {
+      nodes.push([node['Node Type'],node['Relation Name'],node['Actual Rows'],node['Actual Loops'],node['Actual Total Time']]);
+      for (const child of node.Plans??[]) collect(child);
+    }
+    collect(plan.Plan);
+    console.log(JSON.stringify({label,volume,consistencyExecutionMs:plan['Execution Time'],nodes: nodes.sort((a,b)=>b[4]*b[3]-a[4]*a[3]).slice(0,8)}));
+  } finally { await conn.query('rollback'); conn.release(); }
+}
+
+async function volumeFixture(lo, hi) {
+  // Materialize the deterministic batch to measure reads without measuring a
+  // 300,000-row initial queue drain. Incremental latency is measured separately.
+  await exec(`
+    insert into public.leads(id,campaign_id,first_name,email,created_at,status)
+    select 'bulk-'||n,'game-a','Nom synthétique','synthetic-'||(n/10)||'@example.test',
+      '2026-04-04','lost' from generate_series(${lo},${hi}) n;
+    insert into public.contacts_projection_sources_1091
+      (workspace_id,location_id,source_kind,source_id,group_key,source_revision,source_at,first_name,email,source_parent_id)
+      select 'wa','site-a','lead',id,'email:'||email,1,created_at,first_name,email,campaign_id
+      from public.leads where id like 'bulk-%' on conflict do nothing;
+    insert into public.contacts_projection_groups_1091
+      (workspace_id,location_id,group_key,email,first_name,first_source_at,last_source_at,source_count,participation_count,prize_count,
+        representative_id,first_participation_at,last_participation_at)
+      select 'wa','site-a',group_key,max(email),max(first_name),min(source_at),max(source_at),count(*),count(*),0,
+        'legacy:'||max(source_id),min(source_at),max(source_at)
+      from public.contacts_projection_sources_1091 where source_id like 'bulk-%' group by group_key on conflict do nothing;
+    delete from public.contacts_projection_pending_1091 where lead_id like 'bulk-%';
+    analyze public.leads; analyze public.contacts_projection_sources_1091; analyze public.contacts_projection_groups_1091;
+  `);
+}
+
+try {
+  assert.ok(options.port>0 && options.port<65536);
+  const identity=(await exec("select current_database() name,current_setting('data_directory') dir")).rows[0];
+  assert.equal(identity.name,database);
+  if (process.env.P103_TEST_DATA_DIRECTORY) assert.equal(realpathSync.native(identity.dir),realpathSync.native(process.env.P103_TEST_DATA_DIRECTORY));
+  assert.equal((await exec("select count(*)::int n from pg_tables where schemaname='public'")).rows[0].n,0);
+  await prepareSyntheticContactsB2({ exec, query:exec });
+  await exec(`
+    alter table public.leads add column phone text,add column action_confirmed boolean,
+      add column redemption_code text,add column reward_available_at timestamptz,add column reward_expires_at timestamptz,
+      add column purchase_verified boolean default false;
+    alter table public.archived_leads add column campaign_id text,add column merchant_id text,add column first_name text,
+      add column email text,add column phone text,add column marketing_consent boolean,add column consent_timestamp timestamptz,
+      add column prize_id text,add column status text,add column action_confirmed boolean,add column redemption_code text,
+      add column reward_available_at timestamptz,add column reward_expires_at timestamptz,add column redeemed_at timestamptz,
+      add column purchase_verified boolean,add column original_created_at timestamptz;
+  `);
+  const migrate = path => script(path).then(exec);
+  await migrate('supabase/migrations/'+candidate);
+  await migrate('supabase/migrations/'+integration);
+  await migrate('supabase/rollback/'+integration);
+  await migrate('supabase/migrations/'+integration);
+  const audit=await migrate('scripts/audit-contacts-recovery-1098-1100.sql');
+  assert.deepEqual(audit[2].rows[0], {
+    erasure_copy_index_present:true, copy_discard_trigger_present:true, service_can_call:true,
+    anon_can_call:false, authenticated_can_call:false, journal_visible_or_writable:false,
+    projection_visible_or_writable:false,
+  });
+  await exec("delete from public.leads where id='demo-erased'");
+  const unproven=await read('loyalty_projection',{},null);
+  assert.equal(unproven.historicalIncomplete,true);
+  assert.equal(unproven.loyaltyAvailable,true);
+  assert.ok(unproven.rows.some(row=>row.sourceTypes.includes('manual')));
+  assert.ok(unproven.rows.every(row=>!row.sourceTypes.includes('game')));
+  const anon=await admin.connect();
+  try {
+    await anon.query('set role anon');
+    await assert.rejects(anon.query("select public.contacts_with_recovery_1098('history','{}',null)"),{ code:'42501' });
+  } finally { await anon.query('reset role'); anon.release(); }
+
+  const { rows:[initial] }=await exec('update crm_source_recovery.checkpoint set armed=true,suspended=false returning generation,revision,receipt');
+  await exec("insert into crm_source_recovery.coverage values ('wa','leads','2025-01-01',gen_random_uuid())");
+  const proof=withExpiry(initial);
+  assert.equal((await read('loyalty_projection',{},proof)).ready,false); // Existing synthetic source needs reconciliation.
+  for (let i=0;i<3;i++) assert.equal((await read('tick',{},proof)).status,'progress');
+  const shared=await read('loyalty_projection',{p_query:'person@example.test'},proof);
+  assert.equal(shared.ready,true);
+  assert.equal(shared.rows.length,1);
+  assert.equal(shared.rows[0].sources,2);
+  assert.equal((await read('history',{p_query:'Jean-Pierre'},proof)).rows[0].firstName,'Jean');
+  assert.equal((await read('loyalty_projection',{p_workspace:'wb',p_user:'user-a',p_location:'site-b'},proof)).authorized,false);
+  const legacyAvailability = 'select public.crm_legacy_history_available_1098($1,true,$2) as ready';
+  assert.equal((await app.query(legacyAvailability,['site-a',proof])).rows[0].ready,true);
+
+  await exec(`insert into public.archived_leads (id,original_created_at) values ('archive-case','2018-01-01');`);
+  temp=await mkdtemp(join(tmpdir(),'okado-contacts-b2-backup-'));
+  const backup=join(temp,'before-erasure.dump');
+  await tool('pg_dump',['--format=custom','--file',backup],database);
+  await exec('update crm_source_recovery.checkpoint set suspended=true');
+  const op=randomUUID();
+  const tokens=(await exec(`select array[
+    crm_source_recovery.source_key(id, created_at),crm_source_recovery.source_key('archive-case','2018-01-01')
+  ] keys from public.leads where id='a1'`)).rows[0].keys;
+  const intent=[op,initial.generation,initial.revision,initial.receipt,tokens];
+  const writer=await admin.connect();
+  try {
+    await writer.query('begin');
+    await writer.query(stageSql,intent);
+    await writer.query(eraseSql);
+    assert.equal((await read('history',{p_query:'Jean-Pierre'},proof)).historicalIncomplete,true);
+    assert.equal((await app.query(legacyAvailability,['site-a',proof])).rows[0].ready,false);
+    await writer.query('commit');
+  } finally { await writer.query('rollback'); writer.release(); }
+
+  assert.equal((await exec("select count(*)::int n from public.contacts_projection_sources_1091 where source_id='a1'")).rows[0].n,0);
+  await exec("update crm_source_recovery.checkpoint set suspended=false");
+  const current=withExpiry({ ...initial,receipt:op,revision:'1' });
+  assert.equal((await read('history',{},proof)).historicalIncomplete,true);
+  assert.equal((await read('history',{p_query:'Jean-Pierre'},current)).total,0);
+  assert.equal((await read('detail',{p_anchor:'legacy:a1'},current)).rows.length,0);
+  assert.equal((await read('detail',{p_anchor:'legacy:a2'},current)).rows.length,1);
+  for (let i=0;i<3;i++) await read('tick',{},current);
+  const rebuilt=await read('loyalty_projection',{p_query:'person@example.test'},current);
+  assert.equal(rebuilt.ready,true);
+  assert.equal(rebuilt.rows[0].sources,1);
+  await exec("update public.contacts_projection_sources_1091 set first_name='Copie périmée' where source_id='a2'");
+  assert.equal((await read('loyalty_projection',{p_query:'Copie périmée'},current)).ready,false);
+  await read('recover',{},current);
+  assert.equal((await read('loyalty_projection',{p_query:'person@example.test'},current)).ready,true);
+  assert.equal((await read('loyalty_projection',{p_query:'Jean-Pierre',p_limit:1000},current)).total,0);
+  assert.equal((await read('loyalty_projection',{},null)).historicalIncomplete,true);
+
+  await exec('create database okado_contacts_recovery_restore_ci');
+  await tool('pg_restore',['--exit-on-error','--dbname',restoreName,backup],restoreName);
+  restored=new pg.Pool({ ...options,database:restoreName });
+  restoredApp=new pg.Pool({ ...options,database:restoreName,options:'-c role=service_role' });
+  assert.equal((await read('loyalty_projection',{},current,restoredApp)).historicalIncomplete,true);
+  assert.equal((await restoredApp.query(legacyAvailability,['site-a',current])).rows[0].ready,false);
+  assert.equal((await restored.query("select count(*)::int n from public.leads where id='a1'")).rows[0].n,1);
+  const replayer=await restored.connect();
+  const recovered=withExpiry({ ...current,generation:randomUUID(),receipt:randomUUID() });
+  try {
+    await replayer.query('begin');
+    await replayer.query('update crm_source_recovery.checkpoint set suspended=true');
+    await replayer.query(stageSql,intent);
+    await replayer.query(eraseSql);
+    await replayer.query('update crm_source_recovery.checkpoint set generation=$1,receipt=$2,suspended=false',
+      [recovered.generation,recovered.receipt]);
+    await replayer.query('commit');
+  } finally { await replayer.query('rollback'); replayer.release(); }
+  assert.equal((await read('detail',{p_anchor:'legacy:a1'},recovered,restoredApp)).rows.length,0);
+  assert.equal((await read('loyalty_projection',{},current,restoredApp)).historicalIncomplete,true);
+  for (let i=0;i<3;i++) await read('tick',{},recovered,restoredApp);
+  assert.equal((await read('loyalty_projection',{p_query:'person@example.test'},recovered,restoredApp)).rows[0].sources,1);
+  await restoredApp.end(); restoredApp=null;
+  await restored.end(); restored=null;
+  await exec('drop database okado_contacts_recovery_restore_ci');
+
+  if (process.env.OKADO_CONTACTS_RECOVERY_BENCHMARK === 'true') {
+    // Restore the exact main readers temporarily for comparison on the same
+    // post-erasure data. Keep the candidate journal and proof untouched.
+    const snapshot=await exec(`select pg_get_functiondef(p) body from unnest(array[
+      'public.contacts_history_erasure_unverified_1091()','public.contacts_history_lead_visible_1091(text,text)',
+      'public.contacts_projection_readiness_1091(text,text)','public.contacts_projection_leads_current_1091(text,text)'
+    ]::regprocedure[]) p`);
+    const main=await script('supabase/rollback/'+integration);
+    const oldComparison=main.match(/create or replace function public\.contacts_projection_leads_current_1091\([\s\S]*?\$\$;/i)?.[0];
+    assert.ok(oldComparison);
+    for (const [lo,hi] of [[0,99999],[100000,299999]]) {
+      await volumeFixture(lo,hi);
+      await exec(`
+        create or replace function public.contacts_history_erasure_unverified_1091() returns boolean language sql stable as 'select false';
+        create or replace function public.contacts_history_lead_visible_1091(p_workspace text,p_lead text) returns boolean language sql stable as 'select true';
+        create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as 'select true';
+        ${oldComparison}`);
+      await benchmark('B2',hi+1);
+      await exec(snapshot.rows.map(row=>row.body+';').join('\n'));
+      await benchmark('B2+C',hi+1,withExpiry(current));
+      const start=performance.now();
+      await exec(`insert into public.leads(id,campaign_id,first_name,email,created_at,status)
+        values ($1,'game-a','Fraîcheur',$2,now(),'lost')`,[`fresh-${hi}`,`fresh-${hi}@example.test`]);
+      await read('tick',{},withExpiry(current));
+      const fresh=await read('loyalty_projection',{p_query:`fresh-${hi}`},withExpiry(current));
+      assert.ok(fresh.ready && fresh.total===1);
+      console.log(JSON.stringify({volume:hi+1,operation:'insert-tick-query',elapsedMs:Number((performance.now()-start).toFixed(1))}));
+    }
+  }
+  console.log('Contacts B2 uses the candidate journal, checkpoint, reads and queue workers on PostgreSQL.');
+} finally {
+  await Promise.all([admin.end(),app.end(),restored?.end(),restoredApp?.end()]);
+  if (temp) await rm(temp,{recursive:true,force:true});
+}

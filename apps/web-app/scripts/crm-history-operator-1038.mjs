@@ -6,6 +6,7 @@ import { reconcileRestoredErasureJournal } from '../src/lib/crm-history-erasure-
 import { createPostgresErasureJournal, historyTokenKeyId } from '../src/lib/crm-history-erasure-postgres.mjs';
 import { createPostgresHistoryBridge } from '../src/lib/crm-history-bridge-postgres.mjs';
 import { createHistoryFileWitness } from '../src/lib/crm-history-file-witness.mjs';
+import { readCrmSourceRecoveryLease } from '../src/lib/crm-source-recovery-reader.mjs';
 
 const commands = new Set(['simulate', 'materialize', 'qualify', 'erase-projection', 'audit', 'reconcile-projections', 'reconcile-journal', 'bootstrap-witness']);
 
@@ -42,7 +43,9 @@ async function main() {
     for (const field of ['actorId', 'workspaceId', 'locationId', 'scopeId']) {
       if (typeof input[field] !== 'string' || !input[field] || input[field].length > 512) throw new Error('Invalid operation context');
     }
-    const bridge = createPostgresHistoryBridge({ pool, witness, integrityKey, tokenKey, locked: false });
+    const bridge = createPostgresHistoryBridge({
+      pool, witness, integrityKey, tokenKey, locked: false, readSourceLease: readCrmSourceRecoveryLease,
+    });
     if (command === 'qualify') return bridge.qualify(input);
     if (command === 'erase-projection') return bridge.eraseProjection(input);
     if (command === 'audit' || command === 'reconcile-projections') {
