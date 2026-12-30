@@ -89,7 +89,12 @@ import {
   textFontLabel,
 } from "@/lib/format";
 import { captureClientProductEvent } from "@/lib/client-product-analytics";
-import { postCampaignSetup } from "@/lib/campaign-setup-request";
+import {
+  applyPrizeStockConflict,
+  getPrizeStockUpdate,
+  postCampaignSetup,
+  type CampaignSetupStockConflict,
+} from "@/lib/campaign-setup-request";
 import { MERCHANT_IMAGE_ACCEPT } from "@/lib/merchant-image-upload";
 import { uploadMerchantImageFile } from "@/lib/client-merchant-image-upload";
 import { beautyWheelBackground, beautyWheelFontOptions, beautyWheelLogoColor, beautyWheelTheme, isBeautyIndustry, isBeautyWheelTemplate } from "@/lib/beauty-wheel-themes";
@@ -1821,14 +1826,14 @@ function syncActionLabel(kind: ActionKind, currentLabel: string) {
   return actionKindCta(kind);
 }
 
-function buildClassicSetupPayload(form: EditorState) {
+function buildClassicSetupPayload(form: EditorState, stockBaseline: ReadonlyMap<string, number | null>) {
   return {
     ...form,
     prizes: form.prizes.map((prize) => ({
       id: prize.id,
       label: prize.label,
       totalQuantity: prize.totalQuantity,
-      remainingQuantity: prize.remainingQuantity,
+      ...getPrizeStockUpdate(prize, stockBaseline),
       probability: prize.probability,
       estimatedUnitCost: prize.estimatedUnitCost,
       estimatedUnitCostKnown: prize.estimatedUnitCostKnown,
@@ -1896,6 +1901,7 @@ export function CampaignEditor({
   const router = useRouter();
   const { confirmNoMarketingAction, noMarketingActionDialog } = useNoMarketingActionConfirmation();
   const [form, setForm] = useState<EditorState>(toEditorState(merchant, initialCampaign));
+  const stockBaseline = useRef(new Map(initialCampaign?.prizes.map((prize) => [prize.id, prize.remainingQuantity])));
   const headingSizeManuallyEdited = useRef(false);
   const [lastSavedFormSnapshot, setLastSavedFormSnapshot] = useState(() =>
     JSON.stringify(toEditorState(merchant, initialCampaign)),
@@ -2722,7 +2728,7 @@ export function CampaignEditor({
       const { response, payload } = await postCampaignSetup<{
         error?: string;
         campaign?: CampaignPerformance | { id?: string } | null;
-      }>(buildClassicSetupPayload(form));
+      }>(buildClassicSetupPayload(form, stockBaseline.current));
       if (!response.ok) {
         throw new Error(payload?.error || "Le jeu n'a pas pu être enregistré.");
       }
@@ -2789,6 +2795,7 @@ export function CampaignEditor({
     setMessageTone("info");
     setSaveDialogOpen(false);
 
+    let stockConflict: string | undefined;
     try {
       if (form.isActive && !form.prizes.length) {
         throw new Error("Ajoutez au moins un lot dans la section Dotation.");
@@ -2813,12 +2820,13 @@ export function CampaignEditor({
         );
       }
 
-      const { response, payload } = await postCampaignSetup<{
+      const { response, payload } = await postCampaignSetup<CampaignSetupStockConflict & {
         error?: string;
         campaign?: CampaignPerformance | { id?: string } | null;
-      }>(buildClassicSetupPayload(form));
+      }>(buildClassicSetupPayload(form, stockBaseline.current));
 
       if (!response.ok) {
+        stockConflict = applyPrizeStockConflict(response.status, payload, form.prizes, stockBaseline.current);
         throw new Error(payload?.error || "Le jeu n'a pas pu être enregistré.");
       }
 
@@ -2830,6 +2838,9 @@ export function CampaignEditor({
             : form.id ?? null;
 
       if (nextCampaignId) {
+        for (const prize of form.prizes) {
+          if (prize.id && prize.remainingQuantity !== undefined) stockBaseline.current.set(prize.id, prize.remainingQuantity);
+        }
         setSavedCampaignId(nextCampaignId);
         const savedForm = { ...form, id: nextCampaignId };
         setForm(() => savedForm);
@@ -2846,7 +2857,7 @@ export function CampaignEditor({
       router.refresh();
       return nextCampaignId ?? null;
     } catch (error) {
-      const readableError = readableCampaignSaveError(
+      const readableError = stockConflict ?? readableCampaignSaveError(
         error instanceof Error ? error.message : "Le jeu n'a pas pu être enregistré.",
       );
       options?.onError?.(readableError);
