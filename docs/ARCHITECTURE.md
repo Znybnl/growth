@@ -224,6 +224,8 @@ requête ; aucun cache partagé de session ou de droits n’est ajouté. Les lot
 filtrés directement par la propriété de leur campagne, en parallèle des agrégats.
 Auth et calculs métier sont conservés. Voir [mesures et limites](releases/2026-11-05-merchant-page-loading-743.md).
 
+La navigation partage les preuves de périmètre Fidélité et la lecture du pilote entre capacités dans le même rendu serveur React (#1138). Chaque capacité conserve son flag et son contrôle de rôle. Les preuves sont relues à la requête suivante et les RPC sensibles répètent leurs vérifications en base.
+
 ## Facturation Stripe
 
 La synchronisation et la livraison sont décrites dans le [rapport Stripe Billing](STRIPE_BILLING_IMPLEMENTATION.md).

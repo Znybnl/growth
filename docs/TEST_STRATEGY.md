@@ -962,6 +962,8 @@ Chaque demande de merge ou de production doit indiquer, en quelques lignes :
 
 `test:page-performance`, les tests SQL complémentaires de `test:metrics` et `e2e/page-performance.spec.ts` contrôlent les charges utiles sans médias, la parité des indicateurs, les ACL privées, l'isolation multi-sites, les conditions des lots, la déduplication des alertes et les invalidations concurrentes. Les tests navigateur utilisent une fixture synthétique 404 en production et aucune base réelle. Voir [protocole avant/après et limites des mesures](releases/2026-10-14-page-performance-500.md).
 
+Pour #1138, `test:page-performance` couvre aussi les capacités Fidélité dans un vrai rendu React Server Components, avec le client Supabase et la déduplication HTTP de Next sur des réponses fictives. Les tests vérifient le nombre de lectures par rendu, les différences de droits entre capacités, le changement de site, la suspension et les refus sur données incomplètes. Depuis la racine, `node --conditions=react-server apps/web-app/src/lib/loyalty-navigation-performance.test.mjs --benchmark=0b07a5d` compare le résolveur de référence au fichier courant, avec 20 paires et 15 ms de latence par requête simulée. La durée mesurée couvre la résolution des droits Fidélité.
+
 ## Popins de gain — #558
 
 `e2e/gain-popins.spec.ts` couvre la roue et le ticket, en public/prévisualisation,
