@@ -14,6 +14,10 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   // A change from 127.0.0.1 to localhost loses both the consent choice and
   // the synthetic session cookie, even though both hosts reach this server.
   await expect.poll(()=>new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
+  const firstSession=(await context.cookies()).find(cookie=>cookie.name==="okado_demo_contacts_1091")?.value;
+  expect(firstSession).toBeTruthy();
+  await page.goto("/dev/contacts-sql-1091/start");
+  expect((await context.cookies()).find(cookie=>cookie.name==="okado_demo_contacts_1091")?.value).toBe(firstSession);
   await expect.poll(async()=> (await context.cookies()).some(cookie=>cookie.name==="okado_analytics_consent" && decodeURIComponent(cookie.value).includes('"choice":"rejected"'))).toBe(true);
   await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
   await expect(page.getByText(/base PGlite temporaire/)).toBeVisible();
@@ -80,6 +84,19 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
     await otherPage.getByLabel("Source",{exact:true}).selectOption("manual");
     await otherPage.getByRole("button",{name:"Filtrer"}).click();
     await expect(otherPage.getByText("Aucun contact ne correspond à votre recherche.")).toBeVisible();
+    await otherPage.getByRole("link",{name:"Ajouter un contact"}).click();
+    const otherEmail=`autre${Date.now()}@example.test`;
+    await otherPage.getByLabel("Adresse e-mail").fill(otherEmail);
+    await otherPage.getByRole("button",{name:"Ajouter le contact"}).click();
+    await page.getByRole("button",{name:"Réinitialiser mes données fictives"}).click();
+    await expect.poll(async()=> (await context.cookies()).find(cookie=>cookie.name==="okado_demo_contacts_1091")?.value).not.toBe(firstSession);
+    await page.getByLabel("Source",{exact:true}).selectOption("manual");
+    await page.getByLabel("Recherche").fill(email);
+    await page.getByRole("button",{name:"Filtrer"}).click();
+    await expect(page.getByText("Aucun contact ne correspond à votre recherche.")).toBeVisible();
+    await otherPage.getByLabel("Recherche").fill(otherEmail);
+    await otherPage.getByRole("button",{name:"Filtrer"}).click();
+    await expect(otherPage.getByRole("table").getByText(otherEmail)).toBeVisible();
   } finally {
     expect((await other.request.post(`${baseURL}/dev/contacts-sql-1091/end`,{headers:{origin:baseURL!}})).status()).toBe(204);
     await other.close();

@@ -18,15 +18,21 @@ export async function syntheticDemo1091():Promise<SyntheticDemo> {
   const id=(await cookies()).get(cookieName)?.value ?? "";
   if(!await hasSyntheticDemoSession1091()) throw new Error("Synthetic session required");
   const sessions=shared.__contactsSyntheticSessions1091 ??= new Map();
+  // Expire only idle sessions; never evict a live browser to admit another.
+  // Removing the entry synchronously makes cleanup idempotent across requests.
+  for(const [key,entry] of sessions) if(Date.now()-entry.touched>8*60*60*1000){
+    sessions.delete(key);void entry.demo.then((d:SyntheticDemo)=>d.close()).catch(()=>{});
+  }
   if(!sessions.has(id)){
-    // Never evict another active browser's synthetic data to make room.
-    for(const [key,entry] of sessions) if(Date.now()-entry.touched>8*60*60*1000){sessions.delete(key);void entry.demo.then((d:SyntheticDemo)=>d.close()).catch(()=>{});}
     if(sessions.size>=6) throw new Error("Synthetic session capacity reached");
     const cwd=process.cwd();
     const app=existsSync(resolve(cwd,"scripts/contacts-pglite-demo-1091.mjs"))?cwd:resolve(cwd,"apps/web-app");
     const script=resolve(app,"scripts/contacts-pglite-demo-1091.mjs");
     const url=`${pathToFileURL(script).href}?v=${statSync(script).mtimeMs}`;
-    sessions.set(id,{touched:Date.now(),demo:import(/* webpackIgnore: true */ url).then(module=>module.createSyntheticDemo1091() as Promise<SyntheticDemo>)});
+    const entry={touched:Date.now(),demo:import(/* webpackIgnore: true */ url).then(module=>module.createSyntheticDemo1091() as Promise<SyntheticDemo>)};
+    sessions.set(id,entry);
+    // A failed initialization must not reserve a slot for eight hours.
+    void entry.demo.catch(()=>{if(sessions.get(id)===entry) sessions.delete(id);});
   }
   const session=sessions.get(id)!;session.touched=Date.now();return session.demo;
 }

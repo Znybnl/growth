@@ -16,6 +16,7 @@ export async function createSyntheticDemo1091() {
   if (process.env.NODE_ENV !== 'development') throw new Error('Synthetic development database only');
   const directory=await mkdtemp(join(tmpdir(),'okado-contacts-1091-synthetic-'));
   const db=new PGlite(directory);
+  try {
   await db.exec(await file('apps/web-app/src/lib/fixtures/contacts-history-1091-synthetic.sql'));
   const metrics=await file('supabase/migrations/20261211120000_pre_game_contacts_and_visits_981.sql');
   const view=metrics.match(/create or replace view public\.campaign_participations[\s\S]*?grant select on public\.campaign_participations to service_role;/i)?.[0];
@@ -73,4 +74,10 @@ export async function createSyntheticDemo1091() {
       await rm(target,{recursive:true,force:true});
     },
   };
+  } catch(error) {
+    await db.close().catch(()=>{});
+    // The path comes directly from mkdtemp above, never from user input.
+    await rm(directory,{recursive:true,force:true});
+    throw error;
+  }
 }

@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+import ts from 'typescript';
 import {createSyntheticDemo1091} from '../../scripts/contacts-pglite-demo-1091.mjs';
 
 test('recette locale : accès uniquement développement, données fictives et lecture SQL',async()=>{
@@ -33,4 +36,34 @@ test('recette locale : accès uniquement développement, données fictives et le
     assert.ok(!id.includes('crm:'));assert.equal(demo.anchor(id),found.rows[0].id);
     assert.equal(demo.anchor('unknown'),null);
   } finally {await demo.close();if(original===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=original;}
+});
+
+test('synthetic session start is idempotent and reset rejects an untrusted request',async()=>{
+  class FakeResponse {
+    constructor(_body,options={}) { this.status=options.status;this.headers=new Headers(options.headers);this.setCookies=[];this.cookies={set:(...args)=>this.setCookies.push(args)}; }
+  }
+  const load=async(path,mocks)=>{
+    const source=await readFile(new URL(path,import.meta.url),'utf8');
+    const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+    const mod={exports:{}};
+    vm.runInNewContext(code,{module:mod,exports:mod.exports,Response,process:{env:{NODE_ENV:'development'}},require:name=>{
+      if(!(name in mocks))throw new Error(`Unexpected dependency ${name}`);return mocks[name];
+    }});
+    return mod.exports;
+  };
+  const original='12345678-1234-4234-8234-123456789abc',generated='87654321-4321-4321-8321-cba987654321';
+  const start=await load('../app/dev/contacts-sql-1091/start/route.ts',{'node:crypto':{randomUUID:()=>generated},'next/server':{NextResponse:FakeResponse}});
+  const existing=start.GET({cookies:{get:()=>({value:original})}});
+  assert.equal(existing.status,303);assert.equal(existing.setCookies.length,0);
+  const fresh=start.GET({cookies:{get:()=>undefined}});
+  assert.equal(fresh.setCookies[0][1],generated);assert.equal(fresh.setCookies[0][2].httpOnly,true);
+  let released=0,allow=true;
+  const reset=await load('../app/dev/contacts-sql-1091/reset/route.ts',{
+    'next/server':{NextResponse:FakeResponse},
+    '@/lib/request-security':{assertTrustedMutationRequest:()=>{if(!allow)throw new Error('untrusted');}},
+    '@/lib/contacts-pglite-demo-server':{releaseSyntheticDemo1091:async()=>{released++;}},
+  });
+  const ok=await reset.POST({});assert.equal(ok.status,303);assert.equal(released,1);
+  assert.equal(ok.headers.get('Location'),'/dev/contacts-sql-1091/start');assert.equal(ok.setCookies[0][2].maxAge,0);
+  allow=false;assert.equal((await reset.POST({})).status,400);assert.equal(released,1);
 });
