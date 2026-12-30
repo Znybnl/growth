@@ -58,7 +58,8 @@ test('recette locale : accès uniquement développement, données fictives et le
     assert.ok(sameAddress.rows.some(row=>row.sourceTypes.join(',')==='manual'));
     const card=await demo.readCard(only.id.slice('loyalty:'.length),1,25);
     assert.equal(card.cardOnly,true);
-    assert.equal(card.historyTotal,4);
+    assert.equal(card.historyTotal,9);
+    assert.ok(card.events.some(event=>event.kind==='loyalty_redemption'));
     const camille=(await demo.read({...query,q:'Camille Martin'})).rows[0];
     assert.deepEqual(camille.sourceTypes,['game','manual','loyalty']);
     assert.equal(camille.loyaltyPrograms[0][0].threshold,10);
@@ -70,6 +71,8 @@ test('recette locale : accès uniquement développement, données fictives et le
     assert.ok(loyaltyHistory.history.every(event=>event.kind==='loyalty_stamp'));
     const emails=await demo.read({...query,anchor:camille.id,event:'email'});
     assert.deepEqual(emails.history.map(event=>event.status),['delivered','sent']);
+    const gamesHistory=await demo.read({...query,anchor:camille.id,event:'game'});
+    assert.ok(gamesHistory.history.some(event=>event.kind==='game_redemption'));
     await demo.recordStamp();
     assert.equal((await demo.read({...query,q:'Camille Martin'})).rows[0].loyaltyPrograms[0][0].stamps,8);
     await demo.recordGame();

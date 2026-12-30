@@ -63,11 +63,12 @@ export async function createSyntheticDemo1091({ inMemory = false } = {}) {
   await db.query(`insert into public.loyalty_program_sites_1051 values
     ('wa',$1,'10000000-0000-4000-8000-000000000001','site-a',true,true)`,[scope]);
   const addCard=async(contact,identity,cycle,email,count,manual)=>{
+    const enrolledAt=manual?'2026-05-10':'2026-05-01';
     await db.query(`insert into crm_contacts(id,workspace_id,scope_id,source,created_at,manual_first_name,manual_last_name)
-      values ($1,'wa',$2,$3,'2026-05-10',$4,$5)`,[contact,scope,manual?'manual':null,manual?'Camille':null,manual?'Martin':null]);
+      values ($1,'wa',$2,$3,$4,$5,$6)`,[contact,scope,manual?'manual':null,enrolledAt,manual?'Camille':null,manual?'Martin':null]);
     if(manual) await db.query(`insert into crm_contact_points(workspace_id,scope_id,contact_id,kind,value)
       values ('wa',$1,$2,'email',$3)`,[scope,contact,email]);
-    await db.query("insert into loyalty_identities(id,workspace_id,scope_id,email,created_at) values ($1,'wa',$2,$3,'2026-05-10')",[identity,scope,email]);
+    await db.query("insert into loyalty_identities(id,workspace_id,scope_id,email,created_at) values ($1,'wa',$2,$3,$4)",[identity,scope,email,enrolledAt]);
     await db.query("insert into loyalty_identity_contacts_1058 values ('wa',$1,$2,$3)",[scope,identity,contact]);
     await db.query(`insert into loyalty_cycles_1051 values
       ($1,'wa',$2,'10000000-0000-4000-8000-000000000001',$3,10,'{"reward":"Boisson au choix"}','2026-05-10',null)`,[cycle,scope,contact]);
@@ -79,10 +80,22 @@ export async function createSyntheticDemo1091({ inMemory = false } = {}) {
     '10000000-0000-4000-8000-000000000013','camille.martin@example.test',7,true);
   await addCard('10000000-0000-4000-8000-000000000021','10000000-0000-4000-8000-000000000022',
     '10000000-0000-4000-8000-000000000023','louise.robert@example.test',3,false);
+  const louise='10000000-0000-4000-8000-000000000021', previousCycle='10000000-0000-4000-8000-000000000024';
+  const reward='10000000-0000-4000-8000-000000000025', program='10000000-0000-4000-8000-000000000001';
+  await db.query(`insert into loyalty_cycles_1051 values
+    ($1,'wa',$2,$3,$4,3,'{"reward":"Café offert"}','2026-05-01','2026-05-03')`,[previousCycle,scope,program,louise]);
+  await db.query(`insert into loyalty_stamps_1051(workspace_id,scope_id,program_id,contact_id,cycle_id,created_at)
+    select 'wa',$1,$2,$3,$4,'2026-05-01'::timestamptz+n*interval '1 day' from generate_series(0,2) n`,[scope,program,louise,previousCycle]);
+  await db.query(`insert into loyalty_rewards_1051 values
+    ($1,'wa',$2,$3,$4,$5,'{"reward":"Café offert"}','2026-05-03',3)`,[reward,scope,program,louise,previousCycle]);
+  await db.query("insert into loyalty_reward_redemptions_1062 values ($1,'wa',$2,'2026-05-04')",[reward,scope]);
   await db.exec(`insert into leads(id,campaign_id,first_name,email,created_at,status) values
     ('demo-camille','game-a','Camille','camille.martin@example.test','2026-04-02','lost'),
     ('demo-ines','game-a','Inès','ines.fontaine@example.test','2026-04-02','lost'),
     ('demo-erased','game-a','Prénom fictif effacé','efface@example.test','2026-04-02','lost');
+    insert into public.prizes values ('demo-redeemed-prize','game-a','Bon fictif');
+    update public.leads set prize_id='demo-redeemed-prize',prize_label_snapshot='Bon fictif',
+      status='redeemed',redeemed_at='2026-04-05' where id='demo-camille';
     insert into demo_erased_leads values ('demo-erased');
     insert into public.reward_email_deliveries values ('demo-email','game-a','demo-camille','2026-04-03');
     insert into public.reward_email_events values ('demo-email-delivered','demo-email','email.delivered','2026-04-04');`);

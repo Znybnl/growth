@@ -24,12 +24,18 @@ export async function syntheticDemo1091():Promise<SyntheticDemo> {
   const id=(await cookies()).get(cookieName)?.value ?? "";
   if(!await hasSyntheticDemoSession1091()) throw new Error("Synthetic session required");
   const sessions=shared.__contactsSyntheticSessions1091 ??= new Map();
-  // Expire only idle sessions; never evict a live browser to admit another.
-  // Removing the entry synchronously makes cleanup idempotent across requests.
-  for(const [key,entry] of sessions) if(Date.now()-entry.touched>8*60*60*1000){
-    sessions.delete(key);void entry.demo.then((d:SyntheticDemo)=>d.close()).catch(()=>{});
-  }
+  const now=Date.now();
+  const close=(key:string,entry:{demo:Promise<SyntheticDemo>})=>{
+    sessions.delete(key);void entry.demo.then(d=>d.close()).catch(()=>{});
+  };
+  for(const [key,entry] of sessions) if(now-entry.touched>8*60*60*1000) close(key,entry);
   if(!sessions.has(id)){
+    if(sessions.size>=6) {
+      // Reclaim a single abandoned session when the local limit is reached.
+      const idle=[...sessions].filter(([,entry])=>now-entry.touched>20*60*1000)
+        .sort(([,a],[,b])=>a.touched-b.touched)[0];
+      if(idle) close(...idle);
+    }
     if(sessions.size>=6) throw new Error("Synthetic session capacity reached");
     const cwd=process.cwd();
     const app=existsSync(resolve(cwd,"scripts/contacts-pglite-demo-1091.mjs"))?cwd:resolve(cwd,"apps/web-app");
