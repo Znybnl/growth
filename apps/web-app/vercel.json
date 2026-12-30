@@ -1,9 +1,4 @@
 {
-  "git": {
-    "deploymentEnabled": {
-      "codex/crm-erasure-operations-1098-1100": false
-    }
-  },
   "crons": [
     {
       "path": "/api/internal/stripe-billing",
