@@ -3,14 +3,10 @@ import { NextResponse } from "next/server";
 import { getAffiliateAdminOverview } from "@/lib/affiliate-repository";
 import { isSaasAdminEmail } from "@/lib/admin";
 import { getAuthenticatedSession } from "@/lib/auth";
-
-function escapeCsv(value: string | number) {
-  const text = String(value);
-  return `"${text.replaceAll('"', '""')}"`;
-}
+import { encodeCsvCell } from "@/lib/csv-cell.mjs";
 
 function formatCsvMoney(cents: number) {
-  return (cents / 100).toFixed(2).replace(".", ",");
+  return `"${(cents / 100).toFixed(2).replace(".", ",")}"`;
 }
 
 export async function GET(request: Request) {
@@ -41,17 +37,15 @@ export async function GET(request: Request) {
     "Statut",
   ];
   const rows = overview.commissions.map((commission) => [
-    commission.affiliateMerchantName,
-    commission.referredMerchantName,
-    commission.stripeInvoiceId,
-    commission.invoicePaidAt,
+    encodeCsvCell(commission.affiliateMerchantName),
+    encodeCsvCell(commission.referredMerchantName),
+    encodeCsvCell(commission.stripeInvoiceId),
+    encodeCsvCell(commission.invoicePaidAt),
     formatCsvMoney(commission.invoiceAmountCents),
     formatCsvMoney(commission.commissionAmountCents),
-    commission.status,
-  ]);
-  const csv = [header, ...rows]
-    .map((row) => row.map((value) => escapeCsv(value)).join(";"))
-    .join("\n");
+    encodeCsvCell(commission.status),
+  ].join(";"));
+  const csv = [header.map(encodeCsvCell).join(";"), ...rows].join("\n");
 
   return new NextResponse(csv, {
     headers: {

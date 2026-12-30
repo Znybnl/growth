@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { requireAuthenticatedSession } from "@/lib/auth";
 import { assertMerchantBillingAccess } from "@/lib/billing";
+import { encodeCsvCell } from "@/lib/csv-cell.mjs";
 import { getMerchantLeads } from "@/lib/store";
 
 export async function GET(request: NextRequest) {
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
         lead.marketingConsent ? "true" : "false",
         lead.consentTimestamp ?? "",
       ]
-        .map((value) => `"${String(value).replaceAll('"', '""')}"`)
+        .map(encodeCsvCell)
         .join(","),
     );
     const csv = [header.join(","), ...rows].join("\n");
