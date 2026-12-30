@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T21:55:29Z",
+  "title": "Système de design — Site marketing Okado",
+  "extensions": {
+    "colorMeta": {
+      "brand-violet": {
+        "role": "primary",
+        "displayName": "Violet Okado",
+        "canonical": "#6c00f6",
+        "tonalRamp": [
+          "oklch(15% 0.048 288.7)",
+          "oklch(26% 0.099 288.7)",
+          "oklch(37% 0.154 288.7)",
+          "oklch(49% 0.198 288.7)",
+          "oklch(61% 0.220 288.7)",
+          "oklch(73% 0.143 288.7)",
+          "oklch(85% 0.077 288.7)",
+          "oklch(95% 0.026 288.7)"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Ardoise",
+        "canonical": "#475569",
+        "tonalRamp": [
+          "oklch(15% 0.008 257.3)",
+          "oklch(26% 0.017 257.3)",
+          "oklch(37% 0.026 257.3)",
+          "oklch(49% 0.034 257.3)",
+          "oklch(61% 0.037 257.3)",
+          "oklch(73% 0.024 257.3)",
+          "oklch(85% 0.013 257.3)",
+          "oklch(95% 0.004 257.3)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Blanc",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0.0)",
+          "oklch(26% 0.000 0.0)",
+          "oklch(37% 0.000 0.0)",
+          "oklch(49% 0.000 0.0)",
+          "oklch(61% 0.000 0.0)",
+          "oklch(73% 0.000 0.0)",
+          "oklch(85% 0.000 0.0)",
+          "oklch(95% 0.000 0.0)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Bordure claire",
+        "canonical": "#e5e7eb",
+        "tonalRamp": [
+          "oklch(15% 0.001 264.5)",
+          "oklch(26% 0.003 264.5)",
+          "oklch(37% 0.004 264.5)",
+          "oklch(49% 0.005 264.5)",
+          "oklch(61% 0.006 264.5)",
+          "oklch(73% 0.004 264.5)",
+          "oklch(85% 0.002 264.5)",
+          "oklch(95% 0.001 264.5)"
+        ]
+      },
+      "editorial-paper": {
+        "role": "secondary",
+        "displayName": "Papier chaud",
+        "canonical": "#faf7f2",
+        "tonalRamp": [
+          "oklch(15% 0.002 80.7)",
+          "oklch(26% 0.003 80.7)",
+          "oklch(37% 0.005 80.7)",
+          "oklch(49% 0.007 80.7)",
+          "oklch(61% 0.007 80.7)",
+          "oklch(73% 0.005 80.7)",
+          "oklch(85% 0.003 80.7)",
+          "oklch(95% 0.001 80.7)"
+        ]
+      },
+      "editorial-plum": {
+        "role": "secondary",
+        "displayName": "Prune éditorial",
+        "canonical": "#211326",
+        "tonalRamp": [
+          "oklch(15% 0.009 316.8)",
+          "oklch(26% 0.019 316.8)",
+          "oklch(37% 0.029 316.8)",
+          "oklch(49% 0.037 316.8)",
+          "oklch(61% 0.041 316.8)",
+          "oklch(73% 0.027 316.8)",
+          "oklch(85% 0.014 316.8)",
+          "oklch(95% 0.005 316.8)"
+        ]
+      },
+      "editorial-lime": {
+        "role": "secondary",
+        "displayName": "Citron",
+        "canonical": "#dfff65",
+        "tonalRamp": [
+          "oklch(15% 0.040 119.9)",
+          "oklch(26% 0.081 119.9)",
+          "oklch(37% 0.126 119.9)",
+          "oklch(49% 0.162 119.9)",
+          "oklch(61% 0.181 119.9)",
+          "oklch(73% 0.117 119.9)",
+          "oklch(85% 0.063 119.9)",
+          "oklch(95% 0.022 119.9)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "hero-heading": {
+        "displayName": "Titre d’accueil",
+        "purpose": "Titre fluide Creative Editorial."
+      },
+      "site-copy": {
+        "displayName": "Texte Inter",
+        "purpose": "Autres pages et navigation."
+      }
+    },
+    "shadows": [
+      {
+        "name": "primary-button",
+        "value": "0 6px 18px rgba(108,0,246,0.12)",
+        "purpose": "Bouton principal marketing."
+      },
+      {
+        "name": "demo-phone",
+        "value": "0 0 0 1px #ffffffb3, 0 0 0 2px #4a454647, 0 28px 35px -22px #39243380",
+        "purpose": "Cadre du téléphone de démonstration."
+      },
+      {
+        "name": "digest",
+        "value": "0 16px 45px -28px #24142a60",
+        "purpose": "Aperçu de la synthèse marchand."
+      },
+      {
+        "name": "hero-button",
+        "value": "0 8px 18px rgba(108,0,246,0.17)",
+        "purpose": "Action principale du hero."
+      }
+    ],
+    "motion": [
+      {
+        "name": "demo-play-feedback",
+        "value": "box-shadow 0.15s",
+        "purpose": "Retour visuel sur le bouton de la roue de démonstration."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "hero-compact",
+        "value": "768px"
+      },
+      {
+        "name": "navigation-desktop",
+        "value": "1024px"
+      },
+      {
+        "name": "hero-wide",
+        "value": "1152px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton principal",
+      "kind": "button",
+      "description": "Lien de conversion partagé sur les pages marketing.",
+      "html": "<a class=\"ds-primary\" href=\"#essai\">Créer mon jeu<svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14m-7-7 7 7-7 7\"/></svg></a>",
+      "css": ".ds-primary{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;border-radius:10px;background:#6c00f6;padding:12px 20px;color:#fff;text-decoration:none;font:600 15px Inter, Arial, sans-serif;box-shadow:0 6px 18px rgba(108,0,246,.12);transition:background-color .15s} .ds-primary:hover{background:#5700ce} .ds-primary:focus-visible{outline:2px solid #6c00f6;outline-offset:4px} @media(prefers-reduced-motion:reduce){.ds-primary{transition:none}}",
+      "refersTo": "primary-button"
+    },
+    {
+      "name": "Marque Okado",
+      "kind": "nav",
+      "description": "Étoile, nom et lien de retour à l’accueil.",
+      "html": "<a href=\"#accueil\" class=\"ds-brand\" aria-label=\"Retour à l’accueil Okado\"><span class=\"ds-mark\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-linejoin=\"round\"><path d=\"m12 2 3.1 6.3L22 9.3l-5 4.9 1.2 6.9L12 17.8l-6.2 3.3L7 14.2 2 9.3l6.9-1z\"/></svg></span>Okado</a>",
+      "css": ".ds-brand{display:inline-flex;align-items:center;gap:12px;color:#0f172b;text-decoration:none;font:700 20px Inter, Arial, sans-serif;letter-spacing:-.03em} .ds-mark{display:grid;width:36px;height:36px;place-items:center;border-radius:8px;background:#6c00f6;color:#fff;box-shadow:0 0 24px rgba(108,0,246,.20)} .ds-brand:focus-visible{outline:2px solid #6c00f6;outline-offset:4px}",
+      "refersTo": "brand-mark"
+    },
+    {
+      "name": "Carte de galerie",
+      "kind": "card",
+      "description": "Cadre et légende d’un exemple de template.",
+      "html": "<article class=\"ds-gallery\"><button class=\"ds-model-button\" type=\"button\" aria-label=\"Voir le modèle de jeu\"><span class=\"ds-model-art\">Aperçu du jeu</span><strong class=\"ds-caption\">Voir le modèle</strong></button></article>",
+      "css": ".ds-gallery{max-width:180px;border:1px solid #e8dfea;border-radius:20px;background:#fff}.ds-model-button{display:block;width:100%;padding:0;border:0;border-radius:inherit;background:#fff;text-align:left;color:#211326;cursor:zoom-in;font:inherit}.ds-model-art{display:grid;place-items:center;min-height:104px;padding:24px 12px;border-radius:19px 19px 0 0;background:#f3eced}.ds-caption{display:block;padding:18px;font:650 17px/1.4 Inter,Arial,sans-serif}.ds-model-button:hover{box-shadow:0 12px 28px #2c193d0d}.ds-model-button:focus-visible{outline:2px solid #6c00f6;outline-offset:3px}",
+      "refersTo": "gallery-card"
+    },
+    {
+      "name": "Navigation marketing",
+      "kind": "nav",
+      "description": "Liens vers les grandes sections du site.",
+      "html": "<nav class=\"ds-links\" aria-label=\"Navigation principale\"><a class=\"ds-nav-link\" href=\"#restaurants\">Restaurants</a><a class=\"ds-nav-link\" href=\"#beaute\">Instituts de beauté</a><a class=\"ds-nav-link\" href=\"#tarifs\">Tarifs</a></nav>",
+      "css": ".ds-links{display:flex;flex-wrap:wrap;gap:20px;font:600 14px Inter, Arial, sans-serif} .ds-nav-link{color:#0f172b;text-decoration:none} .ds-nav-link:hover,.ds-nav-link:active{color:#6c00f6} .ds-nav-link:focus-visible{outline:2px solid #6c00f6;outline-offset:4px}"
+    },
+    {
+      "name": "Aperçu de synthèse",
+      "kind": "card",
+      "description": "Cadre de présentation des gains fictifs de l’établissement.",
+      "html": "<figure class=\"ds-digest\"><figcaption class=\"ds-mail-caption\">Aperçu e-mail</figcaption><div class=\"ds-mail-body\"><strong class=\"ds-mail-title\">Les gains</strong></div></figure>",
+      "css": ".ds-digest{margin:0;overflow:hidden;border:1px solid #ddd5e6;border-radius:20px;background:#fff;box-shadow:0 16px 45px -28px #24142a60;font-family:Inter, Arial, sans-serif} .ds-mail-caption{padding:12px 18px;font-size:11px;line-height:1.6;color:#536176;background:#f7f5fa;border-bottom:1px solid #e5e7eb} .ds-mail-body{padding:24px;color:#162238} .ds-mail-title{font-size:24px;line-height:1.2;letter-spacing:-.025em}"
+    },
+    {
+      "name": "Action du hero",
+      "kind": "button",
+      "refersTo": "hero-button",
+      "description": "Lien principal du hero Creative Editorial.",
+      "html": "<a class=\"ds-hero-button\" href=\"#essai\">Créer mon premier jeu</a>",
+      "css": ".ds-hero-button{display:inline-flex;box-sizing:border-box;min-height:60px;align-items:center;justify-content:center;padding:14px 20px;border:1.5px solid transparent;border-radius:999px;background:#6c00f6;color:#fff;box-shadow:0 8px 18px rgba(108,0,246,.17);font:750 16px/1.25 Manrope,Arial,sans-serif;text-decoration:none}.ds-hero-button:hover{background:#5900c8}.ds-hero-button:focus-visible{outline:3px solid #6c00f6;outline-offset:4px}"
+    }
+  ],
+  "narrative": {
+    "overview": "L'accueil Creative Editorial montre le jeu en situation avec photos, affiches, modèles et cas clients. L'étoile et le violet signent la marque. La [fiche produit](../../docs/PRODUCT.md) définit les publics. Le [référentiel de l'application](../web-app/DESIGN.md) couvre les jeux réels."
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "d8db1acf5bcb8ba757bb30ffec04f4ce8c43a9c88703c463f0ac7bfd2aaebee9"
+  }
+}
