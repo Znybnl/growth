@@ -6,12 +6,13 @@ type PageHeaderProps = {
   eyebrow?: React.ReactNode;
   title: React.ReactNode;
   description?: React.ReactNode;
+  descriptionOnMobile?: boolean;
   actions?: React.ReactNode;
   icon?: React.ReactNode;
   className?: string;
 };
 
-export function PageHeader({ eyebrow, title, description, actions, icon, className }: PageHeaderProps) {
+export function PageHeader({ eyebrow, title, description,descriptionOnMobile=false, actions, icon, className }: PageHeaderProps) {
   return (
     <header className={cn("okado-page-header", className)}>
       <div className="flex min-w-0 items-start gap-3">
@@ -19,7 +20,7 @@ export function PageHeader({ eyebrow, title, description, actions, icon, classNa
         <div className="min-w-0">
           {eyebrow ? <p className="okado-label">{eyebrow}</p> : null}
           <h1 className="okado-page-title mt-3">{title}</h1>
-          {description ? <p className="mt-2 hidden max-w-3xl text-sm leading-6 text-ash md:block">{description}</p> : null}
+          {description ? <p className={cn("mt-2 max-w-3xl text-sm leading-6 text-ash", !descriptionOnMobile && "hidden md:block")}>{description}</p> : null}
         </div>
       </div>
       {actions ? <div className="okado-action-row flex flex-wrap items-center gap-3">{actions}</div> : null}

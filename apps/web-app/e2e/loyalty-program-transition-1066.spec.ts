@@ -8,8 +8,10 @@ test("@visual-1280 statut fidélité, confirmation, refus et mobile",async({page
  let posts=0;
  await page.route('**/api/loyalty/program/transition',async route=>{posts++;await route.fulfill({status:409,json:{error:'Un établissement possède déjà un programme actif.'}});});
  await page.goto('/dev/loyalty-activation'); await page.addStyleTag({content:'nextjs-portal { display: none !important; }'});
- await expect(page.getByRole('combobox',{name:'Programme de fidélité'})).toBeVisible();
- await expect(page.getByRole('combobox',{name:'Programme de fidélité'}).locator('option')).toHaveCount(1);
+ await page.getByRole('combobox',{name:'Programme de fidélité'}).press('Enter');
+ await expect(page.getByRole('option',{name:'Un café offert Inactif'})).toHaveAttribute('aria-selected','true');
+ await expect(page.getByRole('option')).toHaveCount(1);
+ await page.keyboard.press('Escape');
  await expect(page.getByLabel('Statut : Inactif')).toBeVisible();
  await expect(page.getByText('Activez ce programme pour afficher et partager son lien et son QR code.',{exact:false})).toBeVisible();
  await expect(page.getByLabel('Lien d’inscription')).toHaveCount(0);
@@ -75,9 +77,13 @@ test('@visual-1280 choisir un autre programme depuis son titre', async ({page,co
  await page.goto('/dev/loyalty-activation?active=1&multiple=1');
  const selector = page.getByRole('combobox',{name:'Programme de fidélité'});
  await expect(selector).toBeVisible();
- await expect(selector.locator('option')).toHaveText(['Un café offert','Un thé offert']);
+ await selector.press('Enter');
+ await expect(page.getByRole('option',{name:'Un café offert Actif'})).toHaveAttribute('aria-selected','true');
+ await expect(page.getByRole('option',{name:'Un thé offert Inactif'})).toBeVisible();
  const request = page.waitForRequest(request=>destination(new URL(request.url())));
- await selector.selectOption({label:'Un thé offert'});
+ await page.keyboard.press('ArrowDown');
+ await expect(page.getByRole('option',{name:'Un thé offert Inactif'})).toBeFocused();
+ await page.keyboard.press('Enter');
  await request;
 });
 

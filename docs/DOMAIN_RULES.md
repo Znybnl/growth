@@ -352,6 +352,12 @@ Décisions propriétaire du 12 octobre 2026 : préférence commune au compte mar
 
 Toute modification de ce document exige une Issue non triviale, une analyse d'impact et les tests adaptés. Les changements de ce document priment sur les comportements implicites du code existant.
 
+## Contacts — continuité historique (#1091)
+
+Les participations historiques encore accessibles au commerçant restent consultables sans création préalable d'un périmètre client ni nouvelle formalité. La page Résultats, ses exports et leurs droits restent indépendants. La page Contacts peut regrouper visuellement les sources autorisées d'un même établissement par adresse normalisée, après contrôle des droits propres à chaque source ; elle conserve chaque fait et sa provenance. Ce regroupement ne fusionne aucune identité, ne prouve pas qu'une adresse correspond à une personne unique et ne transfère aucun droit, consentement, opposition ou avantage de fidélité. Aucun rapprochement intercommerce ou partage multisite implicite n'est autorisé.
+
+Les espaces périphériques sont retirés pour la comparaison ; la casse du domaine ASCII est ignorée et la partie locale est conservée selon le contrat existant de #1038. Les points et suffixes ne sont pas supprimés. Les adresses absentes, non valides ou non reconnues ne sont pas regroupées. Le dernier prénom historique non vide est retenu lorsque ni correction explicite ni identité vérifiée correctement rattachée ne prime ; les valeurs antérieures restent consultables et les dates égales sont départagées de façon déterministe. Une ligne de contact ne constitue pas une audience marketing ; un formulaire pré-jeu ne constitue pas à lui seul une participation.
+
 ## Fidélité — décisions P1-08 (#1051)
 
 Décisions du propriétaire : un seul programme actif par établissement ; le partage entre établissements est toujours explicite. Une action éligible donne un tampon, sans intégration aux logiciels de caisse externes dans la première version. Le seuil est configurable de 3 à 20 tampons, avec 10 par défaut ; les tampons d’un cycle en cours n’expirent pas.

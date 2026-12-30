@@ -4,7 +4,6 @@ import { requireAuthenticatedSession } from "@/lib/auth";
 import { isSaasAdminEmail } from "@/lib/admin";
 import { redirect } from "next/navigation";
 import { BetaReplayBoundary } from "@/components/merchant/beta-replay-boundary";
-import { resolveContactsContext } from "@/lib/customer-scope-server";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 
 export default async function MerchantLayout({
@@ -18,17 +17,23 @@ export default async function MerchantLayout({
     redirect("/onboarding");
   }
 
+  const initialAlerts = getMerchantOperationalAlerts(session.merchant.id).catch(() => null);
+  const [loyalty, loyaltyStatistics] = await Promise.all([
+    resolveLoyaltyContext(),
+    resolveLoyaltyContext("statistics_aggregate_read"),
+  ]);
+
   return (
     <MerchantShell
-      initialAlerts={getMerchantOperationalAlerts(session.merchant.id).catch(() => null)}
+      initialAlerts={initialAlerts}
       merchant={session.merchant}
       user={session.user}
       locations={session.switchableLocations}
       activeLocationId={session.activeLocationId}
       isSaasAdmin={isSaasAdminEmail(session.user.email)}
-      contactsVisible={Boolean(await resolveContactsContext("contacts_read"))}
-      loyaltyVisible={Boolean(await resolveLoyaltyContext())}
-      loyaltyStatisticsVisible={Boolean(await resolveLoyaltyContext("statistics_aggregate_read"))}
+      contactsVisible={process.env.OKADO_CRM_UI_ENABLED === "true" && Boolean(session.workspace?.id && session.activeLocationId)}
+      loyaltyVisible={Boolean(loyalty)}
+      loyaltyStatisticsVisible={Boolean(loyaltyStatistics)}
       teamVisible={process.env.OKADO_TEAMS_ENABLED === "true" && ["owner", "admin"].includes(session.user.role ?? "")}
     >
       <BetaReplayBoundary subject={`${session.user.merchantId}:${session.user.id}`} />

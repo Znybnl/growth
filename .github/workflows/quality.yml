@@ -13,7 +13,7 @@ jobs:
   loyalty-concurrency:
     name: Verify loyalty concurrency on PostgreSQL
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -202,10 +202,23 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_LOYALTY_CI: "true"
-      - name: Test CRM grants, game and contact RPCs, source filtering and PostgreSQL restore
+      - name: Test Contacts permissions, concurrency and volume on PostgreSQL
+        run: |
+          createdb okado_contacts_1091_ci
+          PGDATABASE=okado_contacts_1091_ci node apps/web-app/scripts/contacts-history-postgres-1091-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_CONTACTS_CI: "true"
+      - name: Test CRM default grants, inactive migrations, game and contact RPCs, concurrency and restore
         run: |
           createdb okado_crm_history_ci
           PGDATABASE=okado_crm_history_ci npm run test:crm-history-bridge-postgres -w @okado/web-app
+          dropdb okado_crm_history_restore_ci
+          dropdb okado_crm_history_ci
         env:
           PGHOST: 127.0.0.1
           PGPORT: "5432"
@@ -213,6 +226,23 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_HISTORY_TEST: "true"
+      - name: Test Contacts and bridge in both migration orders on PostgreSQL
+        run: |
+          for order in before after; do
+            createdb okado_crm_history_ci
+            if [ "$order" = after ]; then export P103_LOCAL_1091_AFTER_BRIDGE=true; else unset P103_LOCAL_1091_AFTER_BRIDGE; fi
+            PGDATABASE=okado_crm_history_ci node apps/web-app/scripts/crm-history-bridge-postgres-ci.mjs
+            dropdb okado_crm_history_restore_ci
+            dropdb okado_crm_history_ci
+          done
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_HISTORY_TEST: "true"
+          P103_LOCAL_1091_SQL: ${{ github.workspace }}/supabase/migrations/20261229190000_contacts_history_read_1091.sql
       - name: Verify the exact CRM contacts grant correction on PostgreSQL
         run: |
           createdb okado_crm_grants_ci
@@ -223,7 +253,7 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
-      - name: Verify the same prize cannot be redeemed from Results and cashier simultaneously
+      - name: Verify concurrent prize redemption and reset on PostgreSQL
         run: |
           createdb okado_prize_mutation_ci
           node --experimental-strip-types --test --test-name-pattern='deux sessions PostgreSQL' apps/web-app/src/lib/consistent-metrics.test.mjs
@@ -233,6 +263,49 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: synthetic-only
           OKADO_PRIZE_MUTATION_POSTGRES: "true"
+  contacts-performance:
+    name: Contacts PostgreSQL benchmark (${{ matrix.volume }}, ${{ matrix.group }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { volume: 1000, group: all }
+          - { volume: 10000, group: all }
+          - { volume: 100000, group: all }
+          - { volume: 300000, group: list }
+          - { volume: 300000, group: page }
+          - { volume: 300000, group: search }
+          - { volume: 300000, group: export }
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: synthetic-only
+          POSTGRES_DB: okado_contacts_benchmark_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d okado_contacts_benchmark_ci"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Compare baseline and optimized reads without timing thresholds
+        run: node apps/web-app/scripts/contacts-performance-1091-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_contacts_benchmark_ci
+          OKADO_CONTACTS_CI: "true"
+          CONTACTS_BENCH_VOLUME: ${{ matrix.volume }}
+          CONTACTS_BENCH_GROUP: ${{ matrix.group }}
   visual-1280:
     name: Visual checks at 1280px
     runs-on: ubuntu-24.04
@@ -266,13 +339,23 @@ jobs:
           name: loyalty-layout-review-1120
           path: apps/web-app/test-results/loyalty-review-1120
           retention-days: 7
+      - name: Measure loyalty navigation before the server response
+        working-directory: apps/web-app
+        run: npx playwright test e2e/loyalty-navigation.spec.ts --project=chromium --output=test-results/loyalty-navigation
+      - name: Upload loyalty navigation timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: loyalty-navigation-timings
+          path: apps/web-app/test-results/loyalty-navigation
+          retention-days: 7
       - name: Verify 1280px screens and capture evidence
         run: npm run test:visual-1280 -w @okado/web-app
         env:
           NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture
           NEXT_PUBLIC_POSTHOG_ENABLED: "true"
       - name: Verify synthetic loyalty identity interface
-        run: npx playwright test e2e/loyalty-identity.spec.ts e2e/loyalty-card-1058.spec.ts --project=chromium
+        run: npx playwright test e2e/loyalty-identity.spec.ts e2e/loyalty-card-1058.spec.ts --project=chromium --output=test-results/loyalty-customer
         working-directory: apps/web-app
         env:
           OKADO_LOYALTY_E2E: "true"
@@ -284,7 +367,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: synthetic-service-role-only
           NODE_OPTIONS: --require ./scripts/loyalty-visual-supabase.cjs
       - name: Verify loyalty statistics on mobile and tablet
-        run: npx playwright test e2e/loyalty-statistics-1063.spec.ts --project=chromium --grep-invert @visual-1280
+        run: npx playwright test e2e/loyalty-statistics-1063.spec.ts --project=chromium --grep-invert @visual-1280 --output=test-results/loyalty-statistics-responsive
         working-directory: apps/web-app
       - name: Verify mobile filters and separate preview windows
         run: npx playwright test e2e/mobile-ux.spec.ts e2e/wizard-mobile-navigation.spec.ts e2e/campaign-list-mobile-pagination.spec.ts --grep-invert @visual-1280 --output=test-results/mobile-ux
@@ -456,7 +539,7 @@ jobs:
         run: npm run test:crm-history-replay-fixture -w @okado/web-app
       - name: Test CRM erasure PostgreSQL adapter
         run: npm run test:crm-history-erasure-postgres -w @okado/web-app
-      - name: Test CRM bridge safety and POSIX witness recovery
+      - name: Test CRM historical bridge safety contract
         run: npm run test:crm-history-bridge-integration -w @okado/web-app
         env:
           OKADO_REQUIRE_POSIX_WITNESS: "true"

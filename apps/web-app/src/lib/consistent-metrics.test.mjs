@@ -44,7 +44,7 @@ async function database(db = new PGlite()) {
   return db;
 }
 
-const merchantPrizeMigration = "20261230110000_merchant_prize_mutation_1121.sql";
+const merchantPrizeMigration = "20261230112000_merchant_prize_mutation_1121.sql";
 const merchantPrizeMutation = "select * from public.mutate_merchant_lead_prize_1121($1, $2, $3, $4, $5)";
 
 async function seedPrizeMutations(db) {
@@ -64,6 +64,9 @@ test("#1121 le retrait et la réinitialisation ciblent le gain du site et journa
   const db = await database();
   try {
     await seedPrizeMutations(db);
+    const catalogCheck = readFileSync(new URL("../../../../scripts/check-prize-mutation-1121.sql", import.meta.url), "utf8");
+    const [catalog] = (await db.query(catalogCheck)).rows;
+    for (const [check, passed] of Object.entries(catalog)) assert.equal(passed, true, check);
     const mutate = (id, action, confirm = false) => db.query(merchantPrizeMutation, [id, "m", action, "operator", confirm]);
     for (const role of ["anon", "authenticated"]) {
       await db.exec(`set role ${role}`);
@@ -103,7 +106,7 @@ test("#1121 le retrait et la réinitialisation ciblent le gain du site et journa
   } finally { await db.close(); }
 });
 
-test("#1121 deux sessions PostgreSQL ne peuvent valider le même retrait", {
+test("#1121 deux sessions PostgreSQL sérialisent retrait et réinitialisation", {
   skip: process.env.OKADO_PRIZE_MUTATION_POSTGRES !== "true",
 }, async () => {
   const { Client } = await import("pg");
@@ -116,22 +119,45 @@ test("#1121 deux sessions PostgreSQL ne peuvent valider le même retrait", {
     await database(db);
     await seedPrizeMutations(db);
     const [{ pid }] = (await second.query("select pg_backend_pid() as pid")).rows;
+    async function waitForLock() {
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const [{ blocked }] = (await first.query("select cardinality(pg_blocking_pids($1)) > 0 as blocked", [pid])).rows;
+        if (blocked) return;
+        await delay(20);
+      }
+      assert.fail("La seconde session doit attendre le verrou sur le gain.");
+    }
+
     await first.query("begin");
     const [redeemed] = (await first.query(merchantPrizeMutation, ["purchase", "m", "redeem", "first", true])).rows;
     assert.equal(redeemed.status, "redeemed");
     const other = assert.rejects(second.query("select * from public.redeem_cashier_lead_prize($1, $2, $3, $4)",
       ["purchase", "m", "second", true]), /déjà retiré/);
     void other.catch(() => {});
-    let blocked = false;
-    for (let attempt = 0; attempt < 100 && !blocked; attempt++) {
-      blocked = (await first.query("select cardinality(pg_blocking_pids($1)) > 0 as blocked", [pid])).rows[0].blocked;
-      if (!blocked) await delay(20);
-    }
-    assert.equal(blocked, true);
+    await waitForLock();
     await first.query("commit");
     await other;
     assert.equal((await first.query("select count(*)::int as count from cashier_redemption_audits where lead_id='purchase'")).rows[0].count, 1);
+
+    // An explicit reset waits for an ongoing cashier withdrawal, then restores the gain.
+    await first.query("begin");
+    await first.query("select * from public.redeem_cashier_lead_prize($1, $2, $3, $4)", ["free", "m", "first", false]);
+    const reset = second.query(merchantPrizeMutation, ["free", "m", "reset", "second", false]);
+    void reset.catch(() => {});
+    await waitForLock();
+    await first.query("commit");
+    const [resetLead] = (await reset).rows;
+    assert.equal(resetLead.status, "claimed");
+    assert.equal(resetLead.redeemed_at, null);
+    assert.deepEqual((await first.query("select event_type from campaign_events where lead_id='free' order by created_at, event_type")).rows, [
+      { event_type: "prize_redeemed" },
+      { event_type: "prize_reset" },
+    ]);
+    assert.equal((await first.query("select count(*)::int as count from cashier_redemption_audits where lead_id='free'")).rows[0].count, 1);
+    const [overview] = (await first.query("select * from public.get_merchant_campaign_overview('m')")).rows;
+    assert.equal(Number(overview.metrics.redeemed_count), 1);
   } finally {
+    await first.query("rollback").catch(() => {});
     await first.end();
     await second.end();
   }

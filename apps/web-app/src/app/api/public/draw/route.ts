@@ -25,6 +25,7 @@ import { logSupportEvent } from "@/lib/support-log";
 import { drawForLead, toPublicDrawResult, getPublicCampaign } from "@/lib/store";
 import { publicPlayerToken } from "@/lib/participation-token";
 import { requiresGoogleClick } from "@/lib/google-click-policy";
+import { wakeContactsProjection } from "@/lib/contacts-projection-wake-server";
 
 type DrawBody = {
   campaignId: string;
@@ -118,6 +119,10 @@ export async function POST(request: NextRequest) {
     }
 
     const response = NextResponse.json(toPublicDrawResult(result), { status: 201 });
+    if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true" && result.rewardEmailMerchantId) {
+      const locationId=result.rewardEmailMerchantId;
+      try { after(()=>wakeContactsProjection(locationId)); } catch { /* A later wake can retry. */ }
+    }
     if (result.prize) after(async () => {
       try { await dispatchMerchantGainNotifications(result.lead.id); }
       catch (error) { logSupportEvent("error", "merchant_gain_notification_dispatch_failed", getMerchantGainNotificationFailureContext(error)); }

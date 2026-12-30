@@ -18,6 +18,15 @@ function load(path, dependencies, env) {
 }
 const migration = path => readFileSync(new URL(`../../../../supabase/migrations/${path}`, import.meta.url), 'utf8');
 
+test('export CRM : origine Fidélité non révélée avant preuve de droits',async()=>{
+  const repo={listContacts:async()=>({total:1,rows:[{email:'fiction@example.test',source:'loyalty',marketing:'unknown',createdAt:'2026-01-01'}]})};
+  const route=load('../app/(merchant)/contacts/export/route.ts',{'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-export.mjs':{CONTACTS_EXPORT_MAX_ROWS,serializeContactsCsv},'@/lib/contacts-repository':repo},{});
+  const response=await route.GET(new Request('https://app.example.test/contacts/export'));
+  assert.equal(response.status,503);assert.ok(!(await response.text()).includes('loyalty'));
+  assert.equal((await route.GET(new Request('https://app.example.test/contacts/export?source=loyalty'))).status,404);
+  assert.equal((await route.GET(new Request('https://app.example.test/contacts/export?q=fictif%40example.test'))).status,400);
+});
+
 test('real Contacts handlers and SQL with simulated verified Auth, scope changes and roles', async () => {
   const db = new PGlite({extensions:{btree_gist}});
   try {
@@ -60,18 +69,30 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     const auth = {getAuthenticatedSession:async()=>({workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'user-a'}})};
     const scopeServer = load('./customer-scope-server.ts',{'@/lib/auth':auth,'@/lib/customer-scope-context':scopePolicy,'@/lib/supabase':{getSupabaseAdmin:()=>admin},'@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>state.teamLinked?'user-a':null},'@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:state.verified?{merchant_user_id:'user-a'}:state.teamLinked?{}:{merchant_user_id:'other'}}}})}})}},env);
     const repo = load('./contacts-repository.ts',{'@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
-    const create = load('../app/(merchant)/contacts/create/route.ts',{'@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
+    const wakeCallbacks=[],woken=[];
+    const create = load('../app/(merchant)/contacts/create/route.ts',{
+      '@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin},
+      'next/server':{after:callback=>wakeCallbacks.push(callback)},
+      '@/lib/contacts-projection-wake-server':{wakeContactsProjection:async id=>woken.push(id)},
+    },env);
     const exportRoute = load('../app/(merchant)/contacts/export/route.ts',{'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-export.mjs':{CONTACTS_EXPORT_MAX_ROWS,serializeContactsCsv},'@/lib/contacts-repository':repo},env);
     const q={q:'',source:'all',marketing:'all',page:1,perPage:25};
     const post = (origin='https://app.example.test') => new Request('https://app.example.test/contacts/create',{method:'POST',headers:{origin,'content-type':'application/x-www-form-urlencoded','content-length':'26'},body:'email=alice%40example.test'});
     assert.equal((await create.POST(post('https://other.example.test'))).status,403);
+    env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED='true';
     const added = await create.POST(post());
     assert.equal(added.status,303);
+    assert.deepEqual(woken,[]);
+    assert.equal(wakeCallbacks.length,1);
+    await wakeCallbacks[0]();
+    assert.deepEqual(woken,['site-a']);
+    delete env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED;
     const id = new URL(added.headers.get('location')).pathname.split('/').at(-1);
     assert.equal((await repo.listContacts({...q,q:'alice'})).total,1);
     assert.equal((await repo.listContacts(q,{contactId:id})).rows[0].marketing,'unknown');
     const csv = await exportRoute.GET(new Request('https://app.example.test/contacts/export'));
     assert.equal(csv.status,200); assert.match(await csv.text(),/alice@example\.test/);
+    assert.equal((await exportRoute.GET(new Request('https://app.example.test/contacts/export?source=loyalty'))).status,404);
     state.role='manager'; await db.exec("update merchant_workspace_memberships set role='manager'");
     assert.equal((await repo.listContacts(q)).total,1);
     assert.equal((await create.POST(post())).status,404);
@@ -89,7 +110,8 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     // Exercise the real page/handler entry points with an otherwise valid,
     // authenticated fixture. A disabled CRM must not even consult the DB.
     const navigation = {notFound:()=>{throw new Error('NOT_FOUND');}};
-    const pageDeps = {'next/navigation':navigation,'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-repository':repo,'@/lib/customer-scope-server':scopeServer};
+    const historyServer = load('./contacts-history-server.ts',{'@/lib/auth':auth,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
+    const pageDeps = {'next/navigation':navigation,'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-repository':repo,'@/lib/customer-scope-server':scopeServer,'@/lib/contacts-history-server':historyServer,'@/lib/contacts-private-state-server':{readContactsSearch:async()=>'',makeContactsAnchors:async values=>values,readContactsAnchor:async()=>null}};
     const listPage = load('../app/(merchant)/contacts/page.tsx',pageDeps,env);
     const detailPage = load('../app/(merchant)/contacts/[id]/page.tsx',pageDeps,env);
     const newPage = load('../app/(merchant)/contacts/new/page.tsx',pageDeps,env);

@@ -20,3 +20,15 @@ export function serializeContactsCsv(rows) {
   });
   return "\uFEFF" + [header.map(cell).join(","), ...lines].join("\r\n") + "\r\n";
 }
+
+/** Grouped read-only export; a caller must authorize every source first. */
+export function serializeUnifiedContactsCsv(rows) {
+  if (!Array.isArray(rows) || rows.length > CONTACTS_EXPORT_MAX_ROWS) throw new RangeError("Export trop volumineux");
+  const header = ["Prénom", "Adresse e-mail", "Participations liées", "Gains", "Première participation", "Dernière participation liée", "Sources", "Préférence connue"];
+  const lines=rows.map(row=>{
+    if (!row || typeof row !== "object") throw new TypeError("Contact invalide");
+    return [row.firstName,row.email,row.participations,row.prizeSources,row.firstParticipationAt,row.lastParticipationAt,
+      Array.isArray(row.sourceTypes)?row.sourceTypes.join(" / "):"",row.marketing === "opposed" ? "Opposition sur une source" : row.marketing === "not_allowed" ? "Refus ou retrait sur une source" : "Non renseigné"].map(cell).join(",");
+  });
+  return "\uFEFF" + [header.map(cell).join(","),...lines].join("\r\n") + "\r\n";
+}
