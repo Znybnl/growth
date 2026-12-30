@@ -7,7 +7,10 @@ test("@visual-1280 contacts : progression Fidélité fictive sur ordinateur et m
   await page.route("**/api/**",route=>route.fulfill({json:{}}));
   await page.goto("/dev/contacts-unified-1091?view=detail&loyalty=true");
   await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
-  await expect(page.getByText("Programme actif · 2 / 3 tampons")).toBeVisible();
+  await expect(page.getByText("Programme actif",{exact:true})).toBeVisible();
+  const progress=page.getByRole("progressbar",{name:"Progression du cycle"});
+  await expect(progress).toHaveAttribute("value","2");
+  await expect(progress).toHaveAttribute("max","3");
   await expect(page.getByText("1 récompense disponible")).toBeVisible();
   await expect(page.getByText("Tampon ajouté")).toBeVisible();
   await expect(page.getByText("Récompense obtenue")).toBeVisible();
@@ -15,7 +18,7 @@ test("@visual-1280 contacts : progression Fidélité fictive sur ordinateur et m
   await captureVisualAt1280(page,info,"contact-fidelite");
   await captureVisualAt1280(page,info,"contact-fidelite",600);
   await page.setViewportSize({width:390,height:844});await expect(page.locator("#merchant-navigation")).toBeHidden();await page.waitForTimeout(500);await assertNoPageOverflow(page);
-  await page.getByText("Programme actif · 2 / 3 tampons").scrollIntoViewIfNeeded();
+  await progress.scrollIntoViewIfNeeded();
   const path=info.outputPath("contact-fidelite-mobile.png");await page.screenshot({path,fullPage:false});
   await info.attach("Fidélité fictive — mobile",{path,contentType:"image/png"});
   await page.getByText("Récompense utilisée").scrollIntoViewIfNeeded();
@@ -83,9 +86,11 @@ test("@visual-1280 contacts : le retour restaure la position sans stocker de don
   expect(before).toBeGreaterThan(0);
   await page.getByRole("link",{name:"Jean",exact:true}).click();
   const stored=await page.evaluate(()=>sessionStorage.getItem("okado-contacts-scroll-1091"));
-  expect(stored).toMatch(/^\d+$/);
+  expect(stored).toMatch(/^\d+:[1-9]\d{0,2}$/);
+  expect(Number(stored?.split(":")[0])).toBeGreaterThan(0);
   await page.getByRole("link",{name:/Retour aux contacts/}).click();
   await expect.poll(()=>page.locator("main").evaluate(el=>Math.round(el.scrollTop))).toBeGreaterThan(0);
+  await expect(page.getByRole("link",{name:"Jean",exact:true})).toBeFocused();
   expect(await page.evaluate(()=>sessionStorage.getItem("okado-contacts-scroll-1091"))).toBeNull();
 });
 

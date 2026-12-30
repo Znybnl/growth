@@ -49,9 +49,8 @@ export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contac
   const cards=row.loyaltyPrograms ?? (loyalty ? [loyalty.programs] : []);
   return <div className="space-y-5 ph-no-capture" data-replay-private>
     <Link href={`${basePath}${returnParams ? `?${returnParams}` : ""}${returnRow?`#contact-${returnRow}`:""}`} scroll={false} className="text-sm text-primary hover:underline">← Retour aux contacts</Link>
-    <PageHeader title={<span className="break-all">{row.firstName || row.email || "Fiche contact"}</span>} description={row.firstName ? <span className="break-all">{row.email ?? "Adresse non renseignée"}</span> : undefined}
+    <PageHeader title={<span className="break-all">{row.firstName || row.email || "Fiche contact"}</span>} description={row.firstName ? <span className="break-all">{row.email ?? "Adresse non renseignée"}</span> : undefined} descriptionOnMobile
       actions={editor ?? <span className="text-sm text-ash">Lecture seule</span>} />
-    {row.firstName && row.email && <p className="break-all text-sm text-ash md:hidden">{row.email}</p>}
     <div className="flex flex-wrap gap-2">{row.sourceTypes.map(source=><span key={source} className="rounded-md bg-purple-haze px-2 py-1 text-xs text-primary">{sources[source]??sources.unknown}</span>)}</div>
     {saved && <p role="status" className="text-sm text-primary">Contact enregistré.</p>}
     {data.partial&&<p role="status" className="rounded border border-amber-300 bg-amber-50 p-4 text-sm">Certaines données ne sont pas accessibles. Cet historique est partiel.</p>}
