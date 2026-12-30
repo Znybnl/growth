@@ -72,7 +72,9 @@ export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contac
           {cards.length>1 && <h3 className="text-sm font-semibold">Carte {index+1}</h3>}
           {programs.length>0 ? <ul className="divide-y divide-fog">{programs.map((program,programIndex)=><li key={programIndex} className="space-y-2 py-3 text-sm first:pt-0">
             <div className="flex items-center justify-between gap-2"><p className="font-medium">{program.active?"Programme actif":"Programme inactif"}</p><span className="font-semibold tabular-nums text-primary">{program.stamps} / {program.threshold}</span></div>
-            <progress aria-label="Progression du cycle" className="h-2 w-full accent-primary" max={program.threshold} value={program.stamps} />
+            <progress aria-label="Progression du cycle" max={program.threshold} value={program.stamps}
+              className="h-2 w-full appearance-none overflow-hidden rounded-full bg-purple-haze
+                [&::-webkit-progress-bar]:bg-purple-haze [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary" />
             {program.reward && <p>{program.reward}</p>}
             <p className="text-ash">{program.availableRewards} récompense{program.availableRewards!==1?"s":""} disponible{program.availableRewards!==1?"s":""}</p>
           </li>)}</ul> : <p className="text-sm text-ash">Aucun programme accessible pour cette carte.</p>}
