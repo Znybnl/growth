@@ -43,12 +43,28 @@ export async function createSyntheticDemo1091() {
   await db.exec("insert into leads(id,campaign_id,first_name,email,created_at,status) select 'demo-'||n,'game-a','Client fictif '||n,'client'||n||'@example.test','2026-04-01'::timestamptz,'lost' from generate_series(1,35) n");
   await db.exec("update contacts_projection_capture_1091 set enabled=true; select public.contacts_projection_tick_1091('site-a',200,50)");
   const anchors=new Map(),reverse=new Map();let search='';
+  let pending;
+  const tick=()=>db.query("select public.contacts_projection_tick_1091('site-a',100,20)");
+  async function wake(schedule) {
+    if(!schedule) { await tick();return; }
+    const change=Promise.withResolvers();
+    pending=change.promise;
+    void pending.catch(()=>{});
+    const processChange=async()=>{
+      try { await tick();change.resolve(); }
+      catch(error) { change.reject(error); }
+      finally { if(pending===change.promise) pending=undefined; }
+    };
+    try { schedule(processChange); }
+    catch { await processChange(); }
+  }
   return {
     setSearch(value) { if(typeof value!=='string'||value.length>100||/[\u0000-\u001f\u007f]/u.test(value)) throw new Error('Invalid search');search=value; },
     getSearch() { return search; },
     opaque(id) { let value=reverse.get(id);if(!value){value=randomUUID();reverse.set(id,value);anchors.set(value,id);}return value; },
     anchor(id) { return anchors.get(id)??null; },
     async read(query) {
+      if(pending) await pending;
       const source=query.source??'all';
       const projected=['all','game','manual'].includes(source) && !query.anchor && query.perPage<=100;
       const result=projected
@@ -60,16 +76,16 @@ export async function createSyntheticDemo1091() {
       delete safe.ready;
       return {...safe,reader:projected?'projection':'historical',partial:result.crmIncomplete||result.historicalIncomplete||loyaltyIncomplete!==false,crmAvailable:!result.crmIncomplete};
     },
-    async add(email) {
+    async add(email,schedule) {
       validateEmail(email);
       const id=randomUUID(),point=randomUUID();
       await db.transaction(async tx=>{
         await tx.query('insert into crm_contacts(id,workspace_id,scope_id,source,created_at) values ($1,$2,$3,$4,now())',[id,'wa',scope,'manual']);
         await tx.query('insert into crm_contact_points(id,workspace_id,scope_id,contact_id,kind,value) values ($1,$2,$3,$4,$5,$6)',[point,'wa',scope,id,'email',email]);
-        await tx.query("select public.contacts_projection_tick_1091('site-a',100,20)");
       });
+      await wake(schedule);
     },
-    async edit(anchor,email) {
+    async edit(anchor,email,schedule) {
       validateEmail(email);
       const match=/^crm:([0-9a-f-]{36}):([0-9a-f-]{36})$/i.exec(anchor);
       if(!match) throw new Error('Invalid synthetic contact');
@@ -80,8 +96,8 @@ export async function createSyntheticDemo1091() {
             and p.kind='email' and public.contacts_history_manual_visible_1091(c.workspace_id,c.scope_id,c.id)
             and not public.contacts_history_is_projection_1091(c.id) returning p.id`,[email,match[2],match[1],scope]);
         if(changed.rows.length!==1) throw new Error('Invalid synthetic contact');
-        await tx.query("select public.contacts_projection_tick_1091('site-a',100,20)");
       });
+      await wake(schedule);
     },
     async close(){
       await db.close();

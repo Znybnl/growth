@@ -149,7 +149,8 @@ async function setup() {
     '20261219170000_customer_scope_foundation_1022','20261220170000_crm_contacts_1033',
     '20261220180000_crm_consent_1033','20261220190000_crm_erasure_journal_1038',
     '20261221000000_contacts_list_1044',
-    '20261221130000_loyalty_identity_1049','20261225150000_loyalty_identity_restriction_1066',
+    '20261221130000_loyalty_identity_1049','20261223170000_loyalty_identity_contact_1058',
+    '20261225150000_loyalty_identity_restriction_1066',
   ]) await apply(migration);
   await sql(`
     insert into merchant_workspaces values ('workspace'),('other');

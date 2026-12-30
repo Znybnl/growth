@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { assertTrustedMutationRequest } from "@/lib/request-security";
 import { syntheticDemo1091 } from "@/lib/contacts-pglite-demo-server";
 
@@ -14,10 +15,10 @@ export async function POST(request:Request) {
     if(target!==null) {
       const anchor=typeof target==="string" ? demo.anchor(target) : null;
       if(!anchor) throw new Error("Invalid synthetic contact");
-      await demo.edit(anchor,email.trim());
+      await demo.edit(anchor,email.trim(),after);
       demo.setSearch(email.trim());
     } else {
-      await demo.add(email.trim());
+      await demo.add(email.trim(),after);
       demo.setSearch("");
     }
     return new Response(null,{status:303,headers:{Location:"/dev/contacts-sql-1091","Cache-Control":"no-store"}});

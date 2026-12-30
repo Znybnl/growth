@@ -36,7 +36,7 @@ revoke all on function public.contacts_history_erasure_unverified_1091() from pu
 -- hook. No journal-backed segment is verified by the default guard above.
 -- Isolated tests replace it with a per-source decision from the #1106 fixture.
 create function public.contacts_history_lead_visible_1091(p_workspace text,p_lead text)
-returns boolean language sql stable set search_path=pg_catalog as $$ select true $$;
+returns boolean language sql stable as $$ select true $$;
 revoke all on function public.contacts_history_lead_visible_1091(text,text) from public,anon,authenticated,service_role;
 
 -- Dynamic lookup preserves compatibility before #1043 exists. The link is
