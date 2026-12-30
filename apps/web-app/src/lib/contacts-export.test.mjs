@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CONTACTS_EXPORT_MAX_ROWS, serializeContactsCsv } from "./contacts-export.mjs";
+import { CONTACTS_EXPORT_MAX_ROWS, serializeContactsCsv, serializeUnifiedContactsCsv } from "./contacts-export.mjs";
 
 test("CSV escapes separators and quotes, and does not export unlisted fields", () => {
   const csv = serializeContactsCsv([{ email: 'a,"b"@example.test', source: "manual", marketing: "unknown", createdAt: "2026-01-01", secret: "not-exported" }]);
@@ -8,6 +8,13 @@ test("CSV escapes separators and quotes, and does not export unlisted fields", (
   assert.match(csv, /"a,""b""@example\.test"/);
   assert.ok(!csv.includes("not-exported"));
   assert.ok(csv.endsWith("\r\n"));
+});
+
+test("l'export unifié limite les champs et neutralise les valeurs interprétables", () => {
+  const csv=serializeUnifiedContactsCsv([{firstName:'=FORMULA()',email:'a@example.test',participations:2,prizeSources:1,sourceTypes:['game'],marketing:'unknown',secret:'must-not-appear'}]);
+  assert.ok(csv.includes("'=FORMULA()"));
+  assert.ok(!csv.includes('must-not-appear'));
+  assert.throws(()=>serializeUnifiedContactsCsv(Array(CONTACTS_EXPORT_MAX_ROWS+1).fill({})),RangeError);
 });
 
 test("CSV neutralizes formulas even with leading whitespace or control characters", () => {

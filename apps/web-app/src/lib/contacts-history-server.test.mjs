@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import test from 'node:test';
+import vm from 'node:vm';
+import ts from 'typescript';
+const require = createRequire(import.meta.url);
+
+test('lecteur historique privé : identité liée, sélecteurs serveur, refus sûr et erreur expurgée', async () => {
+  const env = { OKADO_CRM_UI_ENABLED:'false', OKADO_TEAMS_ENABLED:'false' };
+  const state = { session:true, linked:'user-a', authEmail:'synthetic@example.test', role:'owner', billing:true, failure:false, failCrm:false, authorized:true, historicalIncomplete:false, loyaltyIncomplete:false, projectedReady:false, rows:[], history:[], calls:[] };
+  const deps = {
+    'server-only': {},
+    '@/lib/loyalty-scope-server': {resolveLoyaltyContext:async()=>null},
+    '@/lib/contacts-loyalty-card-b2': {parseProgramGroups:value=>value},
+    '@/lib/auth': {getAuthenticatedSession:async()=>state.session?{workspace:{id:'wa'},merchant:{},activeLocationId:'site-a',user:{id:'user-a',email:'synthetic@example.test',role:state.role}}:null},
+    '@/lib/billing': {assertMerchantBillingAccess:()=>{if(!state.billing)throw new Error('forbidden');}},
+    '@/lib/supabase-server': {createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{email:state.authEmail,app_metadata:{merchant_user_id:state.linked}}}})}})},
+    '@/lib/team-identity-server': {getVerifiedTeamMerchantUserId:async()=>null},
+    '@/lib/supabase': {getSupabaseAdmin:()=>({rpc:async(name,args)=>{state.calls.push({name,args});return state.failure || (state.failCrm && args.p_crm_verified)?{error:{message:'sensitive'},data:null}:{error:null,data:{...(name==='contacts_projection_b1_list_1091'?{ready:state.projectedReady}:{}),authorized:state.authorized,crmIncomplete:false,historicalIncomplete:state.historicalIncomplete,loyaltyIncomplete:state.loyaltyIncomplete,total:0,uniqueAddresses:0,sources:0,participations:0,rows:state.rows,history:state.history,historyTotal:0}}}})},
+  };
+  const mod={exports:{}};
+  const src=ts.transpileModule(readFileSync(new URL('./contacts-history-server.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  vm.runInNewContext(src,{module:mod,exports:mod.exports,process:{env},require:name=>deps[name]??require(name)});
+  const read=mod.exports.readHistoricalContacts, q={q:'',page:1,perPage:25};
+  assert.equal(await read(q),null); assert.equal(state.calls.length,0);
+  env.OKADO_CRM_UI_ENABLED='true'; state.linked='other';
+  assert.equal(await read(q),null); assert.equal(state.calls.length,0);
+  state.linked='user-a'; assert.ok(await read(q));
+  assert.equal(state.calls[0].name,'contacts_history_list_1091');
+  assert.deepEqual({...state.calls[0].args},{p_user:'user-a',p_workspace:'wa',p_location:'site-a',p_query:'',p_page:1,p_limit:25,p_crm_verified:true,p_anchor:null,p_source:'all',p_marketing:'all',p_sort:'recent'});
+  env.OKADO_CONTACTS_PROJECTED_READ_ENABLED='true';
+  assert.ok(await read(q));assert.equal(state.calls.at(-2).name,'contacts_projection_b1_list_1091');assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');
+  state.projectedReady=true;{const result=await read(q);assert.equal(result.partial,false);assert.ok(!('ready' in result));assert.equal(state.calls.at(-1).name,'contacts_projection_b1_list_1091');}
+  assert.ok(await read({...q,anchor:'legacy:a1',event:'game'}));assert.equal(state.calls.at(-1).name,'contacts_history_detail_b2');
+  assert.equal(state.calls.at(-1).args.p_event,'game');
+  assert.ok(await read({...q,perPage:1001},{forExport:true}));assert.equal(state.calls.at(-1).name,'contacts_projection_b1_list_1091');
+  state.projectedReady=false;
+  assert.ok(await read({...q,perPage:1001},{forExport:true}));assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');
+  env.OKADO_CONTACTS_PROJECTED_READ_ENABLED='false';state.projectedReady=false;
+  state.linked=null; assert.ok(await read(q)); assert.equal(state.calls.at(-1).args.p_crm_verified,false);
+  state.authEmail='different@example.test'; assert.equal(await read(q),null);
+  state.authEmail='synthetic@example.test'; state.linked='user-a';
+  state.failCrm=true; {const result=await read(q);assert.equal(result.partial,true);assert.equal(result.crmAvailable,false);} assert.equal(state.calls.at(-1).args.p_crm_verified,false); state.failCrm=false;
+  state.historicalIncomplete=true; {const result=await read(q);assert.equal(result.partial,true);assert.equal(result.crmAvailable,true);}
+  state.historicalIncomplete=undefined; assert.equal(await read(q),null); state.historicalIncomplete=false;
+  state.role='manager'; assert.equal(await read({...q,perPage:1001},{forExport:true}),null);
+  state.role='owner'; state.billing=false; assert.equal(await read({...q,perPage:1001},{forExport:true}),null);
+  state.billing=true; assert.ok(await read({...q,perPage:1001},{forExport:true}));
+  env.OKADO_LOYALTY_ENABLED='true'; assert.equal((await read(q)).partial,true); env.OKADO_LOYALTY_ENABLED='false';
+  state.loyaltyIncomplete=undefined;assert.equal((await read(q)).partial,true);state.loyaltyIncomplete=true;{const result=await read(q);assert.equal(result.partial,true);assert.ok(!('loyaltyIncomplete' in result));}state.loyaltyIncomplete=false;
+  assert.equal(await read({...q,source:'loyalty'}),null);
+  state.rows=[{sourceTypes:['game','loyalty']}];state.history=[{source:'loyalty'}];
+  {const result=await read(q);assert.equal(result.partial,true);assert.equal(result.rows[0].sourceTypes.join(','),'game');assert.equal(result.history[0].source,'unknown');assert.ok(!JSON.stringify(result).includes('loyalty'));}
+  state.rows=[];state.history=[];
+  state.authorized=false; assert.equal(await read(q),null);
+  state.failure=true; await assert.rejects(()=>read(q),error=>error.message==='Lecture des contacts historiques indisponible.');
+  state.session=false; assert.equal(await read(q),null);
+});
