@@ -114,7 +114,7 @@ function makeFixture(scenario: Scenario, query: string, emailStatus?: "attention
       { id: `${campaignId}-prize-1`, label: "Soin botanique découverte", probability: 60,
         totalQuantity: 100, remainingQuantity: 34, estimatedUnitCost: 12 },
       { id: `${campaignId}-prize-2`, label: "Massage éclat visage — 30 minutes", probability: 30,
-        totalQuantity: 40, remainingQuantity: 0, estimatedUnitCost: 28 },
+        totalQuantity: 40, remainingQuantity: 0, estimatedUnitCost: 28, purchaseRequired: true },
       { id: `${campaignId}-prize-3`, label: "Conseil personnalisé en boutique", probability: 10,
         totalQuantity: null, remainingQuantity: null, estimatedUnitCost: 0 },
     ],

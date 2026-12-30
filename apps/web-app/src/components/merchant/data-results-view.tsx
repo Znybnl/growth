@@ -192,6 +192,7 @@ export function ResultsCampaignView({
             <ResultsContacts
               campaignId={campaignId}
               contacts={dataView.contacts}
+              purchaseRequiredPrizes={new Set(dataView.performance.prizes.filter((prize) => prize.purchaseRequired).map((prize) => prize.id))}
               query={query}
               emailStatus={emailStatus}
             />
@@ -502,6 +503,7 @@ function MarketingActionsChart({
 function LeadsExportSection({
   campaignId,
   leads,
+  purchaseRequiredPrizes,
   total,
   offset,
   limit,
@@ -510,6 +512,7 @@ function LeadsExportSection({
 }: {
   campaignId: string;
   leads: MerchantLeadRow[];
+  purchaseRequiredPrizes: ReadonlySet<string>;
   total: number;
   offset: number;
   limit: number;
@@ -607,6 +610,7 @@ function LeadsExportSection({
                     leadId={lead.id}
                     status={lead.status}
                     hasPrize={Boolean(lead.prizeId)}
+                    purchaseRequired={Boolean(lead.prizeId && purchaseRequiredPrizes.has(lead.prizeId))}
                     isExpired={isRewardExpired(lead.status, lead.rewardExpiresAt)}
                     contactPending={lead.contactPending}
                   />
@@ -646,28 +650,16 @@ function LeadsExportSection({
   );
 }
 
-function ResultsContacts({
+async function ResultsContacts({
   campaignId,
   contacts,
+  purchaseRequiredPrizes,
   query,
   emailStatus,
 }: {
   campaignId: string;
   contacts: Promise<CampaignResultContacts>;
-  query: string;
-  emailStatus?: "attention";
-}) {
-  return <ResultsContactsContent campaignId={campaignId} contacts={contacts} query={query} emailStatus={emailStatus} />;
-}
-
-async function ResultsContactsContent({
-  campaignId,
-  contacts,
-  query,
-  emailStatus,
-}: {
-  campaignId: string;
-  contacts: Promise<CampaignResultContacts>;
+  purchaseRequiredPrizes: ReadonlySet<string>;
   query: string;
   emailStatus?: "attention";
 }) {
@@ -695,6 +687,7 @@ async function ResultsContactsContent({
       <LeadsExportSection
         campaignId={campaignId}
         leads={result.leads}
+        purchaseRequiredPrizes={purchaseRequiredPrizes}
         total={result.leadTotal}
         offset={result.leadOffset}
         limit={result.leadLimit}
