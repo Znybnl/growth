@@ -13,7 +13,7 @@ function load(relative,dependencies={}) {
   const testModule={exports:{}};
   vm.runInNewContext(ts.transpileModule(readFileSync(new URL(relative,import.meta.url),'utf8'),{
     compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
-  }).outputText,{module:testModule,exports:testModule.exports,process,Buffer,Date,Map,Set,Error,URL,performance,crypto:globalThis.crypto,
+  }).outputText,{module:testModule,exports:testModule.exports,process,Buffer,Date,Map,Set,Error,URL,Headers,performance,crypto:globalThis.crypto,
     require:name=>name in dependencies?dependencies[name]:name.startsWith('@/')?{}:require(name)});
   return testModule.exports;
 }
@@ -131,6 +131,40 @@ test('#1121 les commandes Résultats visent un seul gain du site de session', as
     ['foreign', 'site-a', 'reset', null, false],
     ['own', 'site-a', 'reset', null, false],
   ]);
+});
+
+test('#1121 la caisse et le retrait par PIN exigent une confirmation booléenne', async () => {
+  const purchaseConfirmations = [];
+  const dependencies = {
+    'next/server': { NextResponse: response },
+    '@/lib/auth': { requireAuthenticatedSession: async () => ({ merchant: { id: 'm' }, user: { id: 'operator', role: 'cashier' } }) },
+    '@/lib/merchant-access': load('./merchant-access.ts'),
+    '@/lib/request-security': load('./request-security.ts'),
+    '@/lib/public-security-store': { assertPersistentPublicRateLimit: async () => {} },
+    '@/lib/public-redemption-context': { toPublicRedemptionView: context => context },
+    '@/lib/store': {
+      getPublicRedemptionContext: async () => ({ status: 'available', leadId: 'own', merchantId: 'm' }),
+      verifyPublicRedemptionPin: async () => true,
+      redeemMerchantLeadPrizeFromCashier: async (input) => {
+        purchaseConfirmations.push(input.purchaseConfirmed);
+        return { status: 'available' };
+      },
+    },
+    '@/lib/product-analytics': { captureProductEvent() {}, merchantDistinctId() {} },
+    '@/lib/support-log': { logSupportEvent() {} },
+  };
+  const { POST: cashier } = load('../app/api/merchant/cashier/redeem/route.ts', dependencies);
+  const { POST: pinRedemption } = load('../app/api/public/redeem/[code]/route.ts', dependencies);
+  const request = purchaseConfirmed => new Request('https://example.test/command', {
+    method: 'POST', headers: { origin: 'https://example.test' },
+    body: JSON.stringify({ leadId: 'own', mode: 'redeem', pin: '1234', idempotencyKey: 'fixture', purchaseConfirmed }),
+  });
+  const params = { params: Promise.resolve({ code: 'fixture-code' }) };
+  for (const purchaseConfirmed of ['false', true]) {
+    assert.equal((await cashier(request(purchaseConfirmed))).status, 200);
+    assert.equal((await pinRedemption(request(purchaseConfirmed), params)).status, 200);
+  }
+  assert.deepEqual(purchaseConfirmations, [false, false, true, true]);
 });
 
 test('#1121 la caisse échoue sans écriture de secours si sa fonction SQL manque', async () => {
