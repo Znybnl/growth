@@ -2681,89 +2681,6 @@ export function CampaignEditor({
     });
   }, []);
 
-  async function saveCampaign(options?: {
-    suppressSuccessDialog?: boolean;
-    suppressErrorDialog?: boolean;
-    onError?: (message: string) => void;
-  }): Promise<string | null> {
-    if (saveRequestInFlightRef.current) return null;
-    if (form.isActive && !form.actions.length && !await confirmNoMarketingAction()) return null;
-    saveRequestInFlightRef.current = true;
-    setIsSaving(true);
-    setMessage(null);
-    setMessageTone("info");
-    setSaveDialogOpen(false);
-    if (form.id !== "__legacy_save__") {
-      try {
-        return await handleSaveCampaign(options);
-      } finally {
-        saveRequestInFlightRef.current = false;
-      }
-    }
-
-    try {
-      if (form.isActive && !form.prizes.length) {
-        throw new Error("Ajoutez au moins un lot dans la section Dotation.");
-      }
-
-      if (form.isActive && form.prizes.some((prize) => prize.totalQuantity !== null && prize.totalQuantity <= 0)) {
-        throw new Error("La quantité d’un lot doit être supérieure à 0 (ou illimitée).");
-      }
-
-      const totalProbability = form.prizes.reduce((total, prize) => total + (Number(prize.probability) || 0), 0);
-      if (form.isActive && form.rewardRules.isWinningEveryTime && totalProbability < 99.9999) {
-        throw new Error("Un jeu 100 % gagnant doit totaliser exactement 100 % de probabilités.");
-      }
-
-      if (
-        form.isActive &&
-        form.rewardRules.isWinningEveryTime &&
-        !form.prizes.some((prize) => prize.totalQuantity === null)
-      ) {
-        throw new Error(
-          "Pour un jeu 100% gagnant, au moins un lot doit avoir un stock illimité pour l'attribution.",
-        );
-      }
-
-      const { response, payload } = await postCampaignSetup<{
-        error?: string;
-        campaign?: CampaignPerformance | { id?: string } | null;
-      }>(buildClassicSetupPayload(form, stockBaseline.current));
-      if (!response.ok) {
-        throw new Error(payload?.error || "Le jeu n'a pas pu être enregistré.");
-      }
-
-      setMessageTone("info");
-      setMessage("Jeu enregistré.");
-      const savedId =
-        payload?.campaign && "campaign" in payload.campaign
-          ? payload.campaign.campaign.id
-          : payload?.campaign && "id" in payload.campaign
-            ? payload.campaign.id
-            : undefined;
-      window.dispatchEvent(new Event("campaigns-updated"));
-      router.replace(`/campaigns?updated=${encodeURIComponent(savedId ?? "saved")}`);
-      return savedId ?? null;
-    } catch (error) {
-      captureClientProductEvent("campaign_save_failed", { creationMode: "classic", errorType: "request_failed" });
-      const readableError = readableCampaignSaveError(
-        error instanceof Error ? error.message : "Le jeu n'a pas pu être enregistré.",
-      );
-      options?.onError?.(readableError);
-      setMessageTone("error");
-      setMessage(null);
-      if (!options?.suppressErrorDialog) {
-        setSaveDialogTone("error");
-        setSaveDialogTitle("Enregistrement impossible");
-        setSaveDialogDescription(readableError);
-        setSaveDialogOpen(true);
-      }
-      return null;
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
   function addSuggestedPrize(suggestion: PrizeSuggestion) {
     if (suggestion.probability > remainingPrizeProbability) {
       setMessage(
@@ -2785,11 +2702,14 @@ export function CampaignEditor({
     }));
   }
 
-  async function handleSaveCampaign(options?: {
+  async function saveCampaign(options?: {
     suppressSuccessDialog?: boolean;
     suppressErrorDialog?: boolean;
     onError?: (message: string) => void;
   }): Promise<string | null> {
+    if (saveRequestInFlightRef.current) return null;
+    if (form.isActive && !form.actions.length && !await confirmNoMarketingAction()) return null;
+    saveRequestInFlightRef.current = true;
     setIsSaving(true);
     setMessage(null);
     setMessageTone("info");
