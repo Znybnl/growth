@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { getAuthenticatedSession } from "@/lib/auth";
 import { isCustomerAccessAllowed } from "@/lib/customer-scope-policy";
 import { getSupabaseAdmin } from "@/lib/supabase";
@@ -12,7 +13,11 @@ type LoyaltyCapability = "loyalty_configure" | "loyalty_card_read" | "loyalty_st
 /** Resolve selectors only from the verified session and authoritative database rows.
  * No result or permission is cached across requests. Fail closed on partial reads.
  */
-export async function resolveLoyaltyContext(capability: LoyaltyCapability = "loyalty_configure"): Promise<ScopeContext | null> {
+export function resolveLoyaltyContext(capability: LoyaltyCapability = "loyalty_configure"): Promise<ScopeContext | null> {
+  return resolveForRequest(capability);
+}
+
+const resolveForRequest = cache(async function (capability: LoyaltyCapability): Promise<ScopeContext | null> {
   if (process.env.OKADO_LOYALTY_ENABLED !== "true" || (capability === "statistics_aggregate_read" && process.env.OKADO_CUSTOMER_STATISTICS_ENABLED !== "true")) return null;
   try {
     const session = await getAuthenticatedSession();
@@ -69,4 +74,4 @@ export async function resolveLoyaltyContext(capability: LoyaltyCapability = "loy
   } catch {
     return null;
   }
-}
+});

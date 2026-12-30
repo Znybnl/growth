@@ -188,3 +188,38 @@ test('la clé de reprise est associée au contexte issu du serveur',async()=>{
  assert.equal(call.args.p_user,'server-user'); assert.equal(call.args.p_workspace,'server-workspace');
  assert.equal(call.args.p_scope,'server-scope'); assert.equal(call.args.p_location,'server-site');
 });
+
+test('statistiques : les libellés Fidélité sont lus dans le scope vérifié et limités aux programmes autorisés', async () => {
+ const filters = {};
+ let denied = false;
+ const admin = {
+  from(table) {
+   assert.equal(table, 'loyalty_programs_1051');
+   return {
+    select(columns) { assert.equal(columns, 'id,reward:reward_terms->>reward'); return this; },
+    eq(key, value) { filters[key] = value; return this; },
+    then(resolve) { return resolve({ data: [{ id: 'a', reward: 'Un café offert' }, { id: 'other', reward: 'Autre programme' }], error: null }); },
+   };
+  },
+  async rpc(name, args) {
+   assert.equal(name, 'loyalty_dashboard_1063');
+   assert.equal(args.p_scope, 'scope-a');
+   return { data: denied ? null : {
+    programs: [{ id: 'a', active: true }],
+    totals: { usedRewards: 0, availableRewards: 0, rewardUsageRate: null },
+    series: [],
+    sites: [],
+   }, error: null };
+  },
+ };
+ const { readLoyaltyDashboard } = load('./loyalty-statistics-server.ts', {
+  '@/lib/loyalty-scope-server': { resolveLoyaltyContext: async () => ({ userId: 'owner', workspaceId: 'workspace-a', scopeId: 'scope-a', locationId: 'site-a' }) },
+  '@/lib/supabase': { getSupabaseAdmin: () => admin },
+ }, {});
+ const filter = { period: '30d', from: null, until: null, program: null, site: null };
+ const dashboard = await readLoyaltyDashboard(filter);
+ assert.deepEqual(filters, { workspace_id: 'workspace-a', scope_id: 'scope-a' });
+ assert.equal(JSON.stringify(dashboard.programs), JSON.stringify([{ id: 'a', active: true, reward: 'Un café offert' }]));
+ denied = true;
+ assert.equal(await readLoyaltyDashboard(filter), null);
+});

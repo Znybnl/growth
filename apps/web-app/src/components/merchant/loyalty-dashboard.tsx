@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { loyaltyStatisticsDescription, loyaltyStatisticsTitle } from "@/components/merchant/loyalty-page-skeleton";
 import { PageHeader, SectionCard } from "@/components/ui/workspace";
 import { Button } from "@/components/ui/button";
 import type { LoyaltyDashboard } from "@/lib/loyalty-statistics-server";
@@ -41,13 +42,13 @@ export function LoyaltyDashboardView() {
     setLoading(true); setError(""); setFilters({ ...form });
   }
   const totals = data?.totals;
-  return <div className="space-y-6">
-    <PageHeader title="Statistiques de fidélité" description="Suivez l’activité de votre programme et les clients qui y participent." />
+  return <div className="okado-loyalty-page space-y-6 font-inter">
+    <PageHeader title={loyaltyStatisticsTitle} description={loyaltyStatisticsDescription} />
     <SectionCard>
       <form className="grid items-end gap-3 md:grid-cols-2 xl:grid-cols-4" onSubmit={apply}>
         <label className="text-sm font-medium">Période<select className={field} value={form.period} onChange={event => setForm({ ...form, period: event.target.value })}><option value="today">Aujourd’hui</option><option value="7d">7 derniers jours</option><option value="30d">30 derniers jours</option><option value="month">Mois en cours</option><option value="custom">Période personnalisée</option></select></label>
         {form.period === "custom" && <><label className="text-sm font-medium">Du<input className={field} type="date" required value={form.from} onChange={event => setForm({ ...form, from: event.target.value })} /></label><label className="text-sm font-medium">Au<input className={field} type="date" required value={form.until} onChange={event => setForm({ ...form, until: event.target.value })} /></label></>}
-        <label className="text-sm font-medium">Programme<select className={field} value={form.program} onChange={event => setForm({ ...form, program: event.target.value })}><option value="">Tous les programmes</option>{data?.programs.map((program, index) => <option key={program.id} value={program.id}>Programme {index + 1}{program.active ? "" : " (inactif)"}</option>)}</select></label>
+        <label className="text-sm font-medium">Programme<select className={field} value={form.program} onChange={event => setForm({ ...form, program: event.target.value })}><option value="">Tous les programmes</option>{data?.programs.map(program => <option key={program.id} value={program.id}>{program.reward}{program.active ? "" : " (inactif)"}</option>)}</select></label>
         <label className="text-sm font-medium">Établissement<select className={field} value={form.site} onChange={event => setForm({ ...form, site: event.target.value })}><option value="">Tous les établissements</option>{data?.locations.map(site => <option key={site.id} value={site.id}>{site.name}</option>)}</select></label>
         <Button type="submit" variant="primary" disabled={loading}>Appliquer</Button>
       </form>

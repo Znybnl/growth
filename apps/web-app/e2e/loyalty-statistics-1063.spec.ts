@@ -15,12 +15,24 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600
    const totals = scenario === "empty" ? blank : { ...active, ...(site ? { stamps: 10, activeClients: 5, newClients: 2, stampsPerActiveClient: 2, multipleActionClients: 3, recurrentClientShare: 0.6, completedCycles: null, ongoingCycles: null, awardedRewards: null, restartedCycleClients: null, usedRewards: 1, availableRewards: null, rewardUsageRate: null } : {}) };
    return route.fulfill({ json: { totals, timeZone: "Europe/Paris", from: url.searchParams.get("from") ?? "2026-01-01", until: url.searchParams.get("until") ?? "2026-01-30", bucketDays: 1,
     series: Array.from({ length: 10 }, (_, i) => ({ date: `2026-01-${String(i + 1).padStart(2,"0")}`, stamps: scenario === "empty" ? 0 : (site ? [1,1,2,0,1,1,2,1,0,1] : [1,2,3,1,2,1,3,2,1,2])[i], clients: scenario === "empty" ? 0 : [1,1,2,0,1,1,1,1,0,1][i], rewards: site ? null : scenario === "empty" ? 0 : (i === 3 || i === 7 ? 1 : 0), usedRewards: scenario === "empty" ? 0 : (i === 4 || (!site && i === 8) ? 1 : 0) })),
-    programs: [{ id: "00000000-0000-0000-0000-000000000001", active: true }],
+    programs: [
+      { id: "00000000-0000-0000-0000-000000000001", active: true, reward: "Un café offert" },
+      { id: "00000000-0000-0000-0000-000000000002", active: false, reward: "Un thé offert" },
+    ],
     locations: [{ id: "site-a", name: "Maison Douceur" }, { id: "site-b", name: "Maison Douceur Centre" }],
     sites: [{ id: "site-a", name: "Maison Douceur", stamps: 10, clients: 5, usedRewards: 1 }, { id: "site-b", name: "Maison Douceur Centre", stamps: 8, clients: 3, usedRewards: 1 }] } });
   });
   await page.goto("/dev/loyalty-statistics"); await expect(page.getByText("Clients actifs", { exact: true }).first()).toBeVisible(); await expect(page.getByText("18", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Statistiques de fidélité", exact: true }).locator("xpath=ancestor::header").locator(".okado-page-header__icon")).toHaveCount(0);
+  const program = page.getByRole("combobox", { name: "Programme" });
+  await expect(program.locator("option")).toHaveText(["Tous les programmes", "Un café offert", "Un thé offert (inactif)"]);
+  if (viewport.width === 1280 && viewport.height === 720) {
+    await page.setViewportSize({ width: 1680, height: 900 });
+    const dashboard = page.locator("main > .okado-loyalty-page");
+    await expect(dashboard).toHaveCSS("max-width", "1200px");
+    await expect(dashboard).toHaveCSS("margin-left", "0px");
+    await page.setViewportSize(viewport);
+  }
   await assertNoPageOverflow(page);
   if (viewport.width === 1280) await captureVisualAt1280(page, info, "activite", viewport.height); else await page.screenshot({path:info.outputPath(`activite-${viewport.width}.png`),fullPage:true});
   await page.getByRole("heading", { name: "Évolution de l’activité" }).evaluate(node => node.scrollIntoView({ block: "start" }));

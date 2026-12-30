@@ -34,6 +34,18 @@ Issue → analyse → accord sur le plan → implémentation → tests → PR �
 
 Pour une petite correction déjà parfaitement définie, l'implémentation directe est autorisée, mais les vérifications réalisées doivent être rapportées.
 
+## Développement avec Ponytail
+
+- Utiliser Ponytail en mode full par défaut pour les tâches de développement.
+- Privilégier la solution la plus simple qui répond intégralement au besoin.
+- Réutiliser les composants, fonctions et dépendances existants.
+- Éviter la duplication, les abstractions prématurées et la surarchitecture.
+- Préserver les fonctionnalités, la sécurité, les performances, l'accessibilité et la compatibilité.
+- Respecter les conventions et l'architecture du projet.
+- Effectuer une revue Ponytail après les modifications importantes.
+- Exécuter les tests pertinents avant de considérer une tâche comme terminée.
+- Ne pas effectuer de refactorisation majeure hors du périmètre demandé sans validation préalable.
+
 ## Branches, PR et validation simple
 
 - Pour tout changement applicatif, utiliser par défaut une branche dédiée et une PR, même si Pierre-Henri BRUNELLE ne réalise pas de revue de code ligne à ligne.

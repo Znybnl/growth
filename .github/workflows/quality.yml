@@ -329,6 +329,16 @@ jobs:
           name: loyalty-layout-review-1120
           path: apps/web-app/test-results/loyalty-review-1120
           retention-days: 7
+      - name: Measure loyalty navigation before the server response
+        working-directory: apps/web-app
+        run: npx playwright test e2e/loyalty-navigation.spec.ts --project=chromium --output=test-results/loyalty-navigation
+      - name: Upload loyalty navigation timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: loyalty-navigation-timings
+          path: apps/web-app/test-results/loyalty-navigation
+          retention-days: 7
       - name: Verify 1280px screens and capture evidence
         run: npm run test:visual-1280 -w @okado/web-app
         env:
