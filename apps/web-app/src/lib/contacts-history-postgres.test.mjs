@@ -93,6 +93,8 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
     const calls=[];
     const deps={
       'server-only':{},
+      '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>null},
+      '@/lib/contacts-loyalty-card-b2':{parseProgramGroups:value=>value},
       '@/lib/billing':{assertMerchantBillingAccess:()=>{}},
       '@/lib/auth':{getAuthenticatedSession:async()=>({workspace:{id:'wa'},activeLocationId:'site-a',user:{id:'user-a',email:'fixture@example.test'}})},
       '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{email:'fixture@example.test',app_metadata:{}}}})}})},

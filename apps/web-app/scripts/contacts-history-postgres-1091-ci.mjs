@@ -362,6 +362,45 @@ try {
       await manualClient.query('savepoint b2_protected_rollback');
       await assert.rejects(()=>manualClient.query(rollbackEditor),/Contacts editor contains data/);
       await manualClient.query('rollback to savepoint b2_protected_rollback');
+      await manualClient.query(await file('apps/web-app/src/lib/fixtures/contacts-loyalty-b2-synthetic.sql'));
+      const loyaltyB2='20261230111000_contacts_loyalty_reader_b2.sql';
+      const cardSql=insideTransaction(await file(`supabase/migrations/${loyaltyB2}`));
+      const cardRollback=insideTransaction(await file(`supabase/rollback/${loyaltyB2}`));
+      await manualClient.query(cardSql);
+      await manualClient.query(cardRollback);
+      await manualClient.query(cardSql);
+      const cardContact=randomUUID(),identity=randomUUID(),program=randomUUID(),cycle=randomUUID();
+      await manualClient.query("insert into crm_contacts(id,workspace_id,scope_id,source) values($1,'wa',$2,null)",[cardContact,sc]);
+      await manualClient.query("insert into loyalty_identities(id,workspace_id,scope_id,email) values ($1,'wa',$2,'person@example.test')",[identity,sc]);
+      await manualClient.query("insert into loyalty_identity_contacts_1058 values ('wa',$1,$2,$3)",[sc,identity,cardContact]);
+      await manualClient.query("insert into loyalty_programs_1051 values ($1,'wa',$2,true,12,'{\"reward\":\"Nouvelle offre\"}')",[program,sc]);
+      await manualClient.query("insert into loyalty_program_sites_1051 values ('wa',$1,$2,'site-a',true,true)",[sc,program]);
+      await manualClient.query("insert into loyalty_cycles_1051 values ($1,'wa',$2,$3,$4,10,'{\"reward\":\"Offre du cycle\"}',now(),null)",[cycle,sc,program,cardContact]);
+      await manualClient.query("insert into loyalty_stamps_1051(workspace_id,scope_id,program_id,contact_id,cycle_id) values ('wa',$1,$2,$3,$4)",[sc,program,cardContact,cycle]);
+      await tick();
+      const readB2=async(source,user='user-a')=>(await manualClient.query(
+        "select public.contacts_projection_b2_list_1091($1,'wa','site-a','person@example.test',1,25,$2,'all','recent',$3) r",
+        [user,source,sc])).rows[0].r;
+      const sameAddress=await readB2('all');
+      assert.equal(sameAddress.ready,true);
+      assert.equal(sameAddress.total,2,'shared address does not attribute a card to a game participant');
+      assert.equal(sameAddress.uniqueAddresses,1);
+      const cardResult=await readB2('loyalty');
+      assert.deepEqual(cardResult.rows[0].sourceTypes,['loyalty']);
+      assert.deepEqual(cardResult.rows[0].loyaltyPrograms[0][0],{active:true,threshold:10,stamps:1,reward:'Offre du cycle',availableRewards:0});
+      assert.equal((await readB2('loyalty','user-b')).total,0);
+      const cardDetail=async(user='user-a')=>(await manualClient.query(
+        "select public.contacts_loyalty_card_b2($1,'wa','site-a',$2,$3,1,25) r",[user,sc,cardContact])).rows[0].r;
+      assert.equal((await cardDetail()).historyTotal,2);
+      assert.equal(await cardDetail('user-b'),null);
+      await manualClient.query("insert into loyalty_identity_restrictions_1066 values ('wa',$1,$2)",[sc,identity]);
+      assert.equal((await readB2('loyalty')).total,0);
+      assert.equal(await cardDetail(),null);
+      const projectedDetail=(await manualClient.query(
+        "select public.contacts_history_detail_b2('user-a','wa','site-a',1,25,true,'legacy:a2','game',$1) r",[sc])).rows[0].r;
+      assert.equal(projectedDetail.detailProjected,true);
+      assert.equal(projectedDetail.rows[0].participations,1);
+      assert.ok(projectedDetail.history.every(event=>event.id!=='legacy:a1'));
       await manualClient.query('update crm_source_recovery_fixture.checkpoint set revision=2');
       assert.equal((await read()).ready,false,'stale reconciliation proof closes the projected list');
     } finally {await revoker.query('rollback').catch(()=>{});await manualClient.query('rollback').catch(()=>{});revoker.release();manualClient.release();}

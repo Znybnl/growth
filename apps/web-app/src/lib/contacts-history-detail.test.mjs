@@ -10,7 +10,7 @@ test('la fiche ne propose la caisse Fidélité que si ses contrôles existants l
   const env={OKADO_LOYALTY_CHECKOUT_ENABLED:'false'}, state={pilot:true,calls:0,sources:1,summaryCalls:0};
   const deps={
     'next/navigation':{notFound:()=>{throw new Error('NOT_FOUND');}},
-    '@/lib/contacts-history-server':{readHistoricalContacts:async()=>({rows:[{id:'fixture',sources:state.sources}],history:[],historyTotal:0})},
+    '@/lib/contacts-history-server':{readHistoricalContacts:async()=>({rows:[{id:'fixture',sources:state.sources,sourceTypes:['game']}],history:[],historyTotal:0})},
     '@/lib/contacts-private-state-server':{readContactsAnchor:async()=> 'legacy:fixture'},
     '@/lib/contacts-query.mjs':{parseContactsQuery:()=>({})},
     '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async capability=>{state.calls++;assert.equal(capability,'loyalty_card_read');return state.pilot?{}:null;}},
@@ -19,6 +19,9 @@ test('la fiche ne propose la caisse Fidélité que si ses contrôles existants l
     '@/components/merchant/contacts-unified-detail':{ContactsUnifiedDetail:()=>null},
     '@/components/merchant/contact-editor':{ContactEditor:()=>null},
     '@/lib/contacts-manual-reader-b2':{readManualEditor:async()=>null},
+    '@/lib/contacts-loyalty-card-server-b2':{readAuthorizedLoyaltyCard:async()=>null},
+    '@/lib/contacts-history-filters':{readHistoryFilter:()=> 'all'},
+    '@/lib/customer-scope-server':{resolveContactsContext:async()=>null},
     '@/lib/contacts-repository':{listContacts:async()=>null},
     '@/components/ui/workspace':{},
   };

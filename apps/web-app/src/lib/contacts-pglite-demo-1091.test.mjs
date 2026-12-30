@@ -47,7 +47,34 @@ test('recette locale : accès uniquement développement, données fictives et le
     assert.deepEqual(moved.rows[0].sourceTypes,['manual']);
     assert.deepEqual((await demo.read({...query,q:'Jean-Pierre'})).rows[0].sourceTypes,['game']);
     assert.equal((await demo.read({...query,q:'Jean-Pierre',source:'manual'})).total,0);
-
+    const loyalty=(await demo.read({...query,source:'loyalty'})).rows;
+    const only=loyalty.find(row=>row.email==='louise.robert@example.test');
+    assert.deepEqual(only.sourceTypes,['loyalty']);
+    assert.equal(only.loyaltyPrograms[0][0].stamps,3);
+    await demo.add('louise.robert@example.test');
+    const sameAddress=await demo.read({...query,q:'louise.robert@example.test'});
+    assert.equal(sameAddress.total,2);
+    assert.equal(sameAddress.uniqueAddresses,1);
+    assert.ok(sameAddress.rows.some(row=>row.sourceTypes.join(',')==='manual'));
+    const card=await demo.readCard(only.id.slice('loyalty:'.length),1,25);
+    assert.equal(card.cardOnly,true);
+    assert.equal(card.historyTotal,4);
+    const camille=(await demo.read({...query,q:'Camille Martin'})).rows[0];
+    assert.deepEqual(camille.sourceTypes,['game','manual','loyalty']);
+    assert.equal(camille.loyaltyPrograms[0][0].threshold,10);
+    assert.equal(camille.loyaltyPrograms[0][0].stamps,7);
+    const loyaltyHistory=await demo.read({...query,anchor:camille.id,event:'loyalty',perPage:3});
+    assert.equal(loyaltyHistory.detailProjected,true);
+    assert.equal(loyaltyHistory.historyTotal,8);
+    assert.equal(loyaltyHistory.history.length,3);
+    assert.ok(loyaltyHistory.history.every(event=>event.kind==='loyalty_stamp'));
+    const emails=await demo.read({...query,anchor:camille.id,event:'email'});
+    assert.deepEqual(emails.history.map(event=>event.status),['delivered','sent']);
+    await demo.recordStamp();
+    assert.equal((await demo.read({...query,q:'Camille Martin'})).rows[0].loyaltyPrograms[0][0].stamps,8);
+    await demo.recordGame();
+    assert.equal((await demo.read({...query,q:'Jeu de recette'})).rows[0].participations,1);
+    assert.equal((await demo.read({...query,q:'efface@example.test'})).total,0);
   } finally {await demo.close();if(original===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=original;}
 });
 

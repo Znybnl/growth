@@ -57,6 +57,8 @@ test('real lead ingestion remains private, resumable and blocked without erasure
     // explicitly synthetic readiness adapter and synthetic authentication.
     const calls=[],require=createRequire(import.meta.url),deps={
       'server-only':{},'@/lib/billing':{assertMerchantBillingAccess:()=>{}},
+      '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>null},
+      '@/lib/contacts-loyalty-card-b2':{parseProgramGroups:value=>value},
       '@/lib/auth':{getAuthenticatedSession:async()=>({workspace:{id:'wa'},activeLocationId:'site-a',user:{id:'user-a',email:'fixture@example.test'}})},
       '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{email:'fixture@example.test',app_metadata:{merchant_user_id:'user-a'}}}})}})},
       '@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>null},

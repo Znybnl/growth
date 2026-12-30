@@ -257,6 +257,58 @@ try {
       console.log(JSON.stringify({volume,variant:'projection_b1',operation:'coherence_plan',executionMs:rounded(measured['Execution Time']),
         planningMs:rounded(measured['Planning Time']),nodes:summarizePlan(measured.Plan)}));
     } finally {await planSession.query('rollback');planSession.release();}
+    if (volume >= 100000) {
+      const sc='00000000-0000-4000-8000-000000000101';
+      const measureInsert=async()=>{
+        const client=await pool.connect();const elapsed=[];
+        try {
+          for(let index=0;index<5;index++){
+            await client.query('begin');
+            const start=performance.now();
+            await client.query("insert into leads(id,campaign_id,first_name,email,created_at,status) values ('b2-insert-cost','game-a','Fictif','benchmark@example.test',now(),'lost')");
+            elapsed.push(performance.now()-start);
+            await client.query('rollback');
+          }
+        } finally {await client.query('rollback');client.release();}
+        return rounded(median(elapsed));
+      };
+      const insertBefore=await measureInsert();
+      await query(`alter table crm_contacts alter column id set default gen_random_uuid(), alter column created_at set default now();
+        alter table crm_contact_points alter column id set default gen_random_uuid(),
+        add constraint crm_contact_points_kind_check check (kind='email');`);
+      await query(await file('supabase/migrations/20261230110000_contacts_manual_editor_b2.sql'));
+      await query(await file('apps/web-app/src/lib/fixtures/contacts-loyalty-b2-synthetic.sql'));
+      await query(await file('supabase/migrations/20261230111000_contacts_loyalty_reader_b2.sql'));
+      await query(`insert into public.loyalty_identities values ('00000000-0000-4000-8000-000000000104','wa','${sc}','person@example.test',now());
+        insert into public.loyalty_identity_contacts_1058 values ('wa','${sc}','00000000-0000-4000-8000-000000000104','00000000-0000-4000-8000-000000000102');
+        insert into public.loyalty_programs_1051 values ('00000000-0000-4000-8000-000000000105','wa','${sc}',true,10,'{"reward":"Fictif"}');
+        insert into public.loyalty_program_sites_1051 values ('wa','${sc}','00000000-0000-4000-8000-000000000105','site-a',true,true);`);
+      const b2List="select public.contacts_projection_b2_list_1091('user-a','wa','site-a',$1,$2,$3,$4,'all','recent',$5) result";
+      const b2Detail="select public.contacts_history_detail_b2('user-a','wa','site-a',1,25,true,'legacy:a1','all',$1) result";
+      const b2Scenarios=[
+        ['liste',b2List,['',1,25,'all',sc]],['pagination',b2List,['',2,25,'all',sc]],
+        ['recherche',b2List,['synthetic-10',1,25,'all',sc]],['ancien_prenom',b2List,['Jean-Pierre',1,25,'manual',sc]],
+        ['detail',b2Detail,[sc]],['export_1000',b2List,['',1,1000,'all',sc]],
+      ];
+      for (const [operation,statement,values] of b2Scenarios) {
+        const cold=[],warm=[];
+        const measure=async(client,times)=>{
+          const start=performance.now();
+          const result=(await client.query(statement,values)).rows[0].result;
+          times.push(performance.now()-start);
+          if (operation==='detail') {assert.equal(result.detailProjected,true);assert.equal(result.rows[0].participations,2);}
+          else assert.equal(result.ready,true);
+          if (operation==='export_1000') assert.equal(result.rows.length,1000);
+          if (operation==='ancien_prenom') assert.deepEqual(result.rows[0].sourceTypes,['game','manual','loyalty']);
+        };
+        for(let i=0;i<3;i++){const client=new pg.Client(options);await client.connect();try{await measure(client,cold);}finally{await client.end();}}
+        for(let i=0;i<5;i++) await measure(pool,warm);
+        console.log(JSON.stringify({volume,variant:'projection_b2',operation,coldSessionMedianMs:rounded(median(cold)),
+          medianMs:rounded(median(warm)),p95IndicativeMs:rounded(Math.max(...warm)),samples:warm.length}));
+      }
+      console.log(JSON.stringify({volume,variant:'projection_b2',operation:'coût_insertion_lead',beforeMs:insertBefore,
+        afterMs:await measureInsert(),samples:5,fixture:'single synthetic lead insert with capture; full game duration excluded'}));
+    }
     availability.sort((a,b)=>a-b);
     console.log(JSON.stringify({volume,variant:'projection_candidate',operation:'disponibilite_sql_apres_participation',samples:availability.length,
       medianMs:rounded(median(availability)),maxMs:rounded(availability.at(-1)),

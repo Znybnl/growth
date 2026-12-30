@@ -26,12 +26,17 @@ export async function createSyntheticDemo1091({ inMemory = false } = {}) {
   const view=metrics.match(/create or replace view public\.campaign_participations[\s\S]*?grant select on public\.campaign_participations to service_role;/i)?.[0];
   const consent=await file('supabase/migrations/20261220180000_crm_consent_1033.sql');
   const consentView=consent.match(/create view public\.crm_consent_preferences[\s\S]*?grant select on public\.crm_consent_preferences to service_role;/i)?.[0];
-  if (!view || !consentView) throw new Error('Synthetic fixture views missing');
+  const loyalty=await file('supabase/migrations/20261222100000_loyalty_1051.sql');
+  const stamp=loyalty.match(/create function public\.loyalty_stamp_1051\([\s\S]*?\$\$;/i)?.[0];
+  if (!view || !consentView || !stamp) throw new Error('Synthetic fixture definitions missing');
   await db.exec(view);await db.exec(consentView);
   await db.exec(await file('supabase/migrations/20261229190000_contacts_history_read_1091.sql'));
-  // These adapters deliberately exist only in this isolated synthetic database.
-  // They are not an erasure witness or authorization for production.
-  await db.exec('create or replace function public.contacts_history_erasure_unverified_1091() returns boolean language sql as $$ select false $$');
+  // The local switch is a synthetic fixture for loss of coverage. It is
+  // never accepted by the application's operational readiness mechanism.
+  await db.exec(`create table demo_history_state(available boolean not null);
+    insert into demo_history_state values (true);
+    create or replace function public.contacts_history_erasure_unverified_1091()
+    returns boolean language sql stable as $proof$ select not available from demo_history_state $proof$`);
   for (const migration of ['20261229210000_contacts_projection_queue_1091.sql','20261229220000_contacts_projection_storage_1091.sql',
     '20261229230000_contacts_projection_lead_ingest_1091.sql','20261229240000_contacts_projection_reader_1091.sql',
     '20261229260000_contacts_projection_wake_1091.sql','20261229270000_contacts_projection_event_capture_1091.sql',
@@ -41,10 +46,46 @@ export async function createSyntheticDemo1091({ inMemory = false } = {}) {
     alter table crm_contact_points alter column id set default gen_random_uuid(),
       add constraint crm_contact_points_kind_check check (kind='email');`);
   await db.exec(await file('supabase/migrations/20261230110000_contacts_manual_editor_b2.sql'));
+  await db.exec(await file('apps/web-app/src/lib/fixtures/contacts-loyalty-b2-synthetic.sql'));
+  await db.exec(stamp);
+  await db.exec(await file('supabase/migrations/20261230111000_contacts_loyalty_reader_b2.sql'));
+  await db.exec(`create table demo_erased_leads(id text primary key);
+    create or replace function public.contacts_history_lead_visible_1091(p_workspace text,p_lead text)
+    returns boolean language sql stable as $proof$
+      select p_workspace='wa' and not exists(select 1 from demo_erased_leads d where d.id=p_lead)
+    $proof$`);
   await db.exec('create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as $$ select true $$');
   await db.query('insert into customer_scopes values ($1,$2,$3)',[scope,'wa','active']);
   await db.query('insert into customer_scope_locations values ($1,$2,$3,$4,null)',[scope,'wa','site-a','2020-01-01']);
   await db.exec("insert into leads(id,campaign_id,first_name,email,created_at,status) select 'demo-'||n,'game-a','Client fictif '||n,'client'||n||'@example.test','2026-04-01'::timestamptz,'lost' from generate_series(1,35) n");
+  await db.query(`insert into public.loyalty_programs_1051 values
+    ('10000000-0000-4000-8000-000000000001','wa',$1,true,12,'{"reward":"Café offert"}')`,[scope]);
+  await db.query(`insert into public.loyalty_program_sites_1051 values
+    ('wa',$1,'10000000-0000-4000-8000-000000000001','site-a',true,true)`,[scope]);
+  const addCard=async(contact,identity,cycle,email,count,manual)=>{
+    await db.query(`insert into crm_contacts(id,workspace_id,scope_id,source,created_at,manual_first_name,manual_last_name)
+      values ($1,'wa',$2,$3,'2026-05-10',$4,$5)`,[contact,scope,manual?'manual':null,manual?'Camille':null,manual?'Martin':null]);
+    if(manual) await db.query(`insert into crm_contact_points(workspace_id,scope_id,contact_id,kind,value)
+      values ('wa',$1,$2,'email',$3)`,[scope,contact,email]);
+    await db.query("insert into loyalty_identities(id,workspace_id,scope_id,email,created_at) values ($1,'wa',$2,$3,'2026-05-10')",[identity,scope,email]);
+    await db.query("insert into loyalty_identity_contacts_1058 values ('wa',$1,$2,$3)",[scope,identity,contact]);
+    await db.query(`insert into loyalty_cycles_1051 values
+      ($1,'wa',$2,'10000000-0000-4000-8000-000000000001',$3,10,'{"reward":"Boisson au choix"}','2026-05-10',null)`,[cycle,scope,contact]);
+    await db.query(`insert into loyalty_stamps_1051(id,workspace_id,scope_id,program_id,contact_id,cycle_id,created_at)
+      select gen_random_uuid(),'wa',$1,'10000000-0000-4000-8000-000000000001',$2,$3,'2026-05-10'::timestamptz+n*interval '1 day'
+      from generate_series(1,$4::integer) n`,[scope,contact,cycle,count]);
+  };
+  await addCard('10000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000012',
+    '10000000-0000-4000-8000-000000000013','camille.martin@example.test',7,true);
+  await addCard('10000000-0000-4000-8000-000000000021','10000000-0000-4000-8000-000000000022',
+    '10000000-0000-4000-8000-000000000023','louise.robert@example.test',3,false);
+  await db.exec(`insert into leads(id,campaign_id,first_name,email,created_at,status) values
+    ('demo-camille','game-a','Camille','camille.martin@example.test','2026-04-02','lost'),
+    ('demo-ines','game-a','Inès','ines.fontaine@example.test','2026-04-02','lost'),
+    ('demo-erased','game-a','Prénom fictif effacé','efface@example.test','2026-04-02','lost');
+    insert into demo_erased_leads values ('demo-erased');
+    insert into public.reward_email_deliveries values ('demo-email','game-a','demo-camille','2026-04-03');
+    insert into public.reward_email_events values ('demo-email-delivered','demo-email','email.delivered','2026-04-04');`);
   await db.exec("update contacts_projection_capture_1091 set enabled=true; select public.contacts_projection_tick_1091('site-a',200,50)");
   const anchors=new Map(),reverse=new Map();let search='';
   let pending;
@@ -71,6 +112,28 @@ export async function createSyntheticDemo1091({ inMemory = false } = {}) {
       return (await db.query('select public.contacts_manual_editor_b2($1,$2,$3,$4,$5,$6) result',
         ['user-a','wa','site-a',scope,contact,point])).rows[0].result;
     },
+    async readCard(contact,page,limit) {
+      return (await db.query('select public.contacts_loyalty_card_b2($1,$2,$3,$4,$5,$6,$7) result',
+        ['user-a','wa','site-a',scope,contact,page,limit])).rows[0].result;
+    },
+    async recordGame(schedule) {
+      await db.query(`insert into public.leads(id,campaign_id,first_name,email,created_at,status)
+        values ($1,'game-a','Jeu de recette','jeu-recette@example.test',now(),'lost')`,[`demo-play-${randomUUID()}`]);
+      await wake(schedule);
+    },
+    async recordStamp() {
+      await db.query("select public.loyalty_stamp_1051('wa',$1,$2,$3,'site-a',$4)",[scope,
+        '10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000011',`synthetic:${randomUUID()}`]);
+    },
+    async restrictDemoCard() {
+      await db.query(`insert into public.loyalty_identity_restrictions_1066 select 'wa',$1::uuid,$2::uuid
+        where not exists(select 1 from public.loyalty_identity_restrictions_1066
+          where workspace_id='wa' and scope_id=$1 and identity_id=$2)`,
+        [scope,'10000000-0000-4000-8000-000000000022']);
+    },
+    async pauseHistory() {
+      await db.exec('update demo_history_state set available=false');
+    },
     async save(input,target,schedule) {
       validateEmail(input.email);
       const {rows:[{result}]}=await db.query('select public.contacts_manual_save_b2($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) result',
@@ -82,15 +145,20 @@ export async function createSyntheticDemo1091({ inMemory = false } = {}) {
     async read(query) {
       if(pending) await pending;
       const source=query.source??'all';
-      const projected=['all','game','manual'].includes(source) && !query.anchor && query.perPage<=1001;
-      const result=projected
-        ? (await db.query('select public.contacts_projection_b1_list_1091($1,$2,$3,$4,$5,$6,$7,$8,$9) result',
-          ['user-a','wa','site-a',query.q,query.page,query.perPage,source,query.marketing??'all',query.sort??'recent'])).rows[0].result
+      const projected=['all','game','manual','loyalty'].includes(source) && !query.anchor && query.perPage<=1001;
+      const detail=Boolean(query.anchor);
+      let result=projected
+        ? (await db.query('select public.contacts_projection_b2_list_1091($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) result',
+          ['user-a','wa','site-a',query.q,query.page,query.perPage,source,query.marketing??'all',query.sort??'recent',scope])).rows[0].result
+        : detail ? (await db.query('select public.contacts_history_detail_b2($1,$2,$3,$4,$5,$6,$7,$8,$9) result',
+          ['user-a','wa','site-a',query.page,query.perPage,true,query.anchor,query.event??'all',scope])).rows[0].result
         : (await db.query(rpc,args(query))).rows[0].result;
-      if(projected && !result.ready) throw new Error('Synthetic projection unavailable');
+      const projectionUsed=projected && result.ready===true;
+      if(projected && !projectionUsed) result=(await db.query(rpc,args(query))).rows[0].result;
       const {loyaltyIncomplete,...safe}=result;
       delete safe.ready;
-      return {...safe,reader:projected?'projection':'historical',partial:result.crmIncomplete||result.historicalIncomplete||loyaltyIncomplete!==false,crmAvailable:!result.crmIncomplete};
+      return {...safe,reader:projectionUsed?'projection':detail?'detail':'historical',detailFilters:detail,
+        partial:result.crmIncomplete||result.historicalIncomplete||loyaltyIncomplete!==false,crmAvailable:!result.crmIncomplete};
     },
     async add(email,schedule) {
       validateEmail(email);

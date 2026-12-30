@@ -11,6 +11,8 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
   const state = { session:true, linked:'user-a', authEmail:'synthetic@example.test', role:'owner', billing:true, failure:false, failCrm:false, authorized:true, historicalIncomplete:false, loyaltyIncomplete:false, projectedReady:false, rows:[], history:[], calls:[] };
   const deps = {
     'server-only': {},
+    '@/lib/loyalty-scope-server': {resolveLoyaltyContext:async()=>null},
+    '@/lib/contacts-loyalty-card-b2': {parseProgramGroups:value=>value},
     '@/lib/auth': {getAuthenticatedSession:async()=>state.session?{workspace:{id:'wa'},merchant:{},activeLocationId:'site-a',user:{id:'user-a',email:'synthetic@example.test',role:state.role}}:null},
     '@/lib/billing': {assertMerchantBillingAccess:()=>{if(!state.billing)throw new Error('forbidden');}},
     '@/lib/supabase-server': {createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{email:state.authEmail,app_metadata:{merchant_user_id:state.linked}}}})}})},
@@ -30,7 +32,8 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
   env.OKADO_CONTACTS_PROJECTED_READ_ENABLED='true';
   assert.ok(await read(q));assert.equal(state.calls.at(-2).name,'contacts_projection_b1_list_1091');assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');
   state.projectedReady=true;{const result=await read(q);assert.equal(result.partial,false);assert.ok(!('ready' in result));assert.equal(state.calls.at(-1).name,'contacts_projection_b1_list_1091');}
-  assert.ok(await read({...q,anchor:'legacy:a1'}));assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');
+  assert.ok(await read({...q,anchor:'legacy:a1',event:'game'}));assert.equal(state.calls.at(-1).name,'contacts_history_detail_b2');
+  assert.equal(state.calls.at(-1).args.p_event,'game');
   assert.ok(await read({...q,perPage:1001},{forExport:true}));assert.equal(state.calls.at(-1).name,'contacts_projection_b1_list_1091');
   state.projectedReady=false;
   assert.ok(await read({...q,perPage:1001},{forExport:true}));assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');

@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export type ContactEditorValues = { email: string; firstName: string; lastName: string };
 export type ContactEditorTarget = ContactEditorValues & { token: string; revision: number; mixed: boolean };
-type Props = { action: string; basePath: string; target?: ContactEditorTarget; synthetic?: boolean; returnParams?: string };
+type Props = { action: string; basePath: string; target?: ContactEditorTarget; synthetic?: boolean; returnParams?: string; prefillEmail?: string };
 type Failure = { code?: string; field?: keyof ContactEditorValues; href?: string };
 const empty: ContactEditorValues = { email: "", firstName: "", lastName: "" };
+const subscribeToHydration = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
 const errors: Record<string, string> = {
   invalid: "Vérifiez les coordonnées saisies.",
   duplicate: "Un contact manuel utilise déjà cette adresse.",
@@ -24,16 +27,18 @@ function safeDetailHref(value: unknown, basePath: string) {
     /^[a-zA-Z0-9_-]+(?:\?saved=1)?$/.test(value.slice(basePath.length + 1)) ? value : null;
 }
 
-export function ContactEditor({ action, basePath, target, synthetic, returnParams="" }: Props) {
+export function ContactEditor({ action, basePath, target, synthetic, returnParams="",prefillEmail }: Props) {
   const router = useRouter();
+  const hydrated=useSyncExternalStore(subscribeToHydration,clientSnapshot,serverSnapshot);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const discardPrompt = useRef<HTMLDivElement>(null);
   const pendingRef = useRef(false);
   const requestId = useRef("");
   const titleId = useId();
   const errorId = useId();
-  const initial = target ?? empty;
+  const initial = target ?? (prefillEmail ? {...empty,email:prefillEmail} : empty);
   const [values, setValues] = useState<ContactEditorValues>(initial);
   const [pending, setPending] = useState(false);
   const [confirmSplit, setConfirmSplit] = useState(false);
@@ -43,6 +48,13 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
   const changedAddress = Boolean(target && values.email.trim() && values.email.trim() !== initial.email);
   const split = changedAddress && Boolean(target?.mixed);
   const dirty = values.email !== initial.email || values.firstName !== initial.firstName || values.lastName !== initial.lastName;
+
+  useEffect(()=>{
+    if (!pending && failure.field) formRef.current?.querySelector<HTMLElement>(`[name=${failure.field}]`)?.focus();
+  },[failure,pending]);
+  useEffect(()=>{
+    if (confirmDiscard) discardPrompt.current?.querySelector("button")?.focus();
+  },[confirmDiscard]);
 
   function open() {
     setValues(initial);
@@ -70,7 +82,6 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
   function reject(code: string, field?: keyof ContactEditorValues, href?: string) {
     if (field && !["email","firstName","lastName"].includes(field)) field = undefined;
     setFailure({ code, field, href });
-    if (field) formRef.current?.querySelector<HTMLElement>(`[name=${field}]`)?.focus();
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -103,8 +114,8 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
       const href = location && returnParams ? `${location}${location.includes("?")?"&":"?"}${returnParams}` : location;
       if (response.ok && href) {
         dialog.current?.close();
-        router.push(href);
-        router.refresh();
+        if (href === `${window.location.pathname}${window.location.search}`) router.refresh();
+        else router.push(href);
       } else {
         reject(result.code && result.code in errors ? result.code : "unavailable", result.field, href ?? undefined);
       }
@@ -121,23 +132,23 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
     <label className="block min-w-0 text-sm font-medium">
       {label} <span className="font-normal text-ash">{name === "email" ? "· requis" : "· facultatif"}</span>
       <input name={name} type={name === "email" ? "email" : "text"} required={name === "email"}
-        className={inputStyle} value={values[name]} autoComplete={autoComplete} maxLength={maxLength}
+        className={inputStyle} value={values[name]} autoComplete={autoComplete} maxLength={maxLength} disabled={pending}
         aria-invalid={failure.field === name || undefined} aria-describedby={failure.field === name ? errorId : undefined}
         onChange={event => change(name, event.target.value)} />
     </label>
   );
 
   return <>
-    <Button ref={trigger} type="button" variant="primary" onClick={open}>{title}</Button>
+    <Button ref={trigger} type="button" variant="primary" aria-haspopup="dialog" disabled={!hydrated} onClick={open}>{title}</Button>
     <dialog ref={dialog} aria-labelledby={titleId}
       className="ph-no-capture fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-full border-0 bg-white p-0 text-foreground shadow-lg backdrop:bg-black/35 sm:w-[470px]"
       data-replay-private onCancel={event => { event.preventDefault(); close(); }}
       onClose={() => trigger.current?.focus()}>
-      <form ref={formRef} action={action} method="post" noValidate onSubmit={submit} className="flex h-full flex-col">
+      <form ref={formRef} action={action} method="post" noValidate onSubmit={submit} className="flex h-full flex-col" aria-busy={pending}>
         <header className="flex items-start justify-between gap-4 border-b border-fog px-5 py-5 sm:px-6">
           <div>
             <h2 id={titleId} className="text-xl font-semibold tracking-tight">{title}</h2>
-            <p className="mt-1 text-sm text-ash">{target ? "Coordonnées de la source Ajout manuel" : "Coordonnées de la nouvelle fiche"}</p>
+            {target && <p className="mt-1 text-sm text-ash">Coordonnées de la source Ajout manuel</p>}
           </div>
           <Button type="button" variant="ghost" size="icon" aria-label="Fermer" onClick={close} disabled={pending}><X size={20} /></Button>
         </header>
@@ -152,7 +163,7 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
             ? "Le changement d’adresse sépare les coordonnées manuelles du groupe actuel. Les participations et les cartes restent liées à leurs sources."
             : "Cet enregistrement ne crée aucune inscription marketing."}</p>
           {changedAddress && <label className="flex items-start gap-3 text-sm">
-            <input name="confirmSplit" type="checkbox" className="mt-1 size-4 accent-primary" checked={confirmSplit}
+            <input name="confirmSplit" type="checkbox" className="mt-1 size-4 accent-primary" checked={confirmSplit} disabled={pending}
               onChange={event => setConfirmSplit(event.target.checked)} />
             {split ? "Je confirme la séparation du contact manuel." : "Je confirme le changement d’adresse."}
           </label>}
@@ -160,10 +171,13 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
             <p id={errorId} role="alert" className="text-sm text-red-700">{errors[failure.code]}{synthetic && failure.field === "email" ? " Utilisez @example.test." : ""}</p>
             {failure.href && <Button asChild size="sm"><Link href={failure.href} onClick={() => dialog.current?.close()}>Ouvrir la fiche existante</Link></Button>}
           </div>}
-          {confirmDiscard && <div role="alert" className="space-y-3 rounded-xl border border-fog p-4">
+          {confirmDiscard && <div ref={discardPrompt} role="alert" className="space-y-3 rounded-xl border border-fog p-4">
             <p className="text-sm font-medium">Abandonner les modifications en cours&nbsp;?</p>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" size="sm" onClick={() => setConfirmDiscard(false)}>Continuer la saisie</Button>
+              <Button type="button" size="sm" onClick={() => {
+                setConfirmDiscard(false);
+                formRef.current?.querySelector<HTMLInputElement>("[name=email]")?.focus();
+              }}>Continuer la saisie</Button>
               <Button type="button" size="sm" variant="destructive" onClick={() => dialog.current?.close()}>Abandonner</Button>
             </div>
           </div>}

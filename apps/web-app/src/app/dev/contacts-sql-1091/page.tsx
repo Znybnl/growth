@@ -12,7 +12,6 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   for(const [key,value] of Object.entries(raw)) for(const item of Array.isArray(value)?value:value===undefined?[]:[value]) params.append(key,item);
   if(params.has("q")) notFound();
   let query;try{query=parseContactsQuery(params);}catch{notFound();}
-  if(query.source==="loyalty") notFound();
   const demo=await syntheticDemo1091();query.q=demo.getSearch();
   const data=await demo.read(query);
   data.rows=data.rows.map(row=>({...row,id:demo.opaque(row.id)}));
