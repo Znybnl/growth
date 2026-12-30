@@ -19,7 +19,7 @@ export function PageHeader({ eyebrow, title, description, actions, icon, classNa
         <div className="min-w-0">
           {eyebrow ? <p className="okado-label">{eyebrow}</p> : null}
           <h1 className="okado-page-title mt-3">{title}</h1>
-          {description ? <p className="mt-4 hidden max-w-3xl text-sm leading-6 text-ash md:block">{description}</p> : null}
+          {description ? <p className="mt-2 hidden max-w-3xl text-sm leading-6 text-ash md:block">{description}</p> : null}
         </div>
       </div>
       {actions ? <div className="okado-action-row flex flex-wrap items-center gap-3">{actions}</div> : null}

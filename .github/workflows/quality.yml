@@ -246,6 +246,16 @@ jobs:
           name: player-consent-visual
           path: apps/web-app/test-results/player-consent
           retention-days: 7
+      - name: Verify loyalty help and shared headers
+        run: npx playwright test e2e/loyalty-layout-review-1120.spec.ts --project=chromium --output=test-results/loyalty-review-1120
+        working-directory: apps/web-app
+      - name: Upload loyalty layout review captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: loyalty-layout-review-1120
+          path: apps/web-app/test-results/loyalty-review-1120
+          retention-days: 7
       - name: Verify 1280px screens and capture evidence
         run: npm run test:visual-1280 -w @okado/web-app
         env:
