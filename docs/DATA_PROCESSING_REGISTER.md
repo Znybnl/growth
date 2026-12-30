@@ -85,8 +85,8 @@ et le courriel public de l’établissement dans le jeu s’appliquent aux flux
 canadiens concernés. Pour les renseignements des joueurs, l’établissement organise
 le jeu et décide des fins. La personne qui a créé l’établissement dans Okado
 traite les demandes du jeu via le courriel public renseigné par l’établissement.
-L’établissement gère ses envois promotionnels. Okado enregistre le choix
-facultatif du joueur sur instruction de l’établissement. Pour le compte,
+L’établissement gère ses envois promotionnels. Les jeux canadiens ne
+recueillent plus d’accord de prospection. Pour le compte,
 le paiement et la sécurité de son service, Okado décide des fins.
 
 L’[évaluation Québec](QUEBEC_PRIVACY_ASSESSMENT_1095.md) recense par fournisseur

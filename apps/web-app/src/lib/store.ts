@@ -46,7 +46,7 @@ import {
   updateCampaignSetupInSupabase,
 } from "@/lib/campaign-repository";
 import { toPublicCampaignPresentation } from "@/lib/public-campaign";
-import { getCanadianContestPublicationError, toPublicCanadianContest } from "@/lib/canadian-contest";
+import { getCanadianContestPublicationError, getCanadianPrizeValueCents, isCanadianEstablishment, resolveCanadianContest, toPublicCanadianContest } from "@/lib/canadian-contest";
 import {
   authenticateMerchantInSupabase,
   createMerchantAccountInSupabase,
@@ -810,6 +810,7 @@ function toPublicCampaign(campaign: Campaign, actions = campaign.actions): Publi
     throw new Error("Marchand introuvable");
   }
 
+  const canadianContest = toPublicCanadianContest(campaign.canadianContest, merchant, campaign.publishedAt);
   return {
     id: campaign.id,
     title: campaign.title,
@@ -826,7 +827,7 @@ function toPublicCampaign(campaign: Campaign, actions = campaign.actions): Publi
     logoText: campaign.logoText ?? merchant.companyName,
     logoUrl: campaign.logoUrl,
     accent: campaign.accent,
-    canadianContest: toPublicCanadianContest(campaign.canadianContest, merchant),
+    canadianContest,
     prizes: getCampaignPrizes(campaign.id).map((prize) => ({
       id: prize.id,
       label: prize.label,
@@ -834,7 +835,7 @@ function toPublicCampaign(campaign: Campaign, actions = campaign.actions): Publi
       remainingQuantity: prize.remainingQuantity,
       probability: prize.probability,
       purchaseRequired: prize.purchaseRequired,
-      canadianRetailValueCents: campaign.canadianContest ? prize.canadianRetailValueCents : undefined,
+      canadianRetailValueCents: canadianContest ? prize.canadianRetailValueCents : undefined,
     })),
     presentation: toPublicCampaignPresentation(campaign.presentation),
     actions,
@@ -1898,6 +1899,7 @@ export async function finalizePreviewParticipation(input: {
     throw new Error("Campagne indisponible");
   }
   const campaign = toPublicCampaignFromPerformance(performance);
+  const marketingConsent = !campaign.canadianContest && input.marketingConsent === true;
 
   const prize = input.prizeId
     ? performance.prizes.find((item) => item.id === input.prizeId) ?? null
@@ -1921,8 +1923,8 @@ export async function finalizePreviewParticipation(input: {
     campaignId: input.campaignId,
     firstName: input.firstName.trim(),
     email: input.email.trim().toLowerCase(),
-    marketingConsent: input.marketingConsent === true,
-    consentTimestamp: input.marketingConsent === true ? now.toISOString() : undefined,
+    marketingConsent,
+    consentTimestamp: marketingConsent ? now.toISOString() : undefined,
     prizeId: prize?.id,
     status: prize ? "claimed" : "lost",
     createdAt: now.toISOString(),
@@ -2055,7 +2057,10 @@ function finalizeDrawSessionFromMemory(input: FinalizeDrawSessionRequest): DrawR
   if (captured && captured.email !== input.email.trim().toLowerCase()) {
     throw new Error("Coordonnées incompatibles avec cette session.");
   }
-  const lead = buildLeadFromSession(campaign, session, captured ? { ...input, ...captured } : input);
+  const lead = buildLeadFromSession(campaign, session, captured ? { ...input, ...captured } : {
+    ...input,
+    marketingConsent: !isCanadianEstablishment(getMerchant(campaign.merchantId)) && input.marketingConsent === true,
+  });
   if (captured) {
     lead.id = captured.id;
     lead.consentTimestamp = captured.consentTimestamp;
@@ -2275,17 +2280,21 @@ function resetPrizeStockInMemory(prizeId: string) {
   return clone(prize);
 }
 
-function updateCampaignSetupInMemory(input: CampaignSetupInput) {
+function updateCampaignSetupInMemory(input: CampaignSetupInput, defaultContestEmail?: string) {
   const existing = input.id ? getCampaign(input.id) : undefined;
-  const canadianContest = input.canadianContest === undefined ? existing?.canadianContest : input.canadianContest;
+  const canadianContest = resolveCanadianContest(
+    getMerchant(input.merchantId) ?? undefined, input.canadianContest ?? existing?.canadianContest, defaultContestEmail,
+  );
   const existingPrizes = existing ? getCampaignPrizes(existing.id) : [];
   const prizeInputs = input.prizes.map((prize) => ({
     ...prize,
     canadianRetailValueCents: canadianContest
-      ? prize.canadianRetailValueCents === undefined
-        ? existingPrizes.find((item) => item.id === prize.id)?.canadianRetailValueCents
-        : prize.canadianRetailValueCents ?? undefined
-      : undefined,
+      ? getCanadianPrizeValueCents({
+        ...prize,
+        canadianRetailValueCents: prize.canadianRetailValueCents === undefined
+          ? existingPrizes.find((item) => item.id === prize.id)?.canadianRetailValueCents
+          : prize.canadianRetailValueCents,
+      }) ?? undefined : undefined,
   }));
   if (input.isActive) {
     const error = getCanadianContestPublicationError(canadianContest, prizeInputs);
@@ -2978,11 +2987,11 @@ export async function updateCampaignSetup(input: CampaignSetupInput) {
   return updateCampaignSetupInMemory(input);
 }
 
-export async function saveCampaignSetup(input: CampaignSetupInput) {
+export async function saveCampaignSetup(input: CampaignSetupInput, defaultContestEmail?: string) {
   assertCampaignCanPublish(input);
 
   if (getDataBackend("la mise à jour d'une campagne") === "supabase") {
-    const campaignId = await updateCampaignSetupInSupabase(input);
+    const campaignId = await updateCampaignSetupInSupabase(input, defaultContestEmail);
     invalidateCampaignNavigationCache(input.merchantId, campaignId);
     return campaignId;
   }
@@ -2991,7 +3000,7 @@ export async function saveCampaignSetup(input: CampaignSetupInput) {
   const required = input.googleClickRequired ?? previous?.googleClickRequired ?? false;
   const acceptance = input.googleClickAcceptanceId ?? previous?.googleClickAcceptanceId;
   if (required && !hasLocalGoogleClickAcceptance(acceptance, input.merchantId)) throw new Error("Acceptez l’avertissement Google avant d’activer cette option.");
-  return updateCampaignSetupInMemory(input).id;
+  return updateCampaignSetupInMemory(input, defaultContestEmail).id;
 }
 
 export async function updateCampaignPosterSettings(

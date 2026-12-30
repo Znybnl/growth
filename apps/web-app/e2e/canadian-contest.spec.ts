@@ -36,6 +36,7 @@ test("règlement et avis du jeu canadien, règlement historique hors Canada @vis
   await expect(page.getByRole("dialog").getByRole("link", { name: "Confidentialité" })).toHaveAttribute("href", /#canada$/);
   await expect(page.getByRole("dialog").getByRole("link", { name: /Exercer vos droits/ })).toHaveAttribute("href", "mailto:jeu@example.test");
   await expect(page.getByRole("dialog")).toContainText("enregistrer votre participation");
+  await expect(page.getByRole("dialog").getByRole("checkbox")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("avis-canada-mobile.png") });
   const continueButton = page.getByRole("button", { name: "Continuer vers le jeu", exact: true });
   await continueButton.scrollIntoViewIfNeeded();
@@ -53,28 +54,32 @@ test("règlement et avis du jeu canadien, règlement historique hors Canada @vis
   await page.getByRole("button", { name: "JOUER", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Jouer", exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("vous envoyer et vous remettre votre gain", { timeout: 15_000 });
+  await expect(page.getByRole("dialog").getByRole("checkbox")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("avis-canada-apres-gain-mobile.png") });
   const receiveButton = page.getByRole("button", { name: "Recevoir mon gain", exact: true });
   await receiveButton.scrollIntoViewIfNeeded();
   await expect(receiveButton).toBeInViewport();
 
-  await page.goto("/campaign/dev-cookie-proof");
+  await page.goto("/campaign/dev-cookie-proof?capture=1");
   await page.getByRole("button", { name: "Règlement", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Préambule et définitions" })).toBeVisible();
   await expect(page.getByText("Montréal, Canada")).toHaveCount(0);
+  await page.getByRole("dialog").getByRole("button", { name: "Fermer", exact: true }).click();
+  await page.getByRole("button", { name: "JOUER", exact: true }).click();
+  await expect(page.getByRole("dialog").getByRole("checkbox")).toBeVisible();
 });
 
-test("choix du Canada et valeur publique enregistrés par le Wizard @visual-1280", async ({ page }, info) => {
-  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&business=beauty");
+test("Canada détecté par le fuseau et règlement prérempli dans le Wizard @visual-1280", async ({ page }, info) => {
+  await page.goto("/dev/template-rendering-proof?mode=wizard-responsive-edit&business=beauty&canada=zone");
   await selectWizardStep(page, 3);
-  const toggle = page.getByLabel("Ce jeu est destiné au Canada");
-  await expect(toggle).not.toBeChecked();
-  await toggle.check();
+  await expect(page.getByLabel("Ce jeu est destiné au Canada")).toHaveCount(0);
   const contactEmail = page.getByRole("textbox", { name: "Courriel public de l’établissement" });
   await expect(contactEmail).toHaveAccessibleDescription(/la personne qui a créé l’établissement/);
+  await expect(contactEmail).toHaveValue("responsive@example.test");
   await contactEmail.fill("jeu@example.test");
-  await page.getByLabel("Fuseau horaire du jeu").selectOption("America/Halifax");
+  await expect(page.getByLabel("Fuseau horaire du jeu")).toHaveValue("America/Halifax");
   const value = page.getByLabel(/Valeur marchande unitaire en CAD/).first();
+  await expect(value).toHaveValue("3.25");
   await value.fill("29.50");
   for (const height of [720, 600]) {
     await page.setViewportSize({ width: 1280, height });
@@ -94,13 +99,16 @@ test("choix du Canada et valeur publique enregistrés par le Wizard @visual-1280
   expect(payload.prizes[0].canadianRetailValueCents).toBe(2950);
 });
 
-test("l’éditeur classique enregistre la valeur publique canadienne @visual-1280", async ({ page }, info) => {
-  await page.goto("/dev/template-rendering-proof?mode=editor-prize-budget&business=beauty");
-  await page.getByLabel("Ce jeu est destiné au Canada").check();
+test("l’éditeur classique détecte le Canada par la fiche Google et enregistre la valeur @visual-1280", async ({ page }, info) => {
+  await page.goto("/dev/template-rendering-proof?mode=editor-prize-budget&business=beauty&canada=google");
+  await expect(page.getByLabel("Ce jeu est destiné au Canada")).toHaveCount(0);
   const contactEmail = page.getByRole("textbox", { name: "Courriel public de l’établissement" });
   await expect(contactEmail).toHaveAccessibleDescription(/la personne qui a créé l’établissement/);
+  await expect(contactEmail).toHaveValue("cost@example.test");
+  await expect(page.getByLabel("Fuseau horaire du jeu")).toHaveValue("Europe/Paris");
   await contactEmail.fill("jeu@example.test");
   const value = page.getByLabel(/Valeur marchande unitaire en CAD/).first();
+  await expect(value).toHaveValue("3.25");
   await value.fill("18");
   for (const height of [720, 600]) {
     await page.setViewportSize({ width: 1280, height });
