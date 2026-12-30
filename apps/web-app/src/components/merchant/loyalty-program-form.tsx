@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, Gift, MapPin, Pencil, Plus, ScanLine } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Gift, Info, MapPin, Pencil, Plus, ScanLine } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PageHeader, SectionCard } from "@/components/ui/workspace";
@@ -193,7 +193,19 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
         <label className="block text-sm font-medium">Conditions de la récompense
           <textarea className={field} maxLength={2000} rows={3} value={conditions} onChange={event => setConditions(event.target.value)} placeholder="Précisez les conditions applicables" />
         </label>
-        <fieldset><legend className="text-sm font-medium">Établissements participants</legend>
+        <fieldset aria-labelledby="loyalty-participating-sites" className="min-w-0">
+          <div className="relative flex items-center gap-2">
+          <span id="loyalty-participating-sites" className="text-sm font-medium">Établissements participants</span>
+          <details>
+            <summary className="flex size-7 cursor-pointer list-none items-center justify-center rounded text-aubergine marker:content-none focus-visible:outline-2 focus-visible:outline-aubergine">
+              <Info size={16} aria-hidden="true" />
+              <span className="sr-only">Aide sur les établissements participants</span>
+            </summary>
+            <p className="absolute left-0 top-full z-10 mt-1 w-64 max-w-full rounded-xl border border-fog bg-white p-3 text-xs leading-5 text-carbon shadow-sm">
+              Cochez les établissements qui partagent ce programme. Le lien d’inscription leur est commun. Cocher un établissement ne l’active pas.
+            </p>
+          </details>
+          </div>
           <div className="mt-2 space-y-2">{locations.map(location => <label key={location.id} className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={active} checked={locationIds.includes(location.id)} onChange={event => setLocationIds(ids => event.target.checked ? [...ids, location.id] : ids.filter(id => id !== location.id))} />{location.name}</label>)}</div>
           <p className="mt-2 text-xs text-ash">{active ? "Désactivez le programme pour modifier les établissements." : "L’établissement courant doit être sélectionné."}</p>
         </fieldset>

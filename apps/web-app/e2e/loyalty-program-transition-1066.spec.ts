@@ -41,10 +41,10 @@ test("@visual-1280 statut fidélité, confirmation, refus et mobile",async({page
  await expect(page.getByLabel('Lien d’inscription')).toHaveValue(`${baseURL}/fidelite/00000000-0000-4000-8000-000000000022`);
  await expect(page.getByLabel('Lien d’inscription')).not.toBeEditable();
  await expect(page.getByLabel('Lien d’inscription')).toHaveCSS('background-color', 'rgb(243, 241, 244)');
- const help = page.getByText('À propos du lien d’inscription', {exact:true}).locator('..');
+ const help = page.getByRole('group',{name:'Établissements participants'}).locator('summary');
  await help.focus();
  await page.keyboard.press('Enter');
- await expect(page.getByText('Le lien est commun aux établissements participants.', {exact:false})).toBeVisible();
+ await expect(page.getByText('Cocher un établissement ne l’active pas.', {exact:false})).toBeVisible();
  await page.keyboard.press('Enter');
  await page.getByRole('button',{name:'Copier le lien'}).click();
  await expect(page.getByText('Lien copié.')).toBeVisible();

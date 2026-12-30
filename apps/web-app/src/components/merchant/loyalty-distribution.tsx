@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Copy, Download, Info, Printer } from "lucide-react";
+import { ArrowRight, Copy, Download, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { SectionCard } from "@/components/ui/workspace";
@@ -59,18 +59,7 @@ export function LoyaltyDistribution({ scopeId, active }: { scopeId: string; acti
       </div>
     </div>}
     {active && url && <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        <label htmlFor="loyalty-registration-link" className="text-sm font-medium">Lien d’inscription</label>
-        <details className="relative">
-          <summary className="flex size-7 cursor-pointer list-none items-center justify-center rounded text-aubergine marker:content-none focus-visible:outline-2 focus-visible:outline-aubergine">
-            <Info size={16} aria-hidden="true" />
-            <span className="sr-only">À propos du lien d’inscription</span>
-          </summary>
-          <p className="absolute left-1/2 top-full z-10 mt-1 w-48 -translate-x-1/2 rounded-xl border border-fog bg-white p-3 text-xs leading-5 text-carbon shadow-sm">
-            Le lien est commun aux établissements participants. Cochez uniquement ceux qui partagent le programme. Cocher un établissement ne l’active pas.
-          </p>
-        </details>
-      </div>
+      <label htmlFor="loyalty-registration-link" className="block text-sm font-medium">Lien d’inscription</label>
       <div className="flex flex-wrap gap-2">
         <input id="loyalty-registration-link" className="min-w-0 flex-1 rounded-xl border border-fog bg-[#f3f1f4]! px-3 py-2 text-sm text-ash" value={url} readOnly onFocus={event => event.currentTarget.select()} />
         <button type="button" className="okado-secondary-action inline-flex items-center gap-2 px-4 py-2 text-sm" onClick={() => void copy()}><Copy size={16} aria-hidden="true" />Copier le lien</button>
