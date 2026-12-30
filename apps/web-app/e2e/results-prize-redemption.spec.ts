@@ -12,9 +12,14 @@ for (const { width, height } of [{ width: 1280, height: 720 }, { width: 1280, he
         ? { status: 400, json: { error: "Lot déjà retiré" } }
         : { json: { lead: { id: "results-lead-2", status: "redeemed" } } });
     });
-    await page.goto("/dev/results-proof?scenario=activity&slow=details");
+    await page.goto("/dev/results-proof?scenario=activity&shell=1");
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     const button = page.locator("tr").filter({ hasText: "Alexandre" }).getByRole("button", { name: "Marquer récupéré" });
     await expect(page.locator(".okado-workspace-shell")).toBeVisible();
+    if (width < 768) {
+      const table = page.locator("#results-contacts .okado-responsive-table__desktop");
+      await expect.poll(() => table.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+    }
     await button.click();
 
     const dialog = page.getByRole("dialog", { name: "Confirmer l’achat" });

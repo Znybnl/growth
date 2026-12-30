@@ -578,9 +578,9 @@ function LeadsExportSection({
                     </div>
                   ) : null}
                 </td>
-                <td data-label="E-mail gain" className="w-[150px] max-w-[150px] border-b border-[#eef2f7] px-3 py-4 align-top text-slate">
+                <td data-label="E-mail gain" className="border-b border-[#eef2f7] px-3 py-4 align-top text-slate md:w-[150px] md:max-w-[150px]">
                   {!lead.contactPending ? (
-                  <div className="w-[140px] max-w-[140px] overflow-hidden">
+                  <div className="w-[140px] max-w-full overflow-hidden">
                     <StatusBadge
                       tone={rewardEmailTone(lead.emailDeliveryStatus)}
                       className="max-w-full truncate"

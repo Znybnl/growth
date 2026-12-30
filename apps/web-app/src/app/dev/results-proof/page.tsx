@@ -44,7 +44,7 @@ const demoCampaignOptions: DataCampaignOption[] = [
 ];
 
 export default async function ResultsProofPage({ searchParams }: {
-  searchParams: Promise<{ scenario?: string; layout?: string; q?: string; code?: string; emailStatus?: string; page?: string; slow?: string }>;
+  searchParams: Promise<{ scenario?: string; layout?: string; q?: string; code?: string; emailStatus?: string; page?: string; slow?: string; shell?: string }>;
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
 
@@ -76,6 +76,8 @@ export default async function ResultsProofPage({ searchParams }: {
       ) : details}
     </DataResultsPageView>
   );
+
+  if (params.shell === "1") return <PerformanceProof>{content}</PerformanceProof>;
 
   if (params.slow === "1" || params.slow === "details") {
     return (
