@@ -469,7 +469,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
         <main ref={mainRef} aria-busy={showContactsLoading || Boolean(pendingLoyaltyPage) || (locationChangeTarget !== null && locationChangeTarget !== activeLocationId)}
           data-contacts-pending={showContactsLoading || undefined}
           data-loyalty-pending={locationChangeTarget === null ? pendingLoyaltyPage ?? undefined : undefined}
-          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-6 lg:px-6">
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-6 lg:pr-6 lg:pl-8">
           {locationChangeTarget !== null && locationChangeTarget !== activeLocationId ? <MerchantPageSkeleton /> : (
             <LoyaltyNavigationContext.Provider value={navigateToLoyalty}>
               {pendingLoyaltyPage && <LoyaltyPageSkeleton immediate statistics={pendingLoyaltyPage === "/loyalty/statistics"} />}

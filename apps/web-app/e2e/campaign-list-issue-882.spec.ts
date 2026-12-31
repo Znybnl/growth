@@ -14,8 +14,7 @@ test("@visual-1280 issue-882 : liste, titres longs, filtres et état sans résul
   const table = page.getByRole("table", { name: "Jeux et indicateurs" });
   const rows = table.getByRole("row").filter({ has: page.getByRole("rowheader") });
   await expect(rows).toHaveCount(10);
-  await expect(table.getByRole("columnheader", { name: "Jeu" })).toHaveCount(0);
-  for (const label of ["Participations", "Gagnants", "Lots retirés", "Taux de consommation"]) {
+  for (const label of ["Jeu", "Statut", "Participations", "Gagnants", "Lots retirés", "Taux de consommation", "Actions"]) {
     await expect(table.getByRole("columnheader", { name: new RegExp(label) })).toBeVisible();
   }
   await expect(rows.nth(2).getByRole("rowheader")).toContainText("Ticket à gratter");

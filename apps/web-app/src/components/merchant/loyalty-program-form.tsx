@@ -40,16 +40,18 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     if (!scopeId) return;
     const timer = window.setTimeout(() => {
       try {
-        if (programId) { clearConfirmedCreation(sessionStorage, scopeId, programId); return; }
-        const pending = readPendingCreation(sessionStorage, scopeId);
+        if (programId) { clearConfirmedCreation(sessionStorage, scopeId, currentLocationId, programId); return; }
+        const pending = readPendingCreation(sessionStorage, scopeId, currentLocationId);
         if (!pending) return;
         setThreshold(pending.input.threshold); setReward(pending.input.reward);
         setConditions(pending.input.conditions); setLocationIds(pending.input.locationIds);
-        setNotice("Une création attend sa confirmation. Vous pouvez la reprendre sans créer de doublon.");
+        setNotice(pending.legacy && pending.input.locationIds.length > 1
+          ? "Une création attend sa confirmation. Reprenez-la depuis l’établissement où elle a été commencée."
+          : "Une création attend sa confirmation. Vous pouvez la reprendre sans créer de doublon.");
       } catch { setMessage("La reprise de la création est indisponible sur cet appareil."); }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [scopeId, programId]);
+  }, [scopeId, programId, currentLocationId]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,7 +63,8 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     setSaving(true); setMessage(""); setNotice("");
     try {
       let id = programId;
-      const pending = !programId && scopeId ? preparePendingCreation(sessionStorage, scopeId, input, () => crypto.randomUUID()) : null;
+      const pending = !programId && scopeId
+        ? preparePendingCreation(sessionStorage, scopeId, currentLocationId, input, () => crypto.randomUUID()) : null;
       if (!programId && !pending) throw new Error("Création indisponible : périmètre manquant.");
       if (pending?.programId) id = pending.programId;
       else {
@@ -72,7 +75,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
         if (!response.ok) throw new Error();
         const result = await response.json() as { id: string };
         id = result.id;
-        if (pending && scopeId) rememberCreatedProgram(sessionStorage, scopeId, pending, id);
+        if (pending) rememberCreatedProgram(sessionStorage, pending, id);
       }
       if (!id) throw new Error();
       let outcome = programId ? "saved" : "inactive";
