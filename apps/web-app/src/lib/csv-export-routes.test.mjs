@@ -10,6 +10,10 @@ const mocks = {
   "@/lib/billing": `export function assertMerchantBillingAccess(merchant, action) {
     if (action !== 'csv_export' || !merchant.canExport) throw new Error('Export indisponible');
   }`,
+  "@/lib/crm-legacy-history-server": `export function readLegacyContactData(site, read) {
+    globalThis.csvFixture.historySite = site;
+    return globalThis.csvFixture.historyBlocked ? null : read();
+  }`,
   "@/lib/store": `export function getMerchantLeads(site, campaign) {
     globalThis.csvFixture.leadScope = [site, campaign];
     return globalThis.csvFixture.leads;
@@ -37,6 +41,7 @@ test("Résultats protège les cellules de texte et conserve son CSV et son JSON"
   const response = await resultsCsv({ nextUrl: url });
   assert.equal(response.headers.get("content-type"), "text/csv; charset=utf-8");
   assert.equal(response.headers.get("content-disposition"), 'attachment; filename="merchant-leads.csv"');
+  assert.equal(globalThis.csvFixture.historySite, "site-a");
   assert.deepEqual(globalThis.csvFixture.leadScope, ["site-a", "jeu-a"]);
   assert.equal(await response.text(), [
     "lead_id,prenom,email,campaign_title,goal_type,prize_label,status,email_status,email_sent_at,email_delivered_at,email_error,marketing_consent,consent_timestamp",
@@ -47,6 +52,16 @@ test("Résultats protège les cellules de texte et conserve son CSV et son JSON"
   assert.equal((await resultsCsv({ nextUrl: url })).status, 403);
   url.searchParams.delete("format");
   assert.deepEqual(await (await resultsCsv({ nextUrl: url })).json(), leads);
+
+  session.merchant.canExport = true;
+  globalThis.csvFixture.historyBlocked = true;
+  for (const format of ["json", "csv"]) {
+    url.searchParams.set("format", format);
+    const unavailable = await resultsCsv({ nextUrl: url });
+    assert.equal(unavailable.status, 503);
+    assert.equal(unavailable.headers.get("cache-control"), "private, no-store");
+    assert.equal(unavailable.headers.get("content-disposition"), null);
+  }
 });
 
 test("Affiliation protège les noms et conserve séparateur, montants et accès admin", async () => {

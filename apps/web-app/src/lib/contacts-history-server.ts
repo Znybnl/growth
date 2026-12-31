@@ -1,6 +1,9 @@
 import "server-only";
 import { getAuthenticatedSession } from "@/lib/auth";
+import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
+import { resolveContactsContext } from "@/lib/customer-scope-server";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { createContactsRecoveryRpc } from "@/lib/contacts-recovery-rpc";
 import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 import { getVerifiedTeamMerchantUserId } from "@/lib/team-identity-server";
 import { assertMerchantBillingAccess } from "@/lib/billing";
@@ -13,24 +16,25 @@ export type HistoryQuery = { q: string; page: number; perPage: number; anchor?: 
 export type ContactActivityKind = "participation" | "manual" | "consent" | "loyalty_card" | "loyalty_stamp" | "loyalty_reward" | "loyalty_redemption";
 export type HistoryRow = { id: string; email: string | null; firstName: string | null; sources: number; sourceTypes: string[]; marketing: "unknown" | "not_allowed" | "opposed"; prizeSources: number; participations: number; firstParticipationAt: string | null; lastParticipationAt: string | null; firstSourceAt: string; lastSourceAt: string; lastActivityKind?: ContactActivityKind | null; crmCreatedAt?: string | null; loyaltyPrograms?: ContactsLoyaltyProgram[][] | null };
 export type HistoryEvent = { id: string; kind: "legacy" | "crm" | "consent" | "email" | "game_redemption" | "loyalty_card" | "loyalty_stamp" | "loyalty_reward" | "loyalty_redemption"; source: string; firstName: string | null; email: string | null; createdAt: string; campaignTitle: string | null; contactPending: boolean | null; status: string | null; prizeLabel: string | null; redeemedAt: string | null; historicalMarketingChoice: boolean | null; historicalChoiceAt: string | null; purpose: string | null; consentAction: string | null; noticeVersion: string | null; consentSource: string | null; recordedAt: string | null };
-export type HistoryResult = { authorized: boolean; crmIncomplete: boolean; historicalIncomplete: boolean; loyaltyIncomplete?: boolean; loyaltyAvailable?: boolean; total: number; uniqueAddresses: number; sources: number; participations: number; rows: HistoryRow[]; history: HistoryEvent[]; historyTotal: number; partial?: boolean; crmAvailable?: boolean; manualAnchors?: string[]; detailFilters?: boolean };
+export type HistoryResult = { authorized: boolean; crmIncomplete: boolean; historicalIncomplete: boolean; loyaltyIncomplete?: boolean; loyaltyAvailable?: boolean; total: number; uniqueAddresses: number; sources: number; participations: number; rows: HistoryRow[]; history: HistoryEvent[]; historyTotal: number; partial?: boolean; crmAvailable?: boolean; manualAnchors?: string[]; detailFilters?: boolean; independentOnly?: boolean };
 
 /** Experimental private reader for the unified Contacts route. */
 export async function readHistoricalContacts(query: HistoryQuery, options: {forExport?:boolean} = {}): Promise<HistoryResult | null> {
-  if (process.env.OKADO_CRM_UI_ENABLED !== "true") return null;
+  const pilot = isContactsPilot();
   if (typeof query.q !== "string" || query.q.length > 100 || (query.anchor != null && (typeof query.anchor !== "string" || query.anchor.length > 200 || /[\u0000-\u001f\u007f]/u.test(query.anchor))) || !Number.isInteger(query.page) || query.page < 1 || query.page > 99999 || !Number.isInteger(query.perPage) || query.perPage < 1 || query.perPage > (options.forExport ? 1001 : 100)) return null;
   const source=query.source ?? "all", marketing=query.marketing ?? "all", sort=query.sort ?? "recent";
   if (!['all','game','loyalty','import','manual'].includes(source) || !['all','unknown','not_allowed','opposed','allowed','unreachable'].includes(marketing) || !['recent','first','participations','gains','name'].includes(sort)) return null;
   const loyaltyEnabled=process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" &&
     process.env.OKADO_LOYALTY_ENABLED === "true" && process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true";
-  if (source === "loyalty" && !loyaltyEnabled) return null;
+  if (!pilot && source === "loyalty" && !loyaltyEnabled) return null;
   const session = await getAuthenticatedSession();
   if (options.forExport) {
     if (!session || !["owner","admin"].includes(session.user.role ?? "")) return null;
     try { assertMerchantBillingAccess(session.merchant,"csv_export"); } catch { return null; }
   }
   const workspaceId = session?.workspace?.id, locationId = session?.activeLocationId, userId = session?.user.id;
-  if (!workspaceId || !locationId || !userId) return null;
+  if (!workspaceId || !locationId || !userId || !contactsSiteEnabled(locationId)) return null;
+  if (pilot && options.forExport) throw new Error("Export Contacts indisponible pendant la recette.");
   const auth = await (await createAppRouterSupabaseServerClient()).auth.getUser();
   if (auth.error || !auth.data.user) return null;
   const linkedId = auth.data.user.app_metadata?.merchant_user_id ??
@@ -46,7 +50,7 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
     ? await resolveLoyaltyContext("loyalty_card_read") : null;
   const loyaltyScope=loyaltyContext?.userId===userId && loyaltyContext.locationId===locationId &&
     loyaltyContext.workspaceId===workspaceId ? loyaltyContext.scopeId : null;
-  if (source==="loyalty" && !loyaltyScope) return null;
+  if (!pilot && source==="loyalty" && !loyaltyScope) return null;
   const args = {
     p_user: userId, p_workspace: workspaceId, p_location: locationId,
     p_query: query.q, p_page: query.page, p_limit: query.perPage, p_crm_verified: crmVerified, p_anchor: query.anchor ?? null,
@@ -55,41 +59,53 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   // The projected path is opt-in and its database readiness function is
   // hard-closed until an independently verified production adapter exists.
   // Details and unsupported filters keep their existing reader.
+  const pilotScope = pilot ? await resolveContactsContext("contacts_read") : null;
+  if (pilot && (!pilotScope || !crmVerified || pilotScope.userId !== userId ||
+      pilotScope.workspaceId !== workspaceId || pilotScope.locationId !== locationId)) return null;
+
+  const rpc = pilotScope
+    ? async (_name: string, values: Record<string, unknown>) => getSupabaseAdmin().rpc("contacts_pilot_1098", {
+      p_operation: query.anchor ? "detail" : "list", p_scope: pilotScope.scopeId, p_args: values,
+    })
+    : await createContactsRecoveryRpc();
   let projected:HistoryResult | null = null;
   if (process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && !query.anchor) {
     const baseArgs = {
       p_user:userId,p_workspace:workspaceId,p_location:locationId,p_query:query.q,p_page:query.page,p_limit:query.perPage,
     };
-    const candidate = loyaltyScope
-      ? await getSupabaseAdmin().rpc("contacts_projection_b2_list_1091", {
+    const candidate = pilotScope || loyaltyScope
+      ? await rpc("contacts_projection_b2_list_1091", {
         ...baseArgs,p_source:source,p_marketing:marketing,p_sort:sort,p_loyalty_scope:loyaltyScope,
       })
-      : crmVerified && ["all","game","manual"].includes(source) ? await getSupabaseAdmin().rpc("contacts_projection_b1_list_1091", {
+      : crmVerified && ["all","game","manual"].includes(source) ? await rpc("contacts_projection_b1_list_1091", {
         ...baseArgs,p_source:source,p_marketing:marketing,p_sort:sort,
       })
       : null;
+    if (pilot && candidate?.error) throw new Error("Lecture des contacts indisponible.");
     if (!candidate?.error && candidate?.data &&
-        (candidate.data.ready === true || (loyaltyScope && candidate.data.partialAvailable === true))) {
+        (pilot || candidate.data.ready === true || (loyaltyScope && candidate.data.partialAvailable === true))) {
       const result={...candidate.data};
       delete result.ready;
       delete result.partialAvailable;
       projected=result as HistoryResult;
     }
   }
-  if (source==="loyalty" && !projected?.loyaltyAvailable) return null;
+  if (pilot && !projected && !query.anchor) return null;
+  if (!pilot && source==="loyalty" && !projected?.loyaltyAvailable) return null;
   const event=query.event ?? "all";
   const detail = process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && query.anchor
-    ? await getSupabaseAdmin().rpc("contacts_history_detail_b2", {
+    ? await rpc("contacts_history_detail_b2", {
       p_user:userId,p_workspace:workspaceId,p_location:locationId,p_page:query.page,p_limit:query.perPage,
       p_crm_verified:crmVerified,p_anchor:query.anchor,p_event:event,p_loyalty_scope:loyaltyScope,
     }) : null;
+  if (pilot && detail?.error) throw new Error("Fiche contact indisponible.");
   const indexedDetail=detail && !detail.error;
   if (event!=="all" && !indexedDetail) throw new Error("Filtre d’historique indisponible.");
   let { data, error } = projected ? {data:projected,error:null}
-    : indexedDetail ? detail : await getSupabaseAdmin().rpc("contacts_history_list_1091", args);
+    : indexedDetail ? detail : await rpc("contacts_history_list_1091", args);
   let partial = false;
   if (error && crmVerified) {
-    ({ data, error } = await getSupabaseAdmin().rpc("contacts_history_list_1091", {...args, p_crm_verified:false}));
+    ({ data, error } = await rpc("contacts_history_list_1091", {...args, p_crm_verified:false}));
     partial = !error;
   }
   if (error) throw new Error("Lecture des contacts historiques indisponible.");
@@ -107,6 +123,7 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   }));
   const history=loyaltyAvailable ? result.history : result.history.map(event=>({...event,source:event.source==="loyalty"?"unknown":event.source}));
   return {...safeResult, rows, history, ...(loyaltyAvailable && {loyaltyAvailable}),
-    partial:partial || result.crmIncomplete || result.historicalIncomplete || loyaltyIncomplete,
-    crmAvailable:!partial && !result.crmIncomplete,detailFilters:Boolean(indexedDetail)};
+    partial:pilot || partial || result.crmIncomplete || result.historicalIncomplete || loyaltyIncomplete,
+    crmAvailable:!pilot && !partial && !result.crmIncomplete,detailFilters:Boolean(indexedDetail),
+    ...(pilot && {independentOnly:true})};
 }

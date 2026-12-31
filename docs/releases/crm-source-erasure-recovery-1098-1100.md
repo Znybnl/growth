@@ -2,6 +2,8 @@
 
 Contrat et recette de [#1098](https://github.com/Znybnl/growth/issues/1098), [#1099](https://github.com/Znybnl/growth/issues/1099) et [#1100](https://github.com/Znybnl/growth/issues/1100), à partir de #1043 fusionnée et de la procédure [P1-03](p103-single-database-recovery.md).
 
+La [suite opérationnelle candidate](crm-source-erasure-operations-1098-1100.md) décrit les interfaces SQL destinées à remplacer celles de recette, le traitement transactionnel des sources et les conditions de mise en service.
+
 **Décision du propriétaire.** Conserver les abonnements Vercel et Supabase, le projet Supabase et l’infrastructure existants. Aucun nouveau serveur, hébergement POSIX ou service payant. Ce lot livre des contrôles et une recette sur données fictives. La rétention, l’exploitation de preuves réelles, les effacements et la mise en service relèvent d’une validation distincte.
 
 ## Contrat pour #1091

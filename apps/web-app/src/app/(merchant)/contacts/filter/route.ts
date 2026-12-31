@@ -1,10 +1,17 @@
 import { assertTrustedMutationRequest } from "@/lib/request-security";
+import { getAuthenticatedSession } from "@/lib/auth";
+import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
+import { resolveContactsContext } from "@/lib/customer-scope-server";
 import { parseContactsQuery } from "@/lib/contacts-query.mjs";
 import { writeContactsSearch } from "@/lib/contacts-private-state-server";
 
 export async function POST(request:Request) {
   try {
     assertTrustedMutationRequest(request);
+    const session = await getAuthenticatedSession();
+    if (!contactsSiteEnabled(session?.activeLocationId) || (isContactsPilot() && !await resolveContactsContext("contacts_read"))) {
+      return new Response("Indisponible", { status: 404, headers: { "Cache-Control": "no-store" } });
+    }
     const length=request.headers.get('content-length');
     if (!length || !/^\d{1,4}$/.test(length) || Number(length)>4096 ||
         !request.headers.get('content-type')?.toLowerCase().startsWith('application/x-www-form-urlencoded')) {

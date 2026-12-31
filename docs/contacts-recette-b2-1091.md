@@ -21,4 +21,4 @@ L’historique affiche les envois horodatés et les événements de livraison en
 
 Les contrôles CI utilisent une base dédiée sur le service PostgreSQL existant. Les mesures de disponibilité navigateur incluent l’attente de la file pour le jeu et les changements CRM. La progression d’une carte est relue depuis le registre après le tampon. Les performances sont mesurées sur des données synthétiques, avec des sessions PostgreSQL distinctes et chaudes, en conservant le cache partagé du runner.
 
-La mise en service nécessite les garanties opérationnelles d’effacement et de restauration des chantiers #1098, #1099 et #1100. Les contrôles synthétiques restent limités à leurs bases de recette. Voir le [contrat des effacements](releases/crm-source-erasure-recovery-1098-1100.md).
+La mise en service nécessite les garanties opérationnelles d’effacement et de restauration des chantiers #1098, #1099 et #1100. Les contrôles synthétiques restent limités à leurs bases de recette. Voir la [recette intégrée et les conditions de réouverture](releases/contacts-b2-recovery-1098-1100.md).

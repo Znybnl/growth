@@ -1,0 +1,13 @@
+import "server-only";
+
+export function isContactsPilot() {
+  return process.env.OKADO_CRM_UI_ENABLED === "pilot";
+}
+
+export function contactsSiteEnabled(locationId: string | null | undefined) {
+  return Boolean(locationId && (
+    process.env.OKADO_CRM_UI_ENABLED === "true" ||
+    (isContactsPilot() && process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" &&
+      process.env.OKADO_CONTACTS_PILOT_LOCATION_ID === locationId)
+  ));
+}

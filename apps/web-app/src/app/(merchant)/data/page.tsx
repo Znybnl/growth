@@ -9,6 +9,7 @@ import {
 import { ResultsDetailsSkeleton } from "@/components/merchant/results-skeleton";
 import { EmptyState, StatusNotice } from "@/components/ui/workspace";
 import { requireAuthenticatedSession } from "@/lib/auth";
+import { readLegacyContactData } from "@/lib/crm-legacy-history-server";
 import {
   findMerchantLeadCampaign,
   getCampaignResults,
@@ -44,7 +45,7 @@ async function DataPageContent({ searchParams }: DataPageProps) {
   const [campaignOptions, matchedCampaignId] = await Promise.all([
     getResultsCampaignLibrary(session.merchant),
     query && !initialSelectedCampaignId
-      ? findMerchantLeadCampaign(session.merchant.id, query)
+      ? readLegacyContactData(session.merchant.id, () => findMerchantLeadCampaign(session.merchant.id, query))
       : Promise.resolve(null),
   ]);
   const selectedCampaignId = matchedCampaignId ?? initialSelectedCampaignId ?? campaignOptions[0]?.id;
@@ -104,12 +105,12 @@ async function CampaignResultsContent({
   leadLimit: number;
   leadOffset: number;
 }) {
-  const dataView = await getCampaignResults(campaignId, merchant, {
+  const dataView = await readLegacyContactData(merchant.id, () => getCampaignResults(campaignId, merchant, {
     query,
     emailStatus,
     leadLimit,
     leadOffset,
-  });
+  }));
   if (!dataView) return <StatusNotice tone="warning">Ce jeu est indisponible.</StatusNotice>;
 
   return (
