@@ -213,6 +213,20 @@ jobs:
           PGPASSWORD: synthetic-only
           PGDATABASE: okado_loyalty_ci
           OKADO_CONTACTS_CI: "true"
+      - name: Check that the release SQL matches the migrations and protected rollbacks
+        run: node scripts/build-contacts-install-sql.mjs --check
+      - name: Test Contacts B2 source recovery, concurrent erasure and projection performance
+        run: |
+          createdb okado_contacts_recovery_ci
+          PGDATABASE=okado_contacts_recovery_ci node apps/web-app/scripts/contacts-source-recovery-postgres-1098-ci.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_loyalty_ci
+          OKADO_CONTACTS_CI: "true"
+          OKADO_CONTACTS_RECOVERY_BENCHMARK: "true"
       - name: Test CRM default grants, inactive migrations, game and contact RPCs, concurrency and restore
         run: |
           createdb okado_crm_history_ci

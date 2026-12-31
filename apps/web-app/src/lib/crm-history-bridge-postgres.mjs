@@ -2,6 +2,7 @@ import { createActiveLeadReader } from './crm-history-active-source.mjs';
 import { normalizeHistoricalEmail, planHistoricalBridge } from './crm-history-dry-run.mjs';
 import { calculateErasureHead, historyReplayDisposition, loadErasureGuard } from './crm-history-erasure-guard.mjs';
 import { createPostgresErasureJournal, deriveErasureSourceToken, deriveErasureTokens, historyTokenKeyId } from './crm-history-erasure-postgres.mjs';
+import { lockSourceRecoverySegment } from './crm-source-recovery-lease.mjs';
 
 const lockScope = 'select public.lock_crm_history_scope_1038($1,$2,$3,$4) as allowed';
 const selectLinks = `select h.*, to_char(h.occurred_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as fact_date,
@@ -55,7 +56,7 @@ async function removeProjection(query, workspace, scope, sourceId, contactId) {
  * The witness lives outside PostgreSQL restores. Its append commits the entry
  * and its signed head atomically, before the database transaction can commit.
  */
-export function createPostgresHistoryBridge({ pool, witness, integrityKey, tokenKey, locked = true }) {
+export function createPostgresHistoryBridge({ pool, witness, integrityKey, tokenKey, readSourceLease, locked = true }) {
   async function transaction(input, run) {
     if (locked !== false || !witness || !(tokenKey instanceof Uint8Array) || tokenKey.byteLength < 32) return { state: 'hold_recovery' };
     let client;
@@ -126,11 +127,15 @@ export function createPostgresHistoryBridge({ pool, witness, integrityKey, token
       return transaction(input, async ({ query, guard }) => {
         const { workspaceId, locationId, scopeId, sourceId } = input;
         if (!sourceId) return { state: 'hold_source' };
-        // Scope all locks to the explicitly selected, authorized source.
-        const lockedSource = await query(`select 1 from public.leads l join public.campaigns c on c.id=l.campaign_id
+        if (!await lockSourceRecoverySegment(query, workspaceId, readSourceLease)) return { state: 'hold_recovery' };
+        // Scope the source-row locks to the explicitly selected, authorized source.
+        const lockedSource = await query(`select crm_source_recovery.source_erased(
+            crm_source_recovery.source_key(l.id, l.created_at)) as erased
+          from public.leads l join public.campaigns c on c.id=l.campaign_id
           join public.crm_lead_qualification q on q.lead_id=l.id
           where l.id=$1 and c.merchant_id=$2 and q.workspace_id=$3 for share of l,c,q`, [sourceId, locationId, workspaceId]);
         if (lockedSource.rowCount !== 1) return { state: 'hold_source' };
+        if (lockedSource.rows[0].erased !== false) return { state: 'hold_erased' };
         const source = await createActiveLeadReader({ query }).read(sourceId);
         if (!source) return { state: 'hold_source' };
         const { fact, associations } = source;

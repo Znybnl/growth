@@ -105,6 +105,9 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
         try {return {data:(await db.query(query,values)).rows[0].result,error:null};} catch {return {data:null,error:{}};}
       }})},
     };
+    deps['@/lib/contacts-pilot-server']={contactsSiteEnabled:()=>true,isContactsPilot:()=>false};
+    deps['@/lib/customer-scope-server']={resolveContactsContext:async()=>null};
+    deps['@/lib/contacts-recovery-rpc']={createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc};
     const mod={exports:{}}, require=createRequire(import.meta.url);
     const server=ts.transpileModule(await readFile(new URL('./contacts-history-server.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
     vm.runInNewContext(server,{module:mod,exports:mod.exports,process:{env:{OKADO_CRM_UI_ENABLED:'true'}},require:name=>deps[name]??require(name)});

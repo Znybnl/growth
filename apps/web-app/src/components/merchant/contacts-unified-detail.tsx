@@ -59,8 +59,10 @@ export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contac
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           <div><dt className="text-sm text-ash">{row.crmCreatedAt?"Création du contact CRM":"Première activité connue"}</dt><dd className="font-medium">{date(row.crmCreatedAt ?? row.firstSourceAt)}</dd></div>
           <div><dt className="text-sm text-ash">Préférence e-mail</dt><dd>{contactPreferences[row.marketing]}</dd></div>
-          <div><dt className="text-sm text-ash">Participations aux jeux</dt><dd>{row.participations}</dd></div>
-          <div><dt className="text-sm text-ash">Gains</dt><dd>{row.prizeSources}</dd></div>
+          {!data.independentOnly && <>
+            <div><dt className="text-sm text-ash">Participations aux jeux</dt><dd>{row.participations}</dd></div>
+            <div><dt className="text-sm text-ash">Gains</dt><dd>{row.prizeSources}</dd></div>
+          </>}
         </dl>
         {row.sources>1 && <p className="mt-4 text-xs text-ash">Les sources qui partagent cette adresse conservent leurs données et leurs droits respectifs.</p>}
       </SectionCard>
@@ -82,8 +84,8 @@ export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contac
     </div>
     <SectionCard className="space-y-4"><h2 className="okado-section-title">Historique</h2>
       {data.detailFilters && <nav aria-label="Filtrer l’historique" className="flex flex-wrap gap-2">
-        {(Object.entries(historyFilters) as [HistoryFilter,string][]).map(([key,label])=><Button asChild key={key} size="sm" variant={event===key?"primary":"secondary"}>
-          <Link href={detailHref(1,key)} aria-current={event===key?"page":undefined}>{label}</Link>
+        {(Object.entries(historyFilters) as [HistoryFilter,string][]).filter(([key])=>!data.independentOnly || key!=="game" || key===event).map(([key,label])=><Button asChild key={key} size="sm" variant={event===key?"primary":"secondary"}>
+          <Link href={detailHref(1,key)} aria-current={event===key?"page":undefined}>{label}{data.independentOnly && key==="game" ? " (indisponible)" : ""}</Link>
         </Button>)}
       </nav>}
       {data.history.length===0?<p className="text-sm text-ash">{data.partial?"Historique indisponible ou incomplet.":event==="all"?"Aucune activité enregistrée.":"Aucune activité pour ce filtre."}</p>:<div className="sm:overflow-x-auto"><table className="block w-full text-left text-sm sm:table sm:min-w-[650px]"><thead className="hidden border-y border-fog bg-slate-50 text-xs text-ash sm:table-header-group"><tr><th className="p-3">Date et heure</th><th className="p-3">Événement</th><th className="p-3">Détail</th><th className="p-3">Résultat</th></tr></thead><tbody className="block sm:table-row-group">{data.history.map((event,index)=><tr key={index} className="block border-b border-fog py-3 sm:table-row sm:py-0"><td className="block text-ash sm:table-cell sm:p-3 sm:align-top">{date(event.createdAt,true)}</td><td className="block py-1 font-medium sm:table-cell sm:p-3 sm:align-top"><EventName event={event} /></td><td className="block sm:table-cell sm:p-3 sm:align-top">{eventDetails(event)}</td><td className="block sm:table-cell sm:p-3 sm:align-top">{result(event)}</td></tr>)}</tbody></table></div>}

@@ -4,6 +4,7 @@ import { parseContactsQuery } from "@/lib/contacts-query.mjs";
 import { readHistoricalContacts } from "@/lib/contacts-history-server";
 import { resolveContactsContext } from "@/lib/customer-scope-server";
 import { getAuthenticatedSession } from "@/lib/auth";
+import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
 import { getMerchantBillingSummary } from "@/lib/billing";
 import { makeContactsAnchors, readContactsSearch } from "@/lib/contacts-private-state-server";
 import { after } from "next/server";
@@ -12,6 +13,8 @@ import { wakeContactsProjection } from "@/lib/contacts-projection-wake-server";
 export const dynamic = "force-dynamic";
 
 export default async function ContactsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const session = await getAuthenticatedSession();
+  if (!contactsSiteEnabled(session?.activeLocationId)) notFound();
   const raw = await searchParams;
   if (raw.q !== undefined) notFound();
   const params = new URLSearchParams();
@@ -29,8 +32,8 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
     const anchors=await makeContactsAnchors(data.rows.map(row=>row.id));
     data={...data,rows:data.rows.map((row,index)=>({...row,id:anchors[index]}))};
   } catch { return <div role="alert" className="rounded border border-fog p-5 text-sm">La lecture des contacts est momentanément indisponible.</div>; }
-  const [context,session] = await Promise.all([resolveContactsContext("contacts_manage"),getAuthenticatedSession()]);
-  if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true" && session?.activeLocationId) {
+  const context = await resolveContactsContext("contacts_manage");
+  if (!isContactsPilot() && process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true" && session?.activeLocationId) {
     const locationId=session.activeLocationId;
     try { after(()=>wakeContactsProjection(locationId)); } catch { /* A later request can retry. */ }
   }
