@@ -38,8 +38,7 @@ export default async function Page({params,searchParams}:{params:Promise<{id:str
   if(returnToList.has("page")) {returnToList.set("back_page",returnToList.get("page")!);returnToList.delete("page");}
   if(returnRow) returnToList.set("back_row",returnRow);
   const action=editor && manualAnchor ? <ContactEditor action={`${basePath}/create`} basePath={basePath}
-    synthetic returnParams={returnToList.toString()} target={{...editor,token:demo.opaque(manualAnchor),
-      mixed:data.rows[0].sources>1 || data.rows[0].sourceTypes.includes("loyalty")}} />
+    synthetic returnParams={returnToList.toString()} target={{...editor,token:demo.opaque(manualAnchor)}} />
     : manualSources.length===0 && data.rows[0].sourceTypes.includes("game") ? <>
       <span className="text-sm text-ash">Lecture seule</span><ContactEditor action={`${basePath}/create`} basePath={basePath} synthetic
         prefillEmail={data.rows[0].email??undefined} returnParams={returnToList.toString()} />
