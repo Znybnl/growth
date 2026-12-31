@@ -363,6 +363,9 @@ jobs:
           name: loyalty-navigation-timings
           path: apps/web-app/test-results/loyalty-navigation
           retention-days: 7
+      - name: Verify camera errors, recovery and navigation across document policies
+        run: npx playwright test e2e/loyalty-camera-1163.spec.ts --project=chromium --grep-invert @visual-1280 --output=test-results/camera-1163
+        working-directory: apps/web-app
       - name: Verify 1280px screens and capture evidence
         run: npm run test:visual-1280 -w @okado/web-app
         env:
@@ -611,6 +614,8 @@ jobs:
             if [ "$attempt" -lt 3 ]; then sleep 5; fi
           done
           exit 1
+      - name: Verify production camera permission headers
+        run: node apps/web-app/scripts/check-loyalty-camera-headers.mjs
       - name: Verify operational logs on the compiled server without analytics consent
         run: npm run smoke:operational-telemetry -w @okado/web-app
       - name: Verify prize library with compiled production CSS

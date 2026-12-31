@@ -17,6 +17,8 @@ const supabaseImagePattern = (() => {
   }
 })();
 
+const cameraPolicy = { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" };
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   serverExternalPackages: ["sharp"],
@@ -37,6 +39,17 @@ const nextConfig: NextConfig = {
       "victory-vendor/d3-shape": "d3-shape",
       "d3-shape": "d3-shape/src/index.js",
     },
+  },
+  async rewrites() {
+    // Serve only the synthetic screen to the local browser test. The production route still requires a session.
+    return { beforeFiles: process.env.NODE_ENV === "development" ? [{
+      source: "/caisse/fidelite",
+      has: [
+        { type: "host", value: "127\\.0\\.0\\.1" },
+        { type: "header", key: "x-okado-camera-fixture", value: "true" },
+      ],
+      destination: "/dev/loyalty-checkout",
+    }] : [] };
   },
   async headers() {
     return [
@@ -61,6 +74,18 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/caisse/fidelite",
+        headers: [cameraPolicy],
+      },
+      ...(process.env.NODE_ENV === "development" ? [{
+        source: "/dev/loyalty-checkout",
+        missing: [
+          { type: "query" as const, key: "view", value: "withdrawal" },
+          { type: "query" as const, key: "camera", value: "blocked" },
+        ],
+        headers: [cameraPolicy],
+      }] : []),
       {
         source: "/contacts/:path*",
         headers: [

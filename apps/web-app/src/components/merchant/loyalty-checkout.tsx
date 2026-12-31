@@ -1,8 +1,8 @@
 "use client";
 
-import { Camera, Check, CircleAlert, Gift, RotateCcw, ScanLine, ShieldCheck, Stamp } from "lucide-react";
+import { Check, CircleAlert, Gift, RotateCcw, ScanLine, ShieldCheck, Stamp } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { IScannerControls } from "@zxing/browser";
+import { LoyaltyCamera } from "./loyalty-camera";
 import { CashierGuide, CashierHeader } from "@/components/merchant/cashier-layout";
 
 type Reward = { id: string; reward: string | null; conditions: string | null; awardedAt: string; status: "used" | "available"; usedAt: string | null };
@@ -15,8 +15,6 @@ const secondaryButton = "inline-flex min-h-11 items-center justify-center gap-2 
 export function LoyaltyCheckout() {
   const [token, setToken] = useState("");
   const [card, setCard] = useState<Card | null>(null);
-  const [camera, setCamera] = useState(false);
-  const [cameraError, setCameraError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -26,7 +24,6 @@ export function LoyaltyCheckout() {
   const actionRef = useRef<Action | null>(null);
   const scanAttemptRef = useRef<{token: string; id: string} | null>(null);
   const busyRef = useRef(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const tokenRef = useRef("");
   const confirmRef = useRef<HTMLHeadingElement>(null);
@@ -36,35 +33,6 @@ export function LoyaltyCheckout() {
     const frame = window.requestAnimationFrame(() => confirmRef.current?.focus());
     return () => window.cancelAnimationFrame(frame);
   }, [confirmation]);
-
-  useEffect(() => {
-    if (!camera || !videoRef.current) return;
-    let stopped = false;
-    let controls: IScannerControls | undefined;
-    async function start() {
-      try {
-        const { BrowserQRCodeReader } = await import("@zxing/browser");
-        if (stopped || !videoRef.current) return;
-        const reader = new BrowserQRCodeReader();
-        controls = await reader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" } }, audio: false }, videoRef.current, result => {
-          if (stopped || !result) return;
-          const scanned = result.getText().trim();
-          if (!tokenPattern.test(scanned)) { setCameraError("Ce code ne correspond pas à une carte de fidélité Okado."); return; }
-          stopped = true;
-          controls?.stop();
-          setCamera(false); setCameraError(""); setToken(scanned); tokenRef.current = scanned;
-          void lookup(scanned);
-        });
-        if (stopped) controls.stop();
-      } catch {
-        if (!stopped) { setCamera(false); setCameraError("Caméra indisponible. Autorisez son accès ou utilisez un lecteur de code."); }
-      }
-    }
-    void start();
-    return () => { stopped = true; controls?.stop(); };
-    // lookup is intentionally invoked only after a successful scan.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [camera]);
 
   async function send(operation: "scan" | "stamp" | "redeem", currentToken: string, action?: Action, scanAttemptId?: string) {
     let response: Response;
@@ -89,9 +57,15 @@ export function LoyaltyCheckout() {
     catch (e) { setError(e instanceof Error ? e.message : "Carte indisponible."); }
     finally { busyRef.current = false; setBusy(false); }
   }
+  function readCamera(value: string) {
+    if (busyRef.current || !tokenPattern.test(value)) return false;
+    setToken(value);
+    void lookup(value);
+    return true;
+  }
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void lookup(token.trim()); }
   function reset() {
-    setCamera(false); setToken(""); tokenRef.current = ""; setCard(null); setConfirmation(null); setError(""); setNotice(""); setUncertain(false); setConfirmAbandon(false); actionRef.current = null; scanAttemptRef.current = null;
+    setToken(""); tokenRef.current = ""; setCard(null); setConfirmation(null); setError(""); setNotice(""); setUncertain(false); setConfirmAbandon(false); actionRef.current = null; scanAttemptRef.current = null;
     window.setTimeout(() => inputRef.current?.focus(), 0);
   }
   async function confirmAction() {
@@ -114,9 +88,8 @@ export function LoyaltyCheckout() {
     <CashierHeader view="loyalty" />
     {!card ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
     <section className="okado-card p-5 sm:p-7" aria-labelledby="loyalty-scan-title">
-      <div className="flex items-start gap-4"><div className="rounded-xl bg-purple-haze p-3 text-aubergine"><ScanLine className="h-6 w-6" aria-hidden="true" /></div><div><p className="okado-label">Nouveau client</p><h2 id="loyalty-scan-title" className="okado-section-title mt-2">Scanner la carte</h2><p className="mt-2 text-sm leading-6 text-ash">Le client présente le QR code de sa carte digitale. Le scan ne déclenche aucune opération.</p></div></div>
-      {camera ? <div className="mt-5 max-w-lg"><div className="overflow-hidden rounded-xl bg-carbon" data-replay-private><video ref={videoRef} className="aspect-video w-full object-cover" muted playsInline aria-label="Aperçu de la caméra" /></div><button type="button" className={`${secondaryButton} mt-3`} onClick={() => setCamera(false)}>Fermer la caméra</button></div> : <button type="button" className={`${actionButton} mt-5`} onClick={() => { setCameraError(""); setCamera(true); }} disabled={busy}><Camera className="h-4 w-4" aria-hidden="true" />Ouvrir la caméra</button>}
-      {cameraError && <p role="alert" className="mt-3 text-sm text-coral-alert">{cameraError}</p>}
+      <div className="flex items-start gap-4"><div className="rounded-xl bg-purple-haze p-3 text-aubergine"><ScanLine className="h-6 w-6" aria-hidden="true" /></div><div><p className="okado-label">Nouveau client</p><h2 id="loyalty-scan-title" className="okado-section-title mt-2">Scanner une carte de fidélité</h2><p className="mt-2 text-sm leading-6 text-ash">Pour lire le QR code de votre client, autorisez Okado à utiliser votre appareil photo.</p></div></div>
+      <LoyaltyCamera disabled={busy} buttonClass={actionButton} secondaryClass={secondaryButton} onRead={readCamera} onUseReader={() => inputRef.current?.focus()} />
       <form onSubmit={submit} className="mt-6 max-w-xl border-t border-fog pt-5" data-replay-private><label htmlFor="loyalty-reader" className="text-sm font-semibold text-graphite">Ou utiliser un lecteur de code</label><p className="mt-1 text-xs text-ash">Placez le curseur ici, puis scannez avec votre lecteur USB.</p><div className="mt-3 flex flex-col gap-3 sm:flex-row"><input ref={inputRef} id="loyalty-reader" type="password" maxLength={80} value={token} onChange={event => setToken(event.target.value)} autoComplete="off" spellCheck={false} className="min-h-11 min-w-0 flex-1 rounded-[4px] border border-fog bg-white px-4 text-base outline-none focus:border-aubergine focus:ring-2 focus:ring-aubergine/20" /><button type="submit" disabled={busy} className={secondaryButton}>{busy ? "Recherche…" : "Vérifier la carte"}</button></div></form>
     </section>
     <CashierGuide view="loyalty" />
