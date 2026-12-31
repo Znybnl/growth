@@ -65,6 +65,7 @@ export default async function GuidedCampaignEditPage({ params }: GuidedCampaignE
   return (
     <CampaignWizard
       merchant={session.merchant}
+      userEmail={session.user.email}
       initialCampaign={initialState.campaign}
       deferInlineAssets={initialState.hasDeferredAssets}
     />

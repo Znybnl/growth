@@ -69,8 +69,8 @@ function AnalyticsIdentityProof() {
 }
 
 /** Synthetic rendering only: tests intercept every API request, no session bypass. */
-export function TemplateRenderingProof({ mode = "preview", templateId = "classic", background = "#ffffff", darkenPercent = 0, ink, font, secondary, wheelPrimary, wheelSecondary, business, brand, button, buttonText, prizeCase, headline, headingSize, savedStyles, logo }: {
-  mode?: string; templateId?: GamePageTemplateId; background?: string; darkenPercent?: number; ink?: string; font?: TextFont; secondary?: string; wheelPrimary?: string; wheelSecondary?: string; business?: string; brand?: string; button?: string; buttonText?: string; prizeCase?: string; headline?: string; headingSize?: string; savedStyles?: string; logo?: string;
+export function TemplateRenderingProof({ mode = "preview", templateId = "classic", background = "#ffffff", darkenPercent = 0, ink, font, secondary, wheelPrimary, wheelSecondary, business, brand, button, buttonText, prizeCase, headline, headingSize, savedStyles, logo, canada }: {
+  mode?: string; templateId?: GamePageTemplateId; background?: string; darkenPercent?: number; ink?: string; font?: TextFont; secondary?: string; wheelPrimary?: string; wheelSecondary?: string; business?: string; brand?: string; button?: string; buttonText?: string; prizeCase?: string; headline?: string; headingSize?: string; savedStyles?: string; logo?: string; canada?: string;
 }) {
   if (mode === "image-export-alpha-proof") return <TransparentLogoExportProof />;
   if (mode === "analytics-identity") return <AnalyticsIdentityProof />;
@@ -94,7 +94,10 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
   const backgroundImage = background === "image" ? "/backgrounds/aurora-retail.svg" : background === "studio" ? "/backgrounds/soft-studio.svg" : "";
   const industry = business === "florist" ? "Fleuriste" : business === "travel" ? "Agences de voyage" : business === "retail" || mode.includes("-retail") ? "Commerce" : business === "restaurant" ? "Restauration" : "Beauté";
   const merchant: Merchant = { id: "template-proof-merchant", companyName,
-    logoText: companyName, industry, onboardingCompleted: true, createdAt: "2026-10-15T00:00:00Z" };
+    logoText: companyName, industry, onboardingCompleted: true, createdAt: "2026-10-15T00:00:00Z",
+    ...(canada === "zone" ? { timeZone: "America/Halifax" } : {}),
+    ...(canada === "google" ? { googlePlaceAddress: "1 rue de Test, Montréal, Canada", timeZone: "Europe/Paris" } : {}),
+  };
   const color = ink ?? (scratch ? defaultScratchTextColor(templateId) : beautyTheme?.text ?? wheelHeadingColorForTemplateSelection(templateId, "#ffffff"));
   const logoColor = ink ?? (scratch ? defaultScratchLogoColor(templateId) : beautyTheme?.text ?? wheelLogoColorForTemplateSelection(templateId, "#ffffff"));
   const form = {
@@ -136,7 +139,7 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
     prizes: form.prizes.map(prize => ({ ...prize, id: prize.id!, remainingQuantity: null, purchaseRequired: false })) };
   const performance: CampaignPerformance = { merchant,
     campaign: { ...form, createdAt: merchant.createdAt },
-    prizes: publicCampaign.prizes.map(prize => ({ ...prize, campaignId: form.id, estimatedUnitCost: 0 })),
+    prizes: publicCampaign.prizes.map(prize => ({ ...prize, campaignId: form.id, estimatedUnitCost: canada ? 3.25 : 0, ...(canada ? { estimatedUnitCostKnown: true } : {}) })),
     kpis: { scans: 0, contacts: 0, optIns: 0, leads: 0, actions: 0, games: 0, wins: 0, redeemed: 0,
       conversionRate: 0, actionRate: 0, redemptionRate: 0, estimatedSpend: 0, costPerLead: 0, costPerRedeemed: 0 },
   };
@@ -184,7 +187,7 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
     return <MerchantShell merchant={merchant} user={{ id: "cost-user", merchantId: merchant.id,
       role: "owner", firstName: "Camille", lastName: "Test", email: "cost@example.test", password: "", createdAt: merchant.createdAt }}
       locations={[{ merchant, role: "owner" }]} activeLocationId={merchant.id} isSaasAdmin={false}>
-      <CampaignEditor merchant={merchant} initialCampaign={performance} deferInlineAssets />
+      <CampaignEditor merchant={merchant} userEmail="cost@example.test" initialCampaign={performance} deferInlineAssets />
     </MerchantShell>;
   }
   if (mode.startsWith("wizard-responsive")) {
@@ -192,7 +195,7 @@ export function TemplateRenderingProof({ mode = "preview", templateId = "classic
     return <MerchantShell merchant={merchant} user={{ id: "responsive-user", merchantId: merchant.id,
       role: "owner", firstName: "Camille", lastName: "Test", email: "responsive@example.test", password: "", createdAt: merchant.createdAt }}
       locations={[{ merchant, role: "owner" }]} activeLocationId={merchant.id} isSaasAdmin={admin}>
-      <CampaignWizard merchant={merchant} initialCampaign={mode.includes("create") ? undefined : {
+      <CampaignWizard merchant={merchant} userEmail={admin ? undefined : "responsive@example.test"} initialCampaign={mode.includes("create") ? undefined : {
         ...performance,
         campaign: { ...performance.campaign, ...(mode.includes("legacy-rules") ? { rewardRules: { ...performance.campaign.rewardRules, availabilityDurationDays: 30, participationIntervalDays: 1 } } : {}), ...(mode.includes("custom-rules") ? { rewardRules: { ...performance.campaign.rewardRules, availabilityDurationDays: 91, participationIntervalDays: 13, availableAfterHours: 24 } } : {}), ...(mode.includes("published") ? { isActive: true,
           actions: [{ id: "fixture-marketing", kind: "custom" as const, label: "Découvrir", url: "https://fixture.example.test" }] } : {}) },

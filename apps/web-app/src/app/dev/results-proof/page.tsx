@@ -44,7 +44,7 @@ const demoCampaignOptions: DataCampaignOption[] = [
 ];
 
 export default async function ResultsProofPage({ searchParams }: {
-  searchParams: Promise<{ scenario?: string; layout?: string; q?: string; code?: string; emailStatus?: string; page?: string; slow?: string }>;
+  searchParams: Promise<{ scenario?: string; layout?: string; q?: string; code?: string; emailStatus?: string; page?: string; slow?: string; shell?: string }>;
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
 
@@ -76,6 +76,8 @@ export default async function ResultsProofPage({ searchParams }: {
       ) : details}
     </DataResultsPageView>
   );
+
+  if (params.shell === "1") return <PerformanceProof>{content}</PerformanceProof>;
 
   if (params.slow === "1" || params.slow === "details") {
     return (
@@ -114,7 +116,7 @@ function makeFixture(scenario: Scenario, query: string, emailStatus?: "attention
       { id: `${campaignId}-prize-1`, label: "Soin botanique découverte", probability: 60,
         totalQuantity: 100, remainingQuantity: 34, estimatedUnitCost: 12 },
       { id: `${campaignId}-prize-2`, label: "Massage éclat visage — 30 minutes", probability: 30,
-        totalQuantity: 40, remainingQuantity: 0, estimatedUnitCost: 28 },
+        totalQuantity: 40, remainingQuantity: 0, estimatedUnitCost: 28, purchaseRequired: true },
       { id: `${campaignId}-prize-3`, label: "Conseil personnalisé en boutique", probability: 10,
         totalQuantity: null, remainingQuantity: null, estimatedUnitCost: 0 },
     ],

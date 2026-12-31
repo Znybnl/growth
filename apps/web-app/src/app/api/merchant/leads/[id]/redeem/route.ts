@@ -6,27 +6,30 @@ import { captureProductEvent, merchantDistinctId } from "@/lib/product-analytics
 import { assertTrustedMutationRequest, getRequestSecurityErrorStatus } from "@/lib/request-security";
 import { logSupportEvent } from "@/lib/support-log";
 import {
-  getMerchantLeads,
   invalidateMerchantCampaignOverview,
   redeemLeadPrize,
 } from "@/lib/store";
 
 export async function POST(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    assertTrustedMutationRequest(_request);
+    assertTrustedMutationRequest(request);
     const session = await requireAuthenticatedSession();
     const { id } = await params;
-    const leads = await getMerchantLeads(session.merchant.id);
-    const lead = leads.find((item) => item.id === id);
+    const body = request.body ? await request.json() as { purchaseConfirmed?: unknown } | null : null;
+    const updatedLead = await redeemLeadPrize({
+      leadId: id,
+      merchantId: session.merchant.id,
+      operatorUserId: session.user.id,
+      purchaseConfirmed: body?.purchaseConfirmed === true,
+    });
 
-    if (!lead) {
+    if (!updatedLead) {
       return NextResponse.json({ error: "Gain introuvable" }, { status: 404 });
     }
 
-    const updatedLead = await redeemLeadPrize(id);
     if (updatedLead.status === "redeemed") {
       after(async () => {
         await emitBrevoCampaignMilestone({

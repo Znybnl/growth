@@ -13,7 +13,7 @@ function load(relative,dependencies={}) {
   const testModule={exports:{}};
   vm.runInNewContext(ts.transpileModule(readFileSync(new URL(relative,import.meta.url),'utf8'),{
     compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
-  }).outputText,{module:testModule,exports:testModule.exports,process,Buffer,Date,Map,Set,Error,performance,crypto:globalThis.crypto,
+  }).outputText,{module:testModule,exports:testModule.exports,process,Buffer,Date,Map,Set,Error,URL,Headers,performance,crypto:globalThis.crypto,
     require:name=>name in dependencies?dependencies[name]:name.startsWith('@/')?{}:require(name)});
   return testModule.exports;
 }
@@ -79,6 +79,103 @@ test('export paginé : identifiant de jeu étranger refusé avant lecture des co
     '@/lib/supabase':{getSupabaseAdmin:()=>db,unwrapSupabaseResult:unwrap}});
   const result=await repo.getSupabaseMerchantLeads('m','foreign');
   assert.equal(result.length,0);assert.deepEqual(reads,['campaigns']);
+});
+test('#1121 les commandes Résultats visent un seul gain du site de session', async () => {
+  const calls = [];
+  const db = { rpc(name, args) {
+    assert.equal(name, 'mutate_merchant_lead_prize_1121');
+    calls.push(args);
+    return { async maybeSingle() {
+      const currentGain = args.p_lead_id === 'own' && args.p_merchant_id === 'site-a';
+      return { data: currentGain ? { id: 'own', campaign_id: 'c', status: 'claimed' } : null, error: null };
+    } };
+  } };
+  const { mutateMerchantLeadPrizeInSupabase } = load('./campaign-repository.ts', {
+    '@/lib/supabase': { getSupabaseAdmin: () => db },
+  });
+  const dependencies = {
+    'next/server': { NextResponse: response, after() {} },
+    '@/lib/auth': { requireAuthenticatedSession: async () => ({ merchant: { id: 'site-a' }, user: { id: 'operator' } }) },
+    '@/lib/request-security': load('./request-security.ts'),
+    '@/lib/store': {
+      redeemLeadPrize: input => mutateMerchantLeadPrizeInSupabase({ ...input, action: 'redeem' }),
+      resetLeadPrize: (leadId, merchantId) => mutateMerchantLeadPrizeInSupabase({ leadId, merchantId, action: 'reset' }),
+      invalidateMerchantCampaignOverview() {},
+    },
+    '@/lib/product-analytics': { captureProductEvent() {}, merchantDistinctId() {} },
+    '@/lib/support-log': { logSupportEvent() {} },
+  };
+  const { POST: redeem } = load('../app/api/merchant/leads/[id]/redeem/route.ts', dependencies);
+  const { POST: reset } = load('../app/api/merchant/leads/[id]/reset/route.ts', dependencies);
+  const { POST: legacyRedeem } = load('../app/api/public/redeem/route.ts', dependencies);
+  const params = id => ({ params: Promise.resolve({ id }) });
+  const request = (body, origin = 'https://example.test') => new Request('https://example.test/command', {
+    method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body),
+  });
+
+  assert.equal((await redeem(request({}, 'https://other.example.test'), params('own'))).status, 403);
+  assert.equal(calls.length, 0);
+  assert.equal((await redeem(request(undefined), params('own'))).status, 200);
+  assert.equal((await redeem(request({ purchaseConfirmed: true, merchantId: 'site-b' }), params('own'))).status, 200);
+  assert.equal((await legacyRedeem(request({ leadId: 'own', purchaseConfirmed: 'true' }))).status, 200);
+  assert.equal((await redeem(request({ purchaseConfirmed: true }), params('foreign'))).status, 404);
+  assert.equal((await legacyRedeem(request({ leadId: 'foreign', purchaseConfirmed: true }))).status, 404);
+  assert.equal((await reset(request(undefined), params('foreign'))).status, 404);
+  assert.equal((await reset(request(undefined), params('own'))).status, 200);
+  assert.deepEqual(calls.map(x => [x.p_lead_id, x.p_merchant_id, x.p_action, x.p_operator_user_id, x.p_purchase_confirmed]), [
+    ['own', 'site-a', 'redeem', 'operator', false],
+    ['own', 'site-a', 'redeem', 'operator', true],
+    ['own', 'site-a', 'redeem', 'operator', false],
+    ['foreign', 'site-a', 'redeem', 'operator', true],
+    ['foreign', 'site-a', 'redeem', 'operator', true],
+    ['foreign', 'site-a', 'reset', null, false],
+    ['own', 'site-a', 'reset', null, false],
+  ]);
+});
+
+test('#1121 la caisse et le retrait par PIN exigent une confirmation booléenne', async () => {
+  const purchaseConfirmations = [];
+  const dependencies = {
+    'next/server': { NextResponse: response },
+    '@/lib/auth': { requireAuthenticatedSession: async () => ({ merchant: { id: 'm' }, user: { id: 'operator', role: 'cashier' } }) },
+    '@/lib/merchant-access': load('./merchant-access.ts'),
+    '@/lib/request-security': load('./request-security.ts'),
+    '@/lib/public-security-store': { assertPersistentPublicRateLimit: async () => {} },
+    '@/lib/public-redemption-context': { toPublicRedemptionView: context => context },
+    '@/lib/store': {
+      getPublicRedemptionContext: async () => ({ status: 'available', leadId: 'own', merchantId: 'm' }),
+      verifyPublicRedemptionPin: async () => true,
+      redeemMerchantLeadPrizeFromCashier: async (input) => {
+        purchaseConfirmations.push(input.purchaseConfirmed);
+        return { status: 'available' };
+      },
+    },
+    '@/lib/product-analytics': { captureProductEvent() {}, merchantDistinctId() {} },
+    '@/lib/support-log': { logSupportEvent() {} },
+  };
+  const { POST: cashier } = load('../app/api/merchant/cashier/redeem/route.ts', dependencies);
+  const { POST: pinRedemption } = load('../app/api/public/redeem/[code]/route.ts', dependencies);
+  const request = purchaseConfirmed => new Request('https://example.test/command', {
+    method: 'POST', headers: { origin: 'https://example.test' },
+    body: JSON.stringify({ leadId: 'own', mode: 'redeem', pin: '1234', idempotencyKey: 'fixture', purchaseConfirmed }),
+  });
+  const params = { params: Promise.resolve({ code: 'fixture-code' }) };
+  for (const purchaseConfirmed of ['false', true]) {
+    assert.equal((await cashier(request(purchaseConfirmed))).status, 200);
+    assert.equal((await pinRedemption(request(purchaseConfirmed), params)).status, 200);
+  }
+  assert.deepEqual(purchaseConfirmations, [false, false, true, true]);
+});
+
+test('#1121 la caisse échoue sans écriture de secours si sa fonction SQL manque', async () => {
+  const { redeemSupabaseCashierLeadPrize } = load('./campaign-repository.ts', {
+    '@/lib/supabase': { getSupabaseAdmin: () => ({ rpc(name) {
+      assert.equal(name, 'redeem_cashier_lead_prize');
+      return { single: async () => ({ data: null, error: { message: 'schema cache unavailable' } }) };
+    } }) },
+  });
+  await assert.rejects(() => redeemSupabaseCashierLeadPrize({ leadId: 'gain', merchantId: 'site-a',
+    operatorUserId: 'operator', purchaseConfirmed: true, idempotencyKey: 'fixture' }), /schema cache unavailable/);
 });
 test('vrai handler stats transmet les opt-ins et la conversion du dashboard',async()=>{
   const dashboard=await repository().getSupabaseMerchantDashboard({id:'m',companyName:'Commerce fictif'});
