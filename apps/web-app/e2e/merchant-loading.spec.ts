@@ -14,6 +14,7 @@ const screens = [
     name: "Mes jeux",
     url: "/dev/campaign-list-proof?slow=1",
     heading: "Vos jeux",
+    mobileHeading: "Mes jeux",
     loading: "Chargement des jeux…",
     loaded: "Roue de bienvenue",
   },
@@ -37,7 +38,7 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
 
       const loading = page.getByRole("status").filter({ hasText: screen.loading });
       await expect(loading).toBeVisible();
-      await expect(page.getByRole("heading", { name: screen.heading, exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: viewport.width < 768 && "mobileHeading" in screen ? screen.mobileHeading : screen.heading, exact: true })).toBeVisible();
       await expect(page.getByText(screen.loaded, { exact: true })).toHaveCount(0);
       await assertNoPageOverflow(page);
       await page.screenshot({ path: info.outputPath("chargement.png"), animations: "disabled" });
