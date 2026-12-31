@@ -55,5 +55,9 @@ node_modules
 !apps/web-app/public/backgrounds/christmas-rose-wheel.png
 !apps/web-app/public/backgrounds/christmas-sage-poster.png
 !apps/web-app/public/backgrounds/christmas-sage-wheel.png
+# Keep the npm workspace manifest without packaging internal documentation.
 docs
+!/docs/
+/docs/*
+!/docs/package.json
 supabase
