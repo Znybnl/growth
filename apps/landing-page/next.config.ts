@@ -7,14 +7,6 @@ const nextConfig: NextConfig = {
     // 178 CSS px × 1.75 DPR needs 312px, not the default next step of 384px.
     imageSizes: [32, 48, 64, 96, 128, 256, 320, 384],
   },
-  turbopack: {
-    // Recharts imports this subpath through victory-vendor. Keep the same
-    // resolver as the web application for clean Vercel builds.
-    resolveAlias: {
-      "victory-vendor/d3-shape": "d3-shape",
-      "d3-shape": "d3-shape/src/index.js",
-    },
-  },
   async redirects() {
     return [
       {

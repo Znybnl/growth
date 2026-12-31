@@ -24,7 +24,9 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600
   });
   await page.goto("/dev/loyalty-statistics"); await expect(page.getByText("Clients actifs", { exact: true }).first()).toBeVisible(); await expect(page.getByText("18", { exact: true }).first()).toBeVisible();
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-  await expect(page.locator(".recharts-wrapper svg").first()).toBeVisible({ timeout: 15_000 });
+  const series = page.locator(".recharts-wrapper path.recharts-line-curve[d^='M']");
+  await expect(series).toHaveCount(4, { timeout: 15_000 });
+  await expect(series.first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Statistiques de fidélité", exact: true }).locator("xpath=ancestor::header").locator(".okado-page-header__icon")).toHaveCount(0);
   const program = page.getByRole("combobox", { name: "Programme" });
   await expect(program.locator("option")).toHaveText(["Tous les programmes", "Un café offert", "Un thé offert (inactif)"]);
@@ -45,6 +47,7 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1280, height: 600
   await page.getByRole("combobox", { name: "Établissement" }).selectOption("site-a"); await page.getByRole("button", { name: "Appliquer" }).click();
   await expect(page.getByText("Non disponible pour cet établissement.").first()).toBeVisible();
   await expect(page.getByText("Non disponible pour cet établissement.")).toHaveCount(4);
+  await expect(series).toHaveCount(3);
   if (viewport.width === 1280) await captureVisualAt1280(page, info, "etablissement", viewport.height);
   if (viewport.width === 1280 && viewport.height === 720) {
    await page.getByRole("combobox", { name: "Période" }).selectOption("custom");
