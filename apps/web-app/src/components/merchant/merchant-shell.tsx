@@ -97,6 +97,28 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
   const accountInitials = `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase() || "OK";
 
   useEffect(() => {
+    // The browser may restore a previous document or a Next page segment on
+    // Back/Forward. Revalidate private Contacts before that snapshot is shown.
+    const onContacts = () => /^\/contacts(?:\/|$)/.test(window.location.pathname);
+    const conceal = () => { if (mainRef.current) mainRef.current.style.visibility = "hidden"; };
+    const refresh = () => {
+      if (!onContacts()) return;
+      conceal();
+      window.location.reload();
+    };
+    const hide = (event: PageTransitionEvent) => { if (event.persisted && onContacts()) conceal(); };
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) refresh(); };
+    window.addEventListener("popstate", refresh);
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      window.removeEventListener("popstate", refresh);
+      window.removeEventListener("pagehide", hide);
+      window.removeEventListener("pageshow", restore);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!menuOpen) return;
 
     const trigger = menuButtonRef.current;

@@ -1,6 +1,7 @@
 import "server-only";
 
-import { getAuthenticatedSession } from "@/lib/auth";
+import { cache } from "react";
+import { getAuthenticatedSession, type AuthenticatedMerchantRequest } from "@/lib/auth";
 import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
 import { authorizeCustomerScopeSnapshot } from "@/lib/customer-scope-context";
 import type { ContactsCapability } from "@/lib/customer-scope-policy";
@@ -9,24 +10,35 @@ import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 import { getVerifiedTeamMerchantUserId } from "@/lib/team-identity-server";
 
 type ScopeContext = { workspaceId: string; locationId: string; scopeId: string; userId: string };
+type ReadOrManage = Extract<ContactsCapability, "contacts_read" | "contacts_manage">;
 
 /** Resolve selectors only from the verified session and authoritative database rows.
  * No result or permission is cached across requests. Fail closed on partial reads.
  */
 export async function resolveContactsContext(capability: ContactsCapability): Promise<ScopeContext | null> {
   if (capability !== "contacts_read" && capability !== "contacts_manage") return null;
+  return (await getContactsAccess())?.[capability] ?? null;
+}
+
+// React's cache is render-scoped. Route handlers pass the verified session
+// and reuse the result explicitly, before every read or mutation.
+export const getContactsAccess = cache(async function (
+  request?: AuthenticatedMerchantRequest,
+): Promise<Record<ReadOrManage, ScopeContext | null> | null> {
   try {
-    const session = await getAuthenticatedSession();
+    const session = request?.session ?? await getAuthenticatedSession();
     const workspaceId = session?.workspace?.id;
     const locationId = session?.activeLocationId;
     const userId = session?.user.id;
     if (!workspaceId || !locationId || !userId || !contactsSiteEnabled(locationId)) return null;
     // The legacy session resolver can fall back to an email match. CRM must
     // instead require an explicit, server-managed Auth-to-merchant link.
-    const auth = await (await createAppRouterSupabaseServerClient()).auth.getUser();
-    if (auth.error || !auth.data.user) return null;
-    const linkedUserId = auth.data.user.app_metadata?.merchant_user_id ??
-      (process.env.OKADO_TEAMS_ENABLED === "true" ? await getVerifiedTeamMerchantUserId(auth.data.user) : null);
+    const verified = request ? { data: { user: request.user }, error: null }
+      : await (await createAppRouterSupabaseServerClient()).auth.getUser();
+    const auth = verified.data.user;
+    if (verified.error || !auth) return null;
+    const linkedUserId = auth.app_metadata?.merchant_user_id ??
+      (process.env.OKADO_TEAMS_ENABLED === "true" ? await getVerifiedTeamMerchantUserId(auth) : null);
     if (linkedUserId !== userId) return null;
     const db = getSupabaseAdmin();
     const now = new Date().toISOString();
@@ -53,8 +65,8 @@ export async function resolveContactsContext(capability: ContactsCapability): Pr
     const authorizedLocationIds = members.data.map(row => row.merchant_id as string);
     const scopeLocationIds = locations.data.map(row => row.location_id as string);
     if (isContactsPilot() && scopeLocationIds.some(id => id !== locationId)) return null;
-    const context = { workspaceId, locationId, scopeId, capability };
-    const allowed = authorizeCustomerScopeSnapshot(context, {
+    const context = { workspaceId, locationId, scopeId, userId };
+    const snapshot = {
       evidence: {
         userId,
         membership: { userId: membership.data.merchant_user_id, workspaceId: membership.data.workspace_id, role: membership.data.role, status: membership.data.status },
@@ -65,9 +77,11 @@ export async function resolveContactsContext(capability: ContactsCapability): Pr
       authorizedLocationIds,
       scopeLocationsComplete: locations.count !== null && locations.count === locations.data.length,
       authorizedLocationsComplete: members.count !== null && members.count === members.data.length,
-    }, true);
-    return allowed ? { workspaceId, locationId, scopeId, userId } : null;
+    };
+    const allows = (capability: ContactsCapability) =>
+      authorizeCustomerScopeSnapshot({ ...context, capability }, snapshot, true) ? context : null;
+    return { contacts_read: allows("contacts_read"), contacts_manage: allows("contacts_manage") };
   } catch {
     return null;
   }
-}
+});

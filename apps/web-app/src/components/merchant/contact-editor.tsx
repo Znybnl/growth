@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent } from "react";
 import { Pencil, UserRoundPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -35,6 +35,7 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
   const formRef = useRef<HTMLFormElement>(null);
   const discardPrompt = useRef<HTMLDivElement>(null);
   const pendingRef = useRef(false);
+  const savedRef = useRef(false);
   const requestId = useRef("");
   const titleId = useId();
   const errorId = useId();
@@ -42,7 +43,9 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
     ? {email:target.email,firstName:target.firstName,lastName:target.lastName}
     : prefillEmail ? {...empty,email:prefillEmail} : empty;
   const [values, setValues] = useState<ContactEditorValues>(initial);
-  const [pending, setPending] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [navigating, startNavigation] = useTransition();
+  const pending = saving || navigating;
   const [confirmSplit, setConfirmSplit] = useState(false);
   const [failure, setFailure] = useState<Failure>({});
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -57,6 +60,12 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
   useEffect(()=>{
     if (confirmDiscard) discardPrompt.current?.querySelector("button")?.focus();
   },[confirmDiscard]);
+  useEffect(() => {
+    if (pending || !savedRef.current) return;
+    savedRef.current = false;
+    pendingRef.current = false;
+    dialog.current?.close();
+  }, [pending]);
 
   function open() {
     setValues(initial);
@@ -101,7 +110,7 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
     }
 
     pendingRef.current = true;
-    setPending(true);
+    setSaving(true);
     setFailure({});
     try {
       const body = new URLSearchParams({
@@ -115,17 +124,20 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
       const location = safeDetailHref(result.href, basePath);
       const href = location && returnParams ? `${location}${location.includes("?")?"&":"?"}${returnParams}` : location;
       if (response.ok && href) {
-        dialog.current?.close();
-        if (href === `${window.location.pathname}${window.location.search}`) router.refresh();
-        else router.push(href);
+        savedRef.current = true;
+        startNavigation(() => {
+          if (href === `${window.location.pathname}${window.location.search}`) router.refresh();
+          else if (target) router.replace(href, { scroll: false });
+          else router.push(href);
+        });
       } else {
         reject(result.code && result.code in errors ? result.code : "unavailable", result.field, href ?? undefined);
       }
     } catch {
       reject("unavailable");
     } finally {
-      pendingRef.current = false;
-      setPending(false);
+      if (!savedRef.current) pendingRef.current = false;
+      setSaving(false);
     }
   }
 
@@ -163,8 +175,8 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
             {field("firstName", "Prénom", 80, "given-name")}
             {field("lastName", "Nom", 80, "family-name")}
           </div>
-          <p className="rounded-xl bg-purple-haze/60 p-4 text-sm text-ash">{split
-            ? "Le changement d’adresse sépare les coordonnées manuelles du groupe actuel. Les participations et les cartes restent liées à leurs sources."
+          <p className="rounded-xl bg-purple-haze/60 p-4 text-sm text-ash">{changedAddress
+            ? `${split ? "Le changement d’adresse sépare les coordonnées manuelles du groupe actuel. " : ""}La nouvelle adresse remplace uniquement l’adresse de la fiche manuelle. Les participations, les gains et la carte de fidélité restent liés à leurs sources. Les choix marketing de l’ancienne adresse ne sont pas transférés.`
             : "Cet enregistrement ne crée aucune inscription marketing."}</p>
           {changedAddress && <label className="flex items-start gap-3 text-sm">
             <input name="confirmSplit" type="checkbox" className="mt-1 size-4 accent-primary" checked={confirmSplit} disabled={pending}
@@ -188,7 +200,7 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
         </div>
         <footer className="flex justify-end gap-2 border-t border-fog px-5 py-4 sm:px-6">
           <Button type="button" onClick={close} disabled={pending}>Annuler</Button>
-          <Button type="submit" variant="primary" disabled={pending}>{pending ? "Enregistrement…" : target ? "Enregistrer" : "Créer le contact"}</Button>
+          <Button type="submit" variant="primary" disabled={pending}>{navigating ? "Ouverture de la fiche…" : saving ? "Enregistrement…" : target ? "Enregistrer" : "Créer le contact"}</Button>
         </footer>
       </form>
     </dialog>

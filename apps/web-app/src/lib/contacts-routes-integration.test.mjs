@@ -66,7 +66,8 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     }};
     const policy = load('./customer-scope-policy.ts',{},env);
     const scopePolicy = load('./customer-scope-context.ts',{'@/lib/customer-scope-policy':policy},env);
-    const auth = {getAuthenticatedSession:async()=>({workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'user-a'}})};
+    const auth = {getAuthenticatedSession:async()=>({workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'user-a'}}),
+      getAuthenticatedMerchantRequest:async()=>({session:await auth.getAuthenticatedSession(),user:{app_metadata:{merchant_user_id:state.verified?'user-a':'other'}}})};
     const scopeServer = load('./customer-scope-server.ts',{'@/lib/auth':auth,'@/lib/customer-scope-context':scopePolicy,'@/lib/supabase':{getSupabaseAdmin:()=>admin},'@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>state.teamLinked?'user-a':null},'@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:state.verified?{merchant_user_id:'user-a'}:state.teamLinked?{}:{merchant_user_id:'other'}}}})}})}},env);
     const repo = load('./contacts-repository.ts',{'@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
     const wakeCallbacks=[],woken=[];
@@ -130,13 +131,14 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     const navigation = {notFound:()=>{throw new Error('NOT_FOUND');}};
     const historyServer = load('./contacts-history-server.ts',{'@/lib/auth':auth,
       '@/lib/contacts-recovery-rpc':{createContactsRecoveryRpc:async()=>admin.rpc.bind(admin)}},env);
-    const pageDeps = {'next/navigation':navigation,'@/lib/auth':auth,'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-repository':repo,'@/lib/customer-scope-server':scopeServer,'@/lib/contacts-history-server':historyServer,'@/lib/contacts-private-state-server':{readContactsSearch:async()=>'',makeContactsAnchors:async values=>values,readContactsAnchor:async()=>null}};
+    const pageDeps = {'next/navigation':navigation,'@/lib/auth':auth,'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-repository':repo,'@/lib/customer-scope-server':scopeServer,'@/lib/contacts-history-server':historyServer,'@/lib/contacts-private-state-server':{readContactsSearch:async()=>'',makeContactsAnchors:async values=>values,readContactsAnchor:async()=>null},
+      '@/lib/server-performance':{measureServerStage:(_stage,work)=>work()}};
     const listPage = load('../app/(merchant)/contacts/page.tsx',pageDeps,env);
     const detailPage = load('../app/(merchant)/contacts/[id]/page.tsx',pageDeps,env);
     const newPage = load('../app/(merchant)/contacts/new/page.tsx',pageDeps,env);
     const layout = load('../app/(merchant)/layout.tsx',{
       'next/navigation':navigation,
-      '@/lib/auth':{requireAuthenticatedSession:async()=>({user:{id:'user-a',email:'merchant@example.test'},merchant:{id:'site-a',onboardingCompleted:true},workspace:{id:state.workspace},activeLocationId:state.location,switchableLocations:[]})},
+      '@/lib/auth':{...auth,requireAuthenticatedSession:async()=>({user:{id:'user-a',email:'merchant@example.test'},merchant:{id:'site-a',onboardingCompleted:true},workspace:{id:state.workspace},activeLocationId:state.location,switchableLocations:[]})},
       '@/lib/customer-scope-server':scopeServer,
       '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>null},
       '@/lib/merchant-alerts-repository':{getMerchantOperationalAlerts:async()=>null},

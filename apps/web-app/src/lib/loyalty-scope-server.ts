@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { getAuthenticatedSession } from "@/lib/auth";
+import { getAuthenticatedSession, type AuthenticatedMerchantRequest } from "@/lib/auth";
 import { isCustomerAccessAllowed } from "@/lib/customer-scope-policy";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
@@ -13,21 +13,22 @@ type LoyaltyCapability = "loyalty_configure" | "loyalty_card_read" | "loyalty_st
 /** Resolve selectors only from the verified session and authoritative database rows.
  * No result or permission is cached across requests. Fail closed on partial reads.
  */
-export function resolveLoyaltyContext(capability: LoyaltyCapability = "loyalty_configure"): Promise<ScopeContext | null> {
-  return resolveForRequest(capability);
+export function resolveLoyaltyContext(capability: LoyaltyCapability = "loyalty_configure", request?: AuthenticatedMerchantRequest): Promise<ScopeContext | null> {
+  return resolveForRequest(capability, request);
 }
 
-const resolveForRequest = cache(async function (capability: LoyaltyCapability): Promise<ScopeContext | null> {
+const resolveForRequest = cache(async function (capability: LoyaltyCapability, request?: AuthenticatedMerchantRequest): Promise<ScopeContext | null> {
   if (process.env.OKADO_LOYALTY_ENABLED !== "true" || (capability === "statistics_aggregate_read" && process.env.OKADO_CUSTOMER_STATISTICS_ENABLED !== "true")) return null;
   try {
-    const session = await getAuthenticatedSession();
+    const session = request?.session ?? await getAuthenticatedSession();
     const workspaceId = session?.workspace?.id;
     const locationId = session?.activeLocationId;
     const userId = session?.user.id;
     if (!workspaceId || !locationId || !userId) return null;
     // The legacy session resolver can fall back to an email match. CRM must
     // instead require an explicit, server-managed Auth-to-merchant link.
-    const auth = await (await createAppRouterSupabaseServerClient()).auth.getUser();
+    const auth = request ? { error: null, data: { user: request.user } }
+      : await (await createAppRouterSupabaseServerClient()).auth.getUser();
     if (auth.error || !auth.data.user) return null;
     const linkedUserId = auth.data.user.app_metadata?.merchant_user_id ??
       (process.env.OKADO_TEAMS_ENABLED === "true" ? await getVerifiedTeamMerchantUserId(auth.data.user) : null);

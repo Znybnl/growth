@@ -1,5 +1,5 @@
 import "server-only";
-import { getAuthenticatedSession } from "@/lib/auth";
+import { getAuthenticatedSession, type AuthenticatedMerchantRequest } from "@/lib/auth";
 import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
 import { resolveContactsContext } from "@/lib/customer-scope-server";
 import { getSupabaseAdmin } from "@/lib/supabase";
@@ -19,7 +19,13 @@ export type HistoryEvent = { id: string; kind: "legacy" | "crm" | "consent" | "e
 export type HistoryResult = { authorized: boolean; crmIncomplete: boolean; historicalIncomplete: boolean; loyaltyIncomplete?: boolean; loyaltyAvailable?: boolean; total: number; uniqueAddresses: number; sources: number; participations: number; rows: HistoryRow[]; history: HistoryEvent[]; historyTotal: number; partial?: boolean; crmAvailable?: boolean; manualAnchors?: string[]; detailFilters?: boolean; independentOnly?: boolean };
 
 /** Experimental private reader for the unified Contacts route. */
-export async function readHistoricalContacts(query: HistoryQuery, options: {forExport?:boolean} = {}): Promise<HistoryResult | null> {
+type ContactsReadOptions = {
+  forExport?: boolean;
+  measure?: <T>(stage: "contacts.loyalty-access" | "contacts.rpc", work: () => Promise<T>) => Promise<T>;
+  verified?: { request: AuthenticatedMerchantRequest; pilotRead: ReturnType<typeof resolveContactsContext> | Awaited<ReturnType<typeof resolveContactsContext>> };
+};
+
+export async function readHistoricalContacts(query: HistoryQuery, options: ContactsReadOptions = {}): Promise<HistoryResult | null> {
   const pilot = isContactsPilot();
   if (typeof query.q !== "string" || query.q.length > 100 || (query.anchor != null && (typeof query.anchor !== "string" || query.anchor.length > 200 || /[\u0000-\u001f\u007f]/u.test(query.anchor))) || !Number.isInteger(query.page) || query.page < 1 || query.page > 99999 || !Number.isInteger(query.perPage) || query.perPage < 1 || query.perPage > (options.forExport ? 1001 : 100)) return null;
   const source=query.source ?? "all", marketing=query.marketing ?? "all", sort=query.sort ?? "recent";
@@ -27,7 +33,7 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   const loyaltyEnabled=process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" &&
     process.env.OKADO_LOYALTY_ENABLED === "true" && process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true";
   if (!pilot && source === "loyalty" && !loyaltyEnabled) return null;
-  const session = await getAuthenticatedSession();
+  const session = options.verified?.request.session ?? await getAuthenticatedSession();
   if (options.forExport) {
     if (!session || !["owner","admin"].includes(session.user.role ?? "")) return null;
     try { assertMerchantBillingAccess(session.merchant,"csv_export"); } catch { return null; }
@@ -35,7 +41,8 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   const workspaceId = session?.workspace?.id, locationId = session?.activeLocationId, userId = session?.user.id;
   if (!workspaceId || !locationId || !userId || !contactsSiteEnabled(locationId)) return null;
   if (pilot && options.forExport) throw new Error("Export Contacts indisponible pendant la recette.");
-  const auth = await (await createAppRouterSupabaseServerClient()).auth.getUser();
+  const auth = options.verified ? { error: null, data: { user: options.verified.request.user } }
+    : await (await createAppRouterSupabaseServerClient()).auth.getUser();
   if (auth.error || !auth.data.user) return null;
   const linkedId = auth.data.user.app_metadata?.merchant_user_id ??
     (process.env.OKADO_TEAMS_ENABLED === "true" ? await getVerifiedTeamMerchantUserId(auth.data.user) : null);
@@ -46,8 +53,12 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   const legacyEmail = typeof auth.data.user.email === "string" && typeof session?.user.email === "string" &&
     auth.data.user.email.trim().toLowerCase() === session.user.email.trim().toLowerCase();
   if (!crmVerified && (linkedId != null || !legacyEmail)) return null;
-  const loyaltyContext=loyaltyEnabled && crmVerified && source!=="import"
-    ? await resolveLoyaltyContext("loyalty_card_read") : null;
+  if (pilot && !crmVerified) return null;
+  const measure: NonNullable<ContactsReadOptions["measure"]> = options.measure ?? ((_stage, work) => work());
+  const [pilotScope, loyaltyContext] = await Promise.all([
+    pilot ? options.verified ? options.verified.pilotRead : resolveContactsContext("contacts_read") : null,
+    loyaltyEnabled && crmVerified && source !== "import" ? measure("contacts.loyalty-access", () => resolveLoyaltyContext("loyalty_card_read", options.verified?.request)) : null,
+  ]);
   const loyaltyScope=loyaltyContext?.userId===userId && loyaltyContext.locationId===locationId &&
     loyaltyContext.workspaceId===workspaceId ? loyaltyContext.scopeId : null;
   if (!pilot && source==="loyalty" && !loyaltyScope) return null;
@@ -59,15 +70,16 @@ export async function readHistoricalContacts(query: HistoryQuery, options: {forE
   // The projected path is opt-in and its database readiness function is
   // hard-closed until an independently verified production adapter exists.
   // Details and unsupported filters keep their existing reader.
-  const pilotScope = pilot ? await resolveContactsContext("contacts_read") : null;
   if (pilot && (!pilotScope || !crmVerified || pilotScope.userId !== userId ||
       pilotScope.workspaceId !== workspaceId || pilotScope.locationId !== locationId)) return null;
 
-  const rpc = pilotScope
+  const queryDatabase = pilotScope
     ? async (_name: string, values: Record<string, unknown>) => getSupabaseAdmin().rpc("contacts_pilot_1098", {
       p_operation: query.anchor ? "detail" : "list", p_scope: pilotScope.scopeId, p_args: values,
     })
     : await createContactsRecoveryRpc();
+  const rpc = (name: Parameters<typeof queryDatabase>[0], values: Record<string, unknown>) =>
+    measure("contacts.rpc", async () => queryDatabase(name, values));
   let projected:HistoryResult | null = null;
   if (process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && !query.anchor) {
     const baseArgs = {
