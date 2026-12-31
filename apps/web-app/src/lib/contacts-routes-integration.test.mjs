@@ -18,6 +18,46 @@ function load(path, dependencies, env) {
 }
 const migration = path => readFileSync(new URL(`../../../../supabase/migrations/${path}`, import.meta.url), 'utf8');
 
+test('Contacts : le marchand peut corriger le nom et le serveur verrouille l’adresse', async () => {
+  const ids = { request: '00000000-0000-4000-8000-000000000101', contact: '00000000-0000-4000-8000-000000000102', point: '00000000-0000-4000-8000-000000000103' };
+  const env = { OKADO_CONTACTS_PROJECTED_READ_ENABLED: 'true' };
+  const address = 'original@example.test';
+  for (const pilot of [false, true]) {
+    const route = load('../app/(merchant)/contacts/create/route.ts', {
+      '@/lib/contacts-manual-b2': load('./contacts-manual-b2.ts', {}, env),
+      '@/lib/contacts-pilot-server': { isContactsPilot: () => pilot },
+      '@/lib/customer-scope-server': { resolveContactsContext: async () => ({userId:'user-a',workspaceId:'wa',locationId:'site-a',scopeId:'scope-a'}) },
+      '@/lib/contacts-private-state-server': {
+        readContactsAnchor: async () => `crm:${ids.contact}:${ids.point}`,
+        makeContactsAnchors: async () => ['fiche-opaque'],
+      },
+      '@/lib/supabase': { getSupabaseAdmin: () => ({ rpc: async (name, params) => {
+        assert.equal(name, pilot ? 'contacts_pilot_1098' : 'contacts_manual_save_b2');
+        if (pilot) assert.equal(params.p_operation, 'save');
+        const args = pilot ? params.p_args : params;
+        assert.equal(args.p_confirm_split, false);
+        assert.equal(args.p_contact, ids.contact);
+        assert.equal(args.p_point, ids.point);
+        assert.equal(args.p_first_name, 'Jeanne');
+        const data = args.p_email === address ? { code:'saved',contact:ids.contact,point:ids.point } : { code:'split' };
+        return { data, error:null };
+      } }) },
+    }, env);
+    async function update(email, extras) {
+      const body = new URLSearchParams({email,firstName:'Jeanne',requestId:ids.request,target:'fiche-opaque',revision:'1',...extras}).toString();
+      const request = new Request('https://app.example.test/contacts/create', {
+        method:'POST', body, headers:{origin:'https://app.example.test',accept:'application/json','content-type':'application/x-www-form-urlencoded','content-length':String(body.length)},
+      });
+      return route.POST(request);
+    }
+    const blocked = await update('another@example.test', {confirmSplit:'yes'});
+    assert.equal(blocked.status, 409);
+    assert.deepEqual(await blocked.json(), {code:'split'});
+    const saved = await update(address);
+    assert.equal(saved.status, 200);
+  }
+});
+
 test('export CRM : origine Fidélité non révélée avant preuve de droits',async()=>{
   const repo={listContacts:async()=>({total:1,rows:[{email:'fiction@example.test',source:'loyalty',marketing:'unknown',createdAt:'2026-01-01'}]})};
   const route=load('../app/(merchant)/contacts/export/route.ts',{'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-export.mjs':{CONTACTS_EXPORT_MAX_ROWS,serializeContactsCsv},'@/lib/contacts-repository':repo},{});

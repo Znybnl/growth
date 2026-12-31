@@ -83,10 +83,9 @@ async function renderContactDetail({ params, searchParams }: DetailProps) {
     }
     const manualAnchors = data.manualAnchors ?? data.history.filter(event => event.kind === "crm" && event.source === "manual").map(event => event.id);
     const manualAnchor = anchor.startsWith("crm:") ? anchor : manualAnchors.length === 1 ? manualAnchors[0] : null;
-    const mixed=data.rows[0].sources>1 || data.rows[0].sourceTypes.includes("loyalty");
     const manage = manualAnchor || data.rows[0].sourceTypes.includes("game")
       ? (await getContactsAccess(viewer))?.contacts_manage ?? null : null;
-    const editor = manualAnchor && manage ? await readManualEditor(manualAnchor,mixed,manage).catch(() => null) : null;
+    const editor = manualAnchor && manage ? await readManualEditor(manualAnchor,manage).catch(() => null) : null;
     const returnToList = new URLSearchParams(returnParams);
     if (returnToList.has("page")) { returnToList.set("back_page",returnToList.get("page")!);returnToList.delete("page"); }
     if (returnRow) returnToList.set("back_row",returnRow);
