@@ -14,12 +14,28 @@ for (const [width, height] of [[1280, 720], [1280, 600], [768, 900], [390, 844]]
     const preview = page.getByRole("region", { name: "Prévisualisation du programme" });
     const registration = page.getByRole("region", { name: "Partager la carte de fidélité" });
     const card = preview.getByRole("group", { name: "Carte de fidélité", exact: true });
-    const { width: cardWidth, height: cardHeight } = await card.evaluate(node => {
-      const { width, height } = node.getBoundingClientRect();
-      return { width, height };
-    });
-    expect(cardWidth).toBeLessThanOrEqual(500);
-    expect(cardHeight).toBeCloseTo(cardWidth * 266 / 500, 0);
+    for (const threshold of [3, 5, 10, 20]) {
+      await page.getByLabel("Tampons nécessaires", { exact: true }).fill(String(threshold));
+      await expect(card.getByText(`Après ${threshold} tampons`)).toBeVisible();
+      const bounds = await card.evaluate(node => {
+        const card = node.getBoundingClientRect();
+        const area = node.closest("[data-loyalty-preview-area]")!.getBoundingClientRect();
+        return {
+          width: card.width,
+          height: card.height,
+          centerX: card.left + card.width / 2 - area.left - area.width / 2,
+          centerY: card.top + card.height / 2 - area.top - area.height / 2,
+          overflow: node.scrollHeight - node.clientHeight,
+        };
+      });
+      expect(bounds.width).toBeLessThanOrEqual(500);
+      expect(bounds.height).toBeCloseTo(bounds.width * 266 / 500, 0);
+      expect(bounds.centerX).toBeCloseTo(0, 0);
+      expect(bounds.centerY).toBeCloseTo(0, 0);
+      expect(bounds.overflow).toBeLessThanOrEqual(1);
+    }
+    await page.getByLabel("Tampons nécessaires", { exact: true }).fill("5");
+    await preview.scrollIntoViewIfNeeded();
     const previewBox = (await preview.boundingBox())!;
     const registrationBox = (await registration.boundingBox())!;
     if (width >= 1024) {
@@ -116,3 +132,40 @@ for (const [route, name] of [
     await assertNoPageOverflow(page);
   });
 }
+
+
+test("la confirmation de copie se réarme sans déplacer le bloc et les erreurs restent visibles", async ({ page, context, baseURL }, info) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  await page.route("**/api/**", route => route.fulfill({ json: {} }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/dev/loyalty-activation?active=1");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await page.evaluate(() => {
+    Object.defineProperty(navigator.clipboard, "writeText", { configurable: true, value: () => Promise.resolve() });
+  });
+  const button = page.getByRole("button", { name: "Copier le lien" });
+  const region = page.getByRole("region", { name: "Partager la carte de fidélité" });
+  await button.scrollIntoViewIfNeeded();
+  await expect(region.getByRole("img")).toBeVisible();
+  const previous = await region.boundingBox();
+  await page.clock.install();
+  await button.click();
+  const copied = region.getByRole("status");
+  await expect(copied).toHaveText("Lien copié.");
+  await page.screenshot({ path: info.outputPath("lien-copie-mobile.png"), animations: "disabled" });
+  expect((await region.boundingBox())?.height).toBe(previous?.height);
+  await page.clock.fastForward(2000);
+  await button.click();
+  await page.clock.fastForward(1200);
+  await expect(copied).toHaveText("Lien copié.");
+  await page.clock.fastForward(1900);
+  await expect(copied).toBeEmpty();
+  expect((await region.boundingBox())?.height).toBe(previous?.height);
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator.clipboard, "writeText", { value: () => Promise.reject(new Error("Synthetic denial")) });
+  });
+  await button.click();
+  await page.clock.fastForward(4000);
+  await expect(region.getByRole("alert")).toContainText("Copie impossible");
+});

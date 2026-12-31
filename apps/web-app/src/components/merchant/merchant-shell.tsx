@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { CashierPolicyLink, loyaltyCashierPath } from "./cashier-policy-link";
 import { usePathname, useRouter } from "next/navigation";
 import { BarChart3, CircleAlert, CircleCheck, CircleDollarSign, CircleHelp, Clock3, Cookie, Gamepad2, Gift, LayoutDashboard, MailWarning, PackageX, Plus, Star, TriangleAlert, UserRound, UsersRound, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -269,15 +269,15 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
           </div>
 
           <Button asChild variant="primary" className="okado-sidebar-cta">
-            <Link href="/campaigns/new/guided" prefetch={false} onClick={() => setMenuOpen(false)}>
+            <CashierPolicyLink href="/campaigns/new/guided" prefetch={false} onClick={() => setMenuOpen(false)}>
               <Plus size={17} aria-hidden="true" />
               Créer un jeu
-            </Link>
+            </CashierPolicyLink>
           </Button>
 
           <nav aria-label="Navigation marchand" className="mt-1.5 space-y-0.5">
             {[...navItems.slice(0, 3), ...(contactsVisible ? [{ href: "/contacts", label: "Contacts", icon: UsersRound }] : []), ...(loyaltyVisible ? [{ href: "/loyalty", label: "Fidélité", icon: Gift }] : []), ...(loyaltyStatisticsVisible ? [{ href: "/loyalty/statistics", label: "Statistiques fidélité", icon: BarChart3 }] : []), ...navItems.slice(3), ...(teamVisible ? [{ href: "/team", label: "Équipe", icon: UsersRound }] : [])].map(({ href, label, icon: Icon }) => (
-              <Link
+              <CashierPolicyLink
                 key={href}
                 href={href === "/contacts" ? contactsPath + (isolated && syntheticContactsNavigation ? "?live=1" : "") : href === "/campaigns" && campaignsVersion ? `/campaigns?updated=${campaignsVersion}` : href}
                 prefetch={prefetchedNavRoutes.has(href)}
@@ -303,7 +303,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
               >
                 <Icon size={16} aria-hidden="true" />
                 <span>{label}</span>
-              </Link>
+              </CashierPolicyLink>
             ))}
           </nav>
 
@@ -331,23 +331,23 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
               <section aria-label="Alertes" className="okado-sidebar-alerts">
                 <p>Alertes</p>
                 {merchantAlerts.exhaustedStockCount > 0 && (
-                  <Link href="/data" className="okado-sidebar-alert" data-tone="danger"
+                  <CashierPolicyLink href="/data" className="okado-sidebar-alert" data-tone="danger"
                     aria-label={`${merchantAlerts.exhaustedStockCount} ${merchantAlerts.exhaustedStockCount === 1 ? "lot épuisé" : "lots épuisés"}`}
                     onClick={() => setMenuOpen(false)}>
                     <AlertContents icon={PackageX} count={merchantAlerts.exhaustedStockCount}>
                       {merchantAlerts.exhaustedStockCount === 1 ? "Lot épuisé" : "Lots épuisés"}
                     </AlertContents>
-                  </Link>
+                  </CashierPolicyLink>
                 )}
                 {merchantAlerts.lowStockCount > 0 && (
-                  <Link href="/data" className="okado-sidebar-alert" data-tone="warning"
+                  <CashierPolicyLink href="/data" className="okado-sidebar-alert" data-tone="warning"
                     aria-label={`Stock faible sur ${merchantAlerts.lowStockCount} lot${merchantAlerts.lowStockCount === 1 ? "" : "s"}`}
                     onClick={() => setMenuOpen(false)}>
                     <AlertContents icon={TriangleAlert} count={merchantAlerts.lowStockCount}>Stock faible</AlertContents>
-                  </Link>
+                  </CashierPolicyLink>
                 )}
                 {merchantAlerts.emailCount > 0 ? (
-                  <Link
+                  <CashierPolicyLink
                     href={
                       merchantAlerts.emailCampaignId
                         ? `/data?campaign=${encodeURIComponent(merchantAlerts.emailCampaignId)}&emailStatus=attention`
@@ -372,13 +372,16 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
                         } catch { /* A failed acknowledgement leaves the alert visible. */ }
                         window.dispatchEvent(new CustomEvent("merchant-alerts-refresh"));
                       }
-                      if (!modified) router.push(destination);
+                      if (!modified) {
+                        if (pathname === loyaltyCashierPath) window.location.assign(destination);
+                        else router.push(destination);
+                      }
                     }}
                   >
                     <AlertContents icon={MailWarning} count={failedRewardEmails}>
                       {failedRewardEmails === 1 ? "E-mail" : "E-mails"} de gain à vérifier
                     </AlertContents>
-                  </Link>
+                  </CashierPolicyLink>
                 ) : null}
               </section>
             )}
@@ -391,13 +394,13 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
               </p>
               <nav aria-label="Administration plateforme" className="space-y-0.5">
                 {adminNavItems.map(({ href, label, icon: Icon }) => (
-                  <Link key={href} href={href} prefetch={false}
+                  <CashierPolicyLink key={href} href={href} prefetch={false}
                     aria-current={isActive(href) ? (pathname === href ? "page" : "location") : undefined}
                     className="okado-sidebar-link"
                     onClick={() => setMenuOpen(false)}>
                     <Icon size={16} aria-hidden="true" />
                     <span>{label}</span>
-                  </Link>
+                  </CashierPolicyLink>
                 ))}
               </nav>
             </div>
@@ -419,13 +422,13 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
               )}
               <p className="min-w-0 truncate text-[13px] font-medium" title={accountDisplayName}>{accountDisplayName}</p>
             </div>
-            <Link href="/contact" prefetch={false} className="okado-sidebar-action"
+            <CashierPolicyLink href="/contact" prefetch={false} className="okado-sidebar-action"
               aria-current={isActive("/contact") ? "page" : undefined}
               onClick={() => setMenuOpen(false)}>
               <CircleHelp size={15} aria-hidden="true" />
               Aide et contact
-            </Link>
-            <SignOutButton />
+            </CashierPolicyLink>
+            <SignOutButton fullDocument={pathname === loyaltyCashierPath} />
             {isAnalyticsConfigured && (
               <button type="button" aria-controls="okado-cookie-preferences" className="okado-sidebar-action"
                 onClick={(event) => {
