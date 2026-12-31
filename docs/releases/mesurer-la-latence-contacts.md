@@ -15,3 +15,15 @@ Limiter les événements existants `server_stage_completed` au déploiement et �
 `contacts.read` comprend des étapes de droits et les appels RPC. `auth.context` comprend plusieurs lectures liées au compte. Certains contrôles s’exécutent en parallèle. Examiner les durées et leur recouvrement par appel avant de comparer deux régions. Sans séparation fournie par le prestataire, la durée RPC regroupe la latence réseau et le traitement Supabase. Un appel sans session et sa redirection mesurent uniquement l’accès anonyme.
 
 La recette de disponibilité peut couvrir les écrans de Fidélité, des statistiques et de la caisse avec une session habilitée. Les actions de jeu et de caisse qui écrivent des données se mesurent avec les scénarios fictifs déjà approuvés.
+
+### Étapes à isoler dans une requête Contacts
+
+| Étape | Ce que couvre la mesure |
+| --- | --- |
+| `auth.validate` | Validation de l’utilisateur auprès de Supabase Auth. |
+| `auth.context` | Résolution du compte, du workspace, de l’établissement actif et des éléments de facturation. |
+| `contacts.access` et `contacts.loyalty-access` | Droits Contacts et Fidélité. Une partie de la preuve peut être commune, donc rapprocher les intervalles plutôt que sommer leurs durées. |
+| `contacts.rpc` | Appel de lecture à Supabase, réseau et exécution compris. |
+| `page.contacts` ou `contacts.filter-response` | Étape serveur englobante. Comparer à l’affichage mesuré dans le navigateur pour étudier le temps restant. |
+
+Distinguer le nombre d’étapes par requête et le nombre de requêtes par action. Une seule preuve Auth dans le journal d’un appel n’exclut pas une nouvelle vérification lors de la recherche suivante. Si les traces ne contiennent que des redirections, signaler que la mesure authentifiée est indisponible sur ce déploiement.
