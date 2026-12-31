@@ -161,8 +161,11 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
         </header>
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-6 sm:px-6">
           {target ? <dl>
-            <dt className="text-sm font-medium">Adresse e-mail <span className="font-normal text-ash">· lecture seule</span></dt>
-            <dd className="mt-1.5 break-all text-sm">{target.email}</dd>
+            <dt className="text-sm font-medium">Adresse e-mail</dt>
+            <dd className="mt-1.5 text-sm">
+              <span className="break-all">{target.email}</span>
+              <p className="mt-1 text-xs text-ash">Cette adresse est en lecture seule après la création du contact.</p>
+            </dd>
           </dl> : field("email", "Adresse e-mail", 320, "email")}
           {synthetic && !target && <p className="-mt-3 text-xs text-ash">Utilisez une adresse se terminant par @example.test.</p>}
           <div className="grid gap-4 sm:grid-cols-2">

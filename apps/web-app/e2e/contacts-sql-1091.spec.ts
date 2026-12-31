@@ -143,7 +143,7 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   await mixed.getByRole("link",{name:"Jean",exact:true}).click();
   await expect(page.getByText("Prénom renseigné : Jean-Pierre")).toBeVisible();
   await page.getByRole("button",{name:"Modifier le contact"}).click();
-  await expect(editor.getByText("Adresse e-mail · lecture seule")).toBeVisible();
+  await expect(editor.getByText("Cette adresse est en lecture seule après la création du contact.")).toBeVisible();
   await expect(editor.getByText("person@example.test",{exact:true})).toBeVisible();
   await expect(editor.locator('input[name="email"]')).toHaveCount(0);
   await expect(editor.getByLabel("Prénom")).toBeFocused();
