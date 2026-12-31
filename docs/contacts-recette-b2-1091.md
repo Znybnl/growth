@@ -8,7 +8,7 @@ La démo accepte six sessions locales. Quand la limite est atteinte, elle peut l
 | --- | --- |
 | Ancien prénom | Rechercher **Jean-Pierre**. Ouvrir Jean et retrouver les prénoms d’origine, les participations et le gain. |
 | Création | Ajouter **elise.exemple@example.test**, prénom Élise, nom Lefèvre. Vérifier la fiche après enregistrement, puis rechercher Lefèvre. Tenter un deuxième ajout avec la même adresse pour ouvrir la fiche existante. |
-| Groupe mixte | Ajouter manuellement **person@example.test**. Rechercher Jean-Pierre et vérifier les deux sources dans un contact. Modifier l’adresse manuelle et confirmer la séparation. Les faits de jeu restent accessibles à leur adresse d’origine. |
+| Groupe mixte | Ajouter manuellement **person@example.test**. Rechercher Jean-Pierre et vérifier les deux sources dans un contact. Modifier le prénom ou le nom et vérifier que l’adresse e-mail est en lecture seule. Retrouver les deux sources et les participations sous la même adresse. |
 | Jeu seul | Rechercher Inès. Vérifier le détail en lecture seule et l’accès à l’ajout manuel. |
 | Carte seule | Sélectionner la source Carte de fidélité et rechercher **louise.robert@example.test**. Vérifier les 3 tampons sur 10, la récompense utilisée lors d’un cycle précédent et la lecture seule. Restreindre la carte via **Actions de recette**, puis vérifier que la recherche et l’ancien lien cessent de la restituer. |
 | Jeu, contact et carte | Rechercher Camille Martin. La fiche doit afficher trois sources, 7 tampons sur 10 et les courriels fictifs attestés dans l’historique. Ajouter un tampon depuis **Actions de recette**. Le cycle conserve son seuil de 10 et sa récompense, même si le programme courant a un seuil de 12. |

@@ -5,7 +5,7 @@ import { resolveContactsContext } from "@/lib/customer-scope-server";
 import { makeContactsAnchors } from "@/lib/contacts-private-state-server";
 import { parseManualAnchor, parseManualEditor } from "@/lib/contacts-manual-b2";
 
-export async function readManualEditor(anchor: string, mixed: boolean, authorized?: Awaited<ReturnType<typeof resolveContactsContext>>) {
+export async function readManualEditor(anchor: string, authorized?: Awaited<ReturnType<typeof resolveContactsContext>>) {
   const target = parseManualAnchor(anchor);
   if (!target || process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED !== "true") return null;
   const context = authorized === undefined ? await resolveContactsContext("contacts_manage") : authorized;
@@ -21,5 +21,5 @@ export async function readManualEditor(anchor: string, mixed: boolean, authorize
   const values = !error && parseManualEditor(data);
   if (!values) return null;
   const [token] = await makeContactsAnchors([anchor]);
-  return { ...values, token, mixed };
+  return { ...values, token };
 }
