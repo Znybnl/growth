@@ -214,7 +214,15 @@ try {
     assert.equal((await exec("select to_regnamespace('crm_source_recovery') as schema,to_regclass('public.contacts_projection_capture_1091') as capture")).rows[0].schema,null);
     assert.equal((await exec(lotA)).rows[0].definition,originalLotA);
     await runRelease('01-contacts-b1-b2.sql');
-    await runRelease('02-chantier-c.sql');
+    // Supabase's installer owns the schema but cannot store custom GUCs in function metadata.
+    await exec("create role okado_contacts_ddl_test nosuperuser; " +
+      "do $$ begin execute format('grant %I to okado_contacts_ddl_test', current_user); end $$");
+    const installer=await admin.connect();
+    try {
+      await installer.query('set role okado_contacts_ddl_test');
+      assert.equal((await installer.query('show is_superuser')).rows[0].is_superuser,'off');
+      await installer.query(await script(release+'02-chantier-c.sql'));
+    } finally { await installer.query('rollback; reset role'); installer.release(); }
     assert.deepEqual((await runRelease('03-postcontrole.sql')).rows.filter(row=>row.ok!==true),[]);
     console.log('Contacts SQL: installation, refus d’un état partiel, postcontrôle, rollbacks et réapplication sur PostgreSQL.');
   });
@@ -285,6 +293,23 @@ try {
   assert.ok(detail.history.some(event=>event.kind==='loyalty_stamp'));
   assert.ok(!JSON.stringify(detail).includes(imported));
   assert.ok(detail.history.every(event=>['crm','consent','loyalty_card','loyalty_stamp','loyalty_reward','loyalty_redemption'].includes(event.kind)));
+  const caller=await app.connect();
+  try {
+    await caller.query('begin');
+    const settings=['recovery','workspace','pilot_manual_detail'].map(name=>'okado.contacts_'+name+'_1098');
+    const sentinel=['invalid-json','original-workspace','original-detail'];
+    const readSettings=() => caller.query('select array[ current_setting($1), current_setting($2), current_setting($3) ] as settings',settings)
+      .then(r=>r.rows[0].settings);
+    for (const [index, setting] of settings.entries()) {
+      await caller.query('select set_config($1,$2,true)',[setting,sentinel[index]]);
+    }
+    assert.deepEqual(await queryPilot('detail',{p_anchor:matches.rows[0].id},caller),detail);
+    assert.deepEqual(await readSettings(),sentinel);
+    await caller.query('savepoint pilot_error');
+    await assert.rejects(queryPilot('unknown',{},caller),/Unknown Contacts pilot operation/);
+    await caller.query('rollback to pilot_error');
+    assert.deepEqual(await readSettings(),sentinel);
+  } finally { await caller.query('rollback'); caller.release(); }
   const cards=await queryPilot('list',{p_query:'louise.robert',p_source:'loyalty'});
   assert.equal(cards.total,1);
   const card=await queryPilot('card',{p_contact:cards.rows[0].id.split(':')[1]});

@@ -514,7 +514,7 @@ grant execute on function public.delete_empty_campaign_1098(text, text) to servi
 
 
 -- supabase/migrations/20261231121000_contacts_source_recovery_1098.sql
--- SHA-256 LF 85c6c0a5207fe8f9097b36d1ffc80d9582b6be309c0f405770709aa277c80c6e
+-- SHA-256 LF 81781b79fb0dbf0521f48330ee96ce41f77769e7a7ec038ea8ac6fb8075c0a1f
 -- Only the service RPC establishes this transaction-local context, after it
 -- has compared the independently verified server proof with the SQL state.
 create function crm_source_recovery.contacts_covered(p_workspace text)
@@ -663,11 +663,13 @@ end $body$;
 -- Isolated one-site pilot. Existing B2 RPCs recheck row and operation rights.
 -- A pilot call never accepts or inherits evidence for historical participations.
 create function public.contacts_pilot_1098(p_operation text, p_scope uuid, p_args jsonb)
-returns jsonb language plpgsql volatile security definer set search_path = pg_catalog
-set okado.contacts_recovery_1098 = ''
-set okado.contacts_workspace_1098 = ''
-set okado.contacts_pilot_manual_detail_1098 = '' as $$
-declare a record;
+returns jsonb language plpgsql volatile security definer set search_path = pg_catalog as $$
+declare
+  a record;
+  v_result jsonb;
+  v_previous_recovery text;
+  v_previous_workspace text;
+  v_previous_manual_detail text;
 begin
   select * into a from jsonb_to_record(p_args) as x(
     p_user text, p_workspace text, p_location text, p_query text, p_page integer, p_limit integer,
@@ -696,26 +698,38 @@ begin
       and sl.location_id=a.p_location and sl.valid_from<=now() and (sl.valid_until is null or sl.valid_until>now()))<>1
   then return null; end if;
   if a.p_loyalty_scope is distinct from p_scope then a.p_loyalty_scope := null; end if;
+  if p_operation='list' and a.p_limit not between 1 and 100 then return null; end if;
+  if p_operation='detail' and not coalesce(starts_with(a.p_anchor,'crm:'), false) then return null; end if;
+
+  -- The hosted SQL owner cannot store custom settings in CREATE FUNCTION.
+  v_previous_recovery := current_setting('okado.contacts_recovery_1098', true);
+  v_previous_workspace := current_setting('okado.contacts_workspace_1098', true);
+  v_previous_manual_detail := current_setting('okado.contacts_pilot_manual_detail_1098', true);
+  perform set_config('okado.contacts_recovery_1098', '', true);
+  perform set_config('okado.contacts_workspace_1098', '', true);
+  perform set_config('okado.contacts_pilot_manual_detail_1098', '', true);
 
   case p_operation
     when 'list' then
-      if a.p_limit not between 1 and 100 then return null; end if;
-      return public.contacts_projection_b2_list_1091(a.p_user,a.p_workspace,a.p_location,a.p_query,a.p_page,a.p_limit,
+      v_result := public.contacts_projection_b2_list_1091(a.p_user,a.p_workspace,a.p_location,a.p_query,a.p_page,a.p_limit,
         case when a.p_source='import' then 'game' else a.p_source end,a.p_marketing,a.p_sort,a.p_loyalty_scope);
     when 'detail' then
-      if not coalesce(starts_with(a.p_anchor,'crm:'), false) then return null; end if;
       perform set_config('okado.contacts_pilot_manual_detail_1098', 'on', true);
-      return public.contacts_history_detail_b2(a.p_user,a.p_workspace,a.p_location,a.p_page,a.p_limit,
+      v_result := public.contacts_history_detail_b2(a.p_user,a.p_workspace,a.p_location,a.p_page,a.p_limit,
         true,a.p_anchor,a.p_event,a.p_loyalty_scope);
     when 'card' then
-      return public.contacts_loyalty_card_b2(a.p_user,a.p_workspace,a.p_location,p_scope,a.p_contact,a.p_page,a.p_limit);
+      v_result := public.contacts_loyalty_card_b2(a.p_user,a.p_workspace,a.p_location,p_scope,a.p_contact,a.p_page,a.p_limit);
     when 'editor' then
-      return public.contacts_manual_editor_b2(a.p_user,a.p_workspace,a.p_location,p_scope,a.p_contact,a.p_point);
+      v_result := public.contacts_manual_editor_b2(a.p_user,a.p_workspace,a.p_location,p_scope,a.p_contact,a.p_point);
     when 'save' then
-      return public.contacts_manual_save_b2(a.p_user,a.p_workspace,a.p_location,p_scope,a.p_request,
+      v_result := public.contacts_manual_save_b2(a.p_user,a.p_workspace,a.p_location,p_scope,a.p_request,
         a.p_contact,a.p_point,a.p_revision,a.p_email,a.p_first_name,a.p_last_name,a.p_confirm_split);
     else raise exception 'Unknown Contacts pilot operation';
   end case;
+  perform set_config('okado.contacts_recovery_1098', v_previous_recovery, true);
+  perform set_config('okado.contacts_workspace_1098', v_previous_workspace, true);
+  perform set_config('okado.contacts_pilot_manual_detail_1098', v_previous_manual_detail, true);
+  return v_result;
 end
 $$;
 revoke all on function public.contacts_pilot_1098(text,uuid,jsonb) from public, anon, authenticated, service_role;
@@ -961,7 +975,7 @@ begin
   ('public.delete_empty_campaign_1098', ((select count(*)=1 and bool_and(p.pronargs=2 and md5(replace(p.prosrc, chr(13), ''))='85f2625e66cc43dd7d66261eff7acb7a' and p.provolatile='v' and p.prosecdef=false and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog') and has_function_privilege('service_role', p.oid, 'execute')=true and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='delete_empty_campaign_1098'))),
   ('crm_source_recovery.contacts_covered', ((select count(*)=1 and bool_and(p.pronargs=1 and md5(replace(p.prosrc, chr(13), ''))='2b72a1d25eee2e3a71da7ac469b61064' and p.provolatile='s' and p.prosecdef=false and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog') and has_function_privilege('service_role', p.oid, 'execute')=false and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='crm_source_recovery' and p.proname='contacts_covered'))),
   ('public.contacts_with_recovery_1098', ((select count(*)=1 and bool_and(p.pronargs=3 and md5(replace(p.prosrc, chr(13), ''))='92bc5f109da45c66909963ac31282155' and p.provolatile='v' and p.prosecdef=true and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog') and has_function_privilege('service_role', p.oid, 'execute')=true and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_with_recovery_1098'))),
-  ('public.contacts_pilot_1098', ((select count(*)=1 and bool_and(p.pronargs=3 and md5(replace(p.prosrc, chr(13), ''))='b9f5a6ec219af09f6b627b4e6c49cfb3' and p.provolatile='v' and p.prosecdef=true and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog') and has_function_privilege('service_role', p.oid, 'execute')=true and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_pilot_1098'))),
+  ('public.contacts_pilot_1098', ((select count(*)=1 and bool_and(p.pronargs=3 and md5(replace(p.prosrc, chr(13), ''))='f1316da22d3c17f6d8b160dedbf5ee4f' and p.provolatile='v' and p.prosecdef=true and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog') and has_function_privilege('service_role', p.oid, 'execute')=true and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_pilot_1098'))),
   ('public.crm_legacy_history_available_1098', ((select count(*)=1 and bool_and(p.pronargs=3 and md5(replace(p.prosrc, chr(13), ''))='37df5077c1290b7520c3b29a8310f6a7' and p.provolatile='s' and p.prosecdef=true and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog') and has_function_privilege('service_role', p.oid, 'execute')=true and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='crm_legacy_history_available_1098'))),
   ('crm_source_recovery.discard_projected_sources', ((select count(*)=1 and bool_and(p.pronargs=0 and md5(replace(p.prosrc, chr(13), ''))='dc0bff14e79f1ac27a6805052a200df1' and p.provolatile='v' and p.prosecdef=true and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog') and has_function_privilege('service_role', p.oid, 'execute')=false and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='crm_source_recovery' and p.proname='discard_projected_sources'))),
   ('public.contacts_projection_capture_1091', (exists(select 1 from pg_class c where c.oid=to_regclass('public.contacts_projection_capture_1091') and c.relkind='r' and c.relrowsecurity and not has_table_privilege('anon', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') and not has_table_privilege('authenticated', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') and not has_table_privilege('service_role', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')))),

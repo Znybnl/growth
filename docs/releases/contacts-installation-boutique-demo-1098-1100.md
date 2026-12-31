@@ -22,9 +22,11 @@ Ouvrir le projet Supabase existant et utiliser le rôle d’administration SQL h
 
 Les fichiers 01 et 02 remplacent uniquement les enveloppes transactionnelles des migrations officielles. Aucun index n’utilise `CONCURRENTLY`. Les verrous DDL, notamment sur `leads`, `campaign_events` et les points de contact, restent détenus jusqu’au commit de chaque lot. Poser les deux lots séparément lors d’une période de faible activité. Le délai de verrou de trois secondes et le délai d’instruction de quatre minutes font échouer la transaction plutôt que de laisser attendre indéfiniment. Un échec dans 02 ne revient pas sur 01. Après toute erreur, ne pas rejouer le lot à l’aveugle. Relancer l’audit de catalogue en lecture seule, identifier l’opération qui a échoué et arrêter si un état partiel, une permission inattendue ou une définition divergente apparaît.
 
+Si le premier script 02 a échoué avec `42501` sur `okado.contacts_recovery_1098`, garder 01 en place. Le script 02 corrigé vérifie en tête que B1/B2 est inactif et que C est absent après l’annulation de la transaction. Le RPC pilote isole désormais ses réglages de session dans le corps de la fonction et restaure le contexte de l’appelant. Le rôle d’administration habituel suffit pour cette installation, sans privilège supplémentaire.
+
 ### Migrations officielles dans l’ordre
 
-Les lignes 1 à 13 appartiennent à 01. Les lignes 14 et 15 appartiennent à 02. Les références ci-dessous sont figées sur le commit qui contient les migrations utilisées.
+Les lignes 1 à 13 appartiennent à 01. Les lignes 14 et 15 appartiennent à 02. Les lignes 1 à 14 pointent vers le commit initial. La ligne 15 désigne la migration corrigée dans cette révision du dossier.
 
 1. [20261229190000](https://github.com/Znybnl/growth/blob/d73296db8944870b60d7b05bee5bcaab31b5f247/supabase/migrations/20261229190000_contacts_history_read_1091.sql)
 2. [20261229210000](https://github.com/Znybnl/growth/blob/d73296db8944870b60d7b05bee5bcaab31b5f247/supabase/migrations/20261229210000_contacts_projection_queue_1091.sql)
@@ -40,7 +42,7 @@ Les lignes 1 à 13 appartiennent à 01. Les lignes 14 et 15 appartiennent à 02.
 12. [20261230110000](https://github.com/Znybnl/growth/blob/d73296db8944870b60d7b05bee5bcaab31b5f247/supabase/migrations/20261230110000_contacts_manual_editor_b2.sql)
 13. [20261230111000](https://github.com/Znybnl/growth/blob/d73296db8944870b60d7b05bee5bcaab31b5f247/supabase/migrations/20261230111000_contacts_loyalty_reader_b2.sql)
 14. [20261231120000](https://github.com/Znybnl/growth/blob/d73296db8944870b60d7b05bee5bcaab31b5f247/supabase/migrations/20261231120000_crm_source_recovery_1098.sql)
-15. [20261231121000](https://github.com/Znybnl/growth/blob/d73296db8944870b60d7b05bee5bcaab31b5f247/supabase/migrations/20261231121000_contacts_source_recovery_1098.sql)
+15. [20261231121000](../../supabase/migrations/20261231121000_contacts_source_recovery_1098.sql)
 
 ## Retour arrière protégé
 
