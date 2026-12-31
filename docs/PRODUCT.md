@@ -1,5 +1,11 @@
 # Produit — Okado
 
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
 ## Présentation des écrans marchands — #1113
 
 L’accueil garde « Créer un jeu » en haut à droite sur ordinateur et propose
@@ -315,11 +321,21 @@ sans engagement, avec les lots à la charge de l’établissement.
 
 ## Fiche d'identité
 
-- **Problème résolu** : permettre à un commerce local de concevoir, diffuser et piloter simplement un jeu en point de vente afin d'animer sa clientèle, collecter des contacts et encourager des actions marketing.
-- **Utilisateurs cibles** : responsables de commerces de proximité et de restauration, leurs équipes en point de vente, et les clients qui participent aux jeux.
-- **Promesse principale** : créer un jeu mobile prêt à diffuser par QR code, attribuer des lots et suivre les résultats sans complexité opérationnelle.
+- **Vision** — Permettre à un commerce local d'animer ses visites en point de vente avec un jeu qu'il peut créer, diffuser et suivre lui-même.
+- **Objectifs** — Proposer une animation à la clientèle, recueillir des contacts selon les choix du joueur et encourager des actions marketing. Donner au commerce les moyens de suivre les participations, les gains et les retraits.
+- **Promesse principale** — Créer une roue de la fortune ou un ticket à gratter accessible sur mobile par QR code, gérer les lots et suivre les résultats dans le même espace marchand.
 - **Hors périmètre actuel** : caisse/POS, gestion de paiement des clients du commerce, programme de fidélité généraliste et diffusion publicitaire.
 - **Responsable produit et unique valideur des PR** : Pierre-Henri BRUNELLE.
+
+### Utilisateurs et besoins
+
+| Utilisateur | Situation et besoin |
+|---|---|
+| Responsable d'un commerce de proximité | Évaluer l'outil pour son établissement, puis configurer un jeu, préparer sa diffusion, gérer ses lots et consulter les résultats. Le site public présente des exemples pour la restauration et les instituts de beauté. |
+| Marchand multi-sites | Choisir le bon établissement, déployer un jeu sur plusieurs sites et retrouver les réglages, stocks et résultats du site sélectionné. |
+| Joueur | Ouvrir le jeu dans le navigateur de son téléphone depuis le QR de diffusion, comprendre les choix proposés, jouer, puis retrouver les conditions et le code de retrait en cas de gain. |
+| Personnel du commerce | Ouvrir la page de retrait avec le QR présenté par le joueur, vérifier le gain et confirmer sa remise avec le PIN marchand. |
+| Administrateur plateforme | Accompagner les marchands sur leurs jeux et suivre les incidents depuis Pilotage et Supervision, avec les accès et traces prévus pour ce rôle. |
 
 ## Parcours principaux
 
@@ -364,7 +380,7 @@ ou les retraits ; aucun simulateur de trafic personnalisé n’est ajouté.
 
 - **Acteur** : marchand.
 - **Déclencheur** : le marchand souhaite lancer une animation locale.
-- **Résultat attendu** : un jeu brouillon ou actif est enregistré avec son type de jeu, ses lots, ses règles et ses actions marketing.
+- **Résultat attendu** : le marchand choisit une roue ou un ticket à gratter, personnalise le jeu, définit les lots et leurs règles, puis ajoute des actions marketing s'il le souhaite. Il peut préparer une affiche A4/A5 et télécharger le QR de diffusion.
 - **Mesure de réussite** : le jeu est prévisualisable avant diffusion et publiable uniquement lorsque les éléments obligatoires sont valides.
 
 #### Présentation responsive du wizard — #600
@@ -405,7 +421,7 @@ légende, sélection et mise au point clavier.
 
 - **Acteur** : client.
 - **Déclencheur** : le client scanne le QR code de diffusion du jeu.
-- **Résultat attendu** : il effectue, lorsque prévue, l'action marketing de sa visite, participe au jeu et reçoit le résultat.
+- **Résultat attendu** : le joueur voit l'action marketing prévue pour cette visite, le cas échéant, puis joue et connaît son résultat. La publication d'un avis reste facultative.
 - **Mesure de réussite** : la participation est comptabilisée une seule fois et respecte le délai entre deux participations.
 - #496 : les perdants sans coordonnées et les gagnants qui abandonnent le formulaire restent des participations. Le scan est une ouverture, pas une partie ; le ticket compte au premier grattage. Les écrans Accueil, Mes jeux, Résultats et leurs courbes/sélecteurs utilisent les parties, tandis que « Contacts récents » et les exports restent limités aux saisies.
 
@@ -413,8 +429,8 @@ légende, sélection et mise au point clavier.
 
 - **Acteur** : client puis marchand.
 - **Déclencheur** : la collecte d'e-mail avant le jeu est activée, ou le client remporte un lot nécessitant l'envoi d'un e-mail.
-- **Résultat attendu** : les coordonnées et le consentement applicable sont enregistrés puis visibles dans les résultats du marchand.
-- **Mesure de réussite** : aucune collecte marketing n'est réalisée sans le consentement requis.
+- **Résultat attendu** : les coordonnées effectivement saisies et le choix de consentement sont visibles dans les résultats du marchand. La collecte avant jeu et les coordonnées demandées pour envoyer un gain répondent à deux besoins distincts.
+- **Mesure de réussite** : le consentement à la prospection est recueilli séparément, de manière facultative et avec une case décochée par défaut. Le joueur peut participer, recevoir et retirer son gain quel que soit ce choix.
 
 ### P-04 — Attribuer et retirer un lot
 
@@ -440,6 +456,14 @@ légende, sélection et mise au point clavier.
 - **Résultat attendu** : les données, réglages et accès restent correctement rattachés à chaque établissement.
 - **Mesure de réussite** : aucun établissement ne peut modifier ou consulter les données d'un autre sans autorisation.
 
+### Découvrir Okado et démarrer
+
+Le responsable d'un commerce découvre le fonctionnement sur le site public, consulte les pages métiers, les guides ou les tarifs et peut essayer la démonstration. La démonstration utilise des exemples fictifs et ses saisies restent dans le navigateur. L'inscription se poursuit dans le SaaS, où le marchand configure son établissement et accède à la création de son premier jeu. [Séparation du site et du SaaS](adr/0001-marketing-et-saas-sur-des-sous-domaines.md) · [Parcours à vérifier](TEST_STRATEGY.md#parcours-bloquants)
+
+### Suivre les résultats d'un jeu
+
+Le marchand consulte les participations, les clics sur les actions marketing, les contacts, les gains, les retraits et le stock disponible. Il peut exporter les saisies au format CSV et activer des notifications de gains à la fréquence souhaitée. Les écrans appliquent les mêmes définitions à périmètre égal. Le clic sur une action Google mesure uniquement l'ouverture du lien. [Règles de comptage](DOMAIN_RULES.md#cohérence-des-indicateurs--498) · [Vocabulaire des indicateurs](GLOSSARY.md#règles-de-rédaction)
+
 ## Inscription marchand simplifiée — #878
 
 L’inscription par e-mail demande uniquement l’e-mail et le mot de passe. Le prénom et le nom ne sont pas inventés ni déduits de l’adresse e-mail ; ils restent éditables dans Mon compte. Le mot de passe reste soumis aux contrôles Auth existants, sans confirmation séparée. Le bouton Google, l’acceptation distincte des CGV, l’essai de 30 jours, le parcours d’onboarding et les intégrations existantes restent préservés. La réassurance affichée — « 30 jours d’essai gratuit », « Sans carte bancaire » et « Sans engagement » — suit la promesse approuvée ; ses trois lignes restent rapprochées avec un interligne réduit.
@@ -448,7 +472,22 @@ L’inscription par e-mail demande uniquement l’e-mail et le mot de passe. Le 
 
 - **Maintenant** : fiabilité des parcours marchand, client et retrait ; cohérence du wizard de création ; sécurité et lisibilité des données.
 - **Ensuite** : réduire progressivement l'écart entre le formulaire classique et le wizard afin de faire du wizard le parcours de référence.
-- **Indicateurs suivis** : scans, participations, contacts collectés, actions marketing réalisées, retraits, taux de conversion et coût par lead.
+- **Indicateurs suivis** : scans, participations, contacts collectés, clics sur les actions marketing, gains, retraits, taux de conversion, coût par participation et coût par contact. Le taux de conversion rapporte les participations aux scans.
+
+## Contraintes métier et techniques
+
+- **Deux applications web** — `apps/landing-page` présente Okado sur `okado.app`. `apps/web-app` héberge l'espace marchand, les jeux publics et le retrait sur `app.okado.app`. Supabase assure l'authentification, les données et le stockage. Resend envoie les e-mails transactionnels, Stripe gère l'abonnement Okado et Vercel héberge les deux applications. [Architecture](ARCHITECTURE.md)
+- **Jeu, test et retrait** — Un brouillon peut être incomplet. La publication exige une configuration et des dotations valides. Les QR de diffusion, de prévisualisation et de retrait ont des usages distincts. La prévisualisation isole les essais des stocks et indicateurs de production. Le retrait est journalisé après confirmation par PIN. Un retrait forcé exige aussi un motif. [Règles métier](DOMAIN_RULES.md)
+- **Accès par rôle et par établissement** — Le serveur vérifie les permissions qui protègent les jeux, les contacts et les réglages. Les parcours publics restent séparés de l'espace marchand. [Socle sécurité](SECURITY_BASELINE.md#application-et-données)
+- **Données et consentement** — Pour les données de ses contacts, le marchand est responsable de traitement et Okado agit comme sous-traitant technique. L'acceptation des règles du jeu, le consentement à la prospection et le choix de mesure d'usage ont des finalités distinctes. Les parcours métier restent utilisables en cas de refus de la mesure. [Règles métier](DOMAIN_RULES.md#données-consentement-et-conservation) · [Registre des traitements](DATA_PROCESSING_REGISTER.md)
+
+## Accessibilité et ergonomie
+
+- **Site marketing** — La refonte du site a pour objectif formel d'atteindre le niveau WCAG 2.2 AA.
+- **SaaS, interfaces marchandes et jeux** — WCAG 2.2 AA est une cible de progression. Appliquer autant que possible ses bonnes pratiques pour le contraste, la lisibilité, le clavier, le focus, les formulaires et l'usage sur mobile. Respecter la préférence de réduction des animations et préserver les identités graphiques et les interactions propres à chaque jeu.
+- **Espace marchand** — Afficher l'établissement actif et rendre l'action principale identifiable. Distinguer clairement le chargement, l'absence de données, l'erreur, la réussite et les actions indisponibles. Adapter les listes et tableaux aux petits écrans et contenir le défilement horizontal lorsqu'un tableau le nécessite. [Référentiel SaaS](../apps/web-app/DESIGN.md#layout)
+- **Navigation et formulaires** — Vérifier l'usage au clavier, la visibilité du focus, la fermeture des menus et fenêtres par Échap et l'association des messages d'erreur aux champs. Les vérifications du référentiel SaaS couvrent le mobile, la tablette et le poste de travail. [Référentiel SaaS](../apps/web-app/DESIGN.md#accessibilité-et-validation)
+- **Parcours sur mobile** — Vérifier la lisibilité du jeu, du résultat et des actions utiles sur petit écran. La démo marketing couvre aussi la navigation au clavier et la préférence de réduction des animations. [Parcours bloquants](TEST_STRATEGY.md#parcours-bloquants) · [Recette de la démo](TEST_STRATEGY.md#démo-marketing-responsive--514)
 
 ## Décisions produit confirmées
 
@@ -540,6 +579,10 @@ Les établissements disposent de six bibliothèques adaptées : généraliste (7
 Les choix sont disponibles dans le profil, l'onboarding et la gestion administrative du catalogue. Un établissement sans spécialité ou conservant une ancienne catégorie ambiguë reçoit le catalogue généraliste, avec ses éventuelles suggestions personnalisées générales/historiques. Une bibliothèque spécialisée vide conserve le repli général existant. Le changement de contexte annule les chargements périmés.
 
 Les anciennes catégories ambiguës ne sont pas proposées à un nouveau profil ; une valeur déjà enregistrée reste sélectionnable pour ce profil. La migration ne remplace que les sept suggestions du catalogue standard restées strictement identiques à leur référence. Les personnalisations, les autres secteurs et les lots des jeux ne sont pas modifiés. [Migration, retour arrière et recette](releases/beauty-catalog-466.md).
+
+## Cas clients sur le site vitrine — #1107
+
+La page publique `/cas-clients` présente six opérations anonymisées. Le bloc de l’accueil présente six cartes paysage à défilement automatique en boucle dans le style Creative Editorial. Comme le reste de l’accueil Creative Editorial, le bloc utilise Manrope pour ses titres et ses textes. Le défilement se suspend au survol et au focus clavier. L’utilisation des flèches laisse la main au visiteur pour le reste de sa visite. La préférence de réduction des animations désactive le mouvement automatique. Chaque carte donne accès à la section correspondante. Les chiffres de jeu décrivent l’opération observée. Les variations d’avis concernent la fiche publique de l’établissement. Chaque texte distingue les parties jouées, les gains attribués et les retraits confirmés. La démo et les exemples fictifs du site restent des parcours distincts.
 
 ## Site public — audit #506
 

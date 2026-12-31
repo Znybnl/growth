@@ -5,30 +5,34 @@ import { emitBrevoCampaignMilestone } from "@/lib/brevo";
 import { captureProductEvent, merchantDistinctId } from "@/lib/product-analytics";
 import { assertTrustedMutationRequest, getRequestSecurityErrorStatus } from "@/lib/request-security";
 import { logSupportEvent } from "@/lib/support-log";
-import { getMerchantLeads, redeemLeadPrize } from "@/lib/store";
+import { invalidateMerchantCampaignOverview, redeemLeadPrize } from "@/lib/store";
 
 type RedeemBody = {
-  leadId: string;
+  leadId?: unknown;
+  purchaseConfirmed?: unknown;
 };
 
 export async function POST(request: Request) {
   try {
     assertTrustedMutationRequest(request);
     const session = await requireAuthenticatedSession();
-    const body = (await request.json()) as RedeemBody;
+    const body = (await request.json()) as RedeemBody | null;
 
-    if (!body.leadId) {
+    if (typeof body?.leadId !== "string" || !body.leadId) {
       return NextResponse.json({ error: "leadId is required" }, { status: 400 });
     }
 
-    const leads = await getMerchantLeads(session.merchant.id);
-    const existingLead = leads.find((item) => item.id === body.leadId);
+    const updatedLead = await redeemLeadPrize({
+      leadId: body.leadId,
+      merchantId: session.merchant.id,
+      operatorUserId: session.user.id,
+      purchaseConfirmed: body.purchaseConfirmed === true,
+    });
 
-    if (!existingLead) {
+    if (!updatedLead) {
       return NextResponse.json({ error: "Gain introuvable" }, { status: 404 });
     }
 
-    const updatedLead = await redeemLeadPrize(body.leadId);
     if (updatedLead.status === "redeemed") {
       after(async () => {
         await emitBrevoCampaignMilestone({
@@ -43,6 +47,7 @@ export async function POST(request: Request) {
         });
       });
     }
+    invalidateMerchantCampaignOverview(session.merchant.id);
     logSupportEvent("info", "prize_redeemed", {
       merchantId: session.merchant.id,
       leadId: body.leadId,

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { stockState, isPendingGain, globalConversion, countedScans, marketingVolumes, activeSubscriptionOrTrial, effectiveRedemptionDate } from "./metric-rules.ts";
 import { readAllRows } from "./paginated-read.ts";
@@ -8,9 +9,11 @@ import { readAllRows } from "./paginated-read.ts";
 const sql = name => readFileSync(new URL("../../../../supabase/migrations/" + name, import.meta.url), "utf8");
 const migration = sql("20261013150000_consistent_metrics_498.sql");
 const rollback = readFileSync(new URL("../../../../supabase/rollback/20261013150000_consistent_metrics_498.sql", import.meta.url), "utf8");
-async function database() {
-  const db = new PGlite();
-  await db.exec("create role anon; create role authenticated; create role service_role bypassrls; set time zone 'UTC';");
+async function database(db = new PGlite()) {
+  for (const role of ["anon", "authenticated", "service_role bypassrls"]) {
+    await db.exec(`do $$ begin create role ${role}; exception when duplicate_object then null; end $$;`);
+  }
+  await db.exec("set time zone 'UTC';");
   const initial = sql("20260611_init_full_project.sql");
   for (const table of ["merchants", "campaigns", "campaign_actions", "prizes", "leads", "campaign_events"]) {
     await db.exec(initial.match(new RegExp("create table if not exists public\\." + table + " \\([\\s\\S]*?\\n\\);"))[0]);
@@ -40,6 +43,125 @@ async function database() {
     insert into campaign_actions(id,campaign_id,position,kind,label,url) values('instagram','c',0,'instagram','Suivre','https://example.test');`);
   return db;
 }
+
+const merchantPrizeMigration = "20261230112000_merchant_prize_mutation_1121.sql";
+const merchantPrizeMutation = "select * from public.mutate_merchant_lead_prize_1121($1, $2, $3, $4, $5)";
+
+async function seedPrizeMutations(db) {
+  await db.exec(sql(merchantPrizeMigration));
+  await db.exec(`update prizes set purchase_required = true where id = 'p';
+    insert into prizes(id,campaign_id,label,total_quantity,remaining_quantity,probability,estimated_unit_cost)
+    values ('foreign-p','foreign-c','Lot autre établissement',20,8,100,4);
+    insert into leads(id,campaign_id,first_name,email,prize_id,status,redemption_code,reward_available_at,reward_expires_at) values
+    ('purchase','c','Fictif','gain@example.test','p','claimed','code-purchase',now()-interval '1 hour',now()+interval '1 hour'),
+    ('free','c','Fictif','gain@example.test','unlimited','claimed','code-free',null,null),
+    ('expired','c','Fictif','gain@example.test','p','claimed','code-expired',null,now()-interval '1 hour'),
+    ('future','c','Fictif','gain@example.test','p','claimed','code-future',now()+interval '1 hour',null),
+    ('foreign','foreign-c','Fictif','gain@example.test','foreign-p','claimed','code-foreign',null,null);`);
+}
+
+test("#1121 le retrait et la réinitialisation ciblent le gain du site et journalisent l’achat", async () => {
+  const db = await database();
+  try {
+    await seedPrizeMutations(db);
+    const catalogCheck = readFileSync(new URL("../../../../scripts/check-prize-mutation-1121.sql", import.meta.url), "utf8");
+    const [catalog] = (await db.query(catalogCheck)).rows;
+    for (const [check, passed] of Object.entries(catalog)) assert.equal(passed, true, check);
+    const mutate = (id, action, confirm = false) => db.query(merchantPrizeMutation, [id, "m", action, "operator", confirm]);
+    for (const role of ["anon", "authenticated"]) {
+      await db.exec(`set role ${role}`);
+      await assert.rejects(() => mutate("purchase", "redeem", true), /permission denied/);
+    }
+    await db.exec("set role service_role");
+    for (const action of ["redeem", "reset"]) {
+      assert.deepEqual((await mutate("foreign", action, true)).rows, []);
+      assert.deepEqual((await mutate("missing", action, true)).rows, []);
+    }
+    await assert.rejects(() => mutate("purchase", "redeem"), /Achat à confirmer/);
+    await assert.rejects(() => mutate("expired", "redeem", true), /Lot expiré/);
+    await assert.rejects(() => mutate("future", "redeem", true), /pas encore disponible/);
+    assert.equal((await db.query("select count(*)::int as count from cashier_redemption_audits")).rows[0].count, 0);
+
+    const [[purchased], [free]] = await Promise.all([
+      mutate("purchase", "redeem", true).then(({ rows }) => rows),
+      mutate("free", "redeem").then(({ rows }) => rows),
+    ]);
+    assert.equal(purchased.status, "redeemed");
+    assert.equal(purchased.purchase_verified, true);
+    assert.equal(purchased.redeemed_by_user_id, "operator");
+    assert.ok(purchased.redeemed_at);
+    assert.equal(free.purchase_verified, false);
+    await assert.rejects(() => mutate("purchase", "redeem", true), /déjà retiré/);
+    assert.deepEqual((await db.query("select merchant_id, purchase_verified from cashier_redemption_audits where lead_id='purchase'")).rows,
+      [{ merchant_id: "m", purchase_verified: true }]);
+
+    const [reset] = (await mutate("purchase", "reset")).rows;
+    assert.equal(reset.status, "claimed");
+    assert.equal(reset.redeemed_at, null);
+    await assert.rejects(() => mutate("purchase", "redeem"), /Achat à confirmer/);
+    assert.equal((await db.query("select status from leads where id='foreign'")).rows[0].status, "claimed");
+    await db.exec("reset role");
+    await db.exec(readFileSync(new URL(`../../../../supabase/rollback/${merchantPrizeMigration}`, import.meta.url), "utf8"));
+    assert.equal((await db.query("select count(*)::int as count from cashier_redemption_audits")).rows[0].count, 2);
+  } finally { await db.close(); }
+});
+
+test("#1121 deux sessions PostgreSQL sérialisent retrait et réinitialisation", {
+  skip: process.env.OKADO_PRIZE_MUTATION_POSTGRES !== "true",
+}, async () => {
+  const { Client } = await import("pg");
+  const connection = { host: "127.0.0.1", database: "okado_prize_mutation_ci" };
+  const first = new Client(connection);
+  const second = new Client(connection);
+  try {
+    await Promise.all([first.connect(), second.connect()]);
+    const db = { exec: (statement) => first.query(statement) };
+    await database(db);
+    await seedPrizeMutations(db);
+    const [{ pid }] = (await second.query("select pg_backend_pid() as pid")).rows;
+    async function waitForLock() {
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const [{ blocked }] = (await first.query("select cardinality(pg_blocking_pids($1)) > 0 as blocked", [pid])).rows;
+        if (blocked) return;
+        await delay(20);
+      }
+      assert.fail("La seconde session doit attendre le verrou sur le gain.");
+    }
+
+    await first.query("begin");
+    const [redeemed] = (await first.query(merchantPrizeMutation, ["purchase", "m", "redeem", "first", true])).rows;
+    assert.equal(redeemed.status, "redeemed");
+    const other = assert.rejects(second.query("select * from public.redeem_cashier_lead_prize($1, $2, $3, $4)",
+      ["purchase", "m", "second", true]), /déjà retiré/);
+    void other.catch(() => {});
+    await waitForLock();
+    await first.query("commit");
+    await other;
+    assert.equal((await first.query("select count(*)::int as count from cashier_redemption_audits where lead_id='purchase'")).rows[0].count, 1);
+
+    // An explicit reset waits for an ongoing cashier withdrawal, then restores the gain.
+    await first.query("begin");
+    await first.query("select * from public.redeem_cashier_lead_prize($1, $2, $3, $4)", ["free", "m", "first", false]);
+    const reset = second.query(merchantPrizeMutation, ["free", "m", "reset", "second", false]);
+    void reset.catch(() => {});
+    await waitForLock();
+    await first.query("commit");
+    const [resetLead] = (await reset).rows;
+    assert.equal(resetLead.status, "claimed");
+    assert.equal(resetLead.redeemed_at, null);
+    assert.deepEqual((await first.query("select event_type from campaign_events where lead_id='free' order by created_at, event_type")).rows, [
+      { event_type: "prize_redeemed" },
+      { event_type: "prize_reset" },
+    ]);
+    assert.equal((await first.query("select count(*)::int as count from cashier_redemption_audits where lead_id='free'")).rows[0].count, 1);
+    const [overview] = (await first.query("select * from public.get_merchant_campaign_overview('m')")).rows;
+    assert.equal(Number(overview.redeemed_count), 1);
+  } finally {
+    await first.query("rollback").catch(() => {});
+    await first.end();
+    await second.end();
+  }
+});
 test("seuil de stock commun, épuisé distinct, illimité et petit stock", () => {
   assert.equal(stockState(20,100), "low"); assert.equal(stockState(21,100), "available");
   assert.equal(stockState(0,100), "exhausted"); assert.equal(stockState(null,null), "unlimited");

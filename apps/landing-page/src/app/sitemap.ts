@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { publicBlogPosts } from "@/lib/blog";
+import { customerCasesPath } from "@/lib/customer-cases";
 import { publicContent } from "@/lib/public-content";
 import { SITE_URL, CONTENT_REVIEWED_AT } from "@/lib/site";
 
@@ -11,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/fleuristes",
     "/instituts-beaute",
     "/agences-voyages",
+    customerCasesPath,
     "/tarifs",
     "/guides",
     "/blog",

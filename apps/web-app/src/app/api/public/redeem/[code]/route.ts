@@ -117,7 +117,7 @@ export async function POST(request: Request, { params }: RedemptionRouteContext)
       leadId: context.leadId,
       merchantId: context.merchantId,
       operatorUserId: "express-pin",
-      purchaseConfirmed: Boolean(body?.purchaseConfirmed),
+      purchaseConfirmed: body?.purchaseConfirmed === true,
       idempotencyKey: body?.idempotencyKey?.trim() || crypto.randomUUID(),
       forceRedemption,
       forceReason: forceRedemption ? forceReason : undefined,

@@ -69,6 +69,7 @@ export default async function CampaignEditPage({ params }: CampaignEditPageProps
   return (
     <CampaignEditor
       merchant={session.merchant}
+      userEmail={session.user.email}
       initialCampaign={initialState.campaign}
       deferInlineAssets={initialState.hasDeferredAssets}
     />

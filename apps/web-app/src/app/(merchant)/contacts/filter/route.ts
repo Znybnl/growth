@@ -1,0 +1,42 @@
+import { assertTrustedMutationRequest } from "@/lib/request-security";
+import { getAuthenticatedMerchantRequest } from "@/lib/auth";
+import { contactsSiteEnabled } from "@/lib/contacts-pilot-server";
+import { readContactsFilter } from "@/lib/contacts-filter-request";
+import { readContactsList } from "@/lib/contacts-list-server";
+import { writeContactsSearch } from "@/lib/contacts-private-state-server";
+
+const privateHeaders = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
+
+export function GET() {
+  return new Response(null, { status: 303, headers: { ...privateHeaders, Location: "/contacts?search_error=1" } });
+}
+
+export async function POST(request: Request) {
+  const wantsJson = request.headers.get("accept") === "application/json";
+  function redirect(params: URLSearchParams) {
+    return new Response(null, { status: 303, headers: { ...privateHeaders, Location: `/contacts?${params}` } });
+  }
+  function fail(code: "origin" | "invalid" | "unavailable" | "access" | "state", status: number) {
+    // Only fixed outcome codes. In particular don't log the rejected header,
+    // submitted fields, cookie, database error or the incoming URL.
+    if (code !== "access") console.info(JSON.stringify({ event: "okado.contacts.filter", outcome: code }));
+    return wantsJson ? Response.json({ code }, { status, headers: privateHeaders })
+      : redirect(new URLSearchParams({ search_error: "1" }));
+  }
+
+  try { assertTrustedMutationRequest(request); } catch { return fail("origin", 403); }
+  let query;
+  try { query = await readContactsFilter(request); } catch { return fail("invalid", 400); }
+  const viewer = await getAuthenticatedMerchantRequest().catch(() => null);
+  if (!viewer || !contactsSiteEnabled(viewer.session.activeLocationId)) return fail("access", 404);
+
+  let list;
+  try { list = await readContactsList(query, viewer); } catch { return fail("unavailable", 503); }
+  if (!list) return fail("access", 404);
+  try { await writeContactsSearch(query.q, viewer.session); } catch { return fail("state", 503); }
+  if (wantsJson) return Response.json(list, { headers: privateHeaders });
+  return redirect(new URLSearchParams({
+    source: query.source, marketing: query.marketing, sort: query.sort,
+    page: String(query.page), per_page: String(query.perPage),
+  }));
+}

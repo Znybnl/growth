@@ -55,10 +55,17 @@ async function resolveAuthenticatedSession(auth: NonNullable<Awaited<ReturnType<
   }
 }
 
-export const getAuthenticatedSession = cache(async function getAuthenticatedSession() {
+export const getAuthenticatedMerchantRequest = cache(async function getAuthenticatedMerchantRequest() {
   const auth = await getValidatedMerchantAuth();
-  return auth ? resolveAuthenticatedSession(auth) : null;
+  const session = auth ? await resolveAuthenticatedSession(auth) : null;
+  return auth && session ? { session, user: auth.user } : null;
 });
+
+export type AuthenticatedMerchantRequest = NonNullable<Awaited<ReturnType<typeof getAuthenticatedMerchantRequest>>>;
+
+export async function getAuthenticatedSession() {
+  return (await getAuthenticatedMerchantRequest())?.session ?? null;
+}
 
 export async function getAuthenticatedReplayIdentity() {
   const auth = await getValidatedMerchantAuth();

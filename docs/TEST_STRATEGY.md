@@ -669,6 +669,12 @@ mentions répétées de simulation dans le téléphone. Un seul avertissement re
 de retrait réel ni téléchargement n'est exposé. Rejouer les mêmes parcours,
 radios clavier, reset et protections réseau/stockage après l'allègement.
 
+## Retraits dans Résultats — #1121
+
+`npm run test:metrics -w @okado/web-app` vérifie les droits d’exécution SQL, le refus inter-établissements, l’achat explicite, les états du gain, le journal et la réinitialisation. Les handlers Résultats et l’ancien point d’entrée authentifié transmettent l’établissement de session à une seule fonction SQL par commande. Le Quality Gate vérifie également deux connexions PostgreSQL indépendantes sur le même gain, depuis Résultats et la caisse.
+
+`npm run test:visual-1280 -w @okado/web-app -- results-prize-redemption.spec.ts` couvre l’annulation de la confirmation, le retour du focus, le refus serveur et la confirmation de l’achat sous le cadre marchand à 1280 × 720, 1280 × 600 et 390 px, avec des données synthétiques.
+
 ## E2E : mise en place progressive
 
 Complément #536 : la démo ne propose plus de validation marchand ni son CTA,
@@ -833,6 +839,10 @@ La suite `test:admin-campaigns` couvre aussi les vrais handlers de duplication a
 ## Réglage de clic Google à la duplication — #853
 
 `test:campaign-duplication` couvre la copie des valeurs activée et désactivée du réglage « Clic Google requis » et vérifie que l’accord Google lié au jeu source n’est pas transféré. `test:admin-campaigns` vérifie le réglage conservé dans une copie administrative et l’absence de transfert de l’identifiant d’accord.
+
+## Sauvegarde transactionnelle des campagnes — #1134
+
+`test:prize-budget` vérifie le refus de créer ou de modifier une campagne lorsque `save_campaign_setup` est introuvable, sans écriture de secours. `test:google-click` exécute la fonction de #975 sous PGlite. Un refus lors de la mise à jour des réglages annule la campagne, les actions et les lots en création comme en modification. `check:supabase` contrôle les colonnes utilisées et attend un refus de validation de la fonction sur une demande vide, avant toute écriture de cette sonde.
 
 ## Confirmation d’enregistrement — #577
 

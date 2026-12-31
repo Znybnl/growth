@@ -310,6 +310,11 @@ select {
   background: var(--color-soft-white);
 }
 
+/* Keep the current page mounted so an interrupted navigation preserves its state. */
+.okado-workspace-shell main[data-loyalty-pending] > :not([data-loyalty-preview]) {
+  display: none;
+}
+
 /* Page-level sections need a clear rhythm. Keep table rows and form fields
    dense, while separating the main product blocks with deliberate whitespace. */
 .okado-workspace-shell main > :where(.space-y-4, .space-y-5, .space-y-6) > :not([hidden]) ~ :not([hidden]) {
@@ -319,7 +324,7 @@ select {
 .okado-workspace-shell main > :where(.space-y-4, .space-y-5, .space-y-6):not(.okado-campaign-editor):not(.okado-wizard):not(.okado-poster-editor):not(.okado-editor-page) {
   width: 100%;
   max-width: 1200px;
-  margin-inline: auto;
+  margin-inline: 0 auto;
 }
 
 @media (max-width: 767px) {

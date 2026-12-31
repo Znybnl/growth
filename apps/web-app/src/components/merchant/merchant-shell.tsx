@@ -4,12 +4,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BarChart3, CircleAlert, CircleCheck, CircleDollarSign, CircleHelp, Clock3, Cookie, Gamepad2, Gift, LayoutDashboard, MailWarning, PackageX, Plus, Star, TriangleAlert, UserRound, UsersRound, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { MerchantAlertsProvider, useMerchantAlerts } from "@/components/merchant/merchant-alerts-provider";
 import { EMPTY_MERCHANT_ALERTS, type MerchantAlerts } from "@/lib/merchant-alerts";
 import { MerchantSessionGuard } from "@/components/merchant/merchant-session-guard";
+import { LoyaltyNavigationContext, type LoyaltyDestination } from "@/components/merchant/loyalty-navigation";
+import { LoyaltyPageSkeleton } from "@/components/merchant/loyalty-page-skeleton";
 import { MerchantPageSkeleton } from "@/components/merchant/merchant-page-skeleton";
 import { LocationSwitcher } from "@/components/merchant/location-switcher";
 import { Button } from "@/components/ui/button";
@@ -33,6 +35,7 @@ type MerchantShellProps = {
   loyaltyVisible?: boolean;
   loyaltyStatisticsVisible?: boolean;
   teamVisible?: boolean;
+  syntheticOnly?: boolean;
 };
 
 const navItems: Array<{ href: string; label: string; icon: LucideIcon }> = [
@@ -58,6 +61,7 @@ function AlertContents({ icon: Icon, children, count }: { icon: LucideIcon; chil
 }
 
 export function MerchantShell(props: MerchantShellProps) {
+  if (process.env.NODE_ENV === "development" && props.syntheticOnly) return <MerchantShellContent {...props} />;
   return (
     <MerchantAlertsProvider key={props.user.id + ":" + props.activeLocationId} initialAlerts={props.initialAlerts}>
       <MerchantShellContent {...props} />
@@ -65,11 +69,22 @@ export function MerchantShell(props: MerchantShellProps) {
   );
 }
 
-function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin, contactsVisible, loyaltyVisible, loyaltyStatisticsVisible, teamVisible }: MerchantShellProps) {
+function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin, contactsVisible, loyaltyVisible, loyaltyStatisticsVisible, teamVisible, syntheticOnly }: MerchantShellProps) {
+  const isolated=process.env.NODE_ENV === "development" && syntheticOnly === true;
   const pathname = usePathname();
   const router = useRouter();
   const adminNavItems = getPlatformAdminNavigationItems(isSaasAdmin);
   const [menuOpen, setMenuOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const [loyaltyDestination, setLoyaltyDestination] = useState<LoyaltyDestination | null>(null);
+  const [loyaltyPending, startLoyaltyNavigation] = useTransition();
+  const pendingLoyaltyPage = loyaltyPending && loyaltyDestination !== pathname ? loyaltyDestination : null;
+
+  const navigateToLoyalty = useCallback((href: LoyaltyDestination) => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+    setLoyaltyDestination(href);
+    startLoyaltyNavigation(() => router.push(href));
+  }, [router]);
   const menuRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -80,6 +95,28 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
   const billing = useMemo(() => getMerchantBillingSummary(merchant), [merchant]);
   const accountDisplayName = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.email;
   const accountInitials = `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase() || "OK";
+
+  useEffect(() => {
+    // The browser may restore a previous document or a Next page segment on
+    // Back/Forward. Revalidate private Contacts before that snapshot is shown.
+    const onContacts = () => /^\/contacts(?:\/|$)/.test(window.location.pathname);
+    const conceal = () => { if (mainRef.current) mainRef.current.style.visibility = "hidden"; };
+    const refresh = () => {
+      if (!onContacts()) return;
+      conceal();
+      window.location.reload();
+    };
+    const hide = (event: PageTransitionEvent) => { if (event.persisted && onContacts()) conceal(); };
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) refresh(); };
+    window.addEventListener("popstate", refresh);
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      window.removeEventListener("popstate", refresh);
+      window.removeEventListener("pagehide", hide);
+      window.removeEventListener("pageshow", restore);
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -163,8 +200,8 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
 
   return (
     <div className="okado-workspace-shell h-screen overflow-hidden bg-soft-white text-carbon">
-      <MerchantAnalyticsIdentity accountMerchantId={user.merchantId} userId={user.id} activeMerchantId={merchant.id} email={user.email} />
-      <MerchantSessionGuard userId={user.id} />
+      {!isolated && <MerchantAnalyticsIdentity accountMerchantId={user.merchantId} userId={user.id} activeMerchantId={merchant.id} email={user.email} />}
+      {!isolated && <MerchantSessionGuard userId={user.id} />}
       {menuOpen ? (
         <button
           type="button"
@@ -177,6 +214,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
 
       <aside
         ref={menuRef}
+        inert={isolated || undefined}
         id="merchant-navigation"
         aria-label="Navigation de l’espace de travail"
         onKeyDown={handleMenuKeyDown}
@@ -221,6 +259,12 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
                 prefetch={prefetchedNavRoutes.has(href)}
                 aria-current={isActive(href) ? (pathname === href ? "page" : "location") : undefined}
                 className="okado-sidebar-link"
+                onNavigate={event => {
+                  if ((href === "/loyalty" || href === "/loyalty/statistics") && href !== pathname) {
+                    event.preventDefault();
+                    navigateToLoyalty(href);
+                  }
+                }}
                 onClick={() => setMenuOpen(false)}
               >
                 <Icon size={16} aria-hidden="true" />
@@ -369,6 +413,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
             <button
               ref={menuButtonRef}
               type="button"
+              disabled={isolated}
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-border bg-white lg:hidden"
               onClick={() => setMenuOpen((current) => !current)}
               aria-expanded={menuOpen}
@@ -387,8 +432,15 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
           </div>
         </header>
 
-        <main aria-busy={locationChangeTarget !== null && locationChangeTarget !== activeLocationId} className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-6 lg:px-6">
-          {locationChangeTarget !== null && locationChangeTarget !== activeLocationId ? <MerchantPageSkeleton /> : children}
+        <main ref={mainRef} aria-busy={Boolean(pendingLoyaltyPage) || (locationChangeTarget !== null && locationChangeTarget !== activeLocationId)}
+          data-loyalty-pending={locationChangeTarget === null ? pendingLoyaltyPage ?? undefined : undefined}
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-6 lg:px-6">
+          {locationChangeTarget !== null && locationChangeTarget !== activeLocationId ? <MerchantPageSkeleton /> : (
+            <LoyaltyNavigationContext.Provider value={navigateToLoyalty}>
+              {pendingLoyaltyPage && <LoyaltyPageSkeleton immediate statistics={pendingLoyaltyPage === "/loyalty/statistics"} />}
+              {children}
+            </LoyaltyNavigationContext.Provider>
+          )}
         </main>
       </div>
     </div>

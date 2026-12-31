@@ -34,6 +34,33 @@ Issue → analyse → accord sur le plan → implémentation → tests → PR �
 
 Pour une petite correction déjà parfaitement définie, l'implémentation directe est autorisée, mais les vérifications réalisées doivent être rapportées.
 
+## Utilisation d'Impeccable
+
+Utiliser systématiquement Impeccable pour les créations et modifications visibles de l'interface, ainsi que pour le responsive et l'accessibilité. Cela couvre les pages, composants, parcours, formulaires, tableaux de bord, jeux, retraits et corrections visuelles. Les tâches exclusivement backend, infrastructure, base de données ou logique métier suivent le workflow habituel.
+
+- **Avant le développement** — Identifier les utilisateurs et leurs objectifs, puis lire les sections pertinentes de [docs/PRODUCT.md](docs/PRODUCT.md) et du référentiel de l'application. Consulter [apps/landing-page/DESIGN.md](apps/landing-page/DESIGN.md) pour le site marketing, [apps/web-app/DESIGN.md](apps/web-app/DESIGN.md) pour le SaaS et les jeux, et les deux pour une intervention transversale. Résoudre ces chemins depuis la racine Git du worktree. [docs/DESIGN_REFERENCE.md](docs/DESIGN_REFERENCE.md) sert uniquement d'archive historique.
+- **Pendant le développement** — Réutiliser les composants et tokens du design system concerné. Préserver les identités visuelles distinctes et suivre les conventions établies lorsqu'un écran présente une anomalie. Soigner hiérarchie, espacements, typographie et interactions. Prévoir les états interactifs, de chargement, d'erreur, de succès, vides et désactivés selon le parcours. Préserver l'usage sur mobile et ordinateur. Pour les jeux, conserver la singularité des templates, leurs interactions immersives et les possibilités de personnalisation du marchand.
+- **Accessibilité** — Appliquer l'objectif formel WCAG 2.2 AA pour la refonte du site marketing. Pour le SaaS et les jeux, garder WCAG 2.2 AA comme cible de progression et maintenir les exigences établies. [Exigences d'accessibilité et d'ergonomie](docs/PRODUCT.md#accessibilité-et-ergonomie)
+- **Contrôle avant livraison** — Adapter la revue au changement et appliquer les exigences de contrôle visuel du workflow.
+  - **Modification mineure** — Vérifier le point modifié et traiter les alertes pertinentes des hooks.
+  - **Fonctionnalité ou composant** — Faire une revue UI/UX avec Impeccable, vérifier les états et le responsive, et contrôler le rendu réel dans le navigateur lorsqu'il est disponible.
+  - **Page, parcours important ou refonte** — Mener une critique et un audit Impeccable adaptés au périmètre. Vérifier le rendu sur ordinateur et mobile, l'accessibilité et les interactions.
+  - Corriger les régressions introduites et signaler les problèmes préexistants hors périmètre.
+- **Maintenance** — Lorsqu'une convention graphique durable est validée, vérifier si le `DESIGN.md` et le fichier `.impeccable/design.json` de l'application doivent être actualisés ensemble. Réserver les mises à jour à ces conventions.
+- **Garde-fous** — Donner la priorité aux décisions produit et aux conventions d'Okado. Réserver les refontes aux demandes explicites et les audits complets aux changements qui les justifient. Rester dans le périmètre fonctionnel demandé et ajouter une dépendance seulement si elle est nécessaire. Si Impeccable est indisponible, poursuivre avec les référentiels et le signaler dans le compte rendu.
+
+## Développement avec Ponytail
+
+- Utiliser Ponytail en mode full par défaut pour les tâches de développement.
+- Privilégier la solution la plus simple qui répond intégralement au besoin.
+- Réutiliser les composants, fonctions et dépendances existants.
+- Éviter la duplication, les abstractions prématurées et la surarchitecture.
+- Préserver les fonctionnalités, la sécurité, les performances, l'accessibilité et la compatibilité.
+- Respecter les conventions et l'architecture du projet.
+- Effectuer une revue Ponytail après les modifications importantes.
+- Exécuter les tests pertinents avant de considérer une tâche comme terminée.
+- Ne pas effectuer de refactorisation majeure hors du périmètre demandé sans validation préalable.
+
 ## Branches, PR et validation simple
 
 - Pour tout changement applicatif, utiliser par défaut une branche dédiée et une PR, même si Pierre-Henri BRUNELLE ne réalise pas de revue de code ligne à ligne.
@@ -70,9 +97,9 @@ Il n'existe pas à ce jour d'environnement de préproduction autonome. La prévi
 Ce dépôt se publie directement avec Git via SSH. GitHub CLI (`gh`) n'est pas requis.
 
 - Remote : `ssh://git@ssh.github.com:443/Znybnl/growth.git`
-- Clé SSH : `C:\Users\PBRUNELLE\.ssh\key_git`
+- Clé SSH : `~/.ssh/key_git` dans le dossier utilisateur.
 - Pour les commandes réseau Git, utiliser :
-  `git -c core.sshCommand="ssh -i 'C:\\Users\\PBRUNELLE\\.ssh\\key_git' -o IdentitiesOnly=yes" <commande>`
+  `git -c core.sshCommand="ssh -i ~/.ssh/key_git -o IdentitiesOnly=yes" <commande>`
 
 Avant un push vers `main`, toujours récupérer et intégrer l'état distant (`fetch origin main`, puis rebase sur `origin/main` si nécessaire), vérifier lint/build, puis pousser. Ne jamais bloquer une publication parce que `gh` est absent.
 

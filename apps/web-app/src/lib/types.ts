@@ -636,6 +636,7 @@ export interface CanadianContestSettings {
 
 export interface Campaign {
   canadianContest?: CanadianContestSettings | null;
+  publishedAt?: string;
   googleClickRequired?: boolean;
   googleClickAcceptanceId?: string;
   id: string;

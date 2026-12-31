@@ -46,7 +46,7 @@ import {
   StaticBackgroundMode,
 } from "@/lib/types";
 import { toPublicCampaignPresentation } from "@/lib/public-campaign";
-import { getCanadianContestPublicationError, toPublicCanadianContest } from "@/lib/canadian-contest";
+import { getCanadianContestPublicationError, getCanadianPrizeValueCents, resolveCanadianContest, toPublicCanadianContest } from "@/lib/canadian-contest";
 import { CampaignComplianceError } from "@/lib/campaign-compliance";
 import { assertMerchantBillingAccess } from "@/lib/billing";
 import { getBillingDatesForEstablishment } from "@/lib/merchant-user-billing";
@@ -404,6 +404,7 @@ type MerchantRow = {
   preferred_goals: string[] | null;
   diffusion_support: string[] | null;
   google_review_url: string | null;
+  google_place_address?: string | null;
   instagram_url: string | null;
   facebook_url: string | null;
   tiktok_url: string | null;
@@ -473,15 +474,6 @@ function persistentHeadingFontFamily(input: CampaignSetupInput) {
   return fontFamily === "sans" || fontFamily === "serif" ? fontFamily : "display";
 }
 
-function isMissingAtomicCampaignSaveRpc(error: { code?: string; message?: string } | null) {
-  return Boolean(
-    error &&
-      (error.code === "PGRST202" ||
-        error.message?.includes("save_campaign_setup") ||
-        error.message?.includes("function public.save_campaign_setup")),
-  );
-}
-
 function isMissingCampaignDataSummaryRpc(error: { code?: string; message?: string } | null) {
   return Boolean(
     error &&
@@ -508,6 +500,7 @@ function toMerchant(row: MerchantRow): Merchant {
     preferredGoals: row.preferred_goals ?? [],
     diffusionSupport: row.diffusion_support ?? [],
     googleReviewUrl: row.google_review_url ?? undefined,
+    googlePlaceAddress: row.google_place_address ?? undefined,
     instagramUrl: row.instagram_url ? normalizeInstagramAccountInput(row.instagram_url) : undefined,
     facebookUrl: row.facebook_url ?? undefined,
     tiktokUrl: row.tiktok_url ?? undefined,
@@ -598,6 +591,7 @@ function toCampaign(
     targetUrl: row.target_url ?? undefined,
     isActive: row.is_active,
     canadianContest: localSettings.canadianContest ?? undefined,
+    publishedAt: localSettings.compliance?.publishedAt,
     createdAt: row.created_at,
     accent: {
       ink: row.accent_ink,
@@ -839,6 +833,7 @@ function toPublicCampaign(
   prizes: Prize[],
   actions = campaign.actions,
 ): PublicCampaign {
+  const canadianContest = toPublicCanadianContest(campaign.canadianContest, merchant, campaign.publishedAt);
   return {
     id: campaign.id,
     title: campaign.title,
@@ -855,7 +850,7 @@ function toPublicCampaign(
     logoText: campaign.logoText ?? merchant.companyName,
     logoUrl: campaign.logoUrl,
     accent: campaign.accent,
-    canadianContest: toPublicCanadianContest(campaign.canadianContest, merchant),
+    canadianContest,
     prizes: prizes.map((prize) => ({
       id: prize.id,
       label: prize.label,
@@ -863,7 +858,7 @@ function toPublicCampaign(
       remainingQuantity: prize.remainingQuantity,
       probability: prize.probability,
       purchaseRequired: prize.purchaseRequired,
-      canadianRetailValueCents: campaign.canadianContest ? prize.canadianRetailValueCents : undefined,
+      canadianRetailValueCents: canadianContest ? prize.canadianRetailValueCents : undefined,
     })),
     presentation: toPublicCampaignPresentation(campaign.presentation),
     actions,
@@ -1879,7 +1874,7 @@ async function recordCampaignPublicationAudit(
   }
 }
 
-export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
+export async function updateCampaignSetupInSupabase(input: CampaignSetupInput, defaultContestEmail?: string) {
   const totalStartedAt = performance.now();
   const supabase = getSupabaseAdmin();
   const isNewCampaign = !input.id;
@@ -1896,7 +1891,7 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
   );
 
   const readsStartedAt = performance.now();
-  const [existingCampaignQuery, existingPrizesQuery, existingActionsQuery] = await Promise.all([
+  const [existingCampaignQuery, existingPrizesQuery, existingActionsQuery, contestLocationQuery] = await Promise.all([
     isNewCampaign
       ? Promise.resolve(null)
       : supabase
@@ -1910,6 +1905,7 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
     needsExistingActionIds
       ? readAllRows((offset,end) => supabase.from("campaign_actions").select("id", { count: "exact" }).eq("campaign_id", campaignId).order("id").range(offset,end))
       : Promise.resolve(null),
+    supabase.from("merchants").select("time_zone,google_place_address").eq("id", input.merchantId).maybeSingle(),
   ]);
   const existingReadMs = Math.round((performance.now() - readsStartedAt) * 10) / 10;
 
@@ -2056,14 +2052,23 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
     existingCampaignQuery?.data?.campaign_local_settings?.prizeSettings,
   );
   const storedSettings = existingCampaignQuery?.data?.campaign_local_settings as CampaignLocalSettings | undefined;
-  const canadianContest = input.canadianContest === undefined ? storedSettings?.canadianContest : input.canadianContest;
+  const contestLocation = unwrapSupabaseResult(contestLocationQuery, "Lecture de l’établissement impossible");
+  const canadianContest = resolveCanadianContest(
+    { timeZone: contestLocation?.time_zone, googlePlaceAddress: contestLocation?.google_place_address },
+    input.canadianContest ?? storedSettings?.canadianContest,
+    defaultContestEmail,
+  );
   const canadianPrizes = atomicPrizes.map((prize, index) => {
-    const suppliedValue = input.prizes[index]?.canadianRetailValueCents;
+    const supplied = input.prizes[index];
+    const value = supplied.canadianRetailValueCents;
     return {
       label: prize.label,
-      canadianRetailValueCents: suppliedValue === undefined
-        ? storedSettings?.prizeSettings?.[prize.id]?.canadianRetailValueCents
-        : suppliedValue ?? undefined,
+      canadianRetailValueCents: getCanadianPrizeValueCents({
+        ...supplied,
+        canadianRetailValueCents: value === undefined
+          ? storedSettings?.prizeSettings?.[prize.id]?.canadianRetailValueCents
+          : value,
+      }) ?? undefined,
     };
   });
   if (input.isActive) {
@@ -2158,91 +2163,7 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput) {
     const conflict = JSON.parse(atomicSave.error.details);
     throw new PrizeStockConflict(conflict.id, conflict.current);
   }
-  if ((!isNewCampaign && input.creationMode === "wizard") ||
-      input.prizes.some((prize) => prize.expectedRemainingQuantity !== undefined) ||
-      !isMissingAtomicCampaignSaveRpc(atomicSave.error)) {
-    throw new Error(`La campagne n'a pas pu être enregistrée: ${atomicSave.error.message}`);
-  }
-
-  const fallbackStartedAt = performance.now();
-  const upsert = await supabase.from("campaigns").upsert(payload).select("*").single();
-  if (upsert.error || !upsert.data) {
-    throw new Error(
-      `La campagne n'a pas pu etre enregistree: ${upsert.error?.message ?? "ligne absente"}`,
-    );
-  }
-
-  const deleteActions = await supabase.from("campaign_actions").delete().eq("campaign_id", campaignId);
-  if (deleteActions.error) {
-    throw new Error(`Suppression des actions impossible: ${deleteActions.error.message}`);
-  }
-
-  const deletePrizes = await supabase.from("prizes").delete().eq("campaign_id", campaignId);
-  if (deletePrizes.error) {
-    throw new Error(`Suppression des lots impossible: ${deletePrizes.error.message}`);
-  }
-
-  if (input.actions.length) {
-    const actionsResult = await supabase.from("campaign_actions").insert(atomicActions);
-    if (actionsResult.error) {
-      throw new Error(`Les actions n'ont pas pu etre enregistrees: ${actionsResult.error.message}`);
-    }
-  }
-
-  const prizesInsert = input.prizes.map((prize) => {
-    const prizeId =
-      !isNewCampaign &&
-      prize.id &&
-      !prize.id.startsWith("local-prize-") &&
-      !prize.id.startsWith("default-prize-")
-        ? prize.id
-        : generateId("prize");
-    const remaining = prize.remainingQuantity !== undefined
-      ? prize.remainingQuantity
-      : remainingMap.has(prizeId)
-        ? remainingMap.get(prizeId)
-        : prize.totalQuantity ?? null;
-    return {
-      id: prizeId,
-      campaign_id: campaignId,
-      label: prize.label,
-      total_quantity: prize.totalQuantity ?? null,
-      remaining_quantity: prize.totalQuantity === null ? null : remaining ?? prize.totalQuantity ?? null,
-      probability: prize.probability,
-      estimated_unit_cost: prize.estimatedUnitCost,
-      purchase_required: Boolean(prize.purchaseRequired),
-    };
-  });
-  if (prizesInsert.length) {
-    const prizeResult = await supabase.from("prizes").insert(prizesInsert);
-    if (prizeResult.error) {
-      throw new Error(`Les lots n'ont pas pu etre enregistres: ${prizeResult.error.message}`);
-    }
-  }
-
-  await setCampaignLocalSettings(campaignId, localSettings);
-  const auditStartedAt = performance.now();
-  await recordCampaignPublicationAudit(
-    campaignId,
-    input,
-    localSettings.compliance.configurationVersion,
-    input.isActive ? "published_fallback" : "draft_saved_fallback",
-  );
-  const auditMs = Math.round((performance.now() - auditStartedAt) * 10) / 10;
-  console.info(JSON.stringify({
-    event: "campaign_setup_storage_timing",
-    mode: isNewCampaign ? "create" : "update",
-    game_type: input.gameType,
-    actions_count: input.actions.length,
-    prizes_count: input.prizes.length,
-    write_path: "fallback",
-    existing_reads_ms: existingReadMs,
-    write_ms: Math.round((performance.now() - fallbackStartedAt - auditMs) * 10) / 10,
-    audit_ms: auditMs,
-    total_ms: Math.round((performance.now() - totalStartedAt) * 10) / 10,
-  }));
-
-  return campaignId;
+  throw new Error(`La campagne n'a pas pu être enregistrée: ${atomicSave.error.message}`);
 }
 
 export async function updateCampaignPosterSettingsInSupabase(
@@ -2410,61 +2331,22 @@ export async function toggleCampaignForMerchantInSupabase(
   if (error) throw new Error(error.message || "Campagne introuvable");
 }
 
-export async function deleteCampaignInSupabase(id: string) {
-  const supabase = getSupabaseAdmin();
-
-  const { count } = await supabase
-    .from("leads")
-    .select("id", { count: "exact", head: true })
-    .eq("campaign_id", id);
-  if ((count ?? 0) > 0) {
+export async function deleteCampaignInSupabase(id: string, merchantId?: string) {
+  const { data, error } = await getSupabaseAdmin().rpc("delete_empty_campaign_1098", {
+    p_campaign_id: id,
+    p_merchant_id: merchantId ?? null,
+  });
+  if (error) throw new Error("Suppression de la campagne indisponible.");
+  if (data === "has_history") {
     throw new Error("Cette animation possède des participations ou des gains. Désactivez-la plutôt que de la supprimer.");
   }
-
-  await supabase.from("campaign_events").delete().eq("campaign_id", id);
-  await supabase.from("leads").delete().eq("campaign_id", id);
-  await supabase.from("campaign_actions").delete().eq("campaign_id", id);
-  await supabase.from("prizes").delete().eq("campaign_id", id);
-
-  const { error } = await supabase.from("campaigns").delete().eq("id", id);
-  if (error) throw new Error("Campagne introuvable");
+  if (data === "missing" && merchantId === undefined) return;
+  if (data !== "deleted") throw new Error("Campagne introuvable");
 }
 
 export async function deleteCampaignForMerchantInSupabase(id: string, merchantId: string) {
-  const supabase = getSupabaseAdmin();
-  const { data: campaign, error: campaignError } = await supabase
-    .from("campaigns")
-    .select("id")
-    .eq("id", id)
-    .eq("merchant_id", merchantId)
-    .maybeSingle();
-
-  if (campaignError || !campaign) {
-    throw new Error("Campagne introuvable");
-  }
-
-  const { count } = await supabase
-    .from("leads")
-    .select("id", { count: "exact", head: true })
-    .eq("campaign_id", id);
-  if ((count ?? 0) > 0) {
-    throw new Error("Cette animation possède des participations ou des gains. Désactivez-la plutôt que de la supprimer.");
-  }
-
-  await supabase.from("campaign_events").delete().eq("campaign_id", id);
-  await supabase.from("leads").delete().eq("campaign_id", id);
-  await supabase.from("campaign_actions").delete().eq("campaign_id", id);
-  await supabase.from("prizes").delete().eq("campaign_id", id);
-
-  const { error } = await supabase
-    .from("campaigns")
-    .delete()
-    .eq("id", id)
-    .eq("merchant_id", merchantId);
-
-  if (error) throw new Error("Campagne introuvable");
+  return deleteCampaignInSupabase(id, merchantId);
 }
-
 export async function recordEventInSupabase(
   campaignId: string,
   eventType: CampaignEvent["eventType"],
@@ -2708,15 +2590,25 @@ export async function drawForLeadInSupabase(
   };
 }
 
-export async function redeemLeadPrizeInSupabase(leadId: string) {
+export async function mutateMerchantLeadPrizeInSupabase(input: {
+  leadId: string;
+  merchantId: string;
+  action: "redeem" | "reset";
+  operatorUserId?: string;
+  purchaseConfirmed?: boolean;
+}) {
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
-    .rpc("redeem_campaign_lead_prize", { p_lead_id: leadId })
-    .single<Omit<LeadRow, "phone">>();
-  if (error || !data) {
-    throw new Error(error?.message || "Le lot n'a pas pu être marqué comme récupéré.");
-  }
-  return toLead({ ...data, phone: null } as LeadRow);
+    .rpc("mutate_merchant_lead_prize_1121", {
+      p_lead_id: input.leadId,
+      p_merchant_id: input.merchantId,
+      p_action: input.action,
+      p_operator_user_id: input.operatorUserId ?? null,
+      p_purchase_confirmed: input.purchaseConfirmed ?? false,
+    })
+    .maybeSingle<Omit<LeadRow, "phone">>();
+  if (error) throw new Error(error.code === "P0001" ? error.message : "La commande de retrait est indisponible.");
+  return data ? toLead({ ...data, phone: null }) : null;
 }
 
 function maskCashierEmail(email: string) {
@@ -3039,28 +2931,7 @@ export async function redeemSupabaseCashierLeadPrize(input: {
 
   if (error || !data) {
     if (input.forceRedemption) throw new Error("Le retrait forcé n’a pas pu être confirmé. Vérifiez la migration et réessayez.");
-    const functionUnavailable = /function|schema cache|does not exist|ambiguous/i.test(error?.message ?? "");
-    if (!functionUnavailable) {
-      throw new Error(error?.message || "Le retrait n'a pas pu être validé.");
-    }
-
-    const { data: leadCodeRow } = await supabase
-      .from("leads")
-      .select("redemption_code")
-      .eq("id", input.leadId)
-      .maybeSingle<{ redemption_code: string | null }>();
-    const before = leadCodeRow?.redemption_code
-      ? await findSupabaseMerchantLeadByRedemptionCode(input.merchantId, leadCodeRow.redemption_code)
-      : null;
-    if (!before?.leadId) throw new Error("Gain introuvable");
-    if (before.status === "redeemed") throw new Error("Lot déjà retiré");
-    if (before.status === "expired") throw new Error("Lot expiré");
-    if (before.status === "not_available") throw new Error("Lot pas encore disponible");
-    if (before.purchaseRequired && !input.purchaseConfirmed) {
-      throw new Error("Achat à confirmer avant le retrait");
-    }
-    await redeemLeadPrizeInSupabase(input.leadId);
-    return { ...before, status: "redeemed", purchaseVerified: input.purchaseConfirmed, redeemedAt: new Date().toISOString() };
+    throw new Error(error?.message || "Le retrait n'a pas pu être validé.");
   }
 
   const context = await findSupabaseMerchantLeadByRedemptionCode(
@@ -3081,17 +2952,6 @@ export async function redeemSupabaseCashierLeadPrize(input: {
     redeemedAt: data.redeemed_at ?? undefined,
     purchaseVerified: data.purchase_verified ?? input.purchaseConfirmed,
   };
-}
-
-export async function resetLeadPrizeInSupabase(leadId: string) {
-  const supabase = getSupabaseAdmin();
-  const { data, error } = await supabase
-    .rpc("reset_campaign_lead_prize", { p_lead_id: leadId })
-    .single<Omit<LeadRow, "phone">>();
-  if (error || !data) {
-    throw new Error(error?.message || "Le lot n'a pas pu être réinitialisé.");
-  }
-  return toLead({ ...data, phone: null } as LeadRow);
 }
 
 export async function updatePrizeStockInSupabase(
