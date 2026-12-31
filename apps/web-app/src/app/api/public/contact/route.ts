@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
+import { wakeContactsProjectionForCampaign } from "@/lib/contacts-projection-wake-server";
 import {
   getPublicRetryAfter,
   isValidPublicEmail,
@@ -38,6 +39,9 @@ export async function POST(request: Request) {
     await capturePreGameContact({
       campaignId, visitId, firstName, email, marketingConsent: body.marketingConsent === true,
     });
+    if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true") {
+      try { after(() => wakeContactsProjectionForCampaign(campaignId)); } catch { /* The durable queue retains the collection. */ }
+    }
     return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof Error && error.message.startsWith("Vous avez déjà participé")) {

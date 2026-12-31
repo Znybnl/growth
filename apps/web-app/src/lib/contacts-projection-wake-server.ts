@@ -1,5 +1,16 @@
 import "server-only";
 import { createContactsRecoveryRpc } from "@/lib/contacts-recovery-rpc";
+import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+
+/** Resolve the current establishment from the persisted campaign after collection. */
+export async function wakeContactsProjectionForCampaign(campaignId: string): Promise<void> {
+  if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED !== "true" || !isSupabaseConfigured()) return;
+  try {
+    const { data, error } = await getSupabaseAdmin().from("campaigns")
+      .select("merchant_id").eq("id", campaignId).maybeSingle();
+    if (!error && data?.merchant_id) await wakeContactsProjection(data.merchant_id);
+  } catch { /* A later wake retries the durable queue. */ }
+}
 
 /** Bounded, best-effort wake: the durable queue remains authoritative. */
 export async function wakeContactsProjection(locationId:string):Promise<void> {

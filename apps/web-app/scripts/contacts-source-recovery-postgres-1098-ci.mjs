@@ -231,6 +231,17 @@ try {
   const queryPilot = (operation,args,connection=app) => connection.query(
     'select public.contacts_pilot_1098($1,$2,$3) result',
     [operation,request.p_loyalty_scope,{...request,...args}]).then(r=>r.rows[0].result);
+  const historyPilotSql='select public.contacts_history_pilot_1091($1,$2,$3,$4) result';
+  const historyPilot=(operation,args,proof,connection=app)=>connection.query(historyPilotSql,
+    [operation,request.p_loyalty_scope,{...request,...args},proof]).then(r=>r.rows[0].result);
+  const historyPilotMigration='20261231230000_contacts_history_pilot_1091.sql';
+  assert.ok((await migrate('scripts/precheck-contacts-history-pilot-1091.sql')).rows.every(row=>row.ok===true));
+  await migrate('supabase/migrations/'+historyPilotMigration);
+  assert.ok((await migrate('scripts/check-contacts-history-pilot-1091.sql')).rows.every(row=>row.ok===true));
+  await migrate('supabase/rollback/'+historyPilotMigration);
+  await assert.rejects(() => historyPilot('detail',{},null),{code:'42883'});
+  await migrate('supabase/migrations/'+historyPilotMigration);
+  assert.equal(await historyPilot('detail',{p_anchor:'legacy:a1'},null),null);
   const audit = async () => Object.fromEntries((await migrate('scripts/audit-contacts-recovery-1098-1100.sql')).rows
     .filter(row=>row.section==='protection').map(row=>[row.controle,row.valeur]));
   const scopeAudit=(await migrate('scripts/audit-contacts-recovery-1098-1100.sql')).rows.find(row=>row.section==='recette');
@@ -351,6 +362,7 @@ try {
   const { rows:[initial] }=await exec('update crm_source_recovery.checkpoint set armed=true,suspended=false returning generation,revision,receipt');
   await exec("insert into crm_source_recovery.coverage values ('wa','leads','2025-01-01',gen_random_uuid())");
   const proof=withExpiry(initial);
+  assert.equal(await historyPilot('loyalty_projection',{},proof),null);
   assert.equal((await read('loyalty_projection',{},proof)).ready,false); // Existing synthetic source needs reconciliation.
   for (let i=0;i<3;i++) await read('tick',{},proof);
   const shared=await read('loyalty_projection',{p_query:'person@example.test'},proof);
@@ -358,6 +370,26 @@ try {
   assert.equal(shared.rows.length,1);
   assert.equal(shared.rows[0].sources,2);
   assert.equal((await read('history',{p_query:'Jean-Pierre'},proof)).rows[0].firstName,'Jean');
+  const pilotHistory=await historyPilot('loyalty_projection',{p_query:'Jean-Pierre'},proof);
+  assert.equal(pilotHistory.rows[0].sources,2);
+  assert.equal(pilotHistory.historicalIncomplete,false);
+  assert.equal((await historyPilot('detail',{p_anchor:'legacy:a2'},proof)).history.filter(event=>event.source==='game').length,2);
+  for (const [operation,args,lease] of [
+    ['detail',{p_anchor:'legacy:b1'}, {...proof,revision:-1}],
+    ['detail',{p_anchor:'legacy:a2',p_user:'user-b'},proof],
+    ['detail',{p_anchor:'legacy:a2',p_location:'site-b'},proof],
+    ['detail',{p_anchor:'legacy:a2'},{...proof,expiresAt:'2025-01-01'}],
+    ['loyalty_projection',{p_limit:101},proof],
+    ['loyalty_projection',{p_source:'import'},proof],
+    ['tick',{},proof],
+  ]) assert.equal(await historyPilot(operation,args,lease),null);
+  const unprivileged=await admin.connect();
+  try {
+    for (const role of ['anon','authenticated']) {
+      await unprivileged.query(`set role ${role}`);
+      await assert.rejects(()=>historyPilot('detail',{p_anchor:'legacy:a2'},proof,unprivileged),{code:'42501'});
+    }
+  } finally { await unprivileged.query('reset role'); unprivileged.release(); }
   assert.equal((await read('loyalty_projection',{p_workspace:'wb',p_user:'user-a',p_location:'site-b'},proof)).authorized,false);
   const legacyAvailability = 'select public.crm_legacy_history_available_1098($1,true,$2) as ready';
   assert.equal((await app.query(legacyAvailability,['site-a',proof])).rows[0].ready,true);
@@ -378,6 +410,7 @@ try {
     await writer.query(stageSql,intent);
     await writer.query(eraseSql);
     assert.equal((await read('history',{p_query:'Jean-Pierre'},proof)).historicalIncomplete,true);
+    assert.equal(await historyPilot('detail',{p_anchor:'legacy:a1'},proof),null);
     assert.equal((await app.query(legacyAvailability,['site-a',proof])).rows[0].ready,false);
     await writer.query('commit');
   } finally { await writer.query('rollback'); writer.release(); }
@@ -436,7 +469,7 @@ try {
     const main=await script('supabase/rollback/'+integration);
     const oldComparison=main.match(/create or replace function public\.contacts_projection_leads_current_1091\([\s\S]*?\$\$;/i)?.[0];
     assert.ok(oldComparison);
-    for (const [lo,hi] of [[0,99999],[100000,299999]]) {
+    for (const [lo,hi] of [[0,999],[1000,9999],[10000,99999],[100000,299999]]) {
       await volumeFixture(lo,hi);
       await exec(`
         create or replace function public.contacts_history_erasure_unverified_1091() returns boolean language sql stable as 'select false';

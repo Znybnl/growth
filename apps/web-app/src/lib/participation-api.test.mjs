@@ -5,11 +5,11 @@ import { createRequire } from "node:module";
 import vm from "node:vm";
 import ts from "typescript";
 const require = createRequire(import.meta.url);
-function load(relative, dependencies = {}) {
+function load(relative, dependencies = {}, environment = process.env) {
   const testModule = {exports:{}};
   vm.runInNewContext(ts.transpileModule(readFileSync(new URL(relative,import.meta.url),"utf8"),{
     compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
-  }).outputText,{module:testModule,exports:testModule.exports,process,Buffer,Date,Map,Set,Error,performance,
+  }).outputText,{module:testModule,exports:testModule.exports,process:{env:environment},Buffer,Date,Map,Set,Error,performance,
     require:name=>name in dependencies ? dependencies[name] : require(name)});
   return testModule.exports;
 }
@@ -66,14 +66,15 @@ test("validation du formulaire : cookie signé, prospection facultative et éche
   const visitId = "00000000-0000-4000-8000-000000000001";
   const cookie = visit.publicVisitCookieName("campaign-test") + "=" + visit.publicVisitCookieValue("campaign-test", visitId);
   let enabled = true, failed = false, cooldown = false;
-  const inputs = [];
+  const inputs = [], deferred = [], woken = [], environment = {};
   const { POST } = load("../app/api/public/contact/route.ts", {
-    "next/server": { NextResponse: Object.assign(function (body, options) { return new Response(body, options); }, {
+    "next/server": { after: work => deferred.push(work), NextResponse: Object.assign(function (body, options) { return new Response(body, options); }, {
       json: Response.json.bind(Response),
     }) },
     "@/lib/public-api": publicApi,
     "@/lib/public-visit": visit,
     "@/lib/public-security-store": { assertPersistentPublicRateLimit: async () => {} },
+    "@/lib/contacts-projection-wake-server": { wakeContactsProjectionForCampaign: async id => woken.push(id) },
     "@/lib/store": {
       getPublicCampaign: async () => ({ emailCaptureEnabled: enabled }),
       capturePreGameContact: async input => {
@@ -82,7 +83,7 @@ test("validation du formulaire : cookie signé, prospection facultative et éche
         inputs.push(input);
       },
     },
-  });
+  }, environment);
   const data = { campaignId: "campaign-test", firstName: " Fictif ", email: "Player@Example.Test", marketingConsent: true };
   const submit = (body, value = cookie) => POST(new Request("https://example.test", {
     method: "POST", headers: { cookie: value, "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -90,6 +91,7 @@ test("validation du formulaire : cookie signé, prospection facultative et éche
   assert.equal((await submit(data, "")).status, 409);
   assert.equal((await submit(data, cookie + "x")).status, 409);
   assert.equal((await submit({ ...data, email: "invalide" })).status, 400);
+  environment.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED = "true";
   enabled = false;
   assert.equal((await submit(data)).status, 403);
   enabled = true;
@@ -102,6 +104,7 @@ test("validation du formulaire : cookie signé, prospection facultative et éche
   const blocked = await submit(data);
   assert.equal(blocked.status, 409);
   assert.equal((await blocked.json()).code, "participation_cooldown");
+  assert.equal(deferred.length, 0);
   cooldown = false;
   for (const marketingConsent of [false, undefined, "true", true]) {
     assert.equal((await submit({ ...data, marketingConsent })).status, 204);
@@ -110,6 +113,13 @@ test("validation du formulaire : cookie signé, prospection facultative et éche
   assert.equal(inputs[0].visitId, visitId);
   assert.equal(inputs[0].email, "player@example.test");
   assert.equal(inputs[0].firstName, "Fictif");
+  assert.deepEqual(woken, []);
+  assert.equal(deferred.length, 4);
+  await Promise.all(deferred.map(work => work()));
+  assert.deepEqual(woken, Array(4).fill("campaign-test"));
+  delete environment.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED;
+  assert.equal((await submit(data)).status, 204);
+  assert.equal(deferred.length, 4);
   assert.equal(publicApi.isAllowedPublicEventType("form_validated"), false);
 });
 

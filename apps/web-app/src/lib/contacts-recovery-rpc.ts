@@ -11,6 +11,19 @@ const operations = {
   contacts_projection_recover_1091: "recover",
 } as const;
 
+export async function readContactsPilotHistory(operation: "loyalty_projection" | "detail", scope: string, args: Record<string, unknown>) {
+  try {
+    const proof = await readCrmSourceRecoveryLease();
+    if (!proof || Date.parse(proof.expiresAt) <= Date.now()) return null;
+    const { data, error } = await getSupabaseAdmin().rpc("contacts_history_pilot_1091", {
+      p_operation: operation, p_scope: scope, p_args: args, p_proof: proof,
+    });
+    if (!error && data?.authorized === true && data.historicalIncomplete === false &&
+      (operation === "detail" || data.ready === true) && Date.parse(proof.expiresAt) > Date.now()) return data;
+  } catch { /* Missing or expired proof leaves the independent pilot reader available. */ }
+  return null;
+}
+
 export async function createContactsRecoveryRpc() {
   const proof = await readCrmSourceRecoveryLease();
   return async (name: keyof typeof operations, args: Record<string, unknown>) => {

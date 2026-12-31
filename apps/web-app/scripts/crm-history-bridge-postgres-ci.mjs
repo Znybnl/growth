@@ -348,6 +348,54 @@ try {
   await sql(rollbackCandidate);
   assert.equal((await sql(checkCandidate)).rows[0].candidate_present, false);
   await apply('20261231120000_crm_source_recovery_1098');
+  const preGame = await admin.connect();
+  try {
+    await preGame.query(`begin;
+      set local timezone='UTC';
+      alter table leads alter column created_at set default now();
+      alter table campaign_events alter column created_at set default now();
+      alter table campaigns add column goal_type text;
+      create table campaign_actions(campaign_id text, kind text);
+      create unique index on leads(campaign_id,contact_visit_id) where contact_visit_id is not null;
+      update campaigns set campaign_local_settings='{"emailCaptureEnabled":true}' where id='game';`);
+    const capture = await fixture('supabase/migrations/20261227100000_optional_player_marketing_consent_1086.sql');
+    await preGame.query(capture.replace(/^begin;/i,'').replace(/commit;\s*$/i,''));
+    const visit='00000000-0000-4000-8000-000000109101';
+    const count=async()=> (await preGame.query("select count(*)::int n from campaign_participations where campaign_id='game'")).rows[0].n;
+    const before=await count();
+    const collect="select public.capture_pre_game_contact('game',$1,$2,'Fixture','continuity@example.test',$3)";
+    await preGame.query(collect,[visit,'continuity',null]);
+    await preGame.query(collect,[visit,'continuity-retry',false]);
+    assert.deepEqual((await preGame.query("select status,contact_pending,marketing_consent from leads where contact_visit_id=$1",[visit])).rows,
+      [{status:null,contact_pending:true,marketing_consent:false}]);
+    assert.equal(await count(),before);
+    const contact='00000000-0000-4000-8000-000000109102';
+    const point='00000000-0000-4000-8000-000000109103';
+    await preGame.query("insert into crm_contacts(id,workspace_id,scope_id) values ($1,'workspace',$2)",[contact,scope]);
+    await preGame.query("insert into crm_contact_points(id,workspace_id,scope_id,contact_id,kind,value) values ($1,'workspace',$2,$3,'email','continuity@example.test')",[point,scope,contact]);
+    const preference=()=>preGame.query("select latest_action,to_char(latest_occurred_at,'YYYY-MM-DD') as day,has_opposition from crm_consent_preferences where contact_point_id=$1",[point]).then(r=>r.rows);
+    assert.deepEqual(await preference(),[]);
+    const record=(n,action,day,evidence)=>preGame.query("select public.record_crm_consent_1033($1,'workspace',$2,$3,$4,$5,'fixture-v1','fixture',$6,$7)",
+      ['00000000-0000-4000-8000-00000010910'+n,scope,contact,point,action,evidence,`2026-01-${day}T00:00:00Z`]);
+    await record(5,'granted','05','fixture-grant');
+    await preGame.query(collect,['00000000-0000-4000-8000-000000109110','collect-after-grant',false]);
+    await preGame.query(collect,['00000000-0000-4000-8000-000000109115','collect-after-grant-2',null]);
+    assert.deepEqual(await preference(),[{latest_action:'granted',day:'2026-01-05',has_opposition:false}]);
+    await record(6,'opposed','20',null);
+    await preGame.query(collect,['00000000-0000-4000-8000-000000109125','collect-after-opt-out',false]);
+    assert.deepEqual(await preference(),[{latest_action:'opposed',day:'2026-01-20',has_opposition:true}]);
+    await record(7,'granted','26','fixture-later-grant');
+    assert.deepEqual(await preference(),[{latest_action:'granted',day:'2026-01-26',has_opposition:true}]);
+    await preGame.query("update leads set created_at=now()-interval '1 minute' where id='continuity'");
+    await preGame.query("insert into draw_sessions(id,campaign_id,status,visit_id) values ('continuity-draw','game','pending',$1)",[visit]);
+    const finalize=()=>preGame.query("select status from public.finalize_draw_session_and_create_lead('continuity-draw','unused','Fixture','continuity@example.test',false)");
+    await preGame.query('savepoint before_arm; update crm_source_recovery.checkpoint set armed=true');
+    // Until the provenance and play dates are separated, arming is an operational stop.
+    await assert.rejects(finalize,/Source provenance is immutable/);
+    await preGame.query('rollback to before_arm');
+    assert.equal((await finalize()).rows[0].status,'lost');
+    assert.equal(await count(),before+1);
+  } finally { await preGame.query('rollback'); preGame.release(); }
   readSourceLease = await prepareSourceOperations(admin);
   const rollbackAttempt = await admin.connect();
   try {
