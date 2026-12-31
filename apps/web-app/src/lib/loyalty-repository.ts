@@ -1,4 +1,5 @@
 import "server-only";
+import type { AuthenticatedMerchantRequest } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 import type { LoyaltyProgramInput } from "@/lib/loyalty-program";
@@ -6,8 +7,8 @@ import type { LoyaltyLocation } from "@/components/merchant/loyalty-program-form
 
 export type LoyaltyOverview = { locations: LoyaltyLocation[]; programs: Array<LoyaltyProgramInput & { id: string; active: boolean }> };
 
-export async function loyaltyOverview(): Promise<{ overview: LoyaltyOverview; context: NonNullable<Awaited<ReturnType<typeof resolveLoyaltyContext>>> } | null> {
-  const context = await resolveLoyaltyContext();
+export async function loyaltyOverview(request?: AuthenticatedMerchantRequest): Promise<{ overview: LoyaltyOverview; context: NonNullable<Awaited<ReturnType<typeof resolveLoyaltyContext>>> } | null> {
+  const context = await resolveLoyaltyContext("loyalty_configure", request);
   if (!context) return null;
   const { data, error } = await getSupabaseAdmin().rpc("loyalty_overview_1054", {
     p_user: context.userId, p_workspace: context.workspaceId, p_location: context.locationId, p_scope: context.scopeId,

@@ -1,3 +1,4 @@
+import { CLEAR_CONTACTS_SEARCH_COOKIE, CONTACTS_SEARCH_COOKIE } from "@/lib/contacts-search-cookie";
 import { NextResponse } from "next/server";
 
 import { requireAuthenticatedSession } from "@/lib/auth";
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
       path: "/",
       maxAge: 60 * 60 * 24 * 30,
     });
+    response.cookies.set(CONTACTS_SEARCH_COOKIE, "", CLEAR_CONTACTS_SEARCH_COOKIE);
     return response;
   } catch (error) {
     return NextResponse.json(

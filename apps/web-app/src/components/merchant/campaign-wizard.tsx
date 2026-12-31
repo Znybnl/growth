@@ -9,6 +9,7 @@ import { copyPrizeComposition, type PrizeComposition } from "@/lib/prize-composi
 import { isPrizeCostKnown, prizeRuleErrors } from "@/lib/prize-budget";
 import { WinningGameInfo } from "@/components/merchant/winning-game-info";
 import { CanadianContestFields } from "@/components/merchant/canadian-contest-fields";
+import { getCanadianPrizeValueCents, resolveCanadianContest } from "@/lib/canadian-contest";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -83,7 +84,12 @@ import { captureClientProductEvent } from "@/lib/client-product-analytics";
 import { useProductStepTracking } from "@/components/analytics/product-step-tracking";
 import { uploadMerchantImageFile } from "@/lib/client-merchant-image-upload";
 import { DEFAULT_BACKGROUND_GRADIENT, clampBackgroundDarkenPercent, userBackgroundGradientStyle } from "@/lib/campaign-background";
-import { postCampaignSetup } from "@/lib/campaign-setup-request";
+import {
+  applyPrizeStockConflict,
+  getPrizeStockUpdate,
+  postCampaignSetup,
+  type CampaignSetupStockConflict,
+} from "@/lib/campaign-setup-request";
 import {
   getCampaignSetupFailureMessage,
   isCampaignSetupNetworkFailure,
@@ -917,6 +923,7 @@ function WizardBackgroundLibraryDialog({
 
 export function CampaignWizard({
   merchant,
+  userEmail,
   initialCampaign,
   deferInlineAssets = false,
   adminSaveEndpoint,
@@ -924,6 +931,7 @@ export function CampaignWizard({
   adminAccountMerchantId,
 }: {
   merchant: Merchant;
+  userEmail?: string;
   initialCampaign?: CampaignPerformance | null;
   deferInlineAssets?: boolean;
   adminSaveEndpoint?: string;
@@ -954,6 +962,7 @@ export function CampaignWizard({
       actions: createAdminWizardActions(merchant),
     };
   });
+  const canadianContest = resolveCanadianContest(merchant, draft.canadianContest, userEmail);
   const [backgroundColorOverride, setBackgroundColorOverride] = useState<string | null>(null);
   const selectedTemplateId = draft.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
   const selectedBackground = draft.presentation.background;
@@ -1631,15 +1640,13 @@ export function CampaignWizard({
     setError(null);
     setSaveError(null);
     try {
-      const { response, payload } = await postCampaignSetup<{
+      const { response, payload } = await postCampaignSetup<CampaignSetupStockConflict & {
         campaign?: { campaign?: { id?: string }; id?: string };
-        prizeId?: string;
         prizeIds?: string[];
-        current?: number | null;
-        errorCode?: string;
         error?: unknown;
       }>({
         ...draft,
+        canadianContest,
         creationMode: "wizard",
         isActive: targetIsActive,
         rewardRules: {
@@ -1652,16 +1659,12 @@ export function CampaignWizard({
               url: normalizeUrl(action.url),
             }))
           : [],
-        prizes: draft.prizes.map((prize) => {
-          const previous = prize.id ? stockBaseline.current.get(prize.id) : undefined;
-          const changed = prize.remainingQuantity !== previous;
-          return {
-            ...prize,
-            remainingQuantity: changed ? prize.remainingQuantity : undefined,
-            expectedRemainingQuantity: changed ? previous : undefined,
-            probability: Number(prize.probability || 0),
-          };
-        }),
+        prizes: draft.prizes.map((prize) => ({
+          ...prize,
+          canadianRetailValueCents: canadianContest ? getCanadianPrizeValueCents(prize) : undefined,
+          ...getPrizeStockUpdate(prize, stockBaseline.current),
+          probability: Number(prize.probability || 0),
+        })),
       }, adminSaveEndpoint);
       if (!response.ok) {
         if (response.status === 409 && payload?.errorCode === "assigned_prize") {
@@ -1674,15 +1677,11 @@ export function CampaignWizard({
             return null;
           }
         }
-        if (response.status === 409 && payload?.errorCode === "stock_conflict" && payload.prizeId && payload.current !== undefined) {
-          const prize = draft.prizes.find((item) => item.id === payload.prizeId);
-          if (prize) {
-            stockBaseline.current.set(payload.prizeId, payload.current);
-            const message = `Le stock de « ${prize.label} » est maintenant de ${payload.current ?? "illimité"}. Enregistrez à nouveau pour confirmer votre saisie (${prize.remainingQuantity ?? "illimité"}), ou modifiez-la.`;
-            options?.onError?.(message);
-            if (!options?.suppressErrorDialog) setSaveError(message);
-            return null;
-          }
+        const stockConflict = applyPrizeStockConflict(response.status, payload, draft.prizes, stockBaseline.current);
+        if (stockConflict) {
+          options?.onError?.(stockConflict);
+          if (!options?.suppressErrorDialog) setSaveError(stockConflict);
+          return null;
         }
         const errorCode = payload?.errorCode ?? (
           isDuplicateCampaignSetupError({ message: payload?.error }) ? "duplicate_action" : undefined
@@ -2516,9 +2515,8 @@ export function CampaignWizard({
                 ) : null}
               </section>
               <CanadianContestFields
-                contest={draft.canadianContest}
+                contest={canadianContest}
                 prizes={draft.prizes}
-                establishmentTimeZone={merchant.timeZone}
                 onContestChange={(canadianContest) => patchDraft({ canadianContest })}
                 onValueChange={(index, canadianRetailValueCents) => patchDraft({
                   prizes: draft.prizes.map((prize, position) => position === index ? { ...prize, canadianRetailValueCents } : prize),

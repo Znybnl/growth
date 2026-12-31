@@ -5,6 +5,7 @@ import { usePrizeSuggestions } from "@/lib/use-prize-suggestions";
 import { canFilterBeautySuggestions, filterPrizeSuggestionsBySubsector } from "@/lib/prize-suggestion-filters";
 import { PrizeSuggestionSubsectorFilter } from "@/components/merchant/prize-suggestion-subsector-filter";
 import { CanadianContestFields } from "@/components/merchant/canadian-contest-fields";
+import { getCanadianPrizeValueCents, resolveCanadianContest } from "@/lib/canadian-contest";
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -89,7 +90,12 @@ import {
   textFontLabel,
 } from "@/lib/format";
 import { captureClientProductEvent } from "@/lib/client-product-analytics";
-import { postCampaignSetup } from "@/lib/campaign-setup-request";
+import {
+  applyPrizeStockConflict,
+  getPrizeStockUpdate,
+  postCampaignSetup,
+  type CampaignSetupStockConflict,
+} from "@/lib/campaign-setup-request";
 import { MERCHANT_IMAGE_ACCEPT } from "@/lib/merchant-image-upload";
 import { uploadMerchantImageFile } from "@/lib/client-merchant-image-upload";
 import { beautyWheelBackground, beautyWheelFontOptions, beautyWheelLogoColor, beautyWheelTheme, isBeautyIndustry, isBeautyWheelTemplate } from "@/lib/beauty-wheel-themes";
@@ -246,6 +252,7 @@ const ImmersiveScratchTicket = dynamic(
 
 type CampaignEditorProps = {
   merchant: Merchant;
+  userEmail?: string;
   initialCampaign?: CampaignPerformance | null;
   deferInlineAssets?: boolean;
 };
@@ -1821,18 +1828,23 @@ function syncActionLabel(kind: ActionKind, currentLabel: string) {
   return actionKindCta(kind);
 }
 
-function buildClassicSetupPayload(form: EditorState) {
+function buildClassicSetupPayload(
+  form: EditorState,
+  stockBaseline: ReadonlyMap<string, number | null>,
+  canadianContest: EditorState["canadianContest"],
+) {
   return {
     ...form,
+    canadianContest,
     prizes: form.prizes.map((prize) => ({
       id: prize.id,
       label: prize.label,
       totalQuantity: prize.totalQuantity,
-      remainingQuantity: prize.remainingQuantity,
+      ...getPrizeStockUpdate(prize, stockBaseline),
       probability: prize.probability,
       estimatedUnitCost: prize.estimatedUnitCost,
       estimatedUnitCostKnown: prize.estimatedUnitCostKnown,
-      canadianRetailValueCents: prize.canadianRetailValueCents,
+      canadianRetailValueCents: canadianContest ? getCanadianPrizeValueCents(prize) : undefined,
       purchaseRequired: Boolean(prize.purchaseRequired),
       usageConditions: prize.usageConditions,
     })),
@@ -1890,12 +1902,15 @@ function uploadCampaignImageFile(
 
 export function CampaignEditor({
   merchant,
+  userEmail,
   initialCampaign = null,
   deferInlineAssets = false,
 }: CampaignEditorProps) {
   const router = useRouter();
   const { confirmNoMarketingAction, noMarketingActionDialog } = useNoMarketingActionConfirmation();
   const [form, setForm] = useState<EditorState>(toEditorState(merchant, initialCampaign));
+  const stockBaseline = useRef(new Map(initialCampaign?.prizes.map((prize) => [prize.id, prize.remainingQuantity])));
+  const canadianContest = resolveCanadianContest(merchant, form.canadianContest, userEmail);
   const headingSizeManuallyEdited = useRef(false);
   const [lastSavedFormSnapshot, setLastSavedFormSnapshot] = useState(() =>
     JSON.stringify(toEditorState(merchant, initialCampaign)),
@@ -2675,89 +2690,6 @@ export function CampaignEditor({
     });
   }, []);
 
-  async function saveCampaign(options?: {
-    suppressSuccessDialog?: boolean;
-    suppressErrorDialog?: boolean;
-    onError?: (message: string) => void;
-  }): Promise<string | null> {
-    if (saveRequestInFlightRef.current) return null;
-    if (form.isActive && !form.actions.length && !await confirmNoMarketingAction()) return null;
-    saveRequestInFlightRef.current = true;
-    setIsSaving(true);
-    setMessage(null);
-    setMessageTone("info");
-    setSaveDialogOpen(false);
-    if (form.id !== "__legacy_save__") {
-      try {
-        return await handleSaveCampaign(options);
-      } finally {
-        saveRequestInFlightRef.current = false;
-      }
-    }
-
-    try {
-      if (form.isActive && !form.prizes.length) {
-        throw new Error("Ajoutez au moins un lot dans la section Dotation.");
-      }
-
-      if (form.isActive && form.prizes.some((prize) => prize.totalQuantity !== null && prize.totalQuantity <= 0)) {
-        throw new Error("La quantité d’un lot doit être supérieure à 0 (ou illimitée).");
-      }
-
-      const totalProbability = form.prizes.reduce((total, prize) => total + (Number(prize.probability) || 0), 0);
-      if (form.isActive && form.rewardRules.isWinningEveryTime && totalProbability < 99.9999) {
-        throw new Error("Un jeu 100 % gagnant doit totaliser exactement 100 % de probabilités.");
-      }
-
-      if (
-        form.isActive &&
-        form.rewardRules.isWinningEveryTime &&
-        !form.prizes.some((prize) => prize.totalQuantity === null)
-      ) {
-        throw new Error(
-          "Pour un jeu 100% gagnant, au moins un lot doit avoir un stock illimité pour l'attribution.",
-        );
-      }
-
-      const { response, payload } = await postCampaignSetup<{
-        error?: string;
-        campaign?: CampaignPerformance | { id?: string } | null;
-      }>(buildClassicSetupPayload(form));
-      if (!response.ok) {
-        throw new Error(payload?.error || "Le jeu n'a pas pu être enregistré.");
-      }
-
-      setMessageTone("info");
-      setMessage("Jeu enregistré.");
-      const savedId =
-        payload?.campaign && "campaign" in payload.campaign
-          ? payload.campaign.campaign.id
-          : payload?.campaign && "id" in payload.campaign
-            ? payload.campaign.id
-            : undefined;
-      window.dispatchEvent(new Event("campaigns-updated"));
-      router.replace(`/campaigns?updated=${encodeURIComponent(savedId ?? "saved")}`);
-      return savedId ?? null;
-    } catch (error) {
-      captureClientProductEvent("campaign_save_failed", { creationMode: "classic", errorType: "request_failed" });
-      const readableError = readableCampaignSaveError(
-        error instanceof Error ? error.message : "Le jeu n'a pas pu être enregistré.",
-      );
-      options?.onError?.(readableError);
-      setMessageTone("error");
-      setMessage(null);
-      if (!options?.suppressErrorDialog) {
-        setSaveDialogTone("error");
-        setSaveDialogTitle("Enregistrement impossible");
-        setSaveDialogDescription(readableError);
-        setSaveDialogOpen(true);
-      }
-      return null;
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
   function addSuggestedPrize(suggestion: PrizeSuggestion) {
     if (suggestion.probability > remainingPrizeProbability) {
       setMessage(
@@ -2779,16 +2711,20 @@ export function CampaignEditor({
     }));
   }
 
-  async function handleSaveCampaign(options?: {
+  async function saveCampaign(options?: {
     suppressSuccessDialog?: boolean;
     suppressErrorDialog?: boolean;
     onError?: (message: string) => void;
   }): Promise<string | null> {
+    if (saveRequestInFlightRef.current) return null;
+    if (form.isActive && !form.actions.length && !await confirmNoMarketingAction()) return null;
+    saveRequestInFlightRef.current = true;
     setIsSaving(true);
     setMessage(null);
     setMessageTone("info");
     setSaveDialogOpen(false);
 
+    let stockConflict: string | undefined;
     try {
       if (form.isActive && !form.prizes.length) {
         throw new Error("Ajoutez au moins un lot dans la section Dotation.");
@@ -2813,12 +2749,13 @@ export function CampaignEditor({
         );
       }
 
-      const { response, payload } = await postCampaignSetup<{
+      const { response, payload } = await postCampaignSetup<CampaignSetupStockConflict & {
         error?: string;
         campaign?: CampaignPerformance | { id?: string } | null;
-      }>(buildClassicSetupPayload(form));
+      }>(buildClassicSetupPayload(form, stockBaseline.current, canadianContest));
 
       if (!response.ok) {
+        stockConflict = applyPrizeStockConflict(response.status, payload, form.prizes, stockBaseline.current);
         throw new Error(payload?.error || "Le jeu n'a pas pu être enregistré.");
       }
 
@@ -2830,6 +2767,9 @@ export function CampaignEditor({
             : form.id ?? null;
 
       if (nextCampaignId) {
+        for (const prize of form.prizes) {
+          if (prize.id && prize.remainingQuantity !== undefined) stockBaseline.current.set(prize.id, prize.remainingQuantity);
+        }
         setSavedCampaignId(nextCampaignId);
         const savedForm = { ...form, id: nextCampaignId };
         setForm(() => savedForm);
@@ -2846,7 +2786,7 @@ export function CampaignEditor({
       router.refresh();
       return nextCampaignId ?? null;
     } catch (error) {
-      const readableError = readableCampaignSaveError(
+      const readableError = stockConflict ?? readableCampaignSaveError(
         error instanceof Error ? error.message : "Le jeu n'a pas pu être enregistré.",
       );
       options?.onError?.(readableError);
@@ -4455,9 +4395,8 @@ export function CampaignEditor({
             </div>
 
             <CanadianContestFields
-              contest={form.canadianContest}
+              contest={canadianContest}
               prizes={form.prizes}
-              establishmentTimeZone={merchant.timeZone}
               onContestChange={(canadianContest) => setForm((current) => ({ ...current, canadianContest }))}
               onValueChange={(index, canadianRetailValueCents) => setForm((current) => ({
                 ...current,

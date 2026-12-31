@@ -77,6 +77,10 @@ test("@visual-1280 : raccourci QR de la liste, dialogue existant et rendu respon
   await menuButton.click();
   const menuQrItem = page.getByRole("menuitem", { name: "QR Code", exact: true });
   await expect(menuQrItem).toBeVisible();
+  const visualSupports = page.getByRole("menuitem", { name: "Supports visuels" });
+  await expect(visualSupports).toBeInViewport();
+  await expect(visualSupports).toHaveAttribute("href", "/campaigns/wheel/visuals");
+  await expect(page.getByRole("menuitem", { name: /Télécharger l.affiche/ })).toHaveCount(0);
   const copyLinkItem = page.getByRole("menuitem", { name: "Copier le lien", exact: true });
   await expect(copyLinkItem).toBeVisible();
   await expect(menuQrItem.locator("xpath=following-sibling::*[@role='menuitem'][1]")).toHaveText("Copier le lien");
@@ -88,6 +92,13 @@ test("@visual-1280 : raccourci QR de la liste, dialogue existant et rendu respon
   await expect.poll(() => qrRequests).toHaveLength(3);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await menuButton.click();
+  await expect(visualSupports).toBeInViewport();
+  await captureVisualAt1280(page, info, "campaign-menu-open", 600);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   await page.goto("/dev/campaign-list-proof?q=samedi&status=paused");
   const filteredRow = page.getByRole("table", { name: "Jeux et indicateurs" }).getByRole("row").filter({ has: page.getByText("Ticket du samedi au nom volontairement très long", { exact: true }) });
@@ -122,5 +133,10 @@ test("@visual-1280 : raccourci QR de la liste, dialogue existant et rendu respon
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(mobileQrButton).toBeFocused();
+  await mobileRows.first().getByRole("button", { name: "Ouvrir les actions du jeu" }).click();
+  await expect(visualSupports).toBeInViewport();
   await assertNoPageOverflow(page);
+  const mobileMenuPath = info.outputPath("campaign-menu-open-390.png");
+  await page.screenshot({ path: mobileMenuPath, animations: "disabled" });
+  await info.attach("Menu des jeux — 390 px", { path: mobileMenuPath, contentType: "image/png" });
 });

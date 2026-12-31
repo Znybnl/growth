@@ -324,11 +324,7 @@ select {
 .okado-workspace-shell main > :where(.space-y-4, .space-y-5, .space-y-6):not(.okado-campaign-editor):not(.okado-wizard):not(.okado-poster-editor):not(.okado-editor-page) {
   width: 100%;
   max-width: 1200px;
-  margin-inline: auto;
-
-  &.okado-loyalty-page {
-    margin-inline-start: 0;
-  }
+  margin-inline: 0 auto;
 }
 
 @media (max-width: 767px) {
@@ -1076,12 +1072,26 @@ select {
   .okado-workspace-shell:has(.okado-wizard) > div.flex.h-full.min-w-0.flex-col {
     margin-left: 0;
   }
+  .okado-workspace-shell main:has(> .okado-wizard) {
+    padding-inline-start: 1.5rem;
+  }
   .okado-workspace-shell:has(.okado-wizard) header button[aria-controls="merchant-navigation"],
   .okado-workspace-shell:has(.okado-wizard) .okado-merchant-sidebar button[aria-label="Fermer le menu"] {
     display: inline-flex;
   }
   .okado-workspace-shell:has(.okado-wizard) > button[aria-hidden="true"] {
     display: block;
+  }
+}
+
+/* Shift the desktop Wizard away from the sidebar and keep its preview width. */
+@media (min-width: 1200px) {
+  .okado-workspace-shell main:has(> .okado-wizard) {
+    padding-inline-end: 1rem;
+  }
+  .okado-workspace-shell main > .okado-wizard > .wizard-save-toolbar {
+    margin-inline: -2rem -1rem;
+    padding-inline: 2rem 1rem;
   }
 }
 

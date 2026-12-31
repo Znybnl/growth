@@ -11,6 +11,8 @@ import { MerchantAlertsProvider, useMerchantAlerts } from "@/components/merchant
 import { EMPTY_MERCHANT_ALERTS, type MerchantAlerts } from "@/lib/merchant-alerts";
 import { MerchantSessionGuard } from "@/components/merchant/merchant-session-guard";
 import { LoyaltyNavigationContext, type LoyaltyDestination } from "@/components/merchant/loyalty-navigation";
+import { ContactsNavigationContext, type ContactsVisit } from "@/components/merchant/contacts-scroll-memory";
+import { ContactsPageSkeleton } from "@/components/merchant/contacts-page-skeleton";
 import { LoyaltyPageSkeleton } from "@/components/merchant/loyalty-page-skeleton";
 import { MerchantPageSkeleton } from "@/components/merchant/merchant-page-skeleton";
 import { LocationSwitcher } from "@/components/merchant/location-switcher";
@@ -36,6 +38,7 @@ type MerchantShellProps = {
   loyaltyStatisticsVisible?: boolean;
   teamVisible?: boolean;
   syntheticOnly?: boolean;
+  syntheticContactsNavigation?: { listPath: string; returnFrom: string };
 };
 
 const navItems: Array<{ href: string; label: string; icon: LucideIcon }> = [
@@ -69,13 +72,31 @@ export function MerchantShell(props: MerchantShellProps) {
   );
 }
 
-function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin, contactsVisible, loyaltyVisible, loyaltyStatisticsVisible, teamVisible, syntheticOnly }: MerchantShellProps) {
+function MerchantShellContent({ children, merchant, user, locations, activeLocationId, isSaasAdmin, contactsVisible, loyaltyVisible, loyaltyStatisticsVisible, teamVisible, syntheticOnly, syntheticContactsNavigation }: MerchantShellProps) {
   const isolated=process.env.NODE_ENV === "development" && syntheticOnly === true;
   const pathname = usePathname();
   const router = useRouter();
   const adminNavItems = getPlatformAdminNavigationItems(isSaasAdmin);
   const [menuOpen, setMenuOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+  const contactsPath = (isolated && syntheticContactsNavigation?.listPath) || "/contacts";
+  const syntheticReturn = isolated && pathname === syntheticContactsNavigation?.returnFrom;
+  const contactsKey = JSON.stringify([user.id, merchant.workspaceId ?? merchant.id, activeLocationId, user.role, Boolean(contactsVisible)]);
+  const rememberedContacts = useRef<{ key: string; visit?: ContactsVisit; forgetSearch?: boolean } | null>(null);
+  const [pendingContacts, startContactsNavigation] = useTransition();
+  const showContactsLoading = pendingContacts && pathname !== contactsPath;
+  const contactsNavigation = useMemo(() => ({
+    read: () => {
+      const previous = rememberedContacts.current;
+      return previous?.key === contactsKey && previous.visit && Date.now() - previous.visit.time < 30 * 60_000
+        ? previous.visit : undefined;
+    },
+    remember: (visit: ContactsVisit) => { if (contactsVisible) rememberedContacts.current = { key: contactsKey, visit }; },
+    forget: () => { rememberedContacts.current = { key: contactsKey, forgetSearch: true }; },
+  }), [contactsKey, contactsVisible]);
+  useEffect(() => {
+    if (rememberedContacts.current?.key !== contactsKey) rememberedContacts.current = null;
+  }, [contactsKey]);
   const [loyaltyDestination, setLoyaltyDestination] = useState<LoyaltyDestination | null>(null);
   const [loyaltyPending, startLoyaltyNavigation] = useTransition();
   const pendingLoyaltyPage = loyaltyPending && loyaltyDestination !== pathname ? loyaltyDestination : null;
@@ -95,6 +116,28 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
   const billing = useMemo(() => getMerchantBillingSummary(merchant), [merchant]);
   const accountDisplayName = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.email;
   const accountInitials = `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase() || "OK";
+
+  useEffect(() => {
+    // The browser may restore a previous document or a Next page segment on
+    // Back/Forward. Revalidate private Contacts before that snapshot is shown.
+    const onContacts = () => /^\/contacts(?:\/|$)/.test(window.location.pathname);
+    const conceal = () => { if (mainRef.current) mainRef.current.style.visibility = "hidden"; };
+    const refresh = () => {
+      if (!onContacts()) return;
+      conceal();
+      window.location.reload();
+    };
+    const hide = (event: PageTransitionEvent) => { if (event.persisted && onContacts()) conceal(); };
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) refresh(); };
+    window.addEventListener("popstate", refresh);
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      window.removeEventListener("popstate", refresh);
+      window.removeEventListener("pagehide", hide);
+      window.removeEventListener("pageshow", restore);
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -158,7 +201,10 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
   useEffect(() => {
     const handleLocationChanging = (event: Event) => {
       const target = (event as CustomEvent<{ locationId?: string }>).detail?.locationId;
-      if (target) setLocationChangeTarget(target);
+      if (target) {
+        rememberedContacts.current = null;
+        setLocationChangeTarget(target);
+      }
     };
     const handleLocationChangeError = () => setLocationChangeTarget(null);
     window.addEventListener("merchant-location-changing", handleLocationChanging);
@@ -192,7 +238,7 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
 
       <aside
         ref={menuRef}
-        inert={isolated || undefined}
+        inert={(isolated && !syntheticReturn) || undefined}
         id="merchant-navigation"
         aria-label="Navigation de l’espace de travail"
         onKeyDown={handleMenuKeyDown}
@@ -233,11 +279,21 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
             {[...navItems.slice(0, 3), ...(contactsVisible ? [{ href: "/contacts", label: "Contacts", icon: UsersRound }] : []), ...(loyaltyVisible ? [{ href: "/loyalty", label: "Fidélité", icon: Gift }] : []), ...(loyaltyStatisticsVisible ? [{ href: "/loyalty/statistics", label: "Statistiques fidélité", icon: BarChart3 }] : []), ...navItems.slice(3), ...(teamVisible ? [{ href: "/team", label: "Équipe", icon: UsersRound }] : [])].map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
-                href={href === "/campaigns" && campaignsVersion ? `/campaigns?updated=${campaignsVersion}` : href}
+                href={href === "/contacts" ? contactsPath + (isolated && syntheticContactsNavigation ? "?live=1" : "") : href === "/campaigns" && campaignsVersion ? `/campaigns?updated=${campaignsVersion}` : href}
                 prefetch={prefetchedNavRoutes.has(href)}
-                aria-current={isActive(href) ? (pathname === href ? "page" : "location") : undefined}
+                aria-current={isActive(href === "/contacts" ? contactsPath : href) ? (pathname === (href === "/contacts" ? contactsPath : href) ? "page" : "location") : undefined}
                 className="okado-sidebar-link"
                 onNavigate={event => {
+                  if (href === "/contacts" && (!isolated || syntheticReturn)) {
+                    event.preventDefault();
+                    if (pathname === contactsPath) return;
+                    const choice = contactsNavigation.read();
+                    const params = new URLSearchParams(choice?.selectors);
+                    if (isolated) params.set("live", "1");
+                    else if (rememberedContacts.current?.key === contactsKey && rememberedContacts.current.forgetSearch) params.set("search_error", "1");
+                    startContactsNavigation(() => router.push(contactsPath + (params.size ? "?" + params : ""), { scroll: !choice }));
+                    return;
+                  }
                   if ((href === "/loyalty" || href === "/loyalty/statistics") && href !== pathname) {
                     event.preventDefault();
                     navigateToLoyalty(href);
@@ -410,13 +466,16 @@ function MerchantShellContent({ children, merchant, user, locations, activeLocat
           </div>
         </header>
 
-        <main ref={mainRef} aria-busy={Boolean(pendingLoyaltyPage) || (locationChangeTarget !== null && locationChangeTarget !== activeLocationId)}
+        <main ref={mainRef} aria-busy={showContactsLoading || Boolean(pendingLoyaltyPage) || (locationChangeTarget !== null && locationChangeTarget !== activeLocationId)}
+          data-contacts-pending={showContactsLoading || undefined}
           data-loyalty-pending={locationChangeTarget === null ? pendingLoyaltyPage ?? undefined : undefined}
-          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-6 lg:px-6">
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-6 lg:pr-6 lg:pl-8">
           {locationChangeTarget !== null && locationChangeTarget !== activeLocationId ? <MerchantPageSkeleton /> : (
             <LoyaltyNavigationContext.Provider value={navigateToLoyalty}>
               {pendingLoyaltyPage && <LoyaltyPageSkeleton immediate statistics={pendingLoyaltyPage === "/loyalty/statistics"} />}
-              {children}
+              <ContactsNavigationContext.Provider value={contactsNavigation}>
+                {showContactsLoading ? <ContactsPageSkeleton /> : children}
+              </ContactsNavigationContext.Provider>
             </LoyaltyNavigationContext.Provider>
           )}
         </main>

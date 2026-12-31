@@ -22,6 +22,7 @@ test("#1019 caisse et duplication refusent un rôle absent et relisent le rôle 
   const dependencies = {
     "@/lib/auth": { requireAuthenticatedSession: async()=>state },
     "@/lib/merchant-access": access,
+    "@/lib/crm-legacy-history-server": { readLegacyContactData:async (_id,read)=>read() },
     "@/lib/request-security": { assertTrustedMutationRequest:()=>{}, getRequestSecurityErrorStatus:()=>400 },
     "@/lib/store": {
       findMerchantLeadByRedemptionCode:async(id)=>{calls.push(["lookup",id]);return {status:"valid"}},

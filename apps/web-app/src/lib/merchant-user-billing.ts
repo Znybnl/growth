@@ -9,23 +9,13 @@ export type MerchantUserBillingDates = {
 
 export async function getBillingDatesForEstablishment(merchantId: string) {
   const supabase = getSupabaseAdmin();
-  const { data: establishment, error: establishmentError } = await supabase
-    .from("merchants")
-    .select("billing_user_id")
+  const { data, error } = await supabase.from("merchants")
+    .select("billing_owner:merchant_users!merchants_billing_user_id_fkey(dates:merchant_user_billing(user_id,trial_start_date,trial_end_date,subscription_current_period_end))")
     .eq("id", merchantId)
-    .maybeSingle<{ billing_user_id: string | null }>();
-
-  if (establishmentError) throw new Error("Titulaire de facturation introuvable.");
-  if (!establishment?.billing_user_id) return null;
-
-  const { data, error } = await supabase
-    .from("merchant_user_billing")
-    .select("user_id,trial_start_date,trial_end_date,subscription_current_period_end")
-    .eq("user_id", establishment.billing_user_id)
-    .maybeSingle<MerchantUserBillingDates>();
+    .maybeSingle<{ billing_owner: { dates: MerchantUserBillingDates | null } | null }>();
 
   if (error) throw new Error("Échéances du titulaire indisponibles.");
-  return data;
+  return data?.billing_owner?.dates ?? null;
 }
 
 export async function getBillingUserIdForEstablishment(merchantId: string) {

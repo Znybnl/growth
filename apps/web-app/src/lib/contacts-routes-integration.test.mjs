@@ -13,10 +13,50 @@ const require = createRequire(import.meta.url);
 function load(path, dependencies, env) {
   const mod = {exports:{}};
   const source = ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), {fileName:path,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
-  vm.runInNewContext(source, {module:mod,exports:mod.exports,Request,Response,URL,URLSearchParams,console,process:{env},Error,TypeError,require:name => dependencies[name] ?? (name.startsWith('@/') || name === 'server-only' ? {} : require(name))});
+  vm.runInNewContext(source, {module:mod,exports:mod.exports,Request,Response,URL,URLSearchParams,console,process:{env},Error,TypeError,require:name => dependencies[name] ?? (name === '@/lib/contacts-pilot-server' ? load('./contacts-pilot-server.ts', {}, env) : name.startsWith('@/') || name === 'server-only' ? {} : require(name))});
   return mod.exports;
 }
 const migration = path => readFileSync(new URL(`../../../../supabase/migrations/${path}`, import.meta.url), 'utf8');
+
+test('Contacts : le marchand peut corriger le nom et le serveur verrouille l’adresse', async () => {
+  const ids = { request: '00000000-0000-4000-8000-000000000101', contact: '00000000-0000-4000-8000-000000000102', point: '00000000-0000-4000-8000-000000000103' };
+  const env = { OKADO_CONTACTS_PROJECTED_READ_ENABLED: 'true' };
+  const address = 'original@example.test';
+  for (const pilot of [false, true]) {
+    const route = load('../app/(merchant)/contacts/create/route.ts', {
+      '@/lib/contacts-manual-b2': load('./contacts-manual-b2.ts', {}, env),
+      '@/lib/contacts-pilot-server': { isContactsPilot: () => pilot },
+      '@/lib/customer-scope-server': { resolveContactsContext: async () => ({userId:'user-a',workspaceId:'wa',locationId:'site-a',scopeId:'scope-a'}) },
+      '@/lib/contacts-private-state-server': {
+        readContactsAnchor: async () => `crm:${ids.contact}:${ids.point}`,
+        makeContactsAnchors: async () => ['fiche-opaque'],
+      },
+      '@/lib/supabase': { getSupabaseAdmin: () => ({ rpc: async (name, params) => {
+        assert.equal(name, pilot ? 'contacts_pilot_1098' : 'contacts_manual_save_b2');
+        if (pilot) assert.equal(params.p_operation, 'save');
+        const args = pilot ? params.p_args : params;
+        assert.equal(args.p_confirm_split, false);
+        assert.equal(args.p_contact, ids.contact);
+        assert.equal(args.p_point, ids.point);
+        assert.equal(args.p_first_name, 'Jeanne');
+        const data = args.p_email === address ? { code:'saved',contact:ids.contact,point:ids.point } : { code:'split' };
+        return { data, error:null };
+      } }) },
+    }, env);
+    async function update(email, extras) {
+      const body = new URLSearchParams({email,firstName:'Jeanne',requestId:ids.request,target:'fiche-opaque',revision:'1',...extras}).toString();
+      const request = new Request('https://app.example.test/contacts/create', {
+        method:'POST', body, headers:{origin:'https://app.example.test',accept:'application/json','content-type':'application/x-www-form-urlencoded','content-length':String(body.length)},
+      });
+      return route.POST(request);
+    }
+    const blocked = await update('another@example.test', {confirmSplit:'yes'});
+    assert.equal(blocked.status, 409);
+    assert.deepEqual(await blocked.json(), {code:'split'});
+    const saved = await update(address);
+    assert.equal(saved.status, 200);
+  }
+});
 
 test('export CRM : origine Fidélité non révélée avant preuve de droits',async()=>{
   const repo={listContacts:async()=>({total:1,rows:[{email:'fiction@example.test',source:'loyalty',marketing:'unknown',createdAt:'2026-01-01'}]})};
@@ -66,13 +106,33 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     }};
     const policy = load('./customer-scope-policy.ts',{},env);
     const scopePolicy = load('./customer-scope-context.ts',{'@/lib/customer-scope-policy':policy},env);
-    const auth = {getAuthenticatedSession:async()=>({workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'user-a'}})};
-    const scopeServer = load('./customer-scope-server.ts',{'@/lib/auth':auth,'@/lib/customer-scope-context':scopePolicy,'@/lib/supabase':{getSupabaseAdmin:()=>admin},'@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>state.teamLinked?'user-a':null},'@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:state.verified?{merchant_user_id:'user-a'}:state.teamLinked?{}:{merchant_user_id:'other'}}}})}})}},env);
+    const auth = {getAuthenticatedSession:async()=>({workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'user-a'}}),
+      getAuthenticatedMerchantRequest:async()=>({session:await auth.getAuthenticatedSession(),user:{app_metadata:{merchant_user_id:state.verified?'user-a':'other'}}})};
+    const scopeEvidence = load('./customer-scope-evidence-server.ts',{'@/lib/auth':auth,'@/lib/customer-scope-context':scopePolicy,'@/lib/supabase':{getSupabaseAdmin:()=>admin},'@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>state.teamLinked?'user-a':null},'@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:state.verified?{merchant_user_id:'user-a'}:state.teamLinked?{}:{merchant_user_id:'other'}}}})}})}},env);
+    const scopeServer = load('./customer-scope-server.ts',{'@/lib/auth':auth,'@/lib/customer-scope-context':scopePolicy,'@/lib/customer-scope-evidence-server':scopeEvidence},env);
+    const loyalty = load('./loyalty-scope-server.ts',{'@/lib/customer-scope-policy':policy,'@/lib/customer-scope-evidence-server':scopeEvidence,'@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async name=>{dbCalls++;assert.equal(name,'loyalty_pilot_site_allowed_1066');return {data:true,error:null};}})}},env);
+    env.OKADO_LOYALTY_ENABLED='true';
+    const verified=await auth.getAuthenticatedMerchantRequest();
+    const beforeSharedProof=dbCalls;
+    const proof=scopeEvidence.readCustomerScopeEvidence(verified);
+    const [crmAccess, loyaltyAccess]=await Promise.all([scopeServer.getContactsAccess(verified,proof),loyalty.resolveLoyaltyContext('loyalty_card_read',verified,proof)]);
+    assert.equal(crmAccess.contacts_read.scopeId,loyaltyAccess.scopeId);
+    assert.equal(dbCalls-beforeSharedProof,7,'six shared reads plus one Loyalty pilot check');
+    const otherSite={...verified,session:{...verified.session,activeLocationId:'site-b'}};
+    assert.equal(await scopeServer.getContactsAccess(otherSite,proof),null);
+    assert.equal(await loyalty.resolveLoyaltyContext('loyalty_card_read',otherSite,proof),null);
+    state.status='suspended';
+    const revoked=scopeEvidence.readCustomerScopeEvidence(verified);
+    assert.equal((await scopeServer.getContactsAccess(verified,revoked)).contacts_read,null);
+    assert.equal(await loyalty.resolveLoyaltyContext('loyalty_card_read',verified,revoked),null);
+    state.status='active';
+    delete env.OKADO_LOYALTY_ENABLED;
     const repo = load('./contacts-repository.ts',{'@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
     const wakeCallbacks=[],woken=[];
     const create = load('../app/(merchant)/contacts/create/route.ts',{
       '@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin},
       'next/server':{after:callback=>wakeCallbacks.push(callback)},
+      '@/lib/contacts-manual-b2':load('./contacts-manual-b2.ts',{},env),
       '@/lib/contacts-projection-wake-server':{wakeContactsProjection:async id=>woken.push(id)},
     },env);
     const exportRoute = load('../app/(merchant)/contacts/export/route.ts',{'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-export.mjs':{CONTACTS_EXPORT_MAX_ROWS,serializeContactsCsv},'@/lib/contacts-repository':repo},env);
@@ -107,17 +167,36 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     state.role='owner'; state.status='suspended'; assert.equal(await repo.listContacts(q),null);
     state.status='active';
 
+    env.OKADO_CRM_UI_ENABLED='pilot';
+    env.OKADO_CONTACTS_PROJECTED_READ_ENABLED='true';
+    assert.equal(await repo.listContacts(q),null);
+    env.OKADO_CONTACTS_PILOT_LOCATION_ID='site-a';
+    assert.ok(await scopeServer.resolveContactsContext('contacts_read'));
+    assert.equal((await create.POST(post())).status,404,'the older create form is not a pilot path');
+    assert.equal((await exportRoute.GET(new Request('https://app.example.test/contacts/export'))).status,404);
+    for (const [location,workspace] of [['site-b','wb'],['site-b','wa'],['site-a','wb']]) {
+      Object.assign(state,{location,workspace});
+      const before = dbCalls;
+      assert.equal((await create.POST(post())).status,404);
+      assert.equal((await exportRoute.GET(new Request('https://app.example.test/contacts/export'))).status,404);
+      assert.equal(await repo.listContacts(q),null);
+      if (location==='site-b') assert.equal(dbCalls,before,'other sites never reach the CRM database');
+    }
+    Object.assign(state,{location:'site-a',workspace:'wa'});
+
     // Exercise the real page/handler entry points with an otherwise valid,
     // authenticated fixture. A disabled CRM must not even consult the DB.
     const navigation = {notFound:()=>{throw new Error('NOT_FOUND');}};
-    const historyServer = load('./contacts-history-server.ts',{'@/lib/auth':auth,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
-    const pageDeps = {'next/navigation':navigation,'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-repository':repo,'@/lib/customer-scope-server':scopeServer,'@/lib/contacts-history-server':historyServer,'@/lib/contacts-private-state-server':{readContactsSearch:async()=>'',makeContactsAnchors:async values=>values,readContactsAnchor:async()=>null}};
+    const historyServer = load('./contacts-history-server.ts',{'@/lib/auth':auth,
+      '@/lib/contacts-recovery-rpc':{createContactsRecoveryRpc:async()=>admin.rpc.bind(admin)}},env);
+    const pageDeps = {'next/navigation':navigation,'@/lib/auth':auth,'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-repository':repo,'@/lib/customer-scope-server':scopeServer,'@/lib/contacts-history-server':historyServer,'@/lib/contacts-private-state-server':{readContactsSearch:async()=>'',makeContactsAnchors:async values=>values,readContactsAnchor:async()=>null},
+      '@/lib/server-performance':{measureServerStage:(_stage,work)=>work()}};
     const listPage = load('../app/(merchant)/contacts/page.tsx',pageDeps,env);
     const detailPage = load('../app/(merchant)/contacts/[id]/page.tsx',pageDeps,env);
     const newPage = load('../app/(merchant)/contacts/new/page.tsx',pageDeps,env);
     const layout = load('../app/(merchant)/layout.tsx',{
       'next/navigation':navigation,
-      '@/lib/auth':{requireAuthenticatedSession:async()=>({user:{id:'user-a',email:'merchant@example.test'},merchant:{id:'site-a',onboardingCompleted:true},activeLocationId:'site-a',switchableLocations:[]})},
+      '@/lib/auth':{...auth,requireAuthenticatedSession:async()=>({user:{id:'user-a',email:'merchant@example.test'},merchant:{id:'site-a',onboardingCompleted:true},workspace:{id:state.workspace},activeLocationId:state.location,switchableLocations:[]})},
       '@/lib/customer-scope-server':scopeServer,
       '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>null},
       '@/lib/merchant-alerts-repository':{getMerchantOperationalAlerts:async()=>null},
@@ -125,6 +204,13 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
       '@/components/merchant/merchant-shell':{MerchantShell:()=>null},
       '@/components/merchant/beta-replay-boundary':{BetaReplayBoundary:()=>null},
     },env);
+    assert.equal((await layout.default({children:null})).props.contactsVisible,true);
+    state.location='site-b';
+    assert.equal((await layout.default({children:null})).props.contactsVisible,false);
+    await assert.rejects(()=>listPage.default({searchParams:Promise.resolve({})}),/NOT_FOUND/);
+    await assert.rejects(()=>detailPage.default({params:Promise.resolve({id:'p1_previous'}),searchParams:Promise.resolve({})}),/NOT_FOUND/);
+    await assert.rejects(()=>newPage.default({searchParams:Promise.resolve({})}),/NOT_FOUND/);
+    state.location='site-a';
     for (const disabled of [undefined,'false','TRUE','1']) {
       if (disabled === undefined) delete env.OKADO_CRM_UI_ENABLED; else env.OKADO_CRM_UI_ENABLED=disabled;
       env.OKADO_CRM_IMPORT_ENABLED='true';

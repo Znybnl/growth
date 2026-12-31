@@ -27,9 +27,10 @@ export async function readManualSubmission(request: Request) {
   const email = get("email"), firstName = get("firstName"), lastName = get("lastName");
   const requestId = get("requestId"), target = get("target"), revision = get("revision"), confirmSplit = get("confirmSplit");
   if (!uuidPattern.test(requestId) || target.length > 1024 ||
-    (target ? !/^\d{1,10}$/.test(revision) || Number(revision)>2147483647 || !["yes","no"].includes(confirmSplit)
+    (target ? !/^\d{1,10}$/.test(revision) || Number(revision)>2147483647 || !["","yes","no"].includes(confirmSplit)
       : Boolean(revision || confirmSplit))) return null;
-  return { email, firstName, lastName, requestId, target, revision: target ? Number(revision) : null, confirmSplit: confirmSplit === "yes" };
+  // An older form may still send confirmSplit. Keep the SQL check mandatory.
+  return { email, firstName, lastName, requestId, target, revision: target ? Number(revision) : null, confirmSplit: false };
 }
 
 export function manualJson(payload: Record<string, unknown>, status: number) {

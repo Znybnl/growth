@@ -14,14 +14,19 @@ function load(path, dependencies, env) {
 test('statistiques : sans programme, pas de tableau et un lien réservé aux gestionnaires autorisés', async () => {
  let context = null, configuration = null, rows = [], failure = null, reads = 0;
  const filters = {};
+ const request = {};
  const dashboard = () => null;
  const empty = () => null;
  const page = load('../app/(merchant)/loyalty/statistics/page.tsx', {
   'next/navigation': { notFound: () => { throw Error('NOT_FOUND'); } },
   '@/components/merchant/loyalty-dashboard': { LoyaltyDashboardView: dashboard },
   '@/components/merchant/loyalty-statistics-empty': { LoyaltyStatisticsEmpty: empty },
+  '@/lib/auth': { getAuthenticatedMerchantRequest: async () => request },
   '@/lib/loyalty-scope-server': {
-   resolveLoyaltyContext: async capability => capability === 'statistics_aggregate_read' ? context : configuration,
+   resolveLoyaltyContext: async (capability,verified) => {
+    assert.equal(verified,request);
+    return capability === 'statistics_aggregate_read' ? context : configuration;
+   },
   },
   '@/lib/supabase': { getSupabaseAdmin: () => ({
    from(table) {
@@ -73,6 +78,7 @@ test('un programme inactif reste inactif même si un autre programme du scope es
  const page=load('../app/(merchant)/loyalty/page.tsx',{
   'next/link':{default:()=>null},'next/navigation':{notFound:()=>{throw Error('NOT_FOUND');}},
   '@/components/merchant/loyalty-program-form':{LoyaltyProgramForm:()=>null},
+  '@/lib/auth':{getAuthenticatedMerchantRequest:async()=>({})},
   '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>null},
   '@/lib/loyalty-repository':{loyaltyOverview:async()=>({overview:{programs:[active,inactive],locations:[]},context:{locationId:'a',scopeId:'scope'}})},
  },{});
@@ -96,13 +102,14 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
  }
  const admin={from,async rpc(name){state.calls++;return {data:name==='loyalty_pilot_site_allowed_1066'?state.pilot:'00000000-0000-0000-0000-000000000002',error:null};}};
  const policy=load('./customer-scope-policy.ts',{},env);
- const resolver=load('./loyalty-scope-server.ts',{
-  '@/lib/customer-scope-policy':policy,
+ const scopeEvidence=load('./customer-scope-evidence-server.ts',{
   '@/lib/auth':{getAuthenticatedSession:async()=>({workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'u'}})},
   '@/lib/supabase':{getSupabaseAdmin:()=>admin},
   '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:{merchant_user_id:state.verified?'u':'other'}}}})}})},
   '@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>null},
  },env);
+ const resolver=load('./loyalty-scope-server.ts',{'@/lib/customer-scope-policy':policy,
+  '@/lib/customer-scope-evidence-server':scopeEvidence,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
  const repo=load('./loyalty-repository.ts',{'@/lib/loyalty-scope-server':resolver,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
  const statistics=load('./loyalty-statistics-server.ts',{'@/lib/loyalty-scope-server':resolver,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
  const filter={start:'2026-01-01T00:00:00Z',end:'2026-02-01T00:00:00Z',programId:null,locationIds:null};
@@ -145,12 +152,18 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
  },env);
  const page=load('../app/(merchant)/loyalty/page.tsx',{
   'next/navigation':{notFound:()=>{throw new Error('NOT_FOUND');}},
+  '@/lib/auth':{getAuthenticatedMerchantRequest:async()=>({
+   session:{workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'u'}},
+   user:{app_metadata:{merchant_user_id:state.verified?'u':'other'}},
+  })},
   '@/lib/loyalty-repository':repo,'@/lib/loyalty-scope-server':resolver,
  },env);
+ const shellSession={user:{id:'u',email:'synthetic@example.test'},merchant:{id:'a',onboardingCompleted:true},activeLocationId:'a',switchableLocations:[]};
  const layout=load('../app/(merchant)/layout.tsx',{
   'next/navigation':{redirect:()=>{throw new Error('REDIRECT');}},
-  '@/lib/auth':{requireAuthenticatedSession:async()=>({user:{id:'u',email:'synthetic@example.test'},merchant:{id:'a',onboardingCompleted:true},activeLocationId:'a',switchableLocations:[]})},
-  '@/lib/customer-scope-server':{resolveContactsContext:async()=>null},
+  '@/lib/auth':{requireAuthenticatedSession:async()=>shellSession,
+    getAuthenticatedMerchantRequest:async()=>({session:shellSession,user:{app_metadata:{merchant_user_id:'u'}}})},
+  '@/lib/customer-scope-server':{getContactsAccess:async()=>null},
   '@/lib/loyalty-scope-server':resolver,
   '@/lib/merchant-alerts-repository':{getMerchantOperationalAlerts:async()=>null},
   '@/lib/admin':{isSaasAdminEmail:()=>false},

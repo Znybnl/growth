@@ -29,6 +29,7 @@ registerHooks({ resolve(name, context, next) {
 const { calculatePrizeBudget, prizeRuleErrors } = await import("./prize-budget.ts");
 const { parseCampaignSetupInput } = await import("./merchant-input.ts");
 const { updateCampaignSetupInSupabase, getSupabaseCampaignSetupPerformance } = await import("./campaign-repository.ts");
+const { getPrizeStockUpdate } = await import("./campaign-setup-request.ts");
 const { copyReusablePrize, deduplicateReusablePrizes } = await import("./reusable-prizes.ts");
 const prize = (probability, estimatedUnitCost, extra = {}) => ({ label: "Lot", probability, estimatedUnitCost, totalQuantity: null, ...extra });
 const payload = (patch = {}) => ({ accent: {}, rewardRules: {}, presentation: { logo: {}, background: {}, heading: {}, button: {}, layout: {}, wheel: {}, poster: { wheel: {} }, email: {} }, ...patch });
@@ -116,6 +117,27 @@ test("copie d'un coût inconnu conservée et distincte d'un vrai zéro", () => {
   assert.equal(deduplicateReusablePrizes([previous, { ...previous, id: "zero", estimatedUnitCostKnown: true }]).length, 2);
 });
 
+test("l’éditeur classique transmet au SQL une référence uniquement pour un stock modifié", async () => {
+  const state = globalThis.__budget;
+  const original = prize(20, 1, { totalQuantity: 20, remainingQuantity: 7 });
+  const id = await updateCampaignSetupInSupabase(parseCampaignSetupInput(payload({ prizes: [original] }), "site"));
+  const prizeId = state.prizes[0].id;
+  const baseline = new Map([[prizeId, 7]]);
+  state.prizes[0].remaining_quantity = 6;
+
+  const save = async (remainingQuantity) => {
+    const stock = getPrizeStockUpdate({ id: prizeId, remainingQuantity }, baseline);
+    const setup = payload({ id, creationMode: "editor", prizes: [{ ...original, id: prizeId, ...stock }] });
+    await updateCampaignSetupInSupabase(parseCampaignSetupInput(JSON.parse(JSON.stringify(setup)), "site"));
+    const [{ total_quantity, remaining_quantity, expected_remaining_quantity }] = state.calls.at(-1).p_prizes;
+    return [total_quantity, remaining_quantity, expected_remaining_quantity];
+  };
+
+  assert.deepEqual(await save(7), [20, 6, undefined]);
+  assert.deepEqual(await save(0), [20, 0, 7]);
+  assert.deepEqual(await save(null), [20, null, 7]);
+});
+
 test("réutilisation : parseur, nouveaux IDs et métadonnées dans la même sauvegarde atomique", async () => {
   const state=globalThis.__budget;
   state.sources=[{id:"source",campaign_id:"other",campaigns:{merchant_id:"site"}}];
@@ -135,4 +157,24 @@ test("réutilisation : parseur, nouveaux IDs et métadonnées dans la même sauv
   await assert.rejects(updateCampaignSetupInSupabase(input),/échec atomique/);
   assert.equal(state.calls.length,calls);
   state.db.rpc=rpc;
+});
+
+test("RPC de sauvegarde indisponible : aucune écriture de secours pour créer ou modifier", async () => {
+  const state = globalThis.__budget;
+  const setup = payload({ title: "Jeu", creationMode: "editor", prizes: [prize(20, 1)] });
+  const id = await updateCampaignSetupInSupabase(parseCampaignSetupInput(setup, "site"));
+  const from = state.db.from;
+  state.db.from = table => {
+    const query = from(table);
+    for (const method of ["upsert", "insert", "delete", "update"]) {
+      query[method] = () => assert.fail(`Écriture hors transaction : ${table}.${method}`);
+    }
+    return query;
+  };
+  state.db.rpc = async () => ({ error: { code: "PGRST202", message: "save_campaign_setup indisponible" } });
+
+  for (const campaignId of [undefined, id]) {
+    const input = parseCampaignSetupInput({ ...setup, id: campaignId }, "site");
+    await assert.rejects(() => updateCampaignSetupInSupabase(input), /campagne n'a pas pu être enregistrée: save_campaign_setup/);
+  }
 });

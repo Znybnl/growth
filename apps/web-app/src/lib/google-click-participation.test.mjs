@@ -183,6 +183,31 @@ test('rollback : ancienne RPC disponible, journal et snapshots conservés',async
   } finally { await db.close(); }
 });
 
+test('sauvegarde de campagne : le refus des réglages annule toute création ou modification', async () => {
+  const db = await database();
+  try {
+    await db.exec('alter table prizes add column purchase_required boolean default false');
+    await db.exec(source('20261211010000_wizard_stock_975.sql'));
+    await db.exec("insert into prizes(id,campaign_id,label,total_quantity,remaining_quantity,probability,estimated_unit_cost) values('lot','wheel','Lot',20,7,30,0)");
+    const original = (await db.query("select to_jsonb(c) payload from campaigns c where id='wheel'")).rows[0].payload;
+    const snapshot = async () => (await db.query(`select
+      (select jsonb_agg(to_jsonb(c) order by id) from campaigns c) as campaigns,
+      (select jsonb_agg(to_jsonb(a) order by id) from campaign_actions a) as actions,
+      (select jsonb_agg(to_jsonb(p) order by id) from prizes p) as prizes`)).rows[0];
+    const before = await snapshot();
+
+    for (const id of ['wheel', 'nouveau']) {
+      const campaign = { ...original, id, title: 'Titre à annuler' };
+      const action = { id: `${id}-action`, campaign_id: id, position: 0, kind: 'google', label: 'Avis', url: 'https://example.test' };
+      const prize = { id: `${id}-lot`, campaign_id: id, label: 'Nouveau lot', total_quantity: 3, remaining_quantity: 3, probability: 20, estimated_unit_cost: 0 };
+      await assert.rejects(() => db.query('select public.save_campaign_setup($1, $2, $3, $4)', [
+        JSON.stringify(campaign), JSON.stringify([action]), JSON.stringify([prize]), JSON.stringify({ googleClickRequired: true }),
+      ]), /Acceptez/);
+      assert.deepEqual(await snapshot(), before);
+    }
+  } finally { await db.close(); }
+});
+
 test('wizard #975 : relecture, gain entre ouverture et sauvegarde, conflit puis confirmation', async () => {
   const db = await database();
   try {

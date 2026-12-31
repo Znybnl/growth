@@ -1,9 +1,28 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect,type ReactNode } from "react";
+import Link, { useLinkStatus } from "next/link";
+import { createContext, useContext, useEffect, useLayoutEffect, type ReactNode } from "react";
+import type { HistoryQuery } from "@/lib/contacts-history-server";
 
 const storageKey="okado-contacts-scroll-1091";
+
+export type ContactsVisit = { selectors: string; top: number; time: number };
+export const ContactsNavigationContext = createContext<{
+  read(): ContactsVisit | undefined;
+  remember(visit: ContactsVisit): void;
+  forget(): void;
+} | null>(null);
+
+export function contactsViewSelectors(query: HistoryQuery) {
+  return new URLSearchParams({ source: query.source ?? "all", marketing: query.marketing ?? "all",
+    sort: query.sort ?? "recent", page: String(query.page), per_page: String(query.perPage) });
+}
+
+export function ContactsAccessLost() {
+  const navigation = useContext(ContactsNavigationContext);
+  useEffect(() => { navigation?.forget(); }, [navigation]);
+  return null;
+}
 
 function scrollContainer() {
   const main=document.querySelector("main");
@@ -17,7 +36,18 @@ export function ContactsRowLink({href,position,className,children}:{href:string;
       sessionStorage.setItem(storageKey,`${offset}:${position}`);
     } catch { /* The return fragment is still available. */ }
   }
-  return <Link href={href} data-contact-link={position} className={className} onNavigate={remember}>{children}</Link>;
+  return <Link href={href} prefetch={false} data-contact-link={position} className={className} onNavigate={remember}>{children}<PendingContactLink /></Link>;
+}
+
+export function ContactsReturnLink({ href }: { href: string }) {
+  return <Link href={href} prefetch={false} scroll={false} className="text-sm text-primary hover:underline">
+    ← Retour aux contacts<PendingContactLink />
+  </Link>;
+}
+
+function PendingContactLink() {
+  const { pending } = useLinkStatus();
+  return pending ? <span role="status" className="ml-1.5 text-xs font-normal text-ash">Chargement…</span> : null;
 }
 
 // The only saved values are the scroll offset and ordinal in the visible list.
@@ -44,5 +74,32 @@ export function ContactsScrollMemory() {
       }
     }));
   },[]);
+  return null;
+}
+
+export function ContactsVisitMemory({ query }: { query: HistoryQuery }) {
+  const navigation = useContext(ContactsNavigationContext);
+  const selectors = contactsViewSelectors(query).toString();
+  useLayoutEffect(() => {
+    if (!navigation) return;
+    const container = scrollContainer();
+    const scroller = container ?? window;
+    const previous = navigation.read();
+    const top = () => Math.max(0, Math.round(container?.scrollTop ?? window.scrollY));
+    const remember = () => navigation.remember({ selectors, top: top(), time: Date.now() });
+    // Only the fresh authorized list mounts this component. The remembered
+    // values carry pagination and scroll, never rows or search text.
+    const restoreTop = previous?.selectors === selectors ? previous.top : null;
+    if (restoreTop === null) remember();
+    const frame = requestAnimationFrame(() => {
+      if (restoreTop !== null) scroller.scrollTo({ top: restoreTop, behavior: "instant" });
+      remember();
+    });
+    scroller.addEventListener("scroll", remember, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      scroller.removeEventListener("scroll", remember);
+    };
+  }, [navigation, selectors]);
   return null;
 }

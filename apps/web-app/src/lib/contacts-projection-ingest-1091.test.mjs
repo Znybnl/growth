@@ -65,6 +65,9 @@ test('real lead ingestion remains private, resumable and blocked without erasure
       '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,p)=>{calls.push(name);if(name!=='contacts_projection_b1_list_1091')return {data:null,error:{}};
         return {data:(await db.query('select public.contacts_projection_list_1091($1,$2,$3,$4,$5,$6) result',[p.p_user,p.p_workspace,p.p_location,p.p_query,p.p_page,p.p_limit])).rows[0].result,error:null};}})},
     };
+    deps['@/lib/contacts-pilot-server']={contactsSiteEnabled:()=>true,isContactsPilot:()=>false};
+    deps['@/lib/customer-scope-server']={resolveContactsContext:async()=>null};
+    deps['@/lib/contacts-recovery-rpc']={createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc};
     const mod={exports:{}},server=ts.transpileModule(await file('apps/web-app/src/lib/contacts-history-server.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
     vm.runInNewContext(server,{module:mod,exports:mod.exports,process:{env:{OKADO_CRM_UI_ENABLED:'true',OKADO_CONTACTS_PROJECTED_READ_ENABLED:'true'}},require:name=>deps[name]??require(name)});
     const integrated=await mod.exports.readHistoricalContacts({q:'Jean-Pierre',page:1,perPage:25});

@@ -1,8 +1,18 @@
 # Stratégie de test — Okado
 
+## Présentation des écrans marchands — #1113
+
+Les suites `dashboard-activation.spec.ts`, `campaign-list-mobile-pagination.spec.ts`
+et `loyalty-checkout-1062.spec.ts` contrôlent le CTA de création, l’alerte de stock,
+la combinaison recherche/statut et le passage de la vérification à la remise d’un gain.
+Elles utilisent le cadre marchand à 1280 × 720, à 1280 × 600 pour les vues denses
+et sur mobile. Les opérations de caisse de recette sont interceptées avec des données synthétiques.
+
 ## Fixture du tableau de bord — #1030
 
 La fixture de développement calcule ses échéances d’essai et d’expiration par rapport à la date de la requête ; les scénarios ne changent donc pas d’état lorsque le calendrier avance. `dashboard-activation.spec.ts` conserve les assertions de priorité du QR de diffusion, vérifie les états essai et accès expiré et produit des captures avec le cadre marchand à 1280 × 720 et 390 × 844. Les règles de facturation et données de production ne sont pas modifiées.
+
+Pour #1109, `dashboard-activation.spec.ts` vérifie le gabarit et la destination des actions, le premier chargement du QR code, le réessai après une erreur et la réouverture sans nouvelle requête. `campaign-list-qr-shortcut.spec.ts` vérifie l’accès aux Supports visuels dans le menu des jeux, et `visual-supports.spec.ts` couvre le téléchargement depuis l’éditeur.
 
 ## Permissions marchandes — #1019
 
@@ -225,6 +235,10 @@ pas un faux état vide. Les tests vérifient aussi le retour à un catalogue val
 sans ajout automatique. Le détail montre les conditions proposées et l'achat
 requis selon le même mapping que la copie, avec captures à 1280×720/600 et mobile.
 
+
+### Stock disponible dans l’éditeur classique — #1131
+
+`e2e/classic-prize-stock.spec.ts` vérifie les requêtes de sauvegarde dans le cadre marchand à 1280×720, 1280×600 et 390 px. Le test couvre un stock laissé intact, la confirmation après conflit, zéro, illimité, la conservation du stock initial et la sauvegarde avant prévisualisation. Les requêtes sont interceptées. `test:prize-budget` vérifie la transmission de la référence de stock jusqu’à la DAL. `test:google-click` exerce la sauvegarde atomique sous PGlite avec un tirage intervenu pendant l’édition.
 
 ### Tirage 100 % gagnant — #629
 
@@ -830,6 +844,10 @@ La suite `test:admin-campaigns` couvre aussi les vrais handlers de duplication a
 
 `test:campaign-duplication` couvre la copie des valeurs activée et désactivée du réglage « Clic Google requis » et vérifie que l’accord Google lié au jeu source n’est pas transféré. `test:admin-campaigns` vérifie le réglage conservé dans une copie administrative et l’absence de transfert de l’identifiant d’accord.
 
+## Sauvegarde transactionnelle des campagnes — #1134
+
+`test:prize-budget` vérifie le refus de créer ou de modifier une campagne lorsque `save_campaign_setup` est introuvable, sans écriture de secours. `test:google-click` exécute la fonction de #975 sous PGlite. Un refus lors de la mise à jour des réglages annule la campagne, les actions et les lots en création comme en modification. `check:supabase` contrôle les colonnes utilisées et attend un refus de validation de la fonction sur une demande vide, avant toute écriture de cette sonde.
+
 ## Confirmation d’enregistrement — #577
 
 `e2e/game-ready-577.spec.ts` vérifie la confirmation dans le vrai cadre marchand
@@ -961,8 +979,6 @@ Chaque demande de merge ou de production doit indiquer, en quelques lignes :
 ## Performances des écrans marchands — #500
 
 `test:page-performance`, les tests SQL complémentaires de `test:metrics` et `e2e/page-performance.spec.ts` contrôlent les charges utiles sans médias, la parité des indicateurs, les ACL privées, l'isolation multi-sites, les conditions des lots, la déduplication des alertes et les invalidations concurrentes. Les tests navigateur utilisent une fixture synthétique 404 en production et aucune base réelle. Voir [protocole avant/après et limites des mesures](releases/2026-10-14-page-performance-500.md).
-
-Pour #1138, `test:page-performance` couvre aussi les capacités Fidélité dans un vrai rendu React Server Components, avec le client Supabase et la déduplication HTTP de Next sur des réponses fictives. Les tests vérifient le nombre de lectures par rendu, les différences de droits entre capacités, le changement de site, la suspension et les refus sur données incomplètes. Depuis la racine, `node --conditions=react-server apps/web-app/src/lib/loyalty-navigation-performance.test.mjs --benchmark=0b07a5d` compare le résolveur de référence au fichier courant, avec 20 paires et 15 ms de latence par requête simulée. La durée mesurée couvre la résolution des droits Fidélité.
 
 ## Popins de gain — #558
 

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent } from "react";
 import { Pencil, UserRoundPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export type ContactEditorValues = { email: string; firstName: string; lastName: string };
-export type ContactEditorTarget = ContactEditorValues & { token: string; revision: number; mixed: boolean };
+export type ContactEditorTarget = ContactEditorValues & { token: string; revision: number };
 type Props = { action: string; basePath: string; target?: ContactEditorTarget; synthetic?: boolean; returnParams?: string; prefillEmail?: string };
 type Failure = { code?: string; field?: keyof ContactEditorValues; href?: string };
 const empty: ContactEditorValues = { email: "", firstName: "", lastName: "" };
@@ -18,7 +18,7 @@ const errors: Record<string, string> = {
   invalid: "Vérifiez les coordonnées saisies.",
   duplicate: "Un contact manuel utilise déjà cette adresse.",
   conflict: "Cette fiche a été modifiée. Fermez le panneau et rouvrez la fiche avant de réessayer.",
-  split: "Confirmez la séparation pour enregistrer le changement d’adresse.",
+  split: "L’adresse e-mail est en lecture seule. Rouvrez la fiche avant de réessayer.",
   unavailable: "Impossible d’enregistrer pour le moment. Vos coordonnées saisies sont conservées.",
 };
 
@@ -35,6 +35,7 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
   const formRef = useRef<HTMLFormElement>(null);
   const discardPrompt = useRef<HTMLDivElement>(null);
   const pendingRef = useRef(false);
+  const savedRef = useRef(false);
   const requestId = useRef("");
   const titleId = useId();
   const errorId = useId();
@@ -42,13 +43,13 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
     ? {email:target.email,firstName:target.firstName,lastName:target.lastName}
     : prefillEmail ? {...empty,email:prefillEmail} : empty;
   const [values, setValues] = useState<ContactEditorValues>(initial);
-  const [pending, setPending] = useState(false);
-  const [confirmSplit, setConfirmSplit] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [navigating, startNavigation] = useTransition();
+  const pending = saving || navigating;
   const [failure, setFailure] = useState<Failure>({});
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const title = target ? "Modifier le contact" : "Ajouter un contact";
-  const changedAddress = Boolean(target && values.email.trim() && values.email.trim() !== initial.email);
-  const split = changedAddress && Boolean(target?.mixed);
+  const firstEditableField = target ? "firstName" : "email";
   const dirty = values.email !== initial.email || values.firstName !== initial.firstName || values.lastName !== initial.lastName;
 
   useEffect(()=>{
@@ -57,15 +58,20 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
   useEffect(()=>{
     if (confirmDiscard) discardPrompt.current?.querySelector("button")?.focus();
   },[confirmDiscard]);
+  useEffect(() => {
+    if (pending || !savedRef.current) return;
+    savedRef.current = false;
+    pendingRef.current = false;
+    dialog.current?.close();
+  }, [pending]);
 
   function open() {
     setValues(initial);
-    setConfirmSplit(false);
     setConfirmDiscard(false);
     setFailure({});
     requestId.current = crypto.randomUUID();
     dialog.current?.showModal();
-    formRef.current?.querySelector<HTMLInputElement>("[name=email]")?.focus();
+    formRef.current?.querySelector<HTMLInputElement>(`[name=${firstEditableField}]`)?.focus();
   }
 
   function close() {
@@ -77,7 +83,6 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
   function change(field: keyof ContactEditorValues, value: string) {
     setValues(previous => ({ ...previous, [field]: value }));
     setFailure({});
-    if (field === "email") setConfirmSplit(false);
     requestId.current = crypto.randomUUID();
   }
 
@@ -89,24 +94,19 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pendingRef.current) return;
-    const email = values.email.trim();
+    const email = target?.email ?? values.email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email) || (synthetic && !/@example\.test$/i.test(email))) {
       reject("invalid", "email");
       return;
     }
-    if (changedAddress && !confirmSplit) {
-      reject("split");
-      formRef.current?.querySelector<HTMLElement>("[name=confirmSplit]")?.focus();
-      return;
-    }
 
     pendingRef.current = true;
-    setPending(true);
+    setSaving(true);
     setFailure({});
     try {
       const body = new URLSearchParams({
         email, firstName:values.firstName, lastName:values.lastName, requestId:requestId.current,
-        ...(target ? { target: target.token, revision: String(target.revision), confirmSplit: confirmSplit ? "yes" : "no" } : {}),
+        ...(target ? { target: target.token, revision: String(target.revision) } : {}),
       });
       const response = await fetch(action, {
         method: "POST", headers: { Accept: "application/json" }, body, redirect: "error", cache: "no-store",
@@ -115,17 +115,20 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
       const location = safeDetailHref(result.href, basePath);
       const href = location && returnParams ? `${location}${location.includes("?")?"&":"?"}${returnParams}` : location;
       if (response.ok && href) {
-        dialog.current?.close();
-        if (href === `${window.location.pathname}${window.location.search}`) router.refresh();
-        else router.push(href);
+        savedRef.current = true;
+        startNavigation(() => {
+          if (href === `${window.location.pathname}${window.location.search}`) router.refresh();
+          else if (target) router.replace(href, { scroll: false });
+          else router.push(href);
+        });
       } else {
         reject(result.code && result.code in errors ? result.code : "unavailable", result.field, href ?? undefined);
       }
     } catch {
       reject("unavailable");
     } finally {
-      pendingRef.current = false;
-      setPending(false);
+      if (!savedRef.current) pendingRef.current = false;
+      setSaving(false);
     }
   }
 
@@ -157,20 +160,19 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
           <Button type="button" variant="ghost" size="icon" aria-label="Fermer" onClick={close} disabled={pending}><X size={20} /></Button>
         </header>
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-6 sm:px-6">
-          {field("email", "Adresse e-mail", 320, "email")}
-          {synthetic && <p className="-mt-3 text-xs text-ash">Utilisez une adresse se terminant par @example.test.</p>}
+          {target ? <dl>
+            <dt className="text-sm font-medium">Adresse e-mail</dt>
+            <dd className="mt-1.5 text-sm">
+              <span className="break-all">{target.email}</span>
+              <p className="mt-1 text-xs text-ash">Cette adresse est en lecture seule après la création du contact.</p>
+            </dd>
+          </dl> : field("email", "Adresse e-mail", 320, "email")}
+          {synthetic && !target && <p className="-mt-3 text-xs text-ash">Utilisez une adresse se terminant par @example.test.</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             {field("firstName", "Prénom", 80, "given-name")}
             {field("lastName", "Nom", 80, "family-name")}
           </div>
-          <p className="rounded-xl bg-purple-haze/60 p-4 text-sm text-ash">{split
-            ? "Le changement d’adresse sépare les coordonnées manuelles du groupe actuel. Les participations et les cartes restent liées à leurs sources."
-            : "Cet enregistrement ne crée aucune inscription marketing."}</p>
-          {changedAddress && <label className="flex items-start gap-3 text-sm">
-            <input name="confirmSplit" type="checkbox" className="mt-1 size-4 accent-primary" checked={confirmSplit} disabled={pending}
-              onChange={event => setConfirmSplit(event.target.checked)} />
-            {split ? "Je confirme la séparation du contact manuel." : "Je confirme le changement d’adresse."}
-          </label>}
+          {!target && <p className="rounded-xl bg-purple-haze/60 p-4 text-sm text-ash">Cet enregistrement ne crée aucune inscription marketing.</p>}
           {failure.code && <div className="space-y-2">
             <p id={errorId} role="alert" className="text-sm text-red-700">{errors[failure.code]}{synthetic && failure.field === "email" ? " Utilisez @example.test." : ""}</p>
             {failure.href && <Button asChild size="sm"><Link href={failure.href} onClick={() => dialog.current?.close()}>Ouvrir la fiche existante</Link></Button>}
@@ -180,7 +182,7 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
             <div className="flex flex-wrap gap-2">
               <Button type="button" size="sm" onClick={() => {
                 setConfirmDiscard(false);
-                formRef.current?.querySelector<HTMLInputElement>("[name=email]")?.focus();
+                formRef.current?.querySelector<HTMLInputElement>(`[name=${firstEditableField}]`)?.focus();
               }}>Continuer la saisie</Button>
               <Button type="button" size="sm" variant="destructive" onClick={() => dialog.current?.close()}>Abandonner</Button>
             </div>
@@ -188,7 +190,7 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
         </div>
         <footer className="flex justify-end gap-2 border-t border-fog px-5 py-4 sm:px-6">
           <Button type="button" onClick={close} disabled={pending}>Annuler</Button>
-          <Button type="submit" variant="primary" disabled={pending}>{pending ? "Enregistrement…" : target ? "Enregistrer" : "Créer le contact"}</Button>
+          <Button type="submit" variant="primary" disabled={pending}>{navigating ? "Ouverture de la fiche…" : saving ? "Enregistrement…" : target ? "Enregistrer" : "Créer le contact"}</Button>
         </footer>
       </form>
     </dialog>

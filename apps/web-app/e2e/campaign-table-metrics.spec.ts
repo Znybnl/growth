@@ -50,10 +50,9 @@ test.describe("Indicateurs du tableau des campagnes", () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(rows).toHaveCount(count);
-    for (const label of ["Participations", "Gagnants"]) {
+    for (const label of ["Participations", "Gagnants", "Lots retirés", "Taux"]) {
       await expect(first.getByText(label, { exact: true })).toBeVisible();
     }
-    await expect(first.getByText("Lots retirés", { exact: true })).toBeHidden();
     await expect(first.getByRole("button", { name: "À propos du taux de consommation" })).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await trigger.click();
