@@ -52,6 +52,58 @@ function summarizePlan(root){
   return {slowest:[...nodes].sort((a,b)=>b.totalMs-a.totalMs).slice(0,12),
     scansAndJoins:nodes.filter(node=>/scan|join|sort|loop|hash/i.test(node.type))};
 }
+
+// Compare the page sort inside the isolated benchmark before proposing
+// any production SQL change. Keep the same filters, counts and order.
+async function compareB2PageSort(migration, scope) {
+  const name = "contacts_projection_b2_list_1091";
+  const variant = name + "_page_benchmark";
+  const declaration = migration.match(/create function public\.contacts_projection_b2_list_1091\([\s\S]*?\n\$\$;/)?.[0];
+  assert.ok(declaration);
+  const oldPage = /\), page_rows as materialized \(\s*select \*,row_number\(\) over\(order by([\s\S]+?)\) as sort_rank\s*from filtered order by sort_rank limit p_limit offset \(p_page-1\)\*p_limit\n\), page_cards as \(/;
+  assert.ok(oldPage.test(declaration));
+  const alternative = declaration.replace(name, variant).replace(oldPage, (_page, keys) => `), selected_page as materialized (
+    select * from filtered order by${keys} limit p_limit offset (p_page-1)*p_limit
+  ), page_rows as materialized (
+    select *, row_number() over(order by${keys}) as sort_rank from selected_page
+  ), page_cards as (`);
+  await query(alternative);
+  await query(`revoke all on function public.${variant}(text,text,text,text,integer,integer,text,text,text,uuid) from public,anon,authenticated,service_role`);
+
+  const statement = reader => `select public.${reader}('user-a','wa','site-a',$1,$2,$3,$4,'all',$5,$6) result`;
+  const scenarios = [
+    ["liste", "", 1, 25, "all", "recent"],
+    ["pagination", "", 2, 25, "all", "recent"],
+    ["recherche", "synthetic-10", 1, 25, "all", "recent"],
+    ["ancien_prenom", "Jean-Pierre", 1, 25, "manual", "name"],
+    ["export_1000", "", 1, 1000, "all", "recent"],
+    ...["first", "participations", "gains"].map(sort => ["tri_" + sort, "", 2, 25, "all", sort]),
+  ];
+  for (const [operation, ...params] of scenarios) {
+    const read = async reader => {
+      const start = performance.now();
+      const { result } = (await query(statement(reader), [...params, scope])).rows[0];
+      return { result, duration: performance.now() - start };
+    };
+    const baselineTimes = [], candidateTimes = [];
+    for (let iteration = 0; iteration < 6; iteration++) {
+      const firstReader = iteration % 2 === 0 ? name : variant;
+      const secondReader = firstReader === name ? variant : name;
+      const first = await read(firstReader);
+      const second = await read(secondReader);
+      assert.equal(first.result.ready, true);
+      assert.deepEqual(first.result, second.result, operation);
+      if (iteration === 0) continue;
+      baselineTimes.push(firstReader === name ? first.duration : second.duration);
+      candidateTimes.push(firstReader === variant ? first.duration : second.duration);
+    }
+    const p75 = times => [...times].sort((a,b) => a-b)[Math.ceil(times.length * 0.75) - 1];
+    console.log(JSON.stringify({volume,variant:"projection_b2_page_first",operation,samples:baselineTimes.length,
+      baselineMedianMs:rounded(median(baselineTimes)),candidateMedianMs:rounded(median(candidateTimes)),
+      baselineP75Ms:rounded(p75(baselineTimes)),candidateP75Ms:rounded(p75(candidateTimes))}));
+  }
+}
+
 try {
   assert.equal((await query('select current_database() name')).rows[0].name,'okado_contacts_benchmark_ci');
   assert.equal((await query("select count(*)::int n from pg_tables where schemaname='public'")).rows[0].n,0);
@@ -278,7 +330,8 @@ try {
         add constraint crm_contact_points_kind_check check (kind='email');`);
       await query(await file('supabase/migrations/20261230110000_contacts_manual_editor_b2.sql'));
       await query(await file('apps/web-app/src/lib/fixtures/contacts-loyalty-b2-synthetic.sql'));
-      await query(await file('supabase/migrations/20261230111000_contacts_loyalty_reader_b2.sql'));
+      const b2Migration=await file('supabase/migrations/20261230111000_contacts_loyalty_reader_b2.sql');
+      await query(b2Migration);
       await query(`insert into public.loyalty_identities values ('00000000-0000-4000-8000-000000000104','wa','${sc}','person@example.test',now());
         insert into public.loyalty_identity_contacts_1058 values ('wa','${sc}','00000000-0000-4000-8000-000000000104','00000000-0000-4000-8000-000000000102');
         insert into public.loyalty_programs_1051 values ('00000000-0000-4000-8000-000000000105','wa','${sc}',true,10,'{"reward":"Fictif"}');
@@ -306,6 +359,7 @@ try {
         console.log(JSON.stringify({volume,variant:'projection_b2',operation,coldSessionMedianMs:rounded(median(cold)),
           medianMs:rounded(median(warm)),p95IndicativeMs:rounded(Math.max(...warm)),samples:warm.length}));
       }
+      if (volume === 300000 && scenarioGroup === 'list') await compareB2PageSort(b2Migration, sc);
       console.log(JSON.stringify({volume,variant:'projection_b2',operation:'coût_insertion_lead',beforeMs:insertBefore,
         afterMs:await measureInsert(),samples:5,fixture:'single synthetic lead insert with capture; full game duration excluded'}));
     }
