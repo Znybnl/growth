@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowRight, Copy, Download, Printer } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowRight, Check, Copy, Download, Printer } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { SectionCard } from "@/components/ui/workspace";
 
@@ -10,6 +10,14 @@ export function LoyaltyDistribution({ scopeId, active }: { scopeId: string; acti
   const [url, setUrl] = useState("");
   const [qr, setQr] = useState("");
   const [message, setMessage] = useState("");
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyAttempt = useRef(0);
+
+  useEffect(() => () => {
+    copyAttempt.current++;
+    if (copyTimer.current !== null) clearTimeout(copyTimer.current);
+  }, []);
 
   useEffect(() => {
     if (!active) return;
@@ -22,8 +30,20 @@ export function LoyaltyDistribution({ scopeId, active }: { scopeId: string; acti
   }, [scopeId, active]);
 
   async function copy() {
-    try { await navigator.clipboard.writeText(url); setMessage("Lien copié."); }
-    catch { setMessage("Copie impossible : sélectionnez et copiez le lien ci-dessous."); }
+    const attempt = ++copyAttempt.current;
+    try {
+      await navigator.clipboard.writeText(url);
+      if (attempt !== copyAttempt.current) return;
+      if (copyTimer.current !== null) clearTimeout(copyTimer.current);
+      setMessage(current => current.startsWith("Copie impossible") ? "" : current);
+      setCopied(true);
+      copyTimer.current = setTimeout(() => { setCopied(false); copyTimer.current = null; }, 3000);
+    } catch {
+      if (attempt !== copyAttempt.current) return;
+      if (copyTimer.current !== null) clearTimeout(copyTimer.current);
+      setCopied(false);
+      setMessage("Copie impossible : sélectionnez et copiez le lien ci-dessous.");
+    }
   }
 
   function print() {
@@ -64,8 +84,9 @@ export function LoyaltyDistribution({ scopeId, active }: { scopeId: string; acti
         <input id="loyalty-registration-link" className="min-w-0 flex-1 rounded-xl border border-fog bg-[#f3f1f4]! px-3 py-2 text-sm text-ash" value={url} readOnly onFocus={event => event.currentTarget.select()} />
         <button type="button" className="okado-secondary-action inline-flex items-center gap-2 px-4 py-2 text-sm" onClick={() => void copy()}><Copy size={16} aria-hidden="true" />Copier le lien</button>
       </div>
+      <p role="status" aria-atomic="true" className="flex min-h-5 items-center gap-1.5 text-xs font-medium text-emerald-800">{copied && <><Check size={14} aria-hidden="true" />Lien copié.</>}</p>
     </div>}
     <p className="text-xs text-ash">En caisse, chaque client présente ensuite son propre QR code personnel.</p>
-    {message && <p role="status" className="text-sm">{message}</p>}
+    {message && <p role="alert" className="text-sm">{message}</p>}
   </SectionCard>;
 }

@@ -11,7 +11,7 @@ import {
 import { captureClientProductEvent, resetProductAnalytics } from "@/lib/client-product-analytics";
 import { stopBetaReplayForSignOut } from "@/lib/beta-replay-client";
 
-export function SignOutButton() {
+export function SignOutButton({ fullDocument = false }: { fullDocument?: boolean } = {}) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -40,7 +40,8 @@ export function SignOutButton() {
       // Ignore storage cleanup failures.
     }
 
-    router.push("/connexion");
+    if (fullDocument) window.location.replace("/connexion");
+    else router.push("/connexion");
   }
 
   return (

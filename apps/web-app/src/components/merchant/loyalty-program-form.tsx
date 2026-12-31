@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { CashierPolicyLink } from "./cashier-policy-link";
 import { ArrowRight, Check, Gift, Info, MapPin, Pencil, Plus, ScanLine } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -124,7 +125,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
   return <div className="okado-loyalty-page space-y-6 font-inter">
     <PageHeader title={loyaltyTitle} description={loyaltyDescription} actions={programId ? <>
       <Button asChild variant="outline" className="hidden sm:inline-flex"><Link href="/loyalty?new=1"><Plus size={16} aria-hidden="true" />Créer un programme</Link></Button>
-      {scopeId && <Button asChild variant="primary"><Link href="/caisse/fidelite"><ScanLine size={16} aria-hidden="true" />Ouvrir la caisse fidélité</Link></Button>}
+      {scopeId && <Button asChild variant="primary"><CashierPolicyLink href="/caisse/fidelite"><ScanLine size={16} aria-hidden="true" />Ouvrir la caisse fidélité</CashierPolicyLink></Button>}
     </> : programs.length > 0 ? <Link href="/loyalty" className="okado-secondary-action px-4 py-2 text-sm">Revenir aux programmes</Link> : undefined} />
     {programId && created === "active" && active && <p role="status" className="rounded border border-green-300 bg-green-50 p-4">Votre programme est créé et actif. Vous pouvez partager la carte et ouvrir la caisse fidélité.</p>}
     {programId && created === "inactive" && !active && <p role="status" className="rounded border border-fog p-4">Votre programme est enregistré et reste inactif. Activez-le lorsque vous êtes prêt.</p>}
@@ -161,22 +162,24 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
           <h2 className="okado-section-title">Aperçu de la carte</h2>
           {previewThreshold > 0 && <span className="text-xs text-ash">Exemple · {exampleStamps} tampons</span>}
         </div>
-        <div className="@container w-full max-w-[500px]">
-          <div role="group" aria-label="Carte de fidélité" className="flex aspect-[500/266] flex-col rounded-2xl bg-aubergine p-[5.4cqw] pb-[4cqw] text-white">
-            {commerce && <p title={commerce} className="truncate text-[clamp(0.6875rem,2.6cqw,0.8125rem)] leading-tight font-semibold uppercase">{commerce}</p>}
-            <p title={reward.trim() || undefined} className={`truncate text-[clamp(1.125rem,5.8cqw,1.8125rem)] leading-tight font-bold ${densePreview ? "mt-[2.5cqw]" : "mt-[5cqw]"}`}>{reward.trim() || "Votre récompense"}</p>
-            {previewThreshold > 0 && <>
-              <p className="mt-1 text-[clamp(0.75rem,3.2cqw,1rem)] leading-tight">Après {previewThreshold} tampons</p>
-              <div className={`mt-auto flex items-end justify-between gap-2 ${densePreview ? "pt-[0.75cqw]" : "pt-[2cqw]"}`}>
-                <div aria-hidden="true" className={`flex min-w-0 flex-wrap ${densePreview ? "gap-[1.25cqw]" : "gap-[2cqw]"}`}>
-                  {Array.from({ length: previewThreshold }, (_, index) => <span key={index} className={`flex shrink-0 items-center justify-center rounded-full text-[clamp(0.625rem,3cqw,0.9375rem)] ${densePreview ? "size-[5.5cqw]" : "size-[8.8cqw]"} ${index < exampleStamps ? "bg-[#fce5d4] text-aubergine" : "border border-dashed border-white/65"}`}>
-                    {index < exampleStamps ? <Check className="size-1/2" /> : index === previewThreshold - 1 ? <Gift className="size-1/2" /> : index + 1}
-                  </span>)}
+        <div className="flex flex-1 items-center justify-center" data-loyalty-preview-area>
+          <div className="@container w-full max-w-[500px]">
+            <div role="group" aria-label="Carte de fidélité" className="flex aspect-[500/266] flex-col rounded-2xl bg-aubergine p-[5.4cqw] pb-[4cqw] text-white">
+              {commerce && <p title={commerce} className="truncate text-[clamp(0.6875rem,2.6cqw,0.8125rem)] leading-tight font-semibold uppercase">{commerce}</p>}
+              <p title={reward.trim() || undefined} className={`truncate text-[clamp(1.125rem,5.8cqw,1.8125rem)] leading-tight font-bold ${densePreview ? "mt-[2.5cqw]" : "mt-[5cqw]"}`}>{reward.trim() || "Votre récompense"}</p>
+              {previewThreshold > 0 && <>
+                <p className="mt-1 text-[clamp(0.75rem,3.2cqw,1rem)] leading-tight">Après {previewThreshold} tampons</p>
+                <div className={`mt-auto flex items-end justify-between gap-2 ${densePreview ? "pt-[0.75cqw]" : "pt-[2cqw]"}`}>
+                  <div aria-hidden="true" className={`flex min-w-0 flex-wrap ${densePreview ? "gap-[1.25cqw]" : "gap-[2cqw]"}`}>
+                    {Array.from({ length: previewThreshold }, (_, index) => <span key={index} className={`flex shrink-0 items-center justify-center rounded-full text-[clamp(0.625rem,3cqw,0.9375rem)] ${densePreview ? "size-[5.5cqw]" : "size-[8.8cqw]"} ${index < exampleStamps ? "bg-[#fce5d4] text-aubergine" : "border border-dashed border-white/65"}`}>
+                      {index < exampleStamps ? <Check className="size-1/2" /> : index === previewThreshold - 1 ? <Gift className="size-1/2" /> : index + 1}
+                    </span>)}
+                  </div>
+                  <p aria-label={`Exemple : ${exampleStamps} sur ${previewThreshold} tampons`} className="shrink-0 whitespace-nowrap text-[clamp(0.875rem,4.2cqw,1.3125rem)] leading-tight font-bold">{exampleStamps} / {previewThreshold}</p>
                 </div>
-                <p aria-label={`Exemple : ${exampleStamps} sur ${previewThreshold} tampons`} className="shrink-0 whitespace-nowrap text-[clamp(0.875rem,4.2cqw,1.3125rem)] leading-tight font-bold">{exampleStamps} / {previewThreshold}</p>
-              </div>
-            </>}
-            {conditions.trim() && <p title={conditions} className={`truncate text-[clamp(0.6875rem,2.6cqw,0.8125rem)] leading-tight ${densePreview ? "mt-[1.5cqw]" : "mt-[3cqw]"}`}>{conditions}</p>}
+              </>}
+              {conditions.trim() && <p title={conditions} className={`truncate text-[clamp(0.6875rem,2.6cqw,0.8125rem)] leading-tight ${densePreview ? "mt-[1.5cqw]" : "mt-[3cqw]"}`}>{conditions}</p>}
+            </div>
           </div>
         </div>
       </SectionCard>

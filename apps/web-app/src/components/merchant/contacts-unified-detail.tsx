@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
+import { CashierPolicyLink } from "./cashier-policy-link";
 import type { ReactNode } from "react";
 import { ContactDetailGuard, ContactsHistoryPanel } from "./contacts-history-panel";
 import { ContactsReturnLink } from "./contacts-scroll-memory";
@@ -59,7 +59,7 @@ export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contac
             <p className="text-ash">{program.availableRewards} récompense{program.availableRewards!==1?"s":""} disponible{program.availableRewards!==1?"s":""}</p>
           </li>)}</ul> : <p className="text-sm text-ash">Aucun programme accessible pour cette carte.</p>}
         </div>) : <p className="mt-4 text-sm text-ash">{data.loyaltyAvailable?"Aucune carte accessible pour ce contact.":"Informations de fidélité indisponibles dans cette vue."}</p>}
-        {canUseCheckout&&<Link href="/caisse/fidelite" className="mt-4 inline-block text-sm text-primary underline">Consulter à la caisse avec la carte du client</Link>}
+        {canUseCheckout&&<CashierPolicyLink href="/caisse/fidelite" className="mt-4 inline-block text-sm text-primary underline">Consulter à la caisse avec la carte du client</CashierPolicyLink>}
       </SectionCard>
     </div>
     <ContactsHistoryPanel history={contactsHistoryPresentation(data.history)}
