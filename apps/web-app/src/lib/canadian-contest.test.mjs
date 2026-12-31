@@ -2,15 +2,35 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
-import { getCanadianContestPublicationError, toPublicCanadianContest } from "./canadian-contest.ts";
+import { getCanadianContestPublicationError, getCanadianPrizeValueCents, isCanadianEstablishment, resolveCanadianContest, toPublicCanadianContest } from "./canadian-contest.ts";
 import { parseCampaignSetupInput } from "./merchant-input.ts";
 
 test("le règlement est explicite et sa projection n’emporte pas les coordonnées privées", () => {
   const merchant = { city: "Montréal", timeZone: "America/Toronto", restaurantEmail: "private@example.test" };
-  assert.equal(toPublicCanadianContest(undefined, merchant), undefined);
+  assert.equal(toPublicCanadianContest(undefined, merchant).contactEmail, "");
+  assert.equal(toPublicCanadianContest({ contactEmail: "jeu@example.test" }, { timeZone: "Europe/Paris" }), undefined);
   assert.deepEqual(toPublicCanadianContest({ contactEmail: "jeu@example.test" }, merchant), {
     contactEmail: "jeu@example.test", city: "Montréal", timeZone: "America/Toronto", publishedAt: undefined,
   });
+});
+
+test("le fuseau ou la fiche Google déterminent le Canada et les champs sont préremplis", () => {
+  assert.equal(isCanadianEstablishment({ timeZone: "America/Moncton" }), true);
+  assert.equal(isCanadianEstablishment({ timeZone: "Canada/Eastern" }), true);
+  assert.equal(isCanadianEstablishment({ timeZone: "America/Shiprock", googlePlaceAddress: "Rue du Canada, Paris" }), false);
+  assert.equal(isCanadianEstablishment({ timeZone: "Europe/Paris", googlePlaceAddress: "1 rue, Montréal, Canada" }), true);
+  assert.equal(isCanadianEstablishment({ googlePlaceAddress: "1 rue, Montréal, QC H2X 1Y1" }), true);
+  const merchant = { timeZone: "America/Halifax" };
+  assert.deepEqual(resolveCanadianContest(merchant, null, "contact@example.test"), {
+    contactEmail: "contact@example.test", timeZone: "America/Halifax",
+  });
+  const manualSettings = { contactEmail: "jeu@example.test", timeZone: "America/Toronto" };
+  assert.deepEqual(resolveCanadianContest(merchant, manualSettings, "contact@example.test"), manualSettings);
+  assert.equal(getCanadianPrizeValueCents({ estimatedUnitCost: 3.25 }), 325);
+  assert.equal(getCanadianPrizeValueCents({ estimatedUnitCost: 0 }), 0);
+  assert.equal(getCanadianPrizeValueCents({ estimatedUnitCost: 3.25, estimatedUnitCostKnown: false }), undefined);
+  assert.equal(getCanadianPrizeValueCents({ estimatedUnitCost: 3.25, canadianRetailValueCents: 500 }), 500);
+  assert.equal(getCanadianPrizeValueCents({ estimatedUnitCost: 3.25, canadianRetailValueCents: null }), null);
 });
 
 test("le formulaire sépare valeur marchande en CAD, coût de revient et brouillon", () => {
