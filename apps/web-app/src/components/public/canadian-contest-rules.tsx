@@ -17,8 +17,10 @@ export function CanadianContestPrivacyNotice({ campaign, beforeGame }: { campaig
         ? "enregistrer votre participation et vous remettre un gain éventuel"
         : "vous envoyer et vous remettre votre gain"}.
       {" "}Okado traite ces renseignements pour l’établissement. Ses fournisseurs peuvent les traiter hors Québec.
-      {" "}<a href={contactLink(contactEmail)} className="underline">Exercer vos droits auprès de l’établissement</a>
-      {" · "}<a href="https://www.okado.app/confidentialite#canada" target="_blank" rel="noreferrer" className="underline">Confidentialité</a>
+      {" "}{contactEmail ? (
+        <><a href={contactLink(contactEmail)} className="underline">Exercer vos droits auprès de l’établissement</a>{" · "}</>
+      ) : "Pour exercer vos droits, contactez l’établissement. "}
+      <a href="https://www.okado.app/confidentialite#canada" target="_blank" rel="noreferrer" className="underline">Confidentialité</a>
     </p>
   );
 }
@@ -44,7 +46,7 @@ export function CanadianContestRules({ campaign }: { campaign: CanadianCampaign 
         <p>Les personnes majeures peuvent participer dans cet établissement. {interval === 1
           ? "Une nouvelle participation est possible après un jour."
           : `Une nouvelle participation est possible après ${interval} jours.`}</p>
-        <a href={contactLink(contactEmail)} className="break-all underline">{contactEmail}</a>
+        {contactEmail && <a href={contactLink(contactEmail)} className="break-all underline">{contactEmail}</a>}
       </section>
       <section>
         <h3 className={headingClass}>Disponibilité du jeu</h3>

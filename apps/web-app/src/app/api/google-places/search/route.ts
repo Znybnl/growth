@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getAuthenticatedSession } from "@/lib/auth";
+import { isCanadianGoogleAddress } from "@/lib/canadian-contest";
 import { captureProductEvent, merchantDistinctId } from "@/lib/product-analytics";
 
 type GooglePlaceSearchResponse = {
@@ -10,6 +11,7 @@ type GooglePlaceSearchResponse = {
       text?: string;
     };
     formattedAddress?: string;
+    addressComponents?: Array<{ types?: string[]; shortText?: string }>;
     internationalPhoneNumber?: string;
     rating?: number;
     userRatingCount?: number;
@@ -57,7 +59,7 @@ export async function GET(request: Request) {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": apiKey,
         "X-Goog-FieldMask":
-          "places.id,places.displayName,places.formattedAddress,places.internationalPhoneNumber,places.rating,places.userRatingCount",
+          "places.id,places.displayName,places.formattedAddress,places.addressComponents,places.internationalPhoneNumber,places.rating,places.userRatingCount",
       },
       body: JSON.stringify({
         textQuery: [query, city].filter(Boolean).join(" "),
@@ -95,15 +97,21 @@ export async function GET(request: Request) {
   const payload = (await response.json()) as GooglePlaceSearchResponse;
   const places = (payload.places ?? [])
     .filter((place) => place.id)
-    .map((place) => ({
-      placeId: place.id,
-      name: place.displayName?.text ?? "Établissement Google",
-      address: place.formattedAddress ?? "",
-      phone: place.internationalPhoneNumber ?? "",
-      rating: place.rating ?? null,
-      reviewCount: place.userRatingCount ?? null,
-      reviewUrl: buildReviewUrl(place.id ?? ""),
-    }));
+    .map((place) => {
+      const country = place.addressComponents?.find((component) => component.types?.includes("country"))?.shortText;
+      const address = place.formattedAddress ?? "";
+      return {
+        placeId: place.id,
+        name: place.displayName?.text ?? "Établissement Google",
+        address: country === "CA" && !isCanadianGoogleAddress(address)
+          ? [address, "Canada"].filter(Boolean).join(", ")
+          : address,
+        phone: place.internationalPhoneNumber ?? "",
+        rating: place.rating ?? null,
+        reviewCount: place.userRatingCount ?? null,
+        reviewUrl: buildReviewUrl(place.id ?? ""),
+      };
+    });
 
   void captureProductEvent(
     "google_place_search_completed",

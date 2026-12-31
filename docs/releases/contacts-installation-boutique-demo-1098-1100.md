@@ -2,17 +2,19 @@
 
 ## État de production confirmé
 
-L’audit en lecture seule confirme les prérequis CRM, consentements, droits, journal historique, bridge #1043 et Fidélité. La version `20261229200000` est présente et exclue du dossier d’installation. Les quinze versions listées ci-dessous sont les seules retenues. Les objets de protection de C sont absents et les contrôles de droits correspondants retournent `null`. Le lot A Retraits est déjà livré. Sa migration `20261230112000` reste en place. Elle définit le RPC de retrait, que le précontrôle exige sans le réécrire.
+Les 15 migrations ci-dessous sont installées en production. Le propriétaire a confirmé l’exécution de 01, puis de 02 et 03 du commit [73ff140](https://github.com/Znybnl/growth/commit/73ff140793afaa4e6ad85c62a98337958f55ecf4). La comparaison a validé 215 contrôles sur 215 à `true`, avec une occurrence par contrôle et la liste complète. La projection est inactive, le journal est désarmé et suspendu, les participants historiques sont fermés dans Contacts et Résultats conserve son historique. Les versions antérieures `20261229200000` et `20261230112000` sont présentes. Toute intervention SQL ultérieure exige sa propre autorisation.
 
-Boutique Démo a un établissement et un périmètre actifs à site unique, le pilote Fidélité est actif et un programme est actif. Utiliser l’établissement `merchant-f0059390` dans la recette. Vérifier la concordance avec le workspace et le scope confirmés dans la sortie d’audit. Aucun nouveau rattachement n’est requis.
+Boutique Démo a un établissement actif `merchant-f0059390`, le workspace `workspace-merchant-f0059390` et le périmètre actif à site unique `9c1a142f-b0d5-4ac3-a56e-55bf8fbb55fc`. Le pilote Fidélité est actif avec un programme actif.
 
 ## Conditions de livraison applicative
 
 Contacts, le lecteur du témoin et le réveil de projection doivent rester désactivés pendant l’installation et la livraison inactive. Résultats conserve son périmètre indépendant. Avec le témoin absent, le lecteur hérité tolère que le RPC de vérification ne soit pas encore installé.
 
-Le candidat appelle `delete_empty_campaign_1098` pour la suppression par les équipes marchandes et l’administration. Avant l’installation de C, cet appel échoue même pour une animation vide. Le chemin applicatif conserve ce refus sûr. Le retour à une suppression par lectures puis écritures séparées exposerait à une participation concurrente et contournerait la protection du candidat. Pour livrer le code sans cette régression, installer et contrôler le SQL après autorisation distincte, puis vérifier que le RPC est visible depuis PostgREST avant le déploiement. La fusion applicative reste conditionnée à cette résolution.
+Le candidat appelle `delete_empty_campaign_1098` pour la suppression par les équipes marchandes et l’administration. Le contrôle de contrat en production via PostgREST a renvoyé HTTP 200 et `missing` avec un identifiant SQL `null`. La condition qui sélectionne l’animation exclut toutes les lignes dans ce cas.
 
-## Trois opérations dans SQL Editor
+## Historique des trois opérations dans SQL Editor
+
+Cette procédure documente l’installation déjà réalisée. Les quinze migrations restent en place sans rejeu.
 
 Ouvrir le projet Supabase existant et utiliser le rôle d’administration SQL habituel. Avant chaque opération, vérifier que le projet affiché est Okado, que les réglages Contacts et projection sont inactifs et qu’aucun opérateur ne modifie simultanément le catalogue. Le SQL ne peut pas vérifier les variables Vercel. Les nouvelles tables de projection restent vides et le checkpoint C démarre désarmé et suspendu.
 
@@ -52,7 +54,18 @@ Le retour SQL est refusé si des preuves, une couverture, une opération d’eff
 
 ## Recette ciblée après autorisation
 
-Après installation, contrôle de catalogue et déploiement inactif, demander l’ouverture ciblée au propriétaire. Lorsque cette ouverture est autorisée, utiliser `OKADO_CRM_UI_ENABLED=pilot`, `OKADO_CONTACTS_PILOT_LOCATION_ID=merchant-f0059390` et `OKADO_CONTACTS_PROJECTED_READ_ENABLED=true`. Pour la lecture Fidélité, le programme et l’habilitation existants doivent rester actifs. Utiliser `OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED=true` avec le réglage Fidélité existant. Laisser le lecteur témoin et le réveil de projection inactifs. La capture SQL reste désactivée.
+Après la confirmation distincte du propriétaire, vérifier le périmètre ci-dessus, le programme Fidélité actif et les comptes de recette explicitement reliés à Supabase Auth et habilités sur Boutique Démo.
+
+Dans l’environnement **Production** du projet Vercel `growth`, appliquer ensemble les quatre réglages suivants, puis redéployer le commit applicatif validé et vérifier le déploiement servi par `app.okado.app`.
+
+| Variable | Valeur |
+| --- | --- |
+| `OKADO_CRM_UI_ENABLED` | `pilot` |
+| `OKADO_CONTACTS_PILOT_LOCATION_ID` | `merchant-f0059390` |
+| `OKADO_CONTACTS_PROJECTED_READ_ENABLED` | `true` |
+| `OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED` | `true` |
+
+Conserver `OKADO_LOYALTY_ENABLED=true` et les habilitations Fidélité existantes. Garder `OKADO_CRM_IMPORT_ENABLED` et `OKADO_CONTACTS_PROJECTION_WAKE_ENABLED` absents ou désactivés et `OKADO_CRM_RECOVERY_READER` absent. Maintenir la capture SQL désactivée et le journal désarmé et suspendu. Les contrôles de recette ci-dessous s’effectuent dans cet état.
 
 | Vérification | Résultat attendu |
 | --- | --- |
@@ -60,6 +73,6 @@ Après installation, contrôle de catalogue et déploiement inactif, demander l�
 | Manager, puis caissier ou analyste sur ce périmètre | Le manager peut lire, rechercher et filtrer. Le manager ne peut créer ni modifier. Le caissier et l’analyste ne reçoivent aucun accès Contacts. |
 | Recherche, sources et préférence e-mail | Les totaux et la pagination portent sur les contacts accessibles. La vue indique que ses résultats sont partiels. Une participation historique suggérée par une adresse ou un ancien lien reste fermée. |
 | Carte liée explicitement au périmètre | Voir la progression du cycle, un tampon, une récompense et son éventuelle utilisation déjà enregistrés. La lecture ne crée aucune opération Fidélité. |
-| Export et Résultats | Les deux exports Contacts restent fermés pendant la recette. Résultats et son export restent disponibles selon les droits habituels. |
+| Export et Résultats | `/contacts/export` et `/contacts/export-unified` renvoient 404. Résultats et son export restent disponibles selon les droits habituels. |
 | Compte d’un autre commerce, avec son propre périmètre valide | Aucun accès au menu Contacts, à une fiche copiée, aux filtres, au formulaire ou aux deux URL d’export. |
-| Arrêt de recette | Désactiver le mode Contacts selon le circuit d’autorisation. Suspendre la recette avant toute restauration qui touche les données CRM ou Fidélité. Les participants historiques attendent la qualification du témoin indépendant. |
+| Arrêt de recette | Rétablir les réglages Vercel de la livraison inactive, redéployer et vérifier la fermeture de Contacts. Suspendre la recette avant toute restauration qui touche les données CRM ou Fidélité. Les participants historiques attendent la qualification du témoin indépendant. |
