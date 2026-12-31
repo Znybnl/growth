@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, SectionCard } from "@/components/ui/workspace";
 import { listContacts } from "@/lib/contacts-repository";
-import { readHistoricalContacts } from "@/lib/contacts-history-server";
+import { readContactCard, readContactDetail } from "@/lib/contacts-detail-server";
 import { ContactsUnifiedDetail } from "@/components/merchant/contacts-unified-detail";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 import { readContactsAnchor } from "@/lib/contacts-private-state-server";
@@ -11,20 +11,26 @@ import { readContactsLoyaltySummary } from "@/lib/contacts-loyalty-summary-serve
 import { mergeContactsLoyaltyHistory } from "@/lib/contacts-loyalty-history";
 import { ContactEditor } from "@/components/merchant/contact-editor";
 import { readManualEditor } from "@/lib/contacts-manual-reader-b2";
-import { readAuthorizedLoyaltyCard } from "@/lib/contacts-loyalty-card-server-b2";
 import { readHistoryFilter } from "@/lib/contacts-history-filters";
-import { resolveContactsContext } from "@/lib/customer-scope-server";
-import { getAuthenticatedSession } from "@/lib/auth";
+import { getContactsAccess } from "@/lib/customer-scope-server";
+import { getAuthenticatedMerchantRequest } from "@/lib/auth";
 import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
+import { measureServerStage } from "@/lib/server-performance";
 
 export const dynamic = "force-dynamic";
-export default async function ContactDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{page?:string;source?:string;marketing?:string;sort?:string;back_page?:string;per_page?:string;saved?:string;event?:string;back_row?:string}> }) {
-  const session = await getAuthenticatedSession();
-  if (!contactsSiteEnabled(session?.activeLocationId)) notFound();
+type DetailProps = { params: Promise<{ id: string }>; searchParams: Promise<{page?:string;source?:string;marketing?:string;sort?:string;back_page?:string;per_page?:string;saved?:string;event?:string;back_row?:string}> };
+
+export default function ContactDetail(props: DetailProps) {
+  return measureServerStage("page.contact-detail", () => renderContactDetail(props));
+}
+
+async function renderContactDetail({ params, searchParams }: DetailProps) {
+  const viewer = await getAuthenticatedMerchantRequest();
+  if (!viewer || !contactsSiteEnabled(viewer.session.activeLocationId)) notFound();
   const pilot = isContactsPilot();
   const { id } = await params;
   if (id.startsWith("p1_")) {
-    const anchor=await readContactsAnchor(id);
+    const anchor=await readContactsAnchor(id, viewer.session);
     if (!anchor || !(pilot ? ["crm:","loyalty:"] : ["legacy:","crm:","loyalty:"]).some(prefix=>anchor.startsWith(prefix))) notFound();
     const rawParams=await searchParams;
     const raw=rawParams.page ?? "1",event=readHistoryFilter(rawParams.event),returnRow=rawParams.back_row;
@@ -41,36 +47,33 @@ export default async function ContactDetail({ params, searchParams }: { params: 
     } catch { notFound(); }
     const page=Number(raw), perPage=25;
     if (anchor.startsWith("loyalty:")) {
-      const contacts = pilot ? await resolveContactsContext("contacts_read") : null;
-      if (pilot && !contacts) notFound();
-      const context=await resolveLoyaltyContext("loyalty_card_read");
-      if (contacts && (!context || context.scopeId !== contacts.scopeId || context.userId !== contacts.userId ||
-        context.workspaceId !== contacts.workspaceId || context.locationId !== contacts.locationId)) notFound();
-      const card=await readAuthorizedLoyaltyCard(anchor,context,page,perPage).catch(()=>null);
-      if (!card?.cardOnly) notFound();
+      const card=await readContactCard(viewer,anchor,page,perPage).catch(()=>null);
+      if (!card) notFound();
       const matching=event==="all" || event==="loyalty";
-      const cardData={...card.data,detailFilters:true,...(pilot && {independentOnly:true}),...(!matching && {history:[],historyTotal:0})};
-      return <ContactsUnifiedDetail data={cardData} id={id} page={page} perPage={perPage} event={event}
+      const cardData={...card,detailFilters:true,...(pilot && {independentOnly:true}),...(!matching && {history:[],historyTotal:0})};
+      return <ContactsUnifiedDetail data={cardData} id={id} page={page} perPage={perPage} event={event} liveHistory
         canUseCheckout={!pilot && process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true"} returnParams={returnParams} returnRow={returnRow} />;
     }
     let data;
-    try { data=await readHistoricalContacts({q:"",page,perPage,anchor,event}); }
+    try { data=await readContactDetail(viewer,{q:"",page,perPage,anchor,event}); }
     catch { return <div role="alert" className="rounded border border-fog p-5 text-sm">La fiche est momentanément indisponible.</div>; }
     if (!data) notFound();
     if (!data.rows[0]) {
       if (data.partial) return <div role="status" className="rounded border border-amber-300 bg-amber-50 p-5 text-sm">Certaines données ne sont pas accessibles. Réessayez plus tard.</div>;
       notFound();
     }
-    const loyaltyContext=(process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" || process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true") ? await resolveLoyaltyContext("loyalty_card_read") : null;
+    const loyaltyContext=(!pilot && process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" ||
+      !data.detailFilters && process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true")
+      ? await resolveLoyaltyContext("loyalty_card_read", viewer) : null;
     const canUseCheckout=!pilot && process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" && Boolean(loyaltyContext);
     // A visual email group may represent different people. Until a dedicated
     // per-identity presentation exists, show loyalty only for one source.
     const loyaltyEligible=!data.detailFilters && data.rows[0].sources===1 && loyaltyContext && process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true";
-    let fullHistory=null;
-    if (loyaltyEligible && data.historyTotal<=100) {
-      try { fullHistory=await readHistoricalContacts({q:"",page:1,perPage:100,anchor}); } catch { /* Leave the detail partial. */ }
-    }
-    const loyalty=loyaltyEligible ? await readContactsLoyaltySummary(anchor,loyaltyContext) : null;
+    const [fullHistory, loyalty] = await Promise.all([
+      loyaltyEligible && data.historyTotal <= 100
+        ? readContactDetail(viewer,{q:"",page:1,perPage:100,anchor}).catch(() => null) : null,
+      loyaltyEligible ? readContactsLoyaltySummary(anchor,loyaltyContext) : null,
+    ]);
     if (loyalty) {
       const merged=fullHistory?.rows[0]?.id===data.rows[0].id && fullHistory.rows[0].sources===1
         ? mergeContactsLoyaltyHistory(fullHistory,loyalty,page,perPage) : null;
@@ -79,16 +82,18 @@ export default async function ContactDetail({ params, searchParams }: { params: 
     const manualAnchors = data.manualAnchors ?? data.history.filter(event => event.kind === "crm" && event.source === "manual").map(event => event.id);
     const manualAnchor = anchor.startsWith("crm:") ? anchor : manualAnchors.length === 1 ? manualAnchors[0] : null;
     const mixed=data.rows[0].sources>1 || data.rows[0].sourceTypes.includes("loyalty");
-    const editor = manualAnchor ? await readManualEditor(manualAnchor,mixed).catch(() => null) : null;
+    const manage = manualAnchor || data.rows[0].sourceTypes.includes("game")
+      ? (await getContactsAccess(viewer))?.contacts_manage ?? null : null;
+    const editor = manualAnchor && manage ? await readManualEditor(manualAnchor,mixed,manage).catch(() => null) : null;
     const returnToList = new URLSearchParams(returnParams);
     if (returnToList.has("page")) { returnToList.set("back_page",returnToList.get("page")!);returnToList.delete("page"); }
     if (returnRow) returnToList.set("back_row",returnRow);
     const addManual=!editor && manualAnchors.length===0 && data.rows[0].sourceTypes.includes("game") &&
-      process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && await resolveContactsContext("contacts_manage");
+      process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && Boolean(manage);
     const action=editor ? <ContactEditor action="/contacts/create" basePath="/contacts" target={editor} returnParams={returnToList.toString()} />
       : addManual ? <><span className="text-sm text-ash">Lecture seule</span><ContactEditor action="/contacts/create" basePath="/contacts"
         prefillEmail={data.rows[0].email??undefined} returnParams={returnToList.toString()} /></> : undefined;
-    return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} loyalty={loyalty} returnParams={returnParams}
+    return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} loyalty={loyalty} returnParams={returnParams} liveHistory={data.detailFilters}
       returnRow={returnRow} event={event} saved={rawParams.saved === "1"} editor={action} />;
   }
   if (pilot || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();

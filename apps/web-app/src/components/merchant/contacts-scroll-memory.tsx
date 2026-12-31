@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { useEffect,type ReactNode } from "react";
 
 const storageKey="okado-contacts-scroll-1091";
@@ -17,7 +17,18 @@ export function ContactsRowLink({href,position,className,children}:{href:string;
       sessionStorage.setItem(storageKey,`${offset}:${position}`);
     } catch { /* The return fragment is still available. */ }
   }
-  return <Link href={href} data-contact-link={position} className={className} onNavigate={remember}>{children}</Link>;
+  return <Link href={href} prefetch={false} data-contact-link={position} className={className} onNavigate={remember}>{children}<PendingContactLink /></Link>;
+}
+
+export function ContactsReturnLink({ href }: { href: string }) {
+  return <Link href={href} prefetch={false} scroll={false} className="text-sm text-primary hover:underline">
+    ← Retour aux contacts<PendingContactLink />
+  </Link>;
+}
+
+function PendingContactLink() {
+  const { pending } = useLinkStatus();
+  return pending ? <span role="status" className="ml-1.5 text-xs font-normal text-ash">Chargement…</span> : null;
 }
 
 // The only saved values are the scroll offset and ordinal in the visible list.

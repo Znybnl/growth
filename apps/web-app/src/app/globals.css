@@ -324,11 +324,7 @@ select {
 .okado-workspace-shell main > :where(.space-y-4, .space-y-5, .space-y-6):not(.okado-campaign-editor):not(.okado-wizard):not(.okado-poster-editor):not(.okado-editor-page) {
   width: 100%;
   max-width: 1200px;
-  margin-inline: auto;
-
-  &.okado-loyalty-page {
-    margin-inline-start: 0;
-  }
+  margin-inline: 0 auto;
 }
 
 @media (max-width: 767px) {

@@ -143,9 +143,12 @@ test('synthetic session start is idempotent and reset rejects an untrusted reque
   };
   const original='12345678-1234-4234-8234-123456789abc',generated='87654321-4321-4321-8321-cba987654321';
   const start=await load('../app/dev/contacts-sql-1091/start/route.ts',{'node:crypto':{randomUUID:()=>generated},'next/server':{NextResponse:FakeResponse}});
-  const existing=start.GET({cookies:{get:()=>({value:original})}});
+  const demoUrl=new URL('http://localhost/dev/contacts-sql-1091/start');
+  const existing=start.GET({nextUrl:demoUrl,cookies:{get:()=>({value:original})}});
   assert.equal(existing.status,303);assert.equal(existing.setCookies.length,0);
-  const fresh=start.GET({cookies:{get:()=>undefined}});
+  demoUrl.searchParams.set('live','1');
+  const fresh=start.GET({nextUrl:demoUrl,cookies:{get:()=>undefined}});
+  assert.equal(fresh.headers.get('Location'),'/dev/contacts-sql-1091?live=1');
   assert.equal(fresh.setCookies[0][1],generated);assert.equal(fresh.setCookies[0][2].httpOnly,true);
   let released=0,allow=true;
   const reset=await load('../app/dev/contacts-sql-1091/reset/route.ts',{
