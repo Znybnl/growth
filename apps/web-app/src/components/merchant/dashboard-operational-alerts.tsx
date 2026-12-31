@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import { useMerchantAlerts } from "@/components/merchant/merchant-alerts-provider";
 
 export function DashboardOperationalAlerts() {
@@ -24,19 +24,11 @@ export function DashboardOperationalAlerts() {
             : "/data"
         }
         prefetch={false}
-        className="okado-status-notice okado-notice-warning group block p-5 transition hover:bg-[#fff1df]"
+        className="okado-status-notice okado-notice-warning group block"
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="okado-label">Stock à surveiller</p>
-            <p className="mt-3 text-2xl font-semibold tracking-[-0.04em]">
-              {stockLabel}
-            </p>
-            <p className="mt-2 text-sm">Consultez les dotations pour ajuster le stock.</p>
-          </div>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] bg-transparent">
-            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-          </span>
+        <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <span className="flex items-center gap-2 font-semibold"><AlertTriangle className="size-5 shrink-0" aria-hidden="true" />{stockLabel}</span>
+          <span className="flex items-center gap-2 text-sm font-semibold group-hover:underline">Voir les lots <ArrowRight className="size-4" aria-hidden="true" /></span>
         </div>
       </Link>
     </section>

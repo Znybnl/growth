@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { CampaignListTable } from "@/components/merchant/campaign-list-table";
 import { CampaignListFilters } from "@/components/merchant/campaign-list-filters";
 import { MerchantShell } from "@/components/merchant/merchant-shell";
-import { PageHeader } from "@/components/ui/workspace";
+import { CampaignListHeader } from "@/components/merchant/campaign-list-header";
 import type { CampaignListItem } from "@/lib/types";
 import { CAMPAIGN_LIST_PAGE_SIZE, CampaignListPagination } from "@/components/merchant/campaign-list-pagination";
 
@@ -53,7 +53,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   const visible = filtered.slice((page - 1) * CAMPAIGN_LIST_PAGE_SIZE, page * CAMPAIGN_LIST_PAGE_SIZE);
   const content = (
     <div className="space-y-6">
-      <PageHeader eyebrow="Gestion des animations" title="Vos jeux" />
+      <CampaignListHeader />
       <CampaignListFilters query={params.q ?? ""} status={status} counts={counts} action="/dev/campaign-list-proof" />
       <CampaignListTable campaigns={visible} hasGames={sourceCampaigns.length > 0} />
       <CampaignListPagination page={page} total={filtered.length} query={params.q ?? ""} status={status} action="/dev/campaign-list-proof" />

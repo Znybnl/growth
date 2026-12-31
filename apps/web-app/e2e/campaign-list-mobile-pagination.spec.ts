@@ -50,11 +50,19 @@ test("@visual-1280 bureau : pagination et tableau restent visibles dans le shell
   for (const height of [600, 720]) {
     await page.setViewportSize({ width: 1280, height });
     await page.goto("/dev/campaign-list-proof");
-    await expect(page.getByRole("navigation", { name: "Filtre rapide par statut" })).toBeHidden();
-    await expect(page.getByLabel("Statut", { exact: true })).toBeVisible();
+    const statusLinks = page.getByRole("navigation", { name: "Filtre rapide par statut" });
+    await expect(statusLinks.getByRole("link", { name: /Tous 40/ })).toHaveAttribute("aria-current", "page");
+    await expect(statusLinks.getByRole("link", { name: /^Actifs \d+$/ })).toBeInViewport();
+    await expect(page.getByRole("main").getByRole("link", { name: "Créer un jeu" })).toBeInViewport();
     await expect(page.getByRole("table", { name: "Jeux et indicateurs" }).getByRole("columnheader", { name: "Taux de consommation" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Pagination des jeux" })).toContainText("1–10 sur 40");
     await assertNoPageOverflow(page);
     await captureVisualAt1280(page, info, `campaigns-list-${height}`, height);
   }
+  await page.getByRole("navigation", { name: "Filtre rapide par statut" }).getByRole("link", { name: /^En pause \d+$/ }).click();
+  await expect(page).toHaveURL(/status=paused/);
+  await page.getByRole("searchbox").fill("samedi");
+  await page.getByRole("button", { name: "Filtrer", exact: true }).click();
+  await expect(page).toHaveURL(/q=samedi&status=paused/);
+  await expect(page.getByRole("rowheader")).toHaveCount(1);
 });

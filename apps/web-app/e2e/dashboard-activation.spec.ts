@@ -41,7 +41,7 @@ test("états fiables du dashboard, parcours d’action et accessibilité respons
   await expect(qrButton).toBeVisible();
   await expect(qrButton).toHaveAttribute("class", /okado-filled-action/);
   await expect(diffusion.getByRole("link", { name: "Personnaliser l’affiche" }))
-    .toHaveAttribute("href", "/campaigns/dashboard-published-empty-0/poster");
+    .toHaveAttribute("href", "/campaigns/dashboard-published-empty-0/visuals");
   await qrButton.focus();
   await expect(qrButton).toBeFocused();
   await page.keyboard.press("Enter");
@@ -123,19 +123,64 @@ test("ResizeObserver suit les transitions vide/activité et les changements de l
   await expectChartToFit();
 });
 
-test("@visual-1280 : diffusion prioritaire sur l'action de création", async ({ page }, info) => {
+test("@visual-1280 : actions de diffusion alignées et aperçu QR réutilisé", async ({ page }, info) => {
+  let previewRequests = 0;
+  let releaseFirstRequest!: () => void;
+  const firstRequest = new Promise<void>((resolve) => { releaseFirstRequest = resolve; });
+  await page.route("**/api/campaigns/dashboard-published-empty-0/qr?inline=1", async (route) => {
+    previewRequests++;
+    if (previewRequests === 1) {
+      await firstRequest;
+      return route.fulfill({ status: 500 });
+    }
+    return route.fallback();
+  });
   await page.setViewportSize({ width: 1280, height: 720 });
   await openScenario(page, "published-empty");
+  const guidance = page.getByTestId("dashboard-guidance");
+  const qrButton = guidance.getByRole("button", { name: "Afficher mon QR code" });
+  const posterLink = guidance.getByRole("link", { name: "Personnaliser l’affiche" });
+  const dialog = page.getByRole("dialog", { name: "QR code de diffusion" });
+  const qrDownload = dialog.getByRole("button", { name: "Télécharger le QR code" });
   await expect(page.getByRole("main").getByRole("link", { name: "Créer un jeu" })).toHaveAttribute("class", /okado-secondary-action/);
-  await expect(page.getByTestId("dashboard-guidance").getByRole("button", { name: "Afficher mon QR code" }))
-    .toHaveAttribute("class", /okado-filled-action/);
+  await expect(qrButton).toHaveAttribute("class", /okado-filled-action/);
+  await expect(posterLink).toBeInViewport();
+  const qrBox = (await qrButton.boundingBox())!;
+  const posterBox = (await posterLink.boundingBox())!;
+  expect(posterBox.height).toBe(qrBox.height);
+  expect(posterBox.width).toBeCloseTo(qrBox.width, 0);
+  expect(posterBox.x).toBeGreaterThanOrEqual(qrBox.x + qrBox.width);
   await captureVisualAt1280(page, info, "dashboard-diffusion-prioritaire");
+
+  await qrButton.click();
+  await expect(dialog.getByRole("status")).toContainText("Préparation de votre QR code");
+  await captureVisualAt1280(page, info, "dashboard-qr-preparation");
+  releaseFirstRequest();
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await captureVisualAt1280(page, info, "dashboard-qr-erreur");
+  await dialog.getByRole("button", { name: "Réessayer" }).click();
+  await expect(qrDownload).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await expect(qrButton).toBeFocused();
+  await qrButton.click();
+  await expect(qrDownload).toBeEnabled();
+  await expect(dialog.getByRole("img", { name: "QR code de diffusion du jeu" })).toBeVisible();
+  await expect(dialog.getByRole("status")).toContainText("Vous pouvez enregistrer l’image");
+  await expect(dialog.getByText(/Scannez ce QR code ou|Préparation de votre QR code/)).toHaveCount(0);
+  await captureVisualAt1280(page, info, "dashboard-qr-reouvert");
+  expect(previewRequests).toBe(2);
+
   await page.setViewportSize({ width: 390, height: 844 });
   await openScenario(page, "published-empty");
   await expect(page.getByRole("main").getByRole("link", { name: "Créer un jeu" })).toHaveAttribute("class", /okado-secondary-action/);
-  await expect(page.getByTestId("dashboard-guidance").getByRole("button", { name: "Afficher mon QR code" })).toHaveAttribute("class", /okado-filled-action/);
+  await expect(qrButton).toBeInViewport();
+  await expect(posterLink).toBeInViewport();
   await assertNoPageOverflow(page);
   await page.screenshot({ path: info.outputPath("dashboard-diffusion-mobile.png"), fullPage: false });
+  await qrButton.click();
+  await expect(qrDownload).toBeEnabled();
+  await assertNoPageOverflow(page);
+  await page.screenshot({ path: info.outputPath("dashboard-qr-mobile.png"), fullPage: false });
   await openScenario(page, "expired-access");
   await expect(page.getByTestId("dashboard-guidance")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Afficher mon QR code" })).toHaveCount(0);
@@ -144,6 +189,19 @@ test("@visual-1280 : diffusion prioritaire sur l'action de création", async ({ 
   await expect(page.getByText(/Essai gratuit/)).toBeVisible();
   await page.getByRole("button", { name: "Fermer le menu" }).first().click();
   await expect(page.getByTestId("dashboard-guidance")).toBeVisible();
+
+  await page.route("**/api/merchant/email-alerts", (route) => route.fulfill({ json: { lowStockCount: 1, stockCampaignId: "dashboard-regular-0" } }));
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openScenario(page, "regular");
+  const create = page.getByRole("main").getByRole("link", { name: "Créer un jeu" });
+  const title = page.getByRole("heading", { name: "Pilotez votre activité" });
+  await expect(create).toBeInViewport();
+  expect((await create.boundingBox())!.x).toBeGreaterThan((await title.boundingBox())!.x);
+  const stockLink = page.getByRole("region", { name: "Alerte stock" }).getByRole("link");
+  await expect(stockLink).toHaveAttribute("href", "/data?campaign=dashboard-regular-0");
+  await expect(stockLink).toContainText("Stock faible sur 1 lot");
+  await expect(page.getByRole("main").getByRole("link", { name: "Valider un retrait" })).toHaveAttribute("href", "/caisse");
+  await captureVisualAt1280(page, info, "dashboard-alerte-stock");
 });
 
 test("captures les principaux états avec la vraie interface et des fixtures locales", async ({ page }, info) => {

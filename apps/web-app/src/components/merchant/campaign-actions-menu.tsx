@@ -5,7 +5,6 @@ import {
   Check,
   Copy,
   CopyPlus,
-  Download,
   Eye,
   ImageIcon,
   Mail,
@@ -18,7 +17,6 @@ import dynamic from "next/dynamic";
 
 import { openCampaignPreview } from "@/lib/game-preview-viewport";
 import { DuplicateCampaignButton } from "@/components/merchant/duplicate-campaign-button";
-import { DownloadFeedbackDialog, downloadBlob, fetchDownload, useDownloadTask } from "@/components/merchant/download-feedback";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -61,7 +59,6 @@ export function CampaignActionsMenu({
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
   const [copyLinkStatus, setCopyLinkStatus] = useState<"idle" | "copied" | "failed">("idle");
-  const posterTask = useDownloadTask();
   const copyCampaignLink = async () => {
     try {
       const url = new URL(`/campaign/${encodeURIComponent(campaignId)}`, window.location.origin).toString();
@@ -71,12 +68,6 @@ export function CampaignActionsMenu({
       setCopyLinkStatus("failed");
     }
   };
-  const downloadPoster = () => void posterTask.start(async (signal) => {
-    const id = encodeURIComponent(campaignId);
-    const blob = await fetchDownload(`/api/campaigns/${id}/poster`, signal, "image/png");
-    downloadBlob(blob, `${id}-affiche-a4-a5.png`);
-    return "L’affiche a été transmise au navigateur. Retrouvez-la dans vos téléchargements.";
-  }, "Préparation de votre affiche PNG…", { fileKind: "poster", operation: "download" });
 
   return (
     <>
@@ -155,10 +146,6 @@ export function CampaignActionsMenu({
               Supports visuels
             </a>
           </DropdownMenuItem>
-          <DropdownMenuItem className={itemClass} onSelect={downloadPoster}>
-              <Download className="h-4 w-4" />
-              Télécharger l&apos;affiche A4 / A5
-          </DropdownMenuItem>
           <DropdownMenuItem className={itemClass} asChild>
             <a href={`/campaigns/${campaignId}/email`}>
               <Mail className="h-4 w-4" aria-hidden="true" />
@@ -187,9 +174,6 @@ export function CampaignActionsMenu({
         </DropdownMenuContent>
       </DropdownMenu>
       {isQrOpen ? <CampaignQrDownloadDialog campaignId={campaignId} isActive={isActive} onClose={() => setIsQrOpen(false)} /> : null}
-      {posterTask.state ? (
-        <DownloadFeedbackDialog state={posterTask.state} title="Affiche A4 / A5" onClose={posterTask.close} onRetry={downloadPoster} />
-      ) : null}
       {isDeleteOpen ? (
         <DeleteCampaignDialog
           campaignId={campaignId}

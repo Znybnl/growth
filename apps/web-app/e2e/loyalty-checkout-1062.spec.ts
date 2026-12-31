@@ -20,6 +20,9 @@ test("@visual-1280 caisse fidélité : scan, confirmation, récompense et repris
   });
   await page.goto("/dev/loyalty-checkout");
   await expect(page.getByRole("heading", { name: "Carte de fidélité", exact: true })).toBeVisible();
+  const cashierNavigation = page.getByRole("navigation", { name: "Parcours de caisse" });
+  await expect(cashierNavigation.getByRole("link", { name: "Caisse fidélité" })).toHaveAttribute("aria-current", "page");
+  await expect(cashierNavigation.getByRole("link", { name: "Retrait de lot" })).toHaveAttribute("href", "/caisse");
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await captureVisualAt1280(page, info, "caisse-scan");
   await captureVisualAt1280(page, info, "caisse-scan", 600);
@@ -57,6 +60,55 @@ test("@visual-1280 caisse fidélité : scan, confirmation, récompense et repris
   }
   await page.getByRole("button", { name: "Scanner un autre client" }).click();
   await expect(page.getByRole("heading", { name: "Scanner la carte" })).toBeVisible();
+});
+
+test("@visual-1280 caisse : vérification distincte de la remise et accès fidélité", async ({ page, context, baseURL }, info) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  await page.route(/https:\/\//, (route) => route.abort());
+  const code = "OK-AB12CD34";
+  const gain = { leadId: "fixture-gain", status: "available", redemptionCode: code, prizeLabel: "Soin découverte",
+    campaignTitle: "Roue de bienvenue", firstName: "Camille", purchaseRequired: true };
+  let confirmations = 0;
+  await page.route("**/api/merchant/cashier/lookup", (route) => route.request().postDataJSON().code === code
+    ? route.fulfill({ json: { context: gain } })
+    : route.fulfill({ status: 404, json: { error: "Code introuvable." } }));
+  await page.route("**/api/merchant/cashier/redeem", (route) => {
+    confirmations++;
+    expect(route.request().postDataJSON()).toMatchObject({ leadId: gain.leadId, purchaseConfirmed: true, forceRedemption: false });
+    return route.fulfill({ json: { context: { ...gain, status: "redeemed" } } });
+  });
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/dev/loyalty-checkout?view=withdrawal");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  const cashierNavigation = page.getByRole("navigation", { name: "Parcours de caisse" });
+  await expect(cashierNavigation.getByRole("link", { name: "Retrait de lot" })).toHaveAttribute("aria-current", "page");
+  await expect(cashierNavigation.getByRole("link", { name: "Caisse fidélité" })).toHaveAttribute("href", "/caisse/fidelite");
+  const verify = page.getByRole("button", { name: "Vérifier", exact: true });
+  const input = page.getByRole("textbox", { name: "Code de retrait", exact: true });
+  await expect(verify).toBeInViewport();
+  await captureVisualAt1280(page, info, "caisse-retrait-formulaire");
+  await captureVisualAt1280(page, info, "caisse-retrait-formulaire", 600);
+  await input.fill("OK-INCONNU0");
+  await verify.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Code introuvable." })).toBeVisible();
+  await captureVisualAt1280(page, info, "caisse-retrait-erreur");
+  await input.fill(code);
+  await verify.click();
+  await expect(page.getByRole("heading", { name: gain.prizeLabel })).toBeVisible();
+  const confirm = page.getByRole("button", { name: "Valider le retrait", exact: true });
+  await expect(confirm).toBeDisabled();
+  expect(confirmations).toBe(0);
+  await page.getByRole("checkbox", { name: /Achat vérifié par l’équipe/ }).check();
+  await expect(confirm).toBeEnabled();
+  await captureVisualAt1280(page, info, "caisse-retrait-confirmation");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await assertNoPageOverflow(page);
+  await confirm.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("caisse-retrait-confirmation-mobile.png"), animations: "disabled" });
+  await confirm.click();
+  await expect(page.getByRole("status").filter({ hasText: "Retrait enregistré" })).toBeVisible();
+  expect(confirmations).toBe(1);
 });
 
 test("@visual-1280 caisse fidélité : carte Wallet synthétique", async ({ page, context, baseURL }, info) => {

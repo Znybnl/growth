@@ -39,7 +39,7 @@ async function CampaignsPageContent({
 
   return (
     <div className="space-y-6">
-      <CampaignListHeader counts={<>{counts.active} {counts.active === 1 ? "actif" : "actifs"} · {counts.all} {query ? (counts.all > 1 ? "résultats" : "résultat") : `${counts.all <= 1 ? "jeu" : "jeux"} au total`}</>} />
+      <CampaignListHeader />
 
       <CampaignListFilters query={params.q?.trim() ?? ""} status={status} counts={counts} />
       <CampaignListTable campaigns={campaigns} hasGames={list.length > 0} allowAdminDuplicate={allowAdminDuplicate} />

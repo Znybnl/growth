@@ -6,6 +6,16 @@
 
 web
 
+## Présentation des écrans marchands — #1113
+
+L’accueil garde « Créer un jeu » en haut à droite sur ordinateur et propose
+un accès direct au retrait ainsi qu’une alerte de stock compacte. Les actions
+de création et de diffusion propres à chaque étape restent disponibles.
+Sur Mes jeux, les filtres par statut et leurs comptages précèdent la recherche
+sur ordinateur et sur mobile. Les deux vues de caisse partagent une navigation
+lorsque la caisse fidélité est accessible et présentent les étapes à suivre
+pour le retrait ou le scan. La maquette sert de référence de présentation.
+
 ## Supports visuels — #990 (complément de #972)
 
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).
@@ -30,6 +40,10 @@ défaut, modifie le contour du QR, dont les modules restent foncés sur fond bla
 Son titre est personnalisable.
 Dans l’en-tête du wizard et le menu d’actions des jeux, l’entrée « Affiche »
 est masquée ; « Supports visuels » reste disponible.
+Depuis l’accueil marchand, « Personnaliser l’affiche » ouvre les Supports visuels
+du jeu. Le téléchargement de l’affiche se fait depuis les Supports visuels.
+L’accueil réaffiche le QR code déjà chargé quand le marchand rouvre la popin
+du même jeu sur la même page (#1109).
 Les modèles portrait se parcourent par pages de trois dans un carrousel ; les
 points permettent de passer d’une page à l’autre. Les miniatures gardent le
 dimensionnement de la grille précédente et s’adaptent à l’espace disponible.
