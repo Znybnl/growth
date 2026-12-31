@@ -77,6 +77,8 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
 }) {
   const pages = Math.max(1, Math.ceil(data.total / query.perPage));
   const source = query.source ?? "all", marketing = query.marketing ?? "all", sort = query.sort ?? "recent";
+  const sourceUnavailable = (id: string) => (id === "loyalty" && !data.loyaltyAvailable) ||
+    Boolean(data.independentOnly && (id === "game" || id === "import"));
   const activeFilters = source !== "all" || marketing !== "all" || sort !== "recent";
   const params = (page: number) => new URLSearchParams({ ...(basePath !== "/contacts" && !privateSearch ? { q: query.q } : {}), source, marketing, sort, page: String(page), per_page: String(query.perPage) });
   const returnParams = new URLSearchParams({ source, marketing, sort, back_page: String(query.page), per_page: String(query.perPage) }).toString();
@@ -86,11 +88,11 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
   const filteredAll = new URLSearchParams({ source, marketing, sort });
   const emptyDescription = data.partial ? "Aucun contact accessible ne correspond à votre recherche. Certaines données sont indisponibles."
     : query.q || source !== "all" || marketing !== "all" ? "Aucun contact ne correspond à votre recherche." : "Aucun contact enregistré.";
-  const summary = `${data.total} contact${data.total !== 1 ? "s" : ""} · ${data.uniqueAddresses} adresse${data.uniqueAddresses > 1 ? "s uniques" : " unique"} · ${data.participations} participation${data.participations > 1 ? "s liées" : " liée"}${data.partial ? " · données partielles" : ""}`;
+  const visibleCounts = `${data.total} contact${data.total !== 1 ? "s" : ""} · ${data.uniqueAddresses} adresse${data.uniqueAddresses > 1 ? "s uniques" : " unique"}`;
 
   return <div className="@container space-y-4 ph-no-capture" data-replay-private>
     <ContactsScrollMemory />
-    <PageHeader title="Contacts" description={summary} descriptionOnMobile className="!px-0 [&_h1]:mt-0" actions={<>
+    <PageHeader title="Contacts" description={data.independentOnly ? visibleCounts : `${visibleCounts} · ${data.participations} participation${data.participations > 1 ? "s liées" : " liée"}${data.partial ? " · données partielles" : ""}`} descriptionOnMobile className="!px-0 [&_h1]:mt-0" actions={<>
       {canExport && !data.partial && <Button asChild><Link href={`${exportPath ?? "/contacts/export-unified"}?${filteredAll}`}><Download aria-hidden="true" />Exporter</Link></Button>}
       {canManage && (editorAction
         ? <ContactEditor action={editorAction} basePath={basePath} synthetic={synthetic} returnParams={returnParams} />
@@ -98,7 +100,8 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
     </>} />
     {data.partial && <div role="status" className="space-y-1 rounded border border-amber-300 bg-amber-50 p-4 text-sm">
       <h2 className="font-semibold">Contacts accessibles (liste partielle)</h2>
-      <p>Certaines données ne sont pas accessibles. Les résultats affichés sont partiels.</p>
+      {data.independentOnly && sourceUnavailable(source) && <p>La source sélectionnée est indisponible.</p>}
+      <p>{data.independentOnly ? "Les totaux portent sur les contacts accessibles. L’historique des jeux reste disponible dans Résultats." : "Certaines données ne sont pas accessibles. Les résultats affichés sont partiels."}</p>
     </div>}
     {((canLegacyExport && !data.partial) || (canCrmExport && canManage && data.crmAvailable && !query.q)) && <div className="flex flex-wrap gap-2">
       {canLegacyExport && !data.partial && <Button asChild size="sm"><Link href="/api/merchant/leads?format=csv">Exporter les contacts des jeux</Link></Button>}
@@ -110,14 +113,14 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
         <div className="flex h-11 min-w-0 items-center gap-2 rounded-xl border border-fog bg-white pl-3 focus-within:ring-2 focus-within:ring-primary/40">
           <Search size={17} aria-hidden="true" className="shrink-0 text-ash" />
           <input aria-label="Recherche" name="q" type="search" defaultValue={query.q} maxLength={100}
-            placeholder="Nom, ancien prénom ou e-mail" className="h-full min-w-0 flex-1 !rounded-none !border-0 !bg-transparent !p-0 text-sm !shadow-none !ring-0 !outline-none placeholder:text-ash" />
+            placeholder={data.independentOnly ? "Nom ou e-mail" : "Nom, ancien prénom ou e-mail"} className="h-full min-w-0 flex-1 !rounded-none !border-0 !bg-transparent !p-0 text-sm !shadow-none !ring-0 !outline-none placeholder:text-ash" />
           <Button type="submit" variant="ghost" size="sm" className="mr-0.5 h-9 text-primary">Filtrer</Button>
         </div>
         <ContactsSecondaryFilters active={activeFilters}>
           <select aria-label="Source" name="source" defaultValue={source} className={fieldStyle}>
-            <option value="all">Toutes les sources</option>
-            {Object.entries(contactSources).filter(([id]) => id !== "unknown").map(([id,label]) =>
-              <option key={id} value={id} disabled={id === "loyalty" && !data.loyaltyAvailable}>{label}{id === "loyalty" && !data.loyaltyAvailable ? " (indisponible)" : ""}</option>)}
+            <option value="all">{data.independentOnly ? "Toutes les sources accessibles" : "Toutes les sources"}</option>
+            {Object.entries(contactSources).filter(([id]) => id !== "unknown" && (!data.independentOnly || id === "manual" || id === "loyalty" || id === source)).map(([id,label]) =>
+              <option key={id} value={id} disabled={sourceUnavailable(id)}>{label}{sourceUnavailable(id) ? " (indisponible)" : ""}</option>)}
           </select>
           <select aria-label="Préférences" name="marketing" defaultValue={marketing} className={fieldStyle}>
             <option value="all">Préférences e-mail</option>
@@ -126,9 +129,11 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
           <select aria-label="Trier par" name="sort" defaultValue={sort} className={`${fieldStyle} col-span-full @min-[680px]:col-span-1`}>
             <option value="recent">Activité récente</option>
             <option value="name">Nom de A à Z</option>
-            <option value="first">Première participation</option>
-            <option value="participations">Participations</option>
-            <option value="gains">Gains</option>
+            {(!data.independentOnly || !["recent","name"].includes(sort)) && <>
+              <option value="first" disabled={data.independentOnly}>Première participation</option>
+              <option value="participations" disabled={data.independentOnly}>Participations</option>
+              <option value="gains" disabled={data.independentOnly}>Gains</option>
+            </>}
           </select>
         </ContactsSecondaryFilters>
       </form>
@@ -144,7 +149,7 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
             <ChevronRight className="justify-self-end text-ash" size={16} aria-hidden="true" />
             <div className="col-span-full"><ContactSourceTags sources={row.sourceTypes} /></div>
             <LoyaltyProgress row={row} available={data.loyaltyAvailable} />
-            <div className="text-right"><GameCounts row={row} /></div>
+            {!data.independentOnly && <div className="text-right"><GameCounts row={row} /></div>}
             <p className="col-span-full text-xs text-ash"><LastActivity row={row} mobile /></p>
             <p className="col-span-full text-xs text-ash">Préférence e-mail · {contactPreferences[row.marketing]}</p>
           </li>)}
@@ -170,7 +175,7 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
               <td className="max-w-56 py-3 pr-2 pl-4"><ContactName row={row} position={index + 1} href={detail(row, index + 1)} /></td>
               <td className="px-2 py-3"><ContactSourceTags sources={row.sourceTypes} /></td>
               <td className="px-2 py-3"><LoyaltyProgress row={row} available={data.loyaltyAvailable} /></td>
-              <td className="px-2 py-3"><GameCounts row={row} /></td>
+              <td className="px-2 py-3">{data.independentOnly ? "Indisponible" : <GameCounts row={row} />}</td>
               <td className="px-2 py-3"><LastActivity row={row} /></td>
               <td className="px-2 py-3 text-xs text-ash">{contactPreferences[row.marketing]}</td>
               <td className="pr-3 text-ash"><ChevronRight size={16} aria-hidden="true" /></td>

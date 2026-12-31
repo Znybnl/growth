@@ -15,6 +15,7 @@ Ce socle couvre les règles minimales adaptées à un produit opéré par une se
 - Les données d'un marchand ou établissement ne sont jamais accessibles à un autre périmètre non autorisé.
 - Les QR de prévisualisation sont temporaires et isolés des stocks et indicateurs de production.
 - Les codes de retrait et PIN marchand ne doivent jamais être exposés dans des journaux ou messages d'erreur publics.
+- Les exports CSV de Contacts, Résultats et Affiliation utilisent le même encodage des cellules de texte pour limiter leur interprétation comme formules à l'ouverture dans un tableur.
 
 ## Fournisseurs et sous-traitance
 

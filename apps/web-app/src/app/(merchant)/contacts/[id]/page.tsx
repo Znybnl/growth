@@ -14,13 +14,18 @@ import { readManualEditor } from "@/lib/contacts-manual-reader-b2";
 import { readAuthorizedLoyaltyCard } from "@/lib/contacts-loyalty-card-server-b2";
 import { readHistoryFilter } from "@/lib/contacts-history-filters";
 import { resolveContactsContext } from "@/lib/customer-scope-server";
+import { getAuthenticatedSession } from "@/lib/auth";
+import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
 
 export const dynamic = "force-dynamic";
 export default async function ContactDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{page?:string;source?:string;marketing?:string;sort?:string;back_page?:string;per_page?:string;saved?:string;event?:string;back_row?:string}> }) {
+  const session = await getAuthenticatedSession();
+  if (!contactsSiteEnabled(session?.activeLocationId)) notFound();
+  const pilot = isContactsPilot();
   const { id } = await params;
   if (id.startsWith("p1_")) {
     const anchor=await readContactsAnchor(id);
-    if (!anchor || !["legacy:","crm:","loyalty:"].some(prefix=>anchor.startsWith(prefix))) notFound();
+    if (!anchor || !(pilot ? ["crm:","loyalty:"] : ["legacy:","crm:","loyalty:"]).some(prefix=>anchor.startsWith(prefix))) notFound();
     const rawParams=await searchParams;
     const raw=rawParams.page ?? "1",event=readHistoryFilter(rawParams.event),returnRow=rawParams.back_row;
     if (!/^[1-9]\d{0,4}$/.test(raw) || !event || (returnRow!==undefined && (typeof returnRow!=="string" || !/^[1-9]\d{0,2}$/.test(returnRow)))) notFound();
@@ -36,13 +41,17 @@ export default async function ContactDetail({ params, searchParams }: { params: 
     } catch { notFound(); }
     const page=Number(raw), perPage=25;
     if (anchor.startsWith("loyalty:")) {
+      const contacts = pilot ? await resolveContactsContext("contacts_read") : null;
+      if (pilot && !contacts) notFound();
       const context=await resolveLoyaltyContext("loyalty_card_read");
+      if (contacts && (!context || context.scopeId !== contacts.scopeId || context.userId !== contacts.userId ||
+        context.workspaceId !== contacts.workspaceId || context.locationId !== contacts.locationId)) notFound();
       const card=await readAuthorizedLoyaltyCard(anchor,context,page,perPage).catch(()=>null);
       if (!card?.cardOnly) notFound();
       const matching=event==="all" || event==="loyalty";
-      const cardData={...card.data,detailFilters:true,...(!matching && {history:[],historyTotal:0})};
+      const cardData={...card.data,detailFilters:true,...(pilot && {independentOnly:true}),...(!matching && {history:[],historyTotal:0})};
       return <ContactsUnifiedDetail data={cardData} id={id} page={page} perPage={perPage} event={event}
-        canUseCheckout={process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true"} returnParams={returnParams} returnRow={returnRow} />;
+        canUseCheckout={!pilot && process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true"} returnParams={returnParams} returnRow={returnRow} />;
     }
     let data;
     try { data=await readHistoricalContacts({q:"",page,perPage,anchor,event}); }
@@ -53,7 +62,7 @@ export default async function ContactDetail({ params, searchParams }: { params: 
       notFound();
     }
     const loyaltyContext=(process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" || process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true") ? await resolveLoyaltyContext("loyalty_card_read") : null;
-    const canUseCheckout=process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" && Boolean(loyaltyContext);
+    const canUseCheckout=!pilot && process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true" && Boolean(loyaltyContext);
     // A visual email group may represent different people. Until a dedicated
     // per-identity presentation exists, show loyalty only for one source.
     const loyaltyEligible=!data.detailFilters && data.rows[0].sources===1 && loyaltyContext && process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true";
@@ -82,7 +91,7 @@ export default async function ContactDetail({ params, searchParams }: { params: 
     return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} loyalty={loyalty} returnParams={returnParams}
       returnRow={returnRow} event={event} saved={rawParams.saved === "1"} editor={action} />;
   }
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
+  if (pilot || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const data = await listContacts({ q: "", source: "all", marketing: "all", page: 1, perPage: 25 }, { contactId: id });
   const row = data?.rows[0];
   if (!row) notFound();

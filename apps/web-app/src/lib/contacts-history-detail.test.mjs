@@ -9,6 +9,8 @@ const require=createRequire(import.meta.url);
 test('la fiche ne propose la caisse Fidélité que si ses contrôles existants le permettent',async()=>{
   const env={OKADO_LOYALTY_CHECKOUT_ENABLED:'false'}, state={pilot:true,calls:0,sources:1,summaryCalls:0};
   const deps={
+    '@/lib/auth':{getAuthenticatedSession:async()=>({activeLocationId:'site-a'})},
+    '@/lib/contacts-pilot-server':{contactsSiteEnabled:()=>true,isContactsPilot:()=>false},
     'next/navigation':{notFound:()=>{throw new Error('NOT_FOUND');}},
     '@/lib/contacts-history-server':{readHistoricalContacts:async()=>({rows:[{id:'fixture',sources:state.sources,sourceTypes:['game']}],history:[],historyTotal:0})},
     '@/lib/contacts-private-state-server':{readContactsAnchor:async()=> 'legacy:fixture'},

@@ -134,7 +134,7 @@ export async function POST(request: Request) {
     };
 
     const saveStartedAt = performance.now();
-    const savedCampaignId = await saveCampaignSetup(body);
+    const savedCampaignId = await saveCampaignSetup(body, session.user.email);
     saveMs = Math.round((performance.now() - saveStartedAt) * 10) / 10;
     if (!savedCampaignId) {
       throw new Error("La campagne n'a pas pu être enregistrée.");

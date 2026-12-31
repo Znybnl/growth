@@ -5,6 +5,7 @@ import { usePrizeSuggestions } from "@/lib/use-prize-suggestions";
 import { canFilterBeautySuggestions, filterPrizeSuggestionsBySubsector } from "@/lib/prize-suggestion-filters";
 import { PrizeSuggestionSubsectorFilter } from "@/components/merchant/prize-suggestion-subsector-filter";
 import { CanadianContestFields } from "@/components/merchant/canadian-contest-fields";
+import { getCanadianPrizeValueCents, resolveCanadianContest } from "@/lib/canadian-contest";
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -251,6 +252,7 @@ const ImmersiveScratchTicket = dynamic(
 
 type CampaignEditorProps = {
   merchant: Merchant;
+  userEmail?: string;
   initialCampaign?: CampaignPerformance | null;
   deferInlineAssets?: boolean;
 };
@@ -1826,9 +1828,14 @@ function syncActionLabel(kind: ActionKind, currentLabel: string) {
   return actionKindCta(kind);
 }
 
-function buildClassicSetupPayload(form: EditorState, stockBaseline: ReadonlyMap<string, number | null>) {
+function buildClassicSetupPayload(
+  form: EditorState,
+  stockBaseline: ReadonlyMap<string, number | null>,
+  canadianContest: EditorState["canadianContest"],
+) {
   return {
     ...form,
+    canadianContest,
     prizes: form.prizes.map((prize) => ({
       id: prize.id,
       label: prize.label,
@@ -1837,7 +1844,7 @@ function buildClassicSetupPayload(form: EditorState, stockBaseline: ReadonlyMap<
       probability: prize.probability,
       estimatedUnitCost: prize.estimatedUnitCost,
       estimatedUnitCostKnown: prize.estimatedUnitCostKnown,
-      canadianRetailValueCents: prize.canadianRetailValueCents,
+      canadianRetailValueCents: canadianContest ? getCanadianPrizeValueCents(prize) : undefined,
       purchaseRequired: Boolean(prize.purchaseRequired),
       usageConditions: prize.usageConditions,
     })),
@@ -1895,6 +1902,7 @@ function uploadCampaignImageFile(
 
 export function CampaignEditor({
   merchant,
+  userEmail,
   initialCampaign = null,
   deferInlineAssets = false,
 }: CampaignEditorProps) {
@@ -1902,6 +1910,7 @@ export function CampaignEditor({
   const { confirmNoMarketingAction, noMarketingActionDialog } = useNoMarketingActionConfirmation();
   const [form, setForm] = useState<EditorState>(toEditorState(merchant, initialCampaign));
   const stockBaseline = useRef(new Map(initialCampaign?.prizes.map((prize) => [prize.id, prize.remainingQuantity])));
+  const canadianContest = resolveCanadianContest(merchant, form.canadianContest, userEmail);
   const headingSizeManuallyEdited = useRef(false);
   const [lastSavedFormSnapshot, setLastSavedFormSnapshot] = useState(() =>
     JSON.stringify(toEditorState(merchant, initialCampaign)),
@@ -2743,7 +2752,7 @@ export function CampaignEditor({
       const { response, payload } = await postCampaignSetup<CampaignSetupStockConflict & {
         error?: string;
         campaign?: CampaignPerformance | { id?: string } | null;
-      }>(buildClassicSetupPayload(form, stockBaseline.current));
+      }>(buildClassicSetupPayload(form, stockBaseline.current, canadianContest));
 
       if (!response.ok) {
         stockConflict = applyPrizeStockConflict(response.status, payload, form.prizes, stockBaseline.current);
@@ -4386,9 +4395,8 @@ export function CampaignEditor({
             </div>
 
             <CanadianContestFields
-              contest={form.canadianContest}
+              contest={canadianContest}
               prizes={form.prizes}
-              establishmentTimeZone={merchant.timeZone}
               onContestChange={(canadianContest) => setForm((current) => ({ ...current, canadianContest }))}
               onValueChange={(index, canadianRetailValueCents) => setForm((current) => ({
                 ...current,

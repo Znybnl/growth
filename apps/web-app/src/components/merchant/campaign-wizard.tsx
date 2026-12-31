@@ -9,6 +9,7 @@ import { copyPrizeComposition, type PrizeComposition } from "@/lib/prize-composi
 import { isPrizeCostKnown, prizeRuleErrors } from "@/lib/prize-budget";
 import { WinningGameInfo } from "@/components/merchant/winning-game-info";
 import { CanadianContestFields } from "@/components/merchant/canadian-contest-fields";
+import { getCanadianPrizeValueCents, resolveCanadianContest } from "@/lib/canadian-contest";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -922,6 +923,7 @@ function WizardBackgroundLibraryDialog({
 
 export function CampaignWizard({
   merchant,
+  userEmail,
   initialCampaign,
   deferInlineAssets = false,
   adminSaveEndpoint,
@@ -929,6 +931,7 @@ export function CampaignWizard({
   adminAccountMerchantId,
 }: {
   merchant: Merchant;
+  userEmail?: string;
   initialCampaign?: CampaignPerformance | null;
   deferInlineAssets?: boolean;
   adminSaveEndpoint?: string;
@@ -959,6 +962,7 @@ export function CampaignWizard({
       actions: createAdminWizardActions(merchant),
     };
   });
+  const canadianContest = resolveCanadianContest(merchant, draft.canadianContest, userEmail);
   const [backgroundColorOverride, setBackgroundColorOverride] = useState<string | null>(null);
   const selectedTemplateId = draft.presentation.layout.templateId ?? DEFAULT_GAME_PAGE_TEMPLATE_ID;
   const selectedBackground = draft.presentation.background;
@@ -1642,6 +1646,7 @@ export function CampaignWizard({
         error?: unknown;
       }>({
         ...draft,
+        canadianContest,
         creationMode: "wizard",
         isActive: targetIsActive,
         rewardRules: {
@@ -1656,6 +1661,7 @@ export function CampaignWizard({
           : [],
         prizes: draft.prizes.map((prize) => ({
           ...prize,
+          canadianRetailValueCents: canadianContest ? getCanadianPrizeValueCents(prize) : undefined,
           ...getPrizeStockUpdate(prize, stockBaseline.current),
           probability: Number(prize.probability || 0),
         })),
@@ -2509,9 +2515,8 @@ export function CampaignWizard({
                 ) : null}
               </section>
               <CanadianContestFields
-                contest={draft.canadianContest}
+                contest={canadianContest}
                 prizes={draft.prizes}
-                establishmentTimeZone={merchant.timeZone}
                 onContestChange={(canadianContest) => patchDraft({ canadianContest })}
                 onValueChange={(index, canadianRetailValueCents) => patchDraft({
                   prizes: draft.prizes.map((prize, position) => position === index ? { ...prize, canadianRetailValueCents } : prize),

@@ -1,7 +1,6 @@
-# Okado — Référence graphique principale
+# Okado — Archive de la référence graphique SaaS
 
-> **Statut :** référence graphique principale du SaaS, actualisée le 30 novembre 2026.
-> L’audit [`UI_HOMOGENIZATION_AUDIT.md`](./UI_HOMOGENIZATION_AUDIT.md) reste une archive historique ; ses recommandations ne prévalent pas sur ce document ni sur les décisions produit ultérieures validées.
+> **Archive — 30 novembre 2026.** Les conventions graphiques actives du SaaS sont dans le [DESIGN.md de l’application](../apps/web-app/DESIGN.md). Les sections ci-dessous restent accessibles pour les liens et audits historiques. [Audit historique du 10 juillet 2026](UI_HOMOGENIZATION_AUDIT.md)
 
 ## Périmètre
 
@@ -60,4 +59,4 @@ Les tableaux gardent leurs libellés et chiffres lisibles ; sur petit écran, la
 
 ## Réconciliation des documents
 
-`DESIGN_REFERENCE.md` est la source normative pour les règles graphiques actuelles du SaaS. `UI_HOMOGENIZATION_AUDIT.md` est conservé comme audit daté du 10 juillet 2026. Ses recommandations historiques ne doivent pas être appliquées lorsqu’elles contredisent la présente référence ou une décision validée plus récente.
+Le [référentiel SaaS et jeux](../apps/web-app/DESIGN.md) porte les conventions actuelles. Les décisions produit plus récentes restent applicables. Les documents historiques conservent leur valeur de contexte.

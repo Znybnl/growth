@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getAuthenticatedSession } from "@/lib/auth";
+import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
 import { authorizeCustomerScopeSnapshot } from "@/lib/customer-scope-context";
 import type { ContactsCapability } from "@/lib/customer-scope-policy";
 import { getSupabaseAdmin } from "@/lib/supabase";
@@ -13,13 +14,13 @@ type ScopeContext = { workspaceId: string; locationId: string; scopeId: string; 
  * No result or permission is cached across requests. Fail closed on partial reads.
  */
 export async function resolveContactsContext(capability: ContactsCapability): Promise<ScopeContext | null> {
-  if (process.env.OKADO_CRM_UI_ENABLED !== "true" || (capability !== "contacts_read" && capability !== "contacts_manage")) return null;
+  if (capability !== "contacts_read" && capability !== "contacts_manage") return null;
   try {
     const session = await getAuthenticatedSession();
     const workspaceId = session?.workspace?.id;
     const locationId = session?.activeLocationId;
     const userId = session?.user.id;
-    if (!workspaceId || !locationId || !userId) return null;
+    if (!workspaceId || !locationId || !userId || !contactsSiteEnabled(locationId)) return null;
     // The legacy session resolver can fall back to an email match. CRM must
     // instead require an explicit, server-managed Auth-to-merchant link.
     const auth = await (await createAppRouterSupabaseServerClient()).auth.getUser();
@@ -51,6 +52,7 @@ export async function resolveContactsContext(capability: ContactsCapability): Pr
     if (scope.error || members.error || locations.error || !scope.data || !members.data || !locations.data) return null;
     const authorizedLocationIds = members.data.map(row => row.merchant_id as string);
     const scopeLocationIds = locations.data.map(row => row.location_id as string);
+    if (isContactsPilot() && scopeLocationIds.some(id => id !== locationId)) return null;
     const context = { workspaceId, locationId, scopeId, capability };
     const allowed = authorizeCustomerScopeSnapshot(context, {
       evidence: {
