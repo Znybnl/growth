@@ -236,6 +236,10 @@ sans ajout automatique. Le détail montre les conditions proposées et l'achat
 requis selon le même mapping que la copie, avec captures à 1280×720/600 et mobile.
 
 
+### Stock disponible dans l’éditeur classique — #1131
+
+`e2e/classic-prize-stock.spec.ts` vérifie les requêtes de sauvegarde dans le cadre marchand à 1280×720, 1280×600 et 390 px. Le test couvre un stock laissé intact, la confirmation après conflit, zéro, illimité, la conservation du stock initial et la sauvegarde avant prévisualisation. Les requêtes sont interceptées. `test:prize-budget` vérifie la transmission de la référence de stock jusqu’à la DAL. `test:google-click` exerce la sauvegarde atomique sous PGlite avec un tirage intervenu pendant l’édition.
+
 ### Tirage 100 % gagnant — #629
 
 `test:guaranteed-draw` exécute les fonctions SQL migrées et leur rollback dans
