@@ -48,14 +48,29 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
       dbCalls++;
       const filters = {}; let columns = '';
       const result = () => {
-        const selected = table === 'merchant_workspace_memberships' ? (filters.workspace_id === 'wa' && filters.merchant_user_id === 'user-a' ? [{id:'member-a',workspace_id:'wa',merchant_user_id:'user-a',role:state.role,status:state.status}] : [])
-          : table === 'merchants' ? (filters.id === 'site-a' && filters.workspace_id === 'wa' ? [{id:'site-a',workspace_id:'wa',location_status:'active'}] : [])
-          : table === 'customer_scopes' ? (filters.workspace_id === 'wa' && filters.id === scope ? [{id:scope,workspace_id:'wa',status:'active'}] : [])
-          : table === 'merchant_membership_locations' ? (filters.membership_id === 'member-a' ? [{merchant_id:'site-a'}] : [])
-          : table === 'customer_scope_locations' ? (filters.workspace_id === 'wa' && (!filters.location_id || filters.location_id === 'site-a') && (!filters.scope_id || filters.scope_id === scope) ? [columns === 'scope_id' ? {scope_id:scope} : {location_id:'site-a'}] : []) : [];
-        return {data:selected,error:null,count:selected.length};
+        let selected = [];
+        if (table === 'merchant_workspace_memberships') {
+          assert.match(columns,/member_count:merchant_membership_locations\(count\)/);
+          if (filters.workspace_id === 'wa' && filters.merchant_user_id === 'user-a') {
+            selected = [{workspace_id:'wa',merchant_user_id:'user-a',role:state.role,status:state.status,
+              members:[{merchant_id:'site-a'}],member_count:[{count:state.memberCount ?? 1}]}];
+          }
+        } else if (table === 'merchants') {
+          if (filters.id === 'site-a' && filters.workspace_id === 'wa') {
+            selected = [{id:'site-a',workspace_id:'wa',location_status:'active'}];
+          }
+        } else {
+          assert.equal(table,'customer_scope_locations');
+          assert.match(columns,/site_count:customer_scope_locations!customer_scope_locations_scope_fk_1022\(count\)/);
+          if (filters.workspace_id === 'wa' && filters.location_id === 'site-a') {
+            const sites = [{location_id:'site-a'}, ...(state.historicalSite ? [{location_id:'former-site'}] : [])];
+            selected = [{scope_id:scope,scope:{id:scope,workspace_id:'wa',status:'active',
+              sites,site_count:[{count:state.scopeCount ?? sites.length}]}}];
+          }
+        }
+        return {data:selected,error:null};
       };
-      const builder = {select(value){columns=value;return this;},eq(key,value){filters[key]=value;return this;},lte(){return this;},or(){return this;},limit(){return this;},maybeSingle(){const r=result();return Promise.resolve({...r,data:r.data[0] ?? null});},then(ok,fail){return Promise.resolve(result()).then(ok,fail);}};
+      const builder = {select(value){columns=value;return this;},eq(key,value){filters[key]=value;return this;},lte(){return this;},or(){return this;},limit(){return this;},overrideTypes(){return this;},maybeSingle(){const r=result();return Promise.resolve({...r,data:r.data[0] ?? null});},then(ok,fail){return Promise.resolve(result()).then(ok,fail);}};
       return builder;
     }
     const admin = {from,async rpc(name,p){
@@ -77,10 +92,17 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     const proof=scopeEvidence.readCustomerScopeEvidence(verified);
     const [crmAccess, loyaltyAccess]=await Promise.all([scopeServer.getContactsAccess(verified,proof),loyalty.resolveLoyaltyContext('loyalty_card_read',verified,proof)]);
     assert.equal(crmAccess.contacts_read.scopeId,loyaltyAccess.scopeId);
-    assert.equal(dbCalls-beforeSharedProof,7,'six shared reads plus one Loyalty pilot check');
+    assert.equal(dbCalls-beforeSharedProof,4,'three shared reads plus one Loyalty pilot check');
     const otherSite={...verified,session:{...verified.session,activeLocationId:'site-b'}};
     assert.equal(await scopeServer.getContactsAccess(otherSite,proof),null);
     assert.equal(await loyalty.resolveLoyaltyContext('loyalty_card_read',otherSite,proof),null);
+    for (const [key,value] of [['scopeCount',2],['memberCount',2],['historicalSite',true]]) {
+      state[key]=value;
+      const incomplete=scopeEvidence.readCustomerScopeEvidence(verified);
+      assert.equal((await scopeServer.getContactsAccess(verified,incomplete)).contacts_read,null);
+      assert.equal(await loyalty.resolveLoyaltyContext('loyalty_card_read',verified,incomplete),null);
+      delete state[key];
+    }
     state.status='suspended';
     const revoked=scopeEvidence.readCustomerScopeEvidence(verified);
     assert.equal((await scopeServer.getContactsAccess(verified,revoked)).contacts_read,null);

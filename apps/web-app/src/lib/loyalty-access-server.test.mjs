@@ -85,14 +85,17 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
  const state={role:'owner',verified:true,status:'active',workspace:'w',location:'a',calls:0,pilot:true};
  const scope='00000000-0000-0000-0000-000000000001';
  function from(table){
-  state.calls++; const filters={}; let columns='';
-  const result=()=>{ const rows=table==='merchant_workspace_memberships'?(filters.workspace_id==='w'?[{id:'m',workspace_id:'w',merchant_user_id:'u',role:state.role,status:state.status}]:[]):
+  state.calls++; const filters={};
+  const result=()=>{ const rows=table==='merchant_workspace_memberships'?(filters.workspace_id==='w'?[{
+    workspace_id:'w',merchant_user_id:'u',role:state.role,status:state.status,
+    members:[{merchant_id:'a'}],member_count:[{count:1}],
+   }]:[]):
    table==='merchants'?(filters.id==='a'&&filters.workspace_id==='w'?[{id:'a',workspace_id:'w',location_status:'active'}]:[]):
-   table==='customer_scopes'?[{id:scope,workspace_id:'w',status:'active'}]:
-   table==='merchant_membership_locations'?[{merchant_id:'a'}]:
-   table==='customer_scope_locations'?(columns==='scope_id'?[{scope_id:scope}]:[{location_id:'a'}]):[];
-   return {data:rows,error:null,count:rows.length}; };
-  return {select(c){columns=c;return this;},eq(k,v){filters[k]=v;return this;},lte(){return this;},or(){return this;},limit(){return this;},maybeSingle(){const r=result();return Promise.resolve({...r,data:r.data[0]??null});},then(ok,fail){return Promise.resolve(result()).then(ok,fail);}};
+   table==='customer_scope_locations'?[{scope_id:scope,scope:{id:scope,workspace_id:'w',status:'active',
+    sites:[{location_id:'a'}],site_count:[{count:1}],
+   }}]:[];
+   return {data:rows,error:null}; };
+  return {select(){return this;},eq(k,v){filters[k]=v;return this;},lte(){return this;},or(){return this;},limit(){return this;},overrideTypes(){return this;},maybeSingle(){const r=result();return Promise.resolve({...r,data:r.data[0]??null});},then(ok,fail){return Promise.resolve(result()).then(ok,fail);}};
  }
  const admin={from,async rpc(name){state.calls++;return {data:name==='loyalty_pilot_site_allowed_1066'?state.pilot:'00000000-0000-0000-0000-000000000002',error:null};}};
  const policy=load('./customer-scope-policy.ts',{},env);
