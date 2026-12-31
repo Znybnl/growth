@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ContactsAccessLost } from "./contacts-scroll-memory";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { CircleCheck, Gamepad2, Mail, ShieldCheck, Stamp, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ export function ContactDetailGuard({ children, returnHref }: { children: ReactNo
   const router = useRouter();
   const [reason, setReason] = useState<"revoked" | "changed" | null>(null);
   return reason ? <SectionCard role="alert" className="space-y-3">
+    {reason === "revoked" && <ContactsAccessLost />}
     <p>{reason === "revoked" ? "Cette fiche n’est plus accessible." : "Les informations accessibles ont changé."}</p>
     <div className="flex flex-wrap gap-2">
       {reason === "changed" && <Button size="sm" onClick={() => router.refresh()}>Actualiser la fiche</Button>}

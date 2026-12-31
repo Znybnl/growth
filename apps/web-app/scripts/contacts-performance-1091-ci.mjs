@@ -58,6 +58,7 @@ function summarizePlan(root){
 async function compareB2PageSort(migration, scope) {
   const name = "contacts_projection_b2_list_1091";
   const variant = name + "_page_benchmark";
+  const memoryVariant = name + "_memory_benchmark";
   const declaration = migration.match(/create function public\.contacts_projection_b2_list_1091\([\s\S]*?\n\$\$;/)?.[0];
   assert.ok(declaration);
   const oldPage = /\), page_rows as materialized \(\s*select \*,row_number\(\) over\(order by([\s\S]+?)\) as sort_rank\s*from filtered order by sort_rank limit p_limit offset \(p_page-1\)\*p_limit\n\), page_cards as \(/;
@@ -68,7 +69,11 @@ async function compareB2PageSort(migration, scope) {
     select *, row_number() over(order by${keys}) as sort_rank from selected_page
   ), page_cards as (`);
   await query(alternative);
+  const memoryAlternative = alternative.replace(variant, memoryVariant).replace(" as $$", () => " set work_mem='24MB' as $$");
+  assert.notEqual(memoryAlternative, alternative.replace(variant, memoryVariant));
+  await query(memoryAlternative);
   await query(`revoke all on function public.${variant}(text,text,text,text,integer,integer,text,text,text,uuid) from public,anon,authenticated,service_role`);
+  await query(`revoke all on function public.${memoryVariant}(text,text,text,text,integer,integer,text,text,text,uuid) from public,anon,authenticated,service_role`);
 
   const statement = reader => `select public.${reader}('user-a','wa','site-a',$1,$2,$3,$4,'all',$5,$6) result`;
   const scenarios = [
@@ -85,22 +90,28 @@ async function compareB2PageSort(migration, scope) {
       const { result } = (await query(statement(reader), [...params, scope])).rows[0];
       return { result, duration: performance.now() - start };
     };
-    const baselineTimes = [], candidateTimes = [];
-    for (let iteration = 0; iteration < 6; iteration++) {
-      const firstReader = iteration % 2 === 0 ? name : variant;
-      const secondReader = firstReader === name ? variant : name;
-      const first = await read(firstReader);
-      const second = await read(secondReader);
-      assert.equal(first.result.ready, true);
-      assert.deepEqual(first.result, second.result, operation);
-      if (iteration === 0) continue;
-      baselineTimes.push(firstReader === name ? first.duration : second.duration);
-      candidateTimes.push(firstReader === variant ? first.duration : second.duration);
+    const readers = [name, variant, memoryVariant];
+    const timings = new Map(readers.map(reader => [reader, []]));
+    for (let iteration = 0; iteration < 7; iteration++) {
+      const start = iteration % readers.length;
+      const results = new Map();
+      for (const reader of [...readers.slice(start), ...readers.slice(0, start)]) {
+        const output = await read(reader);
+        results.set(reader, output.result);
+        if (iteration > 1) timings.get(reader).push(output.duration);
+      }
+      assert.equal(results.get(name).ready, true);
+      assert.deepEqual(results.get(name), results.get(variant), operation);
+      assert.deepEqual(results.get(name), results.get(memoryVariant), operation);
     }
     const p75 = times => [...times].sort((a,b) => a-b)[Math.ceil(times.length * 0.75) - 1];
-    console.log(JSON.stringify({volume,variant:"projection_b2_page_first",operation,samples:baselineTimes.length,
-      baselineMedianMs:rounded(median(baselineTimes)),candidateMedianMs:rounded(median(candidateTimes)),
-      baselineP75Ms:rounded(p75(baselineTimes)),candidateP75Ms:rounded(p75(candidateTimes))}));
+    const baselineTimes = timings.get(name);
+    for (const [label, candidate] of [["projection_b2_page_first", variant], ["projection_b2_page_first_24mb", memoryVariant]]) {
+      const candidateTimes = timings.get(candidate);
+      console.log(JSON.stringify({volume,variant:label,operation,samples:baselineTimes.length,
+        baselineMedianMs:rounded(median(baselineTimes)),candidateMedianMs:rounded(median(candidateTimes)),
+        baselineP75Ms:rounded(p75(baselineTimes)),candidateP75Ms:rounded(p75(candidateTimes))}));
+    }
   }
 }
 

@@ -96,13 +96,14 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
  }
  const admin={from,async rpc(name){state.calls++;return {data:name==='loyalty_pilot_site_allowed_1066'?state.pilot:'00000000-0000-0000-0000-000000000002',error:null};}};
  const policy=load('./customer-scope-policy.ts',{},env);
- const resolver=load('./loyalty-scope-server.ts',{
-  '@/lib/customer-scope-policy':policy,
+ const scopeEvidence=load('./customer-scope-evidence-server.ts',{
   '@/lib/auth':{getAuthenticatedSession:async()=>({workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'u'}})},
   '@/lib/supabase':{getSupabaseAdmin:()=>admin},
   '@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:{merchant_user_id:state.verified?'u':'other'}}}})}})},
   '@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>null},
  },env);
+ const resolver=load('./loyalty-scope-server.ts',{'@/lib/customer-scope-policy':policy,
+  '@/lib/customer-scope-evidence-server':scopeEvidence,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
  const repo=load('./loyalty-repository.ts',{'@/lib/loyalty-scope-server':resolver,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
  const statistics=load('./loyalty-statistics-server.ts',{'@/lib/loyalty-scope-server':resolver,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
  const filter={start:'2026-01-01T00:00:00Z',end:'2026-02-01T00:00:00Z',programId:null,locationIds:null};

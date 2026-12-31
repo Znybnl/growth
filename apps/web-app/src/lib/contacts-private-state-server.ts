@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { getAuthenticatedSession, type AuthenticatedMerchantRequest } from "@/lib/auth";
 import { openContactsPrivateState, sealContactsPrivateState } from "@/lib/contacts-private-state-1091.mjs";
 
-const cookieName = "okado_contacts_search_v1";
+import { CLEAR_CONTACTS_SEARCH_COOKIE, CONTACTS_SEARCH_COOKIE } from "@/lib/contacts-search-cookie";
 
 // Domain-separated HKDF derives an independent key from an existing server
 // secret. Rotation invalidates these short-lived presentation tokens.
@@ -40,18 +40,25 @@ export async function readContactsAnchor(token:string, session?: AuthenticatedMe
   if (!state || !token.startsWith('p1_')) return null;
   return openContactsPrivateState({...state,purpose:'anchor',token:token.slice(3)});
 }
+async function searchContext(sessionFromRequest?: AuthenticatedMerchantRequest["session"]) {
+  const session = sessionFromRequest ?? await getAuthenticatedSession();
+  if (!session) return null;
+  const state = await privateContext(session);
+  return state && { ...state, context: { ...state.context, userId: JSON.stringify([state.context.userId, session?.user.role ?? null]) } };
+}
+
 export async function readContactsSearch(session?: AuthenticatedMerchantRequest["session"]) {
-  const token=(await cookies()).get(cookieName)?.value;
+  const token=(await cookies()).get(CONTACTS_SEARCH_COOKIE)?.value;
   if (!token) return '';
-  const state=await privateContext(session);
+  const state=await searchContext(session);
   if (!state) return null;
   return openContactsPrivateState({...state,purpose:'search',token});
 }
 export async function writeContactsSearch(value:string, session?: AuthenticatedMerchantRequest["session"]) {
-  const state=await privateContext(session);
+  const state=await searchContext(session);
   if (!state) throw new Error('Contacts indisponibles');
   const store=await cookies();
-  store.set(cookieName,sealContactsPrivateState({...state,purpose:'search',value}),{
-    httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/contacts',maxAge:value ? 1800 : 0,
+  store.set(CONTACTS_SEARCH_COOKIE,sealContactsPrivateState({...state,purpose:'search',value}),{
+    ...CLEAR_CONTACTS_SEARCH_COOKIE,secure:process.env.NODE_ENV==='production',maxAge:value ? 1800 : 0,
   });
 }

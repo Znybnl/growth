@@ -3,6 +3,8 @@ import { getAuthenticatedMerchantRequest } from "@/lib/auth";
 import { contactsSiteEnabled } from "@/lib/contacts-pilot-server";
 import { readContactsFilter } from "@/lib/contacts-filter-request";
 import { readContactsList } from "@/lib/contacts-list-server";
+import { cookies } from "next/headers";
+import { CLEAR_CONTACTS_SEARCH_COOKIE, CONTACTS_SEARCH_COOKIE } from "@/lib/contacts-search-cookie";
 import { writeContactsSearch } from "@/lib/contacts-private-state-server";
 
 const privateHeaders = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
@@ -28,11 +30,15 @@ export async function POST(request: Request) {
   let query;
   try { query = await readContactsFilter(request); } catch { return fail("invalid", 400); }
   const viewer = await getAuthenticatedMerchantRequest().catch(() => null);
-  if (!viewer || !contactsSiteEnabled(viewer.session.activeLocationId)) return fail("access", 404);
+  async function denied() {
+    (await cookies()).set(CONTACTS_SEARCH_COOKIE, "", CLEAR_CONTACTS_SEARCH_COOKIE);
+    return fail("access", 404);
+  }
+  if (!viewer || !contactsSiteEnabled(viewer.session.activeLocationId)) return denied();
 
   let list;
   try { list = await readContactsList(query, viewer); } catch { return fail("unavailable", 503); }
-  if (!list) return fail("access", 404);
+  if (!list) return denied();
   try { await writeContactsSearch(query.q, viewer.session); } catch { return fail("state", 503); }
   if (wantsJson) return Response.json(list, { headers: privateHeaders });
   return redirect(new URLSearchParams({

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import type { HistoryQuery } from "@/lib/contacts-history-server";
 import type { readContactsList } from "@/lib/contacts-list-server";
+import { ContactsNavigationContext, ContactsVisitMemory, contactsViewSelectors } from "./contacts-scroll-memory";
 import { ContactsUnifiedView } from "./contacts-unified-view";
 
 type Result = NonNullable<Awaited<ReturnType<typeof readContactsList>>>;
@@ -17,6 +18,7 @@ export function ContactsLiveList({ initial, query, notice, basePath = "/contacts
   initial: Result | null; query: HistoryQuery; notice?: string;
   basePath?: string; editorAction?: string; synthetic?: boolean;
 }) {
+  const navigation = useContext(ContactsNavigationContext);
   const [results, setResults] = useState(initial ?? emptyResult);
   const [applied, setApplied] = useState(query);
   const [draft, setDraft] = useState(query);
@@ -45,10 +47,7 @@ export function ContactsLiveList({ initial, query, notice, basePath = "/contacts
       // no longer wanted. Serialize requests so that the last query wins.
       queue.current = queue.current.then(async () => {
         if (sequence !== generation.current) return;
-        const selectors = new URLSearchParams({
-          source: next.source ?? "all", marketing: next.marketing ?? "all", sort: next.sort ?? "recent",
-          page: String(next.page), per_page: String(next.perPage),
-        });
+        const selectors = contactsViewSelectors(next);
         const body = new URLSearchParams(selectors);
         body.set("q", next.q);
         try {
@@ -59,6 +58,7 @@ export function ContactsLiveList({ initial, query, notice, basePath = "/contacts
           });
           if (sequence !== generation.current) return;
           if ([401, 403, 404].includes(response.status)) {
+            navigation?.forget();
             setResults({ ...emptyResult, data: { ...emptyResult.data, independentOnly: results.data.independentOnly } });
             setError("L’accès à cette liste n’est plus disponible. Rechargez la page pour vérifier votre accès.");
             return;
@@ -80,7 +80,9 @@ export function ContactsLiveList({ initial, query, notice, basePath = "/contacts
     }, delay);
   }
 
-  return <ContactsUnifiedView {...results} query={applied} basePath={basePath}
+  return <>
+    {!pending && !error && results.data.authorized && <ContactsVisitMemory query={applied} />}
+    <ContactsUnifiedView {...results} query={applied} basePath={basePath}
     filterAction={endpoint} privateSearch editorAction={editorAction} synthetic={synthetic}
     exportPath={synthetic ? `${basePath}/export` : undefined} canCrmExport={!synthetic}
     controls={{
@@ -89,5 +91,6 @@ export function ContactsLiveList({ initial, query, notice, basePath = "/contacts
       submit: () => apply({ ...draft, page: 1 }),
       reset: () => apply({ q: "", source: "all", marketing: "all", sort: "recent", page: 1, perPage: draft.perPage }),
       page: (page) => apply({ ...draft, page }),
-    }} />;
+    }} />
+  </>;
 }
