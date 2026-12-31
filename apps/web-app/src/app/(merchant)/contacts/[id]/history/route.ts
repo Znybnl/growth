@@ -1,4 +1,5 @@
 import { getAuthenticatedMerchantRequest } from "@/lib/auth";
+import { measureServerStage } from "@/lib/server-performance";
 import { readContactCard, readContactDetail } from "@/lib/contacts-detail-server";
 import { contactsHistoryPresentation, readHistoryFilter } from "@/lib/contacts-history-filters";
 import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
@@ -8,7 +9,11 @@ export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 const refuse = (status: number) => new Response(null, { status, headers });
 
-export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+export function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  return measureServerStage("contacts.history-response", () => readHistory(request, params));
+}
+
+async function readHistory(request: Request, params: Promise<{ id: string }>) {
   const selectors = new URL(request.url).searchParams;
   for (const [key] of selectors) {
     if (!["page", "event"].includes(key) || selectors.getAll(key).length !== 1) return refuse(400);
@@ -25,16 +30,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (!anchor || !(pilot ? ["crm:", "loyalty:"] : ["legacy:", "crm:", "loyalty:"]).some(prefix => anchor.startsWith(prefix))) return refuse(404);
     if (pilot && event === "game") return refuse(404);
     const cardOnly = anchor.startsWith("loyalty:");
-    const data = cardOnly ? await readContactCard(viewer, anchor, page, perPage)
+    const visible = !cardOnly || event === "all" || event === "loyalty";
+    const data = cardOnly ? await readContactCard(viewer, anchor, visible ? page : 1, visible ? perPage : 1)
       : await readContactDetail(viewer, { anchor, q: "", page, perPage, event });
     if (!data?.rows.length || (!cardOnly && !data.detailFilters)) return refuse(404);
-    const visible = !cardOnly || event === "all" || event === "loyalty";
     // The table needs the authorized event details, not the underlying row
     // identifiers, email addresses, or anchors of the related facts.
     const history = visible ? contactsHistoryPresentation(data.history) : [];
     const version = await makeContactsDetailVersion(data, viewer.session);
-    return Response.json({ history, total: visible ? data.historyTotal : 0, partial: Boolean(data.partial) },
-      { headers: { ...headers, ETag: version } });
+    return Response.json({ history, total: visible ? data.historyTotal : 0, partial: Boolean(data.partial), version }, { headers });
   } catch {
     return refuse(503);
   }

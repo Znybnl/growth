@@ -1,6 +1,7 @@
 import "server-only";
 import { getAuthenticatedSession, type AuthenticatedMerchantRequest } from "@/lib/auth";
 import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
+import type { CustomerScopeProof } from "@/lib/customer-scope-evidence-server";
 import { resolveContactsContext } from "@/lib/customer-scope-server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { createContactsRecoveryRpc } from "@/lib/contacts-recovery-rpc";
@@ -22,7 +23,7 @@ export type HistoryResult = { authorized: boolean; crmIncomplete: boolean; histo
 type ContactsReadOptions = {
   forExport?: boolean;
   measure?: <T>(stage: "contacts.loyalty-access" | "contacts.rpc", work: () => Promise<T>) => Promise<T>;
-  verified?: { request: AuthenticatedMerchantRequest; pilotRead: ReturnType<typeof resolveContactsContext> | Awaited<ReturnType<typeof resolveContactsContext>> };
+  verified?: { request: AuthenticatedMerchantRequest; proof?: CustomerScopeProof; pilotRead: ReturnType<typeof resolveContactsContext> | Awaited<ReturnType<typeof resolveContactsContext>> };
 };
 
 export async function readHistoricalContacts(query: HistoryQuery, options: ContactsReadOptions = {}): Promise<HistoryResult | null> {
@@ -57,7 +58,7 @@ export async function readHistoricalContacts(query: HistoryQuery, options: Conta
   const measure: NonNullable<ContactsReadOptions["measure"]> = options.measure ?? ((_stage, work) => work());
   const [pilotScope, loyaltyContext] = await Promise.all([
     pilot ? options.verified ? options.verified.pilotRead : resolveContactsContext("contacts_read") : null,
-    loyaltyEnabled && crmVerified && source !== "import" ? measure("contacts.loyalty-access", () => resolveLoyaltyContext("loyalty_card_read", options.verified?.request)) : null,
+    loyaltyEnabled && crmVerified && source !== "import" ? measure("contacts.loyalty-access", () => resolveLoyaltyContext("loyalty_card_read", options.verified?.request, options.verified?.proof)) : null,
   ]);
   const loyaltyScope=loyaltyContext?.userId===userId && loyaltyContext.locationId===locationId &&
     loyaltyContext.workspaceId===workspaceId ? loyaltyContext.scopeId : null;

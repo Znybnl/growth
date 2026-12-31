@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import type { HistoryQuery } from "@/lib/contacts-history-server";
 import type { readContactsList } from "@/lib/contacts-list-server";
+import { ContactsNavigationContext, ContactsVisitMemory, contactsViewSelectors } from "./contacts-scroll-memory";
 import { ContactsUnifiedView } from "./contacts-unified-view";
 
 type Result = NonNullable<Awaited<ReturnType<typeof readContactsList>>>;
@@ -17,6 +18,7 @@ export function ContactsLiveList({ initial, query, notice, basePath = "/contacts
   initial: Result | null; query: HistoryQuery; notice?: string;
   basePath?: string; editorAction?: string; synthetic?: boolean;
 }) {
+  const navigation = useContext(ContactsNavigationContext);
   const [results, setResults] = useState(initial ?? emptyResult);
   const [applied, setApplied] = useState(query);
   const [draft, setDraft] = useState(query);
@@ -26,14 +28,18 @@ export function ContactsLiveList({ initial, query, notice, basePath = "/contacts
   const generation = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const queue = useRef(Promise.resolve());
+  const request = useRef<AbortController | null>(null);
   const endpoint = `${basePath}/filter`;
 
   useEffect(() => () => {
     generation.current += 1;
     if (timer.current !== null) clearTimeout(timer.current);
+    request.current?.abort();
   }, []);
 
   function apply(next: HistoryQuery, delay = 0) {
+    const selectors = contactsViewSelectors(next);
+    if (!error && next.q === draft.q && selectors.toString() === contactsViewSelectors(draft).toString()) return;
     const sequence = ++generation.current;
     setDraft(next);
     setShowNotice(false);
@@ -45,20 +51,19 @@ export function ContactsLiveList({ initial, query, notice, basePath = "/contacts
       // no longer wanted. Serialize requests so that the last query wins.
       queue.current = queue.current.then(async () => {
         if (sequence !== generation.current) return;
-        const selectors = new URLSearchParams({
-          source: next.source ?? "all", marketing: next.marketing ?? "all", sort: next.sort ?? "recent",
-          page: String(next.page), per_page: String(next.perPage),
-        });
+        const controller = new AbortController();
+        request.current = controller;
         const body = new URLSearchParams(selectors);
         body.set("q", next.q);
         try {
           const response = await fetch(endpoint, {
             method: "POST", body, headers: { Accept: "application/json" },
             cache: "no-store", credentials: "same-origin", redirect: "error", referrerPolicy: "no-referrer",
-            signal: AbortSignal.timeout(15_000),
+            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]),
           });
           if (sequence !== generation.current) return;
           if ([401, 403, 404].includes(response.status)) {
+            navigation?.forget();
             setResults({ ...emptyResult, data: { ...emptyResult.data, independentOnly: results.data.independentOnly } });
             setError("L’accès à cette liste n’est plus disponible. Rechargez la page pour vérifier votre accès.");
             return;
@@ -74,20 +79,24 @@ export function ContactsLiveList({ initial, query, notice, basePath = "/contacts
           if (sequence !== generation.current) return;
           setError("La recherche est momentanément indisponible.");
         } finally {
+          if (request.current === controller) request.current = null;
           if (sequence === generation.current) setPending(false);
         }
       });
     }, delay);
   }
 
-  return <ContactsUnifiedView {...results} query={applied} basePath={basePath}
+  return <>
+    {!pending && !error && results.data.authorized && <ContactsVisitMemory query={applied} />}
+    <ContactsUnifiedView {...results} query={applied} basePath={basePath}
     filterAction={endpoint} privateSearch editorAction={editorAction} synthetic={synthetic}
     exportPath={synthetic ? `${basePath}/export` : undefined} canCrmExport={!synthetic}
     controls={{
       draft, pending, error, notice: showNotice ? notice : undefined,
-      change: (key, value) => apply({ ...draft, [key]: value, page: 1 }, key === "q" && value ? 275 : 0),
-      submit: () => apply({ ...draft, page: 1 }),
+      change: (key, value) => apply({ ...draft, [key]: value, page: 1 }, key === "q" && value ? 120 : 0),
+      submit: () => apply(error ? draft : { ...draft, page: 1 }),
       reset: () => apply({ q: "", source: "all", marketing: "all", sort: "recent", page: 1, perPage: draft.perPage }),
       page: (page) => apply({ ...draft, page }),
-    }} />;
+    }} />
+  </>;
 }

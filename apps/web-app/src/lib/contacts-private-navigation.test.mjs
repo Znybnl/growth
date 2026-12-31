@@ -17,14 +17,18 @@ function load(path,deps,env) {
 }
 test('search POST and opaque anchors keep contact data out of navigation URLs',async()=>{
   const jar=new Map(), options=[];
-  let user='synthetic-user';
+  let user='synthetic-user', role='owner';
   const env={NODE_ENV:'production',OKADO_CRM_UI_ENABLED:'true',SUPABASE_SERVICE_ROLE_KEY:'synthetic-server-secret-0000000000000000'};
-  const auth={getAuthenticatedSession:async()=>({user:{id:user},workspace:{id:'workspace'},activeLocationId:'site'}),
+  const auth={getAuthenticatedSession:async()=>({user:{id:user,role},workspace:{id:'workspace'},activeLocationId:'site'}),
     getAuthenticatedMerchantRequest:async()=>({session:await auth.getAuthenticatedSession(),user:{}})};
   const cookieStore={get:name=>jar.has(name)?{value:jar.get(name)}:undefined,set:(name,value,opts)=>{jar.set(name,value);options.push(opts);}};
-  const server=load('./contacts-private-state-server.ts',{'server-only':{},'next/headers':{cookies:async()=>cookieStore},'@/lib/auth':auth,'@/lib/contacts-private-state-1091.mjs':primitive},env);
+  const cookieConstants=load('./contacts-search-cookie.ts',{},env);
+  const server=load('./contacts-private-state-server.ts',{'server-only':{},'next/headers':{cookies:async()=>cookieStore},'@/lib/auth':auth,'@/lib/contacts-private-state-1091.mjs':primitive,'@/lib/contacts-search-cookie':cookieConstants},env);
   const route=load('../app/(merchant)/contacts/filter/route.ts',{
     '@/lib/auth':auth,
+    '@/lib/server-performance':{measureServerStage:(_stage,work)=>work()},
+    'next/headers':{cookies:async()=>cookieStore},
+    '@/lib/contacts-search-cookie':cookieConstants,
     '@/lib/contacts-pilot-server':load('./contacts-pilot-server.ts',{'server-only':{}},env),
     '@/lib/request-security':load('./request-security.ts',{},env),
     '@/lib/contacts-filter-request':load('./contacts-filter-request.ts',{'@/lib/contacts-query.mjs':{parseContactsQuery}},env),
@@ -52,20 +56,27 @@ test('search POST and opaque anchors keep contact data out of navigation URLs',a
   assert.equal(await server.readContactsSearch(),'fictif');
   const [id]=await server.makeContactsAnchors(['legacy:synthetic-lead']);
   assert.ok(!id.includes('synthetic-lead')); assert.equal(await server.readContactsAnchor(id),'legacy:synthetic-lead');
+  role='manager'; assert.equal(await server.readContactsSearch(),null);
+  role='owner'; assert.equal(await server.readContactsSearch(),'fictif');
   env.OKADO_CRM_UI_ENABLED='pilot';
   env.OKADO_CONTACTS_PROJECTED_READ_ENABLED='true';
   env.OKADO_CONTACTS_PILOT_LOCATION_ID='other-site';
   assert.equal((await route.POST(request('https://app.example.test','application/json'))).status,404);
-  assert.equal(options.length,2);
+  assert.equal(options.length,3);
+  assert.equal(options[2].maxAge,0);
+  assert.equal(await server.readContactsSearch(),'');
   const snapshot={rows:[{email:'person@example.test',loyaltyPrograms:[[{stamps:4}]]}],loyaltyAvailable:true};
   const version=await server.makeContactsDetailVersion(snapshot,await auth.getAuthenticatedSession());
   assert.equal(await server.makeContactsDetailVersion(snapshot,await auth.getAuthenticatedSession()),version);
   assert.doesNotMatch(version,/person@example/);
   assert.notEqual(await server.makeContactsDetailVersion({...snapshot,loyaltyAvailable:false},await auth.getAuthenticatedSession()),version);
   assert.notEqual(await server.makeContactsDetailVersion({...snapshot,rows:[{email:'revised@example.test'}]},await auth.getAuthenticatedSession()),version);
+  role='manager';
+  assert.notEqual(await server.makeContactsDetailVersion(snapshot,await auth.getAuthenticatedSession()),version);
+  role='owner';
   user='other-user';
   assert.notEqual(await server.makeContactsDetailVersion(snapshot,await auth.getAuthenticatedSession()),version);
-  assert.equal(await server.readContactsSearch(),null); assert.equal(await server.readContactsAnchor(id),null);
+  assert.equal(await server.readContactsSearch(),''); assert.equal(await server.readContactsAnchor(id),null);
 });
 
 test('rendered Contacts links and form action do not contain the search or a source identifier',()=>{

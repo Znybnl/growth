@@ -4,6 +4,7 @@ import { getMerchantBillingSummary } from "@/lib/billing";
 import { readHistoricalContacts, type HistoryQuery } from "@/lib/contacts-history-server";
 import { makeContactsAnchors } from "@/lib/contacts-private-state-server";
 import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
+import { readCustomerScopeEvidence } from "@/lib/customer-scope-evidence-server";
 import { getContactsAccess } from "@/lib/customer-scope-server";
 import { measureServerStage } from "@/lib/server-performance";
 
@@ -11,11 +12,12 @@ export async function readContactsList(query: HistoryQuery, request: Authenticat
   const { session } = request;
   const pilot = isContactsPilot();
   if (!contactsSiteEnabled(session.activeLocationId)) return null;
-  const permissions = measureServerStage("contacts.access", () => getContactsAccess(request));
+  const proof = readCustomerScopeEvidence(request);
+  const permissions = measureServerStage("contacts.access", () => getContactsAccess(request, proof));
   const [access, data] = await Promise.all([
     permissions,
     measureServerStage("contacts.read", () => readHistoricalContacts(query, {
-      verified: { request, pilotRead: permissions.then(result => result?.contacts_read ?? null) },
+      verified: { request, proof, pilotRead: permissions.then(result => result?.contacts_read ?? null) },
       measure: measureServerStage,
     })),
   ]);
