@@ -8,18 +8,38 @@ type Workspace = { id: string; name: string; created_at: string };
 
 /** One row per registered merchant account, independent of its selected establishment. */
 export function buildAffiliateAccountDirectory(sites: Site[], users: User[], memberships: Membership[], workspaces: Workspace[]) {
-  const siteById = new Map(sites.map(site => [site.id, site]));
+  const siteById = new Map<string, Site>();
+  const sitesByWorkspace = new Map<string, { first: Site; count: number }>();
+  for (const site of sites) {
+    siteById.set(site.id, site);
+    const entry = sitesByWorkspace.get(site.workspace_id);
+    if (!entry) {
+      sitesByWorkspace.set(site.workspace_id, { first: site, count: 1 });
+    } else {
+      entry.count++;
+      if (site.id.localeCompare(entry.first.id) < 0) entry.first = site;
+    }
+  }
+  const usersById = new Map(users.map(user => [user.id, user]));
+  const ownerByWorkspace = new Map<string, User>();
+  for (const membership of memberships) {
+    if (membership.role !== "owner" || membership.status !== "active") continue;
+    const user = usersById.get(membership.merchant_user_id);
+    if (!user) continue;
+    const owner = ownerByWorkspace.get(membership.workspace_id);
+    if (!owner || (user.created_at.localeCompare(owner.created_at) || user.id.localeCompare(owner.id)) < 0) {
+      ownerByWorkspace.set(membership.workspace_id, user);
+    }
+  }
   return workspaces.flatMap(workspace => {
-    const workspaceSites = sites.filter(site => site.workspace_id === workspace.id).sort((a, b) => a.id.localeCompare(b.id));
-    const owners = new Set(memberships.filter(m => m.workspace_id === workspace.id && m.role === "owner" && m.status === "active").map(m => m.merchant_user_id));
-    const owner = users.filter(user => owners.has(user.id))
-      .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id))[0];
-    if (!owner || !workspaceSites.length) return [];
-    const merchantId = siteById.get(owner.merchant_id)?.workspace_id === workspace.id ? owner.merchant_id : workspaceSites[0].id;
+    const workspaceSites = sitesByWorkspace.get(workspace.id);
+    const owner = ownerByWorkspace.get(workspace.id);
+    if (!owner || !workspaceSites) return [];
+    const merchantId = siteById.get(owner.merchant_id)?.workspace_id === workspace.id ? owner.merchant_id : workspaceSites.first.id;
     return [{ workspaceId: workspace.id, merchantId,
       merchantName: [owner.first_name, owner.last_name].filter(Boolean).join(" ") || workspace.name,
       merchantEmail: owner.email, workspaceName: workspace.name || "Informations à compléter",
-      locationCount: workspaceSites.length,
+      locationCount: workspaceSites.count,
       createdAt: owner.created_at }];
   }).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.workspaceId.localeCompare(b.workspaceId));
 }

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import vm from "node:vm";
 import ts from "typescript";
+import { PGlite } from "@electric-sql/pglite";
 import { readAllRows } from "./paginated-read.ts";
 import * as rules from "./metric-rules.ts";
 
@@ -32,13 +33,13 @@ function fixture() {
       membership("3", "b", "bob"), membership("4", "technical", "alice", "admin"),
       membership("5", "inactive", "inactive", "owner", "inactive"), membership("6", "empty", "alice"),
       membership("7", "technical", "missing")],
-    campaigns: [{ id: "c", merchant_id: "a1", is_active: true }],
-    metrics: [{ merchant_id: "a1", contacts: 51, pending_rewards: 8, low_stock: 1, exhausted_stock: 0, failed_emails: 0 }],
+    metrics: [{ merchant_id: "a1", contacts: 51, pending_rewards: 8, low_stock: 1, exhausted_stock: 0, failed_emails: 0, campaigns: 2, active_campaigns: 1 }],
   };
 }
 
 function repository(tables, errorTable) {
   const reads = [];
+  const lastSignInIds = [];
   const query = table => {
     let start = 0, end = Infinity;
     const q = {
@@ -53,15 +54,18 @@ function repository(tables, errorTable) {
     };
     return q;
   };
-  const db = { from: query, rpc: name => { assert.equal(name, "get_platform_operational_metrics"); return query("metrics"); } };
+  const db = { from: query, rpc: name => { assert.equal(name, "get_platform_pilotage_metrics"); return query("metrics"); } };
   const repo = load("./admin-repository.ts", {
     "@/lib/supabase": { getSupabaseAdmin: () => db },
     "@/lib/paginated-read": { readAllRows }, "@/lib/metric-rules": rules,
     "@/lib/affiliate-account-directory": load("./affiliate-account-directory.ts"),
-    "@/lib/admin-last-sign-in": { readAdminLastSignIns: async () => new Map() },
+    "@/lib/admin-last-sign-in": { readAdminLastSignIns: async (_db, ids) => {
+      if (ids.length) lastSignInIds.push(Array.from(ids));
+      return new Map();
+    } },
     "@/lib/stripe": { getStripeClient: () => { throw Error("Unexpected Stripe access"); } },
   });
-  return { ...repo, reads };
+  return { ...repo, reads, lastSignInIds };
 }
 
 test("registered accounts are deduplicated across sites/owners, independent of affiliation and selected site", async () => {
@@ -74,14 +78,18 @@ test("registered accounts are deduplicated across sites/owners, independent of a
   const accountOwner = result.users.find(user => user.email === "alice@example.test");
   assert.equal(accountOwner.establishments.map(site => site.id).join(","), "a1,a2");
   assert.equal(accountOwner.billingMerchantId, "a1");
+  assert.equal(accountOwner.campaignCount, 2);
+  assert.deepEqual(repo.lastSignInIds, [["alice", "co-owner", "bob", "inactive"]]);
   assert.equal((await repo.getSaasAdminOverview("a2")).users.length, 3);
+  assert.deepEqual(repo.lastSignInIds[1], ["alice", "co-owner", "bob"]);
   assert.equal(result.totals.activeCampaigns, 1);
   assert.equal(result.totals.leads, 51);
   assert.equal(result.totals.pendingRewards, 8);
   const filtered = await repo.getSaasAdminOverview("nobody-matches");
   assert.equal(filtered.users.length, 0);
   assert.deepEqual(filtered.totals, result.totals);
-  assert.equal(repo.reads.some(read => /affiliate/.test(read.table)), false);
+  assert.equal(repo.lastSignInIds.length, 2);
+  assert.equal(repo.reads.some(read => /affiliate|campaigns/.test(read.table)), false);
 });
 
 test("global account and establishment counts include all pages beyond the database row ceiling", async () => {
@@ -103,9 +111,56 @@ test("global account and establishment counts include all pages beyond the datab
   }
 });
 
-for (const table of ["merchant_workspace_memberships", "merchant_workspaces"]) {
+for (const table of ["merchant_workspace_memberships", "merchant_workspaces", "metrics"]) {
   test(`failed ${table} read never produces a fabricated zero or leaks database details`, async () => {
     await assert.rejects(repository(fixture(), table).getSaasAdminOverview(),
       error => error.message === "Lecture du pilotage impossible.");
   });
 }
+
+test("#1149 SQL preserves private metrics and returns one minimal result per verified Auth linkage", async () => {
+  const db = new PGlite();
+  const sql = folder => readFileSync(new URL(`../../../../supabase/${folder}/20261231140000_pilotage_reads_1149.sql`, import.meta.url), "utf8");
+  try {
+    await db.exec(`
+      create role anon; create role authenticated; create role service_role;
+      create table public.campaigns(id text primary key, merchant_id text, is_active boolean);
+      insert into public.campaigns values ('1','a',true),('2','a',false),('3','b',true);
+      grant select on public.campaigns to service_role;
+      create function public.get_platform_operational_metrics()
+        returns table(merchant_id text,contacts bigint,pending_rewards bigint,low_stock bigint,exhausted_stock bigint,failed_emails bigint)
+        language sql as $$ values ('a',10::bigint,3::bigint,1::bigint,0::bigint,2::bigint),
+          ('empty',0::bigint,0::bigint,0::bigint,0::bigint,0::bigint) $$;
+      create schema auth;
+      create table auth.users(raw_app_meta_data jsonb, raw_user_meta_data jsonb, last_sign_in_at timestamptz);
+      insert into auth.users values
+        ('{"merchant_user_id":"one","private":"auth-secret"}','{}','2026-01-01'),
+        ('{"merchant_user_id":"two"}','{}',null),
+        ('{"merchant_user_id":"duplicate"}','{}',null),
+        ('{"merchant_user_id":"duplicate"}','{}','2026-02-01'),
+        ('{"merchant_user_id":123}','{}','2026-02-01'),
+        ('{}','{"merchant_user_id":"unverified"}','2026-02-01'),
+        ('{"merchant_user_id":"outside"}','{}','2026-02-01');
+    `);
+    await db.exec(sql("migrations"));
+    await db.exec("set role service_role");
+    const metrics = await db.query("select * from public.get_platform_pilotage_metrics() order by merchant_id");
+    assert.deepEqual(metrics.rows.map(row => [row.merchant_id, row.contacts, row.failed_emails, row.campaigns, row.active_campaigns]),
+      [["a",10,2,2,1],["b",0,0,1,1],["empty",0,0,0,0]]);
+    const signs = await db.query("select public.get_pilotage_last_sign_ins($1) as signs",
+      [["one","two","duplicate","unverified","123"]]);
+    const rows = signs.rows[0].signs.sort((a,b) => a.merchant_user_id.localeCompare(b.merchant_user_id));
+    assert.deepEqual(rows.map(row => [row.merchant_user_id,row.status]), [["duplicate","unavailable"],["one","available"],["two","never"]]);
+    assert.equal(rows[0].last_sign_in_at, null);
+    assert.doesNotMatch(JSON.stringify(rows), /auth-secret|unverified|outside/);
+    await db.exec("reset role");
+    for (const role of ["anon", "authenticated"]) {
+      await db.exec(`set role ${role}`);
+      await assert.rejects(db.query("select public.get_pilotage_last_sign_ins(array['one'])"), /permission denied/);
+      await assert.rejects(db.query("select * from public.get_platform_pilotage_metrics()"), /permission denied/);
+      await db.exec("reset role");
+    }
+    await db.exec(sql("rollback"));
+    assert.equal((await db.query("select count(*)::int as total from auth.users")).rows[0].total, 7);
+  } finally { await db.close(); }
+});

@@ -2,59 +2,48 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readAdminLastSignIns } from "./admin-last-sign-in.ts";
 
-const authUser = (id, at) => ({ id: "auth-secret", email: "private@example.test",
-  app_metadata: { merchant_user_id: id, merchant_id: "private-account" }, last_sign_in_at: at });
-const client = (users) => ({ auth: { admin: { listUsers: async () => ({ data: { users }, error: null }) } } });
+const record = (id, status, at) => ({ merchant_user_id: id, status, last_sign_in_at: at });
+const client = data => ({ rpc: async () => ({ data, error: null }) });
 
-test("returns only safe date/status fields, distinguishing never and unavailable", async () => {
-  const users = [authUser("one", "2026-10-25T12:34:00+01:00"), authUser("two", null),
-    authUser("three", undefined), authUser("four", "bad-date")];
-  const result = await readAdminLastSignIns(client(users), ["one", "two", "three", "four", "missing"]);
+test("returns only safe status and date, keeping missing and malformed rows unavailable", async () => {
+  const result = await readAdminLastSignIns(client([
+    { ...record("one", "available", "2026-10-25T12:34:00+01:00"), email: "private@example.test" },
+    record("two", "never", null),
+    record("three", "available", "bad-date"),
+    record("duplicate", "unavailable", null),
+    record("outside", "never", null),
+  ]), ["one", "two", "three", "duplicate", "missing"]);
   assert.deepEqual([...result.values()], [{ status: "available", at: "2026-10-25T11:34:00.000Z" },
     { status: "never" }, ...Array.from({ length: 3 }, () => ({ status: "unavailable" }))]);
-  assert.doesNotMatch(JSON.stringify([...result]), /auth-secret|private/);
+  assert.doesNotMatch(JSON.stringify([...result]), /outside|private/);
 });
 
-test("uses server-controlled linkage, never email or user_metadata", async () => {
-  const user = { ...authUser("unknown", null), user_metadata: { merchant_user_id: "one" } };
-  assert.deepEqual((await readAdminLastSignIns(client([user]), ["one"])).get("one"), { status: "unavailable" });
-});
-
-test("ambiguous Auth linkage is unavailable, not an invented date", async () => {
-  const result = await readAdminLastSignIns(client([authUser("one", null), authUser("one", "2026-10-25T12:00Z")]), ["one"]);
-  assert.deepEqual(result.get("one"), { status: "unavailable" });
-});
-
-test("paginates beyond ten pages without per-row calls or nextPage reliance", async () => {
+test("requests bounded batches of only the displayed IDs", async () => {
   const calls = [];
-  const db = { auth: { admin: { listUsers: async ({ page, perPage }) => {
-    calls.push([page, perPage]);
-    return { data: { users: page <= 10 ? Array.from({ length: 200 }, (_, i) => authUser(`unrelated-${page}-${i}`, null))
-      : [authUser("last", "2026-10-25T12:00Z")], nextPage: 1 }, error: null };
-  } } } };
-  const result = await readAdminLastSignIns(db, ["last"]);
-  assert.equal(calls.length, 11);
-  assert.deepEqual(calls[10], [11, 200]);
-  assert.equal(result.get("last").status, "available");
+  const db = { rpc: async (name, args) => {
+    assert.equal(name, "get_pilotage_last_sign_ins");
+    calls.push(args.p_merchant_user_ids);
+    return { data: args.p_merchant_user_ids.map(id => record(id, "never", null)), error: null };
+  } };
+  const expected = Array.from({ length: 501 }, (_, i) => String(i));
+  const result = await readAdminLastSignIns(db, [...expected, "0"]);
+  assert.deepEqual(calls, [expected.slice(0, 500), ["500"]]);
+  assert.equal(result.size, 501);
+  assert.deepEqual(result.get("500"), { status: "never" });
 });
 
-test("error, thrown failure or interrupted pagination degrades without throwing", async () => {
-  for (const listUsers of [async () => ({ error: new Error("private"), data: null }),
+test("RPC errors, invalid payloads and incomplete batches produce unavailable statuses", async () => {
+  for (const rpc of [
+    async () => ({ error: new Error("private"), data: null }),
     async () => { throw new Error("private"); },
-    async ({ page }) => page === 1 ? { data: { users: Array.from({ length: 200 }, (_, i) => authUser(String(i), null)) } }
-      : { error: new Error("private"), data: null }]) {
-    assert.deepEqual((await readAdminLastSignIns({ auth: { admin: { listUsers } } }, ["0"])).get("0"), { status: "unavailable" });
+    async () => ({ data: { unexpected: true } }),
+    async (_name, args) => args.p_merchant_user_ids.includes("500")
+      ? { data: null, error: new Error("private") }
+      : { data: [record("0", "never", null)] },
+  ]) {
+    const ids = Array.from({ length: 501 }, (_, i) => String(i));
+    assert.deepEqual((await readAdminLastSignIns({ rpc }, ids)).get("0"), { status: "unavailable" });
   }
-});
-
-test("bounded scan never exposes a partial result", async () => {
-  let calls = 0;
-  const db = { auth: { admin: { listUsers: async () => {
-    calls++;
-    return { data: { users: Array.from({ length: 200 }, (_, i) => authUser(String(i), null)) } };
-  } } } };
-  assert.equal((await readAdminLastSignIns(db, ["0"])).get("0").status, "unavailable");
-  assert.equal(calls, 500);
 });
 
 test("empty overview does not call Auth", async () => {
