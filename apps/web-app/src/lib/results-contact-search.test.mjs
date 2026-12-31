@@ -2,18 +2,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
-import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 
 const migration = "20261231131000_results_contact_search_1141.sql";
 const read = (folder, file = migration) =>
   readFileSync(new URL(`../../../../supabase/${folder}/${file}`, import.meta.url), "utf8");
 
 test("recherche de jeu et contacts paginés, littéraux et séparés par établissement", async () => {
-  const db = new PGlite({ extensions: { pg_trgm } });
+  const db = new PGlite();
   try {
     await db.exec(`
       create role anon; create role authenticated; create role service_role;
-      create schema extensions;
       create table campaigns(id text primary key, merchant_id text);
       create table leads(id text primary key, campaign_id text references campaigns(id), first_name text,
         email text, redemption_code text, created_at timestamptz);
@@ -75,9 +73,8 @@ test("recherche de jeu et contacts paginés, littéraux et séparés par établi
     const { contactSearchPattern, matchesContactSearch } = await import("./contact-search.ts");
     await db.exec(read("checks", "20261231131000_results_contact_search_pre.sql"));
     await db.exec(read("migrations"));
-    await db.exec(read("migrations", "20261231131100_results_contact_search_index_1141.sql"));
-    await db.exec(read("migrations", "20261231131200_results_contact_search_statistics_1141.sql"));
     await db.exec(read("checks", "20261231131000_results_contact_search_post.sql"));
+    assert.equal((await db.query("select to_regclass('leads_contact_search_trgm_1141_idx') idx")).rows[0].idx, null);
     await db.exec("set role service_role");
     const matches = "lead_contact_search(l) ~ $2";
     const after = term => select(`select l.campaign_id from leads l join campaigns c on c.id=l.campaign_id

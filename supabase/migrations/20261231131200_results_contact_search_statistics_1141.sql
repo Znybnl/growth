@@ -1,1 +1,0 @@
-analyze public.leads;

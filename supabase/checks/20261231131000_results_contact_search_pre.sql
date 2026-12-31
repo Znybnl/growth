@@ -11,20 +11,10 @@ begin
   ) then
     raise exception 'Relation leads → campaigns absente ou non validée.';
   end if;
-  if current_setting('server_encoding') <> 'UTF8'
-    or to_regnamespace('extensions') is null
-    or not exists (select 1 from pg_catalog.pg_available_extensions where name = 'pg_trgm')
-    or exists (
-      select 1 from pg_catalog.pg_extension
-      where extname = 'pg_trgm' and extnamespace <> to_regnamespace('extensions')
-    )
-  then
-    raise exception 'UTF-8 et pg_trgm dans le schéma extensions sont requis.';
+  if current_setting('server_encoding') <> 'UTF8' then
+    raise exception 'L’encodage UTF-8 est requis.';
   end if;
-  if to_regprocedure('public.lead_contact_search(public.leads)') is not null
-    or to_regprocedure('public.normalize_lead_contact_search(text,text,text)') is not null
-    or to_regclass('public.leads_contact_search_trgm_1141_idx') is not null
-  then
+  if to_regprocedure('public.lead_contact_search(public.leads)') is not null then
     raise exception 'Objets de recherche déjà présents. Vérifier la cible et son historique.';
   end if;
 end $$;

@@ -2,35 +2,18 @@ begin read only;
 
 do $$
 begin
-  if (
-    select count(*) from pg_catalog.pg_proc
-    where oid in (to_regprocedure('public.lead_contact_search(public.leads)'),
-      to_regprocedure('public.normalize_lead_contact_search(text,text,text)'))
+  if not exists (
+    select 1 from pg_catalog.pg_proc
+    where oid = to_regprocedure('public.lead_contact_search(public.leads)')
       and prorettype = 'text'::regtype and provolatile = 'i' and not prosecdef
-  ) <> 2 then
+  ) then
     raise exception 'Contrat SQL de recherche inattendu.';
   end if;
   if has_function_privilege('anon', 'public.lead_contact_search(public.leads)', 'EXECUTE')
     or has_function_privilege('authenticated', 'public.lead_contact_search(public.leads)', 'EXECUTE')
     or not has_function_privilege('service_role', 'public.lead_contact_search(public.leads)', 'EXECUTE')
-    or has_function_privilege('anon', 'public.normalize_lead_contact_search(text,text,text)', 'EXECUTE')
-    or has_function_privilege('authenticated', 'public.normalize_lead_contact_search(text,text,text)', 'EXECUTE')
-    or not has_function_privilege('service_role', 'public.normalize_lead_contact_search(text,text,text)', 'EXECUTE')
   then
     raise exception 'Droits de la fonction de recherche inattendus.';
-  end if;
-  if not exists (
-    select 1
-    from pg_catalog.pg_index i
-    join pg_catalog.pg_class c on c.oid = i.indexrelid
-    join pg_catalog.pg_am a on a.oid = c.relam
-    join pg_catalog.pg_opclass op on op.oid = i.indclass[0]
-    where c.oid = to_regclass('public.leads_contact_search_trgm_1141_idx')
-      and i.indrelid = 'public.leads'::regclass and i.indisvalid and i.indisready and i.indislive
-      and a.amname = 'gin' and op.opcname = 'gin_trgm_ops'
-      and pg_get_indexdef(c.oid, 1, false) like 'normalize_lead_contact_search(first_name, email, redemption_code)%'
-  ) then
-    raise exception 'Index GIN de recherche absent, incomplet ou invalide.';
   end if;
 end $$;
 
