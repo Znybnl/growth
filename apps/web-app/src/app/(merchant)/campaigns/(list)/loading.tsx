@@ -6,22 +6,18 @@ import styles from "@/components/merchant/campaign-list.module.css";
 export default function CampaignsLoading() {
   return (
     <div className="space-y-6">
-      <CampaignListHeader counts={<LoadingSkeleton className="h-4 w-28 motion-reduce:animate-none" />} />
+      <CampaignListHeader />
       <DataSkeletonStatus label="Chargement des jeux…">
-        <div className="grid gap-3 sm:flex sm:flex-wrap sm:items-end">
-          <div className="flex gap-2 sm:hidden">
+        <div className="grid gap-3">
+          <div className="flex gap-2 p-0.5">
             <LoadingSkeleton className="h-11 w-14" />
             <LoadingSkeleton className="h-11 w-20" />
             <LoadingSkeleton className="h-11 w-24" />
           </div>
-          <div className="min-w-0 flex-1 space-y-1">
-            <LoadingSkeleton className="h-5 w-28" />
-            <LoadingSkeleton className="h-11 w-full" />
-          </div>
-          <div className="flex items-end gap-2">
-            <div className="hidden space-y-1 sm:block">
-              <LoadingSkeleton className="h-5 w-12" />
-              <LoadingSkeleton className="h-11 w-28" />
+          <div className="okado-card flex flex-wrap items-end gap-3 p-3 sm:p-4">
+            <div className="min-w-0 flex-[1_1_12rem] space-y-1">
+              <LoadingSkeleton className="h-5 w-28" />
+              <LoadingSkeleton className="h-11 w-full" />
             </div>
             <LoadingSkeleton className="h-11 w-20" />
           </div>

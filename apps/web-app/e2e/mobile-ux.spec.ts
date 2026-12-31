@@ -110,7 +110,8 @@ test("recherche et statut se combinent, les cartes mobiles gardent les noms et m
   await page.getByRole("link", { name: "Effacer", exact: true }).click();
   await expect(table.getByRole("rowheader")).toHaveCount(10);
   await expect(page.getByRole("searchbox")).toHaveValue("");
-  await expect(page.getByLabel("Statut", { exact: true })).toHaveValue("all");
+  await expect(page.getByRole("navigation", { name: "Filtre rapide par statut" })
+    .getByRole("link", { name: /^Tous \d+$/ })).toHaveAttribute("aria-current", "page");
   await assertNoPageOverflow(page);
 });
 

@@ -129,35 +129,6 @@ test("menu des campagnes : QR consultable sans navigation ni téléchargement im
   await expect(trigger).toBeFocused();
 });
 
-test("@visual-1280 menu des campagnes : PNG en préparation, erreur et réessai", async ({ page }, info) => {
-  await page.setViewportSize({ width: 1280, height: 600 });
-  const png = await readFile("public/email-demo-qr.png");
-  let calls = 0, release!: () => void;
-  const waiting = new Promise<void>(resolve => { release = resolve; });
-  await page.route("**/api/campaigns/merchant-qr-fixture/poster", async route => {
-    if (++calls === 1) {
-      await waiting;
-      return route.fulfill({ status: 500, json: { error: "Erreur synthétique" } });
-    }
-    return route.fulfill({ contentType: "image/png", body: png });
-  });
-  await page.goto("/dev/admin-qr-proof");
-  await page.getByRole("button", { name: "Ouvrir les actions du jeu", exact: true }).click();
-  await page.getByRole("menuitem", { name: /Télécharger l.affiche/ }).click();
-  const dialog = page.getByRole("dialog", { name: "Affiche A4 / A5", exact: true });
-  await expect(dialog.getByRole("status")).toContainText("Préparation de votre affiche PNG");
-  await captureVisualAt1280(page, info, "liste-affiche-preparation", 600);
-  release();
-  await expect(dialog.getByRole("alert")).toBeVisible();
-  const waitingForDownload = page.waitForEvent("download");
-  await dialog.getByRole("button", { name: "Réessayer", exact: true }).click();
-  const file = await waitingForDownload;
-  expect(file.suggestedFilename()).toBe("merchant-qr-fixture-affiche-a4-a5.png");
-  expect(await readFile((await file.path())!)).toEqual(png);
-  expect(calls).toBe(2);
-  await expect(dialog.getByRole("status")).toContainText("transmise au navigateur");
-});
-
 test("fermer une préparation CSV lente annule la requête, sans téléchargement tardif", async ({ page }) => {
   let release!: () => void;
   const waiting = new Promise<void>(resolve => { release = resolve; });

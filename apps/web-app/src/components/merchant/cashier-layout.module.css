@@ -1,0 +1,9 @@
+@media (min-width: 1024px) and (max-height: 680px) {
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+}

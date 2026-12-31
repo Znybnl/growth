@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { Camera, Check, ChevronLeft, CircleAlert, Gift, RotateCcw, ScanLine, ShieldCheck, Stamp } from "lucide-react";
+import { Camera, Check, CircleAlert, Gift, RotateCcw, ScanLine, ShieldCheck, Stamp } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { IScannerControls } from "@zxing/browser";
-import { PageHeader } from "@/components/ui/workspace";
+import { CashierGuide, CashierHeader } from "@/components/merchant/cashier-layout";
 
 type Reward = { id: string; reward: string | null; conditions: string | null; awardedAt: string; status: "used" | "available"; usedAt: string | null };
 type Card = { program: { threshold: number; stamps: number; reward: string | null; conditions: string | null }; rewards: Reward[]; result: { status?: string; rewardCreated?: boolean; replayed?: boolean } | null; contextToken?: string };
@@ -112,13 +111,16 @@ export function LoyaltyCheckout() {
   }
 
   return <div className="w-full space-y-5 pb-10">
-    <div className="flex flex-wrap items-start justify-between gap-3"><PageHeader eyebrow="Caisse · Fidélité" title="Carte de fidélité" /><Link href="/caisse" className={secondaryButton}><ChevronLeft className="h-4 w-4" aria-hidden="true" />Retrait d’un gain de jeu</Link></div>
-    {!card ? <section className="okado-card p-5 sm:p-7" aria-labelledby="loyalty-scan-title">
+    <CashierHeader view="loyalty" />
+    {!card ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <section className="okado-card p-5 sm:p-7" aria-labelledby="loyalty-scan-title">
       <div className="flex items-start gap-4"><div className="rounded-xl bg-purple-haze p-3 text-aubergine"><ScanLine className="h-6 w-6" aria-hidden="true" /></div><div><p className="okado-label">Nouveau client</p><h2 id="loyalty-scan-title" className="okado-section-title mt-2">Scanner la carte</h2><p className="mt-2 text-sm leading-6 text-ash">Le client présente le QR code de sa carte digitale. Le scan ne déclenche aucune opération.</p></div></div>
       {camera ? <div className="mt-5 max-w-lg"><div className="overflow-hidden rounded-xl bg-carbon" data-replay-private><video ref={videoRef} className="aspect-video w-full object-cover" muted playsInline aria-label="Aperçu de la caméra" /></div><button type="button" className={`${secondaryButton} mt-3`} onClick={() => setCamera(false)}>Fermer la caméra</button></div> : <button type="button" className={`${actionButton} mt-5`} onClick={() => { setCameraError(""); setCamera(true); }} disabled={busy}><Camera className="h-4 w-4" aria-hidden="true" />Ouvrir la caméra</button>}
       {cameraError && <p role="alert" className="mt-3 text-sm text-coral-alert">{cameraError}</p>}
       <form onSubmit={submit} className="mt-6 max-w-xl border-t border-fog pt-5" data-replay-private><label htmlFor="loyalty-reader" className="text-sm font-semibold text-graphite">Ou utiliser un lecteur de code</label><p className="mt-1 text-xs text-ash">Placez le curseur ici, puis scannez avec votre lecteur USB.</p><div className="mt-3 flex flex-col gap-3 sm:flex-row"><input ref={inputRef} id="loyalty-reader" type="password" maxLength={80} value={token} onChange={event => setToken(event.target.value)} autoComplete="off" spellCheck={false} className="min-h-11 min-w-0 flex-1 rounded-[4px] border border-fog bg-white px-4 text-base outline-none focus:border-aubergine focus:ring-2 focus:ring-aubergine/20" /><button type="submit" disabled={busy} className={secondaryButton}>{busy ? "Recherche…" : "Vérifier la carte"}</button></div></form>
-    </section> : <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,1fr)]" data-replay-private>
+    </section>
+    <CashierGuide view="loyalty" />
+    </div> : <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,1fr)]" data-replay-private>
       <section className="okado-card p-5 sm:p-7" aria-labelledby="loyalty-progress-title"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="okado-label">Carte reconnue</p><h2 id="loyalty-progress-title" className="okado-section-title mt-2">Progression fidélité</h2></div><span className="inline-flex items-center gap-1 rounded-full bg-[#edf9f1] px-3 py-1 text-xs font-semibold text-[#126b40]"><ShieldCheck className="h-4 w-4" aria-hidden="true" />Carte vérifiée</span></div>
         <p className="mt-6 text-3xl font-bold text-carbon">{card.program.stamps} <span className="text-xl font-medium text-ash">/ {card.program.threshold} tampons</span></p><div className="mt-3 flex flex-wrap gap-2" aria-hidden="true">{Array.from({ length: card.program.threshold }, (_, i) => <span key={i} className={`h-6 w-6 rounded-full border-2 ${i < card.program.stamps ? "border-aubergine bg-aubergine" : "border-lavender-mist bg-white"}`} />)}</div>
         <div className="mt-5 rounded-xl bg-soft-white p-4"><p className="text-xs font-semibold uppercase tracking-wide text-ash">Récompense du programme</p><p className="mt-2 font-semibold text-carbon [overflow-wrap:anywhere]">{card.program.reward || "Récompense fidélité"}</p>{card.program.conditions && <p className="mt-1 whitespace-pre-line text-sm text-ash [overflow-wrap:anywhere]">{card.program.conditions}</p>}</div>

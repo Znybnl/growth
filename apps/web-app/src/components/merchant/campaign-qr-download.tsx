@@ -1,30 +1,33 @@
 "use client";
 
 import { Download, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { DownloadFeedbackDialog, downloadBlob, fetchDownload, useDownloadTask } from "@/components/merchant/download-feedback";
 
-function useCampaignQr(campaignId: string, admin: boolean) {
+const previewMessage = "Vous pouvez enregistrer l’image avec un clic droit.";
+
+function useCampaignQr(campaignId: string, admin: boolean, open = true) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageReady, setImageReady] = useState(false);
   const [imageError, setImageError] = useState(false);
   const task = useDownloadTask();
   const endpoint = `/api/${admin ? "admin/" : ""}campaigns/${encodeURIComponent(campaignId)}/qr`;
   const load = () => void task.start(async (signal) => {
+    setImageUrl(null);
     setImageReady(false);
     setImageError(false);
     const blob = await fetchDownload(`${endpoint}?inline=1`, signal, "image/svg+xml");
     const nextUrl = URL.createObjectURL(blob);
     if (signal.aborted) { URL.revokeObjectURL(nextUrl); return ""; }
     setImageUrl(nextUrl);
-    return "Scannez ce QR code ou enregistrez son image avec un clic droit.";
+    return previewMessage;
   }, "Préparation de votre QR code…", { fileKind: "qr", operation: "preview" });
-  // Read-only request; the actual download remains an explicit action.
+  const loadIfNeeded = useEffectEvent(() => {
+    if (!imageReady) load();
+  });
   useEffect(() => {
-    load();
-    // This dialog is mounted for one campaign only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (open) loadIfNeeded();
+  }, [open]);
   useEffect(() => () => { if (imageUrl) URL.revokeObjectURL(imageUrl); }, [imageUrl]);
   const download = () => void task.start(async (signal) => {
     const blob = await fetchDownload(endpoint, signal, "image/svg+xml");
@@ -63,11 +66,12 @@ export function CampaignQrPanel({ campaignId, admin = false }: { campaignId: str
   </>;
 }
 
-export function CampaignQrDownloadDialog({ campaignId, isActive, admin = false, onClose }: {
-  campaignId: string; isActive?: boolean; admin?: boolean; onClose: () => void;
+export function CampaignQrDownloadDialog({ campaignId, isActive, admin = false, open = true, onClose }: {
+  campaignId: string; isActive?: boolean; admin?: boolean; open?: boolean; onClose: () => void;
 }) {
-  const qr = useCampaignQr(campaignId, admin);
-  return <DownloadFeedbackDialog compact state={qr.task.state} title="QR code de diffusion" onClose={() => { qr.task.close(); onClose(); }} onRetry={qr.imageReady ? qr.download : qr.load}>
+  const qr = useCampaignQr(campaignId, admin, open);
+  const state = qr.task.state ?? (qr.imageReady ? { status: "success" as const, message: previewMessage } : null);
+  return <DownloadFeedbackDialog compact state={open ? state : null} title="QR code de diffusion" onClose={() => { qr.task.close(); onClose(); }} onRetry={qr.imageReady ? qr.download : qr.load}>
     {isActive === false ? <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Brouillon : ne diffusez ce QR code qu’après la publication du jeu.</p> : null}
     <CampaignQrImageAndDownload qr={qr} />
   </DownloadFeedbackDialog>;

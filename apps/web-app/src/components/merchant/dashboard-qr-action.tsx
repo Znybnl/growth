@@ -12,12 +12,12 @@ export function DashboardQrAction({ campaignId }: { campaignId: string }) {
     <>
       <button
         type="button"
-        className="okado-filled-action w-full justify-center gap-2 px-4 sm:w-auto"
+        className="okado-filled-action gap-2 px-4"
         onClick={() => setOpen(true)}
       >
         <QrCode className="size-4" aria-hidden="true" />Afficher mon QR code
       </button>
-      {open ? <CampaignQrDownloadDialog campaignId={campaignId} isActive onClose={() => setOpen(false)} /> : null}
+      <CampaignQrDownloadDialog campaignId={campaignId} isActive open={open} onClose={() => setOpen(false)} />
     </>
   );
 }
