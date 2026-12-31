@@ -144,6 +144,14 @@ test("revision conflict reloads Stripe and administrative sync only reads Stripe
   assert.equal(s.writes,1);
 });
 
+test("guarded reconciliation does not write again after another sync wins",async()=>{
+  s.conflictOnce=true;
+  await assert.rejects(syncStripeMerchant("m",{subscriptionId:"sub",version:0}), /sync_conflict/);
+  assert.equal(s.merchant.stripe_sync_version,1);
+  assert.equal(s.billing.stripe_sync_version,0);
+  assert.equal(s.writes,0);
+});
+
 test("scheduled cancellation, cancellation and resumption preserve current Stripe state",async()=>{
   for (const [i,status] of ["trialing","active","past_due","active","canceled"].entries()) {
     s.status=status; s.cancelAtPeriodEnd=i===3; s.cancelAt=i===3?1900000000:null;

@@ -27,7 +27,12 @@ export function stripeLiveMode() {
 const iso = (n: number | null | undefined) => typeof n === "number" ? new Date(n * 1000).toISOString() : null;
 
 // Read the revision before fetching Stripe. A competing writer forces a fresh read of Stripe.
-export async function syncStripeSubscription(subscriptionId: string, expectedMerchantId?: string, expectedCustomerId?: string) {
+export async function syncStripeSubscription(
+  subscriptionId: string,
+  expectedMerchantId?: string,
+  expectedCustomerId?: string,
+  expectedMerchantVersion?: number,
+) {
   const db = getSupabaseAdmin();
   const stripe = getStripeClient();
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -38,15 +43,17 @@ export async function syncStripeSubscription(subscriptionId: string, expectedMer
     const { data: merchant, error } = await db.from("merchants")
       .select("id,billing_user_id,stripe_customer_id,stripe_subscription_id,stripe_subscription_status,stripe_sync_version")
       .eq("stripe_customer_id", customerId).maybeSingle();
-    if (error) throw new Error("storage_unavailable");
+    if (error) throw new Error("storage_unavailable", { cause: error });
     if (!merchant || (expectedMerchantId && merchant.id !== expectedMerchantId) ||
       (initial.metadata?.merchantId && initial.metadata.merchantId !== merchant.id) ||
       (merchant.stripe_subscription_id && merchant.stripe_subscription_id !== subscriptionId &&
         (!["canceled", "incomplete_expired"].includes(merchant.stripe_subscription_status ?? "") || ["canceled", "incomplete_expired"].includes(initial.status)))) throw new StripeAssociationError();
     if (!merchant.billing_user_id) throw new StripeAssociationError();
+    const version = Number(merchant.stripe_sync_version);
+    if (expectedMerchantVersion !== undefined && version !== expectedMerchantVersion) throw new Error("sync_conflict");
     const {data: billing, error: billingError} = await db.from("merchant_user_billing")
       .select("user_id,trial_start_date,trial_end_date,stripe_sync_version").eq("user_id",merchant.billing_user_id).maybeSingle();
-    if (billingError) throw new Error("storage_unavailable");
+    if (billingError) throw new Error("storage_unavailable", { cause: billingError });
     if (!billing) throw new StripeAssociationError();
     const sub = await stripe.subscriptions.retrieve(subscriptionId, { expand: ["latest_invoice", "customer"] });
     if (stripeId(sub.customer) !== customerId || sub.livemode !== stripeLiveMode() ||
@@ -74,7 +81,6 @@ export async function syncStripeSubscription(subscriptionId: string, expectedMer
     const ends = items.map(i => i.current_period_end).filter(Number.isFinite);
     const paymentMethod = Boolean(sub.default_payment_method || sub.default_source ||
       customer?.invoice_settings?.default_payment_method || customer?.default_source);
-    const version = Number(merchant.stripe_sync_version);
     const independentTrial = !sub.trial_end && billing.trial_end_date && Date.parse(billing.trial_end_date) > Date.now();
     const fields = {
       stripe_subscription_id: sub.id, stripe_subscription_status: sub.status,
@@ -96,16 +102,17 @@ export async function syncStripeSubscription(subscriptionId: string, expectedMer
       p_end:iso(sub.trial_end) ?? (independentTrial ? billing.trial_end_date : null),
       p_period:ends.length ? iso(Math.min(...ends)) : null,p_fields:fields,
     });
-    if (writeError) throw new Error("storage_unavailable");
+    if (writeError) throw new Error("storage_unavailable", { cause: writeError });
     if (updated) return { merchantId: String(merchant.id), subscription: sub };
   }
   throw new Error("sync_conflict");
 }
 
-export async function syncStripeMerchant(merchantId: string) {
+export async function syncStripeMerchant(merchantId: string, expected?: { subscriptionId: string; version: number }) {
   const { data, error } = await getSupabaseAdmin().from("merchants")
     .select("id,stripe_customer_id,stripe_subscription_id").eq("id", merchantId).maybeSingle();
-  if (error) throw new Error("storage_unavailable");
+  if (error) throw new Error("storage_unavailable", { cause: error });
   if (!data?.stripe_customer_id || !data.stripe_subscription_id) throw new StripeAssociationError();
-  return syncStripeSubscription(data.stripe_subscription_id, merchantId);
+  if (expected && data.stripe_subscription_id !== expected.subscriptionId) throw new StripeAssociationError();
+  return syncStripeSubscription(data.stripe_subscription_id, merchantId, undefined, expected?.version);
 }
