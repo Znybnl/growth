@@ -4,7 +4,7 @@ import { contactsSiteEnabled, isContactsHistoryPilot, isContactsPilot } from "@/
 import type { CustomerScopeProof } from "@/lib/customer-scope-evidence-server";
 import { resolveContactsContext } from "@/lib/customer-scope-server";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { createContactsRecoveryRpc, readContactsPilotHistory } from "@/lib/contacts-recovery-rpc";
+import { createContactsRecoveryRpc, readContactsPilotHistory, type ContactsRecoveryRpcName } from "@/lib/contacts-recovery-rpc";
 import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 import { getVerifiedTeamMerchantUserId } from "@/lib/team-identity-server";
 import { assertMerchantBillingAccess } from "@/lib/billing";
@@ -76,7 +76,7 @@ export async function readHistoricalContacts(query: HistoryQuery, options: Conta
 
   let pilotHistory = false;
   const queryDatabase = pilotScope
-    ? async (_name: string, values: Record<string, unknown>) => {
+    ? async (_name: ContactsRecoveryRpcName, values: Record<string, unknown>) => {
       if (isContactsHistoryPilot() && source !== "import") {
         const history = await readContactsPilotHistory(query.anchor ? "detail" : "loyalty_projection", pilotScope.scopeId, values);
         if (history) {

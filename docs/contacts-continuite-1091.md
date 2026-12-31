@@ -36,7 +36,16 @@ Sur des données autorisées, prévoir environ dix minutes avec le compte propri
 5. Vérifier un contact manuel et une carte Fidélité déjà autorisée, puis les deux exports Contacts et l’export historique de Résultats.
 6. Dans une seconde session authentifiée d’un autre commerce, vérifier le refus de la liste et du lien privé d’une fiche Boutique Démo.
 
-Le benchmark existant sur PostgreSQL mesure 326,1 ms à 100 000 faits et 1 046,8 ms à 300 000 pour la liste avec le journal. Le dernier essai direct à 300 000 passe de l’insertion à la lecture en 2,08 s. Ces durées excluent HTTP, l’authentification et l’attente du réveil. Le Quality Gate prévoit aussi les volumes de 1 000 et 10 000. La vérification exhaustive demeure nécessaire jusqu’à la démonstration d’un contrôle incrémental équivalent. [Mesures et protocole](releases/contacts-b2-recovery-1098-1100.md)
+Le [Quality Gate du premier candidat](https://github.com/Znybnl/growth/actions/runs/53049563941/job/164268325100) a mesuré les durées suivantes en millisecondes sur PostgreSQL avec le journal et une preuve synthétique.
+
+| Faits | Liste, médiane | Recherche, médiane | Fiche, médiane | Insertion, traitement direct et lecture |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 000 | 10,5 | 9,6 | 7,6 | 17,6 |
+| 10 000 | 24,9 | 26,2 | 7,9 | 41,3 |
+| 100 000 | 188,3 | 205,1 | 8,2 | 287 |
+| 300 000 | 616 | 606 | 8,5 | 818,9 |
+
+Ces durées excluent HTTP, l’authentification et l’attente du réveil. La liste et la recherche dépassent encore 500 ms à 300 000 faits. La vérification exhaustive demeure nécessaire jusqu’à la démonstration d’un contrôle incrémental équivalent. Les chronométrages précédents sont conservés dans le [dossier B2 et C](releases/contacts-b2-recovery-1098-1100.md).
 
 ## Contexte du premier lecteur synthétique
 

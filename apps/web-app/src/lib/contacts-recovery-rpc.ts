@@ -11,6 +11,8 @@ const operations = {
   contacts_projection_recover_1091: "recover",
 } as const;
 
+export type ContactsRecoveryRpcName = keyof typeof operations;
+
 export async function readContactsPilotHistory(operation: "loyalty_projection" | "detail", scope: string, args: Record<string, unknown>) {
   try {
     const proof = await readCrmSourceRecoveryLease();
@@ -26,7 +28,7 @@ export async function readContactsPilotHistory(operation: "loyalty_projection" |
 
 export async function createContactsRecoveryRpc() {
   const proof = await readCrmSourceRecoveryLease();
-  return async (name: keyof typeof operations, args: Record<string, unknown>) => {
+  return async (name: ContactsRecoveryRpcName, args: Record<string, unknown>) => {
     const supabase = getSupabaseAdmin();
     if (proof && Date.parse(proof.expiresAt) > Date.now()) {
       try {
