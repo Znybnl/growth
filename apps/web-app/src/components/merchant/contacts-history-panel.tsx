@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { CircleCheck, Gamepad2, Mail, ShieldCheck, Stamp, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,14 +10,18 @@ import { historyFilters, type HistoryDisplayEvent, type HistoryFilter } from "@/
 
 type Timeline = { history: HistoryDisplayEvent[]; total: number; partial: boolean };
 type Choice = { event: HistoryFilter; page: number };
-const detailAccess = createContext<() => void>(() => undefined);
+const detailAccess = createContext<(reason: "revoked" | "changed") => void>(() => undefined);
 
-export function ContactDetailGuard({ children }: { children: ReactNode }) {
-  const [unavailable, setUnavailable] = useState(false);
-  return unavailable ? <SectionCard role="alert" className="space-y-3">
-    <p>Cette fiche n’est plus accessible.</p>
-    <Button asChild size="sm"><Link href="/contacts" prefetch={false}>Retour aux contacts</Link></Button>
-  </SectionCard> : <detailAccess.Provider value={() => setUnavailable(true)}>{children}</detailAccess.Provider>;
+export function ContactDetailGuard({ children, returnHref }: { children: ReactNode; returnHref: string }) {
+  const router = useRouter();
+  const [reason, setReason] = useState<"revoked" | "changed" | null>(null);
+  return reason ? <SectionCard role="alert" className="space-y-3">
+    <p>{reason === "revoked" ? "Cette fiche n’est plus accessible." : "Les informations accessibles ont changé."}</p>
+    <div className="flex flex-wrap gap-2">
+      {reason === "changed" && <Button size="sm" onClick={() => router.refresh()}>Actualiser la fiche</Button>}
+      <Button asChild size="sm" variant="secondary"><Link href={returnHref} prefetch={false}>Retour aux contacts</Link></Button>
+    </div>
+  </SectionCard> : <detailAccess.Provider value={setReason}>{children}</detailAccess.Provider>;
 }
 
 const date=(value:string|null,withTime=false)=>value?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",...(withTime?{timeStyle:"short" as const}:{}),timeZone:"Europe/Paris"}).format(new Date(value)):"—";
@@ -44,16 +49,16 @@ function result(event:HistoryDisplayEvent) {
   if(event.kind==="loyalty_reward" || event.kind==="loyalty_redemption") return <>Récompense : {event.prizeLabel}</>;
   return <>Gain : {event.prizeLabel}{event.status==="redeemed"?` · retiré${event.redeemedAt?` le ${date(event.redeemedAt)}`:""}`:event.status==="claimed"?" · à retirer":""}</>;
 }
-export function ContactsHistoryPanel({ history, total, partial, independentOnly, filters, event, page, perPage, hrefs, previous, next, endpoint }: Timeline & {
+export function ContactsHistoryPanel({ history, total, partial, independentOnly, filters, event, page, perPage, hrefs, previous, next, endpoint, version }: Timeline & {
   independentOnly: boolean; filters: boolean; event: HistoryFilter; page: number; perPage: number;
-  hrefs: Record<HistoryFilter,string>; previous: string; next: string; endpoint?: string;
+  hrefs: Record<HistoryFilter,string>; previous: string; next: string; endpoint?: string; version?: string;
 }) {
   const [choice, setChoice] = useState<Choice>({ event, page });
   const [timeline, setTimeline] = useState<Timeline>({ history, total, partial });
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const inflight = useRef<AbortController | null>(null);
-  const revoke = useContext(detailAccess);
+  const conceal = useContext(detailAccess);
 
   useEffect(() => () => inflight.current?.abort(), []);
 
@@ -73,8 +78,9 @@ export function ContactsHistoryPanel({ history, total, partial, independentOnly,
         referrerPolicy: "no-referrer",
       });
       if (inflight.current !== controller || controller.signal.aborted) return;
-      if ([401, 403, 404].includes(response.status)) { revoke(); return; }
+      if ([401, 403, 404].includes(response.status)) { conceal("revoked"); return; }
       if (!response.ok) throw new Error("Unavailable");
+      if (response.headers.get("ETag") !== version) { conceal("changed"); return; }
       const data = await response.json() as Timeline;
       if (inflight.current !== controller || controller.signal.aborted) return;
       setTimeline(data);

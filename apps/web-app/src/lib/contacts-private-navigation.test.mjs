@@ -57,7 +57,15 @@ test('search POST and opaque anchors keep contact data out of navigation URLs',a
   env.OKADO_CONTACTS_PILOT_LOCATION_ID='other-site';
   assert.equal((await route.POST(request('https://app.example.test','application/json'))).status,404);
   assert.equal(options.length,2);
-  user='other-user'; assert.equal(await server.readContactsSearch(),null); assert.equal(await server.readContactsAnchor(id),null);
+  const snapshot={rows:[{email:'person@example.test',loyaltyPrograms:[[{stamps:4}]]}],loyaltyAvailable:true};
+  const version=await server.makeContactsDetailVersion(snapshot,await auth.getAuthenticatedSession());
+  assert.equal(await server.makeContactsDetailVersion(snapshot,await auth.getAuthenticatedSession()),version);
+  assert.doesNotMatch(version,/person@example/);
+  assert.notEqual(await server.makeContactsDetailVersion({...snapshot,loyaltyAvailable:false},await auth.getAuthenticatedSession()),version);
+  assert.notEqual(await server.makeContactsDetailVersion({...snapshot,rows:[{email:'revised@example.test'}]},await auth.getAuthenticatedSession()),version);
+  user='other-user';
+  assert.notEqual(await server.makeContactsDetailVersion(snapshot,await auth.getAuthenticatedSession()),version);
+  assert.equal(await server.readContactsSearch(),null); assert.equal(await server.readContactsAnchor(id),null);
 });
 
 test('rendered Contacts links and form action do not contain the search or a source identifier',()=>{

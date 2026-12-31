@@ -2,7 +2,7 @@ import { getAuthenticatedMerchantRequest } from "@/lib/auth";
 import { readContactCard, readContactDetail } from "@/lib/contacts-detail-server";
 import { contactsHistoryPresentation, readHistoryFilter } from "@/lib/contacts-history-filters";
 import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
-import { readContactsAnchor } from "@/lib/contacts-private-state-server";
+import { makeContactsDetailVersion, readContactsAnchor } from "@/lib/contacts-private-state-server";
 
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
@@ -32,7 +32,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     // The table needs the authorized event details, not the underlying row
     // identifiers, email addresses, or anchors of the related facts.
     const history = visible ? contactsHistoryPresentation(data.history) : [];
-    return Response.json({ history, total: visible ? data.historyTotal : 0, partial: Boolean(data.partial) }, { headers });
+    const version = await makeContactsDetailVersion(data, viewer.session);
+    return Response.json({ history, total: visible ? data.historyTotal : 0, partial: Boolean(data.partial) },
+      { headers: { ...headers, ETag: version } });
   } catch {
     return refuse(503);
   }

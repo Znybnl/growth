@@ -147,10 +147,12 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
   'next/navigation':{notFound:()=>{throw new Error('NOT_FOUND');}},
   '@/lib/loyalty-repository':repo,'@/lib/loyalty-scope-server':resolver,
  },env);
+ const shellSession={user:{id:'u',email:'synthetic@example.test'},merchant:{id:'a',onboardingCompleted:true},activeLocationId:'a',switchableLocations:[]};
  const layout=load('../app/(merchant)/layout.tsx',{
   'next/navigation':{redirect:()=>{throw new Error('REDIRECT');}},
-  '@/lib/auth':{requireAuthenticatedSession:async()=>({user:{id:'u',email:'synthetic@example.test'},merchant:{id:'a',onboardingCompleted:true},activeLocationId:'a',switchableLocations:[]})},
-  '@/lib/customer-scope-server':{resolveContactsContext:async()=>null},
+  '@/lib/auth':{requireAuthenticatedSession:async()=>shellSession,
+    getAuthenticatedMerchantRequest:async()=>({session:shellSession,user:{app_metadata:{merchant_user_id:'u'}}})},
+  '@/lib/customer-scope-server':{getContactsAccess:async()=>null},
   '@/lib/loyalty-scope-server':resolver,
   '@/lib/merchant-alerts-repository':{getMerchantOperationalAlerts:async()=>null},
   '@/lib/admin':{isSaasAdminEmail:()=>false},

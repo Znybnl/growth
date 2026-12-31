@@ -22,7 +22,7 @@ export async function GET(request: Request, { params }: { params: Promise<{id:st
     return Response.json({
       history: visible ? contactsHistoryPresentation(data.history) : [],
       total: visible ? data.historyTotal : 0, partial: Boolean(data.partial),
-    }, {headers});
+    }, {headers:{...headers,ETag:'"synthetic-fixture"'}});
   } catch {
     return new Response(null, {status:503,headers});
   }

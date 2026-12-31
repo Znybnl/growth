@@ -9,7 +9,7 @@ import { contactsHistoryPresentation, historyFilters,type HistoryFilter } from "
 import { ContactSourceTags, contactPreferences } from "./contacts-display";
 
 const date=(value:string|null,withTime=false)=>value?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",...(withTime?{timeStyle:"short" as const}:{}),timeZone:"Europe/Paris"}).format(new Date(value)):"—";
-export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contacts",canUseCheckout=false,loyalty=null,returnParams="",returnRow,editor,saved=false,event="all",liveHistory=false}:{data:HistoryResult;id:string;page:number;perPage?:number;basePath?:string;canUseCheckout?:boolean;loyalty?:ContactsLoyaltySummary|null;returnParams?:string;returnRow?:string;editor?:ReactNode;saved?:boolean;event?:HistoryFilter;liveHistory?:boolean}) {
+export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contacts",canUseCheckout=false,loyalty=null,returnParams="",returnRow,editor,saved=false,event="all",historyVersion}:{data:HistoryResult;id:string;page:number;perPage?:number;basePath?:string;canUseCheckout?:boolean;loyalty?:ContactsLoyaltySummary|null;returnParams?:string;returnRow?:string;editor?:ReactNode;saved?:boolean;event?:HistoryFilter;historyVersion?:string}) {
   const row=data.rows[0];
   const detailReturn=new URLSearchParams(returnParams);
   if (detailReturn.has("page")) { detailReturn.set("back_page",detailReturn.get("page")!); detailReturn.delete("page"); }
@@ -23,8 +23,9 @@ export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contac
   if (!row) return null;
   const historyLinks = Object.fromEntries((Object.keys(historyFilters) as HistoryFilter[]).map(filter => [filter, detailHref(1, filter)])) as Record<HistoryFilter, string>;
   const cards=row.loyaltyPrograms ?? (loyalty ? [loyalty.programs] : []);
-  return <ContactDetailGuard key={id}><div className="space-y-5 ph-no-capture" data-replay-private>
-    <ContactsReturnLink href={basePath + (returnParams ? "?" + returnParams : "") + (returnRow ? "#contact-" + returnRow : "")} />
+  const returnHref = basePath + (returnParams ? "?" + returnParams : "") + (returnRow ? "#contact-" + returnRow : "");
+  return <ContactDetailGuard key={id + (historyVersion ?? "")} returnHref={returnHref}><div className="space-y-5 ph-no-capture" data-replay-private>
+    <ContactsReturnLink href={returnHref} />
     <PageHeader title={<span className="break-all">{row.firstName || row.email || "Fiche contact"}</span>} description={row.firstName ? <span className="break-all">{row.email ?? "Adresse non renseignée"}</span> : undefined} descriptionOnMobile
       actions={editor ?? <span className="text-sm text-ash">Lecture seule</span>} />
     <ContactSourceTags sources={row.sourceTypes} />
@@ -63,6 +64,6 @@ export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contac
       total={data.historyTotal} partial={Boolean(data.partial)} independentOnly={Boolean(data.independentOnly)}
       filters={Boolean(data.detailFilters)} event={event} page={page} perPage={perPage}
       hrefs={historyLinks} previous={detailHref(page - 1)} next={detailHref(page + 1)}
-      endpoint={liveHistory ? basePath + "/" + encodeURIComponent(id) + "/history" : undefined} />
+      endpoint={historyVersion ? basePath + "/" + encodeURIComponent(id) + "/history" : undefined} version={historyVersion} />
   </div></ContactDetailGuard>;
 }

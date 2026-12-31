@@ -49,7 +49,8 @@ test('l’API d’historique vérifie l’accès et ne renvoie que les champs d�
   const deps={
     '@/lib/auth':{getAuthenticatedMerchantRequest:async()=>({session:{activeLocationId:state.site},user:{}})},
     '@/lib/contacts-pilot-server':{contactsSiteEnabled:site=>site==='a',isContactsPilot:()=>state.pilot},
-    '@/lib/contacts-private-state-server':{readContactsAnchor:async id=>id==='p1_scoped'?state.anchor:null},
+    '@/lib/contacts-private-state-server':{readContactsAnchor:async id=>id==='p1_scoped'?state.anchor:null,
+      makeContactsDetailVersion:async()=> '"test-revision"'},
     '@/lib/contacts-history-filters':filters,
     '@/lib/contacts-detail-server':{
       readContactDetail:async(_viewer,query)=>{
@@ -73,6 +74,7 @@ test('l’API d’historique vérifie l’accès et ne renvoie que les champs d�
   assert.equal(ok.status,200);
   assert.equal(ok.headers.get('cache-control'),'private, no-store');
   assert.equal(ok.headers.get('referrer-policy'),'no-referrer');
+  assert.equal(ok.headers.get('etag'),'"test-revision"');
   const response=await ok.json();
   assert.equal(response.total,27);
   assert.equal(response.partial,true);

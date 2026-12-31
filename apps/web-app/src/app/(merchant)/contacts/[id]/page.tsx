@@ -5,7 +5,7 @@ import { listContacts } from "@/lib/contacts-repository";
 import { readContactCard, readContactDetail } from "@/lib/contacts-detail-server";
 import { ContactsUnifiedDetail } from "@/components/merchant/contacts-unified-detail";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
-import { readContactsAnchor } from "@/lib/contacts-private-state-server";
+import { makeContactsDetailVersion, readContactsAnchor } from "@/lib/contacts-private-state-server";
 import { parseContactsQuery } from "@/lib/contacts-query.mjs";
 import { readContactsLoyaltySummary } from "@/lib/contacts-loyalty-summary-server";
 import { mergeContactsLoyaltyHistory } from "@/lib/contacts-loyalty-history";
@@ -51,7 +51,7 @@ async function renderContactDetail({ params, searchParams }: DetailProps) {
       if (!card) notFound();
       const matching=event==="all" || event==="loyalty";
       const cardData={...card,detailFilters:true,...(pilot && {independentOnly:true}),...(!matching && {history:[],historyTotal:0})};
-      return <ContactsUnifiedDetail data={cardData} id={id} page={page} perPage={perPage} event={event} liveHistory
+      return <ContactsUnifiedDetail data={cardData} id={id} page={page} perPage={perPage} event={event} historyVersion={await makeContactsDetailVersion(cardData, viewer.session)}
         canUseCheckout={!pilot && process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true"} returnParams={returnParams} returnRow={returnRow} />;
     }
     let data;
@@ -93,7 +93,8 @@ async function renderContactDetail({ params, searchParams }: DetailProps) {
     const action=editor ? <ContactEditor action="/contacts/create" basePath="/contacts" target={editor} returnParams={returnToList.toString()} />
       : addManual ? <><span className="text-sm text-ash">Lecture seule</span><ContactEditor action="/contacts/create" basePath="/contacts"
         prefillEmail={data.rows[0].email??undefined} returnParams={returnToList.toString()} /></> : undefined;
-    return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} loyalty={loyalty} returnParams={returnParams} liveHistory={data.detailFilters}
+    return <ContactsUnifiedDetail data={data} id={id} page={page} perPage={perPage} canUseCheckout={canUseCheckout} loyalty={loyalty} returnParams={returnParams}
+      historyVersion={data.detailFilters ? await makeContactsDetailVersion(data, viewer.session) : undefined}
       returnRow={returnRow} event={event} saved={rawParams.saved === "1"} editor={action} />;
   }
   if (pilot || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();

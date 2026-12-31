@@ -97,6 +97,15 @@ test("@visual-1280 Contacts B3 : recherche privée, filtres et historique réact
     expect(urls.every(url => !/Camille(?:%20|\+| )Martin|aucun%20contact|[?&]q=/.test(url))).toBe(true);
 
     await camille.click();
+    await page.route("**/history?*", async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, headers: { ...response.headers(), etag: '"changed-fixture"' } });
+    }, {times:1});
+    await tabs.getByRole("button",{name:"Contact",exact:true}).click();
+    await expect(page.getByRole("alert").filter({hasText:"Les informations accessibles ont changé"})).toBeVisible();
+    await expect(page.getByRole("progressbar",{name:"Progression du cycle"})).toHaveCount(0);
+    await page.getByRole("link",{name:/Retour aux contacts/}).click();
+    await camille.click();
     await page.route("**/history?*", route => route.fulfill({status:404}), {times:1});
     await tabs.getByRole("button",{name:"Contact",exact:true}).click();
     await expect(page.getByRole("alert").filter({hasText:"Cette fiche n’est plus accessible"})).toBeVisible();

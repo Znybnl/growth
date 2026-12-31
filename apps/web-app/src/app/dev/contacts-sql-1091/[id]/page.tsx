@@ -28,7 +28,7 @@ export default async function Page({params,searchParams}:{params:Promise<{id:str
     const matching=event==="all" || event==="loyalty";
     const cardData={...card.data,detailFilters:true,...(!matching && {history:[],historyTotal:0})};
     return <SyntheticShell><ContactsUnifiedDetail data={cardData} id={id} page={Number(page)} basePath={basePath}
-      returnParams={back.toString()} returnRow={returnRow} event={event} liveHistory={raw.live==="1"} /></SyntheticShell>;
+      returnParams={back.toString()} returnRow={returnRow} event={event} historyVersion={raw.live === "1" ? '"synthetic-fixture"' : undefined} /></SyntheticShell>;
   }
   const data=await demo.read({q:"",page:Number(page),perPage:25,anchor,event});if(!data.rows[0]) notFound();
   const manualSources=data.manualAnchors??[];
@@ -46,6 +46,6 @@ export default async function Page({params,searchParams}:{params:Promise<{id:str
         prefillEmail={data.rows[0].email??undefined} returnParams={returnToList.toString()} />
     </> : undefined;
   return <SyntheticShell><ContactsUnifiedDetail data={data} id={id} page={Number(page)} basePath={basePath}
-    returnParams={back.toString()} returnRow={returnRow} event={event} saved={raw.saved==="1"} editor={action} liveHistory={raw.live==="1"} />
+    returnParams={back.toString()} returnRow={returnRow} event={event} saved={raw.saved==="1"} editor={action} historyVersion={raw.live === "1" ? '"synthetic-fixture"' : undefined} />
   </SyntheticShell>;
 }

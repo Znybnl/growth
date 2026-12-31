@@ -1,4 +1,6 @@
 import "server-only";
+import { createHmac } from "node:crypto";
+import type { HistoryResult } from "@/lib/contacts-history-server";
 import { cookies } from "next/headers";
 import { getAuthenticatedSession, type AuthenticatedMerchantRequest } from "@/lib/auth";
 import { openContactsPrivateState, sealContactsPrivateState } from "@/lib/contacts-private-state-1091.mjs";
@@ -14,6 +16,20 @@ async function privateContext(sessionFromRequest?: AuthenticatedMerchantRequest[
   if (!userId || !workspaceId || !locationId || !root || Buffer.byteLength(root,'utf8') < 32) return null;
   return {secret:Buffer.from(root,'utf8'),context:{userId,workspaceId,locationId}};
 }
+// This private response validator only detects changes to information already
+// authorized and displayed. It carries no source identifier or access proof.
+export async function makeContactsDetailVersion(
+  data: Pick<HistoryResult, "rows" | "loyaltyAvailable" | "partial">,
+  session: AuthenticatedMerchantRequest["session"],
+) {
+  const state = await privateContext(session);
+  if (!state) throw new Error("Contacts indisponibles");
+  const version = createHmac("sha256", state.secret).update(JSON.stringify([
+    "okado-contacts-detail-v1", state.context, data.rows, Boolean(data.loyaltyAvailable), Boolean(data.partial),
+  ])).digest("base64url");
+  return `"${version}"`;
+}
+
 export async function makeContactsAnchors(values:string[], session?: AuthenticatedMerchantRequest["session"]) {
   const state=await privateContext(session);
   if (!state) throw new Error('Contacts indisponibles');
