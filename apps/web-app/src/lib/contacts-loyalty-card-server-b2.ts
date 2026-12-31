@@ -18,5 +18,6 @@ export async function readAuthorizedLoyaltyCard(anchor: string, context: Loyalty
   const {data,error} = isContactsPilot()
     ? await db.rpc("contacts_pilot_1098", {p_operation:"card",p_scope:context.scopeId,p_args:args})
     : await db.rpc("contacts_loyalty_card_b2", {...args,p_scope:context.scopeId});
-  return error ? null : parseLoyaltyDetail(data,anchor);
+  if (error) throw new Error("Historique Fidélité temporairement indisponible.");
+  return parseLoyaltyDetail(data,anchor);
 }

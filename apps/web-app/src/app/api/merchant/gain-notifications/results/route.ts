@@ -1,3 +1,4 @@
+import { CLEAR_CONTACTS_SEARCH_COOKIE, CONTACTS_SEARCH_COOKIE } from "@/lib/contacts-search-cookie";
 import { NextResponse } from "next/server";
 import { getAuthenticatedSession } from "@/lib/auth";
 // An explicit e-mail link selects only an establishment already authorized for
@@ -14,5 +15,6 @@ export async function GET(request: Request) {
   response.cookies.set("okado_active_location", location, {
     httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/",
   });
+  response.cookies.set(CONTACTS_SEARCH_COOKIE, "", CLEAR_CONTACTS_SEARCH_COOKIE);
   return response;
 }

@@ -12,7 +12,7 @@ export const OPERATIONAL_STAGES = ["auth.validate", "auth.context", "auth.worksp
   "data.overview", "data.activity", "data.prizes", "data.recent-contacts", "data.results",
   "data.account-pins", "data.account-affiliate", "data.account-billing", "data.alerts", "page.home", "page.campaigns", "page.results", "page.account",
   "contacts.access", "contacts.read", "contacts.loyalty-access", "contacts.rpc",
-  "page.contacts", "page.contact-detail"] as const;
+  "page.contacts", "page.contact-detail", "contacts.filter-response", "contacts.history-response"] as const;
 const outcomes = new Set(["success", "redirect", "client_error", "server_error", "unknown", "interrupted"]);
 
 export function operationalDeployment() {

@@ -3,7 +3,7 @@ import { emitOperationalRecord } from "@/lib/operational-telemetry";
 export type PerformanceStage =
   | "auth.validate" | "auth.context" | "auth.workspace"
   | "contacts.access" | "contacts.read" | "contacts.loyalty-access" | "contacts.rpc"
-  | "page.contacts" | "page.contact-detail"
+  | "page.contacts" | "page.contact-detail" | "contacts.filter-response" | "contacts.history-response"
   | "data.overview" | "data.activity" | "data.prizes"
   | "data.recent-contacts" | "data.results" | "data.account-pins" | "data.account-affiliate" | "data.account-billing"
   | "data.alerts" | "page.home" | "page.campaigns" | "page.results" | "page.account";

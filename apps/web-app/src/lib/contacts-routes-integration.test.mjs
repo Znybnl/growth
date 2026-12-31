@@ -68,7 +68,25 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
     const scopePolicy = load('./customer-scope-context.ts',{'@/lib/customer-scope-policy':policy},env);
     const auth = {getAuthenticatedSession:async()=>({workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'user-a'}}),
       getAuthenticatedMerchantRequest:async()=>({session:await auth.getAuthenticatedSession(),user:{app_metadata:{merchant_user_id:state.verified?'user-a':'other'}}})};
-    const scopeServer = load('./customer-scope-server.ts',{'@/lib/auth':auth,'@/lib/customer-scope-context':scopePolicy,'@/lib/supabase':{getSupabaseAdmin:()=>admin},'@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>state.teamLinked?'user-a':null},'@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:state.verified?{merchant_user_id:'user-a'}:state.teamLinked?{}:{merchant_user_id:'other'}}}})}})}},env);
+    const scopeEvidence = load('./customer-scope-evidence-server.ts',{'@/lib/auth':auth,'@/lib/customer-scope-context':scopePolicy,'@/lib/supabase':{getSupabaseAdmin:()=>admin},'@/lib/team-identity-server':{getVerifiedTeamMerchantUserId:async()=>state.teamLinked?'user-a':null},'@/lib/supabase-server':{createAppRouterSupabaseServerClient:async()=>({auth:{getUser:async()=>({error:null,data:{user:{app_metadata:state.verified?{merchant_user_id:'user-a'}:state.teamLinked?{}:{merchant_user_id:'other'}}}})}})}},env);
+    const scopeServer = load('./customer-scope-server.ts',{'@/lib/auth':auth,'@/lib/customer-scope-context':scopePolicy,'@/lib/customer-scope-evidence-server':scopeEvidence},env);
+    const loyalty = load('./loyalty-scope-server.ts',{'@/lib/customer-scope-policy':policy,'@/lib/customer-scope-evidence-server':scopeEvidence,'@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async name=>{dbCalls++;assert.equal(name,'loyalty_pilot_site_allowed_1066');return {data:true,error:null};}})}},env);
+    env.OKADO_LOYALTY_ENABLED='true';
+    const verified=await auth.getAuthenticatedMerchantRequest();
+    const beforeSharedProof=dbCalls;
+    const proof=scopeEvidence.readCustomerScopeEvidence(verified);
+    const [crmAccess, loyaltyAccess]=await Promise.all([scopeServer.getContactsAccess(verified,proof),loyalty.resolveLoyaltyContext('loyalty_card_read',verified,proof)]);
+    assert.equal(crmAccess.contacts_read.scopeId,loyaltyAccess.scopeId);
+    assert.equal(dbCalls-beforeSharedProof,7,'six shared reads plus one Loyalty pilot check');
+    const otherSite={...verified,session:{...verified.session,activeLocationId:'site-b'}};
+    assert.equal(await scopeServer.getContactsAccess(otherSite,proof),null);
+    assert.equal(await loyalty.resolveLoyaltyContext('loyalty_card_read',otherSite,proof),null);
+    state.status='suspended';
+    const revoked=scopeEvidence.readCustomerScopeEvidence(verified);
+    assert.equal((await scopeServer.getContactsAccess(verified,revoked)).contacts_read,null);
+    assert.equal(await loyalty.resolveLoyaltyContext('loyalty_card_read',verified,revoked),null);
+    state.status='active';
+    delete env.OKADO_LOYALTY_ENABLED;
     const repo = load('./contacts-repository.ts',{'@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin}},env);
     const wakeCallbacks=[],woken=[];
     const create = load('../app/(merchant)/contacts/create/route.ts',{

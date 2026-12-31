@@ -21,8 +21,8 @@ export async function GET(request: Request, { params }: { params: Promise<{id:st
     const visible = !card || event === "all" || event === "loyalty";
     return Response.json({
       history: visible ? contactsHistoryPresentation(data.history) : [],
-      total: visible ? data.historyTotal : 0, partial: Boolean(data.partial),
-    }, {headers:{...headers,ETag:'"synthetic-fixture"'}});
+      total: visible ? data.historyTotal : 0, partial: Boolean(data.partial), version: 'synthetic-fixture',
+    }, {headers});
   } catch {
     return new Response(null, {status:503,headers});
   }

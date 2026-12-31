@@ -79,6 +79,29 @@ function workspace({ count = 8, cap = 500, archived = false, fail = false, hold 
   }, teamEnabled ? { process:{ env:{ OKADO_TEAMS_ENABLED:"true" } } } : {});
   return {repo,fallback,reads,repairs};
 }
+test("les échéances du titulaire de l’établissement nécessitent une seule lecture", async () => {
+  const dates = { user_id: "holder", trial_start_date: null, trial_end_date: "2027-01-01", subscription_current_period_end: null };
+  let reads = 0;
+  let result = { data: { billing_owner: { dates } }, error: null };
+  const query = {
+    select(columns) {
+      assert.match(columns, /merchant_users!merchants_billing_user_id_fkey\(dates:merchant_user_billing\(/);
+      return this;
+    },
+    eq(column, value) { assert.deepEqual([column, value], ["id", "active-site"]); return this; },
+    async maybeSingle() { reads++; return result; },
+  };
+  const repo = load("./merchant-user-billing.ts", {
+    "@/lib/supabase": { getSupabaseAdmin: () => ({ from(table) { assert.equal(table, "merchants"); return query; } }) },
+  });
+  assert.equal(await repo.getBillingDatesForEstablishment("active-site"), dates);
+  assert.equal(reads, 1);
+  result = { data: { billing_owner: null }, error: null };
+  assert.equal(await repo.getBillingDatesForEstablishment("active-site"), null);
+  result = { data: null, error: { code: "fixture" } };
+  await assert.rejects(repo.getBillingDatesForEstablishment("active-site"), /indisponibles/);
+});
+
 test("#743 workspace : profils joints aux sites autorisés, rôles et archivage conservés",async()=>{
   const {repo,fallback,reads}=workspace({archived:true});
   const result=await repo.getSupabaseMerchantWorkspaceContext("user",fallback);
