@@ -24,10 +24,9 @@ export async function makeContactsDetailVersion(
 ) {
   const state = await privateContext(session);
   if (!state) throw new Error("Contacts indisponibles");
-  const version = createHmac("sha256", state.secret).update(JSON.stringify([
-    "okado-contacts-detail-v1", state.context, data.rows, Boolean(data.loyaltyAvailable), Boolean(data.partial),
+  return createHmac("sha256", state.secret).update(JSON.stringify([
+    "okado-contacts-detail-v1", state.context, session.user.role ?? null, data.rows, Boolean(data.loyaltyAvailable), Boolean(data.partial),
   ])).digest("base64url");
-  return `"${version}"`;
 }
 
 export async function makeContactsAnchors(values:string[], session?: AuthenticatedMerchantRequest["session"]) {

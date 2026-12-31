@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ContactDetailGuard, ContactsHistoryPanel } from "./contacts-history-panel";
@@ -24,7 +25,8 @@ export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contac
   const historyLinks = Object.fromEntries((Object.keys(historyFilters) as HistoryFilter[]).map(filter => [filter, detailHref(1, filter)])) as Record<HistoryFilter, string>;
   const cards=row.loyaltyPrograms ?? (loyalty ? [loyalty.programs] : []);
   const returnHref = basePath + (returnParams ? "?" + returnParams : "") + (returnRow ? "#contact-" + returnRow : "");
-  return <ContactDetailGuard key={id + (historyVersion ?? "")} returnHref={returnHref}><div className="space-y-5 ph-no-capture" data-replay-private>
+  // A fresh server render reopens the guard even when the authorized data is identical.
+  return <ContactDetailGuard key={randomUUID()} returnHref={returnHref}><div className="space-y-5 ph-no-capture" data-replay-private>
     <ContactsReturnLink href={returnHref} />
     <PageHeader title={<span className="break-all">{row.firstName || row.email || "Fiche contact"}</span>} description={row.firstName ? <span className="break-all">{row.email ?? "Adresse non renseignée"}</span> : undefined} descriptionOnMobile
       actions={editor ?? <span className="text-sm text-ash">Lecture seule</span>} />

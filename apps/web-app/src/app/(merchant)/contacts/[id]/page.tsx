@@ -47,9 +47,11 @@ async function renderContactDetail({ params, searchParams }: DetailProps) {
     } catch { notFound(); }
     const page=Number(raw), perPage=25;
     if (anchor.startsWith("loyalty:")) {
-      const card=await readContactCard(viewer,anchor,page,perPage).catch(()=>null);
-      if (!card) notFound();
       const matching=event==="all" || event==="loyalty";
+      let card;
+      try { card=await readContactCard(viewer,anchor,matching ? page : 1,matching ? perPage : 1); }
+      catch { return <div role="alert" className="rounded border border-fog p-5 text-sm">La fiche est momentanément indisponible.</div>; }
+      if (!card) notFound();
       const cardData={...card,detailFilters:true,...(pilot && {independentOnly:true}),...(!matching && {history:[],historyTotal:0})};
       return <ContactsUnifiedDetail data={cardData} id={id} page={page} perPage={perPage} event={event} historyVersion={await makeContactsDetailVersion(cardData, viewer.session)}
         canUseCheckout={!pilot && process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true"} returnParams={returnParams} returnRow={returnRow} />;

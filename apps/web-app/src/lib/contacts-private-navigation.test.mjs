@@ -26,6 +26,7 @@ test('search POST and opaque anchors keep contact data out of navigation URLs',a
   const server=load('./contacts-private-state-server.ts',{'server-only':{},'next/headers':{cookies:async()=>cookieStore},'@/lib/auth':auth,'@/lib/contacts-private-state-1091.mjs':primitive,'@/lib/contacts-search-cookie':cookieConstants},env);
   const route=load('../app/(merchant)/contacts/filter/route.ts',{
     '@/lib/auth':auth,
+    '@/lib/server-performance':{measureServerStage:(_stage,work)=>work()},
     'next/headers':{cookies:async()=>cookieStore},
     '@/lib/contacts-search-cookie':cookieConstants,
     '@/lib/contacts-pilot-server':load('./contacts-pilot-server.ts',{'server-only':{}},env),
@@ -70,6 +71,9 @@ test('search POST and opaque anchors keep contact data out of navigation URLs',a
   assert.doesNotMatch(version,/person@example/);
   assert.notEqual(await server.makeContactsDetailVersion({...snapshot,loyaltyAvailable:false},await auth.getAuthenticatedSession()),version);
   assert.notEqual(await server.makeContactsDetailVersion({...snapshot,rows:[{email:'revised@example.test'}]},await auth.getAuthenticatedSession()),version);
+  role='manager';
+  assert.notEqual(await server.makeContactsDetailVersion(snapshot,await auth.getAuthenticatedSession()),version);
+  role='owner';
   user='other-user';
   assert.notEqual(await server.makeContactsDetailVersion(snapshot,await auth.getAuthenticatedSession()),version);
   assert.equal(await server.readContactsSearch(),''); assert.equal(await server.readContactsAnchor(id),null);

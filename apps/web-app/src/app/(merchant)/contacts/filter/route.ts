@@ -1,4 +1,5 @@
 import { assertTrustedMutationRequest } from "@/lib/request-security";
+import { measureServerStage } from "@/lib/server-performance";
 import { getAuthenticatedMerchantRequest } from "@/lib/auth";
 import { contactsSiteEnabled } from "@/lib/contacts-pilot-server";
 import { readContactsFilter } from "@/lib/contacts-filter-request";
@@ -13,7 +14,11 @@ export function GET() {
   return new Response(null, { status: 303, headers: { ...privateHeaders, Location: "/contacts?search_error=1" } });
 }
 
-export async function POST(request: Request) {
+export function POST(request: Request) {
+  return measureServerStage("contacts.filter-response", () => applyFilter(request));
+}
+
+async function applyFilter(request: Request) {
   const wantsJson = request.headers.get("accept") === "application/json";
   function redirect(params: URLSearchParams) {
     return new Response(null, { status: 303, headers: { ...privateHeaders, Location: `/contacts?${params}` } });

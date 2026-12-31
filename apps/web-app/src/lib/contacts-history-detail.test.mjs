@@ -41,7 +41,7 @@ test('la fiche ne propose la caisse Fidélité que si ses contrôles existants l
 });
 
 test('l’API d’historique vérifie l’accès et ne renvoie que les champs d’affichage',async()=>{
-  const state={site:'a', pilot:true, calls:0, anchor:'crm:synthetic', authorized:true};
+  const state={site:'a', pilot:true, calls:0, anchor:'crm:synthetic', authorized:true, cardUnavailable:false};
   const filters=await import('./contacts-history-filters.ts');
   const route=ts.transpileModule(readFileSync(new URL('../app/(merchant)/contacts/[id]/history/route.ts',import.meta.url),'utf8'),
     {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
@@ -50,8 +50,9 @@ test('l’API d’historique vérifie l’accès et ne renvoie que les champs d�
     '@/lib/auth':{getAuthenticatedMerchantRequest:async()=>({session:{activeLocationId:state.site},user:{}})},
     '@/lib/contacts-pilot-server':{contactsSiteEnabled:site=>site==='a',isContactsPilot:()=>state.pilot},
     '@/lib/contacts-private-state-server':{readContactsAnchor:async id=>id==='p1_scoped'?state.anchor:null,
-      makeContactsDetailVersion:async()=> '"test-revision"'},
+      makeContactsDetailVersion:async()=> 'test-revision'},
     '@/lib/contacts-history-filters':filters,
+    '@/lib/server-performance':{measureServerStage:(_stage,work)=>work()},
     '@/lib/contacts-detail-server':{
       readContactDetail:async(_viewer,query)=>{
         state.calls++;
@@ -61,7 +62,12 @@ test('l’API d’historique vérifie l’accès et ne renvoie que les champs d�
         return state.authorized ? {rows:[{}],history:[{kind:'email',status:'delivered',id:'sensitive-fact-id',
           source:'private-source',email:'private@example.test',createdAt:'2026-01-01'}],historyTotal:27,partial:true,detailFilters:true} : null;
       },
-      readContactCard:async()=>({rows:[{}],history:[{kind:'loyalty_stamp'}],historyTotal:1,partial:true}),
+      readContactCard:async(_viewer,_anchor,page,limit)=>{
+        if(state.cardUnavailable) throw new Error('private-error');
+        assert.equal(page,1);
+        assert.equal(limit,1);
+        return {rows:[{}],history:[{kind:'loyalty_stamp'}],historyTotal:1,partial:true};
+      },
     },
   };
   vm.runInNewContext(route,{module:mod,exports:mod.exports,URL,Request,Response,require:name=>{
@@ -74,8 +80,9 @@ test('l’API d’historique vérifie l’accès et ne renvoie que les champs d�
   assert.equal(ok.status,200);
   assert.equal(ok.headers.get('cache-control'),'private, no-store');
   assert.equal(ok.headers.get('referrer-policy'),'no-referrer');
-  assert.equal(ok.headers.get('etag'),'"test-revision"');
+  assert.equal(ok.headers.has('etag'),false);
   const response=await ok.json();
+  assert.equal(response.version,'test-revision');
   assert.equal(response.total,27);
   assert.equal(response.partial,true);
   assert.equal(response.history[0].status,'delivered');
@@ -91,5 +98,9 @@ test('l’API d’historique vérifie l’accès et ne renvoie que les champs d�
   assert.equal((await get('event=email&page=2')).status,404);
   state.anchor='loyalty:synthetic';
   const empty=await get('event=email');
-  assert.deepEqual(await empty.json(),{history:[],total:0,partial:true});
+  assert.deepEqual(await empty.json(),{history:[],total:0,partial:true,version:'test-revision'});
+  state.cardUnavailable=true;
+  const unavailable=await get('event=loyalty');
+  assert.equal(unavailable.status,503);
+  assert.equal(await unavailable.text(),'');
 });

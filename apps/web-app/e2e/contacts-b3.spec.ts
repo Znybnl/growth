@@ -32,6 +32,10 @@ test("@visual-1280 Contacts B3 : recherche privée, filtres et historique réact
     await expect(camille).toBeVisible();
     await expect(rows.getByRole("row")).toHaveCount(2);
     await expect(search).toBeFocused();
+    const requestsBeforeSubmit = urls.filter(url => url.endsWith("/filter")).length;
+    await search.press("Enter");
+    await expect(camille).toBeVisible();
+    expect(urls.filter(url => url.endsWith("/filter"))).toHaveLength(requestsBeforeSubmit);
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
 
     const source = page.getByLabel("Source", { exact: true });
@@ -89,8 +93,37 @@ test("@visual-1280 Contacts B3 : recherche privée, filtres et historique réact
     await expect(page.getByText("Chargement de l’historique…")).toBeVisible();
     await expect(page.getByRole("progressbar",{name:"Progression du cycle"})).toBeVisible();
     await tabs.getByRole("button",{name:"E-mails",exact:true}).click();
+    await expect(page).toHaveURL(url => url.searchParams.get("event") === "email");
     await expect(page.getByText("E-mail de gain distribué",{exact:true})).toBeVisible();
     await expect(page.getByText("Tampon ajouté",{exact:true})).toHaveCount(0);
+
+    // HTTP cache validators can be added, removed or weakened by the transport.
+    await page.route("**/history?*", async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, headers: { ...response.headers(), etag: 'W/"transport-only"' } });
+    }, {times:1});
+    await tabs.getByRole("button",{name:"Fidélité",exact:true}).click();
+    await expect(page.getByText("Tampon ajouté",{exact:true}).first()).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Camille Martin",exact:true})).toBeVisible();
+    await tabs.getByRole("button",{name:"Jeux",exact:true}).click();
+    await expect(page.getByText("Participation enregistrée",{exact:true}).first()).toBeVisible();
+
+    await page.route("**/history?*", route => route.fulfill({status:503}), {times:1});
+    await tabs.getByRole("button",{name:"Contact",exact:true}).click();
+    await expect(page.getByRole("alert").filter({hasText:"L’historique est momentanément indisponible."})).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Camille Martin",exact:true})).toBeVisible();
+    await expect(page.getByRole("progressbar",{name:"Progression du cycle"})).toBeVisible();
+    await captureVisualAt1280(page, info, "contacts-historique-erreur");
+    await captureVisualAt1280(page, info, "contacts-historique-erreur", 600);
+    await page.setViewportSize({width:390,height:844});
+    await assertNoPageOverflow(page);
+    await page.getByRole("button",{name:"Réessayer",exact:true}).scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath("contacts-historique-erreur-mobile.png"),animations:"disabled"});
+    await page.getByRole("button",{name:"Réessayer",exact:true}).click();
+    await expect(page.getByText("Contact CRM",{exact:true}).first()).toBeVisible();
+    await page.setViewportSize({width:1280,height:720});
+    await tabs.getByRole("button",{name:"Tous",exact:true}).click();
+    await expect(page.getByText("Tampon ajouté",{exact:true}).first()).toBeVisible();
     await page.getByRole("link",{name:/Retour aux contacts/}).click();
     await expect(search).toHaveValue("Camille Martin");
     await expect(camille).toBeFocused();
@@ -99,13 +132,13 @@ test("@visual-1280 Contacts B3 : recherche privée, filtres et historique réact
     await camille.click();
     await page.route("**/history?*", async route => {
       const response = await route.fetch();
-      await route.fulfill({ response, headers: { ...response.headers(), etag: '"changed-fixture"' } });
+      await route.fulfill({ response, json: { ...await response.json(), version: "changed-fixture" } });
     }, {times:1});
     await tabs.getByRole("button",{name:"Contact",exact:true}).click();
     await expect(page.getByRole("alert").filter({hasText:"Les informations accessibles ont changé"})).toBeVisible();
     await expect(page.getByRole("progressbar",{name:"Progression du cycle"})).toHaveCount(0);
-    await page.getByRole("link",{name:/Retour aux contacts/}).click();
-    await camille.click();
+    await page.getByRole("button",{name:"Actualiser la fiche",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"Camille Martin",exact:true})).toBeVisible();
     await page.route("**/history?*", route => route.fulfill({status:404}), {times:1});
     await tabs.getByRole("button",{name:"Contact",exact:true}).click();
     await expect(page.getByRole("alert").filter({hasText:"Cette fiche n’est plus accessible"})).toBeVisible();

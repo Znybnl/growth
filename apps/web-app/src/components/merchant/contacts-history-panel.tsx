@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ContactsAccessLost } from "./contacts-scroll-memory";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { CircleCheck, Gamepad2, Mail, ShieldCheck, Stamp, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingSkeleton, SectionCard } from "@/components/ui/workspace";
@@ -16,11 +16,14 @@ const detailAccess = createContext<(reason: "revoked" | "changed") => void>(() =
 export function ContactDetailGuard({ children, returnHref }: { children: ReactNode; returnHref: string }) {
   const router = useRouter();
   const [reason, setReason] = useState<"revoked" | "changed" | null>(null);
+  const [refreshing, startRefresh] = useTransition();
   return reason ? <SectionCard role="alert" className="space-y-3">
     {reason === "revoked" && <ContactsAccessLost />}
     <p>{reason === "revoked" ? "Cette fiche n’est plus accessible." : "Les informations accessibles ont changé."}</p>
     <div className="flex flex-wrap gap-2">
-      {reason === "changed" && <Button size="sm" onClick={() => router.refresh()}>Actualiser la fiche</Button>}
+      {reason === "changed" && <Button size="sm" disabled={refreshing} onClick={() => startRefresh(() => router.refresh())}>
+        {refreshing ? "Actualisation…" : "Actualiser la fiche"}
+      </Button>}
       <Button asChild size="sm" variant="secondary"><Link href={returnHref} prefetch={false}>Retour aux contacts</Link></Button>
     </div>
   </SectionCard> : <detailAccess.Provider value={setReason}>{children}</detailAccess.Provider>;
@@ -66,7 +69,7 @@ export function ContactsHistoryPanel({ history, total, partial, independentOnly,
 
   async function load(nextChoice: Choice) {
     if (!endpoint) return;
-    if (!failed && !pending && nextChoice.event === choice.event && nextChoice.page === choice.page) return;
+    if (!failed && nextChoice.event === choice.event && nextChoice.page === choice.page) return;
     inflight.current?.abort();
     const controller = new AbortController();
     inflight.current = controller;
@@ -82,9 +85,12 @@ export function ContactsHistoryPanel({ history, total, partial, independentOnly,
       if (inflight.current !== controller || controller.signal.aborted) return;
       if ([401, 403, 404].includes(response.status)) { conceal("revoked"); return; }
       if (!response.ok) throw new Error("Unavailable");
-      if (response.headers.get("ETag") !== version) { conceal("changed"); return; }
-      const data = await response.json() as Timeline;
+      const data = await response.json() as (Timeline & { version?: string }) | null;
       if (inflight.current !== controller || controller.signal.aborted) return;
+      if (!data || !version || data.version !== version) { conceal("changed"); return; }
+      if (!Array.isArray(data.history) || !Number.isSafeInteger(data.total) || data.total < 0 || typeof data.partial !== "boolean") {
+        throw new Error("Unavailable");
+      }
       setTimeline(data);
       const url = new URL(hrefs[nextChoice.event], window.location.origin);
       url.searchParams.set("page", String(nextChoice.page));
