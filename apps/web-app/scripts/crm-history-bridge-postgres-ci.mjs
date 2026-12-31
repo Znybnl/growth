@@ -353,6 +353,7 @@ try {
     await preGame.query(`begin;
       set local timezone='UTC';
       alter table leads alter column created_at set default now();
+      alter table leads alter column action_confirmed set default false;
       alter table campaign_events alter column created_at set default now();
       alter table campaigns add column goal_type text;
       create table campaign_actions(campaign_id text, kind text);
@@ -387,14 +388,60 @@ try {
     await record(7,'granted','26','fixture-later-grant');
     assert.deepEqual(await preference(),[{latest_action:'granted',day:'2026-01-26',has_opposition:true}]);
     await preGame.query("update leads set created_at=now()-interval '1 minute' where id='continuity'");
+    await preGame.query(collect,['00000000-0000-4000-8000-000000109134','archive-pending',false]);
+    await preGame.query(collect,['00000000-0000-4000-8000-000000109136','expire-pending',false]);
+    await preGame.query(`update leads set created_at=now()-interval '4 years' where id='archive-pending';
+      update leads set created_at=now()-interval '6 years' where id='expire-pending';`);
+    const provenance = await fixture('supabase/migrations/20270101010000_crm_pregame_provenance_1091.sql');
+    await preGame.query(provenance.replace(/^begin;/i,'').replace(/commit;\s*$/i,''));
     await preGame.query("insert into draw_sessions(id,campaign_id,status,visit_id) values ('continuity-draw','game','pending',$1)",[visit]);
     const finalize=()=>preGame.query("select status from public.finalize_draw_session_and_create_lead('continuity-draw','unused','Fixture','continuity@example.test',false)");
-    await preGame.query('savepoint before_arm; update crm_source_recovery.checkpoint set armed=true');
-    // Until the provenance and play dates are separated, arming is an operational stop.
-    await assert.rejects(finalize,/Source provenance is immutable/);
-    await preGame.query('rollback to before_arm');
+    await preGame.query('savepoint before_arm');
     assert.equal((await finalize()).rows[0].status,'lost');
     assert.equal(await count(),before+1);
+    await preGame.query('rollback to before_arm');
+    await preGame.query("update crm_source_recovery.checkpoint set armed=true; update draw_sessions set prize_id='fixture-prize' where id='continuity-draw'");
+    assert.equal((await finalize()).rows[0].status,'claimed');
+    assert.equal(await count(),before+1);
+    assert.deepEqual((await preGame.query(`select pre_game_collected_at=now()-interval '1 minute' as collected,
+      created_at=now() as finalized, created_at<reward_expires_at as expires
+      from leads where id='continuity'`)).rows,[{collected:true,finalized:true,expires:true}]);
+    await preGame.query('savepoint immutable');
+    await assert.rejects(preGame.query("update leads set pre_game_collected_at=now() where id='continuity'"),/Source provenance is immutable/);
+    await preGame.query('rollback to immutable');
+
+    const {rows:[state]}=await preGame.query('select generation,revision,receipt from crm_source_recovery.checkpoint');
+    const {rows:[source]}=await preGame.query(`select crm_source_recovery.source_tokens(id,created_at,pre_game_collected_at)
+      as tokens from leads where id='continuity'`);
+    const intent="select crm_source_recovery.stage_erasure('00000000-0000-4000-8000-000000109130',$1,$2,$3,$4)";
+    assert.equal(source.tokens.length,2);
+    await preGame.query('savepoint partial_intent');
+    await preGame.query(intent,[state.generation,state.revision,state.receipt,source.tokens.slice(0,1)]);
+    await assert.rejects(preGame.query("delete from leads where id='continuity'"),/Source erasure requires a staged intent/);
+    await preGame.query('rollback to partial_intent');
+    await preGame.query(intent,[state.generation,state.revision,state.receipt,source.tokens]);
+    await preGame.query("delete from leads where id='continuity'; set constraints all immediate");
+    const {rows:[observed]}=await preGame.query("select count(*)::int as n from crm_source_recovery.erasure where observed");
+    assert.equal(observed.n,2);
+
+    // Replay the same external intent from the earlier pending state.
+    await preGame.query('rollback to before_arm');
+    await preGame.query('update crm_source_recovery.checkpoint set armed=true');
+    await preGame.query(intent,[state.generation,state.revision,state.receipt,source.tokens]);
+    await preGame.query("delete from leads where id='continuity'");
+    const {rows:[absence]}=await preGame.query("select crm_source_recovery.confirm_restored_absence('00000000-0000-4000-8000-000000109130') as missing");
+    assert.equal(Number(absence.missing),1);
+    await preGame.query('set constraints all immediate; set constraints all deferred');
+
+    const {rows:[plan]}=await preGame.query(`select generation,revision,receipt,crm_source_recovery.plan_personal_data_purge() as tokens
+      from crm_source_recovery.checkpoint`);
+    const {rows:[expired]}=await preGame.query(`select crm_source_recovery.source_key(id, created_at) as token
+      from leads where id='expire-pending'`);
+    assert.ok(plan.tokens.includes(expired.token));
+    await preGame.query(intent.replace('109130','109131'),[plan.generation,plan.revision,plan.receipt,plan.tokens]);
+    await preGame.query('select public.purge_personal_data(); set constraints all immediate');
+    assert.deepEqual((await preGame.query("select status from archived_leads where id='archive-pending'")).rows,[{status:null}]);
+    assert.deepEqual((await preGame.query("select observed from crm_source_recovery.erasure where source_token=$1",[expired.token])).rows,[{observed:true}]);
   } finally { await preGame.query('rollback'); preGame.release(); }
   readSourceLease = await prepareSourceOperations(admin);
   const rollbackAttempt = await admin.connect();
