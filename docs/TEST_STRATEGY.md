@@ -830,6 +830,10 @@ La suite `test:admin-campaigns` couvre aussi les vrais handlers de duplication a
 
 `test:campaign-duplication` couvre la copie des valeurs activée et désactivée du réglage « Clic Google requis » et vérifie que l’accord Google lié au jeu source n’est pas transféré. `test:admin-campaigns` vérifie le réglage conservé dans une copie administrative et l’absence de transfert de l’identifiant d’accord.
 
+## Sauvegarde transactionnelle des campagnes — #1134
+
+`test:prize-budget` vérifie le refus de créer ou de modifier une campagne lorsque `save_campaign_setup` est introuvable, sans écriture de secours. `test:google-click` exécute la fonction de #975 sous PGlite. Un refus lors de la mise à jour des réglages annule la campagne, les actions et les lots en création comme en modification. `check:supabase` contrôle les colonnes utilisées et attend un refus de validation de la fonction sur une demande vide, avant toute écriture de cette sonde.
+
 ## Confirmation d’enregistrement — #577
 
 `e2e/game-ready-577.spec.ts` vérifie la confirmation dans le vrai cadre marchand

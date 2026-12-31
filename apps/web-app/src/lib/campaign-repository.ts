@@ -474,15 +474,6 @@ function persistentHeadingFontFamily(input: CampaignSetupInput) {
   return fontFamily === "sans" || fontFamily === "serif" ? fontFamily : "display";
 }
 
-function isMissingAtomicCampaignSaveRpc(error: { code?: string; message?: string } | null) {
-  return Boolean(
-    error &&
-      (error.code === "PGRST202" ||
-        error.message?.includes("save_campaign_setup") ||
-        error.message?.includes("function public.save_campaign_setup")),
-  );
-}
-
 function isMissingCampaignDataSummaryRpc(error: { code?: string; message?: string } | null) {
   return Boolean(
     error &&
@@ -2172,91 +2163,7 @@ export async function updateCampaignSetupInSupabase(input: CampaignSetupInput, d
     const conflict = JSON.parse(atomicSave.error.details);
     throw new PrizeStockConflict(conflict.id, conflict.current);
   }
-  if ((!isNewCampaign && input.creationMode === "wizard") ||
-      input.prizes.some((prize) => prize.expectedRemainingQuantity !== undefined) ||
-      !isMissingAtomicCampaignSaveRpc(atomicSave.error)) {
-    throw new Error(`La campagne n'a pas pu être enregistrée: ${atomicSave.error.message}`);
-  }
-
-  const fallbackStartedAt = performance.now();
-  const upsert = await supabase.from("campaigns").upsert(payload).select("*").single();
-  if (upsert.error || !upsert.data) {
-    throw new Error(
-      `La campagne n'a pas pu etre enregistree: ${upsert.error?.message ?? "ligne absente"}`,
-    );
-  }
-
-  const deleteActions = await supabase.from("campaign_actions").delete().eq("campaign_id", campaignId);
-  if (deleteActions.error) {
-    throw new Error(`Suppression des actions impossible: ${deleteActions.error.message}`);
-  }
-
-  const deletePrizes = await supabase.from("prizes").delete().eq("campaign_id", campaignId);
-  if (deletePrizes.error) {
-    throw new Error(`Suppression des lots impossible: ${deletePrizes.error.message}`);
-  }
-
-  if (input.actions.length) {
-    const actionsResult = await supabase.from("campaign_actions").insert(atomicActions);
-    if (actionsResult.error) {
-      throw new Error(`Les actions n'ont pas pu etre enregistrees: ${actionsResult.error.message}`);
-    }
-  }
-
-  const prizesInsert = input.prizes.map((prize) => {
-    const prizeId =
-      !isNewCampaign &&
-      prize.id &&
-      !prize.id.startsWith("local-prize-") &&
-      !prize.id.startsWith("default-prize-")
-        ? prize.id
-        : generateId("prize");
-    const remaining = prize.remainingQuantity !== undefined
-      ? prize.remainingQuantity
-      : remainingMap.has(prizeId)
-        ? remainingMap.get(prizeId)
-        : prize.totalQuantity ?? null;
-    return {
-      id: prizeId,
-      campaign_id: campaignId,
-      label: prize.label,
-      total_quantity: prize.totalQuantity ?? null,
-      remaining_quantity: prize.totalQuantity === null ? null : remaining ?? prize.totalQuantity ?? null,
-      probability: prize.probability,
-      estimated_unit_cost: prize.estimatedUnitCost,
-      purchase_required: Boolean(prize.purchaseRequired),
-    };
-  });
-  if (prizesInsert.length) {
-    const prizeResult = await supabase.from("prizes").insert(prizesInsert);
-    if (prizeResult.error) {
-      throw new Error(`Les lots n'ont pas pu etre enregistres: ${prizeResult.error.message}`);
-    }
-  }
-
-  await setCampaignLocalSettings(campaignId, localSettings);
-  const auditStartedAt = performance.now();
-  await recordCampaignPublicationAudit(
-    campaignId,
-    input,
-    localSettings.compliance.configurationVersion,
-    input.isActive ? "published_fallback" : "draft_saved_fallback",
-  );
-  const auditMs = Math.round((performance.now() - auditStartedAt) * 10) / 10;
-  console.info(JSON.stringify({
-    event: "campaign_setup_storage_timing",
-    mode: isNewCampaign ? "create" : "update",
-    game_type: input.gameType,
-    actions_count: input.actions.length,
-    prizes_count: input.prizes.length,
-    write_path: "fallback",
-    existing_reads_ms: existingReadMs,
-    write_ms: Math.round((performance.now() - fallbackStartedAt - auditMs) * 10) / 10,
-    audit_ms: auditMs,
-    total_ms: Math.round((performance.now() - totalStartedAt) * 10) / 10,
-  }));
-
-  return campaignId;
+  throw new Error(`La campagne n'a pas pu être enregistrée: ${atomicSave.error.message}`);
 }
 
 export async function updateCampaignPosterSettingsInSupabase(
