@@ -2,12 +2,9 @@ import { Suspense } from "react";
 import CampaignsLoading from "@/app/(merchant)/campaigns/(list)/loading";
 import { DelayedProof } from "../delayed-proof";
 import { notFound } from "next/navigation";
-import { CampaignListTable } from "@/components/merchant/campaign-list-table";
-import { CampaignListFilters } from "@/components/merchant/campaign-list-filters";
+import { CampaignList } from "@/components/merchant/campaign-list";
 import { MerchantShell } from "@/components/merchant/merchant-shell";
-import { CampaignListHeader } from "@/components/merchant/campaign-list-header";
 import type { CampaignListItem } from "@/lib/types";
-import { CAMPAIGN_LIST_PAGE_SIZE, CampaignListPagination } from "@/components/merchant/campaign-list-pagination";
 
 const merchant = {
   id: "campaign-list-proof", companyName: "Établissement de test", logoText: "Démo",
@@ -34,37 +31,17 @@ const campaigns: CampaignListItem[] = [
   })),
 ];
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string; empty?: string; slow?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; type?: string; page?: string; empty?: string; slow?: string }> }) {
   if (process.env.NODE_ENV !== "development") notFound();
   const params = await searchParams;
-  const query = params.q?.toLowerCase() ?? "";
-  const sourceCampaigns = params.empty === "1" ? [] : campaigns;
-  const matchesQuery = sourceCampaigns.filter(item => `${item.title} ${item.subtitle}`.toLowerCase().includes(query));
-  const status = params.status === "active" || params.status === "paused" ? params.status : "all";
-  const counts = {
-    all: matchesQuery.length,
-    active: matchesQuery.filter(item => item.isActive).length,
-    paused: matchesQuery.filter(item => !item.isActive).length,
-  };
-  const filtered = matchesQuery.filter(item => status === "all" || item.isActive === (status === "active"));
-  const pageCount = Math.max(1, Math.ceil(filtered.length / CAMPAIGN_LIST_PAGE_SIZE));
-  const requestedPage = Number.parseInt(params.page ?? "1", 10);
-  const page = Number.isFinite(requestedPage) ? Math.min(Math.max(1, requestedPage), pageCount) : 1;
-  const visible = filtered.slice((page - 1) * CAMPAIGN_LIST_PAGE_SIZE, page * CAMPAIGN_LIST_PAGE_SIZE);
-  const content = (
-    <div className="space-y-6">
-      <CampaignListHeader />
-      <CampaignListFilters query={params.q ?? ""} status={status} counts={counts} action="/dev/campaign-list-proof" />
-      <CampaignListTable campaigns={visible} hasGames={sourceCampaigns.length > 0} />
-      <CampaignListPagination page={page} total={filtered.length} query={params.q ?? ""} status={status} action="/dev/campaign-list-proof" />
-    </div>
-  );
+  const content = <CampaignList campaigns={params.empty === "1" ? [] : campaigns}
+    params={params} action="/dev/campaign-list-proof" />;
 
   return (
     <MerchantShell merchant={merchant}
       user={{ id: "campaign-list-user", merchantId: merchant.id, firstName: "Camille", lastName: "Test",
         email: "campaign-list@example.test", password: "", createdAt: merchant.createdAt }}
-      locations={[{ merchant, role: "owner" }]} activeLocationId={merchant.id} isSaasAdmin={false}>
+      locations={[{ merchant, role: "owner" }]} activeLocationId={merchant.id} isSaasAdmin={false} syntheticOnly>
       {params.slow === "1" ? (
         <Suspense fallback={<CampaignsLoading />}><DelayedProof>{content}</DelayedProof></Suspense>
       ) : content}

@@ -16,6 +16,12 @@ sur ordinateur et sur mobile. Les deux vues de caisse partagent une navigation
 lorsque la caisse fidélité est accessible et présentent les étapes à suivre
 pour le retrait ou le scan. La maquette sert de référence de présentation.
 
+Sur Mes jeux (#1158), les onglets de statut, la recherche par nom ou texte,
+le filtre par type et la liste partagent une même surface. Les compteurs de
+statut portent sur les jeux qui correspondent à la recherche et au type choisis.
+Le tableau distingue le jeu, son statut et ses actions. Sur mobile, chaque
+carte présente les quatre indicateurs et les actions du jeu.
+
 ## Supports visuels — #990 (complément de #972)
 
 Le marchand peut créer une PLV portrait (1024 × 1453) ou carrée (1024 × 1024).

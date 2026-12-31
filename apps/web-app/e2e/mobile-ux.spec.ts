@@ -81,11 +81,11 @@ test("@visual-1280 KPI, axes et conversion restent lisibles du mobile au bureau"
   }
 });
 
-test("recherche et statut se combinent, les cartes mobiles gardent les noms et masquent la consommation", async ({ page }) => {
+test("recherche et statut se combinent, les cartes mobiles gardent les noms et les quatre indicateurs", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/dev/campaign-list-proof");
   const table = page.getByRole("table", { name: "Jeux et indicateurs" });
-  await expect(table.getByText("Taux de consommation", { exact: true }).last()).toBeHidden();
+  await expect(table.getByText("Taux", { exact: true }).first()).toBeVisible();
   const longTitle = table.getByText("Ticket du samedi au nom volontairement très long", { exact: true });
   const longTitleLayout = await longTitle.evaluate(element => ({
     text: element.textContent?.trim(),
@@ -98,20 +98,20 @@ test("recherche et statut se combinent, les cartes mobiles gardent les noms et m
   expect(longTitleLayout.scrollWidth).toBeLessThanOrEqual(longTitleLayout.width + 1);
   expect(longTitleLayout.scrollHeight).toBeLessThanOrEqual(longTitleLayout.height + 1);
   await page.getByRole("searchbox").fill("SAMEDI");
-  await page.getByRole("button", { name: "Filtrer", exact: true }).click();
+  await page.getByRole("searchbox").press("Enter");
   await expect(page).toHaveURL(/q=SAMEDI/);
-  await page.getByRole("navigation", { name: "Filtre rapide par statut" }).getByRole("link", { name: /^En pause \d+$/ }).click();
+  await page.getByRole("navigation", { name: "Filtre rapide par statut" }).getByRole("link", { name: /^En pause \(\d+\)$/ }).click();
   await expect(page).toHaveURL(/q=SAMEDI&status=paused/);
   await expect(table.getByRole("rowheader")).toHaveCount(1);
   await expect(longTitle).toBeVisible();
-  await page.getByRole("navigation", { name: "Filtre rapide par statut" }).getByRole("link", { name: /^Actifs \d+$/ }).click();
+  await page.getByRole("navigation", { name: "Filtre rapide par statut" }).getByRole("link", { name: /^Actifs \(\d+\)$/ }).click();
   await expect(page).toHaveURL(/q=SAMEDI&status=active/);
   await expect(page.getByText("Aucun jeu ne correspond à vos filtres", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Effacer", exact: true }).click();
   await expect(table.getByRole("rowheader")).toHaveCount(10);
   await expect(page.getByRole("searchbox")).toHaveValue("");
   await expect(page.getByRole("navigation", { name: "Filtre rapide par statut" })
-    .getByRole("link", { name: /^Tous \d+$/ })).toHaveAttribute("aria-current", "page");
+    .getByRole("link", { name: /^Tous \(\d+\)$/ })).toHaveAttribute("aria-current", "page");
   await assertNoPageOverflow(page);
 });
 
