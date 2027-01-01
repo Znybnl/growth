@@ -19,6 +19,16 @@ Le plafond périodique représente environ 1,7, 5 et 8,3 lectures par seconde po
 
 Le banc PostgreSQL 17.12 local, réparti sur trois bases de fixture indépendantes, a traité sans erreur 100, 300 puis 500 lectures pour une minute par palier. Le p95 HTTP mesuré était de 18, 20 puis 18 ms. Une rafale de 500 retours simultanés est passée avec un p95 de 935 ms. Ces mesures excluent l’authentification Vercel et la topologie multisite dans une seule base.
 
-Avant activation, valider la preuve de couverture Contacts avec C, les migrations de lecture #1172 et R10, et la recette de chaque type de compte. `OKADO_MERCHANT_HOME_R10_ENABLED` est désactivé par défaut. Son retrait rétablit l’accueil existant. La migration R10 est additive et peut se retirer en supprimant uniquement `public.loyalty_home_indicators_r10(text,text,text,uuid)`, après désactivation.
+## Intégration du lecteur et du certificat
+
+Le lecteur B [#1172](https://github.com/Znybnl/growth/pull/1172) est testé à `544978f`. C a confirmé `4d9b31d` pour le certificat [#1180](https://github.com/Znybnl/growth/pull/1180), dont la publication est séparée. Le candidat d’intégration local `5928ea5` répartit les migrations dans l’ordre suivant :
+
+1. `20270101090000` · agrégats Contacts du lecteur B.
+2. `20270101100000` · certificat courant et journalier de C.
+3. `20270101130500` · indicateurs Fidélité de l’accueil.
+
+Les six tests SQL et serveur, les dix scénarios Chromium sur l’intégration synthétique et le rejeu séparé du worker historique ont réussi. L’essai couvre les périodes de 7, 14 et 30 jours, la séparation entre inconnus et zéros certifiés, le repli Jeux et ajouts manuels, et la fermeture du panneau après perte de droits.
+
+Avant activation, confirmer la couverture sur le périmètre pilote. `OKADO_MERCHANT_HOME_R10_ENABLED`, `OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED` et `OKADO_CONTACTS_HOME_LIVE_REFRESH_ENABLED` restent désactivés pour la livraison inactive. Désactiver l’accueil R10 rétablit l’accueil existant. Le retour SQL de cette migration supprime uniquement la fonction `public.loyalty_home_indicators_r10(text,text,text,uuid)`.
 
 Pour rejouer les séries certifiées dans Chromium, fournir le JSON produit par le mode local `closed-days` du harnais PGlite via `OKADO_R10_CERTIFIED_DAYS_FIXTURE`. Le test compare les dates et chaque cellule des périodes de 7, 14 et 30 jours à trois étapes de la couverture et conserve deux captures.
