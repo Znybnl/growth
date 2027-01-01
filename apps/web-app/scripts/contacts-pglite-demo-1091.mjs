@@ -2,6 +2,7 @@
 // only create a fresh temporary directory. PGlite is single-connection and
 // is not evidence of PostgreSQL server concurrency or production safety.
 import { randomUUID } from 'node:crypto';
+import { realpathSync } from 'node:fs';
 import { mkdtemp,readFile,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename,dirname,join,resolve } from 'node:path';
@@ -103,15 +104,57 @@ async function installDemoMigrations(db) {
   await db.exec('create or replace function public.contacts_projection_readiness_1091(p_workspace text,p_location text) returns boolean language sql stable as $$ select true $$');
 }
 
+async function openNativeSyntheticDb(port, expectedDirectory) {
+  if (!expectedDirectory || !Number.isInteger(port) || port<1024 || port>65535) throw new Error('Disposable localhost PostgreSQL required');
+  const {default:pg}=await import('pg');
+  const options={host:'127.0.0.1',port,user:'postgres',connectionTimeoutMillis:1500};
+  const control=new pg.Client({...options,database:'postgres'});
+  await control.connect();
+  const database='okado_contacts_demo_'+randomUUID().replaceAll('-','');
+  try {
+    const {rows:[marker]}=await control.query(`
+      select current_setting('data_directory') as dir,shobj_description(oid,'pg_database') as fixture
+      from pg_database where datname='okado_contacts_recovery_ci'`);
+    if (marker?.fixture!=='Okado Contacts synthetic demo 1091' ||
+        realpathSync.native(marker.dir)!==realpathSync.native(expectedDirectory)) throw new Error('Disposable localhost PostgreSQL required');
+    await control.query(`create database ${database} template okado_contacts_recovery_ci`);
+  } finally { await control.end(); }
+  const pool=new pg.Pool({...options,database});
+  const reader=new pg.Pool({...options,database,options:'-c role=service_role'});
+  return {
+    query:pool.query.bind(pool), exec:pool.query.bind(pool), read:reader.query.bind(reader),
+    async transaction(work) {
+      const conn=await pool.connect();
+      try {
+        await conn.query('begin');
+        const result=await work(conn);
+        await conn.query('commit');
+        return result;
+      } catch (error) { await conn.query('rollback'); throw error; }
+      finally { conn.release(); }
+    },
+    async close() {
+      await Promise.all([pool.end(),reader.end()]);
+      const disposal=new pg.Client({...options,database:'postgres'});
+      await disposal.connect();
+      try { await disposal.query(`drop database ${database}`); } finally { await disposal.end(); }
+    },
+  };
+}
+
 export async function createSyntheticDemo1091({ inMemory = false } = {}) {
   if (process.env.NODE_ENV !== 'development') throw new Error('Synthetic development database only');
-  const directory=inMemory ? null : await mkdtemp(join(tmpdir(),'okado-contacts-1091-synthetic-'));
-  const db=new PGlite(directory ?? 'memory://');
+  const port=process.env.OKADO_CONTACTS_NATIVE_DEMO_PORT;
+  const native=!inMemory && Boolean(port);
+  const directory=inMemory || native ? null : await mkdtemp(join(tmpdir(),'okado-contacts-1091-synthetic-'));
+  const db=native ? await openNativeSyntheticDb(Number(port),process.env.P103_TEST_DATA_DIRECTORY)
+    : new PGlite(directory ?? 'memory://');
   try {
-  await prepareSyntheticContactsB2(db);
+  if(!native) await prepareSyntheticContactsB2(db);
   const anchors=new Map(),reverse=new Map();let search='';
   let pending;
-  const tick=()=>db.query("select public.contacts_projection_tick_1091('site-a',100,20)");
+  const tick=()=>native ? db.read("select public.contacts_projection_pilot_work_1091('site-a',false,null)")
+    : db.query("select public.contacts_projection_tick_1091('site-a',100,20)");
   async function wake(schedule) {
     if(!schedule) { await tick();return; }
     const change=Promise.withResolvers();
@@ -154,7 +197,8 @@ export async function createSyntheticDemo1091({ inMemory = false } = {}) {
         [scope,'10000000-0000-4000-8000-000000000022']);
     },
     async pauseHistory() {
-      await db.exec('update demo_history_state set available=false');
+      await db.exec(native ? 'update public.contacts_projection_capture_1091 set pilot_current_sources=false'
+        : 'update demo_history_state set available=false');
     },
     async save(input,target,schedule) {
       validateEmail(input.email);
@@ -169,6 +213,21 @@ export async function createSyntheticDemo1091({ inMemory = false } = {}) {
       const source=query.source??'all';
       const projected=['all','game','manual','loyalty'].includes(source) && !query.anchor && query.perPage<=1001;
       const detail=Boolean(query.anchor);
+      if (native) {
+        const input = {
+          p_user:'user-a',p_workspace:'wa',p_location:'site-a',p_loyalty_scope:scope,
+          p_page:query.page,p_limit:query.perPage,p_query:query.q,p_anchor:query.anchor??null,
+          p_source:source,p_marketing:query.marketing??'all',p_sort:query.sort??'recent',p_event:query.event??'all',
+        };
+        const historical = query.perPage<=100 && (await db.read(
+          'select public.contacts_history_pilot_1091($1,$2,$3,null) result',
+          [detail?'detail':'loyalty_projection',scope,input])).rows[0].result;
+        const result = historical || (await db.read('select public.contacts_pilot_1098($1,$2,$3) result',
+          [detail?'detail':'list',scope,input])).rows[0].result;
+        return {...(result??{rows:[],history:[],total:0,historyTotal:0}),
+          reader:historical?(detail?'detail':'projection'):'historical',partial:true,
+          crmAvailable:false,detailFilters:detail,independentOnly:!historical};
+      }
       let result=projected
         ? (await db.query('select public.contacts_projection_b2_list_1091($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) result',
           ['user-a','wa','site-a',query.q,query.page,query.perPage,source,query.marketing??'all',query.sort??'recent',scope])).rows[0].result

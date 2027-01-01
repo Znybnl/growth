@@ -885,6 +885,7 @@ export interface FinalizeDrawSessionRequest {
   firstName: string;
   email: string;
   marketingConsent?: boolean;
+  marketingNoticeVersion?: string;
   previewSessionToken?: string;
 }
 

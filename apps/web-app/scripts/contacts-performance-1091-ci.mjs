@@ -370,7 +370,61 @@ try {
         console.log(JSON.stringify({volume,variant:'projection_b2',operation,coldSessionMedianMs:rounded(median(cold)),
           medianMs:rounded(median(warm)),p95IndicativeMs:rounded(Math.max(...warm)),samples:warm.length}));
       }
-      if (volume === 300000 && scenarioGroup === 'list') await compareB2PageSort(b2Migration, sc);
+      if (volume === 300000 && scenarioGroup === 'list') {
+        await compareB2PageSort(b2Migration, sc);
+        // Same rows, connection pool and B2 reader for both source comparisons.
+        await query(`create schema crm_source_recovery;
+          create table crm_source_recovery.erasure(source_token text primary key,observed boolean);
+          create function crm_source_recovery.contacts_covered(text) returns boolean language sql stable as 'select true';`);
+        const recovery=await file('supabase/migrations/20261231120000_crm_source_recovery_1098.sql');
+        const keyDefinition=recovery.match(/^create function crm_source_recovery\.source_key\([\s\S]+?^\$\$;/m)?.[0];
+        assert.ok(keyDefinition);
+        await query(keyDefinition);
+        const source=await file('supabase/migrations/20261231121000_contacts_source_recovery_1098.sql');
+        const prior=source.match(/^create or replace function public\.contacts_projection_leads_current_1091\([\s\S]+?^\$\$;/m)?.[0];
+        assert.ok(prior);
+        const versions=[prior, `
+create or replace function public.contacts_projection_leads_current_1091(p_workspace text, p_location text)
+returns boolean language sql stable set search_path = pg_catalog, public
+set enable_nestloop = off set jit = off set work_mem = '24MB' as $$
+  select crm_source_recovery.contacts_covered(p_workspace) and not exists (
+    select 1 from crm_source_recovery.erasure e
+    cross join lateral (
+      select 1 from public.contacts_projection_sources_1091 s
+      where s.workspace_id = p_workspace and s.location_id = p_location and s.source_kind = 'lead'
+        and crm_source_recovery.source_key(s.source_id, s.source_at) = e.source_token
+      limit 1
+    ) blocked where e.observed
+  ) and not exists (
+    select 1 from public.contacts_projection_sources_1091 s
+    left join public.leads l on l.id=s.source_id
+    left join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
+    left join public.archived_leads a on a.id=l.id
+    where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind='lead'
+      and (l.id is null or c.id is null or a.id is not null
+        or l.campaign_id is distinct from s.source_parent_id
+        or l.first_name is distinct from s.first_name or l.email is distinct from s.email
+        or l.created_at is distinct from s.source_at or not isfinite(l.created_at) or btrim(l.id)='')
+  )
+$$;
+`];
+        for (const [operation,statement,values] of b2Scenarios.slice(0,3)) {
+          const samples=[[],[]];
+          for(let index=0;index<4;index++){
+            const outputs=[];
+            for(const version of index%2===0?[0,1]:[1,0]){
+              await query(versions[version]);
+              const start=performance.now();
+              outputs[version]=(await query(statement,values)).rows[0].result;
+              if(index>0) samples[version].push(performance.now()-start);
+            }
+            assert.equal(outputs[0].ready,true);
+            assert.deepEqual(outputs[0],outputs[1]);
+          }
+          console.log(JSON.stringify({volume,variant:'contacts_source_comparison_ab',operation,
+            previousMedianMs:rounded(median(samples[0])),candidateMedianMs:rounded(median(samples[1]))}));
+        }
+      }
       console.log(JSON.stringify({volume,variant:'projection_b2',operation:'coût_insertion_lead',beforeMs:insertBefore,
         afterMs:await measureInsert(),samples:5,fixture:'single synthetic lead insert with capture; full game duration excluded'}));
     }
