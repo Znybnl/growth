@@ -2,7 +2,7 @@ import { measureServerStage } from "@/lib/server-performance";
 
 import { MerchantDashboardContent } from "@/components/merchant/merchant-dashboard-content";
 import { getAuthenticatedMerchantRequest, requireAuthenticatedSession } from "@/lib/auth";
-import { readContactsHomeIndicators } from "@/lib/contacts-home-indicators-server";
+import { readContactsHomeForRender } from "@/lib/contacts-home-indicators-server";
 import { readCustomerScopeEvidence } from "@/lib/customer-scope-evidence-server";
 import { getContactsAccess } from "@/lib/customer-scope-server";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
@@ -42,7 +42,7 @@ async function DashboardPageContent({
     const proof = isWorkspaceView ? undefined : readCustomerScopeEvidence(request);
     const contactsBinding = proof ? getContactsAccess(request, proof).then(access => access?.contacts_read ?? null) : Promise.resolve(null);
     const contactsAccess = contactsBinding.then(Boolean);
-    const contactIndicators = contactsBinding.then(access => access ? readContactsHomeIndicators(request) : null);
+    const contactIndicators = contactsBinding.then(access => access ? readContactsHomeForRender(request, access.scopeId) : null);
     const statistics = isWorkspaceView ? Promise.resolve(null) : resolveLoyaltyContext("statistics_aggregate_read", request, proof);
     const loyalty = statistics.then(context => context ? readLoyaltyHomeIndicators(context) : null);
     const canConfigure = isWorkspaceView ? Promise.resolve(false) : resolveLoyaltyContext("loyalty_configure", request, proof).then(Boolean);

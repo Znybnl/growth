@@ -25,7 +25,7 @@ export type ContactsHomeIndicators = {
   days: Array<{ date: string; count: number | null }>;
 };
 
-export type ContactsHomeStock = Pick<ContactsHomeIndicators, "state" | "total" | "totalStatus">;
+export type ContactsHomeStock = Pick<ContactsHomeIndicators, "state" | "total" | "totalStatus" | "totalScope">;
 export type ContactsHomeStockRefresh = () => Promise<{ stock: ContactsHomeStock; seriesValid: boolean } | null>;
 
 export function contactsHomeDaysStillValid(previous: ContactsHomeIndicators["days"], current: ContactsHomeIndicators["days"]) {
@@ -91,6 +91,11 @@ function parse(value: Partial<IndicatorResult> | null, stockOnly: boolean, known
 /** Use in an independent Suspense boundary on the merchant home. */
 export async function readContactsHomeIndicators(request: AuthenticatedMerchantRequest, stockOnly = false, expectedScope?: string): Promise<ContactsHomeIndicators> {
   return readAuthorizedIndicators(request, stockOnly, undefined, expectedScope);
+}
+
+export async function readContactsHomeForRender(request: AuthenticatedMerchantRequest, scopeId: string) {
+  const indicators = await readContactsHomeIndicators(request, false, scopeId);
+  return { ...indicators, observedAt: Date.now() };
 }
 
 export async function readContactsHomeStockConditionally(request: AuthenticatedMerchantRequest, known: KnownVersions, expectedScope?: string): Promise<ContactsHomeStockCheck> {

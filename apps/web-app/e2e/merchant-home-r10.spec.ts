@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { CONTACTS_STOCK_CHANGE_CHANNEL, CONTACTS_STOCK_CHANGE_MESSAGE } from "../src/lib/contacts-stock-change";
 import type { ContactsHomeIndicators } from "../src/lib/contacts-home-indicators-server";
 import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 
@@ -213,7 +214,11 @@ test("R10 nomme la série Jeux et CRM lorsque le total Fidélité ne peut pas ê
   await expect(chart.getByRole("columnheader", { name: "Jeux et ajouts manuels" })).toBeVisible();
   await expect(chart.getByRole("columnheader", { name: "Nouveaux contacts" })).toHaveCount(0);
   await expect(chart.getByRole("cell")).toHaveText(fixture.days.map(day => day.count === null ? "Indisponible" : String(day.count)));
-  await expect(page.getByTestId("dashboard-kpis").getByRole("link", { name: /Données partielles Contacts/ })).toHaveAttribute("href", "/contacts");
+  const contacts = page.getByTestId("dashboard-kpis");
+  const standardLabel = fixture.standardTotal === undefined ? /Données partielles Contacts/
+    : new Intl.NumberFormat("fr-FR").format(fixture.standardTotal) + " Contacts Jeux et ajouts manuels";
+  await expect(contacts.getByRole("link", { name: standardLabel })).toHaveAttribute("href", "/contacts");
+  await expect(contacts.getByRole("link", { name: /Contacts Actuellement/ })).toHaveCount(0);
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await chart.getByLabel("Période d’analyse").selectOption("7");
   await chart.screenshot({ path: info.outputPath("r10-jeux-ajouts-manuels.png"), animations: "disabled" });
@@ -296,6 +301,14 @@ test("R10 retire une série Contacts ouverte quand la preuve ou les droits sont 
   }
 });
 
+async function signalLocalContactsChange(page: Page, count = 1) {
+  await page.evaluate(({ channelName, message, count }) => {
+    const channel = new BroadcastChannel(channelName);
+    for (let index = 0; index < count; index++) channel.postMessage(message);
+    channel.close();
+  }, { channelName: CONTACTS_STOCK_CHANGE_CHANNEL, message: CONTACTS_STOCK_CHANGE_MESSAGE, count });
+}
+
 test("R10 actualise un accueil ouvert et suspend les lectures de stock en arrière-plan", async ({ page, context, baseURL }, info) => {
   await rejectAnalyticsForVisualTests(context, baseURL!);
   const arrivals = [];
@@ -321,8 +334,26 @@ test("R10 actualise un accueil ouvert et suspend les lectures de stock en arriè
   const days = await activity.getByRole("cell").allTextContents();
   for (const [phase, total] of [["collected", 327], ["edited", 328]] as const) {
     const started = performance.now();
-    await mutation(phase);
-    await expect(stock(total)).toBeVisible();
+    const previousReads = reads;
+    const hold = Promise.withResolvers<void>();
+    const action = "**/dev/dashboard-activation-proof**";
+    await page.route(action, async route => {
+      if (route.request().method() === "POST") await hold.promise;
+      await route.continue();
+    });
+    try {
+      await mutation(phase);
+      await signalLocalContactsChange(page, 3);
+      await expect.poll(() => reads).toBe(previousReads + 1);
+      await expect(stock(total - 1)).toBeVisible();
+      await expect(kpis.getByRole("link", { name: /Mise à jour en cours Contacts/ })).toHaveCount(0);
+      hold.resolve();
+      await expect(stock(total)).toBeVisible();
+    } finally {
+      hold.resolve();
+      await page.unroute(action);
+    }
+    expect(reads - previousReads).toBe(1);
     arrivals.push({ phase, elapsedMs: Math.round(performance.now() - started) });
   }
   await expect(activity.getByRole("cell")).toHaveText(days);
@@ -330,7 +361,8 @@ test("R10 actualise un accueil ouvert et suspend les lectures de stock en arriè
   await visibility("hidden");
   const hiddenReads = reads;
   await mutation("while-hidden");
-  await new Promise(resolve => setTimeout(resolve, 3500));
+  await signalLocalContactsChange(page);
+  await new Promise(resolve => setTimeout(resolve, 900));
   expect(reads).toBe(hiddenReads);
   const resumed = performance.now();
   await visibility("visible");
@@ -339,11 +371,15 @@ test("R10 actualise un accueil ouvert et suspend les lectures de stock en arriè
   await expect(activity.getByRole("cell")).toHaveText(days);
   await expect(activity.getByLabel("Période d’analyse")).toHaveValue("14");
 
-  await mutation("proof-lost");
+  await mutation("standard-only");
+  await signalLocalContactsChange(page);
   await expect(activity.getByRole("button", { name: "Contacts", exact: true })).toHaveCount(0);
-  await expect(stock(329)).toBeVisible();
-  await mutation("wrong-site");
+  const standardStock = kpis.getByRole("link", { name: "324 Contacts Jeux et ajouts manuels" });
+  await expect(standardStock).toBeVisible();
   await expect(stock(329)).toHaveCount(0);
+  await mutation("wrong-site");
+  await signalLocalContactsChange(page);
+  await expect(standardStock).toHaveCount(0);
   await expect(activity.getByRole("button", { name: "Contacts", exact: true })).toHaveCount(0);
   const closedReads = reads;
   await visibility("hidden");
@@ -353,6 +389,50 @@ test("R10 actualise un accueil ouvert et suspend les lectures de stock en arriè
   const report = info.outputPath("r10-live-ui-fixture.json");
   await writeFile(report, JSON.stringify(arrivals, null, 2));
   await info.attach("r10-live-fixture", { path: report, contentType: "application/json" });
+});
+
+test("R10 sur mobile borne les lectures périodiques et reprend après le retour de navigation", async ({ page, context, baseURL }) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+    document.hasFocus = () => true;
+  });
+  await page.clock.install();
+  let reads = 0;
+  let documents = 0;
+  page.on("request", req => {
+    if (req.method() === "POST" && req.headers()["next-action"]) reads++;
+    if (req.isNavigationRequest() && req.frame() === page.mainFrame()) documents++;
+  });
+  await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-live");
+  const main = page.getByTestId("dashboard-kpis");
+  await expect(main.getByRole("link", { name: /326 Contacts Actuellement/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Contacts", exact: true })).toBeEnabled();
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1_000)));
+  const first = reads;
+  expect(first).toBeLessThanOrEqual(1);
+  await page.clock.runFor(52_000);
+  expect(reads).toBe(first);
+  await page.clock.runFor(9_000);
+  await expect.poll(() => reads).toBe(first + 1);
+  await page.clock.runFor(55_000);
+  expect(reads).toBe(first + 1);
+
+  await page.clock.fastForward(6 * 60_000);
+  expect(reads).toBe(first + 1);
+  await context.addCookies([{ name: "okado_test_r10_stock", value: "edited", url: baseURL! }]);
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    window.dispatchEvent(new FocusEvent("focus"));
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.clock.runFor(1_000);
+  await expect(main.getByRole("link", { name: /328 Contacts Actuellement/ })).toBeVisible();
+  expect(reads).toBe(first + 2);
+  expect(documents).toBe(1);
+  await assertNoPageOverflow(page);
 });
 
 test("R10 mesure le stock conditionnel du worker sur un accueil déjà ouvert", async ({ context, page, request, baseURL }, info) => {
@@ -384,6 +464,7 @@ test("R10 mesure le stock conditionnel du worker sur un accueil déjà ouvert", 
   }
   const collected = await request.post(origin + "/collect");
   expect(collected.status()).toBe(204);
+  await signalLocalContactsChange(page);
   await expect(stock(initial.total + 1)).toBeVisible();
   const collectedInDom = now();
   const collectionTrace = await (await request.get(origin + "/snapshots")).json() as WorkerTrace;
@@ -394,6 +475,7 @@ test("R10 mesure le stock conditionnel du worker sur un accueil déjà ouvert", 
   expect(previous).toBeTruthy();
   const edit = await request.post(origin + "/edit");
   expect(edit.status()).toBe(204);
+  await signalLocalContactsChange(page);
   await expect.poll(async () => {
     const version = await attestation.getAttribute("data-r10-stock-version", { timeout: 500 }).catch(() => null);
     return Boolean(version && version !== previous);
@@ -410,7 +492,8 @@ test("R10 mesure le stock conditionnel du worker sur un accueil déjà ouvert", 
   await visible("hidden");
   const readsAtHide = reads;
   expect((await request.post(origin + "/manual")).status()).toBe(204);
-  await new Promise(resolve => setTimeout(resolve, 3500));
+  await signalLocalContactsChange(page);
+  await new Promise(resolve => setTimeout(resolve, 900));
   expect(reads).toBe(readsAtHide);
   const resumed = now();
   await visible("visible");
@@ -421,6 +504,8 @@ test("R10 mesure le stock conditionnel du worker sur un accueil déjà ouvert", 
     const revoked = await request.post(origin + "/revoke");
     expect(revoked.ok()).toBe(true);
     const revokedAt = now();
+    await visible("hidden");
+    await visible("visible");
     await expect(stock(initial.total + 2)).toHaveCount(0);
     await expect(activity.getByRole("button", { name: "Contacts", exact: true })).toHaveCount(0);
     expect(documents).toBe(1);

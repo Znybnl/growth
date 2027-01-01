@@ -205,7 +205,7 @@ export default async function DashboardActivationProofPage({ searchParams }: {
   const profile = params.home;
   const workerLive = profile === "contacts-live-worker";
   const worker = workerLive ? await readLocalContactsFixture<ContactsHomeIndicators>("/home") : null;
-  if (workerLive && (!worker?.stockVersion || worker.total === null)) notFound();
+  if (workerLive && (!worker?.stockVersion || (worker.total === null && worker.standardTotal === undefined))) notFound();
   const contactsReplay = profile === "contacts-replay" ? readRecordedContacts(params.contactsReplay) : worker;
   if (profile === "contacts-replay" && !contactsReplay) notFound();
   const contactsAbsent = profile === "contacts-absent";
@@ -232,10 +232,14 @@ export default async function DashboardActivationProofPage({ searchParams }: {
     const mutation = (await cookies()).get("okado_test_r10_stock")?.value;
     if (mutation === "denied" || mutation === "wrong-site") return { kind: "closed", seriesConfirmed: false };
     if (mutation === "proof-lost") return { kind: "unchanged", seriesConfirmed: false };
+    if (mutation === "standard-only") {
+      return revision === "fixture-standard-324" ? { kind: "unchanged", seriesConfirmed: false }
+        : { kind: "current", total: 324, totalScope: "standard", stockVersion: "fixture-standard-324", seriesConfirmed: false };
+    }
     const total = mutation === "collected" ? 327 : mutation === "edited" ? 328 : mutation === "while-hidden" ? 329 : 326;
     const stockVersion = "fixture-" + total;
     return stockVersion === revision ? { kind: "unchanged", seriesConfirmed: true }
-      : { kind: "current", total, stockVersion, seriesConfirmed: true };
+      : { kind: "current", total, totalScope: "all", stockVersion, seriesConfirmed: true };
   }
   const contactsStockOnly = profile === "contacts-stock-certified";
   const showContacts = profile === "all" || profile === "partial" || profile === "contacts" || contactsUnavailable || contactsAbsent || contactsEmpty || contactsStockOnly || contactsUpdating || contactsLive || contactsReplay !== null;

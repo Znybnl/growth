@@ -7,15 +7,14 @@ import type { ContactsHomeStockWatch } from "./merchant-home-contacts-live";
 import { MerchantHomeContactsStock } from "./merchant-home-contacts-stock";
 import { getAuthenticatedMerchantRequest } from "@/lib/auth";
 import { contactsHomeDaysStillValid, readContactsHomeIndicators, readContactsHomeStockConditionally,
-  type ContactsHomeStockCheck, type ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
+  type ContactsHomeIndicators, type ContactsHomeStock, type ContactsHomeStockCheck, type ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
 import type { MerchantScopeContext } from "@/lib/customer-scope-evidence-server";
 import styles from "./merchant-home-overview.module.css";
-import type { ContactsHomeIndicators } from "@/lib/contacts-home-indicators-server";
 import type { LoyaltyHomeIndicators } from "@/lib/loyalty-home-indicators-server";
 
 const number = new Intl.NumberFormat("fr-FR");
 type Games = { active: number; participations: number; redeemed: number; consumption: number | null };
-type HomeData = { games: Games | null; contacts: Promise<ContactsHomeIndicators | null>; loyalty: Promise<LoyaltyHomeIndicators | null> };
+type HomeData = { games: Games | null; contacts: Promise<(ContactsHomeIndicators & { observedAt?: number }) | null>; loyalty: Promise<LoyaltyHomeIndicators | null> };
 
 export function MerchantHomeHeader({ contacts, checkout, canCreate, canRedeem, workspaceView }: {
   contacts: Promise<boolean>; checkout: Promise<boolean>; canCreate: boolean; canRedeem: boolean; workspaceView: boolean;
@@ -85,7 +84,8 @@ async function ContactsGroup({ result, binding, fixtureRefresh, fixtureWatch }: 
   const data = await result;
   if (!data || data.state === "absent") return null;
   const { stockVersion, seriesVersion, seriesScope } = data;
-  const liveEligible = process.env.OKADO_CONTACTS_HOME_LIVE_REFRESH_ENABLED === "true" && stockVersion !== undefined && data.total !== null;
+  const initialStock = contactsStockForDisplay(data);
+  const liveEligible = process.env.OKADO_CONTACTS_HOME_LIVE_REFRESH_ENABLED === "true" && stockVersion !== undefined && initialStock.total !== null;
   const access = liveEligible || data.totalStatus === "updating" ? await binding : null;
   const scopeId = access?.scopeId;
   const certified = data.days.filter(day => day.count !== null);
@@ -95,9 +95,12 @@ async function ContactsGroup({ result, binding, fixtureRefresh, fixtureWatch }: 
     if (!access || !scopeId) return null;
     const fresh = await getBoundContactsRequest(access);
     if (!fresh) return null;
-    const { state, total, totalStatus, days, seriesScope: currentScope } = await readContactsHomeIndicators(fresh, certified.length === 0, scopeId);
-    if (state === "absent" || (state === "unavailable" && totalStatus !== "updating")) return null;
-    return { stock: { state, total, totalStatus }, seriesValid: seriesScope === currentScope && contactsHomeDaysStillValid(certified, days) };
+    const current = await readContactsHomeIndicators(fresh, certified.length === 0, scopeId);
+    if (current.state === "absent" || (current.state === "unavailable" && current.totalStatus !== "updating")) return null;
+    return {
+      stock: contactsStockForDisplay(current),
+      seriesValid: seriesScope === current.seriesScope && contactsHomeDaysStillValid(certified, current.days),
+    };
   }
 
   async function watchFromServer(previous: string): Promise<ContactsHomeStockCheck> {
@@ -111,10 +114,17 @@ async function ContactsGroup({ result, binding, fixtureRefresh, fixtureWatch }: 
   }
 
   const refresh = fixtureRefresh ?? (access && data.totalStatus === "updating" ? refreshFromServer : undefined);
-  const watch = fixtureWatch ?? (access && liveEligible && stockVersion ? { revision: stockVersion, read: watchFromServer } : undefined);
+  const watch = fixtureWatch ?? (access && liveEligible && stockVersion ? { revision: stockVersion, observedAt: data.observedAt, read: watchFromServer } : undefined);
   return <Group compact title="Contacts" icon={<Users className="size-4" aria-hidden="true" />}>
-    <div className="mt-2"><MerchantHomeContactsStock initial={{ state: data.state, total: data.total, totalStatus: data.totalStatus }} refresh={refresh} watch={watch} /></div>
+    <div className="mt-2"><MerchantHomeContactsStock initial={initialStock} refresh={refresh} watch={watch} /></div>
   </Group>;
+}
+
+function contactsStockForDisplay(data: ContactsHomeIndicators): ContactsHomeStock {
+  return {
+    state: data.state, total: data.total ?? data.standardTotal ?? null,
+    totalStatus: data.totalStatus, totalScope: data.totalScope,
+  };
 }
 
 async function getBoundContactsRequest(access: MerchantScopeContext) {
