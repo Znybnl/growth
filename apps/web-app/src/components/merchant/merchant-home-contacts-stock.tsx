@@ -1,49 +1,68 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useMerchantHomeContactsVisibility } from "./merchant-home-contacts-visibility";
+import { useMerchantHomeContactsLive, type ContactsHomeStockWatch } from "./merchant-home-contacts-live";
 import { Indicator } from "./merchant-home-indicator";
 import type { ContactsHomeStock, ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
 
 const number = new Intl.NumberFormat("fr-FR");
 const delays = [1000, 3000];
 
-export function MerchantHomeContactsStock({ initial, refresh }: { initial: ContactsHomeStock; refresh?: ContactsHomeStockRefresh }) {
+export function MerchantHomeContactsStock({ initial, refresh, watch }: { initial: ContactsHomeStock; refresh?: ContactsHomeStockRefresh; watch?: ContactsHomeStockWatch }) {
   const [snapshot, setSnapshot] = useState<{ initial: ContactsHomeStock; stock: ContactsHomeStock | null; exhausted: boolean }>();
   const setSeriesVisible = useMerchantHomeContactsVisibility()?.setSeriesVisible;
   const current = snapshot?.initial === initial ? snapshot : null;
   const stock = current ? current.stock : initial;
 
+  const update = useCallback((stock: ContactsHomeStock | null, seriesValid: boolean, exhausted: boolean) => {
+    setSeriesVisible?.(seriesValid);
+    setSnapshot({ initial, stock, exhausted });
+  }, [initial, setSeriesVisible]);
+  useMerchantHomeContactsLive(watch, initial, update);
+
   useEffect(() => {
-    if (initial.totalStatus !== "updating" || !refresh) return;
+    if (watch || initial.totalStatus !== "updating" || !refresh) return;
     const readStock = refresh;
     const started = Date.now();
     let disposed = false;
+    let inFlight = false;
+    let finished = false;
+    let attempt = 0;
     let timer: ReturnType<typeof setTimeout>;
-    function schedule(attempt: number) {
-      const canRetry = attempt + 1 < delays.length;
+    const visible = () => document.visibilityState === "visible";
+
+    function schedule() {
+      clearTimeout(timer);
+      if (disposed || finished || inFlight || !visible()) return;
       timer = setTimeout(async () => {
+        if (disposed || !visible()) return;
+        const canRetry = ++attempt < delays.length;
+        inFlight = true;
         try {
           const next = await readStock();
           if (disposed) return;
-          setSeriesVisible?.(next?.seriesValid === true);
           const updating = next?.stock.totalStatus === "updating";
-          setSnapshot({ initial, stock: next?.stock ?? null, exhausted: updating && !canRetry });
-          if (updating && canRetry) schedule(attempt + 1);
+          update(next?.stock ?? null, next?.seriesValid === true, updating && !canRetry);
+          finished = !updating || !canRetry;
         } catch {
           if (disposed) return;
-          setSeriesVisible?.(false);
-          if (canRetry) schedule(attempt + 1);
-          else setSnapshot({ initial, stock: { state: "unavailable", total: null }, exhausted: true });
+          update({ state: "unavailable", total: null }, false, !canRetry);
+          finished = !canRetry;
+        } finally {
+          inFlight = false;
+          schedule();
         }
       }, Math.max(0, started + delays[attempt] - Date.now()));
     }
-    schedule(0);
+    document.addEventListener("visibilitychange", schedule);
+    schedule();
     return () => {
       disposed = true;
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", schedule);
     };
-  }, [initial, refresh, setSeriesVisible]);
+  }, [initial, refresh, update, watch]);
 
   if (!stock || stock.state === "absent") return null;
   const value = current?.exhausted ? "Temporairement indisponible"

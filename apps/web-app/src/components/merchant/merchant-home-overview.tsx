@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Gamepad2, Gift, PackageCheck, Plus, ScanLine, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui/workspace";
 import { Indicator } from "./merchant-home-indicator";
+import type { ContactsHomeStockWatch } from "./merchant-home-contacts-live";
 import { MerchantHomeContactsStock } from "./merchant-home-contacts-stock";
 import { getAuthenticatedMerchantRequest } from "@/lib/auth";
 import { contactsHomeDaysStillValid, readContactsHomeIndicators, type ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
@@ -40,10 +41,11 @@ function Group({ title, icon, compact, children }: { title: string; icon: ReactN
 
 const grid = "mt-2 grid grid-cols-2 gap-x-3 gap-y-2";
 
-export function MerchantHomeOverview({ games, contacts, loyalty, canConfigure, contactsBinding, refreshContactsStock }: HomeData & {
+export function MerchantHomeOverview({ games, contacts, loyalty, canConfigure, contactsBinding, refreshContactsStock, contactsStockWatch }: HomeData & {
   canConfigure: Promise<boolean>;
   contactsBinding?: Promise<MerchantScopeContext | null>;
   refreshContactsStock?: ContactsHomeStockRefresh;
+  contactsStockWatch?: ContactsHomeStockWatch;
 }) {
   return <section aria-labelledby="merchant-home-overview">
     <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
@@ -67,16 +69,17 @@ export function MerchantHomeOverview({ games, contacts, loyalty, canConfigure, c
             note={!games ? "Données indisponibles" : games.consumption === null ? "Aucun lot gagné" : "Depuis le lancement"} href="/data" />
         </div>
       </Group>
-      <Suspense fallback={null}><ContactsGroup result={contacts} binding={contactsBinding} fixtureRefresh={refreshContactsStock} /></Suspense>
+      <Suspense fallback={null}><ContactsGroup result={contacts} binding={contactsBinding} fixtureRefresh={refreshContactsStock} fixtureWatch={contactsStockWatch} /></Suspense>
       <Suspense fallback={null}><LoyaltyGroup result={loyalty} canConfigure={canConfigure} /></Suspense>
     </div>
   </section>;
 }
 
-async function ContactsGroup({ result, binding, fixtureRefresh }: {
+async function ContactsGroup({ result, binding, fixtureRefresh, fixtureWatch }: {
   result: HomeData["contacts"];
   binding?: Promise<MerchantScopeContext | null>;
   fixtureRefresh?: ContactsHomeStockRefresh;
+  fixtureWatch?: ContactsHomeStockWatch;
 }) {
   const data = await result;
   if (!data || data.state === "absent") return null;
@@ -96,7 +99,7 @@ async function ContactsGroup({ result, binding, fixtureRefresh }: {
 
   const refresh = fixtureRefresh ?? (access ? refreshFromServer : undefined);
   return <Group compact title="Contacts" icon={<Users className="size-4" aria-hidden="true" />}>
-    <div className="mt-2"><MerchantHomeContactsStock initial={{ state: data.state, total: data.total, totalStatus: data.totalStatus }} refresh={refresh} /></div>
+    <div className="mt-2"><MerchantHomeContactsStock initial={{ state: data.state, total: data.total, totalStatus: data.totalStatus }} refresh={refresh} watch={fixtureWatch} /></div>
   </Group>;
 }
 

@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { Suspense } from "react";
@@ -5,6 +6,7 @@ import DashboardLoading from "@/app/(merchant)/(home)/loading";
 import { DelayedProof } from "../delayed-proof";
 import { MerchantDashboardContent } from "@/components/merchant/merchant-dashboard-content";
 import { MerchantHomeHeader, MerchantHomeOverview } from "@/components/merchant/merchant-home-overview";
+import type { ContactsHomeStockWatchResult } from "@/components/merchant/merchant-home-contacts-live";
 import { MerchantHomeContactsVisibility } from "@/components/merchant/merchant-home-contacts-visibility";
 import { MerchantHomeActivity } from "@/components/merchant/merchant-home-activity";
 import type { ContactsHomeIndicators, ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
@@ -203,9 +205,21 @@ export default async function DashboardActivationProofPage({ searchParams }: {
     if (profile === "contacts-updating-stalled") return { stock: { state: "partial", total: null, totalStatus: "updating" }, seriesValid: true };
     return { stock: { state: "partial", total: 0 }, seriesValid: profile !== "contacts-updating-proof-lost" };
   }
+  const contactsLive = profile === "contacts-live";
+  async function watchContactsStock(revision: string): Promise<ContactsHomeStockWatchResult> {
+    "use server";
+    if (process.env.NODE_ENV !== "development") return { kind: "closed", seriesConfirmed: false };
+    const mutation = (await cookies()).get("okado_test_r10_stock")?.value;
+    if (mutation === "denied" || mutation === "wrong-site") return { kind: "closed", seriesConfirmed: false };
+    if (mutation === "proof-lost") return { kind: "unchanged", seriesConfirmed: false };
+    const total = mutation === "collected" ? 327 : mutation === "edited" ? 328 : mutation === "while-hidden" ? 329 : 326;
+    const stockVersion = "fixture-" + total;
+    return stockVersion === revision ? { kind: "unchanged", seriesConfirmed: true }
+      : { kind: "current", total, stockVersion, seriesConfirmed: true };
+  }
   const contactsStockOnly = profile === "contacts-stock-certified";
-  const showContacts = profile === "all" || profile === "partial" || profile === "contacts" || contactsUnavailable || contactsAbsent || contactsEmpty || contactsStockOnly || contactsUpdating || contactsReplay !== null;
-  const showLoyalty = profile === "all" || profile === "partial" || profile === "loyalty" || profile === "no-program" || profile === "games-unavailable" || contactsUnavailable || contactsUpdating;
+  const showContacts = profile === "all" || profile === "partial" || profile === "contacts" || contactsUnavailable || contactsAbsent || contactsEmpty || contactsStockOnly || contactsUpdating || contactsLive || contactsReplay !== null;
+  const showLoyalty = profile === "all" || profile === "partial" || profile === "loyalty" || profile === "no-program" || profile === "games-unavailable" || contactsUnavailable || contactsUpdating || contactsLive;
   const dayPoints = getActivityPoints(true, true);
   const contactIndicators = Promise.resolve<ContactsHomeIndicators | null>(contactsReplay ?? (contactsUnavailable || contactsAbsent ? {
     state: contactsAbsent ? "absent" : "unavailable", total: null, sources: { game: "unavailable", manual: "unavailable", loyalty: "unavailable" },
@@ -227,7 +241,8 @@ export default async function DashboardActivationProofPage({ searchParams }: {
       canCreate={canWrite} canRedeem={canWrite} workspaceView={false} />,
     overview: <MerchantHomeOverview games={profile === "games-unavailable" ? null : { active: 3, participations: 1482,
       redeemed: 91, consumption: 76 }} contacts={contactIndicators} loyalty={loyalty} canConfigure={Promise.resolve(true)}
-      refreshContactsStock={contactsUpdating ? refreshContactsStock : undefined} />,
+      refreshContactsStock={contactsUpdating ? refreshContactsStock : undefined}
+      contactsStockWatch={contactsLive ? { revision: "fixture-326", read: watchContactsStock } : undefined} />,
     activity: <MerchantHomeActivity games={profile === "games-unavailable" ? null : dayPoints.map(day => ({
       date: day.label, values: [day.scans, day.participations],
     }))} contacts={contactIndicators} loyalty={loyalty} />,

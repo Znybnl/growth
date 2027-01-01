@@ -271,6 +271,65 @@ test("R10 retire une série Contacts ouverte quand la preuve ou les droits sont 
   }
 });
 
+test("R10 actualise un accueil ouvert et suspend les lectures de stock en arrière-plan", async ({ page, context, baseURL }, info) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  const arrivals = [];
+  let reads = 0;
+  let documents = 0;
+  page.on("request", request => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++;
+    if (request.method() === "POST" && request.headers()["next-action"]) reads++;
+  });
+  const mutation = async (value: string) => context.addCookies([{ name: "okado_test_r10_stock", value, url: baseURL! }]);
+  const visibility = async (state: DocumentVisibilityState) => page.evaluate(state => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, state);
+  const kpis = page.getByTestId("dashboard-kpis");
+  const activity = page.getByRole("region", { name: "Activité récente" });
+  const stock = (total: number) => kpis.getByRole("link", { name: total + " Contacts Actuellement" });
+  await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-live");
+  await expect(stock(326)).toBeVisible();
+  await activity.getByRole("button", { name: "Contacts", exact: true }).click();
+  await activity.getByLabel("Période d’analyse").selectOption("14");
+  await activity.getByText("Consulter les valeurs par jour").click();
+  const days = await activity.getByRole("cell").allTextContents();
+  for (const [phase, total] of [["collected", 327], ["edited", 328]] as const) {
+    const started = performance.now();
+    await mutation(phase);
+    await expect(stock(total)).toBeVisible();
+    arrivals.push({ phase, elapsedMs: Math.round(performance.now() - started) });
+  }
+  await expect(activity.getByRole("cell")).toHaveText(days);
+
+  await visibility("hidden");
+  const hiddenReads = reads;
+  await mutation("while-hidden");
+  await new Promise(resolve => setTimeout(resolve, 3500));
+  expect(reads).toBe(hiddenReads);
+  const resumed = performance.now();
+  await visibility("visible");
+  await expect(stock(329)).toBeVisible();
+  arrivals.push({ phase: "visible", elapsedMs: Math.round(performance.now() - resumed) });
+  await expect(activity.getByRole("cell")).toHaveText(days);
+  await expect(activity.getByLabel("Période d’analyse")).toHaveValue("14");
+
+  await mutation("proof-lost");
+  await expect(activity.getByRole("button", { name: "Contacts", exact: true })).toHaveCount(0);
+  await expect(stock(329)).toBeVisible();
+  await mutation("wrong-site");
+  await expect(stock(329)).toHaveCount(0);
+  await expect(activity.getByRole("button", { name: "Contacts", exact: true })).toHaveCount(0);
+  const closedReads = reads;
+  await visibility("hidden");
+  await visibility("visible");
+  expect(reads).toBe(closedReads);
+  expect(documents).toBe(1);
+  const report = info.outputPath("r10-live-ui-fixture.json");
+  await writeFile(report, JSON.stringify(arrivals, null, 2));
+  await info.attach("r10-live-fixture", { path: report, contentType: "application/json" });
+});
+
 type WorkerTrace = {
   phase: string;
   requestStarted: number;
