@@ -76,6 +76,7 @@ test("les lectures Wallet sont indépendantes et isolent une erreur fournisseur"
 test("loyalty page refuses access when the flag is disabled", async () => {
   let scopeChecks = 0;
   const dependencies = {
+    "@/lib/supabase": { getSupabaseAdmin: () => { throw Error("Must not read the scope"); } },
     "next/navigation": { notFound: () => { throw new Error("NOT_FOUND"); } },
     "@/lib/loyalty-identity-server": { loyaltyEnabled: () => false },
     "@/lib/loyalty-identity-service": { isLoyaltyScope: () => { scopeChecks++; return true; } },
@@ -90,22 +91,37 @@ test("loyalty page refuses access when the flag is disabled", async () => {
 });
 
 test("la page refuse les périmètres non habilités et préserve la lecture d'une session suspendue", async () => {
-  let enabled = false, active = false, session = false, checks = 0, nameReads = 0;
+  let enabled = false, active = false, session = false, marketing = false, checks = 0, nameReads = 0;
+  let noticeUrl = "https://example.test/privacy";
   const dependencies = {
+    "@/lib/supabase": { getSupabaseAdmin: () => ({ from(table) {
+      assert.equal(table, "customer_scopes");
+      const filters = {};
+      return { select() { return this; }, eq(key, value) { filters[key] = value; return this; }, async maybeSingle() {
+        assert.deepEqual(filters, { id: scope, status: "active" });
+        return { data: { legal_controller_label: "Responsable de recette", privacy_notice_url: noticeUrl } };
+      } };
+    } }) },
     "next/navigation": { notFound: () => { throw new Error("NOT_FOUND"); } },
     "next/headers": { cookies: async () => ({ get: () => ({ value: "token" }) }) },
-    "@/lib/loyalty-identity-server": { loyaltyEnabled: () => enabled, loyaltyPublicScopeAllowed: async () => { checks++; return active; }, readLoyaltySession: async () => session ? {} : null },
+    "@/lib/loyalty-identity-server": { loyaltyEnabled: () => enabled, loyaltyPublicScopeAllowed: async () => { checks++; return active; }, readLoyaltySession: async () => session ? {} : null, loyaltyMarketingEnabled: () => marketing },
     "@/lib/loyalty-identity-service": { isLoyaltyScope: value => value === scope },
     "@/lib/loyalty-commerce-name": { loyaltyCommerceName: async value => { nameReads++; assert.equal(value,scope); return "Maison des fleurs"; } },
     "./loyalty-login": { LoyaltyLogin: () => null },
   };
   const mod = { exports: {} };
   const source = ts.transpileModule(readFileSync(new URL("../app/fidelite/[scope]/page.tsx", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-  vm.runInNewContext(source, { module: mod, exports: mod.exports, process: { env: { NODE_ENV: "test" } }, require: name => dependencies[name] ?? require(name) });
+  vm.runInNewContext(source, { module: mod, exports: mod.exports, URL, process: { env: { NODE_ENV: "test" } }, require: name => dependencies[name] ?? require(name) });
   const page = () => mod.exports.default({ params: Promise.resolve({ scope }) });
   await assert.rejects(page, /NOT_FOUND/); assert.equal(checks, 0);
   enabled = true; await assert.rejects(page, /NOT_FOUND/); assert.equal(nameReads,0);
   active = true; assert.equal((await page()).props.commerceName,"Maison des fleurs");
-  active = false; session = true; assert.equal((await page()).props.commerceName,"Maison des fleurs");
-  session = false; await assert.rejects(page, /NOT_FOUND/); assert.equal(nameReads,2);
+  active = false; session = true; assert.equal((await page()).props.marketingNotice, undefined);
+  marketing = true;
+  assert.deepEqual(JSON.parse(JSON.stringify((await page()).props.marketingNotice)), {
+    name: "Maison des fleurs", controller: "Responsable de recette", privacyUrl: "https://example.test/privacy",
+  });
+  noticeUrl = "http://example.test/privacy";
+  assert.equal((await page()).props.marketingNotice, undefined);
+  session = false; await assert.rejects(page, /NOT_FOUND/); assert.equal(nameReads,4);
 });

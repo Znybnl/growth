@@ -333,6 +333,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
         working-directory: apps/web-app
+      - name: Test reward email rendering and transactional sender
+        run: npm run test:reward-email -w @okado/web-app
       - name: Verify pre-game contact and optional marketing consent
         run: npx playwright test e2e/gain-popins.spec.ts --project=chromium --grep "contact before game" --output=test-results/player-consent
         working-directory: apps/web-app
@@ -378,6 +380,7 @@ jobs:
           OKADO_LOYALTY_E2E: "true"
           OKADO_LOYALTY_ENABLED: "true"
           OKADO_LOYALTY_SIMULATE_EMAIL: "true"
+          OKADO_LOYALTY_MARKETING_CONSENT_ENABLED: "true"
           OKADO_LOYALTY_CHECKOUT_ENABLED: "true"
           OKADO_LOYALTY_CODE_SECRET: synthetic-code-key-not-for-production-0001
           OKADO_LOYALTY_TEST_MAILBOX_KEY: synthetic-mailbox-key-not-for-production-0001
@@ -496,6 +499,8 @@ jobs:
         run: npm run test:onboarding-tracking -w @okado/web-app
       - name: Test historical personal data lifecycle in isolated PostgreSQL
         run: npm run test:data-lifecycle -w @okado/web-app
+      - name: Check single-paste loyalty consent SQL against its source
+        run: node scripts/build-loyalty-consent-install-sql.mjs --check
       - name: Test loyalty identity routes, storage and isolation
         run: npm run test:loyalty-identity -w @okado/web-app
       - name: Test Google Wallet synthetic components
