@@ -1,6 +1,7 @@
 import "server-only";
 import { createContactsRecoveryRpc, runContactsPilotWork } from "@/lib/contacts-recovery-rpc";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+import { readCrmSourceRecoveryLease } from "@/lib/crm-source-recovery-reader.mjs";
 
 /** Resolve the current establishment from the persisted campaign after collection. */
 export async function wakeContactsProjectionForCampaign(campaignId: string): Promise<void> {
@@ -24,6 +25,16 @@ export async function wakeContactsProjection(locationId:string):Promise<void> {
       }
       return;
     }
+    if (process.env.OKADO_CONTACTS_ROLLOUT_WORKER_ENABLED === "true") {
+      const proof = await readCrmSourceRecoveryLease();
+      if (!proof || Date.parse(proof.expiresAt) <= Date.now()) return;
+      const db = getSupabaseAdmin();
+      for (let batch = 0; batch < 3; batch++) {
+        const { data, error } = await db.rpc("contacts_rollout_wake_1182", { p_location: locationId, p_proof: proof });
+        if (error || data !== "pending") break;
+      }
+      return;
+    }
     const rpc = await createContactsRecoveryRpc();
     await rpc("contacts_projection_tick_1091",{p_location:locationId,p_seed_limit:100,p_work_limit:20});
   } catch { /* A later wake can retry the durable queue without logging personal data. */ }
@@ -38,6 +49,19 @@ export async function recoverContactsProjection():Promise<void> {
       if (locationId && process.env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED === "true") {
         await runContactsPilotWork(locationId, true);
       }
+      return;
+    }
+    if (process.env.OKADO_CONTACTS_ROLLOUT_WORKER_ENABLED === "true") {
+      const proof = await readCrmSourceRecoveryLease();
+      if (!proof || Date.parse(proof.expiresAt) <= Date.now()) return;
+      const db = getSupabaseAdmin();
+      await db.rpc("contacts_rollout_discover_1182", { p_limit: 100 });
+      const { data, error } = await db.rpc("contacts_rollout_claim_1182", { p_limit: 8 });
+      if (error || !Array.isArray(data)) return;
+      await Promise.allSettled(data.map(job => db.rpc("contacts_rollout_apply_1182", {
+        p_workspace: job.workspace_id, p_location: job.location_id, p_lease: job.lease_id,
+        p_proof: proof, p_limit: 100,
+      })));
       return;
     }
     const rpc = await createContactsRecoveryRpc();
