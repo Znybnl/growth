@@ -1,6 +1,59 @@
 # Continuité Contacts — chantier #1091
 
-## État du candidat local
+Consulter la [procédure du pilote sur les sources courantes](releases/contacts-pilote-historique-1091.md) pour le candidat de recette adopté. Les conditions ci-dessous décrivent la voie précédente avec preuve externe.
+
+## Candidat de continuité pour Boutique Démo
+
+La production a été lue au démarrage sur `6acd13a`. Les quinze migrations B1, B2 et C et leurs 215 contrôles ont déjà été validés par le propriétaire. Le pilote de Boutique Démo donne accès aux contacts manuels et aux cartes Fidélité autorisées. Le segment historique reste fermé.
+
+Le formulaire public déclenche désormais le traitement borné après une collecte réussie, en réutilisant le réglage serveur `OKADO_CONTACTS_PROJECTION_WAKE_ENABLED`. Le serveur détermine l’établissement à partir de la campagne enregistrée. La file SQL reste la référence si le réveil échoue. La collecte sans résultat reste un fait de contact et ne crée aucune partie. Aucun consentement CRM n’est déduit d’une adresse ou d’une case décochée.
+
+Le nouveau réglage serveur `OKADO_CONTACTS_PILOT_HISTORY_ENABLED` est fermé par défaut. Il ne fonctionne qu’avec `OKADO_CRM_UI_ENABLED=pilot`, la lecture projetée et l’établissement configuré. Le lecteur prend une preuve récente côté serveur et revalide en SQL l’adhésion, le rôle et le périmètre monosite. Une preuve invalide, une projection incomplète ou une RPC absente rend la main au pilote indépendant. La fiche historique et son API vérifient la preuve à chaque requête. Le contrat d’intégration de B conserve les ancrages privés `legacy:`, `crm:` et `loyalty:`, les filtres existants et l’affichage partiel. Les deux exports Contacts restent interdits pendant le pilote.
+
+### Conditions d’arrêt
+
+1. **La version installée bloque encore le tirage après collecte lorsque le journal est armé.** La [migration corrective candidate](../supabase/migrations/20270101010000_crm_pregame_provenance_1091.sql) conserve, lors de la transition réelle, la date de collecte initiale dans `pre_game_collected_at`. Elle préserve le rôle de `leads.created_at` pour la finalisation, le délai entre parties, les gains et la conservation. Le début de participation reste déterminé par les événements existants et la date de retrait par `redeemed_at`. Le consentement CRM garde son propre horodatage. La migration ne déduit aucune date pour les tirages déjà finalisés. L’activation exige encore les contrôles d’effacement et d’exploitation décrits ci-dessous.
+2. **L’exploitation n’a pas de témoin indépendant qualifié.** Les ressources existantes et leurs limites sont recensées dans le [dossier B2 et C](releases/contacts-b2-recovery-1098-1100.md). Une restauration contrôlée peut isoler les lecteurs et arrêter les tâches. La réconciliation exige encore le journal courant authentifié et son état courant hors de la sauvegarde restaurée. Un manifeste Git ne permet pas de rejouer les effacements. L’adaptateur POSIX a été testé en environnement synthétique. Aucun support d’exploitation autorisé et capable d’offrir ces garanties n’est établi.
+3. **La purge automatique conserve son fonctionnement et ses durées.** Avec le journal armé, l’effacement définitif nécessite toujours une intention attestée. Le rapprochement avec le témoin reste une précondition. La migration candidate borne la capture, les files et les recalculs à l’établissement pilote. Une campagne déplacée hors du pilote peut nécessiter un recalcul local avant publication.
+4. **Le registre distingue les actes attestés et les choix des jeux.** Une case décochée ne produit aucun retrait et une opposition reste prioritaire. Les nouveaux oui des jeux portent la version du texte et restent attachés au fait source. Ils ne prouvent pas la possession de l’adresse et ne donnent aucun droit d’envoi. Les anciens choix restent des faits historiques.
+
+Les contacts encore admissibles proviennent de leads actifs avec ou sans résultat, y compris les abandons et les choix marketing absents. Les archives, lignes effacées et faits hors droits sont écartés. Les cartes et événements Fidélité conservent leur autorisation propre. La lecture historique générale conserve le lecteur sans scope courant lorsque ses propres conditions sont réunies. Le scope existant de Boutique Démo reste utilisé pour borner cette recette et les sources indépendantes.
+
+### Installation candidate et retour arrière
+
+Pour la correction du tirage, utiliser le [précontrôle](../scripts/precheck-crm-pregame-provenance-1091.sql), la [migration additive](../supabase/migrations/20270101010000_crm_pregame_provenance_1091.sql) et le [postcontrôle](../scripts/check-crm-pregame-provenance-1091.sql). La migration se fait avec le journal désarmé et suspendu. Le [rollback](../supabase/rollback/20270101010000_crm_pregame_provenance_1091.sql) est réservé à cet état tant qu’aucune provenance de collecte n’a été enregistrée et qu’aucune archive n’a de résultat NULL. Après cela, fermer le lecteur historique et conserver la provenance. Les anciennes archives gardent leurs dates. Le résultat inconnu d’une nouvelle archive reste NULL.
+
+Après levée des conditions d’arrêt et autorisation distincte, vérifier les objets déjà installés avec le postcontrôle 03 en lecture seule. Exécuter le [précontrôle](../scripts/precheck-contacts-history-pilot-1091.sql), la [seule migration candidate](../supabase/migrations/20261231230000_contacts_history_pilot_1091.sql), puis le [postcontrôle](../scripts/check-contacts-history-pilot-1091.sql). Chaque ligne des deux contrôles doit être vraie. Les scripts ne lancent ni initialisation ni reprise. L’application candidate peut précéder ce SQL, car le lecteur indépendant reste disponible si la RPC manque. À l’inverse, la RPC seule est réservée au rôle serveur et la version de production actuelle ne l’appelle pas. Ne rejouer aucune des quinze migrations.
+
+La configuration cible est le projet `growth`, le mode `pilot`, l’établissement `merchant-f0059390`, le workspace `workspace-merchant-f0059390` et le scope existant `9c1a142f-b0d5-4ac3-a56e-55bf8fbb55fc`. Conserver les réglages Fidélité de ce pilote. L’ouverture exige la preuve indépendante actuelle, la couverture du segment leads de ce workspace et la projection prête. Après validation distincte, `OKADO_CONTACTS_PILOT_HISTORY_ENABLED=true` ouvre la lecture protégée. L’alimentation exige en plus un traitement et une capture bornés à la cible. Les conditions ci-dessus interdisent encore d’activer ces réglages.
+
+En cas d’incident, suspendre l’émission des preuves et le segment avant toute restauration. Pour refermer le pilote historique, retirer `OKADO_CONTACTS_PILOT_HISTORY_ENABLED` et désactiver son réveil avant de redéployer le SHA approuvé avec les réglages du pilote indépendant. Le [rollback SQL](../supabase/rollback/20261231230000_contacts_history_pilot_1091.sql) retire uniquement la nouvelle RPC. Il s’exécute après l’arrêt des appelants et laisse le journal d’effacement en place.
+
+### Recette après autorisation
+
+Sur des données autorisées, prévoir environ dix minutes avec le compte propriétaire `demo@okado.app`.
+
+1. Rechercher un ancien participant par son ancien prénom et vérifier le regroupement des parties et de leurs dates.
+2. Vérifier la fiche d’un contact sans gain et celle d’un abandon. Confirmer que l’abandon compte comme collecte seule.
+3. Soumettre une adresse fictive dans un formulaire de jeu et ouvrir Contacts sans terminer le tirage. Chronométrer du succès du formulaire à la première lecture visible.
+4. Vérifier dans l’historique qu’un consentement CRM attesté garde sa date après une collecte sans nouvelle autorisation. Vérifier séparément la priorité d’une opposition attestée.
+5. Vérifier un contact manuel et une carte Fidélité déjà autorisée, puis les deux exports Contacts et l’export historique de Résultats.
+6. Dans une seconde session authentifiée d’un autre commerce, vérifier le refus de la liste et du lien privé d’une fiche Boutique Démo.
+
+Le [Quality Gate du premier candidat](https://github.com/Znybnl/growth/actions/runs/53049563941/job/164268325100) a mesuré les durées suivantes en millisecondes sur PostgreSQL avec le journal et une preuve synthétique.
+
+| Faits | Liste, médiane | Recherche, médiane | Fiche, médiane | Insertion, traitement direct et lecture |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 000 | 10,5 | 9,6 | 7,6 | 17,6 |
+| 10 000 | 24,9 | 26,2 | 7,9 | 41,3 |
+| 100 000 | 188,3 | 205,1 | 8,2 | 287 |
+| 300 000 | 616 | 606 | 8,5 | 818,9 |
+
+Ces durées excluent HTTP, l’authentification et l’attente du réveil. La liste et la recherche dépassent encore 500 ms à 300 000 faits. La vérification exhaustive demeure nécessaire jusqu’à la démonstration d’un contrôle incrémental équivalent. Les chronométrages précédents sont conservés dans le [dossier B2 et C](releases/contacts-b2-recovery-1098-1100.md).
+
+La réexécution suivante mesure 713,5 ms pour la liste. La comparaison de cohérence est passée de 369 à 428 ms et représente environ 60 % de chacune des deux lectures. Le plan joint les quelque 300 000 faits et leurs copies par hachage dans les deux essais. Aucun SQL n’a changé entre ces deux mesures. La priorité commune avec B est de vérifier l’équivalence d’un contrôle incrémental avant de retirer cette comparaison exhaustive. [Plans et mesures](https://github.com/Znybnl/growth/actions/runs/53050112363/job/164270126590)
+
+## Contexte du premier lecteur synthétique
 
 Le chantier comprend un modèle de référence **synthétique**, un lecteur SQL privé dans une migration additive non exécutée, et une première intégration locale de la liste, de l'historique et d'un export regroupé. Ce candidat n'est ni prêt pour publication ni déployé. Il regroupe et pagine côté PostgreSQL les leads actifs et, lorsque le scope et le rôle l'autorisent, les points CRM. Il contrôle l'adhésion et le rattachement du site avant lecture, refuse les leads également archivés et ne requiert pas de scope pour la partie historique. L'égalité d'adresse ne crée ni lien durable ni droit entre les sources. L'identifiant utilisateur et le signal de liaison CRM proviennent d'une session Auth vérifiée côté serveur : la fonction réservée à `service_role` ne peut pas authentifier elle-même l'appelant final. Un repli historique sur l'adresse Auth est limité aux leads ; il n'ouvre pas le CRM. Les simulations ne prouvent pas la sécurité ou les performances de production.
 
