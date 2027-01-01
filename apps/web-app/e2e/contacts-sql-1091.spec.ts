@@ -277,6 +277,11 @@ test("Contacts historiques sur PostgreSQL natif",async({page,context,baseURL})=>
   await search.fill("efface@example.test");
   expect((await (await filtered).json()).data.rows).toEqual([]);
   await expect(page.getByRole("link",{name:"Prénom fictif effacé",exact:true})).toHaveCount(0);
+  const collected=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith("/filter"));
+  await search.fill("abandon@example.test");
+  const {data:abandoned}=await (await collected).json();
+  expect(abandoned.rows).toHaveLength(1);
+  expect(abandoned.rows[0].participations).toBe(0);
   const exportResponse=await context.request.get("/dev/contacts-sql-1091/export");
   expect(exportResponse.status()).toBe(400);
   const started=Date.now();

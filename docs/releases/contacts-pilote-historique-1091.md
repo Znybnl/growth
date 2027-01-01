@@ -85,6 +85,6 @@ Suivi après lancement
 | 100 000 | 390 ms | 385 ms | 259 ms |
 | 300 000 | 1 454 ms | 1 521 ms | 2 071 ms |
 
-Médianes de trois lectures RPC via PostgreSQL 17.12 local. La projection était prête avant les mesures. Le parcours navigateur, du POST de collecte à la ligne visible, a pris 2 713 ms sur le jeu fictif interactif. Les deux mesures sont locales. Le délai serveur isolé, la fraîcheur sous charge et les chiffres Washington/Dublin restent à mesurer.
+Médianes de trois lectures RPC via PostgreSQL 17.12 local. La projection était prête avant les mesures. Le parcours navigateur, du POST de collecte à la ligne visible, a pris 2 713 ms puis 5 352 ms sur le jeu fictif interactif, serveur local en développement. Les deux mesures sont locales. Le délai serveur isolé, la fraîcheur sous charge et les chiffres Washington/Dublin restent à mesurer.
 
 La vérification actuelle parcourt encore les faits du site. La prochaine optimisation doit attester uniquement les faits et groupes modifiés, avec une borne confirmant qu’aucune mutation ou suppression n’a été omise. Conserver la comparaison complète après initialisation, reprise sur interruption, déplacement de campagne ou divergence. Les files confinées rendent ce travail possible, mais leur absence de messages ne suffit pas à démontrer la couverture.

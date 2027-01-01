@@ -1,5 +1,7 @@
 # Continuité Contacts — chantier #1091
 
+Consulter la [procédure du pilote sur les sources courantes](releases/contacts-pilote-historique-1091.md) pour le candidat de recette adopté. Les conditions ci-dessous décrivent la voie précédente avec preuve externe.
+
 ## Candidat de continuité pour Boutique Démo
 
 La production a été lue au démarrage sur `6acd13a`. Les quinze migrations B1, B2 et C et leurs 215 contrôles ont déjà été validés par le propriétaire. Le pilote de Boutique Démo donne accès aux contacts manuels et aux cartes Fidélité autorisées. Le segment historique reste fermé.

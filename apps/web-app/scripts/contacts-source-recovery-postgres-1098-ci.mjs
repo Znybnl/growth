@@ -252,6 +252,7 @@ try {
       update public.contacts_projection_capture_1091 set enabled=true,pilot_current_sources=true;
       delete from public.leads where id='demo-erased';
       insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending,marketing_consent,consent_timestamp) values
+        ('demo-abandon','game-a','Collecte sans résultat','abandon@example.test','2026-04-01',null,true,false,null),
         ('demo-choice','game-a','Choix conservé','choix@example.test','2026-04-02','lost',false,true,'2026-04-02'),
         ('demo-choice-later','game-a','Choix conservé','choix@example.test','2026-04-03','lost',false,false,null),
         ('demo-homonym-one','game-a','Alex','alex.un@example.test','2026-04-02','lost',false,false,null),
