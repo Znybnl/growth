@@ -5,7 +5,10 @@
   "workspaces": [
     "apps/*",
     "packages/*",
-    "docs"
+    "docs",
+    "scripts",
+    "tests",
+    "supabase"
   ],
   "overrides": {
     "minimatch": "11.0.25"
