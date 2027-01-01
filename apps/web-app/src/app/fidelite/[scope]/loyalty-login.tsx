@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import Image from "next/image";
+import { LoyaltyMarketingPreferences } from "./loyalty-marketing-preferences";
 import { LoadingSkeleton } from "@/components/ui/workspace";
 import { selectedGoogleWalletProgram } from "@/lib/google-wallet-selection";
 
@@ -10,8 +11,22 @@ const subscribeToDevice = () => () => {};
 const isAppleDevice = () => /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
 const unknownDevice = () => false;
 
-export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: { scope: string; commerceName?: string | null; checkoutEnabled?: boolean }) {
+function subscribeToStorage(notify: () => void) {
+  window.addEventListener("storage", notify);
+  return () => window.removeEventListener("storage", notify);
+}
+
+const getServerVisit = () => null;
+
+export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEnabled = false }: { scope: string; commerceName?: string | null; marketingNotice?: { name: string; controller: string; privacyUrl: string }; checkoutEnabled?: boolean }) {
   const appleDevice = useSyncExternalStore(subscribeToDevice, isAppleDevice, unknownDevice);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
+  const [marketingChoiceOverride, setMarketingChoiceOverride] = useState<boolean | null>(null);
+  const knownVisit = useSyncExternalStore(subscribeToStorage, () => {
+    try { return localStorage.getItem("loyalty-returning:" + scope) === "1"; }
+    catch { return false; }
+  }, getServerVisit);
+  const showMarketingChoice = marketingChoiceOverride ?? knownVisit === false;
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [challenge, setChallenge] = useState("");
@@ -127,11 +142,15 @@ export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: {
     if (busy) return;
     setBusyAction(action); setMessage("");
     try {
-      const res = await fetch("/api/loyalty/identity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, scope, email, code, challengeId: challenge }) });
+      const res = await fetch("/api/loyalty/identity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, scope, email, code, challengeId: challenge, ...(action === "request" && marketingNotice && showMarketingChoice && marketingOptIn ? { marketingOptIn: true } : {}) }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Service momentanément indisponible.");
       if (action === "request") { setChallenge(data.challengeId); setCode(""); setMessage("Si cette adresse est éligible, un code lui a été envoyé. Il est valable 10 minutes."); }
-      if (action === "verify") { setAuthenticated(true); setCode(""); setMessage("Votre adresse est vérifiée."); }
+      if (action === "verify") {
+        setAuthenticated(true); setCode(""); setMessage("Votre adresse est vérifiée.");
+        setMarketingChoiceOverride(false); setMarketingOptIn(false);
+        if (marketingNotice) { try { localStorage.setItem("loyalty-returning:" + scope, "1"); } catch { /* Optional display hint. */ } }
+      }
       if (action === "logout") { setPresenting(false); setQr(""); setQrError(""); setAppleError(""); setAppleProgram(""); setGoogleError(""); setGoogleProgram(""); setGoogleView(null); setCard(null); setCardError(false); setAuthenticated(false); setChallenge(""); setCode(""); setMessage("Vous êtes déconnecté."); }
     } catch (error) { setMessage(error instanceof Error ? error.message : "Service momentanément indisponible."); }
     finally { setBusyAction(null); }
@@ -248,8 +267,23 @@ export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: {
           </>}
         </section>}
       <button disabled={busy} aria-busy={busy} onClick={() => void send("logout")} className="mt-8 w-full rounded-xl border border-violet-700 px-4 py-3 font-semibold text-violet-700 disabled:opacity-50">{busy ? "Déconnexion…" : "Se déconnecter"}</button>
+      {marketingNotice && <LoyaltyMarketingPreferences scope={scope} privacyUrl={marketingNotice.privacyUrl} />}
     </> : <form onSubmit={submit} className="mt-8 space-y-5">
-      <label className="block text-sm font-semibold">Adresse e-mail<input className={input} type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} disabled={busy || !!challenge} placeholder="vous@exemple.test" /></label>
+      <label className="block text-sm font-semibold">Adresse e-mail<input className={input} type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => { setEmail(e.target.value); setMarketingOptIn(false); }} disabled={busy || !!challenge} placeholder="vous@exemple.test" /></label>
+      {marketingNotice && (knownVisit === true || marketingChoiceOverride === false) && !showMarketingChoice && !challenge && <button type="button"
+        className="text-sm font-semibold text-aubergine underline underline-offset-2" onClick={() => setMarketingChoiceOverride(true)}>
+        Première inscription à cette carte ?
+      </button>}
+      {marketingNotice && showMarketingChoice && !challenge && <div className="space-y-2 text-sm leading-5">
+        <label className="flex items-start gap-3">
+          <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-aubergine" checked={marketingOptIn} disabled={busy}
+            onChange={event => setMarketingOptIn(event.target.checked)} />
+          <span>J’accepte de recevoir par e-mail les offres, actualités et avantages de {marketingNotice.name}. Je pourrai me désinscrire à tout moment.</span>
+        </label>
+        <p className="pl-7 text-ash">Facultatif. Responsable du traitement&nbsp;: {marketingNotice.controller}.{" "}
+          <a href={marketingNotice.privacyUrl} target="_blank" rel="noreferrer" className="text-aubergine underline underline-offset-2">Informations de confidentialité</a>
+        </p>
+      </div>}
       {challenge && <label className="block text-sm font-semibold">Code à 6 chiffres<input className={input} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} disabled={busy} /></label>}
       <button disabled={busy} className="w-full rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800 disabled:opacity-50">{busy && !resending ? "Patientez…" : challenge ? "Vérifier mon code" : "Recevoir mon code"}</button>
       {challenge && <div className="flex flex-wrap justify-between gap-3 text-sm"><button type="button" disabled={busy} aria-busy={resending} className="font-semibold text-violet-700 underline" onClick={() => void send("request")}>{resending ? "Envoi en cours…" : "Renvoyer le code"}</button><button type="button" disabled={busy} className="text-slate-600 underline" onClick={() => { setChallenge(""); setMessage(""); }}>Modifier l’adresse</button></div>}

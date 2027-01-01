@@ -71,3 +71,57 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 900 }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 720 }]) {
+  test(viewport.width === 1280 ? "@visual-1280 consentement et préférences marketing" : "consentement et préférences marketing mobile", async ({ page }, info) => {
+    test.skip(process.env.OKADO_LOYALTY_MARKETING_CONSENT_ENABLED !== "true", "Requires the synthetic preferences server");
+    await page.setViewportSize(viewport);
+    let optIn: unknown;
+    let withdrawals = 0;
+    await page.route("**/api/loyalty/identity**", async route => {
+      if (route.request().method() === "GET") return route.fulfill({ json: route.request().url().includes("view=marketing")
+        ? { preference: "subscribed" } : { authenticated: false } });
+      const body = route.request().postDataJSON();
+      if (body.action === "request") {
+        optIn = body.marketingOptIn;
+        return route.fulfill({ json: { challengeId: "00000000-0000-4000-8000-000000000003" } });
+      }
+      if (body.action === "withdraw-marketing") {
+        withdrawals++;
+        return route.fulfill({ json: { preference: "not_subscribed" } });
+      }
+      return route.fulfill({ json: { authenticated: body.action === "verify" } });
+    });
+    await page.route("**/api/loyalty/card**", route => route.fulfill({ json: { reconnect: false, programs: [] } }));
+    await page.goto("/fidelite/00000000-0000-4000-8000-000000000001");
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+    const checkbox = page.getByRole("checkbox", { name: /J’accepte de recevoir/ });
+    await expect(checkbox).toBeVisible();
+    await expect(checkbox).not.toBeChecked();
+    await expect(page.getByRole("link", { name: "Informations de confidentialité" })).toHaveAttribute("href", "https://www.okado.app/confidentialite");
+    if (viewport.width === 1280) await captureVisualAt1280(page, info, "inscription-consentement");
+    else await page.screenshot({path: info.outputPath("inscription-consentement-mobile.png"),fullPage:true});
+    await page.getByLabel("Adresse e-mail").fill("client@example.test");
+    await checkbox.check();
+    await page.getByLabel("Adresse e-mail").fill("autre-client@example.test");
+    await expect(checkbox).not.toBeChecked();
+    if (viewport.width === 1280) await checkbox.check();
+    await page.getByRole("button", { name: "Recevoir mon code" }).click();
+    await expect(page.getByLabel("Code à 6 chiffres")).toBeVisible();
+    expect(optIn).toBe(viewport.width === 1280 ? true : undefined);
+    expect(withdrawals).toBe(0);
+    await page.getByLabel("Code à 6 chiffres").fill("123456");
+    await page.getByRole("button", { name: "Vérifier mon code" }).click();
+    await expect(page.getByRole("heading", { name: "Votre carte de fidélité" })).toBeVisible();
+    await page.getByRole("button", { name: "Préférences marketing" }).click();
+    await expect(page.getByText("Vous avez accepté les e-mails marketing de ce commerce.")).toBeVisible();
+    if (viewport.width === 1280) await captureVisualAt1280(page, info, "preferences-marketing");
+    else await page.screenshot({path: info.outputPath("preferences-marketing-mobile.png"),fullPage:true});
+    await page.getByRole("button", { name: "Retirer mon consentement" }).click();
+    await expect(page.getByText("Votre consentement marketing a été retiré.")).toBeVisible();
+    expect(withdrawals).toBe(1);
+    await page.getByRole("button", { name: "Se déconnecter" }).click();
+    await expect(checkbox).toHaveCount(0);
+    await assertNoPageOverflow(page);
+  });
+}
