@@ -286,6 +286,14 @@ begin
       )
   ) then return false; end if;
 
+  if exists (
+    select 1 from public.contacts_projection_sources_1091 s
+    join public.leads l on l.id=s.source_id and l.campaign_id=s.source_parent_id
+    cross join lateral unnest(crm_source_recovery.source_tokens(l.id,l.created_at,l.pre_game_collected_at)) t(token)
+    where (s.workspace_id,s.location_id,s.source_kind)=(p_workspace,p_location,'lead')
+      and crm_source_recovery.source_erased(t.token) is distinct from false
+  ) then return false; end if;
+
   -- Daily certification also checks the grouping and effective collection dates.
   if exists (
     with expected as (
@@ -299,7 +307,7 @@ begin
       from public.contacts_projection_groups_1091 g where (g.workspace_id,g.location_id)=(p_workspace,p_location)
     )
     select 1 from expected e full join actual a using(group_key)
-      where (e.first_at,e.facts) is distinct from (a.first_at,a.facts)
+      where (e.first_at,e.facts) is distinct from (a.first_at,a.facts) or not isfinite(e.first_at)
   ) then return false; end if;
   checked_at:=(evidence->>'verifiedAt')::timestamptz;
   select max(sl.valid_from) into assignment_from from public.customer_scope_locations sl
@@ -374,7 +382,7 @@ create function crm_source_recovery.contacts_home_current_evidence_r10(
   loyalty_applicability text,stock_version uuid,series_version uuid
 ) language sql stable set search_path=pg_catalog as $$
   select 'complete'::text,'complete'::text,
-    case when p_loyalty_scope is null then 'absent'::text when p_loyalty_scope=p_scope then 'complete'::text
+    case when applies.state='absent' then 'absent'::text when applies.state='applies' and p_loyalty_scope=p_scope then 'complete'::text
       else 'unavailable'::text end,e.verified_at,
     case when span.available and e.closed_through is not null then e.observed_from end,
     case when span.available then e.closed_through end,e.delta_open,applies.state,
@@ -400,10 +408,10 @@ create function crm_source_recovery.contacts_home_current_evidence_r10(
   ) applies
   cross join lateral (
     select not e.delta_open and (
-      (applies.state='absent' and p_loyalty_scope is null)
+      applies.state='absent'
       or (applies.state='applies' and p_loyalty_scope=p_scope and e.loyalty_window_valid)
     ) as available, not e.delta_open and (
-      (applies.state='absent' and p_loyalty_scope is null)
+      applies.state='absent'
       or (applies.state='applies' and p_loyalty_scope=p_scope)
     ) as stock_available
   ) span

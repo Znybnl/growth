@@ -346,6 +346,7 @@ try {
     assert.equal(noProgram.loyalty_applicability,'absent');
     assert.ok(noProgram.first_seen_from instanceof Date && noProgram.stock_version);
     assert.notEqual(noProgram.stock_version,checkpoint[0].stock_version);
+    assert.deepEqual((await r10())[0],noProgram);
     await confined.query('rollback to no_program');
     assert.deepEqual(await r10(),checkpoint);
     assert.deepEqual(await r10('wb','site-b'),[]);
@@ -367,6 +368,19 @@ try {
     const advance=(site='site-a')=>confined.query(
       'select public.advance_contacts_home_for_pilot_r10($1) status',[site]).then(r=>r.rows[0].status);
     assert.equal(await advance('site-b'),'unavailable');
+    await confined.query('savepoint old_repeat');
+    await confined.query(`insert into public.leads(id,campaign_id,email,created_at,status,contact_pending)
+      values ('inside-old-first','game-a','older@example.test',now()-interval '41 days',null,true),
+        ('inside-old-repeat','game-a','older@example.test',now()-interval '2 days',null,true)`);
+    assert.equal(await advance(),'current');
+    assert.equal(await refreshR10(),true);
+    const [range]=await r10();
+    const {rows:[repeat]}=await confined.query(`select first_source_at,source_count
+      from public.contacts_projection_groups_1091 where workspace_id='wa' and location_id='site-a'
+        and group_key='email:older@example.test'`);
+    assert.ok(repeat.first_source_at<range.first_seen_from);
+    assert.equal(Number(repeat.source_count),2);
+    await confined.query('rollback to old_repeat');
     await confined.query('savepoint old_finalization');
     await confined.query(`insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_visit_id)
       values ('inside-old-final','game-a','Fixture date inconnue','old-final@example.test',
@@ -376,7 +390,8 @@ try {
     assert.equal((await r10())[0].first_seen_from,null);
     assert.equal(await refreshR10(),true);
     const limited=(await r10())[0];
-    assert.ok(limited.first_seen_until-limited.first_seen_from <= 10*86400000+2000);
+    const {rows:[legacy]}=await confined.query("select created_at from public.leads where id='inside-old-final'");
+    assert.deepEqual(limited.first_seen_from,legacy.created_at);
     await confined.query('rollback to old_finalization');
     const deltaStarted=performance.now();
     await confined.query('set local role service_role');
