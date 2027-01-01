@@ -132,7 +132,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     {programId && created === "inactive" && !active && <p role="status" className="rounded border border-fog p-4">Votre programme est enregistré et reste inactif. Activez-le lorsque vous êtes prêt.</p>}
     {programId && created === "activation_failed" && !active && <p role="alert" className="rounded border border-amber-300 bg-amber-50 p-4">Le programme est enregistré. Son activation n’a pas été confirmée : vérifiez son statut et vos droits avant de réessayer.</p>}
     {programId && created === "activation_failed" && active && <p role="status" className="rounded border border-green-300 bg-green-50 p-4">Le programme est enregistré et actif.</p>}
-    {googleWalletLogoMissing && <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl border border-fog px-4 py-3 text-sm text-ash">
+    {googleWalletLogoMissing && <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl border border-fog px-4 py-2 text-sm text-ash md:-mt-2">
       <p>Ajoutez le logo de votre établissement pour proposer votre carte dans Google Wallet.</p>
       <Link href="/account#account-logo" className="okado-link font-semibold">Ajouter le logo</Link>
     </div>}

@@ -1,16 +1,37 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { assertNoPageOverflow, captureVisualAt1280 } from "./helpers/visual-1280";
 
 test.skip(process.env.OKADO_LOYALTY_E2E !== "true", "Requires an isolated synthetic loyalty server");
+
+async function expectWalletOrder(page: Page) {
+  const regions = [
+    page.getByRole("heading", { name: "Votre carte de fidélité" }),
+    page.getByRole("region", { name: "Code de présentation en caisse" }),
+    page.getByText("Un café offert", { exact: true }),
+    page.getByRole("region", { name: "Google Wallet" }),
+    page.getByRole("button", { name: "Se déconnecter" }),
+    page.getByRole("img", { name: "Okado" }),
+  ];
+  let previousTop = -Infinity;
+  for (const region of regions) {
+    await expect(region).toBeVisible();
+    const box = await region.boundingBox();
+    expect(box!.y).toBeGreaterThan(previousTop);
+    previousTop = box!.y;
+  }
+}
+
 test("@visual-1280 carte et récompense sur ordinateur et mobile", async ({ page }, info) => {
   await page.route("**/api/loyalty/identity**", route => route.fulfill({ json: { authenticated: true } }));
   await page.route("**/api/loyalty/card**", route => route.fulfill({ json: { reconnect: false, commerce: "Maison des fleurs", programs: [{
     active: true, threshold: 10, stamps: 4, reward: "Un café offert", conditions: "Lors de votre prochaine visite.",
-    locations: ["Café des fleurs"], rewards: [{ terms: { reward: "Une boisson offerte", conditions: "Sur présentation de la carte." }, awardedAt: "2026-01-02T00:00:00Z" }],
+    locations: ["Café des fleurs"], rewards: [{ terms: { reward: "Une boisson offerte", conditions: "Sur présentation de la carte." }, awardedAt: "2026-01-02T00:00:00Z", status: "available" }],
   }] } }));
   await page.goto("/fidelite/00000000-0000-4000-8000-000000000001");
   await expect(page.getByText("4 / 10 tampons")).toBeVisible();
+  await expect(page.getByText("Encore 6 tampons pour votre récompense.")).toBeVisible();
   await expect(page.getByText("Une boisson offerte")).toBeVisible();
+  await expect(page.getByText("Récompense disponible")).toBeVisible();
   await expect(page.getByRole("button", { name: "Ajouter à Apple Wallet" })).toHaveCount(0);
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await captureVisualAt1280(page, info, "carte");
@@ -49,8 +70,10 @@ test("@visual-1280 carte cliente avec Google Wallet et reprise fournisseur", asy
   await page.route("https://pay.google.com/gp/v/save/**",route=>route.fulfill({status:200,body:"Fournisseur synthétique"}));
   await page.goto("/fidelite/00000000-0000-4000-8000-000000000001"); await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
   const button=page.getByRole("button",{name:"Ajouter à Google Wallet"}); await expect(button).toBeVisible(); await expect(page.getByRole("button",{name:"Ajouter à Apple Wallet"})).toBeVisible();
+  await expectWalletOrder(page);
   await captureVisualAt1280(page,info,"carte-google-wallet");
   await page.setViewportSize({width:390,height:844}); await assertNoPageOverflow(page);
+  await expectWalletOrder(page);
   const mobile=info.outputPath("carte-google-wallet-mobile.png");await page.screenshot({path:mobile,fullPage:true});await info.attach("google-mobile",{path:mobile,contentType:"image/png"});
   await button.click(); await expect(page.getByRole("alert").filter({hasText:"Carte Google Wallet indisponible"})).toBeVisible();
   const error=info.outputPath("carte-google-wallet-erreur-mobile.png");await page.screenshot({path:error,fullPage:true});await info.attach("google-erreur-mobile",{path:error,contentType:"image/png"});
@@ -73,8 +96,9 @@ test("@visual-1280 carte Google enregistrée, récupération et affichage non bl
  await expect(page.getByRole("button",{name:"Ajouter à Google Wallet",exact:true})).toHaveCount(0);
  await expect(page.getByRole("button",{name:"Ajouter à nouveau dans Google Wallet"})).toBeVisible();
  await expect(page.getByText("Carte introuvable ? Vérifiez votre compte Google.")).toBeVisible();
- await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});await captureVisualAt1280(page,info,"carte-google-deja-enregistree");
- await page.setViewportSize({width:390,height:844});await assertNoPageOverflow(page);const mobile=info.outputPath("google-enregistree-mobile.png");await page.screenshot({path:mobile,fullPage:true});await info.attach("google-enregistree-mobile",{path:mobile,contentType:"image/png"});
+ await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
+ await expectWalletOrder(page);await captureVisualAt1280(page,info,"carte-google-deja-enregistree");
+ await page.setViewportSize({width:390,height:844});await assertNoPageOverflow(page);await expectWalletOrder(page);const mobile=info.outputPath("google-enregistree-mobile.png");await page.screenshot({path:mobile,fullPage:true});await info.attach("google-enregistree-mobile",{path:mobile,contentType:"image/png"});
  deleted=true;await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));await expect(view).toHaveCount(0);await expect(page.getByRole("button",{name:"Ajouter à Google Wallet"})).toBeVisible();
 });
 
@@ -123,6 +147,7 @@ test("@visual-1280 Google Wallet distingue une panne réessayable d’un program
   await page.route("**/api/loyalty/identity**", route => route.fulfill({ json: { authenticated: true } }));
   await page.route("**/api/loyalty/card**", route => route.fulfill({ json: {
     ...card,
+    programs: card.programs.map((program) => ({ ...program, stamps: state === "unavailable" ? 0 : state === "available" ? 2 : 1 })),
     ...(state === "unavailable" ? { googleWalletUnavailable: true } : {}),
     ...(state === "available" ? { googleWalletBadge: "/google-wallet-ajouter-fr.svg", googleWalletPrograms: [program] } : {}),
   } }));
@@ -130,17 +155,27 @@ test("@visual-1280 Google Wallet distingue une panne réessayable d’un program
   await page.goto("/fidelite/" + identity);
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   const wallet = page.getByRole("region", { name: "Google Wallet" });
-  await expect(page.getByText("1 / 3 tampons")).toBeVisible();
+  await expect(page.getByText("0 / 3 tampons")).toBeVisible();
+  await expect(page.getByText("Encore 3 tampons pour votre récompense.")).toBeVisible();
+  await expectWalletOrder(page);
   await expect(wallet.getByRole("status")).toContainText("Vous pouvez toujours utiliser votre carte web.");
   await captureVisualAt1280(page, info, "google-wallet-options-indisponibles");
   state = "available";
   await wallet.getByRole("button", { name: "Réessayer Google Wallet" }).click();
   await expect(wallet.getByRole("button", { name: "Ajouter à Google Wallet" })).toBeVisible();
-  await expect(wallet.getByText(/pour la retrouver facilement/)).toBeVisible();
+  await expect(wallet.getByText("Retrouvez votre carte directement dans Google Wallet.")).toBeVisible();
+  await expect(page.getByText("Encore 1 tampon pour votre récompense.")).toBeVisible();
   await expect.poll(() => wallet.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await assertNoPageOverflow(page);
-  await page.screenshot({path: info.outputPath("google-wallet-officiel-mobile.png"), fullPage: true});
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: width === 1280 ? 720 : 844 });
+    await assertNoPageOverflow(page);
+    await expectWalletOrder(page);
+    const block = await wallet.boundingBox();
+    const badge = await wallet.locator("img").boundingBox();
+    expect(Math.abs(block!.x + block!.width / 2 - badge!.x - badge!.width / 2)).toBeLessThan(2);
+    if (width === 1280) await captureVisualAt1280(page, info, "google-wallet-officiel");
+    else await page.screenshot({path: info.outputPath("google-wallet-officiel-mobile.png"), fullPage: true});
+  }
   state = "hidden";
   await page.reload();
   await expect(page.getByText("1 / 3 tampons")).toBeVisible();
