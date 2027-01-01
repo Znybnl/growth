@@ -499,6 +499,8 @@ jobs:
         run: npm run test:onboarding-tracking -w @okado/web-app
       - name: Test historical personal data lifecycle in isolated PostgreSQL
         run: npm run test:data-lifecycle -w @okado/web-app
+      - name: Check single-paste loyalty consent SQL against its source
+        run: node scripts/build-loyalty-consent-install-sql.mjs --check
       - name: Test loyalty identity routes, storage and isolation
         run: npm run test:loyalty-identity -w @okado/web-app
       - name: Test Google Wallet synthetic components

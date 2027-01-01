@@ -10,6 +10,7 @@ type Card = { reconnect: boolean; commerce?: string; appleWalletBadge?: string; 
 const subscribeToDevice = () => () => {};
 const isAppleDevice = () => /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
 const unknownDevice = () => false;
+const verifiedMessage = "Votre adresse est vérifiée.";
 
 function subscribeToStorage(notify: () => void) {
   window.addEventListener("storage", notify);
@@ -50,10 +51,16 @@ export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEna
   const [googleRetrying, setGoogleRetrying] = useState(false);
   const [googleError, setGoogleError] = useState("");
   const [googleView, setGoogleView] = useState<{scope:string;programId:string;url:string}|null>(null);
+  const canPresent = checkoutEnabled && !!card && !card.reconnect && card.programs.some(program => program.active);
   const googleOptions=card?.googleWalletPrograms || [];
   const selectedGoogleProgram=selectedGoogleWalletProgram(googleOptions,googleProgram);
   const savedGoogleCard=googleView?.scope===scope && googleView.programId===selectedGoogleProgram ? googleView : null;
   useEffect(() => { fetch(`/api/loyalty/identity?scope=${encodeURIComponent(scope)}`, { cache: "no-store" }).then(r => r.json()).then(data => setAuthenticated(data.authenticated === true)).catch(() => setMessage("Service momentanément indisponible.")); }, [scope]);
+  useEffect(() => {
+    if (message !== verifiedMessage) return;
+    const timer = setTimeout(() => setMessage(current => current === verifiedMessage ? "" : current), 3000);
+    return () => clearTimeout(timer);
+  }, [message]);
   useEffect(() => {
     if (!authenticated) return;
     const controller = new AbortController();
@@ -73,6 +80,11 @@ export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEna
         if (!response.ok) throw new Error();
         const data = await response.json() as Card;
         if (controller.signal.aborted) return;
+        if (data.reconnect || !data.programs.some(program => program.active)) {
+          setPresenting(false);
+          setQr("");
+          setQrError("");
+        }
         setCard(data);
         setCardError(false);
       } catch {
@@ -106,7 +118,7 @@ export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEna
     return ()=>{active=false;controller?.abort();document.removeEventListener("visibilitychange",onVisible);};
   },[authenticated,scope,selectedGoogleProgram,card?.googleWalletBadge,card?.reconnect]);
   useEffect(() => {
-    if (!authenticated || !checkoutEnabled || !presenting) return;
+    if (!authenticated || !canPresent || !presenting) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let expiresAt = 0;
@@ -137,7 +149,7 @@ export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEna
     document.addEventListener("visibilitychange", onVisibilityChange);
     void refreshPresentation();
     return () => { active = false; if (timer) clearTimeout(timer); document.removeEventListener("visibilitychange", onVisibilityChange); };
-  }, [scope, authenticated, checkoutEnabled, presenting, qrAttempt]);
+  }, [scope, authenticated, canPresent, presenting, qrAttempt]);
   async function send(action: "request" | "verify" | "logout") {
     if (busy) return;
     setBusyAction(action); setMessage("");
@@ -147,7 +159,7 @@ export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEna
       if (!res.ok) throw new Error(data.error || "Service momentanément indisponible.");
       if (action === "request") { setChallenge(data.challengeId); setCode(""); setMessage("Si cette adresse est éligible, un code lui a été envoyé. Il est valable 10 minutes."); }
       if (action === "verify") {
-        setAuthenticated(true); setCode(""); setMessage("Votre adresse est vérifiée.");
+        setAuthenticated(true); setCode(""); setMessage(verifiedMessage);
         setMarketingChoiceOverride(false); setMarketingOptIn(false);
         if (marketingNotice) { try { localStorage.setItem("loyalty-returning:" + scope, "1"); } catch { /* Optional display hint. */ } }
       }
@@ -190,7 +202,7 @@ export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEna
     <p className="mb-8 break-words text-xl font-bold tracking-tight text-slate-900">{commerceName || card?.commerce || "Programme de fidélité"}</p>
     <p className="mb-2 text-sm font-bold uppercase tracking-widest text-violet-700">Fidélité</p>
     <h1 className="text-3xl font-bold tracking-tight">{authenticated ? "Votre carte de fidélité" : "Retrouvez vos avantages"}</h1>
-    <p className="mt-3 text-sm leading-6 text-slate-600">{authenticated ? "Présentez cette page à votre commerçant lors de votre visite." : "Connectez-vous avec votre adresse e-mail, sans mot de passe."}</p>
+    <p className="mt-3 text-sm leading-6 text-slate-600">{authenticated ? (canPresent ? "Présentez cette page à votre commerçant lors de votre visite." : "Retrouvez ici votre programme et vos récompenses.") : "Connectez-vous avec votre adresse e-mail, sans mot de passe."}</p>
     {authenticated ? <>
       {cardError ? <div className="mt-6" role="alert">
         <p className="text-sm text-slate-600">Carte momentanément indisponible.</p>
@@ -200,7 +212,7 @@ export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEna
         <LoadingSkeleton className="h-4 w-1/2" />
         <LoadingSkeleton className="h-16 rounded-xl" />
       </div>}
-      {checkoutEnabled && card && !card.reconnect && <section className="mt-6 rounded-2xl border border-violet-100 p-4 text-center" aria-label="Code de présentation en caisse">
+      {canPresent && <section className="mt-6 rounded-2xl border border-violet-100 p-4 text-center" aria-label="Code de présentation en caisse">
         <p className="text-sm font-semibold">Présentez votre code au personnel</p>
         {!presenting ? <button type="button" className="mt-3 rounded-xl bg-violet-700 px-5 py-3 font-semibold text-white" onClick={() => setPresenting(true)}>Afficher mon code</button> : <>
           {qr ? <Image className="mx-auto mt-3" src={qr} alt="Code de fidélité à présenter en caisse" width={224} height={224} unoptimized /> : <p className="mt-3 text-sm text-slate-600">{qrError || "Chargement du code…"}</p>}
@@ -220,7 +232,7 @@ export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEna
         {remaining > 0 && <p className="mt-4 text-sm">Encore {remaining} {remaining === 1 ? "tampon" : "tampons"} pour votre récompense.</p>}
         <p className="mt-3 font-semibold">{program.reward}</p>
         {program.conditions && <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{program.conditions}</p>}
-        {program.rewards.length > 0 && <><h3 className="mt-6 font-bold">Récompenses acquises</h3><ul className="mt-2 space-y-3">{program.rewards.map((reward, i) => <li key={i} className="rounded-xl bg-white p-3 text-sm"><strong>{reward.terms.reward || "Récompense acquise"}</strong>{reward.terms.conditions && <p className="mt-1 whitespace-pre-wrap text-slate-600">{reward.terms.conditions}</p>}<p className="mt-1 text-slate-500">Acquise le {new Date(reward.awardedAt).toLocaleDateString("fr-FR")}</p>{reward.status && <p className="mt-1 font-semibold">{reward.status === "used" ? "Récompense utilisée" : "Récompense disponible"}</p>}</li>)}</ul></>}
+        {program.rewards.length > 0 && <><h3 className="mt-6 font-bold">Récompenses acquises</h3><ul className="mt-2 space-y-3">{program.rewards.map((reward, i) => <li key={i} className="rounded-xl bg-white p-3 text-sm"><strong>{reward.terms.reward || "Récompense acquise"}</strong>{reward.terms.conditions && <p className="mt-1 whitespace-pre-wrap text-slate-600">{reward.terms.conditions}</p>}<p className="mt-1 text-slate-500">Acquise le {new Date(reward.awardedAt).toLocaleDateString("fr-FR")}</p>{reward.status && <p className="mt-1 font-semibold">{reward.status === "used" ? "Récompense utilisée" : program.active ? "Récompense disponible" : "Récompense non utilisée"}</p>}</li>)}</ul></>}
         </section>;
       })}
       {appleDevice && card && !card.reconnect && !!card.appleWalletBadge && !!card.appleWalletPrograms?.length && <section className="mt-6" aria-label="Apple Wallet">
@@ -266,8 +278,8 @@ export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEna
             {googleError && <p role="alert" className="mt-3 rounded-xl bg-violet-50 p-3 text-sm text-slate-700">{googleError}</p>}
           </>}
         </section>}
-      <button disabled={busy} aria-busy={busy} onClick={() => void send("logout")} className="mt-8 w-full rounded-xl border border-violet-700 px-4 py-3 font-semibold text-violet-700 disabled:opacity-50">{busy ? "Déconnexion…" : "Se déconnecter"}</button>
       {marketingNotice && <LoyaltyMarketingPreferences scope={scope} privacyUrl={marketingNotice.privacyUrl} />}
+      <button disabled={busy} aria-busy={busy} onClick={() => void send("logout")} className="mt-8 w-full rounded-xl border border-violet-700 px-4 py-3 font-semibold text-violet-700 disabled:opacity-50">{busy ? "Déconnexion…" : "Se déconnecter"}</button>
     </> : <form onSubmit={submit} className="mt-8 space-y-5">
       <label className="block text-sm font-semibold">Adresse e-mail<input className={input} type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => { setEmail(e.target.value); setMarketingOptIn(false); }} disabled={busy || !!challenge} placeholder="vous@exemple.test" /></label>
       {marketingNotice && (knownVisit === true || marketingChoiceOverride === false) && !showMarketingChoice && !challenge && <button type="button"
@@ -276,11 +288,12 @@ export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEna
       </button>}
       {marketingNotice && showMarketingChoice && !challenge && <div className="space-y-2 text-sm leading-5">
         <label className="flex items-start gap-3">
-          <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-aubergine" checked={marketingOptIn} disabled={busy}
+          <input type="checkbox" aria-describedby="loyalty-marketing-notice" className="mt-0.5 size-4 shrink-0 accent-aubergine" checked={marketingOptIn} disabled={busy}
             onChange={event => setMarketingOptIn(event.target.checked)} />
-          <span>J’accepte de recevoir par e-mail les offres, actualités et avantages de {marketingNotice.name}. Je pourrai me désinscrire à tout moment.</span>
+          <span>J’accepte de recevoir par e-mail les offres et actualités de {marketingNotice.name}.</span>
         </label>
-        <p className="pl-7 text-ash">Facultatif. Responsable du traitement&nbsp;: {marketingNotice.controller}.{" "}
+        <p id="loyalty-marketing-notice" className="pl-7 text-ash">Facultatif. Désinscription à tout moment.<br />
+          Responsable du traitement&nbsp;: {marketingNotice.controller}.{" "}
           <a href={marketingNotice.privacyUrl} target="_blank" rel="noreferrer" className="text-aubergine underline underline-offset-2">Informations de confidentialité</a>
         </p>
       </div>}
