@@ -44,6 +44,16 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
     await expect(page.getByRole("button", { name: "Contacts", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Tampons", exact: true })).toHaveCount(0);
     if (viewport.width === 1280) {
+      await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts");
+      await expect(kpis.getByRole("link", { name: /326 Contacts Actuellement/ })).toHaveAttribute("href", "/contacts");
+      await expect(kpis.getByRole("link", { name: /Cartes de fidélité actives/ })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Ouvrir la caisse Fidélité" })).toHaveCount(0);
+
+      await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=loyalty");
+      await expect(kpis.getByRole("link", { name: /84 Cartes de fidélité actives/ })).toHaveAttribute("href", "/loyalty/statistics");
+      await expect(kpis.getByRole("link", { name: /Contacts/ })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Contacts", exact: true })).toHaveCount(0);
+
       await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=no-program");
       await expect(kpis.getByRole("link", { name: "Créer un programme de fidélité" })).toBeVisible();
       await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=games-unavailable");
@@ -65,6 +75,8 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
       await expect(activity.getByText("Données indisponibles pour cette période.")).toBeVisible();
       await activity.getByText("Consulter les valeurs par jour").click();
       await expect(activity.getByRole("cell", { name: "Indisponible", exact: true })).toHaveCount(7);
+      await page.getByLabel("Période d’analyse").selectOption("30");
+      await expect(activity.getByRole("cell", { name: "Indisponible", exact: true })).toHaveCount(30);
       await expect(activity.getByRole("cell", { name: "0", exact: true })).toHaveCount(0);
 
       await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-empty");
