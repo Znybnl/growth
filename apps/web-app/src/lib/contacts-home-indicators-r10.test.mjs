@@ -12,7 +12,7 @@ const scope = '00000000-0000-4000-8000-000000000001';
 const emptyScope = '00000000-0000-4000-8000-000000000003';
 const cardOnly = '10000000-0000-4000-8000-000000000022';
 const linkedCard = '10000000-0000-4000-8000-000000000012';
-const call = 'select public.contacts_home_indicators_r10($1,$2,$3,$4,$5,$6,$7) result';
+const call = 'select public.contacts_home_indicators_r10($1,$2,$3,$4,$5,$6,$7,$8) result';
 const dayCount = (result, date) => result.days.find(day => day.date === date)?.count;
 
 test('R10 aggregates the existing B2 groups under the recovery and site gates', async () => {
@@ -48,8 +48,8 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     const checkpoint = (await db.query('select generation, revision, receipt from crm_source_recovery.checkpoint')).rows[0];
     const lease = { ...checkpoint, expiresAt: new Date(Date.now() + 120_000).toISOString() };
     const read = async ({ user = 'user-a', workspace = 'wa', location = 'site-a', contactScope = scope, loyalty = true,
-      loyaltyScope = scope, proof = lease } = {}) =>
-      (await db.query(call, [user, workspace, location, contactScope, loyaltyScope, loyalty, proof])).rows[0].result;
+      loyaltyScope = scope, proof = lease, stockOnly = false } = {}) =>
+      (await db.query(call, [user, workspace, location, contactScope, loyaltyScope, loyalty, proof, stockOnly])).rows[0].result;
 
     const unavailable = await read();
     assert.equal(unavailable.state, 'unavailable');
@@ -122,10 +122,12 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(dayCount(paris, localDate(times.linked, paris.timeZone)), 1);
     assert.equal(paris.days.reduce((total, day) => total + day.count, 0), 4);
     assert.equal(await read({ user: 'user-b' }), null);
+    assert.equal(await read({ user: 'user-b', stockOnly: true }), null);
     assert.equal(await read({ workspace: 'wb', location: 'site-b' }), null);
     assert.equal(await read({ proof: null }), null);
     assert.equal(await read({ proof: { ...lease, revision: 42 } }), null);
     assert.equal(await read({ proof: { ...lease, expiresAt: '2020-01-01' } }), null);
+    assert.equal(await read({ proof: { ...lease, expiresAt: '2020-01-01' }, stockOnly: true }), null);
     const loyaltyDenied = await read({ loyaltyScope: null });
     assert.equal(loyaltyDenied.total, null);
     assert.equal(loyaltyDenied.sources.loyalty, 'unavailable');
@@ -199,7 +201,14 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(new Date(current.verifiedAt).toISOString(), verifiedAt);
     assert.equal(current.days.length, 30);
     assert.ok(current.days.every(day => day.count === null));
+    const stock = await read({ proof: null, stockOnly: true });
+    assert.equal(stock.state, 'complete');
+    assert.equal(stock.total, current.total);
+    assert.deepEqual(stock.days, []);
     assert.equal((await read({ proof: null, loyaltyScope: null })).total, null);
+    const stockWithoutLoyaltyRight = await read({ proof: null, loyaltyScope: null, stockOnly: true });
+    assert.equal(stockWithoutLoyaltyRight.total, null);
+    assert.equal(stockWithoutLoyaltyRight.sources.loyalty, 'unavailable');
     assert.equal((await read({ proof: null, loyalty: false })).total, paris.total - 1);
     assert.equal(await read({ proof: null, user: 'user-b' }), null);
     assert.equal(await read({ proof: null, workspace: 'wb', location: 'site-b' }), null);
@@ -225,6 +234,10 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(updatingStock.total, null);
     assert.equal(updatingStock.totalStatus, 'updating');
     assert.deepEqual(updatingStock.days, partiallyCertifiedCurrent.days);
+    const updatingStockOnly = await read({ proof: null, stockOnly: true });
+    assert.equal(updatingStockOnly.total, null);
+    assert.equal(updatingStockOnly.totalStatus, 'updating');
+    assert.deepEqual(updatingStockOnly.days, []);
     assert.equal(dayCount(updatingStock, torontoDate), null);
     assert.ok(updatingStock.days.some(day => day.count === 0));
     assert.equal((await read({ proof: null, loyaltyScope: null })).totalStatus, null);
@@ -251,6 +264,9 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(currentEmpty.total, 0);
     assert.equal(currentEmpty.totalStatus, null);
     assert.ok(currentEmpty.days.length === 30 && currentEmpty.days.every(day => day.count === null));
+    const stockEmpty = await read({ ...emptyArgs, proof: null, stockOnly: true });
+    assert.equal(stockEmpty.total, 0);
+    assert.deepEqual(stockEmpty.days, []);
     await db.exec(`update public.r10_synthetic_current_certificate
       set first_seen_from = verified_at - interval '33 days', first_seen_until = verified_at where location_id = 'site-empty'`);
     const certifiedCurrentEmpty = await read({ ...emptyArgs, proof: null });
@@ -295,7 +311,7 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
     assert.ok(name in deps, name);
     return deps[name];
   } });
-  const read = () => mod.exports.readContactsHomeIndicators(request);
+  const read = stockOnly => mod.exports.readContactsHomeIndicators(request, stockOnly);
   state.enabled = false;
   assert.equal((await read()).state, 'absent');
   state.enabled = true;
@@ -320,6 +336,7 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   assert.ok(!('totalStatus' in result));
   assert.equal(calls[0].name, 'contacts_home_indicators_r10');
   assert.equal(calls[0].args.p_location, 'site-a');
+  assert.ok(!('p_stock_only' in calls[0].args));
   assert.ok(!JSON.stringify(result).includes('sensitive'));
   data.sources.game = 'partial';
   assert.equal((await read()).total, null);
@@ -342,8 +359,14 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   data.total = 0;
   assert.equal((await read()).state, 'unavailable');
   data.total = null;
+  assert.equal((await read(true)).state, 'unavailable');
+  data.days = [];
+  const stockOnly = await read(true);
+  assert.equal(stockOnly.totalStatus, 'updating');
+  assert.deepEqual(Array.from(stockOnly.days), []);
+  assert.equal(calls.at(-1).args.p_stock_only, true);
   state.allowed = false;
-  assert.ok(!('totalStatus' in (await read())));
+  assert.ok(!('totalStatus' in (await read(true))));
   state.allowed = true;
   state.error = true;
   const error = await read();

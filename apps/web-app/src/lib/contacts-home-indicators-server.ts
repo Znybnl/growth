@@ -31,11 +31,11 @@ function empty(state: "absent" | "unavailable", loyalty: Coverage = state): Cont
   return { state, total: null, sources: { game: state, manual: state, loyalty }, verifiedAt: null, timeZone: null, days: [] };
 }
 
-function parse(value: Partial<ContactsHomeIndicators> | null): ContactsHomeIndicators | null {
+function parse(value: Partial<ContactsHomeIndicators> | null, stockOnly: boolean): ContactsHomeIndicators | null {
   if (!value?.state || !coverage.has(value.state) || !value.sources ||
       ![value.sources.game, value.sources.manual, value.sources.loyalty].every(status => coverage.has(status)) ||
       !count(value.total) || typeof value.timeZone !== "string" ||
-      !Array.isArray(value.days) || value.days.length !== 30 ||
+      !Array.isArray(value.days) || value.days.length !== (stockOnly ? 0 : 30) ||
       !value.days.every(day => day && /^\d{4}-\d{2}-\d{2}$/.test(day.date) && count(day.count))) return null;
 
   const { state, total, totalStatus, verifiedAt, timeZone } = value;
@@ -51,7 +51,7 @@ function parse(value: Partial<ContactsHomeIndicators> | null): ContactsHomeIndic
 }
 
 /** Use in an independent Suspense boundary on the merchant home. */
-export async function readContactsHomeIndicators(request: AuthenticatedMerchantRequest): Promise<ContactsHomeIndicators> {
+export async function readContactsHomeIndicators(request: AuthenticatedMerchantRequest, stockOnly = false): Promise<ContactsHomeIndicators> {
   const { session } = request;
   if (!contactsSiteEnabled(session.activeLocationId)) return empty("absent");
   const pilot = isContactsPilot();
@@ -76,9 +76,10 @@ export async function readContactsHomeIndicators(request: AuthenticatedMerchantR
       p_user: access.userId, p_workspace: access.workspaceId, p_location: access.locationId, p_scope: access.scopeId,
       p_loyalty_scope: loyalty && loyalty.scopeId === access.scopeId ? loyalty.scopeId : null,
       p_include_loyalty: includeLoyalty, p_proof: lease,
+      ...(stockOnly && { p_stock_only: true }),
     }).abortSignal(AbortSignal.timeout(1000));
     if (error || (lease && Date.parse(lease.expiresAt) <= Date.now())) return missing();
-    return parse(data) ?? missing();
+    return parse(data, stockOnly) ?? missing();
   } catch {
     return missing();
   }

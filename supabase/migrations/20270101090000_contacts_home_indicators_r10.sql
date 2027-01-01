@@ -22,7 +22,7 @@ revoke all on function crm_source_recovery.contacts_home_evidence_r10(text,text,
 
 create function public.contacts_home_indicators_r10(
   p_user text, p_workspace text, p_location text, p_scope uuid, p_loyalty_scope uuid,
-  p_include_loyalty boolean, p_proof jsonb
+  p_include_loyalty boolean, p_proof jsonb, p_stock_only boolean default false
 ) returns jsonb language plpgsql volatile security definer set search_path = pg_catalog
 set lock_timeout = '150ms' as $$
 declare
@@ -32,7 +32,7 @@ declare
   loyalty_allowed boolean := false;
   indicators jsonb;
 begin
-  if p_include_loyalty is null
+  if p_include_loyalty is null or p_stock_only is null
     or (not current_sources and jsonb_typeof(p_proof) is distinct from 'object')
   then return null; end if;
 
@@ -99,6 +99,7 @@ begin
       or (e.stock_pending and e.verified_at is null)
   ), calendar as (
     select (statement_timestamp() at time zone zone)::date - n as day from generate_series(1,30) n
+    where not p_stock_only
   ), days as materialized (
     select day, day::timestamp at time zone zone as start_at,
       (day + 1)::timestamp at time zone zone as end_at from calendar
@@ -142,11 +143,11 @@ begin
   ), daily as (
     select d.day, coalesce(c.count,0) as count from covered_days d left join daily_counts c using (day)
   ), series as (
-    select jsonb_agg(jsonb_build_object('date', d.day, 'count', daily.count) order by d.day) as points,
+    select coalesce(jsonb_agg(jsonb_build_object('date', d.day, 'count', daily.count) order by d.day), '[]'::jsonb) as points,
       count(daily.day) as covered_count from days d left join daily using (day)
   )
   select jsonb_build_object(
-    'state', case when a.total_ready and s.covered_count = 30 then 'complete'
+    'state', case when a.total_ready and (p_stock_only or s.covered_count = 30) then 'complete'
       when a.total_ready or s.covered_count > 0 or a.game in ('complete','partial')
         or a.manual in ('complete','partial') or a.loyalty in ('complete','partial') then 'partial' else 'unavailable' end,
     'total', case when a.total_ready then
@@ -161,8 +162,8 @@ begin
   return indicators;
 end
 $$;
-revoke all on function public.contacts_home_indicators_r10(text,text,text,uuid,uuid,boolean,jsonb)
+revoke all on function public.contacts_home_indicators_r10(text,text,text,uuid,uuid,boolean,jsonb,boolean)
   from public, anon, authenticated, service_role;
-grant execute on function public.contacts_home_indicators_r10(text,text,text,uuid,uuid,boolean,jsonb) to service_role;
+grant execute on function public.contacts_home_indicators_r10(text,text,text,uuid,uuid,boolean,jsonb,boolean) to service_role;
 
 commit;
