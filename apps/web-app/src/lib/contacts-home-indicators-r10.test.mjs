@@ -258,12 +258,24 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(standardOnly.state, 'partial');
     assert.equal(standardOnly.sources.loyalty, 'unavailable');
     assert.equal(standardOnly.total, null);
-    assert.equal(standardOnly.stockVersion, null);
+    assert.equal(standardOnly.standardTotal, versioned.total - 1);
+    assert.equal(standardOnly.totalScope, 'standard');
+    assert.equal(standardOnly.stockVersion, stockVersionId + ':standard');
     assert.equal(standardOnly.seriesScope, 'standard');
     assert.notEqual(standardOnly.seriesVersion, versioned.seriesVersion);
     assert.equal(dayCount(standardOnly, localDate(times.card, toronto.timeZone)), 0);
     assert.equal(dayCount(standardOnly, localDate(times.repeat, toronto.timeZone)), 1);
-    assert.equal((await read({ ...known, loyaltyScope: null })).seriesConfirmed, false);
+    const changedRepresentation = await read({ ...known, loyaltyScope: null });
+    assert.equal(changedRepresentation.seriesConfirmed, false);
+    assert.equal(changedRepresentation.stockUnchanged, false);
+    assert.equal(changedRepresentation.standardTotal, standardOnly.standardTotal);
+    const knownStandard = { ...known, loyaltyScope: null, knownStock: standardOnly.stockVersion, knownSeries: standardOnly.seriesVersion };
+    const unchangedStandard = await read(knownStandard);
+    assert.equal(unchangedStandard.stockUnchanged, true);
+    assert.equal(unchangedStandard.standardTotal, null);
+    assert.equal(unchangedStandard.totalScope, 'standard');
+    assert.equal(unchangedStandard.seriesConfirmed, true);
+    assert.equal(await read({ ...knownStandard, user: 'user-b' }), null);
     await db.exec("update public.r10_synthetic_current_certificate set loyalty_applicability='unknown'");
     const unknownLoyalty = await read(known);
     assert.equal(unknownLoyalty.total, null);
@@ -274,7 +286,7 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(inapplicableLoyalty.sources.loyalty, 'absent');
     assert.equal(inapplicableLoyalty.stockUnchanged, false);
     assert.equal(inapplicableLoyalty.total, versioned.total - 1);
-    assert.equal(inapplicableLoyalty.stockVersion, stockVersionId + ':standard');
+    assert.equal(inapplicableLoyalty.stockVersion, stockVersionId + ':all-standard');
     await db.exec("update public.r10_synthetic_current_certificate set loyalty_applicability='applies'");
     await db.exec(`update public.r10_synthetic_current_certificate set first_seen_from = verified_at - interval '3 days'`);
     const partiallyCertifiedCurrent = await read({ proof: null });
@@ -295,7 +307,7 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.deepEqual(updatingStockOnly.days, []);
     assert.equal(dayCount(updatingStock, torontoDate), null);
     assert.ok(updatingStock.days.some(day => day.count === 0));
-    assert.equal((await read({ proof: null, loyaltyScope: null })).totalStatus, null);
+    assert.equal((await read({ proof: null, loyaltyScope: null })).totalStatus, 'updating');
     await db.exec("update merchant_workspace_memberships set status = 'suspended' where id = 'ma'");
     assert.equal(await read({ proof: null }), null);
     await db.exec("update merchant_workspace_memberships set status = 'active' where id = 'ma'");
@@ -323,6 +335,12 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     const stockEmpty = await read({ ...emptyArgs, proof: null, stockOnly: true });
     assert.equal(stockEmpty.total, 0);
     assert.deepEqual(stockEmpty.days, []);
+    await db.query(`update public.r10_synthetic_current_certificate set loyalty_applicability='applies',
+      standard_stock_version=$1 where location_id='site-empty'`, [stockVersionId]);
+    const emptyStandardOnly = await read({ ...emptyArgs, loyalty: true, proof: null, stockOnly: true });
+    assert.equal(emptyStandardOnly.total, null);
+    assert.equal(emptyStandardOnly.standardTotal, 0);
+    assert.equal(emptyStandardOnly.totalScope, 'standard');
     await db.exec(`update public.r10_synthetic_current_certificate
       set first_seen_from = verified_at - interval '33 days', first_seen_until = verified_at where location_id = 'site-empty'`);
     const certifiedCurrentEmpty = await read({ ...emptyArgs, proof: null });
@@ -446,6 +464,20 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   const currentStock = await check();
   assert.equal(currentStock.kind, 'current');
   assert.equal(currentStock.total, 0);
+  assert.equal(currentStock.totalScope, 'all');
+  data.state = 'partial';
+  data.total = null;
+  data.standardTotal = 0;
+  data.totalScope = 'standard';
+  data.sources.loyalty = 'unavailable';
+  data.stockVersion = `${stockVersionId}:standard`;
+  const standardStock = await check();
+  assert.equal(standardStock.kind, 'current');
+  assert.equal(standardStock.total, 0);
+  assert.equal(standardStock.totalScope, 'standard');
+  data.stockUnchanged = true;
+  data.standardTotal = null;
+  assert.equal((await mod.exports.readContactsHomeStockConditionally(request, { stockVersion: data.stockVersion }, scope)).kind, 'unchanged');
   state.allowed = false;
   assert.ok(!('totalStatus' in (await read(true))));
   assert.equal((await check()).kind, 'closed');
@@ -454,4 +486,21 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   const error = await read();
   assert.equal(error.state, 'unavailable');
   assert.ok(!('totalStatus' in error));
+});
+
+test('a saved contact announces only a stock change to other tabs', async () => {
+  const source = await readFile(new URL('./contacts-stock-change.ts', import.meta.url), 'utf8');
+  const calls = [];
+  const mod = { exports: {} };
+  const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  class Channel {
+    constructor(name) { calls.push(name); }
+    postMessage(message) { calls.push(message); }
+    close() { calls.push('close'); }
+  }
+  vm.runInNewContext(code, { exports: mod.exports, BroadcastChannel: Channel });
+  mod.exports.announceContactsStockChange();
+  assert.deepEqual(calls, ['okado:contacts-stock', 'changed', 'close']);
+  vm.runInNewContext(code, { exports: mod.exports });
+  assert.doesNotThrow(() => mod.exports.announceContactsStockChange());
 });

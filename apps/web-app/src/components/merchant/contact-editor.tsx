@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent } from "react";
 import { Pencil, UserRoundPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { announceContactsStockChange } from "@/lib/contacts-stock-change";
 
 export type ContactEditorValues = { email: string; firstName: string; lastName: string };
 export type ContactEditorTarget = ContactEditorValues & { token: string; revision: number };
@@ -116,6 +117,7 @@ export function ContactEditor({ action, basePath, target, synthetic, returnParam
       const href = location && returnParams ? `${location}${location.includes("?")?"&":"?"}${returnParams}` : location;
       if (response.ok && href) {
         savedRef.current = true;
+        announceContactsStockChange();
         startNavigation(() => {
           if (href === `${window.location.pathname}${window.location.search}`) router.refresh();
           else if (target) router.replace(href, { scroll: false });
