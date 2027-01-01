@@ -2,13 +2,14 @@ import { measureServerStage } from "@/lib/server-performance";
 
 import { MerchantDashboardContent } from "@/components/merchant/merchant-dashboard-content";
 import { getAuthenticatedMerchantRequest, requireAuthenticatedSession } from "@/lib/auth";
-import { readContactsHomeIndicators, type ContactsHomeStock } from "@/lib/contacts-home-indicators-server";
+import { readContactsHomeIndicators } from "@/lib/contacts-home-indicators-server";
 import { readCustomerScopeEvidence } from "@/lib/customer-scope-evidence-server";
 import { getContactsAccess } from "@/lib/customer-scope-server";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 import { loyaltyEnabled } from "@/lib/loyalty-identity-server";
 import { readLoyaltyHomeIndicators } from "@/lib/loyalty-home-indicators-server";
 import { MerchantHomeHeader, MerchantHomeOverview } from "@/components/merchant/merchant-home-overview";
+import { MerchantHomeContactsVisibility } from "@/components/merchant/merchant-home-contacts-visibility";
 import { MerchantHomeActivity } from "@/components/merchant/merchant-home-activity";
 import { canAccessMerchantRole } from "@/lib/merchant-access";
 import { DashboardOperationalAlerts } from "@/components/merchant/dashboard-operational-alerts";
@@ -39,18 +40,9 @@ async function DashboardPageContent({
   const request = process.env.OKADO_MERCHANT_HOME_R10_ENABLED === "true" ? await getAuthenticatedMerchantRequest() : null;
   if (request) {
     const proof = isWorkspaceView ? undefined : readCustomerScopeEvidence(request);
-    const contactsAccess = proof ? getContactsAccess(request, proof).then(access => !!access?.contacts_read) : Promise.resolve(false);
-    const contactIndicators = contactsAccess.then(allowed => allowed ? readContactsHomeIndicators(request) : null);
-    const locationId = request.session.activeLocationId;
-    const workspaceId = request.session.workspace?.id;
-    async function refreshContactsStock(): Promise<ContactsHomeStock | null> {
-      "use server";
-      if (process.env.OKADO_MERCHANT_HOME_R10_ENABLED !== "true" || !workspaceId || !locationId) return null;
-      const fresh = await getAuthenticatedMerchantRequest();
-      if (!fresh || fresh.session.activeLocationId !== locationId || fresh.session.workspace?.id !== workspaceId) return null;
-      const { state, total, totalStatus } = await readContactsHomeIndicators(fresh);
-      return { state, total, totalStatus };
-    }
+    const contactsBinding = proof ? getContactsAccess(request, proof).then(access => access?.contacts_read ?? null) : Promise.resolve(null);
+    const contactsAccess = contactsBinding.then(Boolean);
+    const contactIndicators = contactsBinding.then(access => access ? readContactsHomeIndicators(request) : null);
     const statistics = isWorkspaceView ? Promise.resolve(null) : resolveLoyaltyContext("statistics_aggregate_read", request, proof);
     const loyalty = statistics.then(context => context ? readLoyaltyHomeIndicators(context) : null);
     const canConfigure = isWorkspaceView ? Promise.resolve(false) : resolveLoyaltyContext("loyalty_configure", request, proof).then(Boolean);
@@ -74,13 +66,15 @@ async function DashboardPageContent({
     const home = {
       header: <MerchantHomeHeader contacts={contactsAccess} checkout={checkout} canCreate={canCreate} canRedeem={canRedeem} workspaceView={isWorkspaceView} />,
       overview: <MerchantHomeOverview games={games} contacts={contactIndicators} loyalty={loyalty} canConfigure={canConfigure}
-        refreshContactsStock={isWorkspaceView ? undefined : refreshContactsStock} />,
+        contactsBinding={contactsBinding} />,
       activity: <MerchantHomeActivity games={points} contacts={contactIndicators} loyalty={loyalty} />,
       canWrite: canCreate,
     };
-    if (!dashboard) return <div className="min-w-0 space-y-5">{home.header}<DashboardOperationalAlerts />{home.overview}{home.activity}</div>;
-    return <MerchantDashboardContent dashboard={dashboard} contacts={contacts} query={query}
-      welcomeOpen={params.welcome === "1"} isWorkspaceView={isWorkspaceView} home={home} />;
+    const content = dashboard ? <MerchantDashboardContent dashboard={dashboard} contacts={contacts} query={query}
+      welcomeOpen={params.welcome === "1"} isWorkspaceView={isWorkspaceView} home={home} />
+      : <div className="min-w-0 space-y-5">{home.header}<DashboardOperationalAlerts />{home.overview}{home.activity}</div>;
+    const scopeKey = [session.user.id, session.workspace?.id, session.activeLocationId].join(":");
+    return <MerchantHomeContactsVisibility key={scopeKey}>{content}</MerchantHomeContactsVisibility>;
   }
   const dashboard = await dashboardRead;
 

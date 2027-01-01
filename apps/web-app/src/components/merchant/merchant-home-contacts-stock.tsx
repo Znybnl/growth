@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useMerchantHomeContactsVisibility } from "./merchant-home-contacts-visibility";
 import { Indicator } from "./merchant-home-indicator";
 import type { ContactsHomeStock, ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
 
@@ -9,6 +10,7 @@ const delays = [1000, 3000];
 
 export function MerchantHomeContactsStock({ initial, refresh }: { initial: ContactsHomeStock; refresh?: ContactsHomeStockRefresh }) {
   const [snapshot, setSnapshot] = useState<{ initial: ContactsHomeStock; stock: ContactsHomeStock | null; exhausted: boolean }>();
+  const setSeriesVisible = useMerchantHomeContactsVisibility()?.setSeriesVisible;
   const current = snapshot?.initial === initial ? snapshot : null;
   const stock = current ? current.stock : initial;
 
@@ -24,11 +26,13 @@ export function MerchantHomeContactsStock({ initial, refresh }: { initial: Conta
         try {
           const next = await readStock();
           if (disposed) return;
-          const updating = next?.totalStatus === "updating";
-          setSnapshot({ initial, stock: next, exhausted: updating && !canRetry });
+          setSeriesVisible?.(next?.seriesValid === true);
+          const updating = next?.stock.totalStatus === "updating";
+          setSnapshot({ initial, stock: next?.stock ?? null, exhausted: updating && !canRetry });
           if (updating && canRetry) schedule(attempt + 1);
         } catch {
           if (disposed) return;
+          setSeriesVisible?.(false);
           if (canRetry) schedule(attempt + 1);
           else setSnapshot({ initial, stock: { state: "unavailable", total: null }, exhausted: true });
         }
@@ -39,7 +43,7 @@ export function MerchantHomeContactsStock({ initial, refresh }: { initial: Conta
       disposed = true;
       clearTimeout(timer);
     };
-  }, [initial, refresh]);
+  }, [initial, refresh, setSeriesVisible]);
 
   if (!stock || stock.state === "absent") return null;
   const value = current?.exhausted ? "Temporairement indisponible"

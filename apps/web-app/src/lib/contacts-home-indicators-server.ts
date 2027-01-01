@@ -21,7 +21,12 @@ export type ContactsHomeIndicators = {
 };
 
 export type ContactsHomeStock = Pick<ContactsHomeIndicators, "state" | "total" | "totalStatus">;
-export type ContactsHomeStockRefresh = () => Promise<ContactsHomeStock | null>;
+export type ContactsHomeStockRefresh = () => Promise<{ stock: ContactsHomeStock; seriesValid: boolean } | null>;
+
+export function contactsHomeDaysStillValid(previous: ContactsHomeIndicators["days"], current: ContactsHomeIndicators["days"]) {
+  const counts = new Map(current.map(day => [day.date, day.count]));
+  return previous.every(day => day.count === null || counts.get(day.date) === day.count);
+}
 
 const coverage = new Set(["complete", "partial", "unavailable", "absent"]);
 const count = (value: unknown): value is number | null =>
@@ -51,7 +56,7 @@ function parse(value: Partial<ContactsHomeIndicators> | null, stockOnly: boolean
 }
 
 /** Use in an independent Suspense boundary on the merchant home. */
-export async function readContactsHomeIndicators(request: AuthenticatedMerchantRequest, stockOnly = false): Promise<ContactsHomeIndicators> {
+export async function readContactsHomeIndicators(request: AuthenticatedMerchantRequest, stockOnly = false, expectedScope?: string): Promise<ContactsHomeIndicators> {
   const { session } = request;
   if (!contactsSiteEnabled(session.activeLocationId)) return empty("absent");
   const pilot = isContactsPilot();
@@ -64,7 +69,7 @@ export async function readContactsHomeIndicators(request: AuthenticatedMerchantR
   try {
     const snapshot = readCustomerScopeEvidence(request);
     const access = (await getContactsAccess(request, snapshot))?.contacts_read;
-    if (!access) return missing();
+    if (!access || (expectedScope !== undefined && expectedScope !== access.scopeId)) return missing();
 
     const [lease, loyalty] = await Promise.all([
       readCrmSourceRecoveryLease(),

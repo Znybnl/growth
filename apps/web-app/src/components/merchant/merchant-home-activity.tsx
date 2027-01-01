@@ -2,6 +2,7 @@
 
 import { Suspense, use, useState, useSyncExternalStore } from "react";
 import { CalendarDays } from "lucide-react";
+import { useMerchantHomeContactsVisibility } from "./merchant-home-contacts-visibility";
 import { FieldSelect } from "@/components/ui/field";
 import type { ContactsHomeIndicators } from "@/lib/contacts-home-indicators-server";
 import type { LoyaltyHomeIndicators } from "@/lib/loyalty-home-indicators-server";
@@ -33,10 +34,12 @@ export function MerchantHomeActivity({ games, contacts, loyalty }: ChartProps) {
   const interactive = useSyncExternalStore(subscribeToHydration, clientReady, serverPending);
   const [kind, setKind] = useState<Kind>("games");
   const [period, setPeriod] = useState(7);
+  const seriesVisible = useMerchantHomeContactsVisibility()?.seriesVisible ?? true;
+  const selectedKind = !seriesVisible && kind === "contacts" ? "games" : kind;
   const tab = (tabKind: Kind) => (
     <button type="button" disabled={!interactive} className={"min-h-11 border-b-2 px-2.5 text-sm focus-visible:outline-2 focus-visible:outline-aubergine " +
-      (kind === tabKind ? "border-aubergine font-semibold text-aubergine" : "border-transparent text-ash hover:text-aubergine")}
-      aria-pressed={kind === tabKind} onClick={() => setKind(tabKind)}>{tabs[tabKind]}</button>
+      (selectedKind === tabKind ? "border-aubergine font-semibold text-aubergine" : "border-transparent text-ash hover:text-aubergine")}
+      aria-pressed={selectedKind === tabKind} onClick={() => setKind(tabKind)}>{tabs[tabKind]}</button>
   );
   return <section className="okado-card min-w-0 overflow-hidden p-0" aria-labelledby="merchant-home-activity">
     <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-5">
@@ -51,11 +54,11 @@ export function MerchantHomeActivity({ games, contacts, loyalty }: ChartProps) {
     </div>
     <div className="flex flex-wrap gap-x-1 border-b border-fog px-3 sm:px-4" role="group" aria-label="Type d’activité">
       {tab("games")}
-      {interactive && <><Suspense fallback={null}><WhenAvailable result={contacts}>{tab("contacts")}</WhenAvailable></Suspense>
+      {interactive && <>{seriesVisible && <Suspense fallback={null}><WhenAvailable result={contacts}>{tab("contacts")}</WhenAvailable></Suspense>}
       <Suspense fallback={null}><WhenAvailable result={loyalty}>{tab("cards")}{tab("stamps")}</WhenAvailable></Suspense></>}
     </div>
     <Suspense fallback={<p role="status" className="p-5 text-sm text-ash">Chargement de l’activité…</p>}>
-      <ActivityContent kind={kind} period={period} games={games} contacts={contacts} loyalty={loyalty} />
+      <ActivityContent kind={selectedKind} period={period} games={games} contacts={contacts} loyalty={loyalty} />
     </Suspense>
   </section>;
 }

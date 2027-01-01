@@ -5,8 +5,9 @@ import DashboardLoading from "@/app/(merchant)/(home)/loading";
 import { DelayedProof } from "../delayed-proof";
 import { MerchantDashboardContent } from "@/components/merchant/merchant-dashboard-content";
 import { MerchantHomeHeader, MerchantHomeOverview } from "@/components/merchant/merchant-home-overview";
+import { MerchantHomeContactsVisibility } from "@/components/merchant/merchant-home-contacts-visibility";
 import { MerchantHomeActivity } from "@/components/merchant/merchant-home-activity";
-import type { ContactsHomeIndicators, ContactsHomeStock } from "@/lib/contacts-home-indicators-server";
+import type { ContactsHomeIndicators, ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
 import type { LoyaltyHomeIndicators } from "@/lib/loyalty-home-indicators-server";
 import { EMPTY_MERCHANT_ALERTS } from "@/lib/merchant-alerts";
 import { MerchantShell } from "@/components/merchant/merchant-shell";
@@ -195,12 +196,12 @@ export default async function DashboardActivationProofPage({ searchParams }: {
   const contactsAbsent = profile === "contacts-absent";
   const contactsUnavailable = profile === "contacts-unavailable";
   const contactsEmpty = profile === "contacts-empty";
-  const contactsUpdating = profile === "contacts-updating" || profile === "contacts-updating-stalled";
-  async function refreshContactsStock(): Promise<ContactsHomeStock | null> {
+  const contactsUpdating = ["contacts-updating", "contacts-updating-stalled", "contacts-updating-denied", "contacts-updating-proof-lost"].includes(profile ?? "");
+  async function refreshContactsStock(): ReturnType<ContactsHomeStockRefresh> {
     "use server";
-    if (process.env.NODE_ENV !== "development") return null;
-    return profile === "contacts-updating-stalled" ? { state: "partial", total: null, totalStatus: "updating" }
-      : { state: "partial", total: 0 };
+    if (process.env.NODE_ENV !== "development" || profile === "contacts-updating-denied") return null;
+    if (profile === "contacts-updating-stalled") return { stock: { state: "partial", total: null, totalStatus: "updating" }, seriesValid: true };
+    return { stock: { state: "partial", total: 0 }, seriesValid: profile !== "contacts-updating-proof-lost" };
   }
   const contactsStockOnly = profile === "contacts-stock-certified";
   const showContacts = profile === "all" || profile === "partial" || profile === "contacts" || contactsUnavailable || contactsAbsent || contactsEmpty || contactsStockOnly || contactsUpdating || contactsReplay !== null;
@@ -232,8 +233,8 @@ export default async function DashboardActivationProofPage({ searchParams }: {
     }))} contacts={contactIndicators} loyalty={loyalty} />,
     canWrite,
   } : undefined;
-  const content = <MerchantDashboardContent dashboard={dashboard} contacts={Promise.resolve(contacts)} query=""
-    isWorkspaceView={scenario === "workspace"} home={home} />;
+  const content = <MerchantHomeContactsVisibility><MerchantDashboardContent dashboard={dashboard} contacts={Promise.resolve(contacts)} query=""
+    isWorkspaceView={scenario === "workspace"} home={home} /></MerchantHomeContactsVisibility>;
 
   return (
     <MerchantShell merchant={merchant} user={user} locations={locations}

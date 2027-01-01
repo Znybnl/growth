@@ -237,6 +237,40 @@ test("R10 actualise uniquement le stock Contacts et borne les nouvelles lectures
   expect(reads).toBe(3);
 });
 
+test("R10 retire une série Contacts ouverte quand la preuve ou les droits sont fermés", async ({ page, context, baseURL }) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  for (const [profile, stockStillAllowed] of [["contacts-updating-denied", false], ["contacts-updating-proof-lost", true]] as const) {
+    const hold = Promise.withResolvers<void>();
+    const action = "**/dev/dashboard-activation-proof**";
+    await page.route(action, async route => {
+      if (route.request().method() === "POST") await hold.promise;
+      await route.continue();
+    });
+    try {
+      await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=" + profile);
+      const activity = page.getByRole("region", { name: "Activité récente" });
+      const kpis = page.getByTestId("dashboard-kpis");
+      await activity.getByRole("button", { name: "Contacts", exact: true }).click();
+      await activity.getByLabel("Période d’analyse").selectOption("30");
+      await activity.getByText("Consulter les valeurs par jour").click();
+      await expect(activity.getByRole("cell", { name: "0", exact: true }).first()).toBeVisible();
+      await expect(activity.getByRole("cell", { name: "Indisponible", exact: true }).first()).toBeVisible();
+      hold.resolve();
+      await expect(activity.getByRole("button", { name: "Contacts", exact: true })).toHaveCount(0);
+      await expect(activity.getByRole("columnheader", { name: "Nouveaux contacts" })).toHaveCount(0);
+      await expect(activity.getByRole("heading", { name: "Scans et participations par jour" })).toBeVisible();
+      await expect(activity.getByLabel("Période d’analyse")).toHaveValue("30");
+      await expect(kpis.getByRole("link", { name: /3 Jeux actifs/ })).toBeVisible();
+      await expect(kpis.getByRole("link", { name: /84 Cartes de fidélité actives/ })).toBeVisible();
+      await expect(kpis.getByRole("link", { name: /0 Contacts Actuellement/ })).toHaveCount(stockStillAllowed ? 1 : 0);
+      await expect(kpis.getByRole("link", { name: /Mise à jour en cours Contacts/ })).toHaveCount(0);
+    } finally {
+      hold.resolve();
+      await page.unroute(action);
+    }
+  }
+});
+
 type WorkerTrace = {
   phase: string;
   requestStarted: number;

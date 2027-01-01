@@ -4,7 +4,9 @@ import { Gamepad2, Gift, PackageCheck, Plus, ScanLine, Users } from "lucide-reac
 import { PageHeader } from "@/components/ui/workspace";
 import { Indicator } from "./merchant-home-indicator";
 import { MerchantHomeContactsStock } from "./merchant-home-contacts-stock";
-import type { ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
+import { getAuthenticatedMerchantRequest } from "@/lib/auth";
+import { contactsHomeDaysStillValid, readContactsHomeIndicators, type ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
+import type { MerchantScopeContext } from "@/lib/customer-scope-evidence-server";
 import styles from "./merchant-home-overview.module.css";
 import type { ContactsHomeIndicators } from "@/lib/contacts-home-indicators-server";
 import type { LoyaltyHomeIndicators } from "@/lib/loyalty-home-indicators-server";
@@ -38,8 +40,9 @@ function Group({ title, icon, compact, children }: { title: string; icon: ReactN
 
 const grid = "mt-2 grid grid-cols-2 gap-x-3 gap-y-2";
 
-export function MerchantHomeOverview({ games, contacts, loyalty, canConfigure, refreshContactsStock }: HomeData & {
+export function MerchantHomeOverview({ games, contacts, loyalty, canConfigure, contactsBinding, refreshContactsStock }: HomeData & {
   canConfigure: Promise<boolean>;
+  contactsBinding?: Promise<MerchantScopeContext | null>;
   refreshContactsStock?: ContactsHomeStockRefresh;
 }) {
   return <section aria-labelledby="merchant-home-overview">
@@ -64,15 +67,34 @@ export function MerchantHomeOverview({ games, contacts, loyalty, canConfigure, r
             note={!games ? "Données indisponibles" : games.consumption === null ? "Aucun lot gagné" : "Depuis le lancement"} href="/data" />
         </div>
       </Group>
-      <Suspense fallback={null}><ContactsGroup result={contacts} refresh={refreshContactsStock} /></Suspense>
+      <Suspense fallback={null}><ContactsGroup result={contacts} binding={contactsBinding} fixtureRefresh={refreshContactsStock} /></Suspense>
       <Suspense fallback={null}><LoyaltyGroup result={loyalty} canConfigure={canConfigure} /></Suspense>
     </div>
   </section>;
 }
 
-async function ContactsGroup({ result, refresh }: { result: HomeData["contacts"]; refresh?: ContactsHomeStockRefresh }) {
+async function ContactsGroup({ result, binding, fixtureRefresh }: {
+  result: HomeData["contacts"];
+  binding?: Promise<MerchantScopeContext | null>;
+  fixtureRefresh?: ContactsHomeStockRefresh;
+}) {
   const data = await result;
   if (!data || data.state === "absent") return null;
+  const access = data.totalStatus === "updating" ? await binding : null;
+  const certified = data.days.filter(day => day.count !== null);
+
+  async function refreshFromServer(): ReturnType<ContactsHomeStockRefresh> {
+    "use server";
+    if (!access || process.env.OKADO_MERCHANT_HOME_R10_ENABLED !== "true") return null;
+    const fresh = await getAuthenticatedMerchantRequest();
+    if (!fresh || fresh.session.user.id !== access.userId || fresh.session.activeLocationId !== access.locationId ||
+        fresh.session.workspace?.id !== access.workspaceId) return null;
+    const { state, total, totalStatus, days } = await readContactsHomeIndicators(fresh, certified.length === 0, access.scopeId);
+    if (state === "absent" || (state === "unavailable" && totalStatus !== "updating")) return null;
+    return { stock: { state, total, totalStatus }, seriesValid: contactsHomeDaysStillValid(certified, days) };
+  }
+
+  const refresh = fixtureRefresh ?? (access ? refreshFromServer : undefined);
   return <Group compact title="Contacts" icon={<Users className="size-4" aria-hidden="true" />}>
     <div className="mt-2"><MerchantHomeContactsStock initial={{ state: data.state, total: data.total, totalStatus: data.totalStatus }} refresh={refresh} /></div>
   </Group>;

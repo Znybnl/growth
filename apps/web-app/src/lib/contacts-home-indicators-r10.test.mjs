@@ -311,7 +311,15 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
     assert.ok(name in deps, name);
     return deps[name];
   } });
-  const read = stockOnly => mod.exports.readContactsHomeIndicators(request, stockOnly);
+  const read = (stockOnly, expectedScope) => mod.exports.readContactsHomeIndicators(request, stockOnly, expectedScope);
+  const stillValid = mod.exports.contactsHomeDaysStillValid;
+  const knownDays = [{ date: "2026-04-01", count: 0 }, { date: "2026-04-02", count: 2 }];
+  assert.equal(stillValid(knownDays, [...knownDays, { date: "2026-04-03", count: 0 }]), true);
+  assert.equal(stillValid(knownDays, [{ date: "2026-04-01", count: null }, knownDays[1]]), false);
+  assert.equal(stillValid(knownDays, [knownDays[1]]), false);
+  assert.equal(stillValid(knownDays, [knownDays[0], { date: "2026-04-02", count: 1 }]), false);
+  assert.equal((await read(false, emptyScope)).state, "unavailable");
+  assert.equal(calls.length, 0);
   state.enabled = false;
   assert.equal((await read()).state, 'absent');
   state.enabled = true;
