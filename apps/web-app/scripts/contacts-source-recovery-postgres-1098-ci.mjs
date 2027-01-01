@@ -309,6 +309,32 @@ try {
     assert.equal((await liveTick('site-b')).status,'unavailable');
     for (let i=0;i<3;i++) assert.equal((await liveTick('site-a',true)).status,'progress');
     const active=await liveRead('loyalty_projection',{p_query:'inside@example.test'});
+    const homeRelease = 'supabase/install/r10-home-1176/';
+    const homeSql = async name => confined.query((await script(homeRelease + name))
+      .replace(/^begin;$/im, '').replace(/commit;\s*$/i, ''));
+    const checksTrue = async name => {
+      const result = (await homeSql(name)).rows[0];
+      assert.deepEqual(Object.entries(result).filter(([, value]) => value !== true), [], name);
+    };
+    assert.equal((await homeSql('01-precontrole.sql')).rows[0].colonnes_requises, false);
+    await confined.query("alter table public.merchants add column time_zone text not null default 'Europe/Paris'");
+    await checksTrue('01-precontrole.sql');
+    await homeSql('02-installation.sql');
+    await checksTrue('03-postcontrole.sql');
+    assert.deepEqual((await confined.query(`select location_id, verified_at
+      from crm_source_recovery.contacts_home_checkpoint_r10`)).rows, [{location_id:'site-a', verified_at:null}]);
+    await confined.query('savepoint r10_replay');
+    await assert.rejects(() => homeSql('02-installation.sql'), /Installation Accueil R10 refusé/);
+    await confined.query('rollback to savepoint r10_replay');
+    await checksTrue('03-postcontrole.sql');
+    await confined.query('savepoint r10_used');
+    await confined.query('update crm_source_recovery.contacts_home_checkpoint_r10 set revision = 1');
+    await assert.rejects(() => homeSql('04-retour.sql'), /le certificat a déjà changé/);
+    await confined.query('rollback to savepoint r10_used');
+    await homeSql('04-retour.sql');
+    await checksTrue('01-precontrole.sql');
+    console.log('R10: verified production SQL pack, grants, replay refusal and protected rollback.');
+
     const checkpointVersion='20270101100000_contacts_home_checkpoint_r10.sql';
     const applyR10=async (folder)=>confined.query((await script('supabase/'+folder+'/'+checkpointVersion))
       .replace(/^begin;$/im,'').replace(/commit;\s*$/i,''));

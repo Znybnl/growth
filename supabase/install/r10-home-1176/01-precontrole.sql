@@ -1,0 +1,98 @@
+-- Généré par node scripts/build-r10-home-install-sql.mjs. Copier le fichier entier.
+select
+  (select count(*) = 3 from pg_roles where rolname in ('anon','authenticated','service_role')) as roles_supabase,
+  to_regnamespace('crm_source_recovery') is not null as schema_prive,
+  not exists (select from (values
+    ('crm_source_recovery.checkpoint'),
+    ('crm_source_recovery.erasure'),
+    ('public.archived_leads'),
+    ('public.campaigns'),
+    ('public.contacts_projection_bootstrap_1091'),
+    ('public.contacts_projection_capture_1091'),
+    ('public.contacts_projection_crm_pending_1091'),
+    ('public.contacts_projection_groups_1091'),
+    ('public.contacts_projection_pending_1091'),
+    ('public.contacts_projection_sources_1091'),
+    ('public.crm_contact_points'),
+    ('public.crm_contacts'),
+    ('public.crm_history_links_1038'),
+    ('public.customer_scope_locations'),
+    ('public.customer_scopes'),
+    ('public.leads'),
+    ('public.loyalty_cycles_1051'),
+    ('public.loyalty_identities'),
+    ('public.loyalty_identity_contacts_1058'),
+    ('public.loyalty_identity_restrictions_1066'),
+    ('public.loyalty_program_sites_1051'),
+    ('public.loyalty_programs_1051'),
+    ('public.loyalty_reward_redemptions_1062'),
+    ('public.loyalty_stamps_1051'),
+    ('public.merchant_membership_locations'),
+    ('public.merchant_workspace_memberships'),
+    ('public.merchants')) x(name) where to_regclass(name) is null)
+    as relations_requises,
+  not exists (select from (values
+    ('crm_source_recovery.lock_segment(text,text,uuid,bigint,uuid,timestamptz)'),
+    ('crm_source_recovery.source_erased(text)'),
+    ('crm_source_recovery.source_tokens(text,timestamptz,timestamptz)'),
+    ('public.contacts_history_pilot_1091(text,uuid,jsonb,jsonb)'),
+    ('public.contacts_loyalty_access_b2(text,text,text,uuid)'),
+    ('public.contacts_loyalty_facts_b2(text,text,uuid,uuid)'),
+    ('public.contacts_projection_ingest_lead_1091()'),
+    ('public.contacts_projection_ingest_manual_1091()'),
+    ('public.loyalty_pilot_site_allowed_1066(text,uuid,text,boolean)')) x(name) where to_regprocedure(name) is null)
+    as fonctions_requises,
+  not exists (select from (values
+    ('public.contacts_projection_capture_1091', 'pilot_location'),
+    ('public.contacts_projection_capture_1091', 'pilot_current_sources'),
+    ('public.leads', 'pre_game_collected_at'),
+    ('public.merchants', 'time_zone')) x(relation, column_name) where not exists (
+    select from pg_attribute where attrelid = to_regclass(x.relation) and attname = x.column_name
+      and attnum > 0 and not attisdropped
+  )) as colonnes_requises,
+  not exists (select from (values
+    ('crm_source_recovery.contacts_home_checkpoint_r10'),
+    ('public.contacts_projection_groups_first_r10'),
+    ('public.contacts_projection_manual_link_r10')) x(name)
+    where to_regclass(name) is not null) as tables_et_index_r10_absents,
+  not exists (select from (values
+    ('public.contacts_home_indicators_r10(text,text,text,uuid,uuid,boolean,jsonb,boolean,text,text)'),
+    ('public.advance_contacts_home_for_pilot_r10(text)'),
+    ('public.refresh_contacts_home_checkpoint_r10(text,text,text,uuid)'),
+    ('public.refresh_contacts_home_for_pilot_r10(text)'),
+    ('public.loyalty_home_indicators_r10(text,text,text,uuid)'),
+    ('crm_source_recovery.contacts_home_evidence_r10(text,text,uuid,uuid,uuid,bigint,uuid)'),
+    ('crm_source_recovery.contacts_home_current_evidence_r10(text,text,uuid,uuid)'),
+    ('crm_source_recovery.invalidate_contacts_home_checkpoint_r10()'),
+    ('crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('crm_source_recovery.invalidate_contacts_home_ambiguous_lead_r10()'),
+    ('crm_source_recovery.invalidate_contacts_home_loyalty_r10()')) x(name)
+    where to_regprocedure(name) is not null) as fonctions_r10_absentes,
+  not exists (select from (values
+    ('contacts_home_checkpoint_r10', 'public.contacts_projection_capture_1091', 'crm_source_recovery.invalidate_contacts_home_checkpoint_r10()'),
+    ('contacts_home_checkpoint_r10', 'public.contacts_projection_bootstrap_1091', 'crm_source_recovery.invalidate_contacts_home_checkpoint_r10()'),
+    ('contacts_home_checkpoint_r10', 'public.contacts_projection_sources_1091', 'crm_source_recovery.invalidate_contacts_home_checkpoint_r10()'),
+    ('contacts_home_checkpoint_r10', 'public.contacts_projection_groups_1091', 'crm_source_recovery.invalidate_contacts_home_checkpoint_r10()'),
+    ('contacts_home_checkpoint_truncate_r10', 'public.contacts_projection_bootstrap_1091', 'crm_source_recovery.invalidate_contacts_home_checkpoint_r10()'),
+    ('contacts_home_checkpoint_truncate_r10', 'public.contacts_projection_sources_1091', 'crm_source_recovery.invalidate_contacts_home_checkpoint_r10()'),
+    ('contacts_home_checkpoint_truncate_r10', 'public.contacts_projection_groups_1091', 'crm_source_recovery.invalidate_contacts_home_checkpoint_r10()'),
+    ('contacts_home_boundary_r10', 'crm_source_recovery.checkpoint', 'crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('contacts_home_boundary_r10', 'crm_source_recovery.erasure', 'crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('contacts_home_boundary_r10', 'public.customer_scope_locations', 'crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('contacts_home_boundary_r10', 'public.customer_scopes', 'crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('contacts_home_boundary_r10', 'public.crm_history_links_1038', 'crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('contacts_home_boundary_r10', 'public.loyalty_identity_contacts_1058', 'crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('contacts_home_boundary_r10', 'public.loyalty_identity_restrictions_1066', 'crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('contacts_home_boundary_r10', 'public.merchants', 'crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('contacts_home_ambiguous_lead_r10', 'public.leads', 'crm_source_recovery.invalidate_contacts_home_ambiguous_lead_r10()'),
+    ('contacts_home_boundary_r10', 'public.leads', 'crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('contacts_home_boundary_r10', 'public.archived_leads', 'crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('contacts_home_boundary_r10', 'public.crm_contacts', 'crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('contacts_home_boundary_r10', 'public.crm_contact_points', 'crm_source_recovery.invalidate_contacts_home_boundary_r10()'),
+    ('contacts_home_loyalty_version_r10', 'public.loyalty_identities', 'crm_source_recovery.invalidate_contacts_home_loyalty_r10()'),
+    ('contacts_home_loyalty_version_r10', 'public.loyalty_program_sites_1051', 'crm_source_recovery.invalidate_contacts_home_loyalty_r10()'),
+    ('contacts_home_loyalty_version_r10', 'public.loyalty_programs_1051', 'crm_source_recovery.invalidate_contacts_home_loyalty_r10()'),
+    ('contacts_home_loyalty_version_r10', 'public.loyalty_cycles_1051', 'crm_source_recovery.invalidate_contacts_home_loyalty_r10()'),
+    ('contacts_home_loyalty_version_r10', 'public.crm_contacts', 'crm_source_recovery.invalidate_contacts_home_loyalty_r10()')) x(name, relation, fn)
+    join pg_trigger t on t.tgrelid = to_regclass(x.relation) and t.tgname = x.name)
+    as declencheurs_r10_absents;

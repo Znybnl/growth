@@ -21,7 +21,7 @@ Le banc PostgreSQL 17.12 local, réparti sur trois bases de fixture indépendant
 
 ## Intégration du lecteur et du certificat
 
-Le lecteur B [#1172](https://github.com/Znybnl/growth/pull/1172) est testé à `544978f`. C a confirmé `4d9b31d` pour le certificat [#1180](https://github.com/Znybnl/growth/pull/1180), dont la publication est séparée. Le candidat d’intégration local `5928ea5` répartit les migrations dans l’ordre suivant :
+Le lecteur B [#1172](https://github.com/Znybnl/growth/pull/1172) est testé à `544978f`. C a confirmé `4d9b31d` pour le certificat [#1180](https://github.com/Znybnl/growth/pull/1180), dont la publication est séparée. La PR #1176 contient les trois migrations dans cet ordre :
 
 1. `20270101090000` · agrégats Contacts du lecteur B.
 2. `20270101100000` · certificat courant et journalier de C.
@@ -29,6 +29,25 @@ Le lecteur B [#1172](https://github.com/Znybnl/growth/pull/1172) est testé à `
 
 Les six tests SQL et serveur, les dix scénarios Chromium sur l’intégration synthétique et le rejeu séparé du worker historique ont réussi. L’essai couvre les périodes de 7, 14 et 30 jours, la séparation entre inconnus et zéros certifiés, le repli Jeux et ajouts manuels, et la fermeture du panneau après perte de droits.
 
-Avant activation, confirmer la couverture sur le périmètre pilote. `OKADO_MERCHANT_HOME_R10_ENABLED`, `OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED` et `OKADO_CONTACTS_HOME_LIVE_REFRESH_ENABLED` restent désactivés pour la livraison inactive. Désactiver l’accueil R10 rétablit l’accueil existant. Le retour SQL de cette migration supprime uniquement la fonction `public.loyalty_home_indicators_r10(text,text,text,uuid)`.
+## Installation inactive
+
+Après autorisation, ouvrir le SQL Editor Supabase existant et utiliser un seul jeu de fichiers issu du même commit de #1176.
+
+1. Exécuter [01-precontrole.sql](../../supabase/install/r10-home-1176/01-precontrole.sql). Toutes les colonnes doivent être à `true`. Le script vérifie les dépendances SQL déjà installées (Fidélité, B1/B2, journal de reprise et pilote Contacts) et l’absence d’objets R10.
+2. Exécuter [02-installation.sql](../../supabase/install/r10-home-1176/02-installation.sql) en une fois. La transaction contient uniquement les trois migrations R10. Elle répète les contrôles avant et après le DDL et annule l’installation en cas d’écart. Prévoir un créneau calme pour la création des index et des déclencheurs. Un dépassement de quatre secondes lors d’une prise de verrou annule l’installation. Si le client perd la réponse, exécuter le postcontrôle avant toute nouvelle tentative.
+3. Exécuter [03-postcontrole.sql](../../supabase/install/r10-home-1176/03-postcontrole.sql) avant activation. Attendre six résultats `true`. Les cinq RPC publiques sont réservées à `service_role` et à leurs propriétaires. Les lecteurs privés et les fonctions de déclencheur restent hors accès direct de `anon`, `authenticated` et `service_role`. Le certificat est protégé par des ACL et la RLS.
+4. Livrer le candidat à Dublin avec les trois réglages R10 désactivés. Vérifier le domaine de production et le SHA servi. Une activation de l’accueil est une décision distincte.
+
+L’installation peut amorcer une ligne privée sans preuve pour le site pilote déjà configuré. Elle ne modifie aucun droit marchand, ne configure aucun site et ne certifie aucune donnée. Elle ne rejoue aucune migration existante et n’écrit pas dans l’historique Supabase.
+
+| Réglage `growth` côté serveur | Effet avec `true` | Dépendances |
+| --- | --- | --- |
+| `OKADO_MERCHANT_HOME_R10_ENABLED` | Affiche le nouvel Accueil aux sessions marchandes authentifiées, selon les permissions et l’établissement actif. | Les actions et les panneaux gardent leurs propres habilitations. La vue multi-établissements agrégée affiche les Jeux uniquement. |
+| `OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED` | Autorise la certification du pilote via les réveils et la maintenance Contacts existants. | Réveil Contacts activé, CRM en mode pilote, historique pilote activé et établissement configuré. Le chemin incrémental requiert le mode courant sans lecteur externe. |
+| `OKADO_CONTACTS_HOME_LIVE_REFRESH_ENABLED` | Relit le stock Contacts d’un accueil ouvert si une version certifiée est disponible. | Accueil R10 actif et onglet visible et actif. Après la première échéance, au plus une lecture périodique par minute, indépendamment des contrôles liés aux événements de navigation et d’édition. Laisser désactivé pour la première livraison. |
+
+Un commerce Okado 1.0 garde ses indicateurs et actions Jeux. La Fidélité sans programme affiche une invitation à le créer si l’utilisateur en a le droit. Sans accès Contacts le panneau est masqué. Avec accès et sans couverture attestée, les chiffres concernés sont indisponibles. L’accueil continue d’afficher les autres domaines. Un zéro exige une couverture démontrée. Une série certifiée peut rester visible alors que le total est indisponible. La généralisation #1182 est indépendante.
+
+Pour suspendre l’interface, désactiver `OKADO_MERCHANT_HOME_R10_ENABLED` et redéployer le dernier commit autorisé. Désactiver aussi le checkpoint si le producteur doit être suspendu et le rafraîchissement si les lectures périodiques doivent cesser. Le réglage du checkpoint ne révoque pas une preuve existante. Le [retour SQL protégé](../../supabase/install/r10-home-1176/04-retour.sql) est réservé à une installation avant activation, avec confirmation explicite. Il vérifie l’état des objets et refuse de supprimer un certificat établi, ouvert ou déjà modifié. Le retour applicatif conserve le schéma.
 
 Pour rejouer les séries certifiées dans Chromium, fournir le JSON produit par le mode local `closed-days` du harnais PGlite via `OKADO_R10_CERTIFIED_DAYS_FIXTURE`. Le test compare les dates et chaque cellule des périodes de 7, 14 et 30 jours à trois étapes de la couverture et conserve deux captures.
