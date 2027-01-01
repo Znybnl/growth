@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useState, type FormEvent } from "react";
+import { useContext, useEffect, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { CashierPolicyLink } from "./cashier-policy-link";
 import { ArrowRight, Check, Gift, Info, MapPin, Pencil, Plus, ScanLine } from "lucide-react";
@@ -37,6 +37,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [selectingProgram, startProgramNavigation] = useTransition();
 
   useEffect(() => {
     if (!scopeId) return;
@@ -140,11 +141,11 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
     {programId && <div className="flex flex-wrap items-center gap-3 border-t border-fog pt-5">
       <Select
         value={programId}
-        disabled={saving}
-        onValueChange={id => router.push(`/loyalty?program=${encodeURIComponent(id)}`)}
+        disabled={saving || selectingProgram}
+        onValueChange={id => startProgramNavigation(() => router.push(`/loyalty?program=${encodeURIComponent(id)}`))}
       >
-        <SelectTrigger aria-label="Programme de fidélité" className="w-auto min-w-0 max-w-full gap-3 text-left text-xl! font-semibold! hover:border-aubergine hover:bg-purple-haze sm:max-w-sm">
-          <SelectValue>{initial.reward}</SelectValue>
+        <SelectTrigger aria-label="Programme de fidélité" aria-busy={selectingProgram} className="w-auto min-w-0 max-w-full gap-3 text-left text-xl! font-semibold! hover:border-aubergine hover:bg-purple-haze sm:max-w-sm">
+          <SelectValue>{selectingProgram ? "Chargement du programme…" : initial.reward}</SelectValue>
         </SelectTrigger>
         <SelectContent align="start" sideOffset={6} className="w-[max(16rem,var(--radix-select-trigger-width))] max-w-[var(--radix-select-content-available-width)]">
           {(programs.length ? programs : [{ id: programId, reward: initial.reward, active }]).map(program => (
@@ -157,6 +158,7 @@ export function LoyaltyProgramForm({ locations, initial, programId, currentLocat
           ))}
         </SelectContent>
       </Select>
+      <span className="sr-only" role="status">{selectingProgram ? "Chargement du programme…" : ""}</span>
       <span aria-label={active ? "Statut : Actif" : "Statut : Inactif"} className={`rounded px-3 py-1 text-xs ${active ? "bg-emerald-50 text-emerald-800" : "bg-fog text-carbon"}`}>{active ? "Actif" : "Inactif"}</span>
       {participants && <span className="inline-flex min-w-0 items-center gap-2 text-sm text-ash"><MapPin size={16} className="shrink-0" aria-hidden="true" />{participants}</span>}
       <a href="#modifier-programme" className="okado-secondary-action inline-flex min-h-10 items-center gap-2 px-4 text-sm sm:ml-auto"><Pencil size={15} aria-hidden="true" />Modifier le programme</a>
