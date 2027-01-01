@@ -10,6 +10,25 @@ import { getVerifiedTeamMerchantUserId } from "@/lib/team-identity-server";
 export type MerchantScopeContext = { workspaceId: string; locationId: string; scopeId: string; userId: string };
 export type CustomerScopeProof = Promise<{ context: MerchantScopeContext; snapshot: CustomerScopeSnapshot } | null>;
 
+type MembershipRow = {
+  workspace_id: string;
+  merchant_user_id: string;
+  role: string;
+  status: string;
+  members: { merchant_id: string }[];
+  member_count: { count: number }[];
+};
+type ScopeLink = {
+  scope_id: string;
+  scope: {
+    id: string;
+    workspace_id: string;
+    status: string;
+    sites: { location_id: string }[];
+    site_count: { count: number }[];
+  } | null;
+};
+
 export function scopeMatchesSession(context: MerchantScopeContext, session: AuthenticatedMerchantRequest["session"]) {
   return context.workspaceId === session.workspace?.id && context.userId === session.user.id && context.locationId === session.activeLocationId;
 }
@@ -34,39 +53,42 @@ export const readCustomerScopeEvidence = cache(async function(request?: Authenti
     const db = getSupabaseAdmin();
     const now = new Date().toISOString();
     const [membership, location, activeLinks] = await Promise.all([
-      db.from("merchant_workspace_memberships").select("id,workspace_id,merchant_user_id,role,status")
-        .eq("workspace_id", workspaceId).eq("merchant_user_id", userId).maybeSingle(),
+      db.from("merchant_workspace_memberships")
+        .select("workspace_id,merchant_user_id,role,status,members:merchant_membership_locations(merchant_id),member_count:merchant_membership_locations(count)")
+        .eq("workspace_id", workspaceId).eq("merchant_user_id", userId)
+        .limit(1001, { referencedTable: "members" }).maybeSingle<MembershipRow>(),
       db.from("merchants").select("id,workspace_id,location_status")
         .eq("id", locationId).eq("workspace_id", workspaceId).maybeSingle(),
-      db.from("customer_scope_locations").select("scope_id")
+      db.from("customer_scope_locations").select(`
+        scope_id,
+        scope:customer_scopes!customer_scope_locations_scope_fk_1022(
+          id,workspace_id,status,
+          sites:customer_scope_locations!customer_scope_locations_scope_fk_1022(location_id),
+          site_count:customer_scope_locations!customer_scope_locations_scope_fk_1022(count)
+        )
+      `)
         .eq("workspace_id", workspaceId).eq("location_id", locationId)
-        .lte("valid_from", now).or(`valid_until.is.null,valid_until.gt.${now}`).limit(2),
+        .lte("valid_from", now).or(`valid_until.is.null,valid_until.gt.${now}`).limit(2)
+        .limit(1001, { referencedTable: "scope.sites" }).overrideTypes<ScopeLink[], { merge: false }>(),
     ]);
     if (membership.error || location.error || activeLinks.error || !membership.data || !location.data || activeLinks.data?.length !== 1) return null;
-    const scopeId = activeLinks.data[0].scope_id as string;
-    const [scope, members, locations] = await Promise.all([
-      db.from("customer_scopes").select("id,workspace_id,status")
-        .eq("workspace_id", workspaceId).eq("id", scopeId).maybeSingle(),
-      db.from("merchant_membership_locations").select("merchant_id", { count: "exact" })
-        .eq("membership_id", membership.data.id).limit(1001),
-      db.from("customer_scope_locations").select("location_id", { count: "exact" })
-        .eq("workspace_id", workspaceId).eq("scope_id", scopeId).limit(1001),
-    ]);
-    if (scope.error || members.error || locations.error || !scope.data || !members.data || !locations.data) return null;
-    const authorizedLocationIds = members.data.map(row => row.merchant_id as string);
-    const scopeLocationIds = locations.data.map(row => row.location_id as string);
+    const { scope_id: scopeId, scope } = activeLinks.data[0];
+    const { members, member_count: memberCount } = membership.data;
+    if (!scope || scope.id !== scopeId || !Array.isArray(scope.sites) || !Array.isArray(members)) return null;
+    const authorizedLocationIds = members.map(row => row.merchant_id);
+    const scopeLocationIds = scope.sites.map(row => row.location_id);
     const context = { workspaceId, locationId, scopeId, userId };
     const snapshot = {
       evidence: {
         userId,
         membership: { userId: membership.data.merchant_user_id, workspaceId: membership.data.workspace_id, role: membership.data.role, status: membership.data.status },
         location: { id: location.data.id, workspaceId: location.data.workspace_id, status: location.data.location_status, memberAuthorized: authorizedLocationIds.includes(locationId) },
-        scope: { id: scope.data.id, workspaceId: scope.data.workspace_id, status: scope.data.status, locationIds: scopeLocationIds },
+        scope: { id: scope.id, workspaceId: scope.workspace_id, status: scope.status, locationIds: scopeLocationIds },
       },
       scopeLocationIds,
       authorizedLocationIds,
-      scopeLocationsComplete: locations.count !== null && locations.count === locations.data.length,
-      authorizedLocationsComplete: members.count !== null && members.count === members.data.length,
+      scopeLocationsComplete: scope.site_count?.[0]?.count === scope.sites.length,
+      authorizedLocationsComplete: memberCount?.[0]?.count === members.length,
     };
     return { context, snapshot };
   } catch {

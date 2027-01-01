@@ -46,6 +46,14 @@ Le préflight est bloqué par quatre contrôles critiques incomplets : SHA diff�
 
 ## Corrections réalisées dans le candidat local
 
+### Reprise bornée du rapprochement quotidien
+
+Le cron traite les établissements par ancienneté de tentative, puis par identifiant en cas d’égalité. Sur les 20 places d’une exécution, jusqu’à 4 sont utilisées pour reprendre des erreurs transitoires du premier passage, après les premières tentatives. Chaque établissement sélectionné dispose d’un seul nouvel essai. Les places libres servent à traiter les établissements suivants. Un établissement différé conserve son rang.
+
+La reprise utilise le délai demandé par Stripe jusqu’à 5 secondes, ou un délai de 250 à 500 ms lorsqu’aucune indication exploitable n’est disponible. Elle commence dans les quatre premières minutes de l’exécution. L’empreinte de tentative quotidienne et la révision de facturation protègent une exécution concurrente ou une réponse perdue après validation de l’écriture. Une revendication dont le résultat est incertain attend le passage suivant si elle est déjà enregistrée.
+
+Les journaux Vercel contiennent l’événement `stripe_reconcile_failure`, la phase, la catégorie d’erreur, le numéro de tentative et l’indication de reprise. Après une éventuelle livraison, comparer en lecture seule l’âge des dernières synchronisations réussies et les catégories d’erreur sur plusieurs passages du cron. Les scénarios de perte de réponse et de concurrence se vérifient avec des données synthétiques. Le retour arrière applicatif consiste à rétablir le code du cron précédent. Le rapprochement utilise le schéma et la configuration Stripe existants.
+
 ### Registres et télémétrie
 
 Les routes /api/admin/merchants/[merchantId]/billing-sync et /api/internal/stripe-billing figurent dans le registre fermé de télémétrie. Les routes conservent leurs modèles de chemin sans identifiant de marchand, paramètre de requête ou valeur personnelle. Le registre de couverture analytique des pages reste inchangé. Le cron Stripe est conservé dans les vérifications exhaustives des tâches planifiées.

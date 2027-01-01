@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CashierPolicyLink } from "./cashier-policy-link";
 
 import { PageHeader, SectionCard } from "@/components/ui/workspace";
 import styles from "./cashier-layout.module.css";
@@ -32,10 +32,10 @@ export function CashierHeader({ view, showLoyalty = false }: { view: CashierView
       {isLoyalty || showLoyalty ? (
         <nav aria-label="Parcours de caisse" className="okado-action-row flex flex-wrap gap-2">
           {Object.entries(views).map(([key, { href, label }]) => (
-            <Link key={key} href={href} prefetch={false} aria-current={key === view ? "page" : undefined}
+            <CashierPolicyLink key={key} href={href} prefetch={false} aria-current={key === view ? "page" : undefined}
               className={`${key === view ? "okado-filled-action" : "okado-secondary-action"} px-4`}>
               {label}
-            </Link>
+            </CashierPolicyLink>
           ))}
         </nav>
       ) : null}

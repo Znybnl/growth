@@ -363,6 +363,9 @@ jobs:
           name: loyalty-navigation-timings
           path: apps/web-app/test-results/loyalty-navigation
           retention-days: 7
+      - name: Verify camera errors, recovery and navigation across document policies
+        run: npx playwright test e2e/loyalty-camera-1163.spec.ts --project=chromium --grep-invert @visual-1280 --output=test-results/camera-1163
+        working-directory: apps/web-app
       - name: Verify 1280px screens and capture evidence
         run: npm run test:visual-1280 -w @okado/web-app
         env:
@@ -375,6 +378,7 @@ jobs:
           OKADO_LOYALTY_E2E: "true"
           OKADO_LOYALTY_ENABLED: "true"
           OKADO_LOYALTY_SIMULATE_EMAIL: "true"
+          OKADO_LOYALTY_CHECKOUT_ENABLED: "true"
           OKADO_LOYALTY_CODE_SECRET: synthetic-code-key-not-for-production-0001
           OKADO_LOYALTY_TEST_MAILBOX_KEY: synthetic-mailbox-key-not-for-production-0001
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:65432
@@ -593,6 +597,8 @@ jobs:
         run: npm run test:admin-account-counts -w @okado/web-app
       - name: Test support email incident permissions and migration
         run: npm run test:support-incidents -w @okado/web-app
+      - name: Test paginated results for email delivery incidents
+        run: npm run test:results-email-attention -w @okado/web-app
       - name: Test metric consistency and private SQL aggregates
         run: npm run test:metrics -w @okado/web-app
       - name: Test merchant page reads, session isolation and private timings
@@ -611,6 +617,8 @@ jobs:
             if [ "$attempt" -lt 3 ]; then sleep 5; fi
           done
           exit 1
+      - name: Verify production camera permission headers
+        run: node apps/web-app/scripts/check-loyalty-camera-headers.mjs
       - name: Verify operational logs on the compiled server without analytics consent
         run: npm run smoke:operational-telemetry -w @okado/web-app
       - name: Verify prize library with compiled production CSS

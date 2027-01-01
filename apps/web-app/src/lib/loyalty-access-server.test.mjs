@@ -75,30 +75,44 @@ test('la projection et le lien de partage utilisent le même contexte marchand v
 test('un programme inactif reste inactif même si un autre programme du scope est actif',async()=>{
  const active={id:'active',active:true,reward:'Récompense A',threshold:3,conditions:'',locationIds:['a']};
  const inactive={id:'inactive',active:false,reward:'Récompense B',threshold:3,conditions:'',locationIds:['a']};
+ const merchant={id:'a',workspaceId:'w',logoUrl:''};
+ const logo='https://storage.example.test/storage/v1/object/public/merchant-images/a/00000000-0000-4000-8000-000000000001_800x800.webp';
  const page=load('../app/(merchant)/loyalty/page.tsx',{
   'next/link':{default:()=>null},'next/navigation':{notFound:()=>{throw Error('NOT_FOUND');}},
   '@/components/merchant/loyalty-program-form':{LoyaltyProgramForm:()=>null},
   '@/lib/auth':{getAuthenticatedMerchantRequest:async()=>({})},
   '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>null},
-  '@/lib/loyalty-repository':{loyaltyOverview:async()=>({overview:{programs:[active,inactive],locations:[]},context:{locationId:'a',scopeId:'scope'}})},
- },{});
+  '@/lib/auth':{getAuthenticatedSession:async()=>({merchant})},
+  '@/lib/merchant-image-storage':load('./merchant-image-storage.ts',{
+   '@/lib/supabase':{supabaseUrl:'https://storage.example.test'},
+   '@/lib/merchant-image-constants':{MERCHANT_IMAGE_BUCKET:'merchant-images'},
+  },{}),
+  '@/lib/loyalty-repository':{loyaltyOverview:async()=>({overview:{programs:[active,inactive],locations:[]},context:{locationId:'a',workspaceId:'w',scopeId:'scope'}})},
+ },{OKADO_LOYALTY_GOOGLE_WALLET_ENABLED:'true',OKADO_LOYALTY_CHECKOUT_ENABLED:'true'});
  const result=await page.default({searchParams:Promise.resolve({program:'inactive'})});
  const form=result;
- assert.equal(form.props.programId,'inactive'); assert.equal(form.props.active,false); assert.equal(form.props.scopeId,'scope');
+ assert.equal(form.props.programId,'inactive'); assert.equal(form.props.active,false); assert.equal(form.props.scopeId,'scope'); assert.equal(form.props.googleWalletLogoMissing,true);
+ merchant.logoUrl=logo.replace('/a/','/b/');
+ assert.equal((await page.default({searchParams:Promise.resolve({})})).props.googleWalletLogoMissing,true);
+ merchant.logoUrl=logo;
+ assert.equal((await page.default({searchParams:Promise.resolve({})})).props.googleWalletLogoMissing,false);
 });
 test('le dépôt utilise le flag et les preuves serveur à chaque requête',async()=>{
  const env={OKADO_LOYALTY_ENABLED:'true'};
  const state={role:'owner',verified:true,status:'active',workspace:'w',location:'a',calls:0,pilot:true};
  const scope='00000000-0000-0000-0000-000000000001';
  function from(table){
-  state.calls++; const filters={}; let columns='';
-  const result=()=>{ const rows=table==='merchant_workspace_memberships'?(filters.workspace_id==='w'?[{id:'m',workspace_id:'w',merchant_user_id:'u',role:state.role,status:state.status}]:[]):
+  state.calls++; const filters={};
+  const result=()=>{ const rows=table==='merchant_workspace_memberships'?(filters.workspace_id==='w'?[{
+    workspace_id:'w',merchant_user_id:'u',role:state.role,status:state.status,
+    members:[{merchant_id:'a'}],member_count:[{count:1}],
+   }]:[]):
    table==='merchants'?(filters.id==='a'&&filters.workspace_id==='w'?[{id:'a',workspace_id:'w',location_status:'active'}]:[]):
-   table==='customer_scopes'?[{id:scope,workspace_id:'w',status:'active'}]:
-   table==='merchant_membership_locations'?[{merchant_id:'a'}]:
-   table==='customer_scope_locations'?(columns==='scope_id'?[{scope_id:scope}]:[{location_id:'a'}]):[];
-   return {data:rows,error:null,count:rows.length}; };
-  return {select(c){columns=c;return this;},eq(k,v){filters[k]=v;return this;},lte(){return this;},or(){return this;},limit(){return this;},maybeSingle(){const r=result();return Promise.resolve({...r,data:r.data[0]??null});},then(ok,fail){return Promise.resolve(result()).then(ok,fail);}};
+   table==='customer_scope_locations'?[{scope_id:scope,scope:{id:scope,workspace_id:'w',status:'active',
+    sites:[{location_id:'a'}],site_count:[{count:1}],
+   }}]:[];
+   return {data:rows,error:null}; };
+  return {select(){return this;},eq(k,v){filters[k]=v;return this;},lte(){return this;},or(){return this;},limit(){return this;},overrideTypes(){return this;},maybeSingle(){const r=result();return Promise.resolve({...r,data:r.data[0]??null});},then(ok,fail){return Promise.resolve(result()).then(ok,fail);}};
  }
  const admin={from,async rpc(name){state.calls++;return {data:name==='loyalty_pilot_site_allowed_1066'?state.pilot:'00000000-0000-0000-0000-000000000002',error:null};}};
  const policy=load('./customer-scope-policy.ts',{},env);

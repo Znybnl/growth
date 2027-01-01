@@ -59,7 +59,7 @@ test("@visual-1280 caisse fidélité : scan, confirmation, récompense et repris
     const path = info.outputPath(`caisse-${name}.png`); await page.screenshot({ path, fullPage: true }); await info.attach(name, { path, contentType: "image/png" });
   }
   await page.getByRole("button", { name: "Scanner un autre client" }).click();
-  await expect(page.getByRole("heading", { name: "Scanner la carte" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Scanner une carte de fidélité" })).toBeVisible();
 });
 
 test("@visual-1280 caisse : vérification distincte de la remise et accès fidélité", async ({ page, context, baseURL }, info) => {

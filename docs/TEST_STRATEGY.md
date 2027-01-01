@@ -1,5 +1,14 @@
 # Stratégie de test — Okado
 
+## Caméra en caisse Fidélité — #1163
+
+Le Quality Gate démarre le build de production et vérifie que seule la caisse
+Fidélité autorise la caméra pour son origine. Il vérifie aussi la redirection
+sans session et la conservation des autres en-têtes. Chromium couvre le
+changement de document, les autorisations simulées, la reprise, la lecture de
+QR synthétiques avec ZXing et l’arrêt de la caméra en quittant la caisse.
+La recette sur Android avec un appareil et une carte réels complète ces tests.
+
 ## Présentation des écrans marchands — #1113
 
 Les suites `dashboard-activation.spec.ts`, `campaign-list-mobile-pagination.spec.ts`

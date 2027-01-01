@@ -4,7 +4,11 @@
   "private": true,
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "docs",
+    "scripts",
+    "tests",
+    "supabase"
   ],
   "overrides": {
     "minimatch": "11.0.25"
