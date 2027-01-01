@@ -60,4 +60,8 @@ docs
 !/docs/
 /docs/*
 !/docs/package.json
+# Keep only the npm manifest of the database workspace.
 supabase
+!/supabase/
+/supabase/*
+!/supabase/package.json

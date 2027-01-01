@@ -2,6 +2,8 @@
 
 Cette checklist tient en une minute. Elle s'applique à chaque changement applicatif avant merge ou déploiement.
 
+Pour préparer les previews et identifier les projets Vercel affectés, suivre le [guide des déploiements du monorepo](releases/vercel-quota-1173.md).
+
 ## Avant merge
 
 - [ ] L'Issue est liée si le sujet est non trivial.
