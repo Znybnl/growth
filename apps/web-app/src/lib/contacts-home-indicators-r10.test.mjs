@@ -9,6 +9,7 @@ import { prepareSyntheticContactsB2 } from '../../scripts/contacts-pglite-demo-1
 const sql = name => readFile(new URL(`../../../../supabase/${name}.sql`, import.meta.url), 'utf8');
 const migration = '20270101090000_contacts_home_indicators_r10';
 const scope = '00000000-0000-4000-8000-000000000001';
+const emptyScope = '00000000-0000-4000-8000-000000000003';
 const cardOnly = '10000000-0000-4000-8000-000000000022';
 const linkedCard = '10000000-0000-4000-8000-000000000012';
 const call = 'select public.contacts_home_indicators_r10($1,$2,$3,$4,$5,$6,$7) result';
@@ -45,9 +46,9 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
       insert into crm_source_recovery.coverage values ('wa','leads','2025-01-01',gen_random_uuid())`);
     const checkpoint = (await db.query('select generation, revision, receipt from crm_source_recovery.checkpoint')).rows[0];
     const lease = { ...checkpoint, expiresAt: new Date(Date.now() + 120_000).toISOString() };
-    const read = async ({ user = 'user-a', workspace = 'wa', location = 'site-a', loyalty = true,
+    const read = async ({ user = 'user-a', workspace = 'wa', location = 'site-a', contactScope = scope, loyalty = true,
       loyaltyScope = scope, proof = lease } = {}) =>
-      (await db.query(call, [user, workspace, location, scope, loyaltyScope, loyalty, proof])).rows[0].result;
+      (await db.query(call, [user, workspace, location, contactScope, loyaltyScope, loyalty, proof])).rows[0].result;
 
     const unavailable = await read();
     assert.equal(unavailable.state, 'unavailable');
@@ -84,6 +85,21 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(Number(groups.find(group => group.group_key.includes('pre-game')).participation_count), 0);
     assert.equal(groups.find(group => group.group_key.includes('known')).first_source_at.toISOString(), times.first.toISOString());
 
+    const groupCount = async () => (await db.query(`select count(*)::int n
+      from contacts_projection_groups_1091 where workspace_id = 'wa' and location_id = 'site-a'`)).rows[0].n;
+    const countBeforeManual = await groupCount();
+    const manualId = '90000000-0000-4000-8000-000000000001';
+    await db.query(`insert into crm_contacts(id,workspace_id,scope_id,source,created_at,manual_first_name)
+      values ($1,'wa',$2,'manual',$3,'Prénom CRM fictif')`, [manualId, scope, times.repeat]);
+    await db.query(`insert into crm_contact_points(workspace_id,scope_id,contact_id,kind,value)
+      values ('wa',$1,$2,'email','r10-known@example.test')`, [scope, manualId]);
+    await db.exec("select public.contacts_projection_tick_1091('site-a',200,50)");
+    const grouped = (await db.query(`select source_kind,count(*)::int n
+      from contacts_projection_sources_1091 where workspace_id='wa' and location_id='site-a'
+        and group_key='email:r10-known@example.test' group by source_kind order by source_kind`)).rows;
+    assert.deepEqual(grouped, [{ source_kind: 'crm', n: 1 }, { source_kind: 'lead', n: 2 }]);
+    assert.equal(await groupCount(), countBeforeManual);
+
     // Linked cards can move the first eligible date earlier without creating another group.
     await db.query(`update contacts_projection_groups_1091 set first_source_at = $1, last_source_at = $1
       where workspace_id = 'wa' and location_id = 'site-a' and email = 'camille.martin@example.test'`, [times.repeat]);
@@ -96,6 +112,7 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     await db.exec('set role service_role');
     const paris = await read();
     assert.equal(paris.state, 'complete');
+    assert.equal(paris.total, countBeforeManual + 1);
     assert.equal(paris.timeZone, 'Europe/Paris');
     assert.ok(paris.verifiedAt);
     assert.equal(dayCount(paris, localDate(times.first, paris.timeZone)), 2);
@@ -121,6 +138,20 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     await db.exec('set role authenticated');
     await assert.rejects(read(), /permission denied/);
     await db.exec('reset role');
+
+    const emptyArgs = { user: 'user-empty', workspace: 'wempty', location: 'site-empty',
+      contactScope: emptyScope, loyalty: false, loyaltyScope: null };
+    await db.exec(`insert into merchants(id,workspace_id,location_status) values ('site-empty','wempty','active');
+      insert into merchant_workspace_memberships values ('mempty','wempty','user-empty','owner','active');
+      insert into merchant_membership_locations values ('mempty','site-empty');`);
+    await db.query("insert into customer_scopes values ($1,'wempty','active')", [emptyScope]);
+    await db.query("insert into customer_scope_locations values ($1,'wempty','site-empty','2020-01-01',null)", [emptyScope]);
+    assert.equal(await read(emptyArgs), null);
+    await db.exec("insert into crm_source_recovery.coverage values ('wempty','leads','2025-01-01',gen_random_uuid())");
+    const certifiedEmpty = await read(emptyArgs);
+    assert.equal(certifiedEmpty.state, 'complete');
+    assert.equal(certifiedEmpty.total, 0);
+    assert.ok(certifiedEmpty.days.length === 30 && certifiedEmpty.days.every(day => day.count === 0));
 
     await db.exec("update merchants set time_zone = 'America/Toronto' where id = 'site-a'");
     const toronto = await read();
@@ -171,6 +202,14 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(await read({ proof: { ...lease, revision: 42 } }), null);
     await db.exec('update public.r10_synthetic_current_certificate set verified_at = null');
     assert.equal((await read({ proof: null })).total, null);
+
+    await db.exec("update public.contacts_projection_capture_1091 set pilot_location='site-empty' where singleton");
+    assert.equal((await read({ ...emptyArgs, proof: null })).total, null);
+    await db.query("insert into public.r10_synthetic_current_certificate values ('wempty','site-empty',$1,$2)", [emptyScope, verifiedAt]);
+    const currentEmpty = await read({ ...emptyArgs, proof: null });
+    assert.equal(currentEmpty.state, 'partial');
+    assert.equal(currentEmpty.total, 0);
+    assert.ok(currentEmpty.days.length === 30 && currentEmpty.days.every(day => day.count === null));
 
     await db.exec(await sql(`rollback/${migration}`));
     assert.equal((await db.query("select to_regclass('public.contacts_projection_groups_1091') is not null as intact")).rows[0].intact, true);
