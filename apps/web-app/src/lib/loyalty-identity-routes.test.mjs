@@ -62,12 +62,13 @@ test("routes réelles et SQL isolé : identité cliente, refus inter-scope, expi
     };
     const env = { NODE_ENV:"test", OKADO_LOYALTY_ENABLED:"true", OKADO_LOYALTY_SIMULATE_EMAIL:"true", OKADO_LOYALTY_CODE_SECRET:"x".repeat(32), OKADO_LOYALTY_TEST_MAILBOX_KEY:"k".repeat(32) };
     const sent=[];
+    let commerceName = "Maison Douceur";
     class MockResend { emails={send:async value=> { sent.push(value); return { data:{id:"fixture"},error:null }; }}; }
     const crypto = load("./loyalty-identity-crypto.ts",{},env);
     const service = load("./loyalty-identity-service.ts",{"@/lib/loyalty-identity-crypto":crypto},env);
     const sender = load("./transactional-sender.ts",{},env);
     const server = load("./loyalty-identity-server.ts",{"@/lib/loyalty-identity-crypto":crypto,"@/lib/loyalty-identity-service":service,
-      "@/lib/transactional-sender":sender,"@/lib/loyalty-commerce-name":{loyaltyCommerceName:async s=>s === scope ? "Maison Douceur" : null},"@/lib/supabase":{getSupabaseAdmin:()=>admin},resend:{Resend:MockResend}},env);
+      "@/lib/transactional-sender":sender,"@/lib/loyalty-commerce-name":{loyaltyCommerceName:async s=>s === scope ? commerceName : null},"@/lib/supabase":{getSupabaseAdmin:()=>admin},resend:{Resend:MockResend}},env);
     const route = load("../app/api/loyalty/identity/route.ts",{"@/lib/loyalty-identity-server":server,"@/lib/loyalty-identity-service":service},env);
     const post = (body, extra={}) => route.POST(new NextRequest("http://localhost:3000/api/loyalty/identity",{method:"POST",headers:{origin:"http://localhost:3000","content-type":"application/json",...extra},body:JSON.stringify(body)}));
     const get = (s,cookie="") => route.GET(new NextRequest(`http://localhost:3000/api/loyalty/identity?scope=${s}`,{headers:{cookie}}));
@@ -119,9 +120,26 @@ test("routes réelles et SQL isolé : identité cliente, refus inter-scope, expi
     assert.equal(liveBranch.status,200); assert.equal(sent.length,1);
     assert.equal(sent[0].from,"Okado <noreply@example.test>");
     env.OKADO_TRANSACTIONAL_SENDER_ENABLED="true";
-    assert.equal((await post({action:"request",scope,email:"configured@example.test"})).status,200);
-    assert.equal(sent[1].from,"Maison Douceur <contact@okado.app>");
-    assert.equal(sent[1].replyTo,"contact@okado.app");
+    delete env.RESEND_FROM_EMAIL;
+    const codeRequest = { action: "request", scope, email: "configured@example.test" };
+    const initial = await post(codeRequest);
+    const resend = await post(codeRequest);
+    assert.equal(initial.status, 200);
+    assert.equal(resend.status, 200);
+    assert.notEqual((await initial.json()).challengeId, (await resend.json()).challengeId);
+    assert.equal(sent.length, 3);
+    for (const message of sent.slice(1)) {
+      assert.equal(message.from, "Maison Douceur <contact@okado.app>");
+      assert.equal(message.replyTo, "contact@okado.app");
+      assert.equal(message.to, codeRequest.email);
+      assert.match(message.text, /\b\d{6}\b/);
+    }
+    commerceName = null;
+    assert.equal((await post(codeRequest)).status, 200);
+    assert.equal(sent[3].from, "Okado <contact@okado.app>");
+    assert.equal(sent[3].replyTo, "contact@okado.app");
+    assert.equal((await post(codeRequest)).status, 200);
+    assert.equal(sent.length, 4);
     assert.equal((await post({action:"test-mailbox",scope,challengeId},{"x-okado-test-key":"k".repeat(32)})).status,404);
     await db.exec(migration("rollback/20261221130000_loyalty_identity_1049.sql"));
     assert.equal((await db.query("select to_regclass('public.loyalty_sessions') as name")).rows[0].name,null);

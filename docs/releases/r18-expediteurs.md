@@ -1,10 +1,11 @@
 # R18 — Identité d’expédition
 
-Gains et codes Fidélité utilisent le même constructeur d’en-têtes. Lorsque `OKADO_TRANSACTIONAL_SENDER_ENABLED=true`, l’adresse est `contact@okado.app`, le nom est celui du commerce avec repli `Okado`, et les réponses utilisent `contact@okado.app` par défaut. Les personnalisations existantes Gains conservent leur priorité. La commande revient au transport existant lorsque le flag est absent ou désactivé.
+Gains et codes Fidélité utilisent le même constructeur d’en-têtes. Lorsque `OKADO_TRANSACTIONAL_SENDER_ENABLED=true`, l’adresse est `contact@okado.app`, le nom est celui du commerce avec repli `Okado`, et les réponses utilisent `contact@okado.app` par défaut. Les personnalisations existantes Gains conservent leur priorité. La configuration historique reste utilisée lorsque le flag est absent ou désactivé.
 
-## Vérifications d’exploitation avant activation
+## Configuration vérifiée
 
-Le constructeur d’en-têtes, les e-mails de gains et le parcours d’identification Fidélité sont testés avec des messages simulés. Le DNS publié contient le sélecteur DKIM Resend, un enregistrement DMARC et les trois MX OVHcloud. La clé Resend d’envoi répond « restricted_api_key » à la lecture des domaines. Elle ne permet pas de confirmer leur statut depuis l’API.
+Le propriétaire a confirmé que le domaine okado.app est vérifié dans Resend, que la clé a les droits d’envoi sur tous les domaines et que l’adresse contact@okado.app est disponible. La configuration Production du projet growth utilise déjà le mode Resend pour Fidélité. La clé d’envoi et l’adresse d’expédition historique sont présentes. Le flag R18 reste absent de Production et désactivé par défaut.
 
-1. Dans **Resend → Domains → okado.app**, vérifier le statut **Verified** et l’envoi activé. Dans **API Keys**, vérifier que la clé du projet peut envoyer depuis ce domaine, avec un accès **Sending access** limité à okado.app ou à tous les domaines autorisés. [Domains](https://resend.com/domains) · [API Keys](https://resend.com/api-keys)
-2. Dans **OVHcloud → Web Cloud → Emails → MX Plan → okado.app**, vérifier que contact@okado.app apparaît dans **Compte email** ou est routé vers la boîte suivie. Pour une redirection, ouvrir **Redirections**. Pour un alias Zimbra ou OWA, ouvrir **Compte email → ⋮ → Gérer les alias** sur la boîte cible. Le résultat attendu est une destination surveillée pour les réponses. [Console OVHcloud](https://www.ovh.com/manager/) · [Alias et redirections](https://docs.ovhcloud.com/fr/guides/web-cloud/email-and-collaborative-solutions/common-email-features/feature-redirections)
+## Recette réelle après autorisation
+
+Sur un jeu puis sur une carte Fidélité de recette, vérifier l’expéditeur affiché et le champ Reply-To dans le message reçu. Demander ensuite un nouveau code et vérifier que ses en-têtes sont identiques à ceux du premier. Pour un jeu muni d’une personnalisation, vérifier que le nom personnalisé est présent et qu’une réponse arrive à l’adresse marchande attendue. Pour les autres messages, vérifier que la réponse arrive à contact@okado.app. Les tests automatisés interceptent tous les envois.
