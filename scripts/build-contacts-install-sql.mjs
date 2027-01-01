@@ -9,6 +9,13 @@ const versions = [
   '20261229280000', '20261229290000', '20261230010000', '20261230110000',
   '20261230111000', '20261231120000', '20261231121000',
 ];
+const candidateOut = new URL('install/contacts-pilot-1091/', root);
+const candidateNames = [
+  '20261231230000_contacts_history_pilot_1091.sql',
+  '20270101010000_crm_pregame_provenance_1091.sql',
+  '20270101020000_crm_game_email_choice_1091.sql',
+  '20270101030000_contacts_pilot_queue_1091.sql',
+];
 const files = await readdir(new URL('migrations/', root));
 const sql = (path) => readFile(new URL(path, root), 'utf8').then(text => text.replaceAll('\r\n', '\n'));
 const migrations = await Promise.all(versions.map(async version => {
@@ -134,7 +141,10 @@ const absence = (entries, already=[]) => {
     checks.push([name,'not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='+quote(schema)+' and p.proname='+quote(routine)+')']);
   }
   for (const name of [...c.tables,...c.indexes,...c.sequences]) checks.push([name,'to_regclass('+quote(name)+') is null']);
-  for (const t of c.triggers.values()) checks.push([triggerName(t),'not exists(select 1 from pg_trigger where tgrelid=to_regclass('+quote(t.table)+') and tgname='+quote(t.name)+')']);
+  for (const t of c.triggers.values()) {
+    if (previous.triggers.has(triggerName(t))) continue;
+    checks.push([triggerName(t),'not exists(select 1 from pg_trigger where tgrelid=to_regclass('+quote(t.table)+') and tgname='+quote(t.name)+')']);
+  }
   return checks;
 };
 
@@ -214,12 +224,31 @@ const documents = new Map([
   ['05-retour-contacts-b1-b2.sql', header+begin+guard('Retour Contacts B1 et B2 réservé à une livraison inactive', [...noC,...quiet,...rollbackB2Catalogue])+
     bundle([...b2].reverse(),'rollback')+guard('Vérification après retour Contacts B1 et B2', unavailable)+'commit;\n'],
 ]);
-if (process.argv.includes('--check')) {
-  for (const [file, contents] of documents) {
-    if ((await readFile(new URL(file, out),'utf8')).replaceAll('\r\n','\n')!==contents) throw new Error('SQL consolidé à régénérer : '+file);
+const candidate = await Promise.all(candidateNames.map(async name => ({
+  name, update:await sql('migrations/'+name), rollback:await sql('rollback/'+name),
+})));
+const readCheck = name => sql('../scripts/'+name).then(input=>input.trim().replace(/;$/, ''));
+const pre = await readCheck('precheck-contacts-commercial-candidate-1091.sql');
+const post = await readCheck('check-contacts-commercial-candidate-1091.sql');
+const checkTable = (label, query) => [label,`not exists(select 1 from (\n${query}\n) checks where ok is distinct from true)`];
+const candidatePre = [...fullCatalogue, ...absence(candidate,migrations), checkTable('Précontrôle du pilote',pre)];
+const candidateDocuments = new Map([
+  ['01-precontrole.sql',header+'select controle,ok from (values\n'+checksSql(candidatePre)+
+    '\n) checks(controle,ok) order by controle;\n'],
+  ['02-installation.sql',header+begin+guard('Le pilote supplémentaire doit être absent',candidatePre)+
+    bundle(candidate,'update')+guard('Le pilote doit rester inactif',[checkTable('Catalogue du pilote',post)])+'commit;\n'],
+  ['03-postcontrole.sql',header+post+';\n'],
+  ['04-retour.sql',header+begin+guard('Retour réservé à un pilote fermé',[checkTable('Pilote fermé',post)])+
+    bundle([...candidate].reverse(),'rollback')+guard('Retour au catalogue installé',candidatePre)+'commit;\n'],
+]);
+for (const [directory, bundleFiles] of [[out, documents], [candidateOut, candidateDocuments]]) {
+  if (process.argv.includes('--check')) {
+    for (const [file, contents] of bundleFiles) {
+      if ((await readFile(new URL(file, directory),'utf8')).replaceAll('\r\n','\n')!==contents) throw new Error('SQL consolidé à régénérer : '+file);
+    }
+    console.log(bundleFiles.size+' scripts SQL consolidés vérifiés avec les migrations et rollbacks du dépôt.');
+  } else {
+    await mkdir(directory,{recursive:true});
+    for (const [file, contents] of bundleFiles) await writeFile(new URL(file,directory),contents);
   }
-  console.log('5 scripts SQL consolidés vérifiés avec les migrations et rollbacks du dépôt.');
-} else {
-  await mkdir(out,{recursive:true});
-  for (const [file, contents] of documents) await writeFile(new URL(file,out),contents);
 }

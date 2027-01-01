@@ -12,7 +12,7 @@ begin
   select * into a from jsonb_to_record(p_args) as x(
     p_user text, p_workspace text, p_location text, p_limit integer,
     p_source text, p_anchor text, p_loyalty_scope uuid);
-  if jsonb_typeof(p_proof) is distinct from 'object' or a.p_limit is null or a.p_limit not between 1 and 100
+  if (p_proof is not null and jsonb_typeof(p_proof) is distinct from 'object') or a.p_limit is null or a.p_limit not between 1 and 100
     or (p_operation = 'loyalty_projection' and not coalesce(a.p_source in ('all','game','manual','loyalty'), false))
     or (p_operation = 'detail' and not coalesce(starts_with(a.p_anchor,'legacy:') or starts_with(a.p_anchor,'crm:'), false))
     or not coalesce(p_operation in ('loyalty_projection','detail'), false)

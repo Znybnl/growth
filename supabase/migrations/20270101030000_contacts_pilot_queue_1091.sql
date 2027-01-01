@@ -1,7 +1,23 @@
 begin;
 set local lock_timeout='5s';
 
-alter table public.contacts_projection_capture_1091 add column pilot_location text references public.merchants(id);
+alter table public.contacts_projection_capture_1091
+  add column pilot_location text references public.merchants(id),
+  add column pilot_current_sources boolean not null default false,
+  add constraint contacts_projection_current_sources_requires_site_1091
+    check (not pilot_current_sources or (pilot_location is not null and enabled));
+
+-- This context is set by the bounded dispatcher while its configuration and
+-- the disarmed journal are locked. The independent proof path remains intact.
+create or replace function crm_source_recovery.contacts_covered(p_workspace text)
+returns boolean language sql stable set search_path = pg_catalog as $$
+  select exists (
+    select 1 from jsonb_to_record(nullif(current_setting('okado.contacts_recovery_1098', true), '')::jsonb)
+      as p(generation uuid, revision bigint, receipt uuid, "expiresAt" timestamptz, current_sources boolean)
+    where (p.current_sources is true and p_workspace=current_setting('okado.contacts_workspace_1098', true))
+      or crm_source_recovery.segment_state(p_workspace, 'leads', p.generation, p.revision, p.receipt, p."expiresAt") = 'ready'
+  )
+$$;
 
 create function public.contacts_projection_pilot_location_1091()
 returns text language sql stable set search_path=pg_catalog as $$
@@ -113,7 +129,7 @@ begin
 
   v_workspace := a.p_workspace;
   v_location := a.p_location;
-  if p_operation = 'tick' then
+  if p_operation = 'tick' or (p_operation='recover' and p_proof is null) then
     select m.workspace_id into v_workspace from public.merchants m
       where m.id = v_location and m.location_status = 'active' for share;
   elsif p_operation = 'recover' then
@@ -129,9 +145,25 @@ begin
     if not found then return jsonb_build_object('status','idle'); end if;
   end if;
 
-  if crm_source_recovery.segment_state(v_workspace, 'leads', p.generation, p.revision, p.receipt, p."expiresAt") = 'ready' then
+  if p_proof is null and (p_operation in ('tick','recover')
+    or (p_operation in ('loyalty_projection','detail') and a.p_limit between 1 and 100))
+  then
+    perform 1 from crm_source_recovery.checkpoint where singleton and not armed and suspended for share;
+    if found then
+      perform 1 from public.contacts_projection_capture_1091 c
+      join public.merchants m on m.id=c.pilot_location
+      where c.singleton and c.pilot_current_sources and c.enabled and c.pilot_location=v_location
+        and m.workspace_id=v_workspace and m.location_status='active'
+      for share of c,m;
+      if found then
+        perform set_config('okado.contacts_recovery_1098', '{"current_sources":true}', true);
+        perform set_config('okado.contacts_workspace_1098', v_workspace, true);
+        if p_operation = 'recover' then perform set_config('okado.contacts_reconcile_1098', 'on', true); end if;
+      end if;
+    end if;
+  elsif crm_source_recovery.segment_state(v_workspace, 'leads', p.generation, p.revision, p.receipt, p."expiresAt") = 'ready' then
     if crm_source_recovery.lock_segment(v_workspace, 'leads', p.generation, p.revision, p.receipt, p."expiresAt") = 'ready' then
-      perform set_config('okado.contacts_recovery_1098', p_proof::text, true);
+      perform set_config('okado.contacts_recovery_1098', (p_proof - 'current_sources')::text, true);
       perform set_config('okado.contacts_workspace_1098', v_workspace, true);
       if p_operation = 'recover' then perform set_config('okado.contacts_reconcile_1098', 'on', true); end if;
     end if;

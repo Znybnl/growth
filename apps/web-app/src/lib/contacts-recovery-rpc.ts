@@ -15,7 +15,7 @@ export type ContactsRecoveryRpcName = keyof typeof operations;
 
 export async function runContactsPilotWork(locationId: string, maintenance: boolean) {
   const proof = await readCrmSourceRecoveryLease();
-  if (!proof || Date.parse(proof.expiresAt) <= Date.now()) return null;
+  if (proof ? Date.parse(proof.expiresAt) <= Date.now() : process.env.OKADO_CRM_RECOVERY_READER) return null;
   return getSupabaseAdmin().rpc("contacts_projection_pilot_work_1091", {
     p_location: locationId, p_maintenance: maintenance, p_proof: proof,
   });
@@ -24,13 +24,13 @@ export async function runContactsPilotWork(locationId: string, maintenance: bool
 export async function readContactsPilotHistory(operation: "loyalty_projection" | "detail", scope: string, args: Record<string, unknown>) {
   try {
     const proof = await readCrmSourceRecoveryLease();
-    if (!proof || Date.parse(proof.expiresAt) <= Date.now()) return null;
+    if (proof ? Date.parse(proof.expiresAt) <= Date.now() : process.env.OKADO_CRM_RECOVERY_READER) return null;
     const { data, error } = await getSupabaseAdmin().rpc("contacts_history_pilot_1091", {
       p_operation: operation, p_scope: scope, p_args: args, p_proof: proof,
     });
     if (!error && data?.authorized === true && data.historicalIncomplete === false &&
-      (operation === "detail" || data.ready === true) && Date.parse(proof.expiresAt) > Date.now()) return data;
-  } catch { /* Missing or expired proof leaves the independent pilot reader available. */ }
+      (operation === "detail" || data.ready === true) && (!proof || Date.parse(proof.expiresAt) > Date.now())) return data;
+  } catch { /* An unavailable historical reader leaves the independent pilot reader available. */ }
   return null;
 }
 

@@ -251,6 +251,14 @@ drop trigger contacts_projection_pilot_scope_1091 on public.contacts_projection_
 drop function public.contacts_projection_pilot_work_1091(text,boolean,jsonb);
 drop function public.contacts_projection_confine_write_1091();
 drop function public.contacts_projection_pilot_location_1091();
-alter table public.contacts_projection_capture_1091 drop column pilot_location;
+create or replace function crm_source_recovery.contacts_covered(p_workspace text)
+returns boolean language sql stable set search_path = pg_catalog as $$
+  select exists (
+    select 1 from jsonb_to_record(nullif(current_setting('okado.contacts_recovery_1098', true), '')::jsonb)
+      as p(generation uuid, revision bigint, receipt uuid, "expiresAt" timestamptz)
+    where crm_source_recovery.segment_state(p_workspace, 'leads', p.generation, p.revision, p.receipt, p."expiresAt") = 'ready'
+  )
+$$;
+alter table public.contacts_projection_capture_1091 drop column pilot_current_sources, drop column pilot_location;
 
 commit;

@@ -231,23 +231,105 @@ try {
   const queryPilot = (operation,args,connection=app) => connection.query(
     'select public.contacts_pilot_1098($1,$2,$3) result',
     [operation,request.p_loyalty_scope,{...request,...args}]).then(r=>r.rows[0].result);
+  // The simplified B2 fixture omits the pre-candidate archive status constraint.
+  await exec("update public.archived_leads set status='lost' where status is null; alter table public.archived_leads alter column status set not null");
+  const drawSchema=await script('supabase/migrations/20260619_public_draw_sessions.sql');
+  await exec(drawSchema.split(';')[0]+'; alter table public.draw_sessions add column visit_id uuid');
+  for (const [migration,routine] of [
+    ['20261227100000_optional_player_marketing_consent_1086.sql','capture_pre_game_contact'],
+    ['20261211120000_pre_game_contacts_and_visits_981.sql','finalize_draw_session_and_create_lead'],
+    ['20260831_personal_data_lifecycle.sql','purge_personal_data'],
+  ]) {
+    const source=await script('supabase/migrations/'+migration);
+    const definition=source.slice(source.indexOf('create or replace function public.'+routine+'(')).split('$$;')[0]+'$$;';
+    assert.ok(definition.startsWith('create or replace function public.'+routine+'('));
+    await exec(definition);
+  }
+  if (process.env.OKADO_CONTACTS_NATIVE_DEMO_PREPARE==='true') {
+    if (!process.env.P103_TEST_DATA_DIRECTORY) throw new Error('Disposable local PostgreSQL directory required');
+    await migrate('supabase/install/contacts-pilot-1091/02-installation.sql');
+    await exec(`update public.contacts_projection_capture_1091 set pilot_location='site-a';
+      update public.contacts_projection_capture_1091 set enabled=true,pilot_current_sources=true;
+      delete from public.leads where id='demo-erased';
+      insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending,marketing_consent,consent_timestamp) values
+        ('demo-choice','game-a','Choix conservé','choix@example.test','2026-04-02','lost',false,true,'2026-04-02'),
+        ('demo-choice-later','game-a','Choix conservé','choix@example.test','2026-04-03','lost',false,false,null),
+        ('demo-homonym-one','game-a','Alex','alex.un@example.test','2026-04-02','lost',false,false,null),
+        ('demo-homonym-two','game-a','Alex','alex.deux@example.test','2026-04-02','lost',false,false,null);
+      with contacts as (
+        insert into public.crm_contacts(workspace_id,scope_id,source,manual_first_name,manual_last_name)
+        values ('wa','00000000-0000-4000-8000-000000000001','manual','Manuel','Exemple'),
+               ('wa','00000000-0000-4000-8000-000000000001','manual','Opposition','Exemple')
+        returning id,scope_id,manual_first_name
+      ), addresses as (
+        insert into public.crm_contact_points(workspace_id,scope_id,contact_id,kind,value)
+        select 'wa',scope_id,id,'email',
+          case manual_first_name when 'Manuel' then 'manuel@example.test' else 'opposition@example.test' end
+        from contacts returning id,scope_id,contact_id,value
+      )
+      insert into public.crm_consent_events(id,workspace_id,scope_id,contact_id,contact_point_id,purpose,action,notice_version,source,occurred_at,recorded_at)
+      select gen_random_uuid(),'wa',scope_id,contact_id,id,'marketing_email','opposed','demo-1','manual',now(),now()
+      from addresses where value='opposition@example.test';`);
+    for (let i=0;i<5;i++) await app.query("select public.contacts_projection_pilot_work_1091('site-a',true,null)");
+    const {rows:[{result}]}=await app.query("select public.contacts_history_pilot_1091('loyalty_projection',$1,$2,null) result",
+      [request.p_loyalty_scope,{...request,p_marketing:'opposed'}]);
+    assert.deepEqual(result.rows.map(row=>row.email),['opposition@example.test']);
+    await exec("comment on database okado_contacts_recovery_ci is 'Okado Contacts synthetic demo 1091'");
+    console.log('Synthetic PostgreSQL template ready for the Contacts development route.');
+  } else {
   const confined=await admin.connect();
   try {
     await confined.query('begin');
-    for (const migration of ['20261231230000_contacts_history_pilot_1091.sql',
-      '20270101010000_crm_pregame_provenance_1091.sql','20270101020000_crm_game_email_choice_1091.sql',
-      '20270101030000_contacts_pilot_queue_1091.sql']) {
-      const body=await script('supabase/migrations/'+migration);
-      await confined.query(body.replace(/^begin;/i,'').replace(/commit;\s*$/i,''));
-    }
-    const ready=await confined.query(await script('scripts/check-contacts-commercial-candidate-1091.sql'));
-    assert.deepEqual(ready.rows.filter(row=>row.ok!==true),[]);
+    const candidate='supabase/install/contacts-pilot-1091/';
+    const bundle=async name=>confined.query((await script(candidate+name)).replace(/^begin;$/im,'').replace(/commit;\s*$/i,''));
+    assert.deepEqual((await bundle('01-precontrole.sql')).rows.filter(row=>row.ok!==true),[]);
+    await bundle('02-installation.sql');
+    assert.deepEqual((await bundle('03-postcontrole.sql')).rows.filter(row=>row.ok!==true),[]);
+    await bundle('04-retour.sql');
+    await bundle('02-installation.sql');
+    assert.deepEqual((await bundle('03-postcontrole.sql')).rows.filter(row=>row.ok!==true),[]);
     await confined.query(`update public.contacts_projection_capture_1091 set pilot_location='site-a';
       update public.contacts_projection_capture_1091 set enabled=true;
-      insert into public.leads(id,campaign_id,first_name,email,created_at,status)
-        values ('inside-pilot','game-a','Fixture','inside@example.test',now(),null),
-               ('outside-pilot','game-b','Fixture','outside@example.test',now(),'lost');`);
+      insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending)
+        values ('inside-pilot','game-a','Fixture','inside@example.test',now(),null,true),
+               ('outside-pilot','game-b','Fixture','outside@example.test',now(),'lost',false);`);
     assert.deepEqual((await confined.query("select lead_id from public.contacts_projection_pending_1091 where lead_id like '%-pilot'")).rows,[{lead_id:'inside-pilot'}]);
+
+    const liveRead=(operation,args)=>confined.query(
+      'select public.contacts_history_pilot_1091($1,$2,$3,null) result',
+      [operation,request.p_loyalty_scope,{...request,...args}]).then(r=>r.rows[0].result);
+    const liveTick=(location,maintenance=false)=>confined.query(
+      'select public.contacts_projection_pilot_work_1091($1,$2,null) result',
+      [location,maintenance]).then(r=>r.rows[0].result);
+    assert.equal(await liveRead('loyalty_projection',{}),null);
+    assert.equal((await liveTick('site-a')).status,'blocked');
+    await confined.query('update public.contacts_projection_capture_1091 set pilot_current_sources=true');
+    assert.equal((await liveTick('site-b')).status,'unavailable');
+    for (let i=0;i<3;i++) assert.equal((await liveTick('site-a',true)).status,'progress');
+    const active=await liveRead('loyalty_projection',{p_query:'inside@example.test'});
+    assert.equal(active.ready,true);
+    assert.equal(active.total,1);
+    assert.equal(active.participations,0);
+    assert.equal(await liveRead('loyalty_projection',{p_user:'user-b',p_workspace:'wb',p_location:'site-b'}),null);
+    assert.equal(await liveRead('loyalty_projection',{p_limit:1000}),null);
+    assert.equal((await confined.query(
+      'select public.contacts_history_pilot_1091($1,$2,$3,$4) result',
+      ['loyalty_projection',request.p_loyalty_scope,request,{current_sources:true}])).rows[0].result,null);
+    await confined.query("update public.merchant_workspace_memberships set role='cashier' where id='ma'");
+    assert.equal(await liveRead('loyalty_projection',{}),null);
+    await confined.query("update public.merchant_workspace_memberships set role='owner' where id='ma'");
+    assert.equal(await liveRead('detail',{p_anchor:'legacy:outside-pilot'}).then(r=>r?.rows.length??0),0);
+    assert.deepEqual((await confined.query(
+      "select public.crm_legacy_history_available_1098(site,false,null) ready from unnest(array['site-a','site-b']) site")).rows,
+    [{ready:true},{ready:true}]);
+    await confined.query("delete from public.leads where id='inside-pilot'");
+    assert.equal(await liveRead('detail',{p_anchor:'legacy:inside-pilot'}).then(r=>r?.rows.length??0),0);
+    for (let i=0;i<3;i++) await liveTick('site-a',true);
+    assert.equal((await liveRead('loyalty_projection',{p_query:'inside@example.test'})).total,0);
+    await confined.query(`update public.contacts_projection_capture_1091 set pilot_current_sources=false;
+      insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending)
+        values ('inside-pilot','game-a','Fixture','inside@example.test',now(),null,true)`);
+    assert.equal(await liveRead('loyalty_projection',{}),null);
     const {rows:[state]}=await confined.query(`update crm_source_recovery.checkpoint set armed=true,suspended=false
       returning generation,revision,receipt`);
     await confined.query("insert into crm_source_recovery.coverage values ('wa','leads','2025-01-01',gen_random_uuid()),('wb','leads','2025-01-01',gen_random_uuid())");
@@ -427,7 +509,7 @@ try {
   assert.equal((await app.query(legacyAvailability,['site-b',proof])).rows[0].ready,false);
   assert.equal((await app.query("select public.crm_legacy_history_available_1098('site-b',false,null) as ready")).rows[0].ready,false);
 
-  await exec(`insert into public.archived_leads (id,original_created_at) values ('archive-case','2018-01-01');`);
+  await exec(`insert into public.archived_leads (id,original_created_at,status) values ('archive-case','2018-01-01','lost');`);
   temp=await mkdtemp(join(tmpdir(),'okado-contacts-b2-backup-'));
   const backup=join(temp,'before-erasure.dump');
   const backupAt=new Date().toISOString();
@@ -561,6 +643,7 @@ $function$;`;
     }
   }
   console.log('Contacts B2 uses the candidate journal, checkpoint, reads and queue workers on PostgreSQL.');
+  }
 } finally {
   await Promise.all([admin.end(),app.end(),restored?.end(),restoredApp?.end()]);
   if (temp) await rm(temp,{recursive:true,force:true});

@@ -20,6 +20,7 @@ select check_name,coalesce(ok,false) as ok from routines cross join lateral (val
       and tgfoid=to_regprocedure('public.contacts_projection_confine_write_1091()'))),
   ('capture_inactive_and_pilot_unassigned', (
     select not c.enabled and to_jsonb(c)->>'pilot_location' is null
+      and to_jsonb(c)->'pilot_current_sources'='false'::jsonb
     from public.contacts_projection_capture_1091 c where c.singleton)),
   ('journal_disarmed_and_suspended', (
     select not armed and suspended from crm_source_recovery.checkpoint where singleton))

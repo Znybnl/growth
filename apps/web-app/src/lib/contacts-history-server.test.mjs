@@ -128,7 +128,8 @@ test('la preuve reste côté serveur et son refus laisse le lecteur indépendant
         ? {data:null,error:{}} : {data:{authorized:true,historicalIncomplete:!protectedRead,ready:true},error:null};
     }})},
   };
-  vm.runInNewContext(src,{module:mod,exports:mod.exports,require:name=>deps[name]??require(name)});
+  const env={OKADO_CRM_RECOVERY_READER:'configured'};
+  vm.runInNewContext(src,{module:mod,exports:mod.exports,process:{env},require:name=>deps[name]??require(name)});
   const args={p_workspace:'wa',p_location:'site-a'};
   const rpc=await mod.exports.createContactsRecoveryRpc();
   assert.equal((await rpc('contacts_history_detail_b2',args)).data.historicalIncomplete,false);
@@ -149,6 +150,11 @@ test('la preuve reste côté serveur et son refus laisse le lecteur indépendant
   const before=calls.length;
   assert.equal(await protectedPilot('detail','pilot-scope',args),null);
   assert.equal(calls.length,before);
+  delete env.OKADO_CRM_RECOVERY_READER;
+  assert.equal(await protectedPilot('detail','pilot-scope',args),null);
+  assert.equal(calls.at(-1).args.p_proof,null);
+  rejected=false;
+  assert.ok(await protectedPilot('detail','pilot-scope',args));
   const withoutProof=await mod.exports.createContactsRecoveryRpc();
   await withoutProof('contacts_projection_recover_1091',{p_seed_limit:100,p_work_limit:50});
   assert.equal(calls.at(-1).name,'contacts_projection_recover_1091');

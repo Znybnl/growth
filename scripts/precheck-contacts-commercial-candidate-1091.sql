@@ -16,7 +16,7 @@ select check_name,coalesce(ok,false) as ok from (values
     and not exists(select 1 from pg_attribute
       where attrelid in ('public.leads'::regclass,'public.archived_leads'::regclass,
         'public.contacts_projection_capture_1091'::regclass)
-      and attname in ('pre_game_collected_at','game_email_choice','pilot_location') and not attisdropped))),
+      and attname in ('pre_game_collected_at','game_email_choice','pilot_location','pilot_current_sources') and not attisdropped))),
   ('projection_inactive', (
     select not enabled from public.contacts_projection_capture_1091 where singleton)),
   ('journal_disarmed_and_suspended', (
