@@ -11,6 +11,8 @@ create table crm_source_recovery.contacts_home_checkpoint_r10 (
   scope_id uuid,
   verified_at timestamptz,
   delta_open boolean not null default false,
+  observed_from timestamptz,
+  closed_through timestamptz,
   check (verified_at is null or (workspace_id is not null and scope_id is not null))
 );
 alter table crm_source_recovery.contacts_home_checkpoint_r10 enable row level security;
@@ -22,7 +24,7 @@ declare writer xid8 := pg_current_xact_id();
 begin
   if tg_table_name='contacts_projection_capture_1091' then
     update crm_source_recovery.contacts_home_checkpoint_r10
-      set revision=revision+1,invalidated_by=writer,verified_at=null,delta_open=false
+      set revision=revision+1,invalidated_by=writer,verified_at=null,delta_open=false,observed_from=null,closed_through=null
       where location_id in (old.pilot_location,new.pilot_location)
         and (invalidated_by is distinct from writer or verified_at is not null or delta_open);
     if new.pilot_location is not null then
@@ -31,11 +33,11 @@ begin
     end if;
   elsif tg_op='TRUNCATE' then
     update crm_source_recovery.contacts_home_checkpoint_r10
-      set revision=revision+1,invalidated_by=writer,verified_at=null,delta_open=false
+      set revision=revision+1,invalidated_by=writer,verified_at=null,delta_open=false,observed_from=null,closed_through=null
       where invalidated_by is distinct from writer or verified_at is not null or delta_open;
   else
     update crm_source_recovery.contacts_home_checkpoint_r10
-      set revision=revision+1,invalidated_by=writer,verified_at=null,delta_open=false
+      set revision=revision+1,invalidated_by=writer,verified_at=null,delta_open=false,observed_from=null,closed_through=null
       where location_id in (
         case when tg_op<>'INSERT' then old.location_id end,
         case when tg_op<>'DELETE' then new.location_id end
@@ -80,7 +82,7 @@ begin
     if tg_op<>'DELETE' then next_workspace:=new.workspace_id; end if;
   end if;
   update crm_source_recovery.contacts_home_checkpoint_r10 c
-    set revision=revision+1,invalidated_by=pg_current_xact_id(),verified_at=null,delta_open=false
+    set revision=revision+1,invalidated_by=pg_current_xact_id(),verified_at=null,delta_open=false,observed_from=null,closed_through=null
     where tg_level='STATEMENT' or c.workspace_id in (previous_workspace,next_workspace)
       or exists(select 1 from public.merchants m where m.id=c.location_id
         and m.workspace_id in (previous_workspace,next_workspace));
@@ -103,6 +105,9 @@ create trigger contacts_home_boundary_r10 after insert or update or delete on pu
   for each row execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
 create trigger contacts_home_boundary_r10 after insert or update or delete on public.loyalty_identity_restrictions_1066
   for each row execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+create trigger contacts_home_boundary_r10 after update of workspace_id,location_status on public.merchants
+  for each row when ((old.workspace_id,old.location_status) is distinct from (new.workspace_id,new.location_status))
+  execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
 create trigger contacts_home_boundary_r10 after truncate on public.leads
   for each statement execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
 create trigger contacts_home_boundary_r10 after truncate on public.archived_leads
@@ -122,6 +127,8 @@ set okado.contacts_workspace_1098='' as $$
 declare
   target_workspace text;
   baseline_scope uuid;
+  baseline_from timestamptz;
+  baseline_through timestamptz;
   processed integer;
   pending boolean;
 begin
@@ -138,7 +145,7 @@ begin
     for update nowait;
   if not found then return 'unavailable'; end if;
 
-  select c.scope_id into baseline_scope from crm_source_recovery.contacts_home_checkpoint_r10 c
+  select c.scope_id,c.observed_from,c.closed_through into baseline_scope,baseline_from,baseline_through from crm_source_recovery.contacts_home_checkpoint_r10 c
     where (c.workspace_id,c.location_id)=(target_workspace,p_location)
       and (c.delta_open or (isfinite(c.verified_at) and c.verified_at<=statement_timestamp()))
     for update nowait;
@@ -172,7 +179,8 @@ begin
   pending:=exists(select 1 from public.contacts_projection_pending_1091)
     or exists(select 1 from public.contacts_projection_crm_pending_1091);
   update crm_source_recovery.contacts_home_checkpoint_r10
-    set delta_open=pending,verified_at=case when not pending then statement_timestamp() end
+    set delta_open=pending,verified_at=case when not pending then statement_timestamp() end,
+        observed_from=baseline_from,closed_through=baseline_through
     where (workspace_id,location_id,scope_id)=(target_workspace,p_location,baseline_scope);
   return case when pending then 'pending' else 'current' end;
 end
@@ -190,6 +198,8 @@ declare
   previous_revision bigint;
   result jsonb;
   evidence jsonb;
+  checked_at timestamptz;
+  assignment_from timestamptz;
 begin
   if not exists (
     select 1 from public.contacts_projection_capture_1091 c cross join crm_source_recovery.checkpoint j
@@ -209,9 +219,33 @@ begin
     or evidence->>'loyalty' is distinct from 'absent'
   then return false; end if;
 
+  -- Daily certification also checks the grouping and effective collection dates.
+  if exists (
+    with expected as (
+      select s.group_key,min(coalesce(l.pre_game_collected_at,s.source_at)) as first_at,count(*) as facts
+      from public.contacts_projection_sources_1091 s
+      left join public.leads l on s.source_kind='lead' and l.id=s.source_id and l.campaign_id=s.source_parent_id
+      where (s.workspace_id,s.location_id)=(p_workspace,p_location)
+      group by s.group_key
+    ), actual as (
+      select g.group_key,g.first_source_at as first_at,g.source_count as facts
+      from public.contacts_projection_groups_1091 g where (g.workspace_id,g.location_id)=(p_workspace,p_location)
+    )
+    select 1 from expected e full join actual a using(group_key)
+      where (e.first_at,e.facts) is distinct from (a.first_at,a.facts)
+  ) then return false; end if;
+  checked_at:=(evidence->>'verifiedAt')::timestamptz;
+  select max(sl.valid_from) into assignment_from from public.customer_scope_locations sl
+    where (sl.workspace_id,sl.location_id,sl.scope_id)=(p_workspace,p_location,p_scope)
+      and sl.valid_from<=checked_at and sl.valid_until is null;
+
   update crm_source_recovery.contacts_home_checkpoint_r10 c
     set workspace_id=p_workspace,scope_id=p_scope,delta_open=false,
-        verified_at=(evidence->>'verifiedAt')::timestamptz
+        verified_at=checked_at,
+        observed_from=case when assignment_from is not null then
+          case when c.observed_from>=assignment_from then c.observed_from else checked_at end
+        end,
+        closed_through=case when c.observed_from>=assignment_from and c.observed_from<checked_at then checked_at end
     where c.location_id=p_location and c.revision=previous_revision
       and not exists(select 1 from public.contacts_projection_pending_1091)
       and not exists(select 1 from public.contacts_projection_crm_pending_1091);
@@ -256,7 +290,9 @@ create function crm_source_recovery.contacts_home_current_evidence_r10(
 ) language sql stable set search_path=pg_catalog as $$
   select 'complete'::text,'complete'::text,
     case when p_loyalty_scope is null then 'absent'::text when p_loyalty_scope=p_scope then 'complete'::text
-      else 'unavailable'::text end,e.verified_at,null::timestamptz,null::timestamptz,e.delta_open
+      else 'unavailable'::text end,e.verified_at,
+    case when p_loyalty_scope is null and not e.delta_open and e.closed_through is not null then e.observed_from end,
+    case when p_loyalty_scope is null and not e.delta_open then e.closed_through end,e.delta_open
   from crm_source_recovery.contacts_home_checkpoint_r10 e
   join public.contacts_projection_capture_1091 c on c.singleton and c.pilot_location=e.location_id
     and c.enabled and c.pilot_current_sources

@@ -325,13 +325,27 @@ try {
     const refreshConfiguredR10=(site)=>confined.query(
       'select public.refresh_contacts_home_for_pilot_r10($1) ok',[site]).then(r=>r.rows[0].ok);
     assert.equal(await refreshConfiguredR10('site-b'),false);
+    const initialWindow=await r10();
+    assert.equal(initialWindow[0].first_seen_from,null);
+    assert.equal(initialWindow[0].first_seen_until,null);
+    await confined.query('select pg_sleep(0.002)');
     assert.equal(await refreshConfiguredR10('site-a'),true);
     const checkpoint=await r10();
     assert.equal(checkpoint[0].game,'complete');
-    assert.equal(checkpoint[0].first_seen_from,null);
-    assert.equal(checkpoint[0].first_seen_until,null);
+    assert.deepEqual(checkpoint[0].first_seen_from,initialWindow[0].verified_at);
+    assert.ok(checkpoint[0].first_seen_until>checkpoint[0].first_seen_from);
+    const {rows:[withLoyalty]}=await confined.query(
+      "select * from crm_source_recovery.contacts_home_current_evidence_r10('wa','site-a',$1,$1)",
+      [request.p_loyalty_scope]);
+    assert.equal(withLoyalty.first_seen_from,null);
+    assert.equal(withLoyalty.first_seen_until,null);
     assert.deepEqual(await r10(),checkpoint);
     assert.deepEqual(await r10('wb','site-b'),[]);
+    await confined.query('savepoint bad_group');
+    await confined.query("update public.contacts_projection_groups_1091 set first_source_at=first_source_at-interval '1 day' where group_key='email:inside@example.test'");
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await refreshR10(),false);
+    await confined.query('rollback to bad_group');
     assert.equal((await confined.query(`select has_function_privilege('service_role',
       'crm_source_recovery.contacts_home_current_evidence_r10(text,text,uuid,uuid)','execute') visible`)).rows[0].visible,false);
     await confined.query("update public.contacts_projection_groups_1091 set first_name=first_name where group_key='email:inside@example.test'");
@@ -346,7 +360,10 @@ try {
       'select public.advance_contacts_home_for_pilot_r10($1) status',[site]).then(r=>r.rows[0].status);
     assert.equal(await advance('site-b'),'unavailable');
     const deltaStarted=performance.now();
-    assert.equal(await advance(),'current');
+    await confined.query('set local role service_role');
+    try { assert.equal(await advance(),'current'); }
+    finally { await confined.query('reset role'); }
+    assert.equal((await confined.query("select nullif(current_setting('okado.contacts_recovery_1098',true),'') is null clean")).rows[0].clean,true);
     assert.equal((await r10())[0].stock_pending,false);
     console.log(`R10 delta one collection: ${(performance.now()-deltaStarted).toFixed(1)} ms incl. evidence read`);
     const unfinalized=await liveRead('loyalty_projection',{p_query:'inside-r10@example.test'});

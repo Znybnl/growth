@@ -46,6 +46,15 @@ export async function recoverContactsProjection():Promise<void> {
     if (process.env.OKADO_CRM_UI_ENABLED === "pilot") {
       const locationId = process.env.OKADO_CONTACTS_PILOT_LOCATION_ID;
       if (locationId && process.env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED === "true") {
+        if (process.env.OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED === "true" &&
+            !process.env.OKADO_CRM_RECOVERY_READER) {
+          const db = getSupabaseAdmin();
+          const advanced = await db.rpc("advance_contacts_home_for_pilot_r10", { p_location: locationId });
+          if (advanced.data === "current" && !advanced.error) {
+            const certified = await db.rpc("refresh_contacts_home_for_pilot_r10", { p_location: locationId });
+            if (certified.data === true && !certified.error) return;
+          }
+        }
         const work=await runContactsPilotWork(locationId, true);
         if (process.env.OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED === "true" &&
             !work?.error && work?.data?.status === "progress") {

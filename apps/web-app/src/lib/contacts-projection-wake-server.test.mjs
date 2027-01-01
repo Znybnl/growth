@@ -40,7 +40,9 @@ test('projection wake is bounded, disabled by default and safely retryable',asyn
   await wake('site-a'); await recover();
   assert.deepEqual(calls.slice(beforeCertification).map(call=>call.args?{...call,args:{...call.args}}:call),[
     {name:'advance_contacts_home_for_pilot_r10',args:{p_location:'site-a'}},
-    {site:'site-a',maintenance:false},{site:'site-a',maintenance:true},
+    {site:'site-a',maintenance:false},
+    {name:'advance_contacts_home_for_pilot_r10',args:{p_location:'site-a'}},
+    {site:'site-a',maintenance:true},
     {name:'refresh_contacts_home_for_pilot_r10',args:{p_location:'site-a'}},
   ]);
   const beforeDelta=calls.length;
@@ -57,7 +59,7 @@ test('projection wake is bounded, disabled by default and safely retryable',asyn
   failure=true;
   const beforeFailedCertification=calls.length;
   await recover();
-  assert.deepEqual(calls.slice(beforeFailedCertification),[{site:'site-a',maintenance:true}]);
+  assert.deepEqual(calls.slice(beforeFailedCertification).map(call => call.name), ['advance_contacts_home_for_pilot_r10']);
   const draw=readFileSync(new URL('../app/api/public/draw/finalize/route.ts',import.meta.url),'utf8');
   assert.match(draw,/OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true"/);assert.match(draw,/after\(\(\)=>wakeContactsProjection\(locationId\)\)/);
   assert.ok(draw.indexOf('const response = NextResponse.json(toPublicDrawResult(result)')>draw.indexOf('if (body.previewSessionToken)'));

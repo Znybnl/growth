@@ -21,6 +21,7 @@ drop trigger contacts_home_boundary_r10 on public.customer_scopes;
 drop trigger contacts_home_boundary_r10 on public.crm_history_links_1038;
 drop trigger contacts_home_boundary_r10 on public.loyalty_identity_contacts_1058;
 drop trigger contacts_home_boundary_r10 on public.loyalty_identity_restrictions_1066;
+drop trigger contacts_home_boundary_r10 on public.merchants;
 drop trigger contacts_home_boundary_r10 on public.leads;
 drop trigger contacts_home_boundary_r10 on public.archived_leads;
 drop trigger contacts_home_boundary_r10 on public.crm_contacts;
