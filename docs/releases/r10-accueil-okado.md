@@ -13,6 +13,8 @@ Quand `OKADO_CONTACTS_HOME_LIVE_REFRESH_ENABLED` est actif et que le lecteur fou
 
 Sur 20 simulations de dix minutes, la cadence à 100, 300 et 500 sessions visibles a représenté en moyenne 33,3, 100 et 166,7 lectures par seconde, avec un p95 par seconde de 41, 113 et 184. Ces chiffres décrivent le trafic généré par le navigateur. La capacité Auth/PostgreSQL et la fraîcheur sur un environnement représentatif restent à vérifier.
 
+Sur PostgreSQL 17.12 local, un essai de douze secondes par palier a utilisé le même établissement, 1 044 groupes, le rôle de lecture existant et huit connexions. Avec la lecture conditionnelle, 402/402 requêtes ont réussi à 100 onglets (p95 de 45 ms), 1 182/1 205 à 300 (p95 de 1 572 ms) et 1 932/2 000 à 500 (p95 de 1 554 ms). Les expirations concernent l’attente d’une connexion ou d’un verrou. Le test ne comprend pas le coût de l’authentification applicative. La cadence ne doit pas être activée à cette échelle sur la foi de ce test.
+
 Avant activation, valider la preuve de couverture Contacts avec C, les migrations de lecture #1172 et R10, et la recette de chaque type de compte. `OKADO_MERCHANT_HOME_R10_ENABLED` est désactivé par défaut. Son retrait rétablit l’accueil existant. La migration R10 est additive et peut se retirer en supprimant uniquement `public.loyalty_home_indicators_r10(text,text,text,uuid)`, après désactivation.
 
 Pour rejouer les séries certifiées dans Chromium, fournir le JSON produit par le mode local `closed-days` du harnais PGlite via `OKADO_R10_CERTIFIED_DAYS_FIXTURE`. Le test compare les dates et chaque cellule des périodes de 7, 14 et 30 jours à trois étapes de la couverture et conserve deux captures.
