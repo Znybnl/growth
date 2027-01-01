@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import type { ContactsHomeIndicators } from "../src/lib/contacts-home-indicators-server";
 import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
@@ -144,6 +144,54 @@ test("R10 rejoue une invalidation puis une série certifiée sur trente jours", 
   const report = info.outputPath("r10-replay-to-dom.json");
   await writeFile(report, JSON.stringify({ replayToDomMs, source: "synthetic reader replay" }));
   await info.attach("r10-replay-to-dom", { path: report, contentType: "application/json" });
+});
+
+test("R10 rejoue les certificats journaliers SQL sur 7, 14 et 30 jours", async ({ page, context, baseURL }, info) => {
+  const path = process.env.OKADO_R10_CERTIFIED_DAYS_FIXTURE;
+  test.skip(!path, "Le résultat du harnais PGlite closed-days est requis");
+  if (!path) throw new Error("Missing certified days fixture");
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  const raw = await readFile(path, "utf8");
+  const fixture = JSON.parse(raw.replace(/^\uFEFF/, "")) as Record<"day7Series" | "day14Series" | "day31Series", ContactsHomeIndicators>;
+  const date = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
+  const number = new Intl.NumberFormat("fr-FR");
+  const report = [];
+  for (const [phase, result] of [["J+7", fixture.day7Series], ["J+14", fixture.day14Series], ["J+31", fixture.day31Series]] as const) {
+    expect(result.days).toHaveLength(30);
+    const chart = await openRecordedContacts(page, result);
+    const table = chart.getByRole("table");
+    for (const period of [7, 14, 30]) {
+      await chart.getByLabel("Période d’analyse").selectOption(String(period));
+      const days = result.days.slice(-period);
+      const start = new Date(days[0].date + "T12:00:00Z");
+      const end = new Date(days[days.length - 1].date + "T12:00:00Z");
+      await expect(chart.getByText(date.formatRange(start, end) + " · Données par jour")).toBeVisible();
+      await expect(table.getByRole("cell")).toHaveText(days.map(day => day.count === null ? "Indisponible" : number.format(day.count)));
+      const unknown = days.filter(day => day.count === null).length;
+      const zero = days.filter(day => day.count === 0).length;
+      const newContacts = days.reduce((sum, day) => sum + (day.count ?? 0), 0);
+      await expect(table.getByRole("cell", { name: "Indisponible", exact: true })).toHaveCount(unknown);
+      await expect(table.getByRole("cell", { name: "0", exact: true })).toHaveCount(zero);
+      await expect(chart.getByText(/Les jours indisponibles laissent une interruption/)).toHaveCount(unknown > 0 ? 1 : 0);
+      report.push({ phase, period, known: period - unknown, zero, unknown, newContacts });
+    }
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+    if (phase === "J+7") {
+      await chart.getByLabel("Période d’analyse").selectOption("7");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await chart.screenshot({ path: info.outputPath("r10-jours-partiels-mobile.png"), animations: "disabled" });
+      await assertNoPageOverflow(page);
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
+    if (phase === "J+31") {
+      expect(result.state).toBe("complete");
+      await chart.getByText("Consulter les valeurs par jour").click();
+      await chart.screenshot({ path: info.outputPath("r10-30-jours-certifies-ordinateur.png"), animations: "disabled" });
+    }
+  }
+  await info.attach("r10-certificats-journaliers", {
+    body: JSON.stringify(report, null, 2), contentType: "application/json",
+  });
 });
 
 test("R10 actualise uniquement le stock Contacts et borne les nouvelles lectures", async ({ page, context, baseURL }, info) => {
