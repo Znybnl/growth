@@ -169,3 +169,47 @@ test("la confirmation de copie se réarme sans déplacer le bloc et les erreurs 
   await page.clock.fastForward(4000);
   await expect(region.getByRole("alert")).toContainText("Copie impossible");
 });
+
+test("@visual-1280 Fidélité signale le logo manquant et le compte permet de l’enregistrer", async ({ page, context, baseURL }, info) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  await page.route("**/api/**", route => route.fulfill({ json: {} }));
+  await page.goto("/dev/loyalty-activation?active=1&missingLogo=1");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await expect(page.getByText("Ajoutez le logo de votre établissement pour proposer votre carte dans Google Wallet.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ajouter le logo" })).toHaveAttribute("href", "/account#account-logo");
+  await expect(page.getByLabel("Lien d’inscription")).toBeVisible();
+  await captureVisualAt1280(page, info, "fidelite-logo-manquant");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await assertNoPageOverflow(page);
+  await page.screenshot({path: info.outputPath("fidelite-logo-manquant-mobile.png"), animations:"disabled"});
+
+  await page.goto("/dev/affiliate-accounts?mode=account&enabled=1#account-logo");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  const logo = page.getByRole("region", { name: "Logo de l’établissement" });
+  const button = logo.getByRole("button", { name: "Enregistrer le logo" });
+  await expect(logo).toBeVisible();
+  await expect(button).toBeDisabled();
+  await page.route("**/test-logo-etablissement.svg", route => route.fulfill({ contentType:"image/svg+xml",
+    body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="8" fill="#005550"/><text x="32" y="39" text-anchor="middle" fill="#fff" font-size="22" font-family="sans-serif">MD</text></svg>' }));
+  let requests = 0;
+  await page.route("**/api/merchant/images", route => {
+    requests++;
+    const data = route.request().postData() ?? "";
+    expect(data).toContain("establishment-logo");
+    expect(data).toContain("fixture-site-2");
+    return requests === 1 ? route.fulfill({ status:503, json:{error:"Impossible d’enregistrer le logo. Réessayez."} }) :
+      route.fulfill({ status:201, json:{image:{url:"/test-logo-etablissement.svg"}} });
+  });
+  await logo.locator('input[type="file"]').setInputFiles({ name:"logo.png", mimeType:"image/png",
+    buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==","base64") });
+  await button.click();
+  await expect(logo.getByRole("alert")).toBeVisible();
+  await button.click();
+  await expect(logo.getByRole("status")).toHaveText("Logo enregistré.");
+  await expect(logo.getByRole("img", { name:"Logo de l’établissement enregistré" })).toBeVisible();
+  await assertNoPageOverflow(page);
+  await logo.screenshot({path:info.outputPath("logo-etablissement-mobile.png"), animations:"disabled"});
+  await page.setViewportSize({ width:1280, height:720 });
+  await logo.scrollIntoViewIfNeeded();
+  await captureVisualAt1280(page, info, "logo-etablissement");
+});

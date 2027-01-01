@@ -74,11 +74,12 @@ test('un programme inactif reste inactif même si un autre programme du scope es
   'next/link':{default:()=>null},'next/navigation':{notFound:()=>{throw Error('NOT_FOUND');}},
   '@/components/merchant/loyalty-program-form':{LoyaltyProgramForm:()=>null},
   '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>null},
-  '@/lib/loyalty-repository':{loyaltyOverview:async()=>({overview:{programs:[active,inactive],locations:[]},context:{locationId:'a',scopeId:'scope'}})},
- },{});
+  '@/lib/auth':{getAuthenticatedSession:async()=>({merchant:{id:'a',workspaceId:'w'}})},
+  '@/lib/loyalty-repository':{loyaltyOverview:async()=>({overview:{programs:[active,inactive],locations:[]},context:{locationId:'a',workspaceId:'w',scopeId:'scope'}})},
+ },{OKADO_LOYALTY_GOOGLE_WALLET_ENABLED:'true',OKADO_LOYALTY_CHECKOUT_ENABLED:'true'});
  const result=await page.default({searchParams:Promise.resolve({program:'inactive'})});
  const form=result;
- assert.equal(form.props.programId,'inactive'); assert.equal(form.props.active,false); assert.equal(form.props.scopeId,'scope');
+ assert.equal(form.props.programId,'inactive'); assert.equal(form.props.active,false); assert.equal(form.props.scopeId,'scope'); assert.equal(form.props.googleWalletLogoMissing,true);
 });
 test('le dépôt utilise le flag et les preuves serveur à chaque requête',async()=>{
  const env={OKADO_LOYALTY_ENABLED:'true'};

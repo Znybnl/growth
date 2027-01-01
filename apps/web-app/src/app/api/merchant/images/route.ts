@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { getAuthenticatedSession } from "@/lib/auth";
+import { canAccessMerchantRole } from "@/lib/merchant-access";
+import { getSupabaseAdmin } from "@/lib/supabase";
 import { assertSaasAdminEmail } from "@/lib/admin";
 import { getAdminCampaignLocation } from "@/lib/admin-campaign-repository";
 import {
@@ -76,8 +78,22 @@ export async function POST(request: Request) {
 
     const accountMerchantId = formData.get("accountMerchantId");
     const locationId = formData.get("locationId");
+    const purpose = formData.get("purpose");
+    const establishmentLogo = purpose === "establishment-logo";
+    if (purpose !== null && !establishmentLogo) return NextResponse.json({ error: "Usage de l’image non reconnu." }, { status: 400 });
     let merchantId = session.merchant.id;
-    if (accountMerchantId !== null || locationId !== null) {
+    let logoWorkspace: string | undefined;
+    if (establishmentLogo) {
+      if (kind !== "logo" || accountMerchantId !== null || typeof locationId !== "string") {
+        return NextResponse.json({ error: "Établissement ou logo invalide." }, { status: 400 });
+      }
+      const target = session.locations.find(({ merchant }) => merchant.id === locationId);
+      if (!target?.merchant.workspaceId || !canAccessMerchantRole(target.role, ["owner", "admin"])) {
+        return NextResponse.json({ error: "Vous ne pouvez pas modifier le logo de cet établissement." }, { status: 403 });
+      }
+      merchantId = target.merchant.id;
+      logoWorkspace = target.merchant.workspaceId;
+    } else if (accountMerchantId !== null || locationId !== null) {
       assertSaasAdminEmail(session.user.email);
       if (typeof accountMerchantId !== "string" || typeof locationId !== "string") {
         return NextResponse.json({ error: "Établissement non valide." }, { status: 400 });
@@ -101,6 +117,12 @@ export async function POST(request: Request) {
       width: optimized.width,
       height: optimized.height,
     });
+
+    if (logoWorkspace) {
+      const { data, error } = await getSupabaseAdmin().from("merchants").update({ logo_url: stored.url })
+        .eq("id", merchantId).eq("workspace_id", logoWorkspace).eq("location_status", "active").select("id").maybeSingle();
+      if (error || !data) return NextResponse.json({ error: "Impossible d’enregistrer le logo. Réessayez." }, { status: 503 });
+    }
 
     return NextResponse.json({
       image: {
