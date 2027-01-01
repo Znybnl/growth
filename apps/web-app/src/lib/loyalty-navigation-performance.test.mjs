@@ -48,18 +48,23 @@ const transport = createDedupeFetch(async (url, init) => {
   }
   assert.equal(request.method, "GET");
   const table = pathname.split("/").at(-1);
-  if (table !== "merchant_membership_locations") assert.equal(searchParams.get("workspace_id"), `eq.${workspaceId}`);
+  assert.equal(searchParams.get("workspace_id"), `eq.${workspaceId}`);
   const rows = {
-    merchant_workspace_memberships: [{ id: "member", workspace_id: workspaceId, merchant_user_id: userId, role: state.role, status: state.status }],
+    merchant_workspace_memberships: [{
+      workspace_id: workspaceId, merchant_user_id: userId, role: state.role, status: state.status,
+      members: [{ merchant_id: locationId }], member_count: [{ count: state.truncated ? 2 : 1 }],
+    }],
     merchants: [{ id: locationId, workspace_id: workspaceId, location_status: "active" }],
-    customer_scopes: [{ id: scopeId, workspace_id: workspaceId, status: "active" }],
-    merchant_membership_locations: [{ merchant_id: locationId }],
-    customer_scope_locations: searchParams.get("select") === "scope_id" ? [{ scope_id: scopeId }]
-      : [{ location_id: state.outsideScope ? "foreign-site" : locationId }],
+    customer_scope_locations: [{
+      scope_id: scopeId,
+      scope: {
+        id: scopeId, workspace_id: workspaceId, status: "active",
+        sites: [{ location_id: state.outsideScope ? "foreign-site" : locationId }], site_count: [{ count: 1 }],
+      },
+    }],
   }[table];
   assert.ok(rows, pathname);
-  const count = state.truncated && table === "merchant_membership_locations" ? 2 : rows.length;
-  return Response.json(rows, { headers: { "content-range": `0-0/${count}` } });
+  return Response.json(rows);
 });
 
 const supabase = createClient("https://supabase.example.invalid", "synthetic-only", {
@@ -143,7 +148,7 @@ if (baseline) {
   test("la page Caisse réutilise la preuve déjà demandée par le cadre marchand", async () => {
     const owner = await render([configuration, statistics], { cashier });
     assert.deepEqual(owner.results.map(Boolean), [true, true, true]);
-    assert.equal(owner.http.length, 7);
+    assert.equal(owner.http.length, 4);
     assert.equal(owner.http.filter(path => path === pilotPath).length, 1);
     const cashierOnly = await render([configuration, statistics], { cashier, role: "cashier", context: contextFor("b") });
     assert.deepEqual(cashierOnly.results.map(Boolean), [false, false, true]);
@@ -153,8 +158,8 @@ if (baseline) {
     const capabilities = [configuration, statistics, card, configuration];
     const owner = await render(capabilities);
     assert.deepEqual(owner.results.map(value => value?.locationId), ["site-a", "site-a", "site-a", "site-a"]);
-    assert.equal(owner.calls, 7);
-    assert.equal(owner.http.length, 7);
+    assert.equal(owner.calls, 4);
+    assert.equal(owner.http.length, 4);
     assert.equal(owner.http.filter(path => path === pilotPath).length, 1);
 
     const [cashier, analyst, suspended] = await Promise.all([
@@ -185,4 +190,5 @@ if (baseline) {
     assert.deepEqual(noStatistics.results, [null]);
     assert.equal(noStatistics.calls, 0);
   });
+
 }

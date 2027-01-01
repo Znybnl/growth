@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { LoyaltyProgramForm } from "@/components/merchant/loyalty-program-form";
 import { getAuthenticatedMerchantRequest } from "@/lib/auth";
 import { loyaltyOverview } from "@/lib/loyalty-repository";
-import { getAuthenticatedSession } from "@/lib/auth";
 import { isOwnedMerchantImageUrl } from "@/lib/merchant-image-storage";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 
@@ -22,7 +21,7 @@ export default async function LoyaltyPage({ searchParams }: { searchParams: Prom
     : params.new === "1" ? undefined : overview.programs.find(item => item.active) ?? overview.programs[0];
   if (params.program && !program) notFound();
   const googleWalletEnabled = process.env.OKADO_LOYALTY_GOOGLE_WALLET_ENABLED === "true" && process.env.OKADO_LOYALTY_CHECKOUT_ENABLED === "true";
-  const session = googleWalletEnabled ? await getAuthenticatedSession() : null;
+  const session = googleWalletEnabled ? request.session : null;
   const googleWalletLogoMissing = session?.merchant.id === context.locationId && session.merchant.workspaceId === context.workspaceId &&
     !isOwnedMerchantImageUrl(session.merchant.logoUrl ?? "", context.locationId);
   return <LoyaltyProgramForm key={program?.id ?? "new"} locations={overview.locations} currentLocationId={context.locationId}
