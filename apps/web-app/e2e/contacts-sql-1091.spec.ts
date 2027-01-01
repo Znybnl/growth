@@ -257,3 +257,39 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
     await other.close();
   }
 });
+
+test("Contacts historiques sur PostgreSQL natif",async({page,context,baseURL})=>{
+  test.skip(!process.env.OKADO_CONTACTS_NATIVE_DEMO_PORT,"Recette PostgreSQL locale");
+  test.setTimeout(180_000);
+  await rejectAnalyticsForVisualTests(context,baseURL!);
+  await page.goto("/dev/contacts-sql-1091?live=1");
+  await expect(page.getByRole("row",{name:/Camille Martin/})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Exporter",exact:true})).toHaveCount(0);
+  const search=page.getByLabel("Recherche");
+  await search.fill("Jean-Pierre");
+  const jean=page.getByRole("link",{name:"Jean",exact:true});
+  await expect(jean).toBeVisible();
+  await jean.click();
+  await expect(page.getByRole("heading",{name:"Jean",exact:true})).toBeVisible();
+  await page.getByRole("link",{name:/Retour aux contacts/}).click();
+  await expect(search).toHaveValue("Jean-Pierre");
+  const filtered=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith("/filter"));
+  await search.fill("efface@example.test");
+  expect((await (await filtered).json()).data.rows).toEqual([]);
+  await expect(page.getByRole("link",{name:"Prénom fictif effacé",exact:true})).toHaveCount(0);
+  const collected=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith("/filter"));
+  await search.fill("abandon@example.test");
+  const {data:abandoned}=await (await collected).json();
+  expect(abandoned.rows).toHaveLength(1);
+  expect(abandoned.rows[0].participations).toBe(0);
+  const exportResponse=await context.request.get("/dev/contacts-sql-1091/export");
+  expect(exportResponse.status()).toBe(400);
+  const started=Date.now();
+  const added=await context.request.post("/dev/contacts-sql-1091/activity",{
+    headers:{origin:baseURL!},form:{action:"game"},maxRedirects:0,
+  });
+  expect(added.status()).toBe(303);
+  await page.goto("/dev/contacts-sql-1091?live=1");
+  await expect(page.getByRole("link",{name:"Jeu de recette",exact:true})).toBeVisible();
+  console.log(`Recette PostgreSQL, collecte vers affichage local: ${Date.now()-started} ms`);
+});

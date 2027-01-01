@@ -14,7 +14,7 @@ import { readManualEditor } from "@/lib/contacts-manual-reader-b2";
 import { readHistoryFilter } from "@/lib/contacts-history-filters";
 import { getContactsAccess } from "@/lib/customer-scope-server";
 import { getAuthenticatedMerchantRequest } from "@/lib/auth";
-import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
+import { contactsSiteEnabled, isContactsHistoryPilot, isContactsPilot } from "@/lib/contacts-pilot-server";
 import { measureServerStage } from "@/lib/server-performance";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ async function renderContactDetail({ params, searchParams }: DetailProps) {
   const { id } = await params;
   if (id.startsWith("p1_")) {
     const anchor=await readContactsAnchor(id, viewer.session);
-    if (!anchor || !(pilot ? ["crm:","loyalty:"] : ["legacy:","crm:","loyalty:"]).some(prefix=>anchor.startsWith(prefix))) notFound();
+    if (!anchor || !(pilot && !isContactsHistoryPilot() ? ["crm:","loyalty:"] : ["legacy:","crm:","loyalty:"]).some(prefix=>anchor.startsWith(prefix))) notFound();
     const rawParams=await searchParams;
     const raw=rawParams.page ?? "1",event=readHistoryFilter(rawParams.event),returnRow=rawParams.back_row;
     if (!/^[1-9]\d{0,4}$/.test(raw) || !event || (returnRow!==undefined && (typeof returnRow!=="string" || !/^[1-9]\d{0,2}$/.test(returnRow)))) notFound();
