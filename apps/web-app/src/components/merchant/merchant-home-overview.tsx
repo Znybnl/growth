@@ -84,7 +84,7 @@ async function ContactsGroup({ result, binding, fixtureRefresh, fixtureWatch }: 
 }) {
   const data = await result;
   if (!data || data.state === "absent") return null;
-  const { stockVersion, seriesVersion } = data;
+  const { stockVersion, seriesVersion, seriesScope } = data;
   const liveEligible = process.env.OKADO_CONTACTS_HOME_LIVE_REFRESH_ENABLED === "true" && stockVersion !== undefined && data.total !== null;
   const access = liveEligible || data.totalStatus === "updating" ? await binding : null;
   const scopeId = access?.scopeId;
@@ -95,9 +95,9 @@ async function ContactsGroup({ result, binding, fixtureRefresh, fixtureWatch }: 
     if (!access || !scopeId) return null;
     const fresh = await getBoundContactsRequest(access);
     if (!fresh) return null;
-    const { state, total, totalStatus, days } = await readContactsHomeIndicators(fresh, certified.length === 0, scopeId);
+    const { state, total, totalStatus, days, seriesScope: currentScope } = await readContactsHomeIndicators(fresh, certified.length === 0, scopeId);
     if (state === "absent" || (state === "unavailable" && totalStatus !== "updating")) return null;
-    return { stock: { state, total, totalStatus }, seriesValid: contactsHomeDaysStillValid(certified, days) };
+    return { stock: { state, total, totalStatus }, seriesValid: seriesScope === currentScope && contactsHomeDaysStillValid(certified, days) };
   }
 
   async function watchFromServer(previous: string): Promise<ContactsHomeStockCheck> {

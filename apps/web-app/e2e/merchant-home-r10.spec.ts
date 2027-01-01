@@ -194,6 +194,31 @@ test("R10 rejoue les certificats journaliers SQL sur 7, 14 et 30 jours", async (
   });
 });
 
+test("R10 nomme la série Jeux et CRM lorsque le total Fidélité ne peut pas être certifié", async ({ page, context, baseURL }, info) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  const path = process.env.OKADO_R10_STANDARD_DAYS_FIXTURE;
+  const fixture: ContactsHomeIndicators = path ? JSON.parse((await readFile(path, "utf8")).replace(/^\uFEFF/, "")) : {
+    state: "partial", total: null, seriesScope: "standard",
+    sources: { game: "complete", manual: "complete", loyalty: "unavailable" },
+    verifiedAt: "2026-11-30T00:00:00.000Z", timeZone: "Europe/Paris",
+    days: Array.from({ length: 30 }, (_, index) => ({
+      date: new Date(Date.UTC(2026, 9, 31 + index)).toISOString().slice(0, 10),
+      count: index === 22 ? null : index === 27 ? 2 : 0,
+    })),
+  };
+  expect(fixture.seriesScope).toBe("standard");
+  expect(fixture.total).toBeNull();
+  expect(fixture.sources.loyalty).toBe("unavailable");
+  const chart = await openRecordedContacts(page, fixture);
+  await expect(chart.getByRole("columnheader", { name: "Jeux et ajouts manuels" })).toBeVisible();
+  await expect(chart.getByRole("columnheader", { name: "Nouveaux contacts" })).toHaveCount(0);
+  await expect(chart.getByRole("cell")).toHaveText(fixture.days.map(day => day.count === null ? "Indisponible" : String(day.count)));
+  await expect(page.getByTestId("dashboard-kpis").getByRole("link", { name: /Données partielles Contacts/ })).toHaveAttribute("href", "/contacts");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await chart.getByLabel("Période d’analyse").selectOption("7");
+  await chart.screenshot({ path: info.outputPath("r10-jeux-ajouts-manuels.png"), animations: "disabled" });
+});
+
 test("R10 actualise uniquement le stock Contacts et borne les nouvelles lectures", async ({ page, context, baseURL }, info) => {
   await rejectAnalyticsForVisualTests(context, baseURL!);
   let reads = 0;
@@ -343,7 +368,9 @@ test("R10 mesure le stock conditionnel du worker sur un accueil déjà ouvert", 
   const kpis = page.getByTestId("dashboard-kpis");
   const stock = (total: number) => kpis.getByRole("link", { name: new Intl.NumberFormat("fr-FR").format(total) + " Contacts Actuellement" });
   let documents = 0;
+  let reads = 0;
   page.on("request", req => {
+    if (req.method() === "POST" && req.headers()["next-action"]) reads++;
     if (req.isNavigationRequest() && req.frame() === page.mainFrame()) documents++;
   });
   await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-live-worker");
@@ -376,17 +403,33 @@ test("R10 mesure le stock conditionnel du worker sur un accueil déjà ouvert", 
   const editTrace = await (await request.get(origin + "/snapshots")).json() as WorkerTrace;
   expect(editTrace.afterCertification.total).toBe(initial.total + 1);
 
+  const visible = async (state: DocumentVisibilityState) => page.evaluate(state => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, state);
+  await visible("hidden");
+  const readsAtHide = reads;
+  expect((await request.post(origin + "/manual")).status()).toBe(204);
+  await new Promise(resolve => setTimeout(resolve, 3500));
+  expect(reads).toBe(readsAtHide);
+  const resumed = now();
+  await visible("visible");
+  await expect(stock(initial.total + 2)).toBeVisible();
+  const focusToDomMs = Math.round(now() - resumed);
+
   try {
     const revoked = await request.post(origin + "/revoke");
     expect(revoked.ok()).toBe(true);
     const revokedAt = now();
-    await expect(stock(initial.total + 1)).toHaveCount(0);
+    await expect(stock(initial.total + 2)).toHaveCount(0);
     await expect(activity.getByRole("button", { name: "Contacts", exact: true })).toHaveCount(0);
     expect(documents).toBe(1);
     const report = info.outputPath("r10-live-worker-to-dom.json");
     await writeFile(report, JSON.stringify({
       collectionToDomMs: Math.round(collectedInDom - collectionTrace.committed),
       editToConfirmedDomMs: Math.round(editAcknowledged - editTrace.committed),
+      focusToDomMs,
+      hiddenReads: 0,
       revokedToHiddenMs: Math.round(now() - revokedAt),
       documents,
     }, null, 2));

@@ -75,7 +75,9 @@ function ActivityContent({ kind, period, games, contacts, loyalty }: ChartProps 
     kind === "contacts" ? contactData?.days.map(day => ({ date: day.date, values: [day.count] })) :
     loyaltyData?.state === "ready" ? loyaltyData.days.map(day => ({ date: day.date, values: [day[kind]] })) : null;
   const rows = points?.slice(-period) ?? [];
-  const { title, labels } = series[kind];
+  const { title } = series[kind];
+  const standardContacts = contactData?.seriesScope === "standard";
+  const labels = standardContacts ? ["Jeux et ajouts manuels"] : series[kind].labels;
   const known = rows.flatMap(row => row.values.flatMap(value => value === null ? [] : [value]));
   const partial = rows.some(row => row.values.includes(null));
   const highest = Math.max(1, ...known);
@@ -87,7 +89,7 @@ function ActivityContent({ kind, period, games, contacts, loyalty }: ChartProps 
   return <div className="min-w-0 p-4 sm:px-5">
     <div className="flex flex-wrap justify-between gap-2">
       <h3 className="text-sm font-semibold text-carbon">{title}</h3>
-      {known.length > 0 && <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ash">
+      {(known.length > 0 || standardContacts) && <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ash">
         {labels.map((label, index) => <span key={label} className="inline-flex items-center gap-1.5">
           <span className="w-4 border-t-2" style={{ borderColor: colors[index], borderStyle: index ? "dashed" : "solid" }} aria-hidden="true" />{label}
         </span>)}
