@@ -10,6 +10,7 @@ create table crm_source_recovery.contacts_home_checkpoint_r10 (
   workspace_id text,
   scope_id uuid,
   verified_at timestamptz,
+  delta_open boolean not null default false,
   check (verified_at is null or (workspace_id is not null and scope_id is not null))
 );
 alter table crm_source_recovery.contacts_home_checkpoint_r10 enable row level security;
@@ -21,24 +22,24 @@ declare writer xid8 := pg_current_xact_id();
 begin
   if tg_table_name='contacts_projection_capture_1091' then
     update crm_source_recovery.contacts_home_checkpoint_r10
-      set revision=revision+1,invalidated_by=writer,verified_at=null
+      set revision=revision+1,invalidated_by=writer,verified_at=null,delta_open=false
       where location_id in (old.pilot_location,new.pilot_location)
-        and (invalidated_by is distinct from writer or verified_at is not null);
+        and (invalidated_by is distinct from writer or verified_at is not null or delta_open);
     if new.pilot_location is not null then
       insert into crm_source_recovery.contacts_home_checkpoint_r10(location_id)
         values (new.pilot_location) on conflict do nothing;
     end if;
   elsif tg_op='TRUNCATE' then
     update crm_source_recovery.contacts_home_checkpoint_r10
-      set revision=revision+1,invalidated_by=writer,verified_at=null
-      where invalidated_by is distinct from writer or verified_at is not null;
+      set revision=revision+1,invalidated_by=writer,verified_at=null,delta_open=false
+      where invalidated_by is distinct from writer or verified_at is not null or delta_open;
   else
     update crm_source_recovery.contacts_home_checkpoint_r10
-      set revision=revision+1,invalidated_by=writer,verified_at=null
+      set revision=revision+1,invalidated_by=writer,verified_at=null,delta_open=false
       where location_id in (
         case when tg_op<>'INSERT' then old.location_id end,
         case when tg_op<>'DELETE' then new.location_id end
-      ) and (invalidated_by is distinct from writer or verified_at is not null);
+      ) and (invalidated_by is distinct from writer or verified_at is not null or delta_open);
   end if;
   return null;
 end
@@ -66,6 +67,118 @@ create trigger contacts_home_checkpoint_truncate_r10 after truncate on public.co
   for each statement execute function crm_source_recovery.invalidate_contacts_home_checkpoint_r10();
 create trigger contacts_home_checkpoint_truncate_r10 after truncate on public.contacts_projection_groups_1091
   for each statement execute function crm_source_recovery.invalidate_contacts_home_checkpoint_r10();
+
+-- Changes outside the two queues require a new exhaustive baseline.
+create function crm_source_recovery.invalidate_contacts_home_boundary_r10()
+returns trigger language plpgsql security definer set search_path=pg_catalog as $$
+declare
+  previous_workspace text;
+  next_workspace text;
+begin
+  if tg_level='ROW' then
+    if tg_op<>'INSERT' then previous_workspace:=old.workspace_id; end if;
+    if tg_op<>'DELETE' then next_workspace:=new.workspace_id; end if;
+  end if;
+  update crm_source_recovery.contacts_home_checkpoint_r10 c
+    set revision=revision+1,invalidated_by=pg_current_xact_id(),verified_at=null,delta_open=false
+    where tg_level='STATEMENT' or c.workspace_id in (previous_workspace,next_workspace)
+      or exists(select 1 from public.merchants m where m.id=c.location_id
+        and m.workspace_id in (previous_workspace,next_workspace));
+  return null;
+end
+$$;
+revoke all on function crm_source_recovery.invalidate_contacts_home_boundary_r10() from public,anon,authenticated,service_role;
+
+create trigger contacts_home_boundary_r10 after update or delete or truncate on crm_source_recovery.checkpoint
+  for each statement execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+create trigger contacts_home_boundary_r10 after insert or update or delete or truncate on crm_source_recovery.erasure
+  for each statement execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+create trigger contacts_home_boundary_r10 after insert or update or delete on public.customer_scope_locations
+  for each row execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+create trigger contacts_home_boundary_r10 after update or delete on public.customer_scopes
+  for each row execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+create trigger contacts_home_boundary_r10 after insert or update or delete on public.crm_history_links_1038
+  for each row execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+create trigger contacts_home_boundary_r10 after insert or update or delete on public.loyalty_identity_contacts_1058
+  for each row execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+create trigger contacts_home_boundary_r10 after insert or update or delete on public.loyalty_identity_restrictions_1066
+  for each row execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+create trigger contacts_home_boundary_r10 after truncate on public.leads
+  for each statement execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+create trigger contacts_home_boundary_r10 after truncate on public.archived_leads
+  for each statement execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+create trigger contacts_home_boundary_r10 after truncate on public.crm_contacts
+  for each statement execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+create trigger contacts_home_boundary_r10 after truncate on public.crm_contact_points
+  for each statement execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+
+-- Continue only a certified baseline using the existing confined ingestion.
+-- Bootstrap, reconciliation and recovery with a witness still use maintenance.
+create function public.advance_contacts_home_for_pilot_r10(p_location text)
+returns text language plpgsql volatile security definer set search_path=pg_catalog
+set lock_timeout='150ms'
+set okado.contacts_recovery_1098=''
+set okado.contacts_workspace_1098='' as $$
+declare
+  target_workspace text;
+  baseline_scope uuid;
+  processed integer;
+  pending boolean;
+begin
+  select m.workspace_id into target_workspace from public.merchants m
+    where m.id=p_location and m.location_status='active' for share;
+  if not found then return 'unavailable'; end if;
+  perform 1 from crm_source_recovery.checkpoint where singleton and not armed and suspended for share;
+  if not found then return 'unavailable'; end if;
+  perform 1 from public.contacts_projection_capture_1091
+    where singleton and enabled and pilot_current_sources and pilot_location=p_location for share;
+  if not found then return 'unavailable'; end if;
+  perform 1 from public.contacts_projection_bootstrap_1091
+    where (workspace_id,location_id)=(target_workspace,p_location) and scan_complete and manual_complete
+    for update nowait;
+  if not found then return 'unavailable'; end if;
+
+  select c.scope_id into baseline_scope from crm_source_recovery.contacts_home_checkpoint_r10 c
+    where (c.workspace_id,c.location_id)=(target_workspace,p_location)
+      and (c.delta_open or (isfinite(c.verified_at) and c.verified_at<=statement_timestamp()))
+    for update nowait;
+  if not found then return 'unavailable'; end if;
+  -- A dated reassignment must not let an old certificate become current again.
+  if not exists (
+    select 1 from public.customer_scope_locations sl
+    join public.customer_scopes sc on (sc.workspace_id,sc.id)=(sl.workspace_id,sl.scope_id) and sc.status='active'
+    where (sl.workspace_id,sl.location_id,sl.scope_id)=(target_workspace,p_location,baseline_scope)
+      and sl.valid_from<=statement_timestamp() and sl.valid_until is null
+  ) or exists (
+    select 1 from public.customer_scope_locations sl where sl.workspace_id=target_workspace and (
+      (sl.scope_id=baseline_scope and sl.location_id<>p_location)
+      or (sl.location_id=p_location and sl.scope_id<>baseline_scope
+        and (sl.valid_until is null or sl.valid_until>statement_timestamp())))
+  ) then return 'unavailable'; end if;
+
+  if not exists(select 1 from public.contacts_projection_pending_1091)
+    and not exists(select 1 from public.contacts_projection_crm_pending_1091)
+  then return 'current'; end if;
+
+  perform set_config('okado.contacts_recovery_1098','{"current_sources":true}',true);
+  perform set_config('okado.contacts_workspace_1098',target_workspace,true);
+  for processed in 1..20 loop
+    exit when public.contacts_projection_ingest_lead_1091()<>'processed';
+  end loop;
+  for processed in 1..20 loop
+    exit when public.contacts_projection_ingest_manual_1091()<>'processed';
+  end loop;
+
+  pending:=exists(select 1 from public.contacts_projection_pending_1091)
+    or exists(select 1 from public.contacts_projection_crm_pending_1091);
+  update crm_source_recovery.contacts_home_checkpoint_r10
+    set delta_open=pending,verified_at=case when not pending then statement_timestamp() end
+    where (workspace_id,location_id,scope_id)=(target_workspace,p_location,baseline_scope);
+  return case when pending then 'pending' else 'current' end;
+end
+$$;
+revoke all on function public.advance_contacts_home_for_pilot_r10(text) from public,anon,authenticated,service_role;
+grant execute on function public.advance_contacts_home_for_pilot_r10(text) to service_role;
 
 -- Maintenance path. The optimistic revision prevents a certificate from
 -- surviving a write committed during the exhaustive verification.
@@ -97,7 +210,7 @@ begin
   then return false; end if;
 
   update crm_source_recovery.contacts_home_checkpoint_r10 c
-    set workspace_id=p_workspace,scope_id=p_scope,
+    set workspace_id=p_workspace,scope_id=p_scope,delta_open=false,
         verified_at=(evidence->>'verifiedAt')::timestamptz
     where c.location_id=p_location and c.revision=previous_revision
       and not exists(select 1 from public.contacts_projection_pending_1091)
@@ -139,11 +252,11 @@ create function crm_source_recovery.contacts_home_current_evidence_r10(
   p_workspace text,p_location text,p_scope uuid,p_loyalty_scope uuid
 ) returns table (
   game text,manual text,loyalty text,verified_at timestamptz,
-  first_seen_from timestamptz,first_seen_until timestamptz
+  first_seen_from timestamptz,first_seen_until timestamptz,stock_pending boolean
 ) language sql stable set search_path=pg_catalog as $$
   select 'complete'::text,'complete'::text,
     case when p_loyalty_scope is null then 'absent'::text when p_loyalty_scope=p_scope then 'complete'::text
-      else 'unavailable'::text end,e.verified_at,null::timestamptz,null::timestamptz
+      else 'unavailable'::text end,e.verified_at,null::timestamptz,null::timestamptz,e.delta_open
   from crm_source_recovery.contacts_home_checkpoint_r10 e
   join public.contacts_projection_capture_1091 c on c.singleton and c.pilot_location=e.location_id
     and c.enabled and c.pilot_current_sources
@@ -153,9 +266,14 @@ create function crm_source_recovery.contacts_home_current_evidence_r10(
   join public.customer_scopes sc on sc.id=e.scope_id and sc.workspace_id=e.workspace_id and sc.status='active'
   join public.merchants l on l.id=e.location_id and l.workspace_id=e.workspace_id and l.location_status='active'
   where (e.workspace_id,e.location_id,e.scope_id)=(p_workspace,p_location,p_scope)
-    and isfinite(e.verified_at) and e.verified_at<=statement_timestamp()
-    and not exists(select 1 from public.contacts_projection_pending_1091)
-    and not exists(select 1 from public.contacts_projection_crm_pending_1091)
+    and (
+      (e.delta_open and e.verified_at is null and (
+        exists(select 1 from public.contacts_projection_pending_1091)
+        or exists(select 1 from public.contacts_projection_crm_pending_1091)))
+      or (isfinite(e.verified_at) and e.verified_at<=statement_timestamp()
+        and not exists(select 1 from public.contacts_projection_pending_1091)
+        and not exists(select 1 from public.contacts_projection_crm_pending_1091))
+    )
     and exists (
       select 1 from public.customer_scope_locations sl
       where (sl.workspace_id,sl.location_id,sl.scope_id)=(p_workspace,p_location,p_scope)

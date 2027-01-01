@@ -13,6 +13,19 @@ drop trigger contacts_home_checkpoint_truncate_r10 on public.contacts_projection
 drop trigger contacts_home_checkpoint_truncate_r10 on public.contacts_projection_sources_1091;
 drop trigger contacts_home_checkpoint_truncate_r10 on public.contacts_projection_groups_1091;
 
+drop function public.advance_contacts_home_for_pilot_r10(text);
+drop trigger contacts_home_boundary_r10 on crm_source_recovery.checkpoint;
+drop trigger contacts_home_boundary_r10 on crm_source_recovery.erasure;
+drop trigger contacts_home_boundary_r10 on public.customer_scope_locations;
+drop trigger contacts_home_boundary_r10 on public.customer_scopes;
+drop trigger contacts_home_boundary_r10 on public.crm_history_links_1038;
+drop trigger contacts_home_boundary_r10 on public.loyalty_identity_contacts_1058;
+drop trigger contacts_home_boundary_r10 on public.loyalty_identity_restrictions_1066;
+drop trigger contacts_home_boundary_r10 on public.leads;
+drop trigger contacts_home_boundary_r10 on public.archived_leads;
+drop trigger contacts_home_boundary_r10 on public.crm_contacts;
+drop trigger contacts_home_boundary_r10 on public.crm_contact_points;
+drop function crm_source_recovery.invalidate_contacts_home_boundary_r10();
 drop function crm_source_recovery.invalidate_contacts_home_checkpoint_r10();
 drop table crm_source_recovery.contacts_home_checkpoint_r10;
 commit;

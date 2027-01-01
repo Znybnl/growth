@@ -20,6 +20,16 @@ export async function wakeContactsProjection(locationId:string):Promise<void> {
     if (process.env.OKADO_CRM_UI_ENABLED === "pilot") {
       if (process.env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED === "true" &&
         locationId === process.env.OKADO_CONTACTS_PILOT_LOCATION_ID) {
+        if (process.env.OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED === "true" &&
+            !process.env.OKADO_CRM_RECOVERY_READER) {
+          const db = getSupabaseAdmin();
+          for (let batch = 0; batch < 3; batch++) {
+            const { data, error } = await db.rpc("advance_contacts_home_for_pilot_r10", { p_location: locationId });
+            if ((data === "current" && !error) || error?.code === "55P03") return;
+            if (data !== "pending" || error) break;
+            if (batch === 2) return;
+          }
+        }
         await runContactsPilotWork(locationId, false);
       }
       return;

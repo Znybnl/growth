@@ -161,7 +161,7 @@ try {
       "create table public.archived_campaign_events(campaign_id text,event_type text); " +
       "create table public.merchant_team_auth_links(auth_user_id uuid,merchant_user_id text); " +
       "create table public.crm_erasure_journal(id uuid); " +
-      "create table public.crm_history_links_1038(contact_id uuid);");
+      "create table public.crm_history_links_1038(contact_id uuid,workspace_id text);");
     await migrate('supabase/migrations/20261229200000_crm_contacts_service_grants_1033.sql');
     const contacts1044=await script('supabase/migrations/20261221000000_contacts_list_1044.sql');
     await exec(contacts1044.match(/create function public\.list_crm_contacts_1044\([\s\S]*?\$\$;/i)[0]);
@@ -342,12 +342,53 @@ try {
     assert.deepEqual(await r10(),[]);
     assert.equal(await refreshR10(),false);
     assert.equal(await refreshConfiguredR10('site-a'),false);
-    await liveTick('site-a');
-    assert.deepEqual(await r10(),[]);
-    assert.equal(await refreshR10(),true);
+    const advance=(site='site-a')=>confined.query(
+      'select public.advance_contacts_home_for_pilot_r10($1) status',[site]).then(r=>r.rows[0].status);
+    assert.equal(await advance('site-b'),'unavailable');
+    const deltaStarted=performance.now();
+    assert.equal(await advance(),'current');
+    assert.equal((await r10())[0].stock_pending,false);
+    console.log(`R10 delta one collection: ${(performance.now()-deltaStarted).toFixed(1)} ms incl. evidence read`);
     const unfinalized=await liveRead('loyalty_projection',{p_query:'inside-r10@example.test'});
     assert.equal(unfinalized.total,1);
     assert.equal(unfinalized.participations,0);
+    await confined.query(`insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending)
+      select 'inside-delta-'||n,'game-a','Fixture Delta','delta-'||n||'@example.test',now(),null,true
+      from generate_series(1,21) n`);
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await advance(),'pending');
+    assert.equal((await r10())[0].stock_pending,true);
+    assert.equal((await r10())[0].verified_at,null);
+    assert.equal(await advance(),'current');
+    assert.equal((await r10())[0].stock_pending,false);
+    const {rows:[createdManual]}=await confined.query(`with created as (
+      insert into public.crm_contacts(workspace_id,scope_id,source,manual_first_name)
+      values ('wa',$1,'manual','R10') returning id,scope_id
+    ) insert into public.crm_contact_points(workspace_id,scope_id,contact_id,kind,value)
+      select 'wa',scope_id,id,'email','manual-delta@example.test' from created returning contact_id`,
+      [request.p_loyalty_scope]);
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await advance(),'current');
+    assert.equal((await liveRead('loyalty_projection',{p_query:'manual-delta@example.test'})).total,1);
+    await confined.query("update public.crm_contact_points set value='inside-r10@example.test' where contact_id=$1",
+      [createdManual.contact_id]);
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await advance(),'current');
+    assert.equal((await liveRead('loyalty_projection',{p_query:'manual-delta@example.test'})).total,0);
+    assert.deepEqual((await liveRead('loyalty_projection',{p_query:'inside-r10@example.test'})).rows[0].sourceTypes.sort(),['game','manual']);
+    await confined.query("update public.customer_scopes set status=status where workspace_id='wb'");
+    assert.equal((await r10())[0].stock_pending,false);
+    await confined.query("update public.customer_scopes set status=status where workspace_id='wa'");
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await advance(),'unavailable');
+    assert.equal(await refreshR10(),true);
+    await confined.query('update crm_source_recovery.checkpoint set armed=true,suspended=false');
+    assert.equal(await advance(),'unavailable');
+    assert.deepEqual(await r10(),[]);
+    await confined.query('update crm_source_recovery.checkpoint set armed=false,suspended=true');
+    assert.equal(await advance(),'unavailable');
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await refreshR10(),true);
     await applyR10('rollback');
     assert.equal((await confined.query("select to_regclass('crm_source_recovery.contacts_home_checkpoint_r10') checkpoint")).rows[0].checkpoint,null);
     assert.equal(active.ready,true);
