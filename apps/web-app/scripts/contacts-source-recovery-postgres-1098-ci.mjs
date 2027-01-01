@@ -322,6 +322,10 @@ try {
     assert.deepEqual(await r10(),[]);
     assert.equal(await refreshR10('user-b'),false);
     assert.equal(await refreshR10(),true);
+    const refreshConfiguredR10=(site)=>confined.query(
+      'select public.refresh_contacts_home_for_pilot_r10($1) ok',[site]).then(r=>r.rows[0].ok);
+    assert.equal(await refreshConfiguredR10('site-b'),false);
+    assert.equal(await refreshConfiguredR10('site-a'),true);
     const checkpoint=await r10();
     assert.equal(checkpoint[0].game,'complete');
     assert.equal(checkpoint[0].first_seen_from,null);
@@ -337,6 +341,7 @@ try {
       values ('inside-r10','game-a','Fixture R10','inside-r10@example.test',now(),null,true)`);
     assert.deepEqual(await r10(),[]);
     assert.equal(await refreshR10(),false);
+    assert.equal(await refreshConfiguredR10('site-a'),false);
     await liveTick('site-a');
     assert.deepEqual(await r10(),[]);
     assert.equal(await refreshR10(),true);

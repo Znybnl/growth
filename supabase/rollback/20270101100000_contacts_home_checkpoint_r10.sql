@@ -2,6 +2,7 @@ begin;
 set local lock_timeout = '4s';
 
 drop function crm_source_recovery.contacts_home_current_evidence_r10(text,text,uuid,uuid);
+drop function public.refresh_contacts_home_for_pilot_r10(text);
 drop function public.refresh_contacts_home_checkpoint_r10(text,text,text,uuid);
 
 drop trigger contacts_home_checkpoint_r10 on public.contacts_projection_capture_1091;

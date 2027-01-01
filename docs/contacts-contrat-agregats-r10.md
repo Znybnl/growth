@@ -39,3 +39,9 @@ Le lecteur privé `crm_source_recovery.contacts_home_current_evidence_r10(p_work
 Le certificat conserve l’instant de vérification. La file, une mutation de la projection, une nouvelle configuration ou une restauration suspendent la couverture. Le lecteur ne calcule aucun total et ne rapproche aucune ligne source. Il laisse les bornes quotidiennes à null. B compte les groupes déjà dédupliqués de la projection, dont les collectes sans participation, puis les cartes seules selon ses règles existantes. Un total nul n’est publiable qu’après validation de toutes les sources demandées.
 
 L’utilisation opérationnelle exige le raccordement du producteur à la maintenance autorisée, la validation du lecteur B au même instantané et le maintien de la procédure de suspension avant restauration. La migration seule ne démarre aucun traitement.
+
+### Renouvellement sur la maintenance existante
+
+L’API de maintenance déjà protégée peut renouveler le certificat après un traitement réussi du pilote si `OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED=true`. Ce réglage reste absent lors de la livraison inactive. `refresh_contacts_home_for_pilot_r10` retrouve en SQL le site du pilote, son scope actif et une adhésion existante. Il réutilise le producteur et refuse la file en attente. Aucun identifiant d’utilisateur n’est renvoyé. Le réveil déclenché par le jeu et la lecture de l’accueil ne renouvellent jamais le certificat.
+
+Le cron de maintenance actuel est quotidien. Ce raccordement assure une reprise autorisée sans nouvelle infrastructure. Il ne garantit pas la republication en moins de cinq secondes après une nouvelle collecte. Tant que la cadence et la fraîcheur HTTP ne sont pas qualifiées, le lecteur présente les chiffres comme indisponibles entre une invalidation et le renouvellement.

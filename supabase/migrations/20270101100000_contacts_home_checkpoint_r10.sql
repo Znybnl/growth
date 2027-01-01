@@ -109,6 +109,30 @@ revoke all on function public.refresh_contacts_home_checkpoint_r10(text,text,tex
   from public,anon,authenticated,service_role;
 grant execute on function public.refresh_contacts_home_checkpoint_r10(text,text,text,uuid) to service_role;
 
+-- The existing maintenance worker may certify only its configured pilot.
+-- It derives an active member and scope in SQL and never returns their IDs.
+create function public.refresh_contacts_home_for_pilot_r10(p_location text)
+returns boolean language sql volatile security definer set search_path=pg_catalog
+set lock_timeout='150ms' as $$
+  select coalesce((
+    select public.refresh_contacts_home_checkpoint_r10(m.merchant_user_id,l.workspace_id,l.id,sc.id)
+    from public.contacts_projection_capture_1091 c
+    join public.merchants l on l.id=c.pilot_location and l.location_status='active'
+    join public.customer_scope_locations sl on sl.workspace_id=l.workspace_id and sl.location_id=l.id
+      and sl.valid_from<=now() and (sl.valid_until is null or sl.valid_until>now())
+    join public.customer_scopes sc on sc.id=sl.scope_id and sc.workspace_id=l.workspace_id and sc.status='active'
+    join public.merchant_workspace_memberships m on m.workspace_id=l.workspace_id
+      and m.status='active' and m.role in ('owner','admin','manager')
+    join public.merchant_membership_locations ml on ml.membership_id=m.id and ml.merchant_id=l.id
+    where c.singleton and c.enabled and c.pilot_current_sources and c.pilot_location=p_location
+    order by case m.role when 'owner' then 0 when 'admin' then 1 else 2 end,m.id,sc.id
+    limit 1
+  ),false)
+$$;
+revoke all on function public.refresh_contacts_home_for_pilot_r10(text)
+  from public,anon,authenticated,service_role;
+grant execute on function public.refresh_contacts_home_for_pilot_r10(text) to service_role;
+
 -- Read inside B's already locked SQL statement. No aggregate recomputation,
 -- queue flush, refresh, or per-fact comparison occurs on this path.
 create function crm_source_recovery.contacts_home_current_evidence_r10(
