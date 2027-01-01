@@ -379,6 +379,7 @@ jobs:
           OKADO_LOYALTY_ENABLED: "true"
           OKADO_LOYALTY_SIMULATE_EMAIL: "true"
           OKADO_LOYALTY_MARKETING_CONSENT_ENABLED: "true"
+          OKADO_LOYALTY_CHECKOUT_ENABLED: "true"
           OKADO_LOYALTY_CODE_SECRET: synthetic-code-key-not-for-production-0001
           OKADO_LOYALTY_TEST_MAILBOX_KEY: synthetic-mailbox-key-not-for-production-0001
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:65432
@@ -597,6 +598,8 @@ jobs:
         run: npm run test:admin-account-counts -w @okado/web-app
       - name: Test support email incident permissions and migration
         run: npm run test:support-incidents -w @okado/web-app
+      - name: Test paginated results for email delivery incidents
+        run: npm run test:results-email-attention -w @okado/web-app
       - name: Test metric consistency and private SQL aggregates
         run: npm run test:metrics -w @okado/web-app
       - name: Test merchant page reads, session isolation and private timings

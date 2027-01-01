@@ -27,12 +27,12 @@ test("nom commercial : périmètre exact, liens actifs et repli multisite sûr",
 });
 
 test("card route refuses disabled, invalid and unauthenticated requests before returning any card", async () => {
-  let enabled = false, calls = 0, walletError=false;
+  let enabled = false, calls = 0, walletError=false, googleUnavailable=false;
   const dependencies = {
     "@/lib/loyalty-identity-server": { loyaltyEnabled: () => enabled },
     "@/lib/loyalty-identity-service": { isLoyaltyScope: value => value === scope },
     "@/lib/loyalty-card-server": { readLoyaltyCard: async (s, token) => { calls++; return s === scope && token === "valid" ? { reconnect: false, programs: [] } : null; } },
-    "@/lib/google-wallet-customer-service": { googleWalletOptions: async () => [], googleWalletBadge: () => null },
+    "@/lib/google-wallet-customer-service": { googleWalletCardOffer: async () => ({status:googleUnavailable ? 'unavailable' : 'hidden'}), googleWalletBadge: () => null },
     "@/lib/apple-wallet-service": { appleWalletOptions: async () => {if(walletError) throw Error('unavailable');return [];}, appleWalletBadge: () => null },
   };
   const mod = { exports: {} };
@@ -45,7 +45,12 @@ test("card route refuses disabled, invalid and unauthenticated requests before r
   assert.equal((await get(scope)).status, 401);
   const response = await get(scope, "okado-loyalty=valid");
   assert.equal(response.status, 200); assert.match(response.headers.get("cache-control"), /no-store/);
-  walletError=true; const fallback=await get(scope,"okado-loyalty=valid"); assert.equal(fallback.status,200); assert.deepEqual((await fallback.json()).appleWalletPrograms,[]);
+  assert.equal('googleWalletUnavailable' in (await response.json()),false);
+  walletError=true; googleUnavailable=true;
+  const fallback=await get(scope,"okado-loyalty=valid"); assert.equal(fallback.status,200);
+  const body=await fallback.json();
+  assert.deepEqual(body.appleWalletPrograms,[]); assert.deepEqual(body.googleWalletPrograms,[]);
+  assert.equal(body.googleWalletUnavailable,true); assert.equal(body.reconnect,false);
 });
 
 test("les lectures Wallet sont indépendantes et isolent une erreur fournisseur", async () => {
@@ -56,7 +61,7 @@ test("les lectures Wallet sont indépendantes et isolent une erreur fournisseur"
     '@/lib/loyalty-identity-service': { isLoyaltyScope: value => value === scope },
     '@/lib/loyalty-card-server': { readLoyaltyCard: async () => ({ reconnect:false, programs:[] }) },
     '@/lib/apple-wallet-service': { appleWalletOptions: async (s,t) => { assert.equal(s,scope); assert.equal(t,'valid'); await blocker; throw Error('unavailable'); }, appleWalletBadge: () => null },
-    '@/lib/google-wallet-customer-service': { googleWalletOptions: async (s,t) => { assert.equal(s,scope); assert.equal(t,'valid'); googleCalled=true; return [{programId:'program',name:'Test'}]; }, googleWalletBadge: () => 'badge' },
+    '@/lib/google-wallet-customer-service': { googleWalletCardOffer: async (s,t,origin) => { assert.equal(s,scope); assert.equal(t,'valid'); assert.equal(origin,'http://localhost'); googleCalled=true; return {status:'available',programs:[{programId:'program',name:'Test'}]}; }, googleWalletBadge: () => 'badge' },
   };
   const mod={exports:{}};
   const source=ts.transpileModule(readFileSync(new URL('../app/api/loyalty/card/route.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
