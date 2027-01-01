@@ -6,7 +6,8 @@ import { PGlite } from "@electric-sql/pglite";
 
 const scope = "00000000-0000-4000-8000-000000000001";
 const other = "00000000-0000-4000-8000-000000000002";
-const migration = name => readFile(new URL("../../../../supabase/migrations/" + name + ".sql", import.meta.url), "utf8");
+const sql = path => readFile(new URL("../../../../supabase/" + path + ".sql", import.meta.url), "utf8");
+const migration = name => sql("migrations/" + name);
 
 test("le registre commun reçoit uniquement un choix vérifié et conserve retrait, opposition et isolation", async () => {
   const db = new PGlite();
@@ -21,7 +22,13 @@ test("le registre commun reçoit uniquement un choix vérifié et conserve retra
     await db.exec("create function loyalty_pilot_public_scope_1066(uuid,boolean) returns boolean language sql as 'select true';" +
       "create table restricted_ids(id uuid);" +
       "create function loyalty_identity_restricted_1066(text,uuid,uuid) returns boolean language sql as 'select exists(select 1 from restricted_ids where id=$3)';");
+    const pre = await sql("checks/20270101130000_loyalty_marketing_consent_pre");
+    const post = await sql("checks/20270101130000_loyalty_marketing_consent_post");
+    const rollback = await sql("rollback/20270101130000_loyalty_marketing_consent");
+    const before = (await db.query(pre)).rows[0];
+    assert.deepEqual(Object.entries(before).filter(([, result]) => result !== true), []);
     await db.exec(await migration("20270101130000_loyalty_marketing_consent"));
+    assert.deepEqual((await db.query(post)).rows[0], { droits_conformes: true, interne_isolee: true, avant_activation: true });
     const scalar = async (sql, args=[]) => (await db.query(sql,args)).rows[0].value;
     const issue = async (email, checked, previous=null) => {
       const id = randomUUID();
@@ -78,5 +85,14 @@ test("le registre commun reçoit uniquement un choix vérifié et conserve retra
     await assert.rejects(() => prefs(token,true), {code:"42501"});
     await db.exec("set role service_role");
     await assert.rejects(() => db.query("select loyalty_marketing_preferences_private(null,null,'granted',null,null,null)"), {code:"42501"});
+    await db.exec("reset role");
+    assert.equal((await db.query(post)).rows[0].avant_activation, false);
+    await assert.rejects(() => db.exec(rollback), /encore en cours/);
+    await db.exec("rollback");
+    assert.equal((await db.query(post)).rows[0].droits_conformes, true);
+    await db.exec("update loyalty_challenges set expires_at=now()-interval '1 second' where consumed_at is null");
+    await db.exec(rollback);
+    assert.deepEqual((await db.query(pre)).rows[0], before);
+    assert.equal(await count(), opposedEventCount);
   } finally { await db.close(); }
 });
