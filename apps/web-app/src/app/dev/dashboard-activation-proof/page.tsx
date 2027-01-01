@@ -173,17 +173,18 @@ export default async function DashboardActivationProofPage({ searchParams }: {
   const profile = params.home;
   const contactsUnavailable = profile === "contacts-unavailable";
   const contactsEmpty = profile === "contacts-empty";
-  const showContacts = profile === "all" || profile === "partial" || profile === "contacts" || contactsUnavailable || contactsEmpty;
+  const contactsStockOnly = profile === "contacts-stock-certified";
+  const showContacts = profile === "all" || profile === "partial" || profile === "contacts" || contactsUnavailable || contactsEmpty || contactsStockOnly;
   const showLoyalty = profile === "all" || profile === "partial" || profile === "loyalty" || profile === "no-program" || profile === "games-unavailable" || contactsUnavailable;
   const dayPoints = getActivityPoints(true, true);
   const contactIndicators = Promise.resolve<ContactsHomeIndicators | null>(contactsUnavailable ? {
     state: "unavailable", total: null, sources: { game: "unavailable", manual: "unavailable", loyalty: "unavailable" },
     verifiedAt: null, timeZone: null, days: [],
   } : showContacts ? {
-    state: profile === "partial" ? "partial" : "complete", total: profile === "partial" ? null : contactsEmpty ? 0 : 326,
+    state: profile === "partial" || contactsStockOnly ? "partial" : "complete", total: profile === "partial" ? null : contactsEmpty ? 0 : 326,
     sources: { game: "complete", manual: profile === "partial" ? "partial" : "complete", loyalty: "absent" },
     verifiedAt: "2026-11-30T00:00:00.000Z", timeZone: "Europe/Paris",
-    days: dayPoints.map((point, index) => ({ date: point.label, count: profile === "partial" && index % 4 === 2 ? null : contactsEmpty ? 0 : index % 5 })),
+    days: dayPoints.map((point, index) => ({ date: point.label, count: contactsStockOnly || (profile === "partial" && index % 4 === 2) ? null : contactsEmpty ? 0 : index % 5 })),
   } : null);
   const loyalty = Promise.resolve<LoyaltyHomeIndicators | null>(!showLoyalty ? null : profile === "no-program" ?
     { state: "no_program" } : { state: "ready", cards: 84, stamps: 312, rewards: 28, shared: false,

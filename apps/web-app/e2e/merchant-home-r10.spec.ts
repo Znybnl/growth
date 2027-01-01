@@ -58,6 +58,15 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
       await expect(activity.getByText("Données indisponibles pour cette période.")).toBeVisible();
       await expect(activity.getByText("Consulter les valeurs par jour")).toHaveCount(0);
 
+      await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-stock-certified");
+      await expect(kpis.getByRole("link", { name: /Données partielles Contacts/ })).toHaveAttribute("href", "/contacts");
+      await expect(kpis.getByRole("link", { name: /326 Contacts/ })).toHaveCount(0);
+      await activity.getByRole("button", { name: "Contacts", exact: true }).click();
+      await expect(activity.getByText("Données indisponibles pour cette période.")).toBeVisible();
+      await activity.getByText("Consulter les valeurs par jour").click();
+      await expect(activity.getByRole("cell", { name: "Indisponible", exact: true })).toHaveCount(7);
+      await expect(activity.getByRole("cell", { name: "0", exact: true })).toHaveCount(0);
+
       await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-empty");
       await expect(kpis.getByRole("link", { name: /0 Contacts Actuellement/ })).toHaveAttribute("href", "/contacts");
       await activity.getByRole("button", { name: "Contacts", exact: true }).click();
