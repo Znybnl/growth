@@ -1,0 +1,5 @@
+# R18 — Identité d’expédition
+
+Gains et codes Fidélité utilisent le même constructeur d’en-têtes. Lorsque `OKADO_TRANSACTIONAL_SENDER_ENABLED=true`, l’adresse est `contact@okado.app`, le nom est celui du commerce avec repli `Okado`, et les réponses utilisent `contact@okado.app` par défaut. Les personnalisations existantes Gains conservent leur priorité. La commande revient au transport existant lorsque le flag est absent ou désactivé.
+
+Précontrôle avant activation : sur le compte Resend de production, vérifier que le domaine exact `okado.app` est vérifié pour l’envoi et que la clé du projet peut envoyer depuis ce domaine. Le contrôle GET avec la clé locale retourne `401 restricted_api_key`, ce qui ne permet pas de confirmer l’état du domaine. Vérifier également l’alias ou la boîte `contact@okado.app` et son routage des réponses dans l’administration mail. Les vérifications locales utilisent des messages simulés. [Permissions Resend](https://resend.com/docs/dashboard/api-keys/permissions).
