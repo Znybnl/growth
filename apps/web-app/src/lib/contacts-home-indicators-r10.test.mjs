@@ -12,7 +12,9 @@ const scope = '00000000-0000-4000-8000-000000000001';
 const emptyScope = '00000000-0000-4000-8000-000000000003';
 const cardOnly = '10000000-0000-4000-8000-000000000022';
 const linkedCard = '10000000-0000-4000-8000-000000000012';
-const call = 'select public.contacts_home_indicators_r10($1,$2,$3,$4,$5,$6,$7,$8) result';
+const call = 'select public.contacts_home_indicators_r10($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) result';
+const stockVersionId = '90000000-0000-4000-8000-000000000101';
+const seriesVersionId = '90000000-0000-4000-8000-000000000102';
 const dayCount = (result, date) => result.days.find(day => day.date === date)?.count;
 
 test('R10 aggregates the existing B2 groups under the recovery and site gates', async () => {
@@ -27,16 +29,18 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
         add column pilot_location text, add column pilot_current_sources boolean not null default false;
       create table public.r10_synthetic_current_certificate (
         workspace_id text, location_id text, scope_id uuid, verified_at timestamptz,
-        first_seen_from timestamptz, first_seen_until timestamptz, stock_pending boolean not null default false
+        first_seen_from timestamptz, first_seen_until timestamptz, stock_pending boolean not null default false,
+        loyalty_applicability text, stock_version uuid, series_version uuid
       );
       create function crm_source_recovery.contacts_home_current_evidence_r10(
         p_workspace text,p_location text,p_scope uuid,p_loyalty_scope uuid
       ) returns table(game text,manual text,loyalty text,verified_at timestamptz,
-        first_seen_from timestamptz,first_seen_until timestamptz,stock_pending boolean)
+        first_seen_from timestamptz,first_seen_until timestamptz,stock_pending boolean,
+        loyalty_applicability text,stock_version uuid,series_version uuid)
       language sql stable set search_path = pg_catalog as $$
         select 'complete'::text,'complete'::text,
           case when p_loyalty_scope=p_scope then 'complete' else 'absent' end,
-          c.verified_at,c.first_seen_from,c.first_seen_until,c.stock_pending
+          c.verified_at,c.first_seen_from,c.first_seen_until,c.stock_pending,c.loyalty_applicability,c.stock_version,c.series_version
         from public.r10_synthetic_current_certificate c
         where (c.workspace_id,c.location_id,c.scope_id)=(p_workspace,p_location,p_scope)
       $$;
@@ -48,8 +52,8 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     const checkpoint = (await db.query('select generation, revision, receipt from crm_source_recovery.checkpoint')).rows[0];
     const lease = { ...checkpoint, expiresAt: new Date(Date.now() + 120_000).toISOString() };
     const read = async ({ user = 'user-a', workspace = 'wa', location = 'site-a', contactScope = scope, loyalty = true,
-      loyaltyScope = scope, proof = lease, stockOnly = false } = {}) =>
-      (await db.query(call, [user, workspace, location, contactScope, loyaltyScope, loyalty, proof, stockOnly])).rows[0].result;
+      loyaltyScope = scope, proof = lease, stockOnly = false, knownStock = null, knownSeries = null } = {}) =>
+      (await db.query(call, [user, workspace, location, contactScope, loyaltyScope, loyalty, proof, stockOnly, knownStock, knownSeries])).rows[0].result;
 
     const unavailable = await read();
     assert.equal(unavailable.state, 'unavailable');
@@ -222,6 +226,34 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(dayCount(certifiedCurrent, torontoDate), 2);
     assert.equal(dayCount(certifiedCurrent, localDate(times.repeat, toronto.timeZone)), 0);
     assert.equal(certifiedCurrent.days.reduce((total, day) => total + day.count, 0), 4);
+    assert.equal(certifiedCurrent.stockVersion, null);
+    await db.query(`update public.r10_synthetic_current_certificate set
+      loyalty_applicability='applies',stock_version=$1,series_version=$2`, [stockVersionId, seriesVersionId]);
+    const versioned = await read({ proof: null });
+    assert.equal(versioned.stockVersion, stockVersionId + ':complete');
+    assert.ok(versioned.seriesVersion.startsWith(seriesVersionId));
+    const known = { proof: null, stockOnly: true, knownStock: versioned.stockVersion, knownSeries: versioned.seriesVersion };
+    const unchanged = await read(known);
+    assert.equal(unchanged.total, null);
+    assert.equal(unchanged.stockUnchanged, true);
+    assert.equal(unchanged.seriesConfirmed, true);
+    assert.deepEqual(unchanged.days, []);
+    assert.equal(await read({ ...known, user: 'user-b' }), null);
+    assert.equal(await read({ ...known, workspace: 'wb', location: 'site-b' }), null);
+    await db.exec("update merchants set time_zone = 'America/Vancouver' where id = 'site-a'");
+    assert.equal((await read(known)).seriesConfirmed, false);
+    await db.exec("update merchants set time_zone = 'America/Toronto' where id = 'site-a'");
+    await db.exec("update public.r10_synthetic_current_certificate set loyalty_applicability='unknown'");
+    const unknownLoyalty = await read(known);
+    assert.equal(unknownLoyalty.total, null);
+    assert.equal(unknownLoyalty.stockUnchanged, false);
+    assert.equal(unknownLoyalty.seriesConfirmed, false);
+    await db.exec("update public.r10_synthetic_current_certificate set loyalty_applicability='absent'");
+    const inapplicableLoyalty = await read({ ...known, loyaltyScope: null });
+    assert.equal(inapplicableLoyalty.sources.loyalty, 'absent');
+    assert.equal(inapplicableLoyalty.stockUnchanged, false);
+    assert.equal(inapplicableLoyalty.total, versioned.total - 1);
+    await db.exec("update public.r10_synthetic_current_certificate set loyalty_applicability='applies'");
     await db.exec(`update public.r10_synthetic_current_certificate set first_seen_from = verified_at - interval '3 days'`);
     const partiallyCertifiedCurrent = await read({ proof: null });
     assert.equal(partiallyCertifiedCurrent.state, 'partial');
@@ -234,9 +266,10 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(updatingStock.total, null);
     assert.equal(updatingStock.totalStatus, 'updating');
     assert.deepEqual(updatingStock.days, partiallyCertifiedCurrent.days);
-    const updatingStockOnly = await read({ proof: null, stockOnly: true });
+    const updatingStockOnly = await read(known);
     assert.equal(updatingStockOnly.total, null);
     assert.equal(updatingStockOnly.totalStatus, 'updating');
+    assert.equal(updatingStockOnly.stockUnchanged, false);
     assert.deepEqual(updatingStockOnly.days, []);
     assert.equal(dayCount(updatingStock, torontoDate), null);
     assert.ok(updatingStock.days.some(day => day.count === 0));
@@ -373,8 +406,34 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   assert.equal(stockOnly.totalStatus, 'updating');
   assert.deepEqual(Array.from(stockOnly.days), []);
   assert.equal(calls.at(-1).args.p_stock_only, true);
+  const known = { stockVersion: `${stockVersionId}:complete`, seriesVersion: `${seriesVersionId}:2026-04-30:Europe/Paris:complete` };
+  const check = (expectedScope = scope) => mod.exports.readContactsHomeStockConditionally(request, known, expectedScope);
+  assert.equal((await check()).kind, 'updating');
+  assert.equal(calls.at(-1).args.p_known_stock_version, known.stockVersion);
+  assert.equal(calls.at(-1).args.p_known_series_version, known.seriesVersion);
+  const callsBeforeScopeChange = calls.length;
+  assert.equal((await check(emptyScope)).kind, 'closed');
+  assert.equal(calls.length, callsBeforeScopeChange);
+  delete data.totalStatus;
+  data.state = 'complete';
+  data.sources.game = 'complete';
+  data.stockVersion = known.stockVersion;
+  data.stockUnchanged = true;
+  data.seriesConfirmed = true;
+  const unchanged = await check();
+  assert.equal(unchanged.kind, 'unchanged');
+  assert.equal(unchanged.seriesConfirmed, true);
+  assert.ok(!('total' in unchanged));
+  data.stockVersion = `${seriesVersionId}:complete`;
+  assert.equal((await check()).kind, 'closed');
+  data.stockUnchanged = false;
+  data.total = 0;
+  const currentStock = await check();
+  assert.equal(currentStock.kind, 'current');
+  assert.equal(currentStock.total, 0);
   state.allowed = false;
   assert.ok(!('totalStatus' in (await read(true))));
+  assert.equal((await check()).kind, 'closed');
   state.allowed = true;
   state.error = true;
   const error = await read();
