@@ -69,8 +69,10 @@ test("@visual-1280 carte Google enregistrée, récupération et affichage non bl
  await expect(page.getByText("1 / 3 tampons")).toBeVisible();await expect(page.getByRole("button",{name:"Ajouter à Google Wallet"})).toBeVisible();
  await expect.poll(()=>!!finishStatus).toBe(true);await expect(page.getByRole("link",{name:"Voir dans Google Wallet"})).toHaveCount(0);
  finishStatus?.();const view=page.getByRole("link",{name:"Voir dans Google Wallet"});await expect(view).toHaveAttribute("href",`https://pay.google.com/gp/v/object/${objectId}`);
- await expect(page.getByRole("button",{name:"Ajouter à Apple Wallet"})).toBeVisible();await expect(page.getByRole("button",{name:"Ajouter à Google Wallet"})).toBeVisible();
- await expect(page.getByText("Carte introuvable ? Vérifiez votre compte Google ou ajoutez-la à nouveau.")).toBeVisible();
+ await expect(page.getByRole("button",{name:"Ajouter à Apple Wallet"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Ajouter à Google Wallet",exact:true})).toHaveCount(0);
+ await expect(page.getByRole("button",{name:"Ajouter à nouveau dans Google Wallet"})).toBeVisible();
+ await expect(page.getByText("Carte introuvable ? Vérifiez votre compte Google.")).toBeVisible();
  await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});await captureVisualAt1280(page,info,"carte-google-deja-enregistree");
  await page.setViewportSize({width:390,height:844});await assertNoPageOverflow(page);const mobile=info.outputPath("google-enregistree-mobile.png");await page.screenshot({path:mobile,fullPage:true});await info.attach("google-enregistree-mobile",{path:mobile,contentType:"image/png"});
  deleted=true;await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));await expect(view).toHaveCount(0);await expect(page.getByRole("button",{name:"Ajouter à Google Wallet"})).toBeVisible();
@@ -111,4 +113,36 @@ test("@visual-1280 carte cliente : squelette et reprise après une erreur", asyn
   await expect(page.getByText("Maison des fleurs", { exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: "Okado" })).toBeVisible();
   expect(attempts).toBe(2);
+});
+
+test("@visual-1280 Google Wallet distingue une panne réessayable d’un programme inéligible", async ({ page }, info) => {
+  const identity = "00000000-0000-4000-8000-000000000001";
+  const program = { id: "00000000-0000-4000-8000-000000000003", name: "Maison des fleurs" };
+  const card = { reconnect: false, programs: [{ active: true, threshold: 3, stamps: 1, reward: "Un café offert", conditions: "", locations: [], rewards: [] }] };
+  let state: "unavailable" | "available" | "hidden" = "unavailable";
+  await page.route("**/api/loyalty/identity**", route => route.fulfill({ json: { authenticated: true } }));
+  await page.route("**/api/loyalty/card**", route => route.fulfill({ json: {
+    ...card,
+    ...(state === "unavailable" ? { googleWalletUnavailable: true } : {}),
+    ...(state === "available" ? { googleWalletBadge: "/google-wallet-ajouter-fr.svg", googleWalletPrograms: [program] } : {}),
+  } }));
+  await page.route("**/api/loyalty/google-wallet", route => route.fulfill({ json: { status: "unknown" } }));
+  await page.goto("/fidelite/" + identity);
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  const wallet = page.getByRole("region", { name: "Google Wallet" });
+  await expect(page.getByText("1 / 3 tampons")).toBeVisible();
+  await expect(wallet.getByRole("status")).toContainText("Vous pouvez toujours utiliser votre carte web.");
+  await captureVisualAt1280(page, info, "google-wallet-options-indisponibles");
+  state = "available";
+  await wallet.getByRole("button", { name: "Réessayer Google Wallet" }).click();
+  await expect(wallet.getByRole("button", { name: "Ajouter à Google Wallet" })).toBeVisible();
+  await expect(wallet.getByText(/pour la retrouver facilement/)).toBeVisible();
+  await expect.poll(() => wallet.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await assertNoPageOverflow(page);
+  await page.screenshot({path: info.outputPath("google-wallet-officiel-mobile.png"), fullPage: true});
+  state = "hidden";
+  await page.reload();
+  await expect(page.getByText("1 / 3 tampons")).toBeVisible();
+  await expect(wallet).toHaveCount(0);
 });

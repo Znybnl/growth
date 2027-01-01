@@ -4,7 +4,7 @@ import Image from "next/image";
 import { LoadingSkeleton } from "@/components/ui/workspace";
 import { selectedGoogleWalletProgram } from "@/lib/google-wallet-selection";
 
-type Card = { reconnect: boolean; commerce?: string; appleWalletBadge?: string; appleWalletPrograms?: { id: string; name: string }[]; googleWalletBadge?: string; googleWalletPrograms?: { id: string; name: string }[]; programs: { active: boolean; threshold: number; stamps: number; reward: string; conditions: string; locations: string[]; rewards: { terms: { reward?: string; conditions?: string }; awardedAt: string; status?: "used" | "available"; usedAt?: string | null }[] }[] };
+type Card = { reconnect: boolean; commerce?: string; appleWalletBadge?: string; appleWalletPrograms?: { id: string; name: string }[]; googleWalletBadge?: string; googleWalletUnavailable?: boolean; googleWalletPrograms?: { id: string; name: string }[]; programs: { active: boolean; threshold: number; stamps: number; reward: string; conditions: string; locations: string[]; rewards: { terms: { reward?: string; conditions?: string }; awardedAt: string; status?: "used" | "available"; usedAt?: string | null }[] }[] };
 
 export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: { scope: string; commerceName?: string | null; checkoutEnabled?: boolean }) {
   const [email, setEmail] = useState("");
@@ -25,10 +25,12 @@ export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: {
   const [appleError, setAppleError] = useState("");
   const [googleProgram, setGoogleProgram] = useState("");
   const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleRetrying, setGoogleRetrying] = useState(false);
   const [googleError, setGoogleError] = useState("");
   const [googleView, setGoogleView] = useState<{scope:string;programId:string;url:string}|null>(null);
   const googleOptions=card?.googleWalletPrograms || [];
   const selectedGoogleProgram=selectedGoogleWalletProgram(googleOptions,googleProgram);
+  const savedGoogleCard=googleView?.scope===scope && googleView.programId===selectedGoogleProgram ? googleView : null;
   useEffect(() => { fetch(`/api/loyalty/identity?scope=${encodeURIComponent(scope)}`, { cache: "no-store" }).then(r => r.json()).then(data => setAuthenticated(data.authenticated === true)).catch(() => setMessage("Service momentanément indisponible.")); }, [scope]);
   useEffect(() => {
     if (!authenticated) return;
@@ -54,7 +56,10 @@ export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: {
       } catch {
         if (!controller.signal.aborted) setCardError(true);
       } finally {
-        if (!controller.signal.aborted && checkoutEnabled) timer = setTimeout(refreshCard, 15_000);
+        if (!controller.signal.aborted) {
+          setGoogleRetrying(false);
+          if (checkoutEnabled) timer = setTimeout(refreshCard, 15_000);
+        }
       }
     }
     void refreshCard();
@@ -177,6 +182,37 @@ export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: {
         </>}
       </section>}
       {card?.reconnect && <p className="mt-6 text-sm text-slate-700">Pour retrouver votre carte, déconnectez-vous puis vérifiez à nouveau votre adresse.</p>}
+      {card && !card.reconnect && (card.googleWalletUnavailable || (!!card.googleWalletBadge && googleOptions.length > 0)) &&
+        <section className="mt-4 rounded-2xl border border-violet-100 p-4" aria-label="Google Wallet">
+          {card.googleWalletUnavailable ? <>
+            <p role="status" className="text-sm leading-6 text-slate-700">Google Wallet est momentanément indisponible. Vous pouvez toujours utiliser votre carte web.</p>
+            <button type="button" disabled={googleRetrying} aria-busy={googleRetrying} className="mt-2 text-sm font-semibold text-violet-700 underline"
+              onClick={() => { setGoogleRetrying(true); setCardAttempt(attempt => attempt + 1); }}>
+              {googleRetrying ? "Vérification en cours…" : "Réessayer Google Wallet"}
+            </button>
+          </> : <>
+            {!savedGoogleCard && <p className="mb-3 text-sm leading-6 text-slate-700">Ajoutez votre carte à Google Wallet pour la retrouver facilement lors de votre prochaine visite.</p>}
+            {googleOptions.length > 1 && <label className="mb-3 block text-sm font-semibold">Choisissez votre programme
+              <select className={input} value={googleProgram} onChange={event => { setGoogleProgram(event.target.value); setGoogleError(""); }}>
+                <option value="">Sélectionner</option>
+                {googleOptions.map(program => <option key={program.id} value={program.id}>{program.name}</option>)}
+              </select>
+            </label>}
+            {savedGoogleCard ? <>
+              <a href={savedGoogleCard.url} aria-label="Voir dans Google Wallet" className="block w-fit">
+                <Image src="/google-wallet-voir-fr.svg" alt="" width={199} height={55} unoptimized className="h-auto w-[190px] max-w-full" />
+              </a>
+              <p className="mt-2 text-sm leading-5 text-slate-600">Carte introuvable ? Vérifiez votre compte Google.</p>
+              <button type="button" disabled={googleBusy} className="mt-2 text-sm font-semibold text-violet-700 underline"
+                onClick={() => void addGoogleWallet()}>Ajouter à nouveau dans Google Wallet</button>
+            </> : card.googleWalletBadge && <button type="button" disabled={googleBusy || !selectedGoogleProgram}
+              onClick={() => void addGoogleWallet()} aria-label="Ajouter à Google Wallet" className="block disabled:opacity-50">
+              <Image src={card.googleWalletBadge} alt="" width={199} height={55} unoptimized className="h-auto w-[190px] max-w-full" />
+            </button>}
+            {googleBusy && <p role="status" className="mt-2 text-sm text-slate-600">Préparation de votre carte…</p>}
+            {googleError && <p role="alert" className="mt-3 rounded-xl bg-violet-50 p-3 text-sm text-slate-700">{googleError}</p>}
+          </>}
+        </section>}
       {card && !card.reconnect && !!card.appleWalletBadge && !!card.appleWalletPrograms?.length && <section className="mt-6" aria-label="Apple Wallet">
         {card.appleWalletPrograms.length>1 && <label className="mb-3 block text-sm font-semibold">Choisissez votre programme<select className={input} value={appleProgram} onChange={event=>setAppleProgram(event.target.value)}><option value="">Sélectionner</option>{card.appleWalletPrograms.map(program=><option key={program.id} value={program.id}>{program.name}</option>)}</select></label>}
         <button type="button" disabled={appleBusy || (card.appleWalletPrograms.length>1 && !appleProgram)} onClick={()=>void addAppleWallet()} aria-label="Ajouter à Apple Wallet" className="block">
@@ -185,14 +221,6 @@ export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: {
         {appleBusy && <p role="status" className="mt-2 text-sm text-slate-600">Préparation de votre carte…</p>}
         <p className="mt-2 text-xs leading-5 text-slate-600">Pour ajouter la carte, ouvrez cette page sur votre iPhone ou Mac.</p>
         {appleError && <p role="alert" className="mt-3 rounded-xl bg-violet-50 p-3 text-sm text-slate-700">{appleError}</p>}
-      </section>}
-      {card && !card.reconnect && !!card.googleWalletBadge && !!card.googleWalletPrograms?.length && <section className="mt-6" aria-label="Google Wallet">
-        {card.googleWalletPrograms.length>1 && <label className="mb-3 block text-sm font-semibold">Choisissez votre programme<select className={input} value={googleProgram} onChange={event=>setGoogleProgram(event.target.value)}><option value="">Sélectionner</option>{card.googleWalletPrograms.map(program=><option key={program.id} value={program.id}>{program.name}</option>)}</select></label>}
-        {googleView?.scope===scope && googleView.programId===selectedGoogleProgram && <a href={googleView.url} aria-label="Voir dans Google Wallet" className="mb-3 block w-fit"><Image src="/google-wallet-voir-fr.svg" alt="" width={199} height={55} unoptimized style={{width:190,height:"auto",maxWidth:"100%"}} /></a>}
-        <button type="button" disabled={googleBusy || !selectedGoogleProgram} onClick={()=>void addGoogleWallet()} aria-label="Ajouter à Google Wallet" className="block"><Image src={card.googleWalletBadge} alt="" width={190} height={60} unoptimized className="h-auto w-[190px] max-w-full" /></button>
-        {googleView?.scope===scope && googleView.programId===selectedGoogleProgram && <p className="mt-2 text-xs leading-5 text-slate-600">Carte introuvable ? Vérifiez votre compte Google ou ajoutez-la à nouveau.</p>}
-        {googleBusy && <p role="status" className="mt-2 text-sm text-slate-600">Préparation de votre carte…</p>}
-        {googleError && <p role="alert" className="mt-3 rounded-xl bg-violet-50 p-3 text-sm text-slate-700">{googleError}</p>}
       </section>}
       {card && !card.reconnect && card.programs.length === 0 && <p className="mt-6 text-sm text-slate-700">Aucun programme de fidélité disponible pour le moment.</p>}
       {card?.programs.map((program, index) => <section key={index} className="mt-6 rounded-2xl bg-violet-50 p-5">
