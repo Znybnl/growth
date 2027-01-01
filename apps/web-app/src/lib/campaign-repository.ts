@@ -1,4 +1,5 @@
 import { AssignedPrizeRemoval, PrizeStockConflict } from "@/lib/campaign-setup-errors";
+import { GAME_MARKETING_NOTICE_VERSION } from "@/lib/game-marketing-notice";
 import { cache } from "react";
 import { measureServerStage } from "@/lib/server-performance";
 import { readAllRows } from "@/lib/paginated-read";
@@ -2473,15 +2474,19 @@ export async function finalizeDrawSessionInSupabase(
   await assertEffectiveMerchantBillingAccess(initialPerformance.merchant, "campaign_public");
 
   const leadId = generateId("lead");
-  const { data, error } = await supabase
-    .rpc("finalize_draw_session_and_create_lead", {
+  const args = {
       p_session_id: input.sessionId,
       p_lead_id: leadId,
       p_first_name: input.firstName,
       p_email: input.email,
       p_marketing_consent: input.marketingConsent === true,
-    })
-    .single<FinalizeDrawSessionRpcRow>();
+  };
+  const versioned = input.marketingConsent === true && input.marketingNoticeVersion === GAME_MARKETING_NOTICE_VERSION;
+  const result = versioned
+    ? await supabase.rpc("finalize_draw_choice_1091", { ...args, p_notice_version: input.marketingNoticeVersion }).single<FinalizeDrawSessionRpcRow>()
+    : await supabase.rpc("finalize_draw_session_and_create_lead", args).single<FinalizeDrawSessionRpcRow>();
+  const { data, error } = versioned && result.error?.code === "PGRST202"
+    ? await supabase.rpc("finalize_draw_session_and_create_lead", args).single<FinalizeDrawSessionRpcRow>() : result;
 
   if (error || !data) {
     throw new Error(

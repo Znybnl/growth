@@ -38,6 +38,7 @@ export async function POST(request: Request) {
     }
     await capturePreGameContact({
       campaignId, visitId, firstName, email, marketingConsent: body.marketingConsent === true,
+      ...(typeof body.marketingNoticeVersion === "string" && { marketingNoticeVersion: body.marketingNoticeVersion }),
     });
     if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true") {
       try { after(() => wakeContactsProjectionForCampaign(campaignId)); } catch { /* The durable queue retains the collection. */ }

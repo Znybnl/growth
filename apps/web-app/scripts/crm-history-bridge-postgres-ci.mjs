@@ -394,6 +394,8 @@ try {
       update leads set created_at=now()-interval '6 years' where id='expire-pending';`);
     const provenance = await fixture('supabase/migrations/20270101010000_crm_pregame_provenance_1091.sql');
     await preGame.query(provenance.replace(/^begin;/i,'').replace(/commit;\s*$/i,''));
+    const choices=await fixture('supabase/migrations/20270101020000_crm_game_email_choice_1091.sql');
+    await preGame.query(choices.replace(/^begin;/i,'').replace(/commit;\s*$/i,''));
     await preGame.query("insert into draw_sessions(id,campaign_id,status,visit_id) values ('continuity-draw','game','pending',$1)",[visit]);
     const finalize=()=>preGame.query("select status from public.finalize_draw_session_and_create_lead('continuity-draw','unused','Fixture','continuity@example.test',false)");
     await preGame.query('savepoint before_arm');
@@ -442,6 +444,35 @@ try {
     await preGame.query('select public.purge_personal_data(); set constraints all immediate');
     assert.deepEqual((await preGame.query("select status from archived_leads where id='archive-pending'")).rows,[{status:null}]);
     assert.deepEqual((await preGame.query("select observed from crm_source_recovery.erasure where source_token=$1",[expired.token])).rows,[{observed:true}]);
+
+    const notice='okado-game-email-2027-01';
+    const choice="select public.capture_pre_game_choice_1091('game',$1,$2,'Fixture','choice@example.test',$3,$4)";
+    const choiceVisit='00000000-0000-4000-8000-000000109140';
+    await preGame.query('savepoint browser_denied; set local role authenticated');
+    await assert.rejects(preGame.query(choice,[choiceVisit,'positive-choice',true,notice]),{code:'42501'});
+    await preGame.query('rollback to browser_denied; set local role service_role');
+    await preGame.query(choice,[choiceVisit,'positive-choice',true,notice]);
+    await preGame.query(choice,[choiceVisit,'retry-choice',true,notice]);
+    await preGame.query(choice,['00000000-0000-4000-8000-000000109141','unchecked-choice',false,notice]);
+    await preGame.query('reset role');
+    const {rows:[evidence]}=await preGame.query("select game_email_choice as evidence from leads where id='positive-choice'");
+    assert.equal(evidence.evidence.notice_version,notice);
+    assert.equal(evidence.evidence.location_id,'shop');
+    assert.equal(evidence.evidence.email,'choice@example.test');
+    assert.equal(evidence.evidence.source,'pre_game_form');
+    assert.ok(Date.parse(evidence.evidence.occurred_at));
+    assert.deepEqual((await preGame.query("select game_email_choice from leads where id='unchecked-choice'")).rows,[{game_email_choice:null}]);
+    assert.deepEqual((await preGame.query("select distinct kind from crm_source_recovery.marketing_email_register_1091 order by kind")).rows,
+      [{kind:'crm_consent'},{kind:'game_choice'}]);
+    assert.equal((await preGame.query("select count(*)::int as n from leads where id='retry-choice'")).rows[0].n,0);
+    await preGame.query("insert into draw_sessions(id,campaign_id,status) values ('positive-draw','game','pending')");
+    const {rows:[draw]}=await preGame.query(
+      "select lead_id,status from public.finalize_draw_choice_1091('positive-draw','positive-draw-lead','Fixture','draw@example.test',true,$1)",[notice]);
+    assert.deepEqual(draw,{lead_id:'positive-draw-lead',status:'lost'});
+    assert.equal((await preGame.query("select game_email_choice->>'source' as source from leads where id='positive-draw-lead'")).rows[0].source,'draw_form');
+    await preGame.query('savepoint consent_immutable');
+    await assert.rejects(preGame.query("update leads set game_email_choice=null where id='positive-choice'"),/is immutable/);
+    await preGame.query('rollback to consent_immutable');
   } finally { await preGame.query('rollback'); preGame.release(); }
   readSourceLease = await prepareSourceOperations(admin);
   const rollbackAttempt = await admin.connect();

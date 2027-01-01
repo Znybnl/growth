@@ -84,7 +84,7 @@ test("validation du formulaire : cookie signé, prospection facultative et éche
       },
     },
   }, environment);
-  const data = { campaignId: "campaign-test", firstName: " Fictif ", email: "Player@Example.Test", marketingConsent: true };
+  const data = { campaignId: "campaign-test", firstName: " Fictif ", email: "Player@Example.Test", marketingConsent: true, marketingNoticeVersion: "okado-game-email-2027-01" };
   const submit = (body, value = cookie) => POST(new Request("https://example.test", {
     method: "POST", headers: { cookie: value, "Content-Type": "application/json" }, body: JSON.stringify(body),
   }));
@@ -110,6 +110,7 @@ test("validation du formulaire : cookie signé, prospection facultative et éche
     assert.equal((await submit({ ...data, marketingConsent })).status, 204);
   }
   assert.deepEqual(inputs.map(input => input.marketingConsent), [false, false, false, true]);
+  assert.equal(inputs[3].marketingNoticeVersion, "okado-game-email-2027-01");
   assert.equal(inputs[0].visitId, visitId);
   assert.equal(inputs[0].email, "player@example.test");
   assert.equal(inputs[0].firstName, "Fictif");

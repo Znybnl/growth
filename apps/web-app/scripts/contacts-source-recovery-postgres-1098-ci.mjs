@@ -231,6 +231,37 @@ try {
   const queryPilot = (operation,args,connection=app) => connection.query(
     'select public.contacts_pilot_1098($1,$2,$3) result',
     [operation,request.p_loyalty_scope,{...request,...args}]).then(r=>r.rows[0].result);
+  const confined=await admin.connect();
+  try {
+    await confined.query('begin');
+    for (const migration of ['20261231230000_contacts_history_pilot_1091.sql',
+      '20270101010000_crm_pregame_provenance_1091.sql','20270101020000_crm_game_email_choice_1091.sql',
+      '20270101030000_contacts_pilot_queue_1091.sql']) {
+      const body=await script('supabase/migrations/'+migration);
+      await confined.query(body.replace(/^begin;/i,'').replace(/commit;\s*$/i,''));
+    }
+    const ready=await confined.query(await script('scripts/check-contacts-commercial-candidate-1091.sql'));
+    assert.deepEqual(ready.rows.filter(row=>row.ok!==true),[]);
+    await confined.query(`update public.contacts_projection_capture_1091 set pilot_location='site-a';
+      update public.contacts_projection_capture_1091 set enabled=true;
+      insert into public.leads(id,campaign_id,first_name,email,created_at,status)
+        values ('inside-pilot','game-a','Fixture','inside@example.test',now(),null),
+               ('outside-pilot','game-b','Fixture','outside@example.test',now(),'lost');`);
+    assert.deepEqual((await confined.query("select lead_id from public.contacts_projection_pending_1091 where lead_id like '%-pilot'")).rows,[{lead_id:'inside-pilot'}]);
+    const {rows:[state]}=await confined.query(`update crm_source_recovery.checkpoint set armed=true,suspended=false
+      returning generation,revision,receipt`);
+    await confined.query("insert into crm_source_recovery.coverage values ('wa','leads','2025-01-01',gen_random_uuid()),('wb','leads','2025-01-01',gen_random_uuid())");
+    const tick=(location,maintenance=false)=>confined.query(
+      'select public.contacts_projection_pilot_work_1091($1,$2,$3) result',[location,maintenance,withExpiry(state)]).then(r=>r.rows[0].result);
+    assert.equal((await tick('site-b')).status,'unavailable');
+    assert.equal((await tick('site-a')).status,'progress');
+    assert.equal((await confined.query("select count(*)::int as n from public.contacts_projection_sources_1091 where source_id='inside-pilot' and location_id='site-a'")).rows[0].n,1);
+    await confined.query("update public.campaigns set merchant_id='site-b' where id='game-a'");
+    for (let i=0;i<4;i++) await tick('site-a',true);
+    assert.equal((await confined.query("select count(*)::int as n from public.contacts_projection_sources_1091 where location_id='site-b'")).rows[0].n,0);
+    assert.equal((await confined.query("select count(*)::int as n from public.contacts_projection_bootstrap_1091 where location_id='site-b'")).rows[0].n,0);
+    assert.equal((await confined.query("select count(*)::int as n from public.contacts_projection_sources_1091 where source_id='inside-pilot'")).rows[0].n,0);
+  } finally { await confined.query('rollback'); confined.release(); }
   const historyPilotSql='select public.contacts_history_pilot_1091($1,$2,$3,$4) result';
   const historyPilot=(operation,args,proof,connection=app)=>connection.query(historyPilotSql,
     [operation,request.p_loyalty_scope,{...request,...args},proof]).then(r=>r.rows[0].result);

@@ -9,7 +9,10 @@ test('projection wake is bounded, disabled by default and safely retryable',asyn
   const env={},calls=[];let failure=false,recoverCalls=0;
   const deps={'server-only':{},'@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args});if(failure)throw new Error('private');if(name==='contacts_projection_recover_1091')return {data:++recoverCalls<=2?{status:'progress',seeded:2,processed:1}:{status:'idle'},error:null};return {data:{status:'progress'},error:null};}})}};
   const mod={exports:{}},src=ts.transpileModule(readFileSync(new URL('./contacts-projection-wake-server.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-  deps['@/lib/contacts-recovery-rpc']={createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc};
+  deps['@/lib/contacts-recovery-rpc']={
+    createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc,
+    runContactsPilotWork:async (site, maintenance)=>calls.push({site,maintenance}),
+  };
   vm.runInNewContext(src,{module:mod,exports:mod.exports,process:{env},require:name=>deps[name]??require(name)});
   const wake=mod.exports.wakeContactsProjection,recover=mod.exports.recoverContactsProjection;
   await wake('site-a');await recover();assert.equal(calls.length,0);
@@ -20,6 +23,14 @@ test('projection wake is bounded, disabled by default and safely retryable',asyn
   await recover();assert.equal(recoverCalls,3);assert.equal(calls.at(-1).name,'contacts_projection_recover_1091');
   assert.equal(calls.at(-1).args.p_seed_limit,100);assert.equal(calls.at(-1).args.p_work_limit,50);
   failure=true;await assert.doesNotReject(()=>wake('site-a'));await assert.doesNotReject(()=>recover());
+  env.OKADO_CRM_UI_ENABLED='pilot';
+  env.OKADO_CONTACTS_PILOT_LOCATION_ID='site-a';
+  const beforePilot=calls.length;
+  await wake('site-a'); await recover();
+  assert.equal(calls.length,beforePilot);
+  env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED='true';
+  await wake('site-b'); await wake('site-a'); await recover();
+  assert.deepEqual(calls.slice(beforePilot),[{site:'site-a',maintenance:false},{site:'site-a',maintenance:true}]);
   const draw=readFileSync(new URL('../app/api/public/draw/finalize/route.ts',import.meta.url),'utf8');
   assert.match(draw,/OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true"/);assert.match(draw,/after\(\(\)=>wakeContactsProjection\(locationId\)\)/);
   assert.ok(draw.indexOf('const response = NextResponse.json(toPublicDrawResult(result)')>draw.indexOf('if (body.previewSessionToken)'));

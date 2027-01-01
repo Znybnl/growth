@@ -13,6 +13,14 @@ const operations = {
 
 export type ContactsRecoveryRpcName = keyof typeof operations;
 
+export async function runContactsPilotWork(locationId: string, maintenance: boolean) {
+  const proof = await readCrmSourceRecoveryLease();
+  if (!proof || Date.parse(proof.expiresAt) <= Date.now()) return null;
+  return getSupabaseAdmin().rpc("contacts_projection_pilot_work_1091", {
+    p_location: locationId, p_maintenance: maintenance, p_proof: proof,
+  });
+}
+
 export async function readContactsPilotHistory(operation: "loyalty_projection" | "detail", scope: string, args: Record<string, unknown>) {
   try {
     const proof = await readCrmSourceRecoveryLease();
