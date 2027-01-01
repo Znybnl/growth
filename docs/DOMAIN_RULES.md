@@ -371,3 +371,9 @@ Le seuil et les conditions du cycle sont figés au démarrage de celui-ci. Les c
 L'habilitation pilote accordée par l'administration interne n'active pas le programme. Un propriétaire ou administrateur marchand autorisé déclenche l'activation après vérification des établissements sélectionnés, de leurs habilitations et des droits commerciaux. Un établissement ne peut disposer que d'un seul programme actif.
 
 La désactivation bloque les nouvelles opérations sans supprimer les tampons, cycles ou récompenses acquis ; leurs conditions initiales restent applicables à la consultation. Une réactivation ne crée aucune récompense et ne remet pas les compteurs à zéro. La désactivation reste possible après expiration de l'abonnement lorsque l'acteur et le périmètre restent autorisés. Pour changer les établissements sélectionnés, le programme doit d'abord être désactivé.
+
+## Contacts standard et modules complémentaires · #1182
+
+Contacts standard fait partie de l’abonnement actuel pour les comptes Okado existants et futurs. Les droits de l’utilisateur et les périmètres autorisés déterminent l’accès. Le périmètre standard inclut la consultation des contacts et historiques admissibles, la création et la modification manuelles, la recherche, les filtres standards et les fiches accessibles.
+
+Le CRM avancé, Fidélité et les usages marketing ont des autorisations distinctes. Un changement vers l’offre inférieure conserve l’accès à la base de contacts et aux historiques dont la consultation reste autorisée. Un ajout manuel, une participation à un jeu ou une carte ne vaut pas consentement marketing. Le périmètre et le tarif de l’offre supérieure seront définis séparément.

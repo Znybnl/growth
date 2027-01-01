@@ -3,20 +3,20 @@ import test from "node:test";
 import { isCustomerAccessAllowed, resolveCustomerAccess } from "./customer-scope-policy.ts";
 
 const request = { workspaceId: "workspace-a", locationId: "site-a", scopeId: "scope-a", capability: "contacts_read" };
-const flags = { crm_ui: true, crm_import: true };
+const flags = { contacts_standard: true, crm_import: true };
 const evidence = () => ({ userId: "user-a", membership: { userId: "user-a", workspaceId: "workspace-a", role: "owner", status: "active" }, location: { id: "site-a", workspaceId: "workspace-a", status: "active", memberAuthorized: true }, scope: { id: "scope-a", workspaceId: "workspace-a", status: "active", locationIds: ["site-a"] } });
 
 test("verified same-scope access requires the independent feature flag", () => {
   assert.equal(isCustomerAccessAllowed(request, evidence(), flags), true);
-  for (const disabled of [{}, { crm_ui: false }, { crm_import: true }]) assert.equal(isCustomerAccessAllowed(request, evidence(), disabled), false);
-  assert.equal(isCustomerAccessAllowed({ ...request, capability: "contacts_import" }, evidence(), { crm_ui: true }), false);
+  for (const disabled of [{}, { contacts_standard: false }, { crm_import: true }]) assert.equal(isCustomerAccessAllowed(request, evidence(), disabled), false);
+  assert.equal(isCustomerAccessAllowed({ ...request, capability: "contacts_import" }, evidence(), { contacts_standard: true }), false);
 });
 
 test("disabled or unknown capabilities never call the evidence reader", async () => {
   let calls = 0;
   const reader = { readVerifiedEvidence: async () => { calls++; return evidence(); } };
   assert.equal(await resolveCustomerAccess(request, reader, {}), false);
-  assert.equal(await resolveCustomerAccess(request, reader, { crm_ui: false }), false);
+  assert.equal(await resolveCustomerAccess(request, reader, { contacts_standard: false }), false);
   assert.equal(await resolveCustomerAccess({ ...request, capability: "unknown" }, reader, flags), false);
   assert.equal(calls, 0);
   assert.equal(await resolveCustomerAccess(request, reader, flags), true);
@@ -66,8 +66,8 @@ test("reader is consulted on each request; changed role, suspension and errors d
 
 test("P1-05: exact role matrix and independent feature gates", async () => {
   const matrix = {
-    contacts_read: ["crm_ui", ["owner", "admin", "manager"]],
-    contacts_manage: ["crm_ui", ["owner", "admin"]],
+    contacts_read: ["contacts_standard", ["owner", "admin", "manager"]],
+    contacts_manage: ["contacts_standard", ["owner", "admin"]],
     contacts_import: ["crm_import", ["owner", "admin"]],
     loyalty_configure: ["loyalty", ["owner", "admin"]],
     loyalty_card_read: ["loyalty", ["owner", "admin", "manager", "cashier"]],
@@ -77,7 +77,7 @@ test("P1-05: exact role matrix and independent feature gates", async () => {
     marketing_send_authorize: ["marketing", ["owner", "admin"]],
     statistics_aggregate_read: ["statistics", ["owner", "admin", "manager", "analyst"]],
   };
-  const allFlags = { crm_ui: true, crm_import: true, loyalty: true, marketing: true, statistics: true };
+  const allFlags = { contacts_standard: true, crm_import: true, loyalty: true, marketing: true, statistics: true };
   for (const [capability, [feature, allowed]] of Object.entries(matrix)) {
     const req = { ...request, capability };
     for (const role of ["owner", "admin", "manager", "cashier", "analyst", "unknown", ""]) {
@@ -101,4 +101,19 @@ test("P1-05: exact role matrix and independent feature gates", async () => {
     assert.equal(isCustomerAccessAllowed(req, evidence(), allFlags), false);
     assert.equal(await resolveCustomerAccess(req, { readVerifiedEvidence: async () => { throw new Error("must not read"); } }, allFlags), false);
   }
+});
+
+test("standard Contacts survive removal of advanced CRM, Fidélité and marketing capabilities",()=>{
+  const base={...request,capability:"contacts_read"};
+  const snapshot=evidence();
+  const higher={contacts_standard:true,crm_import:true,loyalty:true,marketing:true};
+  const standard={contacts_standard:true,crm_import:false,loyalty:false,marketing:false};
+  for(const capability of ["contacts_read","contacts_manage"]){
+    assert.equal(isCustomerAccessAllowed({...base,capability},snapshot,higher),true);
+    assert.equal(isCustomerAccessAllowed({...base,capability},snapshot,standard),true);
+  }
+  for(const capability of ["contacts_import","loyalty_card_read","marketing_prepare","marketing_send_authorize"]){
+    assert.equal(isCustomerAccessAllowed({...base,capability},snapshot,standard),false);
+  }
+  assert.equal(isCustomerAccessAllowed({...base,locationId:"other-shop"},snapshot,standard),false);
 });
