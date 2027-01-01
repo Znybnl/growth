@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { mkdir, writeFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+import type { ContactsHomeIndicators } from "../src/lib/contacts-home-indicators-server";
 import { assertNoPageOverflow, captureVisualAt1280, rejectAnalyticsForVisualTests } from "./helpers/visual-1280";
 
 test.setTimeout(120_000);
@@ -37,8 +39,18 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
     const breakdown = page.getByText("Consulter les valeurs par jour");
     await breakdown.click();
     await expect(page.locator("details[open]").filter({ has: breakdown })).toBeVisible();
-    await expect(page.getByRole("cell", { name: "Indisponible", exact: true }).first()).toBeVisible();
-    await expect(page.getByRole("cell", { name: "0", exact: true }).first()).toBeVisible();
+    const contactsChart = page.getByRole("region", { name: "Activité récente" });
+    await page.getByLabel("Période d’analyse").selectOption("30");
+    const table = contactsChart.getByRole("table");
+    const expectedDays = Array.from({ length: 30 }, (_, index) =>
+      index % 4 === 2 ? "Indisponible" : String(index % 5));
+    await expect(table.getByRole("cell")).toHaveText(expectedDays);
+    await expect(table.getByRole("rowheader").first()).toHaveText("31 oct.");
+    await expect(table.getByRole("rowheader").last()).toHaveText("29 nov.");
+    await expect(contactsChart.getByText(/Les jours indisponibles laissent une interruption/)).toBeVisible();
+    const plot = contactsChart.locator('svg[viewBox="0 0 100 100"]');
+    await expect(plot.locator('path[stroke-linecap="round"]')).toHaveCount(expectedDays.filter(day => day !== "Indisponible").length);
+    await assertNoPageOverflow(page);
     await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=games");
     await expect(kpis.getByRole("link")).toHaveCount(4);
     await expect(page.getByRole("button", { name: "Contacts", exact: true })).toHaveCount(0);
@@ -92,3 +104,115 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
     }
   });
 }
+
+async function openRecordedContacts(page: Page, result: ContactsHomeIndicators) {
+  const query = new URLSearchParams({ scenario: "regular", home: "contacts-replay", contactsReplay: JSON.stringify(result) });
+  await page.goto("/dev/dashboard-activation-proof?" + query, { waitUntil: "domcontentloaded" });
+  const chart = page.getByRole("region", { name: "Activité récente" });
+  await chart.getByRole("button", { name: "Contacts", exact: true }).click();
+  await chart.getByLabel("Période d’analyse").selectOption("30");
+  await chart.getByText("Consulter les valeurs par jour").click();
+  return chart;
+}
+
+test("R10 rejoue une invalidation puis une série certifiée sur trente jours", async ({ page, context, baseURL }, info) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  const days = Array.from({ length: 30 }, (_, index) => {
+    const date = new Date(Date.UTC(2026, 9, 31 + index)).toISOString().slice(0, 10);
+    return { date, count: null };
+  });
+  const pending: ContactsHomeIndicators = {
+    state: "unavailable", total: null, days, verifiedAt: null, timeZone: "Europe/Paris",
+    sources: { game: "unavailable", manual: "unavailable", loyalty: "absent" },
+  };
+  const certified: ContactsHomeIndicators = {
+    state: "partial", total: 41, verifiedAt: "2026-11-30T00:00:00.000Z", timeZone: "Europe/Paris",
+    sources: { game: "complete", manual: "complete", loyalty: "absent" },
+    days: days.map((day, index) => ({ ...day, count: index === 22 ? 0 : index === 27 ? 1 : null })),
+  };
+  const invalidated = await openRecordedContacts(page, pending);
+  await expect(invalidated.getByRole("cell", { name: "Indisponible", exact: true })).toHaveCount(30);
+  await expect(invalidated.getByRole("cell", { name: "0", exact: true })).toHaveCount(0);
+
+  const started = performance.now();
+  const renewed = await openRecordedContacts(page, certified);
+  await expect(renewed.getByRole("row", { name: "27 nov. 1" })).toBeVisible();
+  const replayToDomMs = Math.round(performance.now() - started);
+  await expect(renewed.getByRole("cell", { name: "Indisponible", exact: true })).toHaveCount(28);
+  await expect(renewed.getByRole("row", { name: "22 nov. 0" })).toBeVisible();
+  await expect(page.getByTestId("dashboard-kpis").getByRole("link", { name: /Données partielles Contacts/ })).toBeVisible();
+  await expect(page.getByTestId("dashboard-kpis").getByRole("link", { name: /41 Contacts/ })).toHaveCount(0);
+  await mkdir(info.outputDir, { recursive: true });
+  const report = info.outputPath("r10-replay-to-dom.json");
+  await writeFile(report, JSON.stringify({ replayToDomMs, source: "synthetic reader replay" }));
+  await info.attach("r10-replay-to-dom", { path: report, contentType: "application/json" });
+});
+
+type WorkerTrace = {
+  phase: string;
+  requestStarted: number;
+  committed: number;
+  wakeFinished: number;
+  certificateRead: number;
+  simulatedMaintenanceWaitMs: number;
+  before: ContactsHomeIndicators;
+  beforeWake: ContactsHomeIndicators;
+  afterWake: ContactsHomeIndicators;
+  afterMaintenance: ContactsHomeIndicators;
+};
+
+test("R10 mesure le chemin du worker synthétique jusqu’au graphique", async ({ page, context, baseURL, request }, info) => {
+  const origin = process.env.OKADO_R10_TIMING_ENDPOINT;
+  test.skip(!origin, "Le harnais PGlite synthétique est requis");
+  if (!origin || !/^http:\/\/127\.0\.0\.1:\d{4,5}$/.test(origin)) throw Error("Le harnais doit être local");
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  const snapshots = async () => {
+    const response = await request.get(origin + "/snapshots");
+    expect(response.ok()).toBe(true);
+    return await response.json() as Partial<WorkerTrace>;
+  };
+  const domValue = (count: number | null) => count === null ? "Indisponible" : new Intl.NumberFormat("fr-FR").format(count);
+  const initial = await snapshots();
+  const baseline = initial.afterMaintenance ?? initial.before;
+  if (baseline) await openRecordedContacts(page, baseline);
+  const report = [];
+  for (const [scenario, path] of [["jour-courant", "/collect"], ["jour-clos", "/collect?day=closed"]]) {
+    const previous = (await snapshots()).requestStarted ?? 0;
+    const collection = await request.post(origin + path);
+    expect(collection.status()).toBe(204);
+    let latest: Partial<WorkerTrace> = {};
+    await expect.poll(async () => {
+      latest = await snapshots();
+      return latest.phase === "done" && (latest.requestStarted ?? 0) > previous;
+    }, { intervals: [20, 40, 100], timeout: 15_000 }).toBe(true);
+    const trace = latest as WorkerTrace;
+    expect(trace.beforeWake.total).toBeNull();
+    expect(trace.afterWake.total).toBeNull();
+    expect(trace.afterMaintenance.total).toBe((trace.before.total ?? 0) + 1);
+    expect(trace.afterMaintenance.days).toHaveLength(30);
+    expect(trace.committed).toBeLessThanOrEqual(trace.wakeFinished);
+    expect(trace.wakeFinished).toBeLessThanOrEqual(trace.certificateRead);
+
+    const graph = await openRecordedContacts(page, trace.afterMaintenance);
+    await expect(graph.getByRole("table").getByRole("cell"))
+      .toHaveText(trace.afterMaintenance.days.map(day => domValue(day.count)));
+    const rendered = performance.timeOrigin + performance.now();
+    const before = trace.before.days.at(-1);
+    const after = trace.afterMaintenance.days.at(-1);
+    expect(after?.date).toBe(before?.date);
+    if (scenario === "jour-courant") expect(trace.afterMaintenance.days).toEqual(trace.before.days);
+    else if (before?.count != null && after?.count != null) expect(after.count).toBe(before.count + 1);
+    report.push({
+      scenario, simulatedMaintenanceWaitMs: trace.simulatedMaintenanceWaitMs,
+      collectionToWakeMs: Math.round(trace.wakeFinished - trace.committed),
+      collectionToCertificateMs: Math.round(trace.certificateRead - trace.committed),
+      certificateToDomMs: Math.round(rendered - trace.certificateRead),
+      collectionToDomMs: Math.round(rendered - trace.committed),
+      dayCount: after?.count ?? null,
+    });
+  }
+  await mkdir(info.outputDir, { recursive: true });
+  const path = info.outputPath("r10-worker-to-dom.json");
+  await writeFile(path, JSON.stringify(report, null, 2));
+  await info.attach("r10-worker-to-dom", { path, contentType: "application/json" });
+});

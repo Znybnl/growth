@@ -18,6 +18,25 @@ export const metadata = { robots: { index: false, follow: false } };
 const scenarios = ["current", "no-games", "inactive", "published-empty", "expired-access", "chart-transition", "first-results", "regular", "trial", "workspace"] as const;
 type Scenario = (typeof scenarios)[number];
 
+// Replays a synthetic reader result through the real dashboard, without calling a production data source.
+function readRecordedContacts(raw: string | undefined): ContactsHomeIndicators | null {
+  if (!raw || raw.length > 3000) return null;
+  try {
+    const data = JSON.parse(raw) as ContactsHomeIndicators;
+    const validCount = (value: number | null) => value === null || (Number.isSafeInteger(value) && value >= 0);
+    if (!["complete", "partial", "unavailable"].includes(data.state) || !validCount(data.total) ||
+        !Array.isArray(data.days) || data.days.length !== 30 ||
+        !data.days.every((day, index) => {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(day.date) || !validCount(day.count)) return false;
+          const time = Date.parse(day.date + "T00:00:00Z");
+          return Number.isFinite(time) && (index === 0 || time - Date.parse(data.days[index - 1].date + "T00:00:00Z") === 86400000);
+        })) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
 function getActivityPoints(hasActivity: boolean, regular: boolean) {
   return Array.from({ length: 30 }, (_, index) => {
     const day = new Date("2026-11-29T00:00:00.000Z");
@@ -93,7 +112,7 @@ function buildCampaign(
 }
 
 export default async function DashboardActivationProofPage({ searchParams }: {
-  searchParams: Promise<{ scenario?: string; slow?: string; home?: string }>;
+  searchParams: Promise<{ scenario?: string; slow?: string; home?: string; contactsReplay?: string }>;
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
   const params = await searchParams;
@@ -171,13 +190,15 @@ export default async function DashboardActivationProofPage({ searchParams }: {
     : [{ merchant, role: "owner" as const }];
 
   const profile = params.home;
+  const contactsReplay = profile === "contacts-replay" ? readRecordedContacts(params.contactsReplay) : null;
+  if (profile === "contacts-replay" && !contactsReplay) notFound();
   const contactsUnavailable = profile === "contacts-unavailable";
   const contactsEmpty = profile === "contacts-empty";
   const contactsStockOnly = profile === "contacts-stock-certified";
-  const showContacts = profile === "all" || profile === "partial" || profile === "contacts" || contactsUnavailable || contactsEmpty || contactsStockOnly;
+  const showContacts = profile === "all" || profile === "partial" || profile === "contacts" || contactsUnavailable || contactsEmpty || contactsStockOnly || contactsReplay !== null;
   const showLoyalty = profile === "all" || profile === "partial" || profile === "loyalty" || profile === "no-program" || profile === "games-unavailable" || contactsUnavailable;
   const dayPoints = getActivityPoints(true, true);
-  const contactIndicators = Promise.resolve<ContactsHomeIndicators | null>(contactsUnavailable ? {
+  const contactIndicators = Promise.resolve<ContactsHomeIndicators | null>(contactsReplay ?? (contactsUnavailable ? {
     state: "unavailable", total: null, sources: { game: "unavailable", manual: "unavailable", loyalty: "unavailable" },
     verifiedAt: null, timeZone: null, days: [],
   } : showContacts ? {
@@ -185,7 +206,7 @@ export default async function DashboardActivationProofPage({ searchParams }: {
     sources: { game: "complete", manual: profile === "partial" ? "partial" : "complete", loyalty: "absent" },
     verifiedAt: "2026-11-30T00:00:00.000Z", timeZone: "Europe/Paris",
     days: dayPoints.map((point, index) => ({ date: point.label, count: contactsStockOnly || (profile === "partial" && index % 4 === 2) ? null : contactsEmpty ? 0 : index % 5 })),
-  } : null);
+  } : null));
   const loyalty = Promise.resolve<LoyaltyHomeIndicators | null>(!showLoyalty ? null : profile === "no-program" ?
     { state: "no_program" } : { state: "ready", cards: 84, stamps: 312, rewards: 28, shared: false,
       days: dayPoints.map((point, index) => ({ date: point.label, cards: index % 6, stamps: index % 9 })) });
