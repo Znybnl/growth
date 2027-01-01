@@ -14,7 +14,7 @@ import { readManualEditor } from "@/lib/contacts-manual-reader-b2";
 import { readHistoryFilter } from "@/lib/contacts-history-filters";
 import { getContactsAccess } from "@/lib/customer-scope-server";
 import { getAuthenticatedMerchantRequest } from "@/lib/auth";
-import { contactsSiteEnabled, isContactsHistoryPilot, isContactsPilot } from "@/lib/contacts-pilot-server";
+import { contactsSiteEnabled, isContactsHistoryPilot, isContactsPilot, isContactsRollout } from "@/lib/contacts-pilot-server";
 import { measureServerStage } from "@/lib/server-performance";
 
 export const dynamic = "force-dynamic";
@@ -90,7 +90,7 @@ async function renderContactDetail({ params, searchParams }: DetailProps) {
     if (returnToList.has("page")) { returnToList.set("back_page",returnToList.get("page")!);returnToList.delete("page"); }
     if (returnRow) returnToList.set("back_row",returnRow);
     const addManual=!editor && manualAnchors.length===0 && data.rows[0].sourceTypes.includes("game") &&
-      process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && Boolean(manage);
+      (isContactsRollout() || process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true") && Boolean(manage);
     const action=editor ? <ContactEditor action="/contacts/create" basePath="/contacts" target={editor} returnParams={returnToList.toString()} />
       : addManual ? <><span className="text-sm text-ash">Lecture seule</span><ContactEditor action="/contacts/create" basePath="/contacts"
         prefillEmail={data.rows[0].email??undefined} returnParams={returnToList.toString()} /></> : undefined;

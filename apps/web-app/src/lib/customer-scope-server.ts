@@ -4,8 +4,16 @@ import { cache } from "react";
 import { getAuthenticatedSession, type AuthenticatedMerchantRequest } from "@/lib/auth";
 import { contactsSiteEnabled, isContactsPilot, isContactsRollout } from "@/lib/contacts-pilot-server";
 import { authorizeCustomerScopeSnapshot } from "@/lib/customer-scope-context";
-import { readCustomerScopeEvidence, scopeMatchesSession, type CustomerScopeProof, type MerchantScopeContext } from "@/lib/customer-scope-evidence-server";
+import { hasExplicitMerchantIdentity, readCustomerScopeEvidence, scopeMatchesSession, type CustomerScopeProof, type MerchantScopeContext } from "@/lib/customer-scope-evidence-server";
 import type { ContactsCapability } from "@/lib/customer-scope-policy";
+
+export async function canStartStandardContact(request: AuthenticatedMerchantRequest) {
+  const { session, user } = request;
+  return isContactsRollout() && !process.env.OKADO_CRM_RECOVERY_READER &&
+    Boolean(session.activeLocationId && session.workspace?.id) &&
+    ["owner", "admin"].includes(session.user.role ?? "") &&
+    await hasExplicitMerchantIdentity(user,session.user.id);
+}
 
 type ReadOrManage = Extract<ContactsCapability, "contacts_read" | "contacts_manage">;
 

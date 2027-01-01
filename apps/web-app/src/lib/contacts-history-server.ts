@@ -12,13 +12,12 @@ import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 import { parseProgramGroups } from "@/lib/contacts-loyalty-card-b2";
 import type { ContactsLoyaltyProgram } from "@/lib/contacts-loyalty-summary-server";
 import type { HistoryFilter } from "@/lib/contacts-history-filters";
-import { readCrmSourceRecoveryLease } from "@/lib/crm-source-recovery-reader.mjs";
 
 export type HistoryQuery = { q: string; page: number; perPage: number; anchor?: string | null; source?: string; marketing?: string; sort?: string; event?: HistoryFilter };
 export type ContactActivityKind = "participation" | "manual" | "consent" | "loyalty_card" | "loyalty_stamp" | "loyalty_reward" | "loyalty_redemption";
 export type HistoryRow = { id: string; email: string | null; firstName: string | null; sources: number; sourceTypes: string[]; marketing: "unknown" | "not_allowed" | "opposed"; prizeSources: number; participations: number; firstParticipationAt: string | null; lastParticipationAt: string | null; firstSourceAt: string; lastSourceAt: string; lastActivityKind?: ContactActivityKind | null; crmCreatedAt?: string | null; loyaltyPrograms?: ContactsLoyaltyProgram[][] | null };
 export type HistoryEvent = { id: string; kind: "legacy" | "crm" | "consent" | "email" | "game_redemption" | "loyalty_card" | "loyalty_stamp" | "loyalty_reward" | "loyalty_redemption"; source: string; firstName: string | null; email: string | null; createdAt: string; campaignTitle: string | null; contactPending: boolean | null; status: string | null; prizeLabel: string | null; redeemedAt: string | null; historicalMarketingChoice: boolean | null; historicalChoiceAt: string | null; purpose: string | null; consentAction: string | null; noticeVersion: string | null; consentSource: string | null; recordedAt: string | null };
-export type HistoryResult = { authorized: boolean; crmIncomplete: boolean; historicalIncomplete: boolean; loyaltyIncomplete?: boolean; loyaltyAvailable?: boolean; total: number; uniqueAddresses: number; sources: number; participations: number; rows: HistoryRow[]; history: HistoryEvent[]; historyTotal: number; partial?: boolean; crmAvailable?: boolean; manualAnchors?: string[]; detailFilters?: boolean; independentOnly?: boolean };
+export type HistoryResult = { authorized: boolean; crmIncomplete: boolean; historicalIncomplete: boolean; loyaltyIncomplete?: boolean; loyaltyAvailable?: boolean; total: number; uniqueAddresses: number; sources: number; participations: number; rows: HistoryRow[]; history: HistoryEvent[]; historyTotal: number; partial?: boolean; crmAvailable?: boolean; manualAnchors?: string[]; detailFilters?: boolean; independentOnly?: boolean; standardOnly?: boolean };
 
 /** Experimental private reader for the unified Contacts route. */
 type ContactsReadOptions = {
@@ -59,18 +58,17 @@ export async function readHistoricalContacts(query: HistoryQuery, options: Conta
   const measure: NonNullable<ContactsReadOptions["measure"]> = options.measure ?? ((_stage, work) => work());
   if (process.env.OKADO_CRM_UI_ENABLED === "rollout") {
     if (options.forExport || source === "import" || source === "loyalty" || (query.event && query.event !== "all")) return null;
-    const proof = await readCrmSourceRecoveryLease();
-    if (!proof || Date.parse(proof.expiresAt) <= Date.now()) return null;
+    if (process.env.OKADO_CRM_RECOVERY_READER) return null;
     const { data, error } = await measure("contacts.rpc", async () => getSupabaseAdmin().rpc("contacts_rollout_history_1182", {
-      p_user: userId, p_workspace: workspaceId, p_location: locationId, p_proof: proof,
+      p_user: userId, p_workspace: workspaceId, p_location: locationId,
       p_args: {
         p_query: query.q, p_page: query.page, p_limit: query.perPage, p_anchor: query.anchor ?? null,
         p_crm_verified: crmVerified, p_source: source, p_marketing: marketing, p_sort: sort,
       },
     }));
     if (error || !data?.authorized || data.historicalIncomplete !== false ||
-        !Array.isArray(data.rows) || !Array.isArray(data.history) || Date.parse(proof.expiresAt) <= Date.now()) return null;
-    return { ...data, partial: data.crmIncomplete === true, crmAvailable: crmVerified && data.crmIncomplete === false };
+        !Array.isArray(data.rows) || !Array.isArray(data.history)) return null;
+    return { ...data, standardOnly: true, partial: data.crmIncomplete === true, crmAvailable: crmVerified && data.crmIncomplete === false };
   }
   const [pilotScope, loyaltyContext] = await Promise.all([
     pilot ? options.verified ? options.verified.pilotRead : resolveContactsContext("contacts_read") : null,

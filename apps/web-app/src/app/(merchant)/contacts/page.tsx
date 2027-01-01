@@ -19,9 +19,6 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
     const rollout = isContactsRollout();
     if (!viewer || !contactsSiteEnabled(locationId) || raw.q !== undefined ||
         (rollout && !["owner", "admin", "manager"].includes(viewer.session.user.role ?? ""))) notFound();
-    if (rollout && locationId && process.env.OKADO_CONTACTS_ROLLOUT_WORKER_ENABLED === "true") {
-      try { after(() => wakeContactsProjection(locationId)); } catch { /* Maintenance can resume the job. */ }
-    }
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(raw)) {
       if (key === "search_error" && value === "1") continue;
@@ -44,7 +41,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
     if (!rollout && !isContactsPilot() && process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true" && locationId) {
       try { after(() => wakeContactsProjection(locationId)); } catch { /* A later request can retry. */ }
     }
-    const editorAction = process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" ? "/contacts/create" : undefined;
+    const editorAction = !rollout && process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" ? "/contacts/create" : undefined;
     const notice = search === null ? "La recherche précédente n’est plus disponible. La liste s’affiche sans texte de recherche." : undefined;
     return <ContactsLiveList key={readKey} initial={list} query={query} notice={notice} editorAction={editorAction} />;
   });

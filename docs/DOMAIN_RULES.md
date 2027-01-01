@@ -377,3 +377,7 @@ La désactivation bloque les nouvelles opérations sans supprimer les tampons, c
 Contacts standard fait partie de l’abonnement actuel pour les comptes Okado existants et futurs. Les droits de l’utilisateur et les périmètres autorisés déterminent l’accès. Le périmètre standard inclut la consultation des contacts et historiques admissibles, la création et la modification manuelles, la recherche, les filtres standards et les fiches accessibles.
 
 Le CRM avancé, Fidélité et les usages marketing ont des autorisations distinctes. Un changement vers l’offre inférieure conserve l’accès à la base de contacts et aux historiques dont la consultation reste autorisée. Un ajout manuel, une participation à un jeu ou une carte ne vaut pas consentement marketing. Le périmètre et le tarif de l’offre supérieure seront définis séparément.
+
+La lecture des participants admissibles utilise les sources courantes du site et reste accessible sans périmètre client. L’ouverture d’un scope monosite pour un premier ajout manuel peut utiliser la confirmation explicite du responsable de traitement par le propriétaire ou l’administrateur habilité. Un scope préexistant est préservé. L’usage d’un scope partagé continue d’exiger une provenance et des droits démontrés.
+
+Le lancement conserve les sauvegardes et mécanismes de conservation existants. Une restauration exceptionnelle exige la suspension des accès concernés avant l’opération et une vérification des effacements et restrictions avant réouverture. Toute source dont la réconciliation ne peut être établie demeure fermée.

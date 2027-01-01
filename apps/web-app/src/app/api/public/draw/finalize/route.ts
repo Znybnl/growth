@@ -27,7 +27,7 @@ import {
 } from "@/lib/store";
 import { logSupportEvent } from "@/lib/support-log";
 import { DrawResultWithEmailContext, FinalizeDrawSessionRequest } from "@/lib/types";
-import { contactsProjectionWakeEnabled, wakeContactsProjection } from "@/lib/contacts-projection-wake-server";
+import { wakeContactsProjection } from "@/lib/contacts-projection-wake-server";
 
 export async function POST(request: Request) {
   const body = (await request.json()) as FinalizeDrawSessionRequest;
@@ -182,7 +182,7 @@ export async function POST(request: Request) {
     }
 
     const response = NextResponse.json(toPublicDrawResult(result), { status: 201 });
-    if (contactsProjectionWakeEnabled() && result.rewardEmailMerchantId) {
+    if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true" && result.rewardEmailMerchantId) {
       const locationId=result.rewardEmailMerchantId;
       try { after(()=>wakeContactsProjection(locationId)); } catch { /* A later wake can retry. */ }
     }

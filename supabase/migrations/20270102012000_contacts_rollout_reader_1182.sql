@@ -1,6 +1,28 @@
 begin;
 set local lock_timeout='4s';
 
+-- A reassignment admits new collections without transferring earlier facts.
+alter table public.campaigns add column contacts_assigned_at_1182 timestamptz;
+alter table public.merchants add column contacts_assigned_at_1182 timestamptz;
+
+create function crm_source_recovery.track_contacts_assignment_1182()
+returns trigger language plpgsql set search_path=pg_catalog as $$
+begin
+  if (to_jsonb(new)->'merchant_id') is distinct from (to_jsonb(old)->'merchant_id')
+    or (to_jsonb(new)->'workspace_id') is distinct from (to_jsonb(old)->'workspace_id')
+  then new.contacts_assigned_at_1182:=statement_timestamp();
+  else new.contacts_assigned_at_1182:=old.contacts_assigned_at_1182;
+  end if;
+  return new;
+end $$;
+
+create trigger contacts_assignment_1182 before update of merchant_id,contacts_assigned_at_1182 on public.campaigns
+for each row execute function crm_source_recovery.track_contacts_assignment_1182();
+create trigger contacts_assignment_1182 before update of workspace_id,contacts_assigned_at_1182 on public.merchants
+for each row execute function crm_source_recovery.track_contacts_assignment_1182();
+
+-- No projection, resumption job or external-proof assertion is created.
+
 -- Standard Contacts reuses the established list and history contract. Scope,
 -- source and campaign restrictions are applied before grouping and counts.
 create function crm_source_recovery.contacts_standard_history_1182(
@@ -8,7 +30,7 @@ create function crm_source_recovery.contacts_standard_history_1182(
   p_crm_verified boolean, p_anchor text, p_source text, p_marketing text, p_sort text
 ) returns jsonb language sql volatile security definer set search_path = pg_catalog, public as $$
 with permitted as materialized (
-  select m.id as membership_id, m.role
+  select m.id as membership_id, m.role, l.contacts_assigned_at_1182 as site_assigned_at
   from public.merchant_workspace_memberships m
   join public.merchants l on l.id = p_location and l.workspace_id = m.workspace_id and l.location_status = 'active'
   join public.merchant_membership_locations ml on ml.membership_id = m.id and ml.merchant_id = l.id
@@ -59,14 +81,14 @@ with permitted as materialized (
   join public.campaigns c on c.id = l.campaign_id and c.merchant_id = p_location
   left join public.prizes prize on prize.id=l.prize_id and prize.campaign_id=c.id
   cross join permitted
-  where not public.contacts_history_erasure_unverified_1091()
+  where nullif(btrim(l.email), '') is not null
+    and not public.contacts_history_erasure_unverified_1091()
     and public.contacts_history_lead_visible_1091(p_workspace,l.id::text) is true
+    and (l.pre_game_collected_at is null or crm_source_recovery.source_erased(
+      crm_source_recovery.source_key(l.id,l.pre_game_collected_at)) is false)
     and not exists (select 1 from public.archived_leads a where a.id=l.id)
-    and not exists (select 1 from crm_source_recovery.contacts_rollout_campaign_fence_1182 f
-      where f.campaign_id=l.campaign_id)
-    and exists (select 1 from public.contacts_projection_sources_1091 s
-      where (s.workspace_id,s.location_id,s.source_kind,s.source_id,s.source_parent_id)=
-        (p_workspace,p_location,'lead',l.id,l.campaign_id))
+    and coalesce(l.pre_game_collected_at,l.created_at)>=coalesce(c.contacts_assigned_at_1182,'-infinity')
+    and coalesce(l.pre_game_collected_at,l.created_at)>=coalesce(permitted.site_assigned_at,'-infinity')
   union all
   select 'crm:' || c.id::text || ':' || coalesce(cp.id::text, 'none'), nullif(concat_ws(' ',c.manual_first_name,c.manual_last_name),''), cp.value,
     c.created_at, null::text, coalesce(c.source, 'unknown'), public.contacts_history_email_1091(cp.value),
@@ -221,10 +243,10 @@ select jsonb_build_object(
 );
 $$;
 
--- This server entry point keeps the access and restoration checks in the
--- transaction that reads customer data. It accepts no CRM, marketing or export grant.
+-- Scope and erasure checks remain in the publishing transaction. This
+-- permission is limited to live canonical sources in ordinary operation.
 create function public.contacts_rollout_history_1182(
-  p_user text,p_workspace text,p_location text,p_args jsonb,p_proof jsonb
+  p_user text,p_workspace text,p_location text,p_args jsonb
 ) returns jsonb language plpgsql volatile security definer set search_path=pg_catalog
 set okado.contacts_recovery_1098=''
 set okado.contacts_workspace_1098='' as $$
@@ -232,29 +254,81 @@ declare
   a record;
   result jsonb;
 begin
-  if jsonb_typeof(p_args) is distinct from 'object'
-    or not crm_source_recovery.lock_contacts_rollout_site_1182(p_user,p_workspace,p_location,p_proof)
-  then return null; end if;
+  if jsonb_typeof(p_args) is distinct from 'object' then return null; end if;
+  perform 1 from crm_source_recovery.checkpoint where singleton and not armed and suspended for share;
+  if not found then return null; end if;
   select * into a from jsonb_to_record(p_args) x(
     p_query text,p_page integer,p_limit integer,p_crm_verified boolean,p_anchor text,
     p_source text,p_marketing text,p_sort text);
   if a.p_anchor is not null and not (starts_with(a.p_anchor,'legacy:') or starts_with(a.p_anchor,'crm:'))
     then return null; end if;
-  perform set_config('okado.contacts_recovery_1098',(p_proof-'current_sources')::text,true);
+  perform set_config('okado.contacts_recovery_1098','{"current_sources":true}',true);
   perform set_config('okado.contacts_workspace_1098',p_workspace,true);
   result:=crm_source_recovery.contacts_standard_history_1182(
     p_user,p_workspace,p_location,a.p_query,a.p_page,a.p_limit,
     a.p_crm_verified,a.p_anchor,a.p_source,a.p_marketing,a.p_sort);
-  if not crm_source_recovery.lock_contacts_rollout_site_1182(p_user,p_workspace,p_location,p_proof)
-    or (p_proof->>'expiresAt')::timestamptz<=clock_timestamp()
-    or result->>'authorized' is distinct from 'true'
+  if result->>'authorized' is distinct from 'true'
     or result->>'historicalIncomplete' is distinct from 'false'
   then return null; end if;
   return result || jsonb_build_object('loyaltyIncomplete',false,'loyaltyAvailable',false);
 end
 $$;
 
-revoke all on function crm_source_recovery.contacts_standard_history_1182(text,text,text,text,integer,integer,boolean,text,text,text,text),
-  public.contacts_rollout_history_1182(text,text,text,jsonb,jsonb) from public,anon,authenticated,service_role;
-grant execute on function public.contacts_rollout_history_1182(text,text,text,jsonb,jsonb) to service_role;
+-- An authorized first save may create its own monosite scope. Never reassign
+-- an existing scope or change a verified controller through this entry point.
+create function public.contacts_rollout_create_1182(
+  p_user text,p_workspace text,p_location text,p_request uuid,p_email text,p_controller text
+) returns jsonb language plpgsql volatile security definer set search_path=pg_catalog as $$
+declare
+  site record;
+  scope_id uuid;
+begin
+  if p_request is null or p_email is null or length(p_email)>320 or p_email<>btrim(p_email)
+    or p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+  then return jsonb_build_object('code','invalid'); end if;
+  perform 1 from crm_source_recovery.checkpoint where singleton and not armed and suspended for share;
+  if not found then return null; end if;
+  select l.company_name,l.time_zone into site
+  from public.merchants l
+  join public.merchant_workspace_memberships m on m.workspace_id=l.workspace_id
+  join public.merchant_membership_locations ml on ml.membership_id=m.id and ml.merchant_id=l.id
+  where l.id=p_location and l.workspace_id=p_workspace and l.location_status='active'
+    and m.merchant_user_id=p_user and m.status='active' and m.role in ('owner','admin')
+  for no key update of l for share of m,ml;
+  if not found then return null; end if;
+  select s.id into scope_id
+  from public.customer_scope_locations sl
+  join public.customer_scopes s on (s.id,s.workspace_id)=(sl.scope_id,sl.workspace_id)
+  where (sl.workspace_id,sl.location_id)=(p_workspace,p_location) and sl.valid_from<=now()
+    and (sl.valid_until is null or sl.valid_until>now()) and s.status='active'
+    and not exists(select 1 from public.customer_scope_locations other
+      where (other.workspace_id,other.scope_id)=(s.workspace_id,s.id) and other.location_id<>p_location)
+  for update of s for share of sl;
+  if scope_id is null then
+    -- Historical or scheduled links require their existing resolution.
+    if exists(select 1 from public.customer_scope_locations sl
+      where (sl.workspace_id,sl.location_id)=(p_workspace,p_location))
+    then return jsonb_build_object('code','scope_unavailable'); end if;
+    if p_controller is null or p_controller<>btrim(p_controller)
+      or length(p_controller) not between 2 and 180 or p_controller ~ '[[:cntrl:]]'
+    then return jsonb_build_object('code','controller_required'); end if;
+    insert into public.customer_scopes(workspace_id,display_name,legal_controller_label,time_zone,status,verified_config_at)
+      values(p_workspace,coalesce(nullif(btrim(site.company_name),''),p_controller),p_controller,
+        coalesce(nullif(site.time_zone,''),'Europe/Paris'),'active',statement_timestamp())
+      returning id into scope_id;
+    insert into public.customer_scope_locations(workspace_id,scope_id,location_id,valid_from)
+      values(p_workspace,scope_id,p_location,now());
+  end if;
+  return public.contacts_manual_save_b2(
+    p_user,p_workspace,p_location,scope_id,p_request,null,null,null,p_email,null,null,false);
+end
+$$;
+
+revoke all on function crm_source_recovery.track_contacts_assignment_1182(),
+  crm_source_recovery.contacts_standard_history_1182(text,text,text,text,integer,integer,boolean,text,text,text,text),
+  public.contacts_rollout_history_1182(text,text,text,jsonb),
+  public.contacts_rollout_create_1182(text,text,text,uuid,text,text)
+  from public,anon,authenticated,service_role;
+grant execute on function public.contacts_rollout_history_1182(text,text,text,jsonb),
+  public.contacts_rollout_create_1182(text,text,text,uuid,text,text) to service_role;
 commit;

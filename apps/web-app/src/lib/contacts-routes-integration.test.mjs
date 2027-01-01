@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
@@ -25,8 +26,7 @@ test('Contacts : le marchand peut corriger le nom et le serveur verrouille l’a
   for (const pilot of [false, true]) {
     const route = load('../app/(merchant)/contacts/create/route.ts', {
       '@/lib/contacts-manual-b2': load('./contacts-manual-b2.ts', {}, env),
-      '@/lib/contacts-pilot-server': { isContactsPilot: () => pilot },
-      '@/lib/contacts-projection-wake-server': { contactsProjectionWakeEnabled: () => false },
+      '@/lib/contacts-pilot-server': { isContactsPilot: () => pilot, isContactsRollout: () => false },
       '@/lib/customer-scope-server': { resolveContactsContext: async () => ({userId:'user-a',workspaceId:'wa',locationId:'site-a',scopeId:'scope-a'}) },
       '@/lib/contacts-private-state-server': {
         readContactsAnchor: async () => `crm:${ids.contact}:${ids.point}`,
@@ -57,6 +57,53 @@ test('Contacts : le marchand peut corriger le nom et le serveur verrouille l’a
     const saved = await update(address);
     assert.equal(saved.status, 200);
   }
+});
+
+test('premier ajout standard : confirmation préremplie, identité liée et écriture bornée au site', async () => {
+  const requestId = '00000000-0000-4000-8000-000000000101';
+  const viewer = {session:{user:{id:'user-a'},workspace:{id:'wa'},activeLocationId:'site-a',merchant:{companyName:'Maison Démo'}}};
+  let allowed = true;
+  let existing = false;
+  const calls = [];
+  const deps = {
+    'next/server': { after: () => assert.fail('La lecture directe ne réveille pas de projection') },
+    '@/lib/auth': { getAuthenticatedMerchantRequest: async () => viewer },
+    '@/lib/customer-scope-server': {
+      canStartStandardContact: async () => allowed,
+      getContactsAccess: async () => existing ? {contacts_manage:{}} : null,
+    },
+    '@/lib/contacts-pilot-server': { isContactsPilot: () => false, isContactsRollout: () => true },
+    '@/components/ui/button': {Button: 'button'},
+    '@/components/ui/workspace': {PageHeader: 'header', SectionCard: 'section'},
+    '@/lib/contacts-private-state-server': { makeContactsAnchors: async () => ['fiche-opaque'] },
+    '@/lib/supabase': { getSupabaseAdmin: () => ({rpc: async (name,args) => {
+      calls.push({name,args});
+      return {data:args.p_controller ? {code:'saved',contact:'contact',point:'point'} : {code:'controller_required'}};
+    }}) },
+  };
+  const page = load('../app/(merchant)/contacts/new/page.tsx',deps,{}).default;
+  const html = renderToStaticMarkup(await page({searchParams:Promise.resolve({})}));
+  assert.match(html,/value="Maison Démo"/);
+  assert.match(html,/name="confirmed" value="yes"/);
+  existing = true;
+  assert.doesNotMatch(renderToStaticMarkup(await page({searchParams:Promise.resolve({})})),/name="controller"/);
+  const route=load('../app/(merchant)/contacts/create/route.ts',deps,{});
+  function submit(fields, origin='https://app.example.test') {
+    const body = new URLSearchParams({email:'contact@example.test',requestId,controller:'Société Démo',...fields});
+    return route.POST(new Request('https://app.example.test/contacts/create',{
+      method:'POST',body,headers:{origin,'content-length':String(body.toString().length)},
+    }));
+  }
+  assert.equal((await submit({confirmed:'yes'},'https://other.example.test')).status,403);
+  allowed = false;
+  assert.equal((await submit({confirmed:'yes'})).status,404);
+  assert.equal(calls.length,0);
+  allowed = true;
+  assert.match((await submit({})).headers.get('location'),/error=confirmation$/);
+  assert.equal(calls[0].args.p_controller,null);
+  assert.match((await submit({confirmed:'yes'})).headers.get('location'),/contacts\/fiche-opaque\?saved=1$/);
+  assert.deepEqual({...calls[1].args},{p_user:'user-a',p_workspace:'wa',p_location:'site-a',p_request:requestId,
+    p_email:'contact@example.test',p_controller:'Société Démo'});
 });
 
 test('export CRM : origine Fidélité non révélée avant preuve de droits',async()=>{
@@ -156,7 +203,7 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
       '@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin},
       'next/server':{after:callback=>wakeCallbacks.push(callback)},
       '@/lib/contacts-manual-b2':load('./contacts-manual-b2.ts',{},env),
-      '@/lib/contacts-projection-wake-server':{contactsProjectionWakeEnabled:()=>env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED==="true",wakeContactsProjection:async id=>woken.push(id)},
+      '@/lib/contacts-projection-wake-server':{wakeContactsProjection:async id=>woken.push(id)},
     },env);
     const exportRoute = load('../app/(merchant)/contacts/export/route.ts',{'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-export.mjs':{CONTACTS_EXPORT_MAX_ROWS,serializeContactsCsv},'@/lib/contacts-repository':repo},env);
     const q={q:'',source:'all',marketing:'all',page:1,perPage:25};

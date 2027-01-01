@@ -6,8 +6,8 @@ import vm from 'node:vm';
 import ts from 'typescript';
 const require=createRequire(import.meta.url);
 test('projection wake is bounded, disabled by default and safely retryable',async()=>{
-  const env={},calls=[];let failure=false,recoverCalls=0,proof=null;
-  const deps={'server-only':{},'@/lib/crm-source-recovery-reader.mjs':{readCrmSourceRecoveryLease:async()=>proof},'@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args});if(failure)throw new Error('private');if(name==='contacts_rollout_claim_1182') return {data:[],error:null};if(name==='contacts_projection_recover_1091')return {data:++recoverCalls<=2?{status:'progress',seeded:2,processed:1}:{status:'idle'},error:null};return {data:{status:'progress'},error:null};}})}};
+  const env={},calls=[];let failure=false,recoverCalls=0;
+  const deps={'server-only':{},'@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args});if(failure)throw new Error('private');if(name==='contacts_projection_recover_1091')return {data:++recoverCalls<=2?{status:'progress',seeded:2,processed:1}:{status:'idle'},error:null};return {data:{status:'progress'},error:null};}})}};
   const mod={exports:{}},src=ts.transpileModule(readFileSync(new URL('./contacts-projection-wake-server.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   deps['@/lib/contacts-recovery-rpc']={
     createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc,
@@ -31,26 +31,8 @@ test('projection wake is bounded, disabled by default and safely retryable',asyn
   env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED='true';
   await wake('site-b'); await wake('site-a'); await recover();
   assert.deepEqual(calls.slice(beforePilot),[{site:'site-a',maintenance:false},{site:'site-a',maintenance:true}]);
-  failure=false;
-  delete env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED;
-  env.OKADO_CRM_UI_ENABLED='rollout';
-  env.OKADO_CONTACTS_ROLLOUT_WORKER_ENABLED='true';
-  const beforeRollout=calls.length;
-  await wake('site-b'); await recover();
-  assert.equal(calls.length,beforeRollout);
-  proof={expiresAt:new Date(Date.now()+60_000).toISOString()};
-  await wake('site-b'); await recover();
-  assert.deepEqual(calls.slice(beforeRollout).map(call=>call.name),[
-    'contacts_rollout_wake_1182','contacts_rollout_discover_1182','contacts_rollout_claim_1182',
-  ]);
-  assert.equal(calls[beforeRollout].args.p_location,'site-b');
-  delete env.OKADO_CONTACTS_ROLLOUT_WORKER_ENABLED;
-  env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED='true';
-  const suspended=calls.length;
-  await wake('site-b'); await recover();
-  assert.equal(calls.length,suspended);
   const draw=readFileSync(new URL('../app/api/public/draw/finalize/route.ts',import.meta.url),'utf8');
-  assert.match(draw,/contactsProjectionWakeEnabled\(\)/);assert.match(draw,/after\(\(\)=>wakeContactsProjection\(locationId\)\)/);
+  assert.match(draw,/OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true"/);assert.match(draw,/after\(\(\)=>wakeContactsProjection\(locationId\)\)/);
   assert.ok(draw.indexOf('const response = NextResponse.json(toPublicDrawResult(result)')>draw.indexOf('if (body.previewSessionToken)'));
   assert.ok(draw.indexOf('after(()=>wakeContactsProjection(locationId))')>draw.indexOf('const response = NextResponse.json(toPublicDrawResult(result)'));
   assert.doesNotMatch(draw.slice(draw.indexOf('if (body.previewSessionToken)'),draw.indexOf('const result = (await finalizeDrawSession(')),/wakeContactsProjection\(/);
@@ -66,7 +48,6 @@ test('pre-game wake uses the persisted campaign establishment', async () => {
   let campaign = { data: { merchant_id: 'site-a' }, error: null };
   const deps = {
     'server-only': {},
-    '@/lib/crm-source-recovery-reader.mjs': { readCrmSourceRecoveryLease: async () => null },
     '@/lib/supabase': {
       isSupabaseConfigured: () => true,
       getSupabaseAdmin: () => ({

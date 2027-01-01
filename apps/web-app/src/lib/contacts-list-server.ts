@@ -5,7 +5,7 @@ import { readHistoricalContacts, type HistoryQuery } from "@/lib/contacts-histor
 import { makeContactsAnchors } from "@/lib/contacts-private-state-server";
 import { contactsSiteEnabled, isContactsPilot, isContactsRollout } from "@/lib/contacts-pilot-server";
 import { readCustomerScopeEvidence } from "@/lib/customer-scope-evidence-server";
-import { getContactsAccess } from "@/lib/customer-scope-server";
+import { canStartStandardContact, getContactsAccess } from "@/lib/customer-scope-server";
 import { measureServerStage } from "@/lib/server-performance";
 
 export async function readContactsList(query: HistoryQuery, request: AuthenticatedMerchantRequest) {
@@ -26,7 +26,7 @@ export async function readContactsList(query: HistoryQuery, request: Authenticat
   const billingActive = !pilot && !isContactsRollout() && !getMerchantBillingSummary(session.merchant).isBillingLocked;
   return {
     data: { ...data, rows: data.rows.map((row, index) => ({ ...row, id: anchors[index] })) },
-    canManage: Boolean(access?.contacts_manage),
+    canManage: Boolean(access?.contacts_manage) || (isContactsRollout() && await canStartStandardContact(request)),
     canExport: billingActive && ["owner", "admin"].includes(session.user.role ?? ""),
     canLegacyExport: billingActive,
   };
