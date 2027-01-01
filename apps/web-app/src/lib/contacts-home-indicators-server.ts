@@ -16,6 +16,7 @@ export type ContactsHomeIndicators = {
   totalStatus?: "updating";
   stockVersion?: string;
   seriesVersion?: string;
+  seriesScope?: "standard" | "all";
   sources: { game: Coverage; manual: Coverage; loyalty: Coverage };
   verifiedAt: string | null;
   timeZone: string | null;
@@ -46,7 +47,7 @@ function parse(value: Partial<IndicatorResult> | null, stockOnly: boolean, known
       !Array.isArray(value.days) || value.days.length !== (stockOnly ? 0 : 30) ||
       !value.days.every(day => day && /^\d{4}-\d{2}-\d{2}$/.test(day.date) && count(day.count))) return null;
 
-  const { state, total, totalStatus, verifiedAt, timeZone, stockVersion, seriesVersion } = value;
+  const { state, total, totalStatus, verifiedAt, timeZone, stockVersion, seriesVersion, seriesScope } = value;
   const { game, manual, loyalty } = value.sources;
   const unchanged = value.stockUnchanged === true;
   if (totalStatus != null && (totalStatus !== "updating" || total !== null || state === "absent")) return null;
@@ -54,12 +55,14 @@ function parse(value: Partial<IndicatorResult> | null, stockOnly: boolean, known
   if ((total !== null || unchanged) && (game !== "complete" || manual !== "complete" || !["complete", "absent"].includes(loyalty))) return null;
   if (state === "complete" && ((!unchanged && total === null) || value.days.some(day => day.count === null))) return null;
   const hasDays = value.days.some(day => day.count !== null);
+  if (seriesScope != null && (!hasDays || (seriesScope !== "standard" && seriesScope !== "all"))) return null;
   const hasNumbers = total !== null || unchanged || hasDays;
   if (hasNumbers && (state === "absent" || state === "unavailable" || typeof verifiedAt !== "string" || !Number.isFinite(Date.parse(verifiedAt)))) return null;
   if (verifiedAt !== null && (typeof verifiedAt !== "string" || !Number.isFinite(Date.parse(verifiedAt)))) return null;
   return { state, total, ...(totalStatus === "updating" && { totalStatus }), verifiedAt, timeZone, sources: { game, manual, loyalty },
     ...((total !== null || unchanged) && version(stockVersion, 64) && { stockVersion }),
     ...(hasDays && version(seriesVersion, 160) && { seriesVersion }),
+    ...(seriesScope && { seriesScope }),
     ...(unchanged && { stockUnchanged: true as const }),
     ...(known?.seriesVersion && value.seriesConfirmed === true && { seriesConfirmed: true as const }),
     days: value.days.map(({ date, count }) => ({ date, count })) };
