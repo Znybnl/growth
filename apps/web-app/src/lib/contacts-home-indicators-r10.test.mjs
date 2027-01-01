@@ -30,17 +30,22 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
       create table public.r10_synthetic_current_certificate (
         workspace_id text, location_id text, scope_id uuid, verified_at timestamptz,
         first_seen_from timestamptz, first_seen_until timestamptz, stock_pending boolean not null default false,
-        loyalty_applicability text, stock_version uuid, series_version uuid
+        loyalty_applicability text, stock_version uuid, series_version uuid,
+        standard_first_seen_from timestamptz,standard_first_seen_until timestamptz,
+        standard_stock_version uuid,standard_series_version uuid
       );
       create function crm_source_recovery.contacts_home_current_evidence_r10(
         p_workspace text,p_location text,p_scope uuid,p_loyalty_scope uuid
       ) returns table(game text,manual text,loyalty text,verified_at timestamptz,
         first_seen_from timestamptz,first_seen_until timestamptz,stock_pending boolean,
-        loyalty_applicability text,stock_version uuid,series_version uuid)
+        loyalty_applicability text,stock_version uuid,series_version uuid,
+        standard_first_seen_from timestamptz,standard_first_seen_until timestamptz,
+        standard_stock_version uuid,standard_series_version uuid)
       language sql stable set search_path = pg_catalog as $$
         select 'complete'::text,'complete'::text,
           case when p_loyalty_scope=p_scope then 'complete' else 'absent' end,
-          c.verified_at,c.first_seen_from,c.first_seen_until,c.stock_pending,c.loyalty_applicability,c.stock_version,c.series_version
+          c.verified_at,c.first_seen_from,c.first_seen_until,c.stock_pending,c.loyalty_applicability,c.stock_version,c.series_version,
+          c.standard_first_seen_from,c.standard_first_seen_until,c.standard_stock_version,c.standard_series_version
         from public.r10_synthetic_current_certificate c
         where (c.workspace_id,c.location_id,c.scope_id)=(p_workspace,p_location,p_scope)
       $$;
@@ -227,10 +232,12 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(dayCount(certifiedCurrent, localDate(times.repeat, toronto.timeZone)), 0);
     assert.equal(certifiedCurrent.days.reduce((total, day) => total + day.count, 0), 4);
     assert.equal(certifiedCurrent.stockVersion, null);
-    await db.query(`update public.r10_synthetic_current_certificate set
-      loyalty_applicability='applies',stock_version=$1,series_version=$2`, [stockVersionId, seriesVersionId]);
+    await db.query(`update public.r10_synthetic_current_certificate set loyalty_applicability='applies',
+      stock_version=$1,series_version=$2,standard_stock_version=$1,standard_series_version=$2,
+      standard_first_seen_from=first_seen_from,standard_first_seen_until=first_seen_until`, [stockVersionId, seriesVersionId]);
     const versioned = await read({ proof: null });
-    assert.equal(versioned.stockVersion, stockVersionId + ':complete');
+    assert.equal(versioned.stockVersion, stockVersionId + ':all');
+    assert.equal(versioned.seriesScope, 'all');
     assert.ok(versioned.seriesVersion.startsWith(seriesVersionId));
     const known = { proof: null, stockOnly: true, knownStock: versioned.stockVersion, knownSeries: versioned.seriesVersion };
     const unchanged = await read(known);
@@ -242,7 +249,21 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(await read({ ...known, workspace: 'wb', location: 'site-b' }), null);
     await db.exec("update merchants set time_zone = 'America/Vancouver' where id = 'site-a'");
     assert.equal((await read(known)).seriesConfirmed, false);
+    await db.exec("update merchants set time_zone = 'America/Halifax' where id = 'site-a'");
+    assert.equal((await read(known)).timeZone, 'America/Halifax');
+    await db.exec("update merchants set time_zone = 'Invalid/TimeZone' where id = 'site-a'");
+    assert.equal(await read(known), null);
     await db.exec("update merchants set time_zone = 'America/Toronto' where id = 'site-a'");
+    const standardOnly = await read({ proof: null, loyaltyScope: null });
+    assert.equal(standardOnly.state, 'partial');
+    assert.equal(standardOnly.sources.loyalty, 'unavailable');
+    assert.equal(standardOnly.total, null);
+    assert.equal(standardOnly.stockVersion, null);
+    assert.equal(standardOnly.seriesScope, 'standard');
+    assert.notEqual(standardOnly.seriesVersion, versioned.seriesVersion);
+    assert.equal(dayCount(standardOnly, localDate(times.card, toronto.timeZone)), 0);
+    assert.equal(dayCount(standardOnly, localDate(times.repeat, toronto.timeZone)), 1);
+    assert.equal((await read({ ...known, loyaltyScope: null })).seriesConfirmed, false);
     await db.exec("update public.r10_synthetic_current_certificate set loyalty_applicability='unknown'");
     const unknownLoyalty = await read(known);
     assert.equal(unknownLoyalty.total, null);
@@ -253,6 +274,7 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(inapplicableLoyalty.sources.loyalty, 'absent');
     assert.equal(inapplicableLoyalty.stockUnchanged, false);
     assert.equal(inapplicableLoyalty.total, versioned.total - 1);
+    assert.equal(inapplicableLoyalty.stockVersion, stockVersionId + ':standard');
     await db.exec("update public.r10_synthetic_current_certificate set loyalty_applicability='applies'");
     await db.exec(`update public.r10_synthetic_current_certificate set first_seen_from = verified_at - interval '3 days'`);
     const partiallyCertifiedCurrent = await read({ proof: null });
@@ -283,7 +305,8 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(updatingWithoutDays.verifiedAt, null);
     assert.ok(updatingWithoutDays.days.every(day => day.count === null));
     await db.query(`update public.r10_synthetic_current_certificate set stock_pending = false, verified_at = $1`, [verifiedAt]);
-    await db.exec(`update public.r10_synthetic_current_certificate set first_seen_until = verified_at + interval '1 second'`);
+    await db.exec(`update public.r10_synthetic_current_certificate set first_seen_until = verified_at + interval '1 second',
+      standard_first_seen_until = null`);
     assert.ok((await read({ proof: null })).days.every(day => day.count === null));
     await db.exec('update public.r10_synthetic_current_certificate set verified_at = null');
     assert.equal((await read({ proof: null })).total, null);
@@ -406,7 +429,7 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   assert.equal(stockOnly.totalStatus, 'updating');
   assert.deepEqual(Array.from(stockOnly.days), []);
   assert.equal(calls.at(-1).args.p_stock_only, true);
-  const known = { stockVersion: `${stockVersionId}:complete`, seriesVersion: `${seriesVersionId}:2026-04-30:Europe/Paris:complete` };
+  const known = { stockVersion: `${stockVersionId}:all`, seriesVersion: `${seriesVersionId}:2026-04-30:Europe/Paris:all` };
   const check = (expectedScope = scope) => mod.exports.readContactsHomeStockConditionally(request, known, expectedScope);
   assert.equal((await check()).kind, 'updating');
   assert.equal(calls.at(-1).args.p_known_stock_version, known.stockVersion);
@@ -424,7 +447,7 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   assert.equal(unchanged.kind, 'unchanged');
   assert.equal(unchanged.seriesConfirmed, true);
   assert.ok(!('total' in unchanged));
-  data.stockVersion = `${seriesVersionId}:complete`;
+  data.stockVersion = `${seriesVersionId}:all`;
   assert.equal((await check()).kind, 'closed');
   data.stockUnchanged = false;
   data.total = 0;

@@ -44,7 +44,11 @@ begin
   join public.merchant_membership_locations ml on ml.membership_id = m.id and ml.merchant_id = l.id
   where m.merchant_user_id = p_user and m.workspace_id = p_workspace and m.status = 'active'
     and m.role in ('owner', 'admin', 'manager') for share of m, l, ml;
-  if not found or not exists (select 1 from pg_timezone_names where name = zone) then return null; end if;
+  if not found or zone is null then return null; end if;
+  -- The merchant form uses these IANA names. Retain the catalog check for existing settings outside that list.
+  if zone not in ('Europe/Paris','America/Toronto','America/Winnipeg','America/Edmonton','America/Vancouver') then
+    if not exists (select 1 from pg_timezone_names where name = zone) then return null; end if;
+  end if;
 
   perform 1 from public.customer_scopes sc where sc.id = p_scope and sc.workspace_id = p_workspace
     and sc.status = 'active' for update;
@@ -89,10 +93,13 @@ begin
       coalesce(e.stock_pending, false) and (not p_include_loyalty or coalesce(e.loyalty_applicability = 'absent', false)
         or (loyalty_allowed and e.loyalty_applicability is distinct from 'unknown')) as stock_pending,
       case when not p_include_loyalty or e.loyalty_applicability in ('applies','absent') then e.stock_revision end as stock_revision,
-      case when not p_include_loyalty or e.loyalty_applicability in ('applies','absent') then e.series_revision end as series_revision
+      case when not p_include_loyalty or e.loyalty_applicability in ('applies','absent') then e.series_revision end as series_revision,
+      e.standard_from, e.standard_until, e.standard_stock_revision, e.standard_series_revision
     from (select 1) base left join lateral (
       select h.game, h.manual, h.loyalty, h.verified_at, h.first_seen_from, h.first_seen_until,
-        false as stock_pending, null::text as loyalty_applicability, null::uuid as stock_revision, null::uuid as series_revision
+        false as stock_pending, null::text as loyalty_applicability, null::uuid as stock_revision, null::uuid as series_revision,
+        null::timestamptz as standard_from, null::timestamptz as standard_until,
+        null::uuid as standard_stock_revision, null::uuid as standard_series_revision
       from crm_source_recovery.contacts_home_evidence_r10(
         p_workspace,p_location,p_scope,case when loyalty_allowed then p_loyalty_scope end,
         proof.generation,proof.revision,proof.receipt
@@ -100,12 +107,40 @@ begin
       union all
       select c.game, c.manual, c.loyalty, c.verified_at, c.first_seen_from, c.first_seen_until,
         (to_jsonb(c)->'stock_pending') = 'true'::jsonb, to_jsonb(c)->>'loyalty_applicability',
-        (to_jsonb(c)->>'stock_version')::uuid, (to_jsonb(c)->>'series_version')::uuid
+        (to_jsonb(c)->>'stock_version')::uuid, (to_jsonb(c)->>'series_version')::uuid,
+        (to_jsonb(c)->>'standard_first_seen_from')::timestamptz, (to_jsonb(c)->>'standard_first_seen_until')::timestamptz,
+        (to_jsonb(c)->>'standard_stock_version')::uuid, (to_jsonb(c)->>'standard_series_version')::uuid
       from crm_source_recovery.contacts_home_current_evidence_r10(
         p_workspace,p_location,p_scope,case when loyalty_allowed then p_loyalty_scope end
       ) c where current_sources
     ) e on (isfinite(e.verified_at) and e.verified_at <= statement_timestamp())
       or (e.stock_pending and e.verified_at is null)
+  ), windows as materialized (
+    select e.*,
+      first_seen_from < first_seen_until and first_seen_until <= verified_at
+        and loyalty in ('absent','partial','complete') as full_window,
+      standard_from < standard_until and standard_until <= verified_at as standard_window
+    from evidence e
+  ), availability as materialized (
+    select *, not stock_pending and verified_at is not null and game = 'complete' and manual = 'complete'
+      and loyalty in ('absent','complete') as total_ready,
+      case when loyalty = 'absent' then coalesce(standard_stock_revision,stock_revision)::text || ':standard'
+        else stock_revision::text || ':all' end as stock_version,
+      case when full_window and loyalty <> 'absent' then 'all'
+        when standard_window or full_window then 'standard' end as series_scope,
+      case when full_window and (loyalty <> 'absent' or not coalesce(standard_window, false)) then first_seen_from
+        when standard_window then standard_from end as series_from,
+      case when full_window and (loyalty <> 'absent' or not coalesce(standard_window, false)) then first_seen_until
+        when standard_window then standard_until end as series_until,
+      case when full_window and (loyalty <> 'absent' or not coalesce(standard_window, false)) then series_revision
+        when standard_window then standard_series_revision end as active_series_revision
+    from windows
+  ), decision as materialized (
+    select *, total_ready and coalesce(stock_version = p_known_stock_version, false) as stock_unchanged,
+      case when game in ('partial','complete') and manual in ('partial','complete')
+        then active_series_revision::text || ':' || to_char(statement_timestamp() at time zone zone, 'YYYY-MM-DD') || ':' || zone || ':' || series_scope
+      end as series_version
+    from availability
   ), calendar as (
     select (statement_timestamp() at time zone zone)::date - n as day from generate_series(1,30) n
     where not p_stock_only
@@ -113,40 +148,26 @@ begin
     select day, day::timestamp at time zone zone as start_at,
       (day + 1)::timestamp at time zone zone as end_at from calendar
   ), covered_days as materialized (
-    select d.day, d.start_at, d.end_at from days d cross join evidence e
-    where e.verified_at is not null and e.first_seen_from <= d.start_at
-      and d.end_at <= e.first_seen_until and e.first_seen_until <= e.verified_at
-      and e.game in ('partial','complete') and e.manual in ('partial','complete')
-      and e.loyalty in ('absent','partial','complete')
+    select d.day, d.start_at, d.end_at from days d cross join decision a
+    where a.series_from <= d.start_at and d.end_at <= a.series_until
+      and a.game in ('partial','complete') and a.manual in ('partial','complete')
   ), bounds as (
     select min(start_at) as start_at, max(end_at) as end_at from covered_days
-  ), availability as materialized (
-    select *, not stock_pending and verified_at is not null and game = 'complete' and manual = 'complete'
-      and loyalty in ('absent','complete') as total_ready,
-      stock_revision::text || ':' || loyalty as stock_version,
-      case when verified_at is not null and first_seen_from < first_seen_until and first_seen_until <= verified_at
-        and game in ('partial','complete') and manual in ('partial','complete')
-        and loyalty in ('absent','partial','complete')
-        then series_revision::text || ':' || to_char(statement_timestamp() at time zone zone, 'YYYY-MM-DD') || ':' || zone || ':' || loyalty
-      end as series_version
-    from evidence
-  ), decision as materialized (
-    select *, total_ready and coalesce(stock_version = p_known_stock_version, false) as stock_unchanged
-    from availability
   ), cards as materialized (
     select c.contact_id, c.card_only, c.card_created_at from decision a
     cross join lateral public.contacts_loyalty_facts_b2(p_workspace,p_location,
       case when loyalty_allowed and a.loyalty in ('complete','partial') and not a.stock_unchanged
-        and (a.total_ready or exists (select 1 from covered_days))
+        and (a.total_ready or (a.series_scope = 'all' and exists (select 1 from covered_days)))
         then p_loyalty_scope end) c
     where loyalty_allowed and a.loyalty in ('complete','partial') and not a.stock_unchanged
-      and (a.total_ready or exists (select 1 from covered_days))
+      and (a.total_ready or (a.series_scope = 'all' and exists (select 1 from covered_days)))
   ), linked as materialized (
     select s.group_key, min(c.card_created_at) as first_at from cards c
     join public.contacts_projection_sources_1091 s
       on s.workspace_id = p_workspace and s.location_id = p_location and s.source_kind = 'crm'
       and s.source_parent_id = c.contact_id::text
-    where not c.card_only and exists (select 1 from covered_days) group by s.group_key
+    where not c.card_only and exists (select 1 from covered_days)
+      and (select series_scope from decision) = 'all' group by s.group_key
   ), first_seen as (
     select g.first_source_at as at from bounds b
     join public.contacts_projection_groups_1091 g on g.workspace_id = p_workspace and g.location_id = p_location
@@ -158,6 +179,7 @@ begin
       and g.location_id = p_location and g.group_key = l.group_key
     union all
     select c.card_created_at from cards c where c.card_only and exists (select 1 from covered_days)
+      and (select series_scope from decision) = 'all'
   ), daily_counts as (
     select (f.at at time zone zone)::date as day, count(*) as count from first_seen f
     cross join bounds b where f.at >= b.start_at and f.at < b.end_at group by 1
@@ -168,7 +190,8 @@ begin
       count(daily.day) as covered_count from days d left join daily using (day)
   )
   select jsonb_build_object(
-    'state', case when a.total_ready and (p_stock_only or s.covered_count = 30) then 'complete'
+    'state', case when a.total_ready and (p_stock_only or
+        (s.covered_count = 30 and (a.series_scope = 'all' or a.loyalty = 'absent'))) then 'complete'
       when a.total_ready or s.covered_count > 0 or a.game in ('complete','partial')
         or a.manual in ('complete','partial') or a.loyalty in ('complete','partial') then 'partial' else 'unavailable' end,
     'total', case when a.total_ready and not a.stock_unchanged then
@@ -176,6 +199,7 @@ begin
       + (select count(*) from cards where card_only) end,
     'totalStatus', case when a.stock_pending then 'updating' end,
     'stockVersion', case when a.total_ready then a.stock_version end,
+    'seriesScope', case when s.covered_count > 0 then a.series_scope end,
     'seriesVersion', case when s.covered_count > 0 then a.series_version end,
     'stockUnchanged', a.stock_unchanged,
     'seriesConfirmed', coalesce(a.series_version = p_known_series_version, false),
