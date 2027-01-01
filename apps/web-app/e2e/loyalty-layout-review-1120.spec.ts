@@ -228,6 +228,7 @@ test("@visual-1280 Fidélité signale le logo manquant et le compte permet de l�
   await captureVisualAt1280(page, info, "logo-etablissement");
 
   await page.getByLabel(/Nom du commerce/).fill("Maison Douceur modifiée");
+  await page.getByLabel(/Ville \/ commerce/).fill("Bordeaux");
   await accountSave.click();
   await expect.poll(() => accountRequests).toBe(1);
   await expect(image).toHaveAttribute("src", "/test-logo-etablissement.svg");
@@ -235,7 +236,7 @@ test("@visual-1280 Fidélité signale le logo manquant et le compte permet de l�
   await expect(success).toBeVisible();
   await success.getByRole("button", { name: "Fermer" }).click();
   await page.getByRole("button", { name: /Annexe test/ }).click();
-  await page.getByRole("button", { name: "Afficher l’établissement", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Configuration de Annexe test" })).toBeVisible();
   await expect(logo.getByLabel("Choisir un fichier")).toBeVisible();
   await expect(image).toHaveCount(0);
 });

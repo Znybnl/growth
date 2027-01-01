@@ -173,7 +173,10 @@ test("@visual-1280 Google Wallet distingue une panne réessayable d’un program
     const block = await wallet.boundingBox();
     const badge = await wallet.locator("img").boundingBox();
     expect(Math.abs(block!.x + block!.width / 2 - badge!.x - badge!.width / 2)).toBeLessThan(2);
-    if (width === 1280) await captureVisualAt1280(page, info, "google-wallet-officiel");
+    if (width === 1280) {
+      await captureVisualAt1280(page, info, "google-wallet-officiel");
+      await page.screenshot({path: info.outputPath("google-wallet-officiel-ordinateur.png"), fullPage: true});
+    }
     else await page.screenshot({path: info.outputPath("google-wallet-officiel-mobile.png"), fullPage: true});
   }
   state = "hidden";

@@ -32,7 +32,7 @@ Google demande un `programLogo` pour une classe de fidélité. Google recommande
 
 La lecture Vercel Production confirme l’Issuer ID attendu, l’origine `https://app.okado.app`, la forme de l’adresse du compte de service et l’activation des trois flags. Le matériel du compte de service est stocké comme variable sensible. Sa présence ne permet pas de confirmer le rôle effectif dans Google ni le statut de publication. Si l’émetteur est en mode démo, le compte Android doit être administrateur, développeur ou référencé comme compte de test. [Émission Web](https://developers.google.com/wallet/retail/loyalty-cards/web)
 
-B a vérifié depuis Dublin que la CA Supabase permet une connexion TLS au login technique et la prise du rôle validateur prévu en transaction de lecture seule. La confiance Node par défaut a refusé la même chaîne. Le correctif `e6a17cc` relève d’une livraison séparée. La vérification finale porte sur le PEM et le pool effectivement chargés par le runtime de production. Aucun changement de TLS dans cette PR.
+B a vérifié depuis Dublin que la CA Supabase permet une connexion TLS au login technique et la prise du rôle validateur prévu en transaction de lecture seule. La confiance Node par défaut a refusé la même chaîne. Le correctif TLS #1179 est servi sur app.okado.app depuis Washington (commit `de14b28`). Les tests du client PostgreSQL couvrent la CA et la vérification du nom d’hôte. Le passage réel en caisse doit encore confirmer l’ouverture de la connexion par le pool Wallet en production.
 
 ## Vérifications complémentaires avant commercialisation
 
