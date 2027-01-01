@@ -6,12 +6,15 @@ import vm from 'node:vm';
 import ts from 'typescript';
 const require=createRequire(import.meta.url);
 test('projection wake is bounded, disabled by default and safely retryable',async()=>{
-  const env={},calls=[];let failure=false,recoverCalls=0;
-  const deps={'server-only':{},'@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args});if(failure)throw new Error('private');if(name==='contacts_projection_recover_1091')return {data:++recoverCalls<=2?{status:'progress',seeded:2,processed:1}:{status:'idle'},error:null};return {data:{status:'progress'},error:null};}})}};
+  const env={},calls=[];let failure=false,recoverCalls=0;const advances=[];
+  const deps={'server-only':{},'@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args});if(failure)throw new Error('private');if(name==='advance_contacts_home_for_pilot_r10')return {data:advances.shift()??'unavailable',error:null};if(name==='contacts_projection_recover_1091')return {data:++recoverCalls<=2?{status:'progress',seeded:2,processed:1}:{status:'idle'},error:null};return {data:{status:'progress'},error:null};}})}};
   const mod={exports:{}},src=ts.transpileModule(readFileSync(new URL('./contacts-projection-wake-server.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   deps['@/lib/contacts-recovery-rpc']={
     createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc,
-    runContactsPilotWork:async (site, maintenance)=>calls.push({site,maintenance}),
+    runContactsPilotWork:async (site, maintenance)=>{
+      calls.push({site,maintenance});
+      return failure ? {data:null,error:{}} : {data:{status:'progress'},error:null};
+    },
   };
   vm.runInNewContext(src,{module:mod,exports:mod.exports,process:{env},require:name=>deps[name]??require(name)});
   const wake=mod.exports.wakeContactsProjection,recover=mod.exports.recoverContactsProjection;
@@ -31,6 +34,32 @@ test('projection wake is bounded, disabled by default and safely retryable',asyn
   env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED='true';
   await wake('site-b'); await wake('site-a'); await recover();
   assert.deepEqual(calls.slice(beforePilot),[{site:'site-a',maintenance:false},{site:'site-a',maintenance:true}]);
+  failure=false;
+  env.OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED='true';
+  const beforeCertification=calls.length;
+  await wake('site-a'); await recover();
+  assert.deepEqual(calls.slice(beforeCertification).map(call=>call.args?{...call,args:{...call.args}}:call),[
+    {name:'advance_contacts_home_for_pilot_r10',args:{p_location:'site-a'}},
+    {site:'site-a',maintenance:false},
+    {name:'advance_contacts_home_for_pilot_r10',args:{p_location:'site-a'}},
+    {site:'site-a',maintenance:true},
+    {name:'refresh_contacts_home_for_pilot_r10',args:{p_location:'site-a'}},
+  ]);
+  const beforeDelta=calls.length;
+  advances.push('pending','current');
+  await wake('site-a');
+  assert.deepEqual(calls.slice(beforeDelta).map(call => call.name), [
+    'advance_contacts_home_for_pilot_r10','advance_contacts_home_for_pilot_r10',
+  ]);
+  assert.equal(advances.length,0);
+  env.OKADO_CRM_RECOVERY_READER='configured';
+  await wake('site-a');
+  assert.deepEqual(calls.at(-1),{site:'site-a',maintenance:false});
+  delete env.OKADO_CRM_RECOVERY_READER;
+  failure=true;
+  const beforeFailedCertification=calls.length;
+  await recover();
+  assert.deepEqual(calls.slice(beforeFailedCertification).map(call => call.name), ['advance_contacts_home_for_pilot_r10']);
   const draw=readFileSync(new URL('../app/api/public/draw/finalize/route.ts',import.meta.url),'utf8');
   assert.match(draw,/OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true"/);assert.match(draw,/after\(\(\)=>wakeContactsProjection\(locationId\)\)/);
   assert.ok(draw.indexOf('const response = NextResponse.json(toPublicDrawResult(result)')>draw.indexOf('if (body.previewSessionToken)'));
