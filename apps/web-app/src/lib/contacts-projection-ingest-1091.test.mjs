@@ -65,6 +65,7 @@ test('real lead ingestion remains private, resumable and blocked without erasure
       '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,p)=>{calls.push(name);if(name!=='contacts_projection_b1_list_1091')return {data:null,error:{}};
         return {data:(await db.query('select public.contacts_projection_list_1091($1,$2,$3,$4,$5,$6) result',[p.p_user,p.p_workspace,p.p_location,p.p_query,p.p_page,p.p_limit])).rows[0].result,error:null};}})},
     };
+    deps['@/lib/crm-source-recovery-reader.mjs']={readCrmSourceRecoveryLease:async()=>null};
     deps['@/lib/contacts-pilot-server']={contactsSiteEnabled:()=>true,isContactsPilot:()=>false};
     deps['@/lib/customer-scope-server']={resolveContactsContext:async()=>null};
     deps['@/lib/contacts-recovery-rpc']={createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc};

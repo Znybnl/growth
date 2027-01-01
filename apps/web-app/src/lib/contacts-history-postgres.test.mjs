@@ -105,6 +105,7 @@ test('lecture historique filtrée et regroupée en SQL sans scope, avec refus in
         try {return {data:(await db.query(query,values)).rows[0].result,error:null};} catch {return {data:null,error:{}};}
       }})},
     };
+    deps['@/lib/crm-source-recovery-reader.mjs']={readCrmSourceRecoveryLease:async()=>null};
     deps['@/lib/contacts-pilot-server']={contactsSiteEnabled:()=>true,isContactsPilot:()=>false};
     deps['@/lib/customer-scope-server']={resolveContactsContext:async()=>null};
     deps['@/lib/contacts-recovery-rpc']={createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc};

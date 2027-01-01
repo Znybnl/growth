@@ -214,7 +214,9 @@ jobs:
           PGDATABASE: okado_loyalty_ci
           OKADO_CONTACTS_CI: "true"
       - name: Check that the release SQL matches the migrations and protected rollbacks
-        run: node scripts/build-contacts-install-sql.mjs --check
+        run: |
+          node scripts/build-contacts-install-sql.mjs --check
+          node scripts/build-contacts-rollout-install-sql.mjs --check
       - name: Test Contacts B2 source recovery, concurrent erasure and projection performance
         run: |
           createdb okado_contacts_recovery_ci
