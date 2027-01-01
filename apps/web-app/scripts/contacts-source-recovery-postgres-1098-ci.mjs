@@ -147,7 +147,7 @@ try {
       add column email text,add column phone text,add column marketing_consent boolean,add column consent_timestamp timestamptz,
       add column prize_id text,add column status text,add column action_confirmed boolean,add column redemption_code text,
       add column reward_available_at timestamptz,add column reward_expires_at timestamptz,add column redeemed_at timestamptz,
-      add column purchase_verified boolean,add column original_created_at timestamptz;
+      add column purchase_verified boolean,add column original_created_at timestamptz,add column purge_after timestamptz;
   `);
   await exec("alter table public.merchants add unique(workspace_id,id),add column company_name text; " +
     "alter table public.customer_scopes add unique(workspace_id,id); " +
