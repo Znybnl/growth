@@ -1,0 +1,17 @@
+begin;
+set local lock_timeout = '4s';
+
+drop function crm_source_recovery.contacts_home_current_evidence_r10(text,text,uuid,uuid);
+drop function public.refresh_contacts_home_checkpoint_r10(text,text,text,uuid);
+
+drop trigger contacts_home_checkpoint_r10 on public.contacts_projection_capture_1091;
+drop trigger contacts_home_checkpoint_r10 on public.contacts_projection_bootstrap_1091;
+drop trigger contacts_home_checkpoint_r10 on public.contacts_projection_sources_1091;
+drop trigger contacts_home_checkpoint_r10 on public.contacts_projection_groups_1091;
+drop trigger contacts_home_checkpoint_truncate_r10 on public.contacts_projection_bootstrap_1091;
+drop trigger contacts_home_checkpoint_truncate_r10 on public.contacts_projection_sources_1091;
+drop trigger contacts_home_checkpoint_truncate_r10 on public.contacts_projection_groups_1091;
+
+drop function crm_source_recovery.invalidate_contacts_home_checkpoint_r10();
+drop table crm_source_recovery.contacts_home_checkpoint_r10;
+commit;
