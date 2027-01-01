@@ -199,7 +199,8 @@ type WorkerTrace = {
   before: ContactsHomeIndicators;
   beforeWake: ContactsHomeIndicators;
   afterWake: ContactsHomeIndicators;
-  afterMaintenance: ContactsHomeIndicators;
+  afterPendingBatch?: ContactsHomeIndicators;
+  afterCertification: ContactsHomeIndicators;
 };
 
 test("R10 mesure le chemin du worker synthétique jusqu’au graphique", async ({ page, context, baseURL, request }, info) => {
@@ -214,10 +215,11 @@ test("R10 mesure le chemin du worker synthétique jusqu’au graphique", async (
   };
   const domValue = (count: number | null) => count === null ? "Indisponible" : new Intl.NumberFormat("fr-FR").format(count);
   const initial = await snapshots();
-  const baseline = initial.afterMaintenance ?? initial.before;
+  const baseline = initial.afterCertification ?? initial.before;
   if (baseline) await openRecordedContacts(page, baseline);
   const report = [];
-  for (const [scenario, path] of [["jour-courant", "/collect"], ["jour-clos", "/collect?day=closed"]]) {
+  const scenarios = [["jour-courant", "/collect", 1], ["jour-clos", "/collect?day=closed", 1], ["deux-lots", "/collect?batch=21", 21]] as const;
+  for (const [scenario, path, size] of scenarios) {
     const previous = (await snapshots()).requestStarted ?? 0;
     const collection = await request.post(origin + path);
     expect(collection.status()).toBe(204);
@@ -228,23 +230,37 @@ test("R10 mesure le chemin du worker synthétique jusqu’au graphique", async (
     }, { intervals: [20, 40, 100], timeout: 15_000 }).toBe(true);
     const trace = latest as WorkerTrace;
     expect(trace.beforeWake.total).toBeNull();
-    expect(trace.afterWake.total).toBeNull();
-    expect(trace.afterMaintenance.total).toBe((trace.before.total ?? 0) + 1);
-    expect(trace.afterMaintenance.days).toHaveLength(30);
+    expect(trace.afterCertification.total).toBe((trace.before.total ?? 0) + size);
+    expect(trace.afterCertification.days).toHaveLength(30);
     expect(trace.committed).toBeLessThanOrEqual(trace.wakeFinished);
     expect(trace.wakeFinished).toBeLessThanOrEqual(trace.certificateRead);
 
-    const graph = await openRecordedContacts(page, trace.afterMaintenance);
+    const graph = await openRecordedContacts(page, trace.afterCertification);
     await expect(graph.getByRole("table").getByRole("cell"))
-      .toHaveText(trace.afterMaintenance.days.map(day => domValue(day.count)));
+      .toHaveText(trace.afterCertification.days.map(day => domValue(day.count)));
+    if (trace.afterCertification.total === null) throw new Error("Certified stock is missing");
+    const total = new Intl.NumberFormat("fr-FR").format(trace.afterCertification.total);
+    const updatedStock = page.getByTestId("dashboard-kpis").getByRole("link", { name: total + " Contacts Actuellement" });
+    await expect(updatedStock).toBeVisible();
     const rendered = performance.timeOrigin + performance.now();
+    if (scenario === "deux-lots") {
+      const pending = trace.afterPendingBatch;
+      if (!pending) throw new Error("Missing snapshot between projection batches");
+      expect(pending.total).toBeNull();
+      expect(pending.totalStatus).toBe("updating");
+      const pendingChart = await openRecordedContacts(page, pending);
+      await expect(updatedStock).toHaveCount(0);
+      await expect(page.getByTestId("dashboard-kpis").getByRole("link", { name: /Mise à jour en cours Contacts/ })).toBeVisible();
+      await expect(pendingChart.getByRole("cell")).toHaveText(pending.days.map(day => domValue(day.count)));
+    }
     const before = trace.before.days.at(-1);
-    const after = trace.afterMaintenance.days.at(-1);
+    const after = trace.afterCertification.days.at(-1);
     expect(after?.date).toBe(before?.date);
-    if (scenario === "jour-courant") expect(trace.afterMaintenance.days).toEqual(trace.before.days);
-    else if (before?.count != null && after?.count != null) expect(after.count).toBe(before.count + 1);
+    if (scenario === "jour-courant") expect(trace.afterCertification.days).toEqual(trace.before.days);
+    else if (scenario === "jour-clos" && before?.count != null && after?.count != null) expect(after.count).toBe(before.count + 1);
     report.push({
       scenario, simulatedMaintenanceWaitMs: trace.simulatedMaintenanceWaitMs,
+      certifiedTotal: trace.afterCertification.total, pendingStockObserved: trace.afterPendingBatch?.totalStatus === "updating",
       collectionToWakeMs: Math.round(trace.wakeFinished - trace.committed),
       collectionToCertificateMs: Math.round(trace.certificateRead - trace.committed),
       certificateToDomMs: Math.round(rendered - trace.certificateRead),
