@@ -81,18 +81,22 @@ begin
       case when not p_include_loyalty then 'absent'
         when loyalty_allowed and e.loyalty in ('complete','partial') then e.loyalty else 'unavailable' end as loyalty,
       e.verified_at,
-      e.first_seen_from, e.first_seen_until
+      e.first_seen_from, e.first_seen_until,
+      coalesce(e.stock_pending, false) and (not p_include_loyalty or loyalty_allowed) as stock_pending
     from (select 1) base left join lateral (
-      select * from crm_source_recovery.contacts_home_evidence_r10(
+      select h.game, h.manual, h.loyalty, h.verified_at, h.first_seen_from, h.first_seen_until, false as stock_pending
+      from crm_source_recovery.contacts_home_evidence_r10(
         p_workspace,p_location,p_scope,case when loyalty_allowed then p_loyalty_scope end,
         proof.generation,proof.revision,proof.receipt
-      ) where not current_sources
+      ) h where not current_sources
       union all
-      select c.game, c.manual, c.loyalty, c.verified_at, c.first_seen_from, c.first_seen_until
+      select c.game, c.manual, c.loyalty, c.verified_at, c.first_seen_from, c.first_seen_until,
+        (to_jsonb(c)->'stock_pending') = 'true'::jsonb
       from crm_source_recovery.contacts_home_current_evidence_r10(
         p_workspace,p_location,p_scope,case when loyalty_allowed then p_loyalty_scope end
       ) c where current_sources
-    ) e on isfinite(e.verified_at) and e.verified_at <= statement_timestamp()
+    ) e on (isfinite(e.verified_at) and e.verified_at <= statement_timestamp())
+      or (e.stock_pending and e.verified_at is null)
   ), calendar as (
     select (statement_timestamp() at time zone zone)::date - n as day from generate_series(1,30) n
   ), days as materialized (
@@ -107,7 +111,7 @@ begin
   ), bounds as (
     select min(start_at) as start_at, max(end_at) as end_at from covered_days
   ), availability as materialized (
-    select *, verified_at is not null and game = 'complete' and manual = 'complete'
+    select *, not stock_pending and verified_at is not null and game = 'complete' and manual = 'complete'
       and loyalty in ('absent','complete') as total_ready from evidence
   ), cards as materialized (
     select c.contact_id, c.card_only, c.card_created_at from availability a
@@ -148,6 +152,7 @@ begin
     'total', case when a.total_ready then
       (select count(*) from public.contacts_projection_groups_1091 g where g.workspace_id = p_workspace and g.location_id = p_location)
       + (select count(*) from cards where card_only) end,
+    'totalStatus', case when a.stock_pending then 'updating' end,
     'sources', jsonb_build_object('game', a.game, 'manual', a.manual, 'loyalty', a.loyalty),
     'verifiedAt', a.verified_at, 'timeZone', zone, 'days', s.points
   ) into indicators from availability a cross join series s;

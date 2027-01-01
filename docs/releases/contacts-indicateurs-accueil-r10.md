@@ -8,6 +8,7 @@
 | --- | --- |
 | `state` | `complete` si le total et les 30 jours sont connus, `partial` si la couverture est partielle, `unavailable` si la lecture est impossible ou si aucune preuve ne permet d’afficher un résultat, `absent` si Contacts est hors périmètre pour l’établissement. |
 | `total` | Nombre de groupes actuellement visibles si les sources applicables sont toutes couvertes. `null` sinon. Un total de zéro confirme que le périmètre couvert est vide. |
+| `totalStatus` | Présent avec `updating` uniquement si la preuve du périmètre signale un changement ordinaire en cours de traitement. `total` vaut alors `null`. Une indisponibilité sans preuve de traitement n’inclut pas ce champ. |
 | `sources` | État de couverture pour `game`, `manual` et `loyalty`. `loyalty: absent` indique que la source est hors périmètre selon les réglages Contacts et Fidélité. `unavailable` couvre aussi les droits Fidélité insuffisants. Pour attester `manual: complete`, la preuve doit aussi confirmer qu’aucune autre provenance CRM admissible et non prise en charge ne manque au total. |
 | `verifiedAt` | Horodatage réel du point de contrôle vérifié. `null` si aucun point vérifié ne peut être publié. |
 | `timeZone` | Fuseau IANA de l’établissement. `null` lorsque la lecture n’a pu le résoudre. |
@@ -24,6 +25,10 @@ La requête lit les groupes et leurs dates dans la projection B1/B2 existante. E
 Le contrat de C est suivi dans [#1170](https://github.com/Znybnl/growth/pull/1170). Le point d’intégration privé `crm_source_recovery.contacts_home_evidence_r10` doit attester dans le même instantané le périmètre et la génération du bail, l’initialisation, la réconciliation et l’absence de mutation pertinente non appliquée. Les bornes `first_seen_from` et `first_seen_until` certifient les premières entrées sur l’intervalle. La preuve doit aussi garantir qu’une source admissible antérieure manquante ne déplacerait aucun des groupes comptés. Un marqueur d’initialisation et une date d’écriture de file ne suffisent pas.
 
 Pour les sources courantes, [#1180](https://github.com/Znybnl/growth/pull/1180) fournit `crm_source_recovery.contacts_home_current_evidence_r10`. Le lecteur R10 appelle cette fonction privée dans le même instantané que les compteurs. Il transmet le scope Fidélité après validation du droit. La preuve courante permet de calculer le total lorsque toutes les sources applicables sont couvertes et la série pour les jours civils entièrement inclus dans les bornes certifiées. Le certificat de stock seul laisse les jours inconnus et l’état global `partial`. Une file en attente ou un certificat invalidé ferme les chiffres. La lecture ne renouvelle jamais le certificat.
+
+Le booléen facultatif `stock_pending` de la preuve courante permet de signaler la mise à jour du total. Le producteur doit distinguer un changement ordinaire attesté d’une restriction, d’un effacement, d’une restauration ou d’une absence de preuve. Les jours restent chiffrables pendant une mise à jour uniquement si leurs bornes sont toujours attestées dans le même instantané. Le lecteur accepte aussi l’ancienne preuve à six champs, qui ne signale jamais cet état transitoire.
+
+Sur `totalStatus: updating`, l’accueil peut effectuer au plus deux lectures isolées des indicateurs Contacts, vers une et trois secondes. Chaque lecture repasse par l’authentification et par les droits du site affiché. Arrêter si le marchand quitte l’accueil, change de périmètre ou si le serveur ne signale plus de mise à jour. Une lecture indisponible ne déclenche pas de relance et les panneaux voisins conservent leur rythme de chargement.
 
 ## Vérification et retour arrière
 

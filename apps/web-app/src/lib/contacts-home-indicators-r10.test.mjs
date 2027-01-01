@@ -27,16 +27,16 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
         add column pilot_location text, add column pilot_current_sources boolean not null default false;
       create table public.r10_synthetic_current_certificate (
         workspace_id text, location_id text, scope_id uuid, verified_at timestamptz,
-        first_seen_from timestamptz, first_seen_until timestamptz
+        first_seen_from timestamptz, first_seen_until timestamptz, stock_pending boolean not null default false
       );
       create function crm_source_recovery.contacts_home_current_evidence_r10(
         p_workspace text,p_location text,p_scope uuid,p_loyalty_scope uuid
       ) returns table(game text,manual text,loyalty text,verified_at timestamptz,
-        first_seen_from timestamptz,first_seen_until timestamptz)
+        first_seen_from timestamptz,first_seen_until timestamptz,stock_pending boolean)
       language sql stable set search_path = pg_catalog as $$
         select 'complete'::text,'complete'::text,
           case when p_loyalty_scope=p_scope then 'complete' else 'absent' end,
-          c.verified_at,c.first_seen_from,c.first_seen_until
+          c.verified_at,c.first_seen_from,c.first_seen_until,c.stock_pending
         from public.r10_synthetic_current_certificate c
         where (c.workspace_id,c.location_id,c.scope_id)=(p_workspace,p_location,p_scope)
       $$;
@@ -187,6 +187,7 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     const withoutCertificate = await read({ proof: null });
     assert.equal(withoutCertificate.state, 'unavailable');
     assert.equal(withoutCertificate.total, null);
+    assert.equal(withoutCertificate.totalStatus, null);
     const verifiedAt = new Date(Date.now() - 10_000).toISOString();
     await db.query(`insert into public.r10_synthetic_current_certificate
       (workspace_id,location_id,scope_id,verified_at) values ('wa','site-a',$1,$2)`, [scope, verifiedAt]);
@@ -194,6 +195,7 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     const current = await read({ proof: null });
     assert.equal(current.state, 'partial');
     assert.equal(current.total, paris.total);
+    assert.equal(current.totalStatus, null);
     assert.equal(new Date(current.verifiedAt).toISOString(), verifiedAt);
     assert.equal(current.days.length, 30);
     assert.ok(current.days.every(day => day.count === null));
@@ -217,6 +219,24 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(dayCount(partiallyCertifiedCurrent, torontoDate), null);
     assert.equal(dayCount(partiallyCertifiedCurrent, localDate(times.card, toronto.timeZone)), 1);
     assert.ok(partiallyCertifiedCurrent.days.some(day => day.count === 0));
+    await db.exec(`update public.r10_synthetic_current_certificate set stock_pending = true`);
+    const updatingStock = await read({ proof: null });
+    assert.equal(updatingStock.state, 'partial');
+    assert.equal(updatingStock.total, null);
+    assert.equal(updatingStock.totalStatus, 'updating');
+    assert.deepEqual(updatingStock.days, partiallyCertifiedCurrent.days);
+    assert.equal(dayCount(updatingStock, torontoDate), null);
+    assert.ok(updatingStock.days.some(day => day.count === 0));
+    assert.equal((await read({ proof: null, loyaltyScope: null })).totalStatus, null);
+    await db.exec("update merchant_workspace_memberships set status = 'suspended' where id = 'ma'");
+    assert.equal(await read({ proof: null }), null);
+    await db.exec("update merchant_workspace_memberships set status = 'active' where id = 'ma'");
+    await db.exec('update public.r10_synthetic_current_certificate set verified_at = null');
+    const updatingWithoutDays = await read({ proof: null });
+    assert.equal(updatingWithoutDays.totalStatus, 'updating');
+    assert.equal(updatingWithoutDays.verifiedAt, null);
+    assert.ok(updatingWithoutDays.days.every(day => day.count === null));
+    await db.query(`update public.r10_synthetic_current_certificate set stock_pending = false, verified_at = $1`, [verifiedAt]);
     await db.exec(`update public.r10_synthetic_current_certificate set first_seen_until = verified_at + interval '1 second'`);
     assert.ok((await read({ proof: null })).days.every(day => day.count === null));
     await db.exec('update public.r10_synthetic_current_certificate set verified_at = null');
@@ -229,6 +249,7 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     const currentEmpty = await read({ ...emptyArgs, proof: null });
     assert.equal(currentEmpty.state, 'partial');
     assert.equal(currentEmpty.total, 0);
+    assert.equal(currentEmpty.totalStatus, null);
     assert.ok(currentEmpty.days.length === 30 && currentEmpty.days.every(day => day.count === null));
     await db.exec(`update public.r10_synthetic_current_certificate
       set first_seen_from = verified_at - interval '33 days', first_seen_until = verified_at where location_id = 'site-empty'`);
@@ -296,6 +317,7 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   const result = await read();
   assert.equal(result.state, 'complete');
   assert.equal(result.total, 0);
+  assert.ok(!('totalStatus' in result));
   assert.equal(calls[0].name, 'contacts_home_indicators_r10');
   assert.equal(calls[0].args.p_location, 'site-a');
   assert.ok(!JSON.stringify(result).includes('sensitive'));
@@ -311,6 +333,20 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   const current = await read();
   assert.equal(current.state, 'partial');
   assert.equal(calls.at(-1).args.p_proof, null);
-  state.error = true;
+  data.totalStatus = 'updating';
+  const updating = await read();
+  assert.equal(updating.totalStatus, 'updating');
+  assert.equal(updating.total, null);
+  assert.equal(updating.days[0].count, null);
+  assert.equal(updating.days[1].count, 0);
+  data.total = 0;
   assert.equal((await read()).state, 'unavailable');
+  data.total = null;
+  state.allowed = false;
+  assert.ok(!('totalStatus' in (await read())));
+  state.allowed = true;
+  state.error = true;
+  const error = await read();
+  assert.equal(error.state, 'unavailable');
+  assert.ok(!('totalStatus' in error));
 });

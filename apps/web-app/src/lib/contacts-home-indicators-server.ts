@@ -13,6 +13,7 @@ type Coverage = "complete" | "partial" | "unavailable" | "absent";
 export type ContactsHomeIndicators = {
   state: Coverage;
   total: number | null;
+  totalStatus?: "updating";
   sources: { game: Coverage; manual: Coverage; loyalty: Coverage };
   verifiedAt: string | null;
   timeZone: string | null;
@@ -34,14 +35,15 @@ function parse(value: Partial<ContactsHomeIndicators> | null): ContactsHomeIndic
       !Array.isArray(value.days) || value.days.length !== 30 ||
       !value.days.every(day => day && /^\d{4}-\d{2}-\d{2}$/.test(day.date) && count(day.count))) return null;
 
-  const { state, total, verifiedAt, timeZone } = value;
+  const { state, total, totalStatus, verifiedAt, timeZone } = value;
   const { game, manual, loyalty } = value.sources;
+  if (totalStatus != null && (totalStatus !== "updating" || total !== null || state === "absent")) return null;
   if (total !== null && (game !== "complete" || manual !== "complete" || !["complete", "absent"].includes(loyalty))) return null;
   if (state === "complete" && (total === null || value.days.some(day => day.count === null))) return null;
   const hasNumbers = total !== null || value.days.some(day => day.count !== null);
   if (hasNumbers && (state === "absent" || state === "unavailable" || typeof verifiedAt !== "string" || !Number.isFinite(Date.parse(verifiedAt)))) return null;
   if (verifiedAt !== null && (typeof verifiedAt !== "string" || !Number.isFinite(Date.parse(verifiedAt)))) return null;
-  return { state, total, verifiedAt, timeZone, sources: { game, manual, loyalty },
+  return { state, total, ...(totalStatus === "updating" && { totalStatus }), verifiedAt, timeZone, sources: { game, manual, loyalty },
     days: value.days.map(({ date, count }) => ({ date, count })) };
 }
 
