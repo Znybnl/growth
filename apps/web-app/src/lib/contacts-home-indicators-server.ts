@@ -20,6 +20,9 @@ export type ContactsHomeIndicators = {
   days: Array<{ date: string; count: number | null }>;
 };
 
+export type ContactsHomeStock = Pick<ContactsHomeIndicators, "state" | "total" | "totalStatus">;
+export type ContactsHomeStockRefresh = () => Promise<ContactsHomeStock | null>;
+
 const coverage = new Set(["complete", "partial", "unavailable", "absent"]);
 const count = (value: unknown): value is number | null =>
   value === null || (typeof value === "number" && Number.isSafeInteger(value) && value >= 0);

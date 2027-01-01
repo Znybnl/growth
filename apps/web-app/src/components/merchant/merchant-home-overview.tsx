@@ -1,7 +1,10 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Gamepad2, Gift, PackageCheck, Plus, ScanLine, Users } from "lucide-react";
+import { Gamepad2, Gift, PackageCheck, Plus, ScanLine, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui/workspace";
+import { Indicator } from "./merchant-home-indicator";
+import { MerchantHomeContactsStock } from "./merchant-home-contacts-stock";
+import type { ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
 import styles from "./merchant-home-overview.module.css";
 import type { ContactsHomeIndicators } from "@/lib/contacts-home-indicators-server";
 import type { LoyaltyHomeIndicators } from "@/lib/loyalty-home-indicators-server";
@@ -33,20 +36,12 @@ function Group({ title, icon, compact, children }: { title: string; icon: ReactN
   </section>;
 }
 
-function Indicator({ label, value, note, href }: { label: string; value: string; note: string; href: string }) {
-  return <Link href={href} prefetch={false}
-    className="group block min-w-0 rounded px-1 py-1 text-carbon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine">
-    <strong className={(value.length > 10 ? "text-base" : "text-[28px]") + " block break-words leading-tight tracking-tight tabular-nums"}>{value}</strong>
-    <span className="mt-0.5 block text-sm font-semibold leading-tight group-hover:underline">
-      {label}{"\u00a0"}<ArrowRight className="inline size-3 text-aubergine" aria-hidden="true" />
-    </span>
-    <span className="mt-1 block text-xs text-ash">{note}</span>
-  </Link>;
-}
-
 const grid = "mt-2 grid grid-cols-2 gap-x-3 gap-y-2";
 
-export function MerchantHomeOverview({ games, contacts, loyalty, canConfigure }: HomeData & { canConfigure: Promise<boolean> }) {
+export function MerchantHomeOverview({ games, contacts, loyalty, canConfigure, refreshContactsStock }: HomeData & {
+  canConfigure: Promise<boolean>;
+  refreshContactsStock?: ContactsHomeStockRefresh;
+}) {
   return <section aria-labelledby="merchant-home-overview">
     <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
       <h2 id="merchant-home-overview" className="okado-section-title">Vue d’ensemble</h2>
@@ -69,20 +64,17 @@ export function MerchantHomeOverview({ games, contacts, loyalty, canConfigure }:
             note={!games ? "Données indisponibles" : games.consumption === null ? "Aucun lot gagné" : "Depuis le lancement"} href="/data" />
         </div>
       </Group>
-      <Suspense fallback={null}><ContactsGroup result={contacts} /></Suspense>
+      <Suspense fallback={null}><ContactsGroup result={contacts} refresh={refreshContactsStock} /></Suspense>
       <Suspense fallback={null}><LoyaltyGroup result={loyalty} canConfigure={canConfigure} /></Suspense>
     </div>
   </section>;
 }
 
-async function ContactsGroup({ result }: { result: HomeData["contacts"] }) {
+async function ContactsGroup({ result, refresh }: { result: HomeData["contacts"]; refresh?: ContactsHomeStockRefresh }) {
   const data = await result;
-  if (!data) return null;
-  const value = data.state === "complete" && data.total !== null ? number.format(data.total)
-    : data.state === "partial" ? "Données partielles" : "Données indisponibles";
+  if (!data || data.state === "absent") return null;
   return <Group compact title="Contacts" icon={<Users className="size-4" aria-hidden="true" />}>
-    <div className="mt-2"><Indicator label="Contacts" value={value}
-      note={data.state === "complete" ? "Actuellement" : "Historique non couvert intégralement"} href="/contacts" /></div>
+    <div className="mt-2"><MerchantHomeContactsStock initial={{ state: data.state, total: data.total, totalStatus: data.totalStatus }} refresh={refresh} /></div>
   </Group>;
 }
 

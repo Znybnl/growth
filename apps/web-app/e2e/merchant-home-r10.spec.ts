@@ -81,8 +81,7 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
       await expect(activity.getByText("Consulter les valeurs par jour")).toHaveCount(0);
 
       await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-stock-certified");
-      await expect(kpis.getByRole("link", { name: /Données partielles Contacts/ })).toHaveAttribute("href", "/contacts");
-      await expect(kpis.getByRole("link", { name: /326 Contacts/ })).toHaveCount(0);
+      await expect(kpis.getByRole("link", { name: /326 Contacts Actuellement/ })).toHaveAttribute("href", "/contacts");
       await activity.getByRole("button", { name: "Contacts", exact: true }).click();
       await expect(activity.getByText("Données indisponibles pour cette période.")).toBeVisible();
       await activity.getByText("Consulter les valeurs par jour").click();
@@ -140,12 +139,46 @@ test("R10 rejoue une invalidation puis une série certifiée sur trente jours", 
   const replayToDomMs = Math.round(performance.now() - started);
   await expect(renewed.getByRole("cell", { name: "Indisponible", exact: true })).toHaveCount(28);
   await expect(renewed.getByRole("row", { name: "22 nov. 0" })).toBeVisible();
-  await expect(page.getByTestId("dashboard-kpis").getByRole("link", { name: /Données partielles Contacts/ })).toBeVisible();
-  await expect(page.getByTestId("dashboard-kpis").getByRole("link", { name: /41 Contacts/ })).toHaveCount(0);
+  await expect(page.getByTestId("dashboard-kpis").getByRole("link", { name: /41 Contacts Actuellement/ })).toBeVisible();
   await mkdir(info.outputDir, { recursive: true });
   const report = info.outputPath("r10-replay-to-dom.json");
   await writeFile(report, JSON.stringify({ replayToDomMs, source: "synthetic reader replay" }));
   await info.attach("r10-replay-to-dom", { path: report, contentType: "application/json" });
+});
+
+test("R10 actualise uniquement le stock Contacts et borne les nouvelles lectures", async ({ page, context, baseURL }, info) => {
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  let reads = 0;
+  page.on("request", request => {
+    if (request.method() === "POST" && request.headers()["next-action"]) reads++;
+  });
+  const kpis = page.getByTestId("dashboard-kpis");
+  const activity = page.getByRole("region", { name: "Activité récente" });
+  await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-updating");
+  await expect(kpis.getByRole("link", { name: /Mise à jour en cours Contacts/ })).toHaveAttribute("href", "/contacts");
+  await expect(kpis.getByRole("link", { name: /326 Contacts/ })).toHaveCount(0);
+  await activity.getByRole("button", { name: "Contacts", exact: true }).click();
+  await activity.getByLabel("Période d’analyse").selectOption("30");
+  await activity.getByText("Consulter les valeurs par jour").click();
+  await expect(activity.getByRole("cell", { name: "0", exact: true }).first()).toBeVisible();
+  await expect(activity.getByRole("cell", { name: "Indisponible", exact: true }).first()).toBeVisible();
+  await expect(kpis.getByRole("link", { name: /0 Contacts Actuellement/ })).toBeVisible();
+  await expect(kpis.getByRole("link", { name: /3 Jeux actifs/ })).toBeVisible();
+  await expect(kpis.getByRole("link", { name: /84 Cartes de fidélité actives/ })).toBeVisible();
+  await expect(activity.getByLabel("Période d’analyse")).toHaveValue("30");
+  expect(reads).toBe(1);
+
+  await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-updating-stalled");
+  await expect(kpis.getByRole("link", { name: /Mise à jour en cours Contacts/ })).toBeVisible();
+  await kpis.screenshot({ path: info.outputPath("accueil-contacts-mise-a-jour.png"), animations: "disabled" });
+  await expect.poll(() => reads).toBe(3);
+  await expect(kpis.getByRole("link", { name: /0 Contacts/ })).toHaveCount(0);
+  await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-unavailable");
+  await expect(kpis.getByRole("link", { name: /Données indisponibles Contacts/ })).toBeVisible();
+  await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-absent");
+  await expect(activity.getByRole("button", { name: "Contacts", exact: true })).toHaveCount(0);
+  await expect(kpis.getByRole("link", { name: /Contacts/ })).toHaveCount(0);
+  expect(reads).toBe(3);
 });
 
 type WorkerTrace = {

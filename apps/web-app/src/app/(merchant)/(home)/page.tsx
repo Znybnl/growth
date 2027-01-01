@@ -2,7 +2,7 @@ import { measureServerStage } from "@/lib/server-performance";
 
 import { MerchantDashboardContent } from "@/components/merchant/merchant-dashboard-content";
 import { getAuthenticatedMerchantRequest, requireAuthenticatedSession } from "@/lib/auth";
-import { readContactsHomeIndicators } from "@/lib/contacts-home-indicators-server";
+import { readContactsHomeIndicators, type ContactsHomeStock } from "@/lib/contacts-home-indicators-server";
 import { readCustomerScopeEvidence } from "@/lib/customer-scope-evidence-server";
 import { getContactsAccess } from "@/lib/customer-scope-server";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
@@ -41,6 +41,16 @@ async function DashboardPageContent({
     const proof = isWorkspaceView ? undefined : readCustomerScopeEvidence(request);
     const contactsAccess = proof ? getContactsAccess(request, proof).then(access => !!access?.contacts_read) : Promise.resolve(false);
     const contactIndicators = contactsAccess.then(allowed => allowed ? readContactsHomeIndicators(request) : null);
+    const locationId = request.session.activeLocationId;
+    const workspaceId = request.session.workspace?.id;
+    async function refreshContactsStock(): Promise<ContactsHomeStock | null> {
+      "use server";
+      if (process.env.OKADO_MERCHANT_HOME_R10_ENABLED !== "true" || !workspaceId || !locationId) return null;
+      const fresh = await getAuthenticatedMerchantRequest();
+      if (!fresh || fresh.session.activeLocationId !== locationId || fresh.session.workspace?.id !== workspaceId) return null;
+      const { state, total, totalStatus } = await readContactsHomeIndicators(fresh);
+      return { state, total, totalStatus };
+    }
     const statistics = isWorkspaceView ? Promise.resolve(null) : resolveLoyaltyContext("statistics_aggregate_read", request, proof);
     const loyalty = statistics.then(context => context ? readLoyaltyHomeIndicators(context) : null);
     const canConfigure = isWorkspaceView ? Promise.resolve(false) : resolveLoyaltyContext("loyalty_configure", request, proof).then(Boolean);
@@ -63,7 +73,8 @@ async function DashboardPageContent({
     const points = dashboard?.activityPoints.map(point => ({ date: point.label, values: [point.scans, point.participations] })) ?? null;
     const home = {
       header: <MerchantHomeHeader contacts={contactsAccess} checkout={checkout} canCreate={canCreate} canRedeem={canRedeem} workspaceView={isWorkspaceView} />,
-      overview: <MerchantHomeOverview games={games} contacts={contactIndicators} loyalty={loyalty} canConfigure={canConfigure} />,
+      overview: <MerchantHomeOverview games={games} contacts={contactIndicators} loyalty={loyalty} canConfigure={canConfigure}
+        refreshContactsStock={isWorkspaceView ? undefined : refreshContactsStock} />,
       activity: <MerchantHomeActivity games={points} contacts={contactIndicators} loyalty={loyalty} />,
       canWrite: canCreate,
     };

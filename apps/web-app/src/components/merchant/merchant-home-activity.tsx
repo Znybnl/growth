@@ -60,8 +60,9 @@ export function MerchantHomeActivity({ games, contacts, loyalty }: ChartProps) {
   </section>;
 }
 
-function WhenAvailable<T>({ result, children }: { result: Promise<T | null>; children: React.ReactNode }) {
-  return use(result) ? children : null;
+function WhenAvailable<T extends { state: string }>({ result, children }: { result: Promise<T | null>; children: React.ReactNode }) {
+  const data = use(result);
+  return data && data.state !== "absent" ? children : null;
 }
 
 function ActivityContent({ kind, period, games, contacts, loyalty }: ChartProps & { kind: Kind; period: number }) {
