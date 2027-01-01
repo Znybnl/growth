@@ -89,7 +89,7 @@ test('premier ajout standard : confirmation préremplie, identité liée et écr
   assert.doesNotMatch(renderToStaticMarkup(await page({searchParams:Promise.resolve({})})),/name="controller"/);
   const route=load('../app/(merchant)/contacts/create/route.ts',deps,{});
   function submit(fields, origin='https://app.example.test') {
-    const body = new URLSearchParams({email:'contact@example.test',requestId,controller:'Société Démo',...fields});
+    const body = new URLSearchParams({email:'contact@example.test',requestId,controller:'Société Démo',firstName:'Ada',lastName:'Démo',...fields});
     return route.POST(new Request('https://app.example.test/contacts/create',{
       method:'POST',body,headers:{origin,'content-length':String(body.toString().length)},
     }));
@@ -103,7 +103,7 @@ test('premier ajout standard : confirmation préremplie, identité liée et écr
   assert.equal(calls[0].args.p_controller,null);
   assert.match((await submit({confirmed:'yes'})).headers.get('location'),/contacts\/fiche-opaque\?saved=1$/);
   assert.deepEqual({...calls[1].args},{p_user:'user-a',p_workspace:'wa',p_location:'site-a',p_request:requestId,
-    p_email:'contact@example.test',p_controller:'Société Démo'});
+    p_email:'contact@example.test',p_controller:'Société Démo',p_first_name:'Ada',p_last_name:'Démo'});
 });
 
 test('export CRM : origine Fidélité non révélée avant preuve de droits',async()=>{

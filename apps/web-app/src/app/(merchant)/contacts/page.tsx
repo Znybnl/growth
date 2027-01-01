@@ -16,7 +16,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
   return measureServerStage("page.contacts", async () => {
     const [viewer, raw] = await Promise.all([getAuthenticatedMerchantRequest(), searchParams]);
     const locationId = viewer?.session.activeLocationId;
-    const rollout = isContactsRollout();
+    const rollout = isContactsRollout(locationId);
     if (!viewer || !contactsSiteEnabled(locationId) || raw.q !== undefined ||
         (rollout && !["owner", "admin", "manager"].includes(viewer.session.user.role ?? ""))) notFound();
     const params = new URLSearchParams();
@@ -38,7 +38,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
     }
     if (!list && rollout) return <ContactsLiveList key={readKey} initial={null} query={query} />;
     if (!list) notFound();
-    if (!rollout && !isContactsPilot() && process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true" && locationId) {
+    if (!rollout && !isContactsPilot(locationId) && process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true" && locationId) {
       try { after(() => wakeContactsProjection(locationId)); } catch { /* A later request can retry. */ }
     }
     const editorAction = !rollout && process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" ? "/contacts/create" : undefined;

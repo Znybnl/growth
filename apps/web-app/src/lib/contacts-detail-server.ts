@@ -9,7 +9,7 @@ import { readHistoricalContacts, type HistoryQuery } from "@/lib/contacts-histor
 import { measureServerStage } from "@/lib/server-performance";
 
 export async function readContactCard(request: AuthenticatedMerchantRequest, anchor: string, page: number, perPage: number) {
-  const pilot = isContactsPilot();
+  const pilot = isContactsPilot(request.session.activeLocationId);
   const proof = pilot ? readCustomerScopeEvidence(request) : undefined;
   const [rights, loyalty] = await Promise.all([
     pilot ? getContactsAccess(request, proof) : null,
@@ -23,7 +23,7 @@ export async function readContactCard(request: AuthenticatedMerchantRequest, anc
 }
 
 export function readContactDetail(request: AuthenticatedMerchantRequest, query: HistoryQuery) {
-  const proof = isContactsPilot() ? readCustomerScopeEvidence(request) : undefined;
+  const proof = isContactsPilot(request.session.activeLocationId) ? readCustomerScopeEvidence(request) : undefined;
   return readHistoricalContacts(query, { measure: measureServerStage, verified: {
     request, proof, pilotRead: proof ? getContactsAccess(request, proof).then(access => access?.contacts_read ?? null) : null,
   } });

@@ -25,11 +25,11 @@ export default async function MerchantLayout({
   const [loyalty, loyaltyStatistics, contactsAccess] = await Promise.all([
     resolveLoyaltyContext("loyalty_configure", request ?? undefined),
     resolveLoyaltyContext("statistics_aggregate_read", request ?? undefined),
-    contactsAvailable && isContactsPilot() && request ? getContactsAccess(request) : null,
+    contactsAvailable && isContactsPilot(session.activeLocationId) && request ? getContactsAccess(request) : null,
   ]);
 
-  const contactsVisible = contactsAvailable && (!isContactsPilot() || Boolean(contactsAccess?.contacts_read)) &&
-    (!isContactsRollout() || ["owner", "admin", "manager"].includes(session.user.role ?? ""));
+  const contactsVisible = contactsAvailable && (!isContactsPilot(session.activeLocationId) || Boolean(contactsAccess?.contacts_read)) &&
+    (!isContactsRollout(session.activeLocationId) || ["owner", "admin", "manager"].includes(session.user.role ?? ""));
 
   return (
     <MerchantShell

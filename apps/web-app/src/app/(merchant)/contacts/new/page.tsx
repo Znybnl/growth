@@ -10,8 +10,8 @@ import { isContactsPilot, isContactsRollout } from "@/lib/contacts-pilot-server"
 export const dynamic = "force-dynamic";
 export default async function NewContact({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const request = await getAuthenticatedMerchantRequest();
-  if (isContactsPilot() || !request) notFound();
-  const rollout = isContactsRollout();
+  if (!request || isContactsPilot(request.session.activeLocationId)) notFound();
+  const rollout = isContactsRollout(request.session.activeLocationId);
   const access = await getContactsAccess(request);
   if (!access?.contacts_manage && (!rollout || !await canStartStandardContact(request))) notFound();
   const { error } = await searchParams;
@@ -42,6 +42,14 @@ export default async function NewContact({ searchParams }: { searchParams: Promi
         <label className="block space-y-2 text-sm font-medium">Adresse e-mail
           <input required type="email" name="email" maxLength={320} autoComplete="email" className={field} />
         </label>
+        {rollout && <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block space-y-2 text-sm font-medium">Prénom
+            <input name="firstName" maxLength={80} autoComplete="given-name" className={field} />
+          </label>
+          <label className="block space-y-2 text-sm font-medium">Nom
+            <input name="lastName" maxLength={80} autoComplete="family-name" className={field} />
+          </label>
+        </div>}
         <p className="text-sm text-ash">Cet ajout ne constitue pas un consentement marketing.</p>
         <Button type="submit" variant="primary">Ajouter le contact</Button>
       </form>

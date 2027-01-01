@@ -27,19 +27,19 @@ type ContactsReadOptions = {
 };
 
 export async function readHistoricalContacts(query: HistoryQuery, options: ContactsReadOptions = {}): Promise<HistoryResult | null> {
-  const pilot = isContactsPilot();
   if (typeof query.q !== "string" || query.q.length > 100 || (query.anchor != null && (typeof query.anchor !== "string" || query.anchor.length > 200 || /[\u0000-\u001f\u007f]/u.test(query.anchor))) || !Number.isInteger(query.page) || query.page < 1 || query.page > 99999 || !Number.isInteger(query.perPage) || query.perPage < 1 || query.perPage > (options.forExport ? 1001 : 100)) return null;
   const source=query.source ?? "all", marketing=query.marketing ?? "all", sort=query.sort ?? "recent";
   if (!['all','game','loyalty','import','manual'].includes(source) || !['all','unknown','not_allowed','opposed','allowed','unreachable'].includes(marketing) || !['recent','first','participations','gains','name'].includes(sort)) return null;
   const loyaltyEnabled=process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" &&
     process.env.OKADO_LOYALTY_ENABLED === "true" && process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true";
-  if (!pilot && source === "loyalty" && !loyaltyEnabled) return null;
   const session = options.verified?.request.session ?? await getAuthenticatedSession();
   if (options.forExport) {
     if (!session || !["owner","admin"].includes(session.user.role ?? "")) return null;
     try { assertMerchantBillingAccess(session.merchant,"csv_export"); } catch { return null; }
   }
   const workspaceId = session?.workspace?.id, locationId = session?.activeLocationId, userId = session?.user.id;
+  const pilot = isContactsPilot(locationId);
+  if (!pilot && source === "loyalty" && !loyaltyEnabled) return null;
   if (!workspaceId || !locationId || !userId || !contactsSiteEnabled(locationId)) return null;
   if (pilot && options.forExport) throw new Error("Export Contacts indisponible pendant la recette.");
   const auth = options.verified ? { error: null, data: { user: options.verified.request.user } }
@@ -56,7 +56,7 @@ export async function readHistoricalContacts(query: HistoryQuery, options: Conta
   if (!crmVerified && (linkedId != null || !legacyEmail)) return null;
   if (pilot && !crmVerified) return null;
   const measure: NonNullable<ContactsReadOptions["measure"]> = options.measure ?? ((_stage, work) => work());
-  if (process.env.OKADO_CRM_UI_ENABLED === "rollout") {
+  if (process.env.OKADO_CRM_UI_ENABLED === "rollout" && !pilot) {
     if (options.forExport || source === "import" || source === "loyalty" || (query.event && query.event !== "all")) return null;
     if (process.env.OKADO_CRM_RECOVERY_READER) return null;
     const { data, error } = await measure("contacts.rpc", async () => getSupabaseAdmin().rpc("contacts_rollout_history_1182", {
@@ -91,7 +91,7 @@ export async function readHistoricalContacts(query: HistoryQuery, options: Conta
   let pilotHistory = false;
   const queryDatabase = pilotScope
     ? async (_name: ContactsRecoveryRpcName, values: Record<string, unknown>) => {
-      if (isContactsHistoryPilot() && source !== "import") {
+      if (isContactsHistoryPilot(locationId) && source !== "import") {
         const history = await readContactsPilotHistory(query.anchor ? "detail" : "loyalty_projection", pilotScope.scopeId, values);
         if (history) {
           pilotHistory = true;

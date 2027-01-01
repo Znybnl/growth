@@ -277,14 +277,19 @@ $$;
 -- An authorized first save may create its own monosite scope. Never reassign
 -- an existing scope or change a verified controller through this entry point.
 create function public.contacts_rollout_create_1182(
-  p_user text,p_workspace text,p_location text,p_request uuid,p_email text,p_controller text
+  p_user text,p_workspace text,p_location text,p_request uuid,p_email text,p_controller text,p_first_name text,p_last_name text
 ) returns jsonb language plpgsql volatile security definer set search_path=pg_catalog as $$
 declare
   site record;
   scope_id uuid;
+  created_scope boolean:=false;
+  result jsonb;
 begin
   if p_request is null or p_email is null or length(p_email)>320 or p_email<>btrim(p_email)
     or p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+  then return jsonb_build_object('code','invalid'); end if;
+  if length(btrim(p_first_name))>80 or p_first_name ~ '[[:cntrl:]]'
+    or length(btrim(p_last_name))>80 or p_last_name ~ '[[:cntrl:]]'
   then return jsonb_build_object('code','invalid'); end if;
   perform 1 from crm_source_recovery.checkpoint where singleton and not armed and suspended for share;
   if not found then return null; end if;
@@ -318,17 +323,22 @@ begin
       returning id into scope_id;
     insert into public.customer_scope_locations(workspace_id,scope_id,location_id,valid_from)
       values(p_workspace,scope_id,p_location,now());
+    created_scope:=true;
   end if;
-  return public.contacts_manual_save_b2(
-    p_user,p_workspace,p_location,scope_id,p_request,null,null,null,p_email,null,null,false);
+  result:=public.contacts_manual_save_b2(
+    p_user,p_workspace,p_location,scope_id,p_request,null,null,null,p_email,p_first_name,p_last_name,false);
+  if created_scope and result->>'code' is distinct from 'saved' then
+    raise exception 'Le premier contact n’a pas été enregistré.';
+  end if;
+  return result;
 end
 $$;
 
 revoke all on function crm_source_recovery.track_contacts_assignment_1182(),
   crm_source_recovery.contacts_standard_history_1182(text,text,text,text,integer,integer,boolean,text,text,text,text),
   public.contacts_rollout_history_1182(text,text,text,jsonb),
-  public.contacts_rollout_create_1182(text,text,text,uuid,text,text)
+  public.contacts_rollout_create_1182(text,text,text,uuid,text,text,text,text)
   from public,anon,authenticated,service_role;
 grant execute on function public.contacts_rollout_history_1182(text,text,text,jsonb),
-  public.contacts_rollout_create_1182(text,text,text,uuid,text,text) to service_role;
+  public.contacts_rollout_create_1182(text,text,text,uuid,text,text,text,text) to service_role;
 commit;

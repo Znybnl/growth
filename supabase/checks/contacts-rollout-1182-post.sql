@@ -1,6 +1,6 @@
 with entrypoints(signature) as (values
   ('public.contacts_rollout_history_1182(text,text,text,jsonb)'::regprocedure),
-  ('public.contacts_rollout_create_1182(text,text,text,uuid,text,text)'::regprocedure)
+  ('public.contacts_rollout_create_1182(text,text,text,uuid,text,text,text,text)'::regprocedure)
 )
 select
   exists(select 1 from crm_source_recovery.checkpoint where singleton and not armed and suspended)

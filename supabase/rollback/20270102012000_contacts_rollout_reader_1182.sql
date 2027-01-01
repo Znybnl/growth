@@ -8,7 +8,7 @@ begin
   then raise exception 'Des bornes de rattachement doivent être conservées. Gardez la migration et suspendez le mode général.';
   end if;
 end $$;
-drop function public.contacts_rollout_create_1182(text,text,text,uuid,text,text);
+drop function public.contacts_rollout_create_1182(text,text,text,uuid,text,text,text,text);
 drop function public.contacts_rollout_history_1182(text,text,text,jsonb);
 drop function crm_source_recovery.contacts_standard_history_1182(text,text,text,text,integer,integer,boolean,text,text,text,text);
 drop trigger contacts_assignment_1182 on public.campaigns;

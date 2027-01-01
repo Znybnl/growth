@@ -70,7 +70,7 @@ test('standard Contacts reads current sources and provisions a monosite only aft
       [user,site,{p_query:'',p_page:1,p_limit:20,p_crm_verified:crm,p_anchor:anchor,p_source:source,p_marketing:'all',p_sort:'recent'}]
     )).rows[0].data;
     const create=async(controller,user='owner-new',site='new-shop') => (await db.query(
-      "select public.contacts_rollout_create_1182($1,'shared',$2,'10000000-0000-4000-8000-000000000001','person@example.test',$3) as data",
+      "select public.contacts_rollout_create_1182($1,'shared',$2,'10000000-0000-4000-8000-000000000001','person@example.test',$3,'Ada','Démo') as data",
       [user,site,controller]
     )).rows[0].data;
     const before=(await db.query("select public.crm_legacy_history_available_1098('new-shop',false,null) as ok")).rows[0];
@@ -99,6 +99,7 @@ test('standard Contacts reads current sources and provisions a monosite only aft
     assert.deepEqual(await create('Other name'),saved);
     assert.deepEqual((await db.query("select legal_controller_label from public.customer_scopes where workspace_id='shared'")).rows,[{legal_controller_label:'Entreprise fictive'}]);
     assert.deepEqual(new Set((await read()).rows[0].sourceTypes),new Set(['manual','game']));
+    assert.equal((await read()).rows[0].firstName,'Ada Démo');
     assert.equal((await read()).rows[0].marketing,'unknown');
     await db.query("insert into public.crm_consent_events(id,workspace_id,scope_id,contact_id,contact_point_id,purpose,action,occurred_at,recorded_at) select gen_random_uuid(),workspace_id,scope_id,contact_id,id,'marketing_email','opposed',now(),now() from public.crm_contact_points where id=$1",[saved.point]);
     await db.exec("update public.leads set marketing_consent=false where id='first'");

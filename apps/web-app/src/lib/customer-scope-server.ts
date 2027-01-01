@@ -9,7 +9,7 @@ import type { ContactsCapability } from "@/lib/customer-scope-policy";
 
 export async function canStartStandardContact(request: AuthenticatedMerchantRequest) {
   const { session, user } = request;
-  return isContactsRollout() && !process.env.OKADO_CRM_RECOVERY_READER &&
+  return isContactsRollout(session.activeLocationId) && !process.env.OKADO_CRM_RECOVERY_READER &&
     Boolean(session.activeLocationId && session.workspace?.id) &&
     ["owner", "admin"].includes(session.user.role ?? "") &&
     await hasExplicitMerchantIdentity(user,session.user.id);
@@ -33,7 +33,7 @@ export const getContactsAccess = cache(async function (
     if (!access) return null;
     const { context, snapshot } = access;
     if (!session || !scopeMatchesSession(context, session)) return null;
-    if ((isContactsPilot() || isContactsRollout()) && snapshot.scopeLocationIds.some(id => id !== context.locationId)) return null;
+    if ((isContactsPilot(context.locationId) || isContactsRollout(context.locationId)) && snapshot.scopeLocationIds.some(id => id !== context.locationId)) return null;
     const allows = (capability: ReadOrManage) =>
       authorizeCustomerScopeSnapshot({ ...context, capability }, snapshot, true) ? context : null;
     return { contacts_read: allows("contacts_read"), contacts_manage: allows("contacts_manage") };
