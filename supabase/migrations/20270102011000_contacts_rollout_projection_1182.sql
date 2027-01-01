@@ -280,7 +280,8 @@ begin
   more:=not (job.lead_seeded and job.manual_seeded)
     or exists(select 1 from crm_source_recovery.contacts_rollout_pending_1182 q
       where (q.workspace_id,q.location_id)=(p_workspace,p_location));
-  if proof."expiresAt"<=clock_timestamp() then raise exception 'Contacts proof expired'; end if;
+  if proof."expiresAt"<=clock_timestamp() or job.available_at<=clock_timestamp()
+    then raise exception 'Contacts proof or work lease expired'; end if;
   update crm_source_recovery.contacts_rollout_work_1182
     set seed_generation=job.seed_generation,seed_epoch=job.seed_epoch,lead_cursor=job.lead_cursor,manual_cursor=job.manual_cursor,
         lead_seeded=job.lead_seeded,manual_seeded=job.manual_seeded,bootstrapped_at=job.bootstrapped_at
