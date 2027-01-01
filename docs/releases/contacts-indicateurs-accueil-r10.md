@@ -28,3 +28,9 @@ Pour les sources courantes, [#1180](https://github.com/Znybnl/growth/pull/1180) 
 ## Vérification et retour arrière
 
 `npm run test:contacts -w @okado/web-app` inclut les contrôles R10. Les fixtures couvrent les deux modes, les cartes fictives, les fuseaux, les droits et la suspension. Pour une recette intégrée, appliquer les migrations de [#1170](https://github.com/Znybnl/growth/pull/1170), le certificat de [#1180](https://github.com/Znybnl/growth/pull/1180) et la lecture #1172 sur une base synthétique. Le renouvellement par `refresh_contacts_home_checkpoint_r10` s’effectue hors lecture, après réconciliation. Vérifier la fermeture après mutation et en présence d’une file. Le SQL de retour arrière #1172 retire la lecture et ses deux index en conservant la projection et le certificat.
+
+## Qualification du renouvellement
+
+Avant de publier des chiffres réels sur l’accueil, vérifier sur données synthétiques que le circuit de maintenance appelle le producteur avec le rôle serveur et le périmètre monosite autorisé, après réconciliation. Tester une mutation simple, plusieurs écritures dans une même transaction et une reprise après interruption. Le total doit rester masqué tant que le certificat est invalidé ou qu’une file attend. Vérifier que le circuit publie ensuite la borne effectivement vérifiée et mesurer le délai de bout en bout, de la collecte à la lecture HTTP, avec l’objectif de cinq secondes.
+
+Le renouvellement de R10 reste indépendant de la mise en service Contacts #1170.
