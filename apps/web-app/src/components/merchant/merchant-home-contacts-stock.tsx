@@ -10,14 +10,14 @@ const number = new Intl.NumberFormat("fr-FR");
 const delays = [1000, 3000];
 
 export function MerchantHomeContactsStock({ initial, refresh, watch }: { initial: ContactsHomeStock; refresh?: ContactsHomeStockRefresh; watch?: ContactsHomeStockWatch }) {
-  const [snapshot, setSnapshot] = useState<{ initial: ContactsHomeStock; stock: ContactsHomeStock | null; exhausted: boolean }>();
+  const [snapshot, setSnapshot] = useState<{ initial: ContactsHomeStock; stock: ContactsHomeStock | null; exhausted: boolean; confirmedVersion?: string }>();
   const setSeriesVisible = useMerchantHomeContactsVisibility()?.setSeriesVisible;
   const current = snapshot?.initial === initial ? snapshot : null;
   const stock = current ? current.stock : initial;
 
-  const update = useCallback((stock: ContactsHomeStock | null, seriesValid: boolean, exhausted: boolean) => {
+  const update = useCallback((stock: ContactsHomeStock | null, seriesValid: boolean, exhausted: boolean, confirmedVersion?: string) => {
     setSeriesVisible?.(seriesValid);
-    setSnapshot({ initial, stock, exhausted });
+    setSnapshot({ initial, stock, exhausted, confirmedVersion });
   }, [initial, setSeriesVisible]);
   useMerchantHomeContactsLive(watch, initial, update);
 
@@ -71,5 +71,7 @@ export function MerchantHomeContactsStock({ initial, refresh, watch }: { initial
     : stock.state === "partial" ? "Données partielles" : "Données indisponibles";
   const note = stock.total !== null ? "Actuellement"
     : stock.totalStatus !== "updating" && stock.state === "partial" ? "Historique non couvert intégralement" : undefined;
-  return <Indicator label="Contacts" value={value} note={note} href="/contacts" announce />;
+  const indicator = <Indicator label="Contacts" value={value} note={note} href="/contacts" announce />;
+  if (process.env.NODE_ENV !== "development" || !watch) return indicator;
+  return <div data-r10-stock-version={current ? current.confirmedVersion : watch.revision}>{indicator}</div>;
 }

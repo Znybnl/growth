@@ -8,7 +8,7 @@ export type ContactsHomeStockWatch = {
   read: (revision: string) => Promise<ContactsHomeStockCheck>;
 };
 
-type Update = (stock: ContactsHomeStock | null, seriesValid: boolean, exhausted: boolean) => void;
+type Update = (stock: ContactsHomeStock | null, seriesValid: boolean, exhausted: boolean, confirmedVersion?: string) => void;
 
 export const contactsHomeRefreshMs = 3000;
 export const contactsHomeJitterMs = 250;
@@ -65,7 +65,7 @@ export function useMerchantHomeContactsLive(watch: ContactsHomeStockWatch | unde
           else closed = true;
         }
         pending = 0;
-        update(certifiedStock, result.seriesConfirmed, false);
+        update(certifiedStock, result.seriesConfirmed, false, closed ? undefined : revision);
       } catch {
         if (disposed || startedIn !== generation || !visible()) return;
         failures++;

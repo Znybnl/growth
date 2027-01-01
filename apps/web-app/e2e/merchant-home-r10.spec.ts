@@ -361,13 +361,16 @@ test("R10 mesure le stock conditionnel du worker sur un accueil déjà ouvert", 
   const collectedInDom = now();
   const collectionTrace = await (await request.get(origin + "/snapshots")).json() as WorkerTrace;
 
-  // A name edit can renew the certificate with the same count. Measure its acknowledgement, not a visual count change.
-  const editResponse = page.waitForResponse(async response => {
-    if (response.request().method() !== "POST" || !response.request().headers()["next-action"]) return false;
-    return response.ok() && (await response.text()).includes('"kind":"current"');
-  }, { timeout: 12_000 });
-  const [edit] = await Promise.all([request.post(origin + "/edit"), editResponse]);
+  // A name edit can renew the certificate without changing the displayed number.
+  const attestation = kpis.locator("[data-r10-stock-version]");
+  const previous = await attestation.getAttribute("data-r10-stock-version");
+  expect(previous).toBeTruthy();
+  const edit = await request.post(origin + "/edit");
   expect(edit.status()).toBe(204);
+  await expect.poll(async () => {
+    const version = await attestation.getAttribute("data-r10-stock-version", { timeout: 500 }).catch(() => null);
+    return Boolean(version && version !== previous);
+  }).toBe(true);
   await expect(stock(initial.total + 1)).toBeVisible();
   const editAcknowledged = now();
   const editTrace = await (await request.get(origin + "/snapshots")).json() as WorkerTrace;
@@ -383,7 +386,7 @@ test("R10 mesure le stock conditionnel du worker sur un accueil déjà ouvert", 
     const report = info.outputPath("r10-live-worker-to-dom.json");
     await writeFile(report, JSON.stringify({
       collectionToDomMs: Math.round(collectedInDom - collectionTrace.committed),
-      editToConfirmedClientMs: Math.round(editAcknowledged - editTrace.committed),
+      editToConfirmedDomMs: Math.round(editAcknowledged - editTrace.committed),
       revokedToHiddenMs: Math.round(now() - revokedAt),
       documents,
     }, null, 2));
