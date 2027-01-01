@@ -168,11 +168,19 @@ test("R10 actualise uniquement le stock Contacts et borne les nouvelles lectures
   await expect(activity.getByLabel("Période d’analyse")).toHaveValue("30");
   expect(reads).toBe(1);
 
+  const readsBeforeStall = reads;
   await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-updating-stalled");
   await expect(kpis.getByRole("link", { name: /Mise à jour en cours Contacts/ })).toBeVisible();
   await kpis.screenshot({ path: info.outputPath("accueil-contacts-mise-a-jour.png"), animations: "disabled" });
-  await expect.poll(() => reads).toBe(3);
-  await expect(kpis.getByRole("link", { name: /0 Contacts/ })).toHaveCount(0);
+  await activity.getByRole("button", { name: "Contacts", exact: true }).click();
+  await activity.getByText("Consulter les valeurs par jour").click();
+  const days = await activity.getByRole("cell").allTextContents();
+  expect(days).toContain("0");
+  expect(days).toContain("Indisponible");
+  await expect(kpis.getByRole("link", { name: /Temporairement indisponible Contacts/ })).toBeVisible();
+  expect(reads - readsBeforeStall).toBe(2);
+  await expect(kpis.getByRole("link", { name: /Mise à jour en cours Contacts|0 Contacts|326 Contacts/ })).toHaveCount(0);
+  await expect(activity.getByRole("cell")).toHaveText(days);
   await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-unavailable");
   await expect(kpis.getByRole("link", { name: /Données indisponibles Contacts/ })).toBeVisible();
   await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-absent");

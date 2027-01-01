@@ -8,8 +8,9 @@ const number = new Intl.NumberFormat("fr-FR");
 const delays = [1000, 3000];
 
 export function MerchantHomeContactsStock({ initial, refresh }: { initial: ContactsHomeStock; refresh?: ContactsHomeStockRefresh }) {
-  const [snapshot, setSnapshot] = useState<{ initial: ContactsHomeStock; stock: ContactsHomeStock | null }>();
-  const stock = snapshot?.initial === initial ? snapshot.stock : initial;
+  const [snapshot, setSnapshot] = useState<{ initial: ContactsHomeStock; stock: ContactsHomeStock | null; exhausted: boolean }>();
+  const current = snapshot?.initial === initial ? snapshot : null;
+  const stock = current ? current.stock : initial;
 
   useEffect(() => {
     if (initial.totalStatus !== "updating" || !refresh) return;
@@ -18,16 +19,18 @@ export function MerchantHomeContactsStock({ initial, refresh }: { initial: Conta
     let disposed = false;
     let timer: ReturnType<typeof setTimeout>;
     function schedule(attempt: number) {
+      const canRetry = attempt + 1 < delays.length;
       timer = setTimeout(async () => {
         try {
           const next = await readStock();
           if (disposed) return;
-          setSnapshot({ initial, stock: next });
-          if (next?.totalStatus === "updating" && attempt + 1 < delays.length) schedule(attempt + 1);
+          const updating = next?.totalStatus === "updating";
+          setSnapshot({ initial, stock: next, exhausted: updating && !canRetry });
+          if (updating && canRetry) schedule(attempt + 1);
         } catch {
           if (disposed) return;
-          if (attempt + 1 < delays.length) schedule(attempt + 1);
-          else setSnapshot({ initial, stock: { state: "unavailable", total: null } });
+          if (canRetry) schedule(attempt + 1);
+          else setSnapshot({ initial, stock: { state: "unavailable", total: null }, exhausted: true });
         }
       }, Math.max(0, started + delays[attempt] - Date.now()));
     }
@@ -39,7 +42,8 @@ export function MerchantHomeContactsStock({ initial, refresh }: { initial: Conta
   }, [initial, refresh]);
 
   if (!stock || stock.state === "absent") return null;
-  const value = stock.totalStatus === "updating" ? "Mise à jour en cours"
+  const value = current?.exhausted ? "Temporairement indisponible"
+    : stock.totalStatus === "updating" ? "Mise à jour en cours"
     : stock.total !== null ? number.format(stock.total)
     : stock.state === "partial" ? "Données partielles" : "Données indisponibles";
   const note = stock.total !== null ? "Actuellement"
