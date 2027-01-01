@@ -49,6 +49,22 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
       await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=games-unavailable");
       await expect(kpis.getByRole("link", { name: /Jeux actifs Données indisponibles/ })).toBeVisible();
       await expect(kpis.getByRole("link", { name: /84 Cartes de fidélité actives/ })).toBeVisible();
+      await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-unavailable");
+      await expect(kpis.getByRole("link", { name: /Données indisponibles Contacts/ })).toHaveAttribute("href", "/contacts");
+      await expect(kpis.getByRole("link", { name: /3 Jeux actifs/ })).toBeVisible();
+      await expect(kpis.getByRole("link", { name: /84 Cartes de fidélité actives/ })).toBeVisible();
+      const activity = page.getByRole("region", { name: "Activité récente" });
+      await activity.getByRole("button", { name: "Contacts", exact: true }).click();
+      await expect(activity.getByText("Données indisponibles pour cette période.")).toBeVisible();
+      await expect(activity.getByText("Consulter les valeurs par jour")).toHaveCount(0);
+
+      await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-empty");
+      await expect(kpis.getByRole("link", { name: /0 Contacts Actuellement/ })).toHaveAttribute("href", "/contacts");
+      await activity.getByRole("button", { name: "Contacts", exact: true }).click();
+      await activity.getByText("Consulter les valeurs par jour").click();
+      await expect(activity.getByRole("cell", { name: "0", exact: true })).toHaveCount(7);
+      await expect(activity.getByRole("cell", { name: "Indisponible", exact: true })).toHaveCount(0);
+
       await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=read-only");
       await expect(page.locator("main header").first().getByRole("link", { name: "Créer un jeu", exact: true })).toHaveCount(0);
       await expect(page.getByRole("link", { name: "Ouvrir la caisse Fidélité" })).toHaveCount(0);
