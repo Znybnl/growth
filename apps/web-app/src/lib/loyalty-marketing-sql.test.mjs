@@ -50,8 +50,11 @@ test("le registre commun reçoit uniquement un choix vérifié et conserve retra
     const proof = (await db.query("select e.id=c.marketing_act_id as stable,e.occurred_at=c.marketing_occurred_at as date_preserved,e.notice_version,c.scope_id=e.scope_id as same_scope,p.value from crm_consent_events e join loyalty_challenges c on c.id=$1 join crm_contact_points p on p.id=e.contact_point_id", [yes])).rows[0];
     assert.deepEqual(proof,{stable:true,date_preserved:true,notice_version:"loyalty-marketing-email-v1",same_scope:true,value:"avec@example.test"});
     const again = await issue("avec@example.test",false);
-    assert.equal(await consume(again,"e".repeat(64)),true);
+    const uncheckedSession = "e".repeat(64);
+    assert.equal(await consume(again,uncheckedSession),true);
+    assert.equal(await prefs(uncheckedSession),"subscribed");
     assert.equal(await prefs(token),"subscribed");
+    assert.equal(await count(),1);
     assert.equal(await prefs(token,true),"not_subscribed");
     assert.equal(await prefs(token,true),"not_subscribed");
     assert.equal(await count(),2);
@@ -61,6 +64,14 @@ test("le registre commun reçoit uniquement un choix vérifié et conserve retra
     assert.equal(await count(),2);
     await db.exec("select record_crm_consent_1033(gen_random_uuid(),workspace_id,scope_id,contact_id,id,'opposed','fixture','fixture',null,clock_timestamp()) from crm_contact_points");
     assert.equal(await prefs(token,true),"opposed");
+    const opposedEventCount = await count();
+    // Simulate the end of the OTP rate-limit window without changing the consent history.
+    await db.query("update loyalty_challenges set created_at=now()-interval '61 minutes' where id=$1", [yes]);
+    const opposedChallenge = await issue("avec@example.test",true);
+    const opposedSession = "1".repeat(64);
+    assert.equal(await consume(opposedChallenge,opposedSession),true);
+    assert.equal(await prefs(opposedSession),"opposed");
+    assert.equal(await count(),opposedEventCount);
     await db.exec("insert into restricted_ids select id from loyalty_identities where email='avec@example.test'");
     assert.equal(await prefs(token,true),null);
     await db.exec("set role authenticated");
