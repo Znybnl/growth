@@ -3,6 +3,10 @@ import { assertNoPageOverflow, captureVisualAt1280 } from "./helpers/visual-1280
 
 test.skip(process.env.OKADO_LOYALTY_E2E !== "true", "Requires an isolated synthetic loyalty server");
 
+async function setDevice(page: Page, userAgent: string) {
+  await page.addInitScript(agent => Object.defineProperty(navigator, "userAgent", { get: () => agent }), userAgent);
+}
+
 async function expectWalletOrder(page: Page) {
   const regions = [
     page.getByRole("heading", { name: "Votre carte de fidélité" }),
@@ -43,6 +47,7 @@ test("@visual-1280 carte et récompense sur ordinateur et mobile", async ({ page
 });
 
 test("@visual-1280 carte cliente avec capacité Wallet synthétique", async ({ page }, info) => {
+  await setDevice(page, "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/605.1.15");
   const badge=`data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="190" height="60"><rect width="190" height="60" rx="8" fill="black"/><text x="12" y="35" fill="white" font-size="14">Badge synthétique</text></svg>').toString("base64")}`;
   await page.route("**/api/loyalty/identity**", route=>route.fulfill({json:{authenticated:true}}));
   await page.route("**/api/loyalty/card**", route=>route.fulfill({json:{reconnect:false,commerce:"Maison des fleurs",appleWalletBadge:badge,appleWalletPrograms:[{id:"00000000-0000-4000-8000-000000000003",name:"Maison des fleurs"}],programs:[{active:true,threshold:10,stamps:4,reward:"Un café offert",conditions:"Sur place",locations:["Maison des fleurs"],rewards:[]}]}}));
@@ -61,6 +66,7 @@ test("@visual-1280 carte cliente avec capacité Wallet synthétique", async ({ p
 });
 
 test("@visual-1280 carte cliente avec Google Wallet et reprise fournisseur", async ({ page }, info) => {
+  await setDevice(page, "Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/145.0 Mobile Safari/537.36");
   const badge=`data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="190" height="60"><rect width="190" height="60" rx="8" fill="black"/><text x="8" y="35" fill="white" font-size="13">Badge Google synthétique</text></svg>').toString("base64")}`;
   const apple=`data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="190" height="60"><rect width="190" height="60" rx="8" fill="black"/><text x="8" y="35" fill="white" font-size="13">Badge Apple synthétique</text></svg>').toString("base64")}`;
   await page.route("**/api/loyalty/identity**", route=>route.fulfill({json:{authenticated:true}}));
@@ -69,7 +75,7 @@ test("@visual-1280 carte cliente avec Google Wallet et reprise fournisseur", asy
   await page.route("**/api/loyalty/google-wallet", route=>{if(route.request().postDataJSON().action==="status") return route.fulfill({json:{status:"unknown"}});requests++;return requests===1?route.fulfill({status:503,json:{error:"Indisponible"}}):route.fulfill({json:{url:"https://pay.google.com/gp/v/save/synthetic"}});});
   await page.route("https://pay.google.com/gp/v/save/**",route=>route.fulfill({status:200,body:"Fournisseur synthétique"}));
   await page.goto("/fidelite/00000000-0000-4000-8000-000000000001"); await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
-  const button=page.getByRole("button",{name:"Ajouter à Google Wallet"}); await expect(button).toBeVisible(); await expect(page.getByRole("button",{name:"Ajouter à Apple Wallet"})).toBeVisible();
+  const button=page.getByRole("button",{name:"Ajouter à Google Wallet"}); await expect(button).toBeVisible(); await expect(page.getByRole("region",{name:"Apple Wallet"})).toHaveCount(0);
   await expectWalletOrder(page);
   await captureVisualAt1280(page,info,"carte-google-wallet");
   await page.setViewportSize({width:390,height:844}); await assertNoPageOverflow(page);
@@ -82,6 +88,7 @@ test("@visual-1280 carte cliente avec Google Wallet et reprise fournisseur", asy
 });
 
 test("@visual-1280 carte Google enregistrée, récupération et affichage non bloquant",async({page},info)=>{
+ await setDevice(page, "Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/145.0 Mobile Safari/537.36");
  const program="00000000-0000-4000-8000-000000000003", objectId=`123.${"a".repeat(64)}`;
  const badge=`data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="190" height="60"><rect width="190" height="60" rx="8" fill="black"/></svg>').toString("base64")}`;
  await page.route("**/api/loyalty/identity**",route=>route.fulfill({json:{authenticated:true}}));
@@ -90,15 +97,21 @@ test("@visual-1280 carte Google enregistrée, récupération et affichage non bl
  await page.route("**/api/loyalty/google-wallet",async route=>{if(route.request().postDataJSON().action!=="status") return route.fulfill({json:{url:"https://pay.google.com/gp/v/save/synthetic"}});if(firstStatus){firstStatus=false;await new Promise<void>(resolve=>{finishStatus=resolve;});}await route.fulfill({json:deleted?{status:"unknown"}:{url:`https://pay.google.com/gp/v/object/${objectId}`}});});
  await page.goto("/fidelite/00000000-0000-4000-8000-000000000001");
  await expect(page.getByText("1 / 3 tampons")).toBeVisible();await expect(page.getByRole("button",{name:"Ajouter à Google Wallet"})).toBeVisible();
- await expect.poll(()=>!!finishStatus).toBe(true);await expect(page.getByRole("link",{name:"Voir dans Google Wallet"})).toHaveCount(0);
- finishStatus?.();const view=page.getByRole("link",{name:"Voir dans Google Wallet"});await expect(view).toHaveAttribute("href",`https://pay.google.com/gp/v/object/${objectId}`);
- await expect(page.getByRole("button",{name:"Ajouter à Apple Wallet"})).toBeVisible();
+ await expect.poll(()=>!!finishStatus).toBe(true);await expect(page.getByRole("link",{name:"Afficher dans Google Wallet"})).toHaveCount(0);
+ finishStatus?.();const view=page.getByRole("link",{name:"Afficher dans Google Wallet"});await expect(view).toHaveAttribute("href",`https://pay.google.com/gp/v/object/${objectId}`);
+ await expect(page.getByRole("region",{name:"Apple Wallet"})).toHaveCount(0);
  await expect(page.getByRole("button",{name:"Ajouter à Google Wallet",exact:true})).toHaveCount(0);
- await expect(page.getByRole("button",{name:"Ajouter à nouveau dans Google Wallet"})).toBeVisible();
- await expect(page.getByText("Carte introuvable ? Vérifiez votre compte Google.")).toBeVisible();
+ const help=page.getByText("Vous ne retrouvez pas votre carte ?",{exact:true});
+ const retry=page.getByRole("button",{name:"Ajouter à nouveau dans Google Wallet"});
+ await expect(help).toBeVisible();
+ await expect(retry).toBeHidden();
  await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
  await expectWalletOrder(page);await captureVisualAt1280(page,info,"carte-google-deja-enregistree");
  await page.setViewportSize({width:390,height:844});await assertNoPageOverflow(page);await expectWalletOrder(page);const mobile=info.outputPath("google-enregistree-mobile.png");await page.screenshot({path:mobile,fullPage:true});await info.attach("google-enregistree-mobile",{path:mobile,contentType:"image/png"});
+ await help.click();
+ await expect(page.getByText(/compte utilisé lors de l’ajout/)).toBeVisible();
+ await expect(retry).toBeVisible();
+ await page.screenshot({path:info.outputPath("google-enregistree-aide-mobile.png"),fullPage:true});
  deleted=true;await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));await expect(view).toHaveCount(0);await expect(page.getByRole("button",{name:"Ajouter à Google Wallet"})).toBeVisible();
 });
 

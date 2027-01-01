@@ -1,12 +1,17 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import Image from "next/image";
 import { LoadingSkeleton } from "@/components/ui/workspace";
 import { selectedGoogleWalletProgram } from "@/lib/google-wallet-selection";
 
 type Card = { reconnect: boolean; commerce?: string; appleWalletBadge?: string; appleWalletPrograms?: { id: string; name: string }[]; googleWalletBadge?: string; googleWalletUnavailable?: boolean; googleWalletPrograms?: { id: string; name: string }[]; programs: { active: boolean; threshold: number; stamps: number; reward: string; conditions: string; locations: string[]; rewards: { terms: { reward?: string; conditions?: string }; awardedAt: string; status?: "used" | "available"; usedAt?: string | null }[] }[] };
 
+const subscribeToDevice = () => () => {};
+const isAppleDevice = () => /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
+const unknownDevice = () => false;
+
 export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: { scope: string; commerceName?: string | null; checkoutEnabled?: boolean }) {
+  const appleDevice = useSyncExternalStore(subscribeToDevice, isAppleDevice, unknownDevice);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [challenge, setChallenge] = useState("");
@@ -196,7 +201,7 @@ export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: {
         {program.rewards.length > 0 && <><h3 className="mt-6 font-bold">Récompenses acquises</h3><ul className="mt-2 space-y-3">{program.rewards.map((reward, i) => <li key={i} className="rounded-xl bg-white p-3 text-sm"><strong>{reward.terms.reward || "Récompense acquise"}</strong>{reward.terms.conditions && <p className="mt-1 whitespace-pre-wrap text-slate-600">{reward.terms.conditions}</p>}<p className="mt-1 text-slate-500">Acquise le {new Date(reward.awardedAt).toLocaleDateString("fr-FR")}</p>{reward.status && <p className="mt-1 font-semibold">{reward.status === "used" ? "Récompense utilisée" : "Récompense disponible"}</p>}</li>)}</ul></>}
         </section>;
       })}
-      {card && !card.reconnect && !!card.appleWalletBadge && !!card.appleWalletPrograms?.length && <section className="mt-6" aria-label="Apple Wallet">
+      {appleDevice && card && !card.reconnect && !!card.appleWalletBadge && !!card.appleWalletPrograms?.length && <section className="mt-6" aria-label="Apple Wallet">
         {card.appleWalletPrograms.length>1 && <label className="mb-3 block text-sm font-semibold">Choisissez votre programme<select className={input} value={appleProgram} onChange={event=>setAppleProgram(event.target.value)}><option value="">Sélectionner</option>{card.appleWalletPrograms.map(program=><option key={program.id} value={program.id}>{program.name}</option>)}</select></label>}
         <button type="button" disabled={appleBusy || (card.appleWalletPrograms.length>1 && !appleProgram)} onClick={()=>void addAppleWallet()} aria-label="Ajouter à Apple Wallet" className="block">
           <Image src={card.appleWalletBadge} alt="" width={190} height={60} unoptimized className="h-auto w-[190px] max-w-full" />
@@ -222,12 +227,15 @@ export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: {
               </select>
             </label>}
             {savedGoogleCard ? <>
-              <a href={savedGoogleCard.url} aria-label="Voir dans Google Wallet" className="mx-auto block w-fit">
+              <a href={savedGoogleCard.url} aria-label="Afficher dans Google Wallet" className="mx-auto block w-fit">
                 <Image src="/google-wallet-voir-fr.svg" alt="" width={199} height={55} unoptimized className="h-auto w-[190px] max-w-full" />
               </a>
-              <p className="mt-2 text-sm leading-5 text-slate-600">Carte introuvable ? Vérifiez votre compte Google.</p>
-              <button type="button" disabled={googleBusy} className="mt-2 text-sm font-semibold text-violet-700 underline"
-                onClick={() => void addGoogleWallet()}>Ajouter à nouveau dans Google Wallet</button>
+              <details className="mt-3 text-sm leading-5 text-slate-700">
+                <summary className="w-fit cursor-pointer py-1 font-medium">Vous ne retrouvez pas votre carte ?</summary>
+                <p className="mt-2">Vérifiez que Google Wallet est ouvert avec le compte utilisé lors de l’ajout.</p>
+                <button type="button" disabled={googleBusy} className="mt-2 text-sm font-semibold text-violet-700 underline"
+                  onClick={() => void addGoogleWallet()}>Ajouter à nouveau dans Google Wallet</button>
+              </details>
             </> : card.googleWalletBadge && <button type="button" disabled={googleBusy || !selectedGoogleProgram}
               onClick={() => void addGoogleWallet()} aria-label="Ajouter à Google Wallet" className="mx-auto block disabled:opacity-50">
               <Image src={card.googleWalletBadge} alt="" width={199} height={55} unoptimized className="h-auto w-[190px] max-w-full" />
