@@ -321,8 +321,8 @@ begin
       and (c.mode='all' or (c.mode='batch' and w.batch_selected))
     where (w.workspace_id,w.location_id)=(target_workspace,p_location)
       and (w.lease_id is null or w.available_at<=statement_timestamp())
-      and exists(select 1 from crm_source_recovery.contacts_rollout_pending_1182 q
-        where (q.workspace_id,q.location_id)=(target_workspace,p_location))
+      and (w.bootstrapped_at is null or exists(select 1 from crm_source_recovery.contacts_rollout_pending_1182 q
+        where (q.workspace_id,q.location_id)=(target_workspace,p_location)))
     for update of w skip locked
   )
   update crm_source_recovery.contacts_rollout_work_1182 w

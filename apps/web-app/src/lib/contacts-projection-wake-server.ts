@@ -56,12 +56,15 @@ export async function recoverContactsProjection():Promise<void> {
       if (!proof || Date.parse(proof.expiresAt) <= Date.now()) return;
       const db = getSupabaseAdmin();
       await db.rpc("contacts_rollout_discover_1182", { p_limit: 100 });
-      const { data, error } = await db.rpc("contacts_rollout_claim_1182", { p_limit: 8 });
-      if (error || !Array.isArray(data)) return;
-      await Promise.allSettled(data.map(job => db.rpc("contacts_rollout_apply_1182", {
-        p_workspace: job.workspace_id, p_location: job.location_id, p_lease: job.lease_id,
-        p_proof: proof, p_limit: 100,
-      })));
+      const deadline = Date.now() + 10_000;
+      for (let batch = 0; batch < 8 && Date.now() < deadline; batch++) {
+        const { data, error } = await db.rpc("contacts_rollout_claim_1182", { p_limit: 8 });
+        if (error || !Array.isArray(data) || data.length === 0) break;
+        await Promise.allSettled(data.map(job => db.rpc("contacts_rollout_apply_1182", {
+          p_workspace: job.workspace_id, p_location: job.location_id, p_lease: job.lease_id,
+          p_proof: proof, p_limit: 100,
+        })));
+      }
       return;
     }
     const rpc = await createContactsRecoveryRpc();
