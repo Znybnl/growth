@@ -232,13 +232,15 @@ const pre = await readCheck('precheck-contacts-commercial-candidate-1091.sql');
 const post = await readCheck('check-contacts-commercial-candidate-1091.sql');
 const checkTable = (label, query) => [label,`not exists(select 1 from (\n${query}\n) checks where ok is distinct from true)`];
 const candidatePre = [...fullCatalogue, ...absence(candidate,migrations), checkTable('Précontrôle du pilote',pre)];
+const candidatePost = [...snapshot([...migrations, ...candidate]), checkTable('Catalogue et état du pilote',post)];
 const candidateDocuments = new Map([
   ['01-precontrole.sql',header+'select controle,ok from (values\n'+checksSql(candidatePre)+
     '\n) checks(controle,ok) order by controle;\n'],
   ['02-installation.sql',header+begin+guard('Le pilote supplémentaire doit être absent',candidatePre)+
-    bundle(candidate,'update')+guard('Le pilote doit rester inactif',[checkTable('Catalogue du pilote',post)])+'commit;\n'],
-  ['03-postcontrole.sql',header+post+';\n'],
-  ['04-retour.sql',header+begin+guard('Retour réservé à un pilote fermé',[checkTable('Pilote fermé',post)])+
+    bundle(candidate,'update')+guard('Le pilote doit rester inactif',candidatePost)+'commit;\n'],
+  ['03-postcontrole.sql',header+'select controle,ok from (values\n'+checksSql(candidatePost)+
+    '\n) checks(controle,ok) order by controle;\n'],
+  ['04-retour.sql',header+begin+guard('Retour réservé à un pilote fermé',candidatePost)+
     bundle([...candidate].reverse(),'rollback')+guard('Retour au catalogue installé',candidatePre)+'commit;\n'],
 ]);
 for (const [directory, bundleFiles] of [[out, documents], [candidateOut, candidateDocuments]]) {

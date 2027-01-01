@@ -242,6 +242,71 @@ begin
   return new;
 end $$;
 
+create or replace function public.contacts_projection_leads_current_1091(p_workspace text, p_location text)
+returns boolean language sql stable set search_path = pg_catalog, public
+set enable_nestloop = off set jit = off set work_mem = '24MB' as $$
+  select crm_source_recovery.contacts_covered(p_workspace) and not exists (
+    select 1 from crm_source_recovery.erasure e
+    cross join lateral (
+      select 1 from public.contacts_projection_sources_1091 s
+      where s.workspace_id = p_workspace and s.location_id = p_location and s.source_kind = 'lead'
+        and crm_source_recovery.source_key(s.source_id, s.source_at) = e.source_token
+      limit 1
+    ) blocked where e.observed
+  ) and not exists (
+    select 1 from public.contacts_projection_sources_1091 s
+    where s.workspace_id = p_workspace and s.location_id = p_location and s.source_kind = 'lead'
+    and not exists (
+      select 1 from public.leads l join public.campaigns c on c.id = l.campaign_id and c.merchant_id = p_location
+      where l.id = s.source_id and l.campaign_id = s.source_parent_id
+        and l.first_name is not distinct from s.first_name and l.email is not distinct from s.email
+        and l.created_at = s.source_at and isfinite(l.created_at) and btrim(l.id) <> ''
+        and not exists (select 1 from public.archived_leads a where a.id = l.id)
+    )
+  )
+$$;
+
+create or replace function public.contacts_projection_refresh_lead_group_1091(p_workspace text,p_location text,p_group text)
+returns void language plpgsql security definer set search_path=pg_catalog,public as $$
+begin
+  delete from public.contacts_projection_groups_1091 where workspace_id=p_workspace and location_id=p_location and group_key=p_group;
+  with visible as materialized (
+    select 'legacy:'||s.source_id as source_id,s.source_at,s.first_name,s.email,l.campaign_id,l.prize_id
+    from public.contacts_projection_sources_1091 s
+    join public.leads l on l.id::text=s.source_id and l.campaign_id::text=s.source_parent_id
+    join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
+    where s.workspace_id=p_workspace and s.location_id=p_location and s.group_key=p_group and s.source_kind='lead'
+      and public.contacts_history_lead_visible_1091(p_workspace,l.id::text) is true
+      and not exists(select 1 from public.archived_leads a where a.id=l.id)
+    union all
+    select 'crm:'||s.source_id as source_id,s.source_at,s.first_name,s.email,null::text as campaign_id,null::text as prize_id
+    from public.contacts_projection_sources_1091 s
+    where s.workspace_id=p_workspace and s.location_id=p_location and s.group_key=p_group and s.source_kind='crm'
+      and s.source_parent_id is not null
+
+  ), play_keys as materialized (
+    select campaign_id,'lead:'||substr(source_id,8) as participation_id from visible
+    union
+    select v.campaign_id,'session:'||(e.metadata->>'sessionId')
+    from visible v join public.campaign_events e on e.campaign_id=v.campaign_id and e.lead_id=substr(v.source_id,8)
+    where e.event_type in ('lead_created','game_played') and nullif(e.metadata->>'sessionId','') is not null
+  ), plays as materialized (
+    select distinct cp.campaign_id,cp.participation_id,cp.created_at from play_keys k
+    join public.campaign_participations cp using(campaign_id,participation_id)
+  )
+  insert into public.contacts_projection_groups_1091(workspace_id,location_id,group_key,email,first_name,
+      first_source_at,last_source_at,source_count,participation_count,prize_count,representative_id,first_participation_at,last_participation_at)
+    select p_workspace,p_location,p_group,
+      (array_agg(email order by source_at desc,source_id desc))[1],
+      (array_agg(btrim(first_name) order by (source_id like 'crm:%') desc,source_at desc,source_id desc) filter(where length(btrim(coalesce(first_name,'')))>0))[1],
+      min(source_at),max(source_at),count(*),(select count(*) from plays),count(*) filter(where prize_id is not null),
+      (array_agg(source_id order by source_at desc,source_id desc))[1],
+      (select min(created_at) from plays),(select max(created_at) from plays)
+    from visible having count(*)>0;
+end $$;
+
+drop function crm_source_recovery.contacts_initial_collection_1091(text,text,jsonb);
+
 drop trigger contacts_projection_pilot_config_1091 on public.contacts_projection_capture_1091;
 drop trigger contacts_projection_pilot_queue_1091 on public.contacts_projection_pending_1091;
 drop trigger contacts_projection_pilot_queue_1091 on public.contacts_projection_crm_pending_1091;

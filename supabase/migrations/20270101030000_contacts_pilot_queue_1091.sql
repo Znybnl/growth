@@ -108,6 +108,90 @@ begin
   return jsonb_build_object('status','progress','seeded',v_seeded+(v_manual->>'seeded')::integer,
     'processed',v_processed+(v_manual->>'processed')::integer);
 end $$;
+create or replace function public.contacts_projection_leads_current_1091(p_workspace text, p_location text)
+returns boolean language sql stable set search_path = pg_catalog, public
+set enable_nestloop = off set jit = off set work_mem = '24MB' as $$
+  select crm_source_recovery.contacts_covered(p_workspace) and not exists (
+    select 1 from crm_source_recovery.erasure e
+    cross join lateral (
+      select 1 from public.contacts_projection_sources_1091 s
+      where s.workspace_id = p_workspace and s.location_id = p_location and s.source_kind = 'lead'
+        and crm_source_recovery.source_key(s.source_id, s.source_at) = e.source_token
+      limit 1
+    ) blocked where e.observed
+  ) and not exists (
+    select 1 from public.contacts_projection_sources_1091 s
+    left join public.leads l on l.id=s.source_id
+    left join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
+    left join public.archived_leads a on a.id=l.id
+    where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind='lead'
+      and (l.id is null or c.id is null or a.id is not null
+        or l.campaign_id is distinct from s.source_parent_id
+        or l.first_name is distinct from s.first_name or l.email is distinct from s.email
+        or l.created_at is distinct from s.source_at or not isfinite(l.created_at) or btrim(l.id)='')
+  )
+$$;
+
+create or replace function public.contacts_projection_refresh_lead_group_1091(p_workspace text,p_location text,p_group text)
+returns void language plpgsql security definer set search_path=pg_catalog,public as $$
+begin
+  delete from public.contacts_projection_groups_1091 where workspace_id=p_workspace and location_id=p_location and group_key=p_group;
+  with visible as materialized (
+    select 'legacy:'||s.source_id as source_id,s.source_at,coalesce(l.pre_game_collected_at,s.source_at) as collected_at,s.first_name,s.email,l.campaign_id,l.prize_id
+    from public.contacts_projection_sources_1091 s
+    join public.leads l on l.id::text=s.source_id and l.campaign_id::text=s.source_parent_id
+    join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
+    where s.workspace_id=p_workspace and s.location_id=p_location and s.group_key=p_group and s.source_kind='lead'
+      and public.contacts_history_lead_visible_1091(p_workspace,l.id::text) is true
+      and not exists(select 1 from public.archived_leads a where a.id=l.id)
+    union all
+    select 'crm:'||s.source_id as source_id,s.source_at,s.source_at,s.first_name,s.email,null::text as campaign_id,null::text as prize_id
+    from public.contacts_projection_sources_1091 s
+    where s.workspace_id=p_workspace and s.location_id=p_location and s.group_key=p_group and s.source_kind='crm'
+      and s.source_parent_id is not null
+
+  ), play_keys as materialized (
+    select campaign_id,'lead:'||substr(source_id,8) as participation_id from visible
+    union
+    select v.campaign_id,'session:'||(e.metadata->>'sessionId')
+    from visible v join public.campaign_events e on e.campaign_id=v.campaign_id and e.lead_id=substr(v.source_id,8)
+    where e.event_type in ('lead_created','game_played') and nullif(e.metadata->>'sessionId','') is not null
+  ), plays as materialized (
+    select distinct cp.campaign_id,cp.participation_id,cp.created_at from play_keys k
+    join public.campaign_participations cp using(campaign_id,participation_id)
+  )
+  insert into public.contacts_projection_groups_1091(workspace_id,location_id,group_key,email,first_name,
+      first_source_at,last_source_at,source_count,participation_count,prize_count,representative_id,first_participation_at,last_participation_at)
+    select p_workspace,p_location,p_group,
+      (array_agg(email order by source_at desc,source_id desc))[1],
+      (array_agg(btrim(first_name) order by (source_id like 'crm:%') desc,source_at desc,source_id desc) filter(where length(btrim(coalesce(first_name,'')))>0))[1],
+      min(collected_at),max(source_at),count(*),(select count(*) from plays),count(*) filter(where prize_id is not null),
+      (array_agg(source_id order by source_at desc,source_id desc))[1],
+      (select min(created_at) from plays),(select max(created_at) from plays)
+    from visible having count(*)>0;
+end $$;
+
+-- Only decorate already authorized direct rows while the dispatcher still
+-- holds the same source permission. Projection lists carry the date in B1/B2.
+create function crm_source_recovery.contacts_initial_collection_1091(p_location text, p_workspace text, p_result jsonb)
+returns jsonb language sql stable set search_path = pg_catalog as $$
+  select jsonb_set(p_result, '{rows}', coalesce(jsonb_agg(
+    case when facts.collected_at < (r.item->>'firstSourceAt')::timestamptz then
+      jsonb_set(r.item, '{firstSourceAt}', to_jsonb(facts.collected_at))
+    else r.item end order by r.position), '[]'::jsonb))
+  from jsonb_array_elements(p_result->'rows') with ordinality r(item, position)
+  left join lateral (
+    select min(l.pre_game_collected_at) as collected_at
+    from public.leads l join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
+    where r.item->'sourceTypes' ? 'game' and l.pre_game_collected_at is not null
+      and (r.item->>'id'='legacy:'||l.id or
+        public.contacts_history_email_1091(l.email)=public.contacts_history_email_1091(r.item->>'email'))
+      and public.contacts_history_lead_visible_1091(p_workspace,l.id)
+      and not exists(select 1 from public.archived_leads a where a.id=l.id)
+  ) facts on true
+$$;
+revoke all on function crm_source_recovery.contacts_initial_collection_1091(text,text,jsonb) from public,anon,authenticated,service_role;
+
 create or replace function public.contacts_with_recovery_1098(p_operation text, p_args jsonb, p_proof jsonb)
 returns jsonb language plpgsql volatile security definer set search_path = pg_catalog as $$
 declare
@@ -186,6 +270,12 @@ begin
       v_result := public.contacts_projection_tick_1091(v_location,a.p_seed_limit,a.p_work_limit);
     else raise exception 'Unknown contacts recovery operation';
   end case;
+
+  if p_operation in ('history','detail') and v_result->'authorized'='true'::jsonb
+    and v_result->'historicalIncomplete'='false'::jsonb
+  then
+    v_result:=crm_source_recovery.contacts_initial_collection_1091(v_location,v_workspace,v_result);
+  end if;
 
   perform set_config('okado.contacts_recovery_1098', '', true);
   perform set_config('okado.contacts_workspace_1098', '', true);

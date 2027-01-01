@@ -234,7 +234,7 @@ try {
   // The simplified B2 fixture omits the pre-candidate archive status constraint.
   await exec("update public.archived_leads set status='lost' where status is null; alter table public.archived_leads alter column status set not null");
   const drawSchema=await script('supabase/migrations/20260619_public_draw_sessions.sql');
-  await exec(drawSchema.split(';')[0]+'; alter table public.draw_sessions add column visit_id uuid');
+  await exec(drawSchema.split(';')[0]+'; alter table public.draw_sessions add column visit_id uuid; alter table public.leads add column contact_visit_id uuid');
   for (const [migration,routine] of [
     ['20261227100000_optional_player_marketing_consent_1086.sql','capture_pre_game_contact'],
     ['20261211120000_pre_game_contacts_and_visits_981.sql','finalize_draw_session_and_create_lead'],
@@ -291,9 +291,10 @@ try {
     assert.deepEqual((await bundle('03-postcontrole.sql')).rows.filter(row=>row.ok!==true),[]);
     await confined.query(`update public.contacts_projection_capture_1091 set pilot_location='site-a';
       update public.contacts_projection_capture_1091 set enabled=true;
-      insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending)
-        values ('inside-pilot','game-a','Fixture','inside@example.test',now(),null,true),
-               ('outside-pilot','game-b','Fixture','outside@example.test',now(),'lost',false);`);
+      set local timezone='UTC';
+      insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending,contact_visit_id)
+        values ('inside-pilot','game-a','Fixture','inside@example.test','2026-03-01T10:00:00Z',null,true,'00000000-0000-4000-8000-000000109101'),
+               ('outside-pilot','game-b','Fixture','outside@example.test',now(),'lost',false,null);`);
     assert.deepEqual((await confined.query("select lead_id from public.contacts_projection_pending_1091 where lead_id like '%-pilot'")).rows,[{lead_id:'inside-pilot'}]);
 
     const liveRead=(operation,args)=>confined.query(
@@ -311,6 +312,24 @@ try {
     assert.equal(active.ready,true);
     assert.equal(active.total,1);
     assert.equal(active.participations,0);
+    const {verifiedAt,...coverage}=active.projectionEvidence;
+    assert.ok(Date.parse(verifiedAt)<=Date.now());
+    assert.deepEqual(coverage,{
+      workspaceId:'wa',locationId:'site-a',scopeId:request.p_loyalty_scope,
+      game:'complete',manual:'complete',loyalty:'complete',firstSeenFrom:null,firstSeenUntil:null,
+    });
+    const collectionAt=active.rows[0].firstSourceAt;
+    await confined.query(`insert into public.draw_sessions(id,campaign_id,expires_at,visit_id)
+      values ('inside-pilot-draw','game-a',now()+interval '1 hour','00000000-0000-4000-8000-000000109101');
+      update public.leads set created_at=timezone('utc',transaction_timestamp()),status='lost',contact_pending=false
+      where id='inside-pilot'`);
+    const directAfterDraw=await liveRead('detail',{p_anchor:'legacy:inside-pilot'});
+    assert.equal(directAfterDraw.rows[0].firstSourceAt,collectionAt);
+    assert.ok(Date.parse(directAfterDraw.rows[0].firstParticipationAt)>Date.parse(collectionAt));
+    for (let i=0;i<3;i++) await liveTick('site-a',true);
+    const projectedAfterDraw=await liveRead('loyalty_projection',{p_query:'inside@example.test'});
+    assert.equal(projectedAfterDraw.rows[0].firstSourceAt,collectionAt);
+    assert.equal(projectedAfterDraw.participations,1);
     assert.equal(await liveRead('loyalty_projection',{p_user:'user-b',p_workspace:'wb',p_location:'site-b'}),null);
     assert.equal(await liveRead('loyalty_projection',{p_limit:1000}),null);
     assert.equal((await confined.query(

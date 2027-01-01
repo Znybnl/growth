@@ -108,6 +108,7 @@ select controle,ok from (values
   ('crm_source_recovery.protect_game_email_choice', (not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='crm_source_recovery' and p.proname='protect_game_email_choice'))),
   ('public.contacts_projection_pilot_location_1091', (not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_projection_pilot_location_1091'))),
   ('public.contacts_projection_confine_write_1091', (not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_projection_confine_write_1091'))),
+  ('crm_source_recovery.contacts_initial_collection_1091', (not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='crm_source_recovery' and p.proname='contacts_initial_collection_1091'))),
   ('public.contacts_projection_pilot_work_1091', (not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_projection_pilot_work_1091'))),
   ('public.archived_leads.crm_archive_game_email_choice_1091', (not exists(select 1 from pg_trigger where tgrelid=to_regclass('public.archived_leads') and tgname='crm_archive_game_email_choice_1091'))),
   ('public.leads.crm_protect_game_email_choice_1091', (not exists(select 1 from pg_trigger where tgrelid=to_regclass('public.leads') and tgname='crm_protect_game_email_choice_1091'))),

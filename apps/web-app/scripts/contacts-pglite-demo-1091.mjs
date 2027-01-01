@@ -153,7 +153,7 @@ export async function createSyntheticDemo1091({ inMemory = false } = {}) {
   if(!native) await prepareSyntheticContactsB2(db);
   const anchors=new Map(),reverse=new Map();let search='';
   let pending;
-  const tick=()=>native ? db.read("select public.contacts_projection_pilot_work_1091('site-a',true,null)")
+  const tick=()=>native ? db.read("select public.contacts_projection_pilot_work_1091('site-a',false,null)")
     : db.query("select public.contacts_projection_tick_1091('site-a',100,20)");
   async function wake(schedule) {
     if(!schedule) { await tick();return; }

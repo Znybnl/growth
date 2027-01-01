@@ -88,3 +88,21 @@ Suivi après lancement
 Médianes de trois lectures RPC via PostgreSQL 17.12 local. La projection était prête avant les mesures. Le parcours navigateur, du POST de collecte à la ligne visible, a pris 2 713 ms puis 5 352 ms sur le jeu fictif interactif, serveur local en développement. Les deux mesures sont locales. Le délai serveur isolé, la fraîcheur sous charge et les chiffres Washington/Dublin restent à mesurer.
 
 La vérification actuelle parcourt encore les faits du site. La prochaine optimisation doit attester uniquement les faits et groupes modifiés, avec une borne confirmant qu’aucune mutation ou suppression n’a été omise. Conserver la comparaison complète après initialisation, reprise sur interruption, déplacement de campagne ou divergence. Les files confinées rendent ce travail possible, mais leur absence de messages ne suffit pas à démontrer la couverture.
+
+## Ordre de livraison après autorisation
+
+1. Vérifier la révision réellement servie et les checks GitHub du SHA candidat. Exécuter uniquement le précontrôle consolidé en lecture seule. La production observée après #1179 sert `de14b28820c84692ee5760a9ee927e0951ecab38`. #1174 et la vérification TLS du validateur Google Wallet de #1179 sont inclus dans la branche. Aucune modification du réglage TLS n’est nécessaire pour Contacts.
+2. Après autorisation SQL, exécuter le script 02 et le postcontrôle 03. Vérifier que le site SQL reste non assigné, la capture à l’arrêt et le journal désarmé et suspendu. Conserver l’application actuelle pendant cette étape. Les quinze migrations acquises restent exclues.
+3. Après validation des postcontrôles et autorisation de fusion, fusionner puis vérifier le déploiement inactif, le SHA servi et les parcours hérités. Attendre la fin de la fenêtre de comparaison Washington/Dublin avant toute opération de production.
+4. Après autorisation distincte, isoler l’ouverture à Boutique Démo, activer la capture puis la lecture historique une fois la projection prête. Conserver les deux exports Contacts fermés et tester une session autorisée de Boutique Démo, une session d’un autre commerce et l’accès historique de ce dernier à Résultats.
+5. Pour suspendre, retirer d’abord le flag de lecture historique et le réveil, puis remettre la capture et le réglage SQL à false. Conserver les données de projection. Le script 04 est réservé au cas où ses gardes autorisent le retrait des objets sans retirer de preuve enregistrée.
+
+### Comparaison appariée de la vérification des leads
+
+Les 659 ms historiques viennent d’un profil Linux. Les mesures Windows incluent la même vérification exhaustive et ne permettent pas d’attribuer l’écart au changement de porte d’entrée du pilote. Un essai apparié a alterné les deux définitions dans la même base PostgreSQL, avec les mêmes données, appels et potentiels caches. À 100 000 faits, les médianes précédente / candidate sont de 404 / 374 ms pour la liste, 428 / 380 ms pour la recherche et 474 / 500 ms pour la pagination. Les réponses se sont révélées identiques sur les trois lectures.
+
+La reformulation rend explicites les jointures de la source projetée vers le lead, la campagne et l’archive. Elle conserve les comparaisons de nom, d’adresse, de campagne, de date et l’exclusion du journal. À 300 000 faits, le nouvel essai local s’est arrêté avant les mesures faute d’espace disque. Le résultat Linux et son plan restent la référence pour attribuer 389 ms au contrôle des sources. Le tri et le calcul des indicateurs de liste et le reste de la requête restent à mesurer par étape sur le nouveau profil Linux.
+
+Le réveil du pilote à la suite d’une collecte suit désormais le même chemin que l’application dans la recette Chromium. La maintenance garde le rapprochement complet. Une mesure de visibilité avec le chemin de maintenance surestime le coût du réveil ordinaire.
+
+La recette Chromium répétée trois fois a passé les contrôles fonctionnels. La visibilité locale a pris 7,21 s, 5,61 s et 3,95 s sous charge de développement. Le délai de cinq secondes reste à stabiliser. Le prochain Quality Gate mesure les deux comparaisons à 300 000 faits dans la même base Linux avec profils identiques et contrôle d’égalité des réponses.

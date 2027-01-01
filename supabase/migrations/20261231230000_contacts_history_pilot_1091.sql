@@ -48,6 +48,17 @@ begin
   if result->'authorized' is distinct from 'true'::jsonb or result->'historicalIncomplete' is distinct from 'false'::jsonb
     or (p_operation='loyalty_projection' and result->'ready' is distinct from 'true'::jsonb)
   then return null; end if;
+  if p_operation='loyalty_projection' then
+    -- This attests the evaluated snapshot of the current list only. Earlier
+    -- first-seen dates cannot be certified from an incomplete timeline.
+    result:=result||jsonb_build_object('projectionEvidence',jsonb_build_object(
+      'workspaceId',a.p_workspace,'locationId',a.p_location,'scopeId',p_scope,
+      'verifiedAt',statement_timestamp(),
+      'game','complete','manual','complete',
+      'loyalty',case when a.p_loyalty_scope is null then 'absent'
+        when result->'loyaltyAvailable'='true'::jsonb then 'complete' else 'unavailable' end,
+      'firstSeenFrom',null,'firstSeenUntil',null));
+  end if;
   return result;
 end
 $$;
