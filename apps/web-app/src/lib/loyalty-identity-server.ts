@@ -24,17 +24,34 @@ export function loyaltyEnabled() {
 export function simulatedLoyaltyEmail() {
   return process.env.NODE_ENV !== "production" && process.env.OKADO_LOYALTY_EMAIL_MODE !== "resend" && process.env.OKADO_LOYALTY_SIMULATE_EMAIL === "true";
 }
+export function loyaltyMarketingEnabled() {
+  return process.env.OKADO_LOYALTY_MARKETING_CONSENT_ENABLED === "true";
+}
+
+export async function loyaltyMarketingPreferences(scope: string, token: string, withdraw: boolean) {
+  let digest: string;
+  try { digest = digestLoyaltySessionToken(token); } catch { return null; }
+  const { data, error } = await getSupabaseAdmin().rpc("loyalty_marketing_preferences", {
+    p_scope: scope, p_session: digest, p_withdraw: withdraw,
+  });
+  if (error) throw new Error("Préférences indisponibles");
+  return data as "subscribed" | "not_subscribed" | "opposed" | "unavailable" | null;
+}
+
 export function loyaltyService() {
   if (!loyaltyEnabled()) throw new Error("Fidélité indisponible");
   const db = getSupabaseAdmin();
   const store: LoyaltyStore = {
-    async issue(id, scope, email, digest) {
-      const { data, error } = await db.rpc("issue_loyalty_challenge", { p_id: id, p_scope: scope, p_email: email, p_digest: digest });
+    async issue(id, scope, email, digest, marketingOptIn, previousChallenge) {
+      const args = { p_id: id, p_scope: scope, p_email: email, p_digest: digest };
+      const { data, error } = loyaltyMarketingEnabled()
+        ? await db.rpc("issue_loyalty_marketing_challenge", { ...args, p_opt_in: marketingOptIn === true, p_previous: previousChallenge ?? null })
+        : await db.rpc("issue_loyalty_challenge", args);
       if (error) throw new Error("Émission indisponible");
       return data === true;
     },
     async consume(id, scope, digest, tokenDigest) {
-      const { data, error } = await db.rpc("consume_loyalty_challenge", { p_id: id, p_scope: scope, p_digest: digest, p_session_digest: tokenDigest });
+      const { data, error } = await db.rpc(loyaltyMarketingEnabled() ? "consume_loyalty_marketing_challenge" : "consume_loyalty_challenge", { p_id: id, p_scope: scope, p_digest: digest, p_session_digest: tokenDigest });
       if (error) throw new Error("Vérification indisponible");
       return data === true;
     },
