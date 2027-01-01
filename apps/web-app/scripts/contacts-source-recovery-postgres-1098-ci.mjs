@@ -313,9 +313,9 @@ try {
     const applyR10=async (folder)=>confined.query((await script('supabase/'+folder+'/'+checkpointVersion))
       .replace(/^begin;$/im,'').replace(/commit;\s*$/i,''));
     await applyR10('migrations');
-    const r10=(workspace='wa',site='site-a')=>confined.query(
-      'select * from crm_source_recovery.contacts_home_current_evidence_r10($1,$2,$3,null)',
-      [workspace,site,request.p_loyalty_scope]).then(r=>r.rows);
+    const r10=(workspace='wa',site='site-a',loyaltyScope=request.p_loyalty_scope)=>confined.query(
+      'select * from crm_source_recovery.contacts_home_current_evidence_r10($1,$2,$3,$4)',
+      [workspace,site,request.p_loyalty_scope,loyaltyScope]).then(r=>r.rows);
     const refreshR10=(user='user-a')=>confined.query(
       "select public.refresh_contacts_home_checkpoint_r10($1,'wa','site-a',$2) ok",
       [user,request.p_loyalty_scope]).then(r=>r.rows[0].ok);
@@ -326,19 +326,27 @@ try {
       'select public.refresh_contacts_home_for_pilot_r10($1) ok',[site]).then(r=>r.rows[0].ok);
     assert.equal(await refreshConfiguredR10('site-b'),false);
     const initialWindow=await r10();
-    assert.equal(initialWindow[0].first_seen_from,null);
-    assert.equal(initialWindow[0].first_seen_until,null);
+    assert.ok(initialWindow[0].first_seen_from instanceof Date && initialWindow[0].first_seen_from<initialWindow[0].verified_at);
+    assert.deepEqual(initialWindow[0].first_seen_until,initialWindow[0].verified_at);
     await confined.query('select pg_sleep(0.002)');
     assert.equal(await refreshConfiguredR10('site-a'),true);
     const checkpoint=await r10();
     assert.equal(checkpoint[0].game,'complete');
-    assert.deepEqual(checkpoint[0].first_seen_from,initialWindow[0].verified_at);
+    assert.ok(checkpoint[0].first_seen_from>=initialWindow[0].first_seen_from);
     assert.ok(checkpoint[0].first_seen_until>checkpoint[0].first_seen_from);
-    const {rows:[withLoyalty]}=await confined.query(
-      "select * from crm_source_recovery.contacts_home_current_evidence_r10('wa','site-a',$1,$1)",
-      [request.p_loyalty_scope]);
-    assert.equal(withLoyalty.first_seen_from,null);
-    assert.equal(withLoyalty.first_seen_until,null);
+    assert.equal(checkpoint[0].loyalty_applicability,'applies');
+    assert.ok(checkpoint[0].stock_version && checkpoint[0].series_version);
+    const [withoutLoyalty]=await r10('wa','site-a',null);
+    assert.equal(withoutLoyalty.loyalty_applicability,'applies');
+    assert.equal(withoutLoyalty.first_seen_from,null);
+    assert.equal(withoutLoyalty.stock_version,null);
+    await confined.query('savepoint no_program');
+    await confined.query("update public.loyalty_program_sites_1051 set selected=false where location_id='site-a'");
+    const [noProgram]=await r10('wa','site-a',null);
+    assert.equal(noProgram.loyalty_applicability,'absent');
+    assert.ok(noProgram.first_seen_from instanceof Date && noProgram.stock_version);
+    assert.notEqual(noProgram.stock_version,checkpoint[0].stock_version);
+    await confined.query('rollback to no_program');
     assert.deepEqual(await r10(),checkpoint);
     assert.deepEqual(await r10('wb','site-b'),[]);
     await confined.query('savepoint bad_group');
@@ -359,6 +367,17 @@ try {
     const advance=(site='site-a')=>confined.query(
       'select public.advance_contacts_home_for_pilot_r10($1) status',[site]).then(r=>r.rows[0].status);
     assert.equal(await advance('site-b'),'unavailable');
+    await confined.query('savepoint old_finalization');
+    await confined.query(`insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_visit_id)
+      values ('inside-old-final','game-a','Fixture date inconnue','old-final@example.test',
+        now()-interval '10 days','lost','00000000-0000-4000-8000-000000000033')`);
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await advance(),'current');
+    assert.equal((await r10())[0].first_seen_from,null);
+    assert.equal(await refreshR10(),true);
+    const limited=(await r10())[0];
+    assert.ok(limited.first_seen_until-limited.first_seen_from <= 10*86400000+2000);
+    await confined.query('rollback to old_finalization');
     const deltaStarted=performance.now();
     await confined.query('set local role service_role');
     try { assert.equal(await advance(),'current'); }

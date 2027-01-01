@@ -13,6 +13,9 @@ create table crm_source_recovery.contacts_home_checkpoint_r10 (
   delta_open boolean not null default false,
   observed_from timestamptz,
   closed_through timestamptz,
+  loyalty_window_valid boolean not null default false,
+  stock_version uuid not null default gen_random_uuid(),
+  series_version uuid not null default gen_random_uuid(),
   check (verified_at is null or (workspace_id is not null and scope_id is not null))
 );
 alter table crm_source_recovery.contacts_home_checkpoint_r10 enable row level security;
@@ -108,6 +111,21 @@ create trigger contacts_home_boundary_r10 after insert or update or delete on pu
 create trigger contacts_home_boundary_r10 after update of workspace_id,location_status on public.merchants
   for each row when ((old.workspace_id,old.location_status) is distinct from (new.workspace_id,new.location_status))
   execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+create function crm_source_recovery.invalidate_contacts_home_ambiguous_lead_r10()
+returns trigger language plpgsql security definer set search_path=pg_catalog as $$
+begin
+  update crm_source_recovery.contacts_home_checkpoint_r10 e
+    set revision=e.revision+1,observed_from=null,closed_through=null
+    from public.campaigns c where c.id=new.campaign_id and c.merchant_id=e.location_id;
+  return null;
+end
+$$;
+revoke all on function crm_source_recovery.invalidate_contacts_home_ambiguous_lead_r10()
+  from public,anon,authenticated,service_role;
+create trigger contacts_home_ambiguous_lead_r10
+  after insert or update of contact_visit_id,contact_pending,created_at,pre_game_collected_at on public.leads
+  for each row when (new.contact_visit_id is not null and not new.contact_pending and new.pre_game_collected_at is null)
+  execute function crm_source_recovery.invalidate_contacts_home_ambiguous_lead_r10();
 create trigger contacts_home_boundary_r10 after truncate on public.leads
   for each statement execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
 create trigger contacts_home_boundary_r10 after truncate on public.archived_leads
@@ -116,6 +134,35 @@ create trigger contacts_home_boundary_r10 after truncate on public.crm_contacts
   for each statement execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
 create trigger contacts_home_boundary_r10 after truncate on public.crm_contact_points
   for each statement execute function crm_source_recovery.invalidate_contacts_home_boundary_r10();
+
+-- Loyalty is live in the readership snapshot. A write moves its versions
+-- without moving the Games/CRM checkpoint or granting any card access.
+create function crm_source_recovery.invalidate_contacts_home_loyalty_r10()
+returns trigger language plpgsql security definer set search_path=pg_catalog as $$
+begin
+  update crm_source_recovery.contacts_home_checkpoint_r10 e
+    set revision=e.revision+1,stock_version=gen_random_uuid(),series_version=gen_random_uuid(),
+        loyalty_window_valid=false
+    where (e.workspace_id,e.scope_id) in (
+      (case when tg_op<>'INSERT' then old.workspace_id end,case when tg_op<>'INSERT' then old.scope_id end),
+      (case when tg_op<>'DELETE' then new.workspace_id end,case when tg_op<>'DELETE' then new.scope_id end)
+    );
+  return null;
+end
+$$;
+revoke all on function crm_source_recovery.invalidate_contacts_home_loyalty_r10()
+  from public,anon,authenticated,service_role;
+
+create trigger contacts_home_loyalty_version_r10 after insert or update or delete on public.loyalty_identities
+  for each row execute function crm_source_recovery.invalidate_contacts_home_loyalty_r10();
+create trigger contacts_home_loyalty_version_r10 after insert or update or delete on public.loyalty_program_sites_1051
+  for each row execute function crm_source_recovery.invalidate_contacts_home_loyalty_r10();
+create trigger contacts_home_loyalty_version_r10 after insert or update or delete on public.loyalty_programs_1051
+  for each row execute function crm_source_recovery.invalidate_contacts_home_loyalty_r10();
+create trigger contacts_home_loyalty_version_r10 after insert or update or delete on public.loyalty_cycles_1051
+  for each row execute function crm_source_recovery.invalidate_contacts_home_loyalty_r10();
+create trigger contacts_home_loyalty_version_r10 after update of source,scope_id,workspace_id on public.crm_contacts
+  for each row execute function crm_source_recovery.invalidate_contacts_home_loyalty_r10();
 
 -- Continue only a certified baseline using the existing confined ingestion.
 -- Bootstrap, reconciliation and recovery with a witness still use maintenance.
@@ -180,7 +227,8 @@ begin
     or exists(select 1 from public.contacts_projection_crm_pending_1091);
   update crm_source_recovery.contacts_home_checkpoint_r10
     set delta_open=pending,verified_at=case when not pending then statement_timestamp() end,
-        observed_from=baseline_from,closed_through=baseline_through
+        observed_from=baseline_from,closed_through=baseline_through,
+        stock_version=gen_random_uuid(),series_version=gen_random_uuid()
     where (workspace_id,location_id,scope_id)=(target_workspace,p_location,baseline_scope);
   return case when pending then 'pending' else 'current' end;
 end
@@ -200,6 +248,8 @@ declare
   evidence jsonb;
   checked_at timestamptz;
   assignment_from timestamptz;
+  retrospective_from timestamptz;
+  unclear_until timestamptz;
 begin
   if not exists (
     select 1 from public.contacts_projection_capture_1091 c cross join crm_source_recovery.checkpoint j
@@ -218,6 +268,23 @@ begin
   if evidence->>'game' is distinct from 'complete' or evidence->>'manual' is distinct from 'complete'
     or evidence->>'loyalty' is distinct from 'absent'
   then return false; end if;
+
+  -- Read the entire retained, admissible site history. A range filter here
+  -- would treat a repeat of an older contact as a new contact.
+  if exists (
+    select 1 from public.campaigns c join public.leads l on l.campaign_id=c.id
+    where c.merchant_id=p_location and isfinite(l.created_at) and btrim(l.id)<>''
+      and not exists(select 1 from public.archived_leads a where a.id=l.id)
+      and not exists (
+        select 1 from unnest(crm_source_recovery.source_tokens(l.id,l.created_at,l.pre_game_collected_at)) t(token)
+        where crm_source_recovery.source_erased(t.token) is distinct from false
+      )
+      and not exists (
+        select 1 from public.contacts_projection_sources_1091 s
+        where (s.workspace_id,s.location_id,s.source_kind,s.source_id,s.source_parent_id)=
+          (p_workspace,p_location,'lead',l.id,l.campaign_id)
+      )
+  ) then return false; end if;
 
   -- Daily certification also checks the grouping and effective collection dates.
   if exists (
@@ -238,14 +305,31 @@ begin
   select max(sl.valid_from) into assignment_from from public.customer_scope_locations sl
     where (sl.workspace_id,sl.location_id,sl.scope_id)=(p_workspace,p_location,p_scope)
       and sl.valid_from<=checked_at and sl.valid_until is null;
+  -- Legacy finalization sometimes replaced the collection timestamp. A
+  -- surviving visit id establishes ambiguity, not a reconstruction.
+  select max(l.created_at) into unclear_until
+  from public.contacts_projection_sources_1091 s
+  join public.leads l on l.id=s.source_id and l.campaign_id=s.source_parent_id
+  where (s.workspace_id,s.location_id,s.source_kind)=(p_workspace,p_location,'lead')
+    and l.contact_visit_id is not null and not l.contact_pending and l.pre_game_collected_at is null;
+  if assignment_from is not null then
+    retrospective_from:=greatest(assignment_from,checked_at-interval '32 days',unclear_until);
+  end if;
 
   update crm_source_recovery.contacts_home_checkpoint_r10 c
     set workspace_id=p_workspace,scope_id=p_scope,delta_open=false,
+        stock_version=gen_random_uuid(),series_version=gen_random_uuid(),
+        loyalty_window_valid=not exists (
+          select 1 from public.loyalty_identities i
+          where (i.workspace_id,i.scope_id)=(p_workspace,p_scope)
+            and (not isfinite(i.created_at) or i.created_at>checked_at or not exists (
+              select 1 from public.loyalty_identity_contacts_1058 lk
+              where (lk.workspace_id,lk.scope_id,lk.identity_id)=(i.workspace_id,i.scope_id,i.id)
+            ))
+        ),
         verified_at=checked_at,
-        observed_from=case when assignment_from is not null then
-          case when c.observed_from>=assignment_from then c.observed_from else checked_at end
-        end,
-        closed_through=case when c.observed_from>=assignment_from and c.observed_from<checked_at then checked_at end
+        observed_from=case when retrospective_from<checked_at then retrospective_from end,
+        closed_through=case when retrospective_from<checked_at then checked_at end
     where c.location_id=p_location and c.revision=previous_revision
       and not exists(select 1 from public.contacts_projection_pending_1091)
       and not exists(select 1 from public.contacts_projection_crm_pending_1091);
@@ -286,13 +370,16 @@ create function crm_source_recovery.contacts_home_current_evidence_r10(
   p_workspace text,p_location text,p_scope uuid,p_loyalty_scope uuid
 ) returns table (
   game text,manual text,loyalty text,verified_at timestamptz,
-  first_seen_from timestamptz,first_seen_until timestamptz,stock_pending boolean
+  first_seen_from timestamptz,first_seen_until timestamptz,stock_pending boolean,
+  loyalty_applicability text,stock_version uuid,series_version uuid
 ) language sql stable set search_path=pg_catalog as $$
   select 'complete'::text,'complete'::text,
     case when p_loyalty_scope is null then 'absent'::text when p_loyalty_scope=p_scope then 'complete'::text
       else 'unavailable'::text end,e.verified_at,
-    case when p_loyalty_scope is null and not e.delta_open and e.closed_through is not null then e.observed_from end,
-    case when p_loyalty_scope is null and not e.delta_open then e.closed_through end,e.delta_open
+    case when span.available and e.closed_through is not null then e.observed_from end,
+    case when span.available then e.closed_through end,e.delta_open,applies.state,
+    case when span.stock_available then e.stock_version end,
+    case when span.available and e.closed_through is not null then e.series_version end
   from crm_source_recovery.contacts_home_checkpoint_r10 e
   join public.contacts_projection_capture_1091 c on c.singleton and c.pilot_location=e.location_id
     and c.enabled and c.pilot_current_sources
@@ -301,6 +388,25 @@ create function crm_source_recovery.contacts_home_current_evidence_r10(
     and b.scan_complete and b.manual_complete
   join public.customer_scopes sc on sc.id=e.scope_id and sc.workspace_id=e.workspace_id and sc.status='active'
   join public.merchants l on l.id=e.location_id and l.workspace_id=e.workspace_id and l.location_status='active'
+  cross join lateral (
+    select case
+      when exists(select 1 from public.loyalty_program_sites_1051 ps
+        where (ps.workspace_id,ps.location_id)=(p_workspace,p_location) and ps.selected and ps.scope_id<>p_scope)
+        then 'unknown'
+      when exists(select 1 from public.loyalty_program_sites_1051 ps
+        where (ps.workspace_id,ps.location_id,ps.scope_id)=(p_workspace,p_location,p_scope) and ps.selected)
+        then 'applies'
+      else 'absent' end as state
+  ) applies
+  cross join lateral (
+    select not e.delta_open and (
+      (applies.state='absent' and p_loyalty_scope is null)
+      or (applies.state='applies' and p_loyalty_scope=p_scope and e.loyalty_window_valid)
+    ) as available, not e.delta_open and (
+      (applies.state='absent' and p_loyalty_scope is null)
+      or (applies.state='applies' and p_loyalty_scope=p_scope)
+    ) as stock_available
+  ) span
   where (e.workspace_id,e.location_id,e.scope_id)=(p_workspace,p_location,p_scope)
     and (
       (e.delta_open and e.verified_at is null and (
