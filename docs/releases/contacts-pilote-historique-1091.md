@@ -2,7 +2,7 @@
 
 ## Installation inactive
 
-Exécuter le postcontrôle 03 du lot déjà installé avant toute évolution. Il vérifie les quinze migrations existantes. Conserver ces migrations et les droits des rôles système. Les quatre migrations supplémentaires s’appliquent dans cet ordre. Chaque fichier forme sa propre transaction et peut être contrôlé avant de poursuivre.
+Exécuter le [postcontrôle 03](../../supabase/install/contacts-1098-1100/03-postcontrole.sql) du lot déjà installé et le [précontrôle consolidé](../../scripts/precheck-contacts-commercial-candidate-1091.sql) avant toute évolution. Toutes les lignes doivent être vraies. Conserver ces migrations et les droits des rôles système. Les quatre migrations supplémentaires s’appliquent dans cet ordre. Chaque fichier forme sa propre transaction et peut être contrôlé avant de poursuivre. En cas d’interruption entre deux fichiers, relever les quatre états dans le catalogue et reprendre au premier fichier absent, après avoir validé le postcontrôle de l’étape déjà installée.
 
 | Ordre | Migration | Condition de passage |
 | ---: | --- | --- |
@@ -15,9 +15,11 @@ La nouvelle collecte avec version de notice utilise les RPC du troisième fichie
 
 Les scripts ne créent aucun scope. Le journal reste désarmé et suspendu, la capture désactivée et le pilote SQL sans établissement assigné. Aucun traitement ne démarre à l’installation. Une erreur de précontrôle, un objet partiel, un verrou indisponible ou une entrée déjà présente impose l’arrêt.
 
+Le domaine de production sert `6acd13a` au moment de la vérification en lecture seule. La version actuelle utilise toujours les RPC de collecte et de tirage existants. Le lecteur historique et le travailleur du pilote sont additifs. La migration de provenance conserve les arguments et le résultat des RPC actuels, leur date de tirage et les échéances. La migration de consentement ajoute des colonnes et des RPC séparés sans reprendre les choix anciens. Le confinement reste inactif sans établissement SQL assigné et avec la capture à l’arrêt. Cette compatibilité a été évaluée sur le code et sur PostgreSQL synthétique. Le catalogue et les réglages de la cible doivent encore passer les précontrôles lors de la fenêtre d’installation autorisée.
+
 ## Retour arrière
 
-Fermer la lecture historique et le réveil pilote avant le retour, puis conserver le mode Contacts indépendant. Les retours SQL s’exécutent en ordre inverse et seulement si les préconditions de chacun sont satisfaites. Attendre la vidange vérifiée des files avant de retirer l’établissement configuré. Garder les migrations qui portent des preuves déjà enregistrées. Les retours de provenance et de consentement refusent de supprimer ces preuves. Aucun retour n’efface un acte CRM.
+Fermer la lecture historique et le réveil pilote avant le retour, puis conserver le mode Contacts indépendant. Les retours SQL s’exécutent en ordre inverse et seulement si les préconditions de chacun sont satisfaites. Une suspension de sécurité laisse en place le périmètre, les files et les preuves. Leur vidange exige un rapprochement autorisé et une preuve renouée. Si les files sont encore présentes, garder le confinement en place. Les retours de provenance et de consentement refusent de supprimer les preuves déjà enregistrées. Aucun retour n’efface un acte CRM.
 
 [Files](../../supabase/rollback/20270101030000_contacts_pilot_queue_1091.sql) · [Consentements](../../supabase/rollback/20270101020000_crm_game_email_choice_1091.sql) · [Provenance](../../supabase/rollback/20270101010000_crm_pregame_provenance_1091.sql) · [Lecteur](../../supabase/rollback/20261231230000_contacts_history_pilot_1091.sql)
 
@@ -28,6 +30,7 @@ Fermer la lecture historique et le réveil pilote avant le retour, puis conserve
 - Conserver les traitements d’archivage et de purge ainsi que les durées existantes. Avec le journal armé, les échéances définitives exigent toujours une intention attestée. Vérifier la capacité d’exécution opérateur sous le contrat existant sur les échéances réelles avant armement. Le raccordement automatique au témoin est reporté. Le résultat NULL doit rester archivable pour que le cycle normal puisse procéder aux transferts sans inventer de résultat.
 - Lorsque le propriétaire autorise l’ouverture et que la preuve qualifiée est disponible, configurer `merchant-f0059390` comme `pilot_location` sur la capture SQL, avec la capture à l’arrêt et les files vides. Vérifier que le mode serveur est `pilot` sur ce même établissement. Activer ensuite la capture et le réveil sur le périmètre validé. Un écart entre les deux configurations refuse le travail. Attendre l’initialisation et le rapprochement avant d’autoriser le lecteur.
 - Reproduire les scénarios gagnant, non gagnant, abandon, regroupement, collecte fraîche et refus intercommerce. Contrôler aussi les totaux partiels et la disparition après effacement et restauration. [Recette Contacts](../contacts-continuite-1091.md)
+- Suspendre la source historique dès qu’une preuve expire ou diverge, qu’une restauration commence, qu’un effacement reste ambigu ou que la capture ou son isolation n’est plus démontrable. Arrêter le réveil et les opérations concernées. Laisser les sources indépendantes accessibles selon leurs propres droits. [Arbitrage et ordre de suspension](contacts-arbitrage-temoin-1091.md)
 
 ## Accord marketing du jeu et de Fidélité
 
@@ -36,6 +39,8 @@ Le registre privé expose les choix versionnés des jeux et les actes CRM comme 
 D raccorde l’interface d’inscription Fidélité au registre établi. Une case absente ou décochée ne produit aucun acte. Après vérification du code déjà utilisé pour Fidélité, le serveur relit la session active du même scope et la liaison exacte `loyalty_identity_contacts_1058`. Verrouiller le contact lié et utiliser son point e-mail correspondant à l’identité vérifiée. Si ce point manque, le créer dans ce contact. Un rapprochement par adresse entre contacts est interdit. Refuser les sessions expirées ou révoquées, les identités restreintes et les liaisons ambiguës.
 
 Le serveur appelle `record_crm_consent_1033` avec l’UUID stable de l’acte, les workspace, scope, contact et point exacts, l’action `granted`, la version réelle de la notice, la source `loyalty_card_signup`, une référence opaque à l’acte et à sa vérification, et la date serveur de l’acte. Réutiliser le même UUID et la même date lors d’un retry. Conserver l’OTP, le cookie et leur empreinte hors du registre. Vérifier l’opposition du registre avant tout usage marketing. Une opposition reste prioritaire après un nouvel accord.
+
+Pour une prospection ultérieure, il faut un point d’adresse vérifié et relié de façon démontrable à l’acte d’origine, dans le même périmètre, pour le même responsable, la même finalité et le canal e-mail. Pour les choix des jeux, conserver la preuve déjà enregistrée. Une vérification ultérieure peut permettre de la rattacher si la personne, la source et la portée de l’accord sont établies. La seule égalité d’adresse ne suffit pas. Si la portée n’est pas démontrable, un nouvel acte explicite restera possible. Le rapprochement conserve la date de l’acte initial et ne transforme pas une vérification d’adresse en nouvel accord. Une désinscription ou un retrait applicable plus récent bloque l’usage, et une opposition explicite conserve sa priorité. Le lecteur CRM expose les préférences et la présence d’une opposition, sans fournir à lui seul une autorisation d’envoi.
 
 ## Comparaison incrémentale
 
