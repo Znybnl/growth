@@ -77,7 +77,7 @@ async function benchmark(label, volume, proof) {
   try {
     await conn.query('begin');
     await conn.query("set local enable_nestloop=off; set local jit=off; set local work_mem='24MB'");
-    if (proof) await conn.query("select set_config('okado.contacts_recovery_1098',$1,true)",[JSON.stringify(proof)]);
+    if (proof) await conn.query("select set_config('okado.contacts_recovery_1098',$1,true)",[JSON.stringify(withExpiry(proof))]);
     const plan=(await conn.query('explain (analyze, buffers, format json) '+body
       .replace(/\bp_workspace\b/g,"'wa'").replace(/\bp_location\b/g,"'site-a'"))).rows[0]['QUERY PLAN'][0];
     const nodes=[];
@@ -147,7 +147,7 @@ try {
       add column email text,add column phone text,add column marketing_consent boolean,add column consent_timestamp timestamptz,
       add column prize_id text,add column status text,add column action_confirmed boolean,add column redemption_code text,
       add column reward_available_at timestamptz,add column reward_expires_at timestamptz,add column redeemed_at timestamptz,
-      add column purchase_verified boolean,add column original_created_at timestamptz;
+      add column purchase_verified boolean,add column original_created_at timestamptz,add column purge_after timestamptz;
   `);
   await exec("alter table public.merchants add unique(workspace_id,id),add column company_name text; " +
     "alter table public.customer_scopes add unique(workspace_id,id); " +
@@ -231,6 +231,150 @@ try {
   const queryPilot = (operation,args,connection=app) => connection.query(
     'select public.contacts_pilot_1098($1,$2,$3) result',
     [operation,request.p_loyalty_scope,{...request,...args}]).then(r=>r.rows[0].result);
+  // The simplified B2 fixture omits the pre-candidate archive status constraint.
+  await exec("update public.archived_leads set status='lost' where status is null; alter table public.archived_leads alter column status set not null");
+  const drawSchema=await script('supabase/migrations/20260619_public_draw_sessions.sql');
+  await exec(drawSchema.split(';')[0]+'; alter table public.draw_sessions add column visit_id uuid; alter table public.leads add column contact_visit_id uuid');
+  for (const [migration,routine] of [
+    ['20261227100000_optional_player_marketing_consent_1086.sql','capture_pre_game_contact'],
+    ['20261211120000_pre_game_contacts_and_visits_981.sql','finalize_draw_session_and_create_lead'],
+    ['20260831_personal_data_lifecycle.sql','purge_personal_data'],
+  ]) {
+    const source=await script('supabase/migrations/'+migration);
+    const definition=source.slice(source.indexOf('create or replace function public.'+routine+'(')).split('$$;')[0]+'$$;';
+    assert.ok(definition.startsWith('create or replace function public.'+routine+'('));
+    await exec(definition);
+  }
+  if (process.env.OKADO_CONTACTS_NATIVE_DEMO_PREPARE==='true') {
+    if (!process.env.P103_TEST_DATA_DIRECTORY) throw new Error('Disposable local PostgreSQL directory required');
+    await migrate('supabase/install/contacts-pilot-1091/02-installation.sql');
+    await exec(`update public.contacts_projection_capture_1091 set pilot_location='site-a';
+      update public.contacts_projection_capture_1091 set enabled=true,pilot_current_sources=true;
+      delete from public.leads where id='demo-erased';
+      insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending,marketing_consent,consent_timestamp) values
+        ('demo-abandon','game-a','Collecte sans résultat','abandon@example.test','2026-04-01',null,true,false,null),
+        ('demo-choice','game-a','Choix conservé','choix@example.test','2026-04-02','lost',false,true,'2026-04-02'),
+        ('demo-choice-later','game-a','Choix conservé','choix@example.test','2026-04-03','lost',false,false,null),
+        ('demo-homonym-one','game-a','Alex','alex.un@example.test','2026-04-02','lost',false,false,null),
+        ('demo-homonym-two','game-a','Alex','alex.deux@example.test','2026-04-02','lost',false,false,null);
+      with contacts as (
+        insert into public.crm_contacts(workspace_id,scope_id,source,manual_first_name,manual_last_name)
+        values ('wa','00000000-0000-4000-8000-000000000001','manual','Manuel','Exemple'),
+               ('wa','00000000-0000-4000-8000-000000000001','manual','Opposition','Exemple')
+        returning id,scope_id,manual_first_name
+      ), addresses as (
+        insert into public.crm_contact_points(workspace_id,scope_id,contact_id,kind,value)
+        select 'wa',scope_id,id,'email',
+          case manual_first_name when 'Manuel' then 'manuel@example.test' else 'opposition@example.test' end
+        from contacts returning id,scope_id,contact_id,value
+      )
+      insert into public.crm_consent_events(id,workspace_id,scope_id,contact_id,contact_point_id,purpose,action,notice_version,source,occurred_at,recorded_at)
+      select gen_random_uuid(),'wa',scope_id,contact_id,id,'marketing_email','opposed','demo-1','manual',now(),now()
+      from addresses where value='opposition@example.test';`);
+    for (let i=0;i<5;i++) await app.query("select public.contacts_projection_pilot_work_1091('site-a',true,null)");
+    const {rows:[{result}]}=await app.query("select public.contacts_history_pilot_1091('loyalty_projection',$1,$2,null) result",
+      [request.p_loyalty_scope,{...request,p_marketing:'opposed'}]);
+    assert.deepEqual(result.rows.map(row=>row.email),['opposition@example.test']);
+    await exec("comment on database okado_contacts_recovery_ci is 'Okado Contacts synthetic demo 1091'");
+    console.log('Synthetic PostgreSQL template ready for the Contacts development route.');
+  } else {
+  const confined=await admin.connect();
+  try {
+    await confined.query('begin');
+    const candidate='supabase/install/contacts-pilot-1091/';
+    const bundle=async name=>confined.query((await script(candidate+name)).replace(/^begin;$/im,'').replace(/commit;\s*$/i,''));
+    assert.deepEqual((await bundle('01-precontrole.sql')).rows.filter(row=>row.ok!==true),[]);
+    await bundle('02-installation.sql');
+    assert.deepEqual((await bundle('03-postcontrole.sql')).rows.filter(row=>row.ok!==true),[]);
+    await bundle('04-retour.sql');
+    await bundle('02-installation.sql');
+    assert.deepEqual((await bundle('03-postcontrole.sql')).rows.filter(row=>row.ok!==true),[]);
+    await confined.query(`update public.contacts_projection_capture_1091 set pilot_location='site-a';
+      update public.contacts_projection_capture_1091 set enabled=true;
+      set local timezone='UTC';
+      insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending,contact_visit_id)
+        values ('inside-pilot','game-a','Fixture','inside@example.test','2026-03-01T10:00:00Z',null,true,'00000000-0000-4000-8000-000000109101'),
+               ('outside-pilot','game-b','Fixture','outside@example.test',now(),'lost',false,null);`);
+    assert.deepEqual((await confined.query("select lead_id from public.contacts_projection_pending_1091 where lead_id like '%-pilot'")).rows,[{lead_id:'inside-pilot'}]);
+
+    const liveRead=(operation,args)=>confined.query(
+      'select public.contacts_history_pilot_1091($1,$2,$3,null) result',
+      [operation,request.p_loyalty_scope,{...request,...args}]).then(r=>r.rows[0].result);
+    const liveTick=(location,maintenance=false)=>confined.query(
+      'select public.contacts_projection_pilot_work_1091($1,$2,null) result',
+      [location,maintenance]).then(r=>r.rows[0].result);
+    assert.equal(await liveRead('loyalty_projection',{}),null);
+    assert.equal((await liveTick('site-a')).status,'blocked');
+    await confined.query('update public.contacts_projection_capture_1091 set pilot_current_sources=true');
+    assert.equal((await liveTick('site-b')).status,'unavailable');
+    for (let i=0;i<3;i++) assert.equal((await liveTick('site-a',true)).status,'progress');
+    const active=await liveRead('loyalty_projection',{p_query:'inside@example.test'});
+    assert.equal(active.ready,true);
+    assert.equal(active.total,1);
+    assert.equal(active.participations,0);
+    const {verifiedAt,...coverage}=active.projectionEvidence;
+    assert.ok(Date.parse(verifiedAt)<=Date.now());
+    assert.deepEqual(coverage,{
+      workspaceId:'wa',locationId:'site-a',scopeId:request.p_loyalty_scope,
+      game:'complete',manual:'complete',loyalty:'complete',firstSeenFrom:null,firstSeenUntil:null,
+    });
+    const collectionAt=active.rows[0].firstSourceAt;
+    await confined.query(`insert into public.draw_sessions(id,campaign_id,expires_at,visit_id)
+      values ('inside-pilot-draw','game-a',now()+interval '1 hour','00000000-0000-4000-8000-000000109101');
+      update public.leads set created_at=timezone('utc',transaction_timestamp()),status='lost',contact_pending=false
+      where id='inside-pilot'`);
+    const directAfterDraw=await liveRead('detail',{p_anchor:'legacy:inside-pilot'});
+    assert.equal(directAfterDraw.rows[0].firstSourceAt,collectionAt);
+    assert.ok(Date.parse(directAfterDraw.rows[0].firstParticipationAt)>Date.parse(collectionAt));
+    for (let i=0;i<3;i++) await liveTick('site-a',true);
+    const projectedAfterDraw=await liveRead('loyalty_projection',{p_query:'inside@example.test'});
+    assert.equal(projectedAfterDraw.rows[0].firstSourceAt,collectionAt);
+    assert.equal(projectedAfterDraw.participations,1);
+    assert.equal(await liveRead('loyalty_projection',{p_user:'user-b',p_workspace:'wb',p_location:'site-b'}),null);
+    assert.equal(await liveRead('loyalty_projection',{p_limit:1000}),null);
+    assert.equal((await confined.query(
+      'select public.contacts_history_pilot_1091($1,$2,$3,$4) result',
+      ['loyalty_projection',request.p_loyalty_scope,request,{current_sources:true}])).rows[0].result,null);
+    await confined.query("update public.merchant_workspace_memberships set role='cashier' where id='ma'");
+    assert.equal(await liveRead('loyalty_projection',{}),null);
+    await confined.query("update public.merchant_workspace_memberships set role='owner' where id='ma'");
+    assert.equal(await liveRead('detail',{p_anchor:'legacy:outside-pilot'}).then(r=>r?.rows.length??0),0);
+    assert.deepEqual((await confined.query(
+      "select public.crm_legacy_history_available_1098(site,false,null) ready from unnest(array['site-a','site-b']) site")).rows,
+    [{ready:true},{ready:true}]);
+    await confined.query("delete from public.leads where id='inside-pilot'");
+    assert.equal(await liveRead('detail',{p_anchor:'legacy:inside-pilot'}).then(r=>r?.rows.length??0),0);
+    for (let i=0;i<3;i++) await liveTick('site-a',true);
+    assert.equal((await liveRead('loyalty_projection',{p_query:'inside@example.test'})).total,0);
+    await confined.query(`update public.contacts_projection_capture_1091 set pilot_current_sources=false;
+      insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending)
+        values ('inside-pilot','game-a','Fixture','inside@example.test',now(),null,true)`);
+    assert.equal(await liveRead('loyalty_projection',{}),null);
+    const {rows:[state]}=await confined.query(`update crm_source_recovery.checkpoint set armed=true,suspended=false
+      returning generation,revision,receipt`);
+    await confined.query("insert into crm_source_recovery.coverage values ('wa','leads','2025-01-01',gen_random_uuid()),('wb','leads','2025-01-01',gen_random_uuid())");
+    const tick=(location,maintenance=false)=>confined.query(
+      'select public.contacts_projection_pilot_work_1091($1,$2,$3) result',[location,maintenance,withExpiry(state)]).then(r=>r.rows[0].result);
+    assert.equal((await tick('site-b')).status,'unavailable');
+    assert.equal((await tick('site-a')).status,'progress');
+    assert.equal((await confined.query("select count(*)::int as n from public.contacts_projection_sources_1091 where source_id='inside-pilot' and location_id='site-a'")).rows[0].n,1);
+    await confined.query("update public.campaigns set merchant_id='site-b' where id='game-a'");
+    for (let i=0;i<4;i++) await tick('site-a',true);
+    assert.equal((await confined.query("select count(*)::int as n from public.contacts_projection_sources_1091 where location_id='site-b'")).rows[0].n,0);
+    assert.equal((await confined.query("select count(*)::int as n from public.contacts_projection_bootstrap_1091 where location_id='site-b'")).rows[0].n,0);
+    assert.equal((await confined.query("select count(*)::int as n from public.contacts_projection_sources_1091 where source_id='inside-pilot'")).rows[0].n,0);
+  } finally { await confined.query('rollback'); confined.release(); }
+  const historyPilotSql='select public.contacts_history_pilot_1091($1,$2,$3,$4) result';
+  const historyPilot=(operation,args,proof,connection=app)=>connection.query(historyPilotSql,
+    [operation,request.p_loyalty_scope,{...request,...args},proof]).then(r=>r.rows[0].result);
+  const historyPilotMigration='20261231230000_contacts_history_pilot_1091.sql';
+  assert.ok((await migrate('scripts/precheck-contacts-history-pilot-1091.sql')).rows.every(row=>row.ok===true));
+  await migrate('supabase/migrations/'+historyPilotMigration);
+  assert.ok((await migrate('scripts/check-contacts-history-pilot-1091.sql')).rows.every(row=>row.ok===true));
+  await migrate('supabase/rollback/'+historyPilotMigration);
+  await assert.rejects(() => historyPilot('detail',{},null),{code:'42883'});
+  await migrate('supabase/migrations/'+historyPilotMigration);
+  assert.equal(await historyPilot('detail',{p_anchor:'legacy:a1'},null),null);
   const audit = async () => Object.fromEntries((await migrate('scripts/audit-contacts-recovery-1098-1100.sql')).rows
     .filter(row=>row.section==='protection').map(row=>[row.controle,row.valeur]));
   const scopeAudit=(await migrate('scripts/audit-contacts-recovery-1098-1100.sql')).rows.find(row=>row.section==='recette');
@@ -351,6 +495,7 @@ try {
   const { rows:[initial] }=await exec('update crm_source_recovery.checkpoint set armed=true,suspended=false returning generation,revision,receipt');
   await exec("insert into crm_source_recovery.coverage values ('wa','leads','2025-01-01',gen_random_uuid())");
   const proof=withExpiry(initial);
+  assert.equal(await historyPilot('loyalty_projection',{},proof),null);
   assert.equal((await read('loyalty_projection',{},proof)).ready,false); // Existing synthetic source needs reconciliation.
   for (let i=0;i<3;i++) await read('tick',{},proof);
   const shared=await read('loyalty_projection',{p_query:'person@example.test'},proof);
@@ -358,13 +503,36 @@ try {
   assert.equal(shared.rows.length,1);
   assert.equal(shared.rows[0].sources,2);
   assert.equal((await read('history',{p_query:'Jean-Pierre'},proof)).rows[0].firstName,'Jean');
+  const pilotHistory=await historyPilot('loyalty_projection',{p_query:'Jean-Pierre'},proof);
+  assert.equal(pilotHistory.rows[0].sources,2);
+  assert.equal(pilotHistory.historicalIncomplete,false);
+  assert.equal((await historyPilot('detail',{p_anchor:'legacy:a2'},proof)).history.filter(event=>event.source==='game').length,2);
+  for (const [operation,args,lease] of [
+    ['detail',{p_anchor:'legacy:b1'}, {...proof,revision:-1}],
+    ['detail',{p_anchor:'legacy:a2',p_user:'user-b'},proof],
+    ['detail',{p_anchor:'legacy:a2',p_location:'site-b'},proof],
+    ['detail',{p_anchor:'legacy:a2'},{...proof,expiresAt:'2025-01-01'}],
+    ['loyalty_projection',{p_limit:101},proof],
+    ['loyalty_projection',{p_source:'import'},proof],
+    ['tick',{},proof],
+  ]) assert.equal(await historyPilot(operation,args,lease),null);
+  const unprivileged=await admin.connect();
+  try {
+    for (const role of ['anon','authenticated']) {
+      await unprivileged.query(`set role ${role}`);
+      await assert.rejects(()=>historyPilot('detail',{p_anchor:'legacy:a2'},proof,unprivileged),{code:'42501'});
+    }
+  } finally { await unprivileged.query('reset role'); unprivileged.release(); }
   assert.equal((await read('loyalty_projection',{p_workspace:'wb',p_user:'user-a',p_location:'site-b'},proof)).authorized,false);
   const legacyAvailability = 'select public.crm_legacy_history_available_1098($1,true,$2) as ready';
   assert.equal((await app.query(legacyAvailability,['site-a',proof])).rows[0].ready,true);
+  assert.equal((await app.query(legacyAvailability,['site-b',proof])).rows[0].ready,false);
+  assert.equal((await app.query("select public.crm_legacy_history_available_1098('site-b',false,null) as ready")).rows[0].ready,false);
 
-  await exec(`insert into public.archived_leads (id,original_created_at) values ('archive-case','2018-01-01');`);
+  await exec(`insert into public.archived_leads (id,original_created_at,status) values ('archive-case','2018-01-01','lost');`);
   temp=await mkdtemp(join(tmpdir(),'okado-contacts-b2-backup-'));
   const backup=join(temp,'before-erasure.dump');
+  const backupAt=new Date().toISOString();
   await tool('pg_dump',['--format=custom','--file',backup],database);
   await exec('update crm_source_recovery.checkpoint set suspended=true');
   const op=randomUUID();
@@ -378,6 +546,7 @@ try {
     await writer.query(stageSql,intent);
     await writer.query(eraseSql);
     assert.equal((await read('history',{p_query:'Jean-Pierre'},proof)).historicalIncomplete,true);
+    assert.equal(await historyPilot('detail',{p_anchor:'legacy:a1'},proof),null);
     assert.equal((await app.query(legacyAvailability,['site-a',proof])).rows[0].ready,false);
     await writer.query('commit');
   } finally { await writer.query('rollback'); writer.release(); }
@@ -406,18 +575,29 @@ try {
   restoredApp=new pg.Pool({ ...options,database:restoreName,options:'-c role=service_role' });
   assert.equal((await read('loyalty_projection',{},current,restoredApp)).historicalIncomplete,true);
   assert.equal((await restoredApp.query(legacyAvailability,['site-a',current])).rows[0].ready,false);
+  assert.equal((await restoredApp.query(legacyAvailability,['site-a',withExpiry(initial)])).rows[0].ready,true);
+  // The restored checkpoint still agrees with the former external state.
+  // The current external state and operator isolation must govern re-entry.
   assert.equal((await restored.query("select count(*)::int n from public.leads where id='a1'")).rows[0].n,1);
   const replayer=await restored.connect();
   const recovered=withExpiry({ ...current,generation:randomUUID(),receipt:randomUUID() });
+  const operatorCheck=(await script('scripts/check-contacts-restored-sources-1091.sql')).replace(
+    'null::text,null::uuid,null::bigint,null::uuid,null::timestamptz',
+    '$1::text,$2::uuid,$3::bigint,$4::uuid,$5::timestamptz');
+  const acceptance=[request.p_workspace,recovered.generation,recovered.revision,recovered.receipt,backupAt];
+  assert.ok((await restored.query(operatorCheck,acceptance)).rows.every(row=>row.ok===false));
   try {
     await replayer.query('begin');
     await replayer.query('update crm_source_recovery.checkpoint set suspended=true');
     await replayer.query(stageSql,intent);
     await replayer.query(eraseSql);
-    await replayer.query('update crm_source_recovery.checkpoint set generation=$1,receipt=$2,suspended=false',
+    await replayer.query('update crm_source_recovery.checkpoint set generation=$1,receipt=$2',
       [recovered.generation,recovered.receipt]);
     await replayer.query('commit');
   } finally { await replayer.query('rollback'); replayer.release(); }
+  assert.deepEqual((await restored.query(operatorCheck,acceptance)).rows.filter(row=>row.ok!==true),[]);
+  assert.equal((await restoredApp.query(legacyAvailability,['site-a',recovered])).rows[0].ready,false);
+  await restored.query('update crm_source_recovery.checkpoint set suspended=false');
   assert.equal((await read('detail',{p_anchor:'legacy:a1'},recovered,restoredApp)).rows.length,0);
   assert.equal((await read('loyalty_projection',{},current,restoredApp)).historicalIncomplete,true);
   for (let i=0;i<3;i++) await read('tick',{},recovered,restoredApp);
@@ -436,7 +616,7 @@ try {
     const main=await script('supabase/rollback/'+integration);
     const oldComparison=main.match(/create or replace function public\.contacts_projection_leads_current_1091\([\s\S]*?\$\$;/i)?.[0];
     assert.ok(oldComparison);
-    for (const [lo,hi] of [[0,99999],[100000,299999]]) {
+    for (const [lo,hi] of [[0,999],[1000,9999],[10000,99999],[100000,299999]]) {
       await volumeFixture(lo,hi);
       await exec(`
         create or replace function public.contacts_history_erasure_unverified_1091() returns boolean language sql stable as 'select false';
@@ -446,6 +626,33 @@ try {
       await benchmark('B2',hi+1);
       await exec(snapshot.rows.map(row=>row.body+';').join('\n'));
       await benchmark('B2+C',hi+1,withExpiry(current));
+      if (hi===299999 && process.env.OKADO_CONTACTS_COMPARE_JOIN==='true') {
+        const definition=snapshot.rows.find(row=>row.body.includes('FUNCTION public.contacts_projection_leads_current_1091')).body;
+        const nested=definition.indexOf(') and not exists (');
+        assert.ok(nested>0);
+        const alternate=definition.slice(0,nested)+`) and not exists (
+    select 1 from public.contacts_projection_sources_1091 s
+    left join public.leads l on l.id=s.source_id
+    left join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
+    left join public.archived_leads a on a.id=l.id
+    where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind='lead'
+      and (l.id is null or c.id is null or a.id is not null
+        or l.campaign_id is distinct from s.source_parent_id
+        or l.first_name is distinct from s.first_name or l.email is distinct from s.email
+        or l.created_at is distinct from s.source_at or not isfinite(l.created_at) or btrim(l.id)='')
+  )
+$function$;`;
+        const protectedProof=withExpiry(current);
+        const before=await read('loyalty_projection',{p_query:'synthetic-10'},protectedProof);
+        try {
+          await exec(alternate);
+          assert.deepEqual(await read('loyalty_projection',{p_query:'synthetic-10'},protectedProof),before);
+          await exec("update public.contacts_projection_sources_1091 set email=null where source_id='bulk-0'");
+          assert.equal((await read('loyalty_projection',{},protectedProof)).ready,false);
+          await exec("update public.contacts_projection_sources_1091 set email='synthetic-0@example.test' where source_id='bulk-0'");
+          await benchmark('B2+C-LEFT-JOIN',hi+1,withExpiry(current));
+        } finally { await exec(definition); }
+      }
       const start=performance.now();
       await exec(`insert into public.leads(id,campaign_id,first_name,email,created_at,status)
         values ($1,'game-a','Fraîcheur',$2,now(),'lost')`,[`fresh-${hi}`,`fresh-${hi}@example.test`]);
@@ -456,6 +663,7 @@ try {
     }
   }
   console.log('Contacts B2 uses the candidate journal, checkpoint, reads and queue workers on PostgreSQL.');
+  }
 } finally {
   await Promise.all([admin.end(),app.end(),restored?.end(),restoredApp?.end()]);
   if (temp) await rm(temp,{recursive:true,force:true});
