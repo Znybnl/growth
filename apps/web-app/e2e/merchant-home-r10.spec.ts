@@ -330,6 +330,69 @@ test("R10 actualise un accueil ouvert et suspend les lectures de stock en arriè
   await info.attach("r10-live-fixture", { path: report, contentType: "application/json" });
 });
 
+test("R10 mesure le stock conditionnel du worker sur un accueil déjà ouvert", async ({ context, page, request, baseURL }, info) => {
+  const origin = process.env.OKADO_R10_LIVE_TIMING_ENDPOINT;
+  test.skip(!origin, "Le harnais local de stock conditionnel est requis");
+  if (!origin || !/^http:\/\/127\.0\.0\.1:\d{4,5}$/.test(origin)) throw new Error("Le harnais doit être local");
+  await rejectAnalyticsForVisualTests(context, baseURL!);
+  const baseline = await request.get(origin + "/home");
+  expect(baseline.ok()).toBe(true);
+  const initial = await baseline.json() as ContactsHomeIndicators;
+  if (initial.total === null) throw new Error("Missing certified baseline");
+  const now = () => performance.timeOrigin + performance.now();
+  const kpis = page.getByTestId("dashboard-kpis");
+  const stock = (total: number) => kpis.getByRole("link", { name: new Intl.NumberFormat("fr-FR").format(total) + " Contacts Actuellement" });
+  let documents = 0;
+  page.on("request", req => {
+    if (req.isNavigationRequest() && req.frame() === page.mainFrame()) documents++;
+  });
+  await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-live-worker");
+  await expect(stock(initial.total)).toBeVisible();
+  const activity = page.getByRole("region", { name: "Activité récente" });
+  if (initial.days.some(day => day.count !== null)) {
+    await activity.getByRole("button", { name: "Contacts", exact: true }).click();
+    await activity.getByLabel("Période d’analyse").selectOption("30");
+    await activity.getByText("Consulter les valeurs par jour").click();
+    await expect(activity.getByRole("cell")).toHaveText(initial.days.map(day => day.count === null ? "Indisponible" : String(day.count)));
+  }
+  const collected = await request.post(origin + "/collect");
+  expect(collected.status()).toBe(204);
+  await expect(stock(initial.total + 1)).toBeVisible();
+  const collectedInDom = now();
+  const collectionTrace = await (await request.get(origin + "/snapshots")).json() as WorkerTrace;
+
+  // A name edit can renew the certificate with the same count. Measure its acknowledgement, not a visual count change.
+  const editResponse = page.waitForResponse(async response => {
+    if (response.request().method() !== "POST" || !response.request().headers()["next-action"]) return false;
+    return response.ok() && (await response.text()).includes('"kind":"current"');
+  }, { timeout: 12_000 });
+  const [edit] = await Promise.all([request.post(origin + "/edit"), editResponse]);
+  expect(edit.status()).toBe(204);
+  await expect(stock(initial.total + 1)).toBeVisible();
+  const editAcknowledged = now();
+  const editTrace = await (await request.get(origin + "/snapshots")).json() as WorkerTrace;
+  expect(editTrace.afterCertification.total).toBe(initial.total + 1);
+
+  try {
+    const revoked = await request.post(origin + "/revoke");
+    expect(revoked.ok()).toBe(true);
+    const revokedAt = now();
+    await expect(stock(initial.total + 1)).toHaveCount(0);
+    await expect(activity.getByRole("button", { name: "Contacts", exact: true })).toHaveCount(0);
+    expect(documents).toBe(1);
+    const report = info.outputPath("r10-live-worker-to-dom.json");
+    await writeFile(report, JSON.stringify({
+      collectionToDomMs: Math.round(collectedInDom - collectionTrace.committed),
+      editToConfirmedClientMs: Math.round(editAcknowledged - editTrace.committed),
+      revokedToHiddenMs: Math.round(now() - revokedAt),
+      documents,
+    }, null, 2));
+    await info.attach("r10-live-worker", { path: report, contentType: "application/json" });
+  } finally {
+    expect((await request.post(origin + "/restore")).ok()).toBe(true);
+  }
+});
+
 type WorkerTrace = {
   phase: string;
   requestStarted: number;

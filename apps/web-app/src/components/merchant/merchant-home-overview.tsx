@@ -6,7 +6,8 @@ import { Indicator } from "./merchant-home-indicator";
 import type { ContactsHomeStockWatch } from "./merchant-home-contacts-live";
 import { MerchantHomeContactsStock } from "./merchant-home-contacts-stock";
 import { getAuthenticatedMerchantRequest } from "@/lib/auth";
-import { contactsHomeDaysStillValid, readContactsHomeIndicators, type ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
+import { contactsHomeDaysStillValid, readContactsHomeIndicators, readContactsHomeStockConditionally,
+  type ContactsHomeStockCheck, type ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
 import type { MerchantScopeContext } from "@/lib/customer-scope-evidence-server";
 import styles from "./merchant-home-overview.module.css";
 import type { ContactsHomeIndicators } from "@/lib/contacts-home-indicators-server";
@@ -83,24 +84,44 @@ async function ContactsGroup({ result, binding, fixtureRefresh, fixtureWatch }: 
 }) {
   const data = await result;
   if (!data || data.state === "absent") return null;
-  const access = data.totalStatus === "updating" ? await binding : null;
+  const { stockVersion, seriesVersion } = data;
+  const liveEligible = process.env.OKADO_CONTACTS_HOME_LIVE_REFRESH_ENABLED === "true" && stockVersion !== undefined && data.total !== null;
+  const access = liveEligible || data.totalStatus === "updating" ? await binding : null;
+  const scopeId = access?.scopeId;
   const certified = data.days.filter(day => day.count !== null);
 
   async function refreshFromServer(): ReturnType<ContactsHomeStockRefresh> {
     "use server";
-    if (!access || process.env.OKADO_MERCHANT_HOME_R10_ENABLED !== "true") return null;
-    const fresh = await getAuthenticatedMerchantRequest();
-    if (!fresh || fresh.session.user.id !== access.userId || fresh.session.activeLocationId !== access.locationId ||
-        fresh.session.workspace?.id !== access.workspaceId) return null;
-    const { state, total, totalStatus, days } = await readContactsHomeIndicators(fresh, certified.length === 0, access.scopeId);
+    if (!access || !scopeId) return null;
+    const fresh = await getBoundContactsRequest(access);
+    if (!fresh) return null;
+    const { state, total, totalStatus, days } = await readContactsHomeIndicators(fresh, certified.length === 0, scopeId);
     if (state === "absent" || (state === "unavailable" && totalStatus !== "updating")) return null;
     return { stock: { state, total, totalStatus }, seriesValid: contactsHomeDaysStillValid(certified, days) };
   }
 
-  const refresh = fixtureRefresh ?? (access ? refreshFromServer : undefined);
+  async function watchFromServer(previous: string): Promise<ContactsHomeStockCheck> {
+    "use server";
+    if (!access || !scopeId || !liveEligible || process.env.OKADO_CONTACTS_HOME_LIVE_REFRESH_ENABLED !== "true") {
+      return { kind: "closed", seriesConfirmed: false };
+    }
+    const fresh = await getBoundContactsRequest(access);
+    if (!fresh) return { kind: "closed", seriesConfirmed: false };
+    return readContactsHomeStockConditionally(fresh, { stockVersion: previous, seriesVersion }, scopeId);
+  }
+
+  const refresh = fixtureRefresh ?? (access && data.totalStatus === "updating" ? refreshFromServer : undefined);
+  const watch = fixtureWatch ?? (access && liveEligible && stockVersion ? { revision: stockVersion, read: watchFromServer } : undefined);
   return <Group compact title="Contacts" icon={<Users className="size-4" aria-hidden="true" />}>
-    <div className="mt-2"><MerchantHomeContactsStock initial={{ state: data.state, total: data.total, totalStatus: data.totalStatus }} refresh={refresh} watch={fixtureWatch} /></div>
+    <div className="mt-2"><MerchantHomeContactsStock initial={{ state: data.state, total: data.total, totalStatus: data.totalStatus }} refresh={refresh} watch={watch} /></div>
   </Group>;
+}
+
+async function getBoundContactsRequest(access: MerchantScopeContext) {
+  if (process.env.OKADO_MERCHANT_HOME_R10_ENABLED !== "true") return null;
+  const fresh = await getAuthenticatedMerchantRequest();
+  return fresh && fresh.session.user.id === access.userId && fresh.session.activeLocationId === access.locationId &&
+    fresh.session.workspace?.id === access.workspaceId ? fresh : null;
 }
 
 async function LoyaltyGroup({ result, canConfigure }: { result: HomeData["loyalty"]; canConfigure: Promise<boolean> }) {

@@ -6,10 +6,9 @@ import DashboardLoading from "@/app/(merchant)/(home)/loading";
 import { DelayedProof } from "../delayed-proof";
 import { MerchantDashboardContent } from "@/components/merchant/merchant-dashboard-content";
 import { MerchantHomeHeader, MerchantHomeOverview } from "@/components/merchant/merchant-home-overview";
-import type { ContactsHomeStockWatchResult } from "@/components/merchant/merchant-home-contacts-live";
 import { MerchantHomeContactsVisibility } from "@/components/merchant/merchant-home-contacts-visibility";
 import { MerchantHomeActivity } from "@/components/merchant/merchant-home-activity";
-import type { ContactsHomeIndicators, ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
+import type { ContactsHomeIndicators, ContactsHomeStockCheck, ContactsHomeStockRefresh } from "@/lib/contacts-home-indicators-server";
 import type { LoyaltyHomeIndicators } from "@/lib/loyalty-home-indicators-server";
 import { EMPTY_MERCHANT_ALERTS } from "@/lib/merchant-alerts";
 import { MerchantShell } from "@/components/merchant/merchant-shell";
@@ -35,6 +34,17 @@ function readRecordedContacts(raw: string | undefined): ContactsHomeIndicators |
           return Number.isFinite(time) && (index === 0 || time - Date.parse(data.days[index - 1].date + "T00:00:00Z") === 86400000);
         })) return null;
     return data;
+  } catch {
+    return null;
+  }
+}
+
+async function readLocalContactsFixture<T>(path: string): Promise<T | null> {
+  const origin = process.env.OKADO_R10_LIVE_TIMING_ENDPOINT;
+  if (process.env.NODE_ENV !== "development" || !origin || !/^http:\/\/127\.0\.0\.1:\d{4,5}$/.test(origin)) return null;
+  try {
+    const response = await fetch(origin + path, { cache: "no-store", signal: AbortSignal.timeout(1500) });
+    return response.ok ? await response.json() as T : null;
   } catch {
     return null;
   }
@@ -193,7 +203,10 @@ export default async function DashboardActivationProofPage({ searchParams }: {
     : [{ merchant, role: "owner" as const }];
 
   const profile = params.home;
-  const contactsReplay = profile === "contacts-replay" ? readRecordedContacts(params.contactsReplay) : null;
+  const workerLive = profile === "contacts-live-worker";
+  const worker = workerLive ? await readLocalContactsFixture<ContactsHomeIndicators>("/home") : null;
+  if (workerLive && (!worker?.stockVersion || worker.total === null)) notFound();
+  const contactsReplay = profile === "contacts-replay" ? readRecordedContacts(params.contactsReplay) : worker;
   if (profile === "contacts-replay" && !contactsReplay) notFound();
   const contactsAbsent = profile === "contacts-absent";
   const contactsUnavailable = profile === "contacts-unavailable";
@@ -206,9 +219,16 @@ export default async function DashboardActivationProofPage({ searchParams }: {
     return { stock: { state: "partial", total: 0 }, seriesValid: profile !== "contacts-updating-proof-lost" };
   }
   const contactsLive = profile === "contacts-live";
-  async function watchContactsStock(revision: string): Promise<ContactsHomeStockWatchResult> {
+  const workerSeriesVersion = worker?.seriesVersion;
+  async function watchContactsStock(revision: string): Promise<ContactsHomeStockCheck> {
     "use server";
     if (process.env.NODE_ENV !== "development") return { kind: "closed", seriesConfirmed: false };
+    if (workerLive) {
+      const known = new URLSearchParams({ stockVersion: revision });
+      if (workerSeriesVersion) known.set("seriesVersion", workerSeriesVersion);
+      return await readLocalContactsFixture<ContactsHomeStockCheck>("/stock?" + known)
+        ?? { kind: "closed", seriesConfirmed: false };
+    }
     const mutation = (await cookies()).get("okado_test_r10_stock")?.value;
     if (mutation === "denied" || mutation === "wrong-site") return { kind: "closed", seriesConfirmed: false };
     if (mutation === "proof-lost") return { kind: "unchanged", seriesConfirmed: false };
@@ -219,7 +239,7 @@ export default async function DashboardActivationProofPage({ searchParams }: {
   }
   const contactsStockOnly = profile === "contacts-stock-certified";
   const showContacts = profile === "all" || profile === "partial" || profile === "contacts" || contactsUnavailable || contactsAbsent || contactsEmpty || contactsStockOnly || contactsUpdating || contactsLive || contactsReplay !== null;
-  const showLoyalty = profile === "all" || profile === "partial" || profile === "loyalty" || profile === "no-program" || profile === "games-unavailable" || contactsUnavailable || contactsUpdating || contactsLive;
+  const showLoyalty = profile === "all" || profile === "partial" || profile === "loyalty" || profile === "no-program" || profile === "games-unavailable" || contactsUnavailable || contactsUpdating || workerLive;
   const dayPoints = getActivityPoints(true, true);
   const contactIndicators = Promise.resolve<ContactsHomeIndicators | null>(contactsReplay ?? (contactsUnavailable || contactsAbsent ? {
     state: contactsAbsent ? "absent" : "unavailable", total: null, sources: { game: "unavailable", manual: "unavailable", loyalty: "unavailable" },
@@ -232,7 +252,7 @@ export default async function DashboardActivationProofPage({ searchParams }: {
     verifiedAt: "2026-11-30T00:00:00.000Z", timeZone: "Europe/Paris",
     days: dayPoints.map((point, index) => ({ date: point.label, count: contactsStockOnly || ((profile === "partial" || contactsUpdating) && index % 4 === 2) ? null : contactsEmpty ? 0 : index % 5 })),
   } : null));
-  const loyalty = Promise.resolve<LoyaltyHomeIndicators | null>(!showLoyalty ? null : profile === "no-program" ?
+  const loyalty = Promise.resolve<LoyaltyHomeIndicators | null>(!showLoyalty ? null : profile === "no-program" || worker?.sources.loyalty === "absent" ?
     { state: "no_program" } : { state: "ready", cards: 84, stamps: 312, rewards: 28, shared: false,
       days: dayPoints.map((point, index) => ({ date: point.label, cards: index % 6, stamps: index % 9 })) });
   const canWrite = profile !== "read-only";
@@ -242,7 +262,7 @@ export default async function DashboardActivationProofPage({ searchParams }: {
     overview: <MerchantHomeOverview games={profile === "games-unavailable" ? null : { active: 3, participations: 1482,
       redeemed: 91, consumption: 76 }} contacts={contactIndicators} loyalty={loyalty} canConfigure={Promise.resolve(true)}
       refreshContactsStock={contactsUpdating ? refreshContactsStock : undefined}
-      contactsStockWatch={contactsLive ? { revision: "fixture-326", read: watchContactsStock } : undefined} />,
+      contactsStockWatch={contactsLive || worker?.stockVersion ? { revision: worker?.stockVersion ?? "fixture-326", read: watchContactsStock } : undefined} />,
     activity: <MerchantHomeActivity games={profile === "games-unavailable" ? null : dayPoints.map(day => ({
       date: day.label, values: [day.scans, day.participations],
     }))} contacts={contactIndicators} loyalty={loyalty} />,

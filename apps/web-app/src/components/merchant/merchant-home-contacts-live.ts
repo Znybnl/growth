@@ -1,16 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import type { ContactsHomeStock } from "@/lib/contacts-home-indicators-server";
-
-export type ContactsHomeStockWatchResult =
-  | { kind: "closed"; seriesConfirmed: false }
-  | { kind: "unchanged" | "updating"; seriesConfirmed: boolean }
-  | { kind: "current"; total: number; stockVersion?: string; seriesConfirmed: boolean };
+import type { ContactsHomeStock, ContactsHomeStockCheck } from "@/lib/contacts-home-indicators-server";
 
 export type ContactsHomeStockWatch = {
   revision: string;
-  read: (revision: string) => Promise<ContactsHomeStockWatchResult>;
+  read: (revision: string) => Promise<ContactsHomeStockCheck>;
 };
 
 type Update = (stock: ContactsHomeStock | null, seriesValid: boolean, exhausted: boolean) => void;
