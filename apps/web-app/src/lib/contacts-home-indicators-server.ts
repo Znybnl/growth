@@ -49,11 +49,12 @@ function parse(value: Partial<ContactsHomeIndicators> | null): ContactsHomeIndic
 export async function readContactsHomeIndicators(request: AuthenticatedMerchantRequest): Promise<ContactsHomeIndicators> {
   const { session } = request;
   if (!contactsSiteEnabled(session.activeLocationId)) return empty("absent");
+  const pilot = isContactsPilot();
   const includeLoyalty = process.env.OKADO_LOYALTY_ENABLED === "true" &&
     process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true";
   const missing = () => empty("unavailable", includeLoyalty ? "unavailable" : "absent");
   if (process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED !== "true" ||
-      (isContactsPilot() && process.env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED !== "true")) return missing();
+      (pilot && process.env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED !== "true")) return missing();
 
   try {
     const snapshot = readCustomerScopeEvidence(request);
@@ -64,14 +65,14 @@ export async function readContactsHomeIndicators(request: AuthenticatedMerchantR
       readCrmSourceRecoveryLease(),
       includeLoyalty ? resolveLoyaltyContext("loyalty_card_read", request, snapshot) : null,
     ]);
-    if (!lease || !(Date.parse(lease.expiresAt) > Date.now())) return missing();
+    if (lease ? !(Date.parse(lease.expiresAt) > Date.now()) : !pilot) return missing();
 
     const { data, error } = await getSupabaseAdmin().rpc("contacts_home_indicators_r10", {
       p_user: access.userId, p_workspace: access.workspaceId, p_location: access.locationId, p_scope: access.scopeId,
       p_loyalty_scope: loyalty && loyalty.scopeId === access.scopeId ? loyalty.scopeId : null,
       p_include_loyalty: includeLoyalty, p_proof: lease,
     }).abortSignal(AbortSignal.timeout(1000));
-    if (error || Date.parse(lease.expiresAt) <= Date.now()) return missing();
+    if (error || (lease && Date.parse(lease.expiresAt) <= Date.now())) return missing();
     return parse(data) ?? missing();
   } catch {
     return missing();

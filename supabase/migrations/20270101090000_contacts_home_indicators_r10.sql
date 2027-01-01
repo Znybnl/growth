@@ -28,10 +28,13 @@ set lock_timeout = '150ms' as $$
 declare
   zone text;
   proof record;
+  current_sources boolean := p_proof is null;
   loyalty_allowed boolean := false;
   indicators jsonb;
 begin
-  if jsonb_typeof(p_proof) is distinct from 'object' or p_include_loyalty is null then return null; end if;
+  if p_include_loyalty is null
+    or (not current_sources and jsonb_typeof(p_proof) is distinct from 'object')
+  then return null; end if;
 
   select l.time_zone into zone from public.merchant_workspace_memberships m
   join public.merchants l on l.id = p_location and l.workspace_id = m.workspace_id and l.location_status = 'active'
@@ -57,8 +60,16 @@ begin
 
   select * into proof from jsonb_to_record(p_proof) as p(
     generation uuid, revision bigint, receipt uuid, "expiresAt" timestamptz);
-  if crm_source_recovery.lock_segment(p_workspace, 'leads', proof.generation, proof.revision,
-      proof.receipt, proof."expiresAt") is distinct from 'ready' then return null; end if;
+  if current_sources then
+    perform 1 from crm_source_recovery.checkpoint where singleton and not armed and suspended for share;
+    if not found then return null; end if;
+    perform 1 from public.contacts_projection_capture_1091 c
+    where c.singleton and c.pilot_current_sources and c.enabled and c.pilot_location = p_location
+    for share of c;
+    if not found then return null; end if;
+  elsif crm_source_recovery.lock_segment(p_workspace, 'leads', proof.generation, proof.revision,
+      proof.receipt, proof."expiresAt") is distinct from 'ready' then return null;
+  end if;
 
   if p_include_loyalty and p_loyalty_scope = p_scope then
     loyalty_allowed := public.contacts_loyalty_access_b2(p_user,p_workspace,p_location,p_loyalty_scope) is true;
@@ -71,9 +82,16 @@ begin
         when loyalty_allowed and e.loyalty in ('complete','partial') then e.loyalty else 'unavailable' end as loyalty,
       e.verified_at,
       e.first_seen_from, e.first_seen_until
-    from (select 1) base left join lateral crm_source_recovery.contacts_home_evidence_r10(
-      p_workspace,p_location,p_scope,case when loyalty_allowed then p_loyalty_scope end,
-      proof.generation,proof.revision,proof.receipt
+    from (select 1) base left join lateral (
+      select * from crm_source_recovery.contacts_home_evidence_r10(
+        p_workspace,p_location,p_scope,case when loyalty_allowed then p_loyalty_scope end,
+        proof.generation,proof.revision,proof.receipt
+      ) where not current_sources
+      union all
+      select c.game, c.manual, c.loyalty, c.verified_at, null::timestamptz, null::timestamptz
+      from crm_source_recovery.contacts_home_current_evidence_r10(
+        p_workspace,p_location,p_scope,case when loyalty_allowed then p_loyalty_scope end
+      ) c where current_sources
     ) e on isfinite(e.verified_at) and e.verified_at <= statement_timestamp()
   ), calendar as (
     select (statement_timestamp() at time zone zone)::date - n as day from generate_series(1,30) n
@@ -134,7 +152,7 @@ begin
     'verifiedAt', a.verified_at, 'timeZone', zone, 'days', s.points
   ) into indicators from availability a cross join series s;
 
-  if proof."expiresAt" <= clock_timestamp() then return null; end if;
+  if not current_sources and proof."expiresAt" <= clock_timestamp() then return null; end if;
   return indicators;
 end
 $$;
