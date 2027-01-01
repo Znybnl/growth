@@ -3,7 +3,7 @@ import { cache } from "react";
 import { measureServerStage } from "@/lib/server-performance";
 import { readAllRows } from "@/lib/paginated-read";
 import { preparePrizeReuseSettings } from "@/lib/reusable-prize-repository";
-import { countedMarketingClicks, countedScans, conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
+import { countedMarketingClicks, countedScans, conversionRate, globalConversion, isMarketingClick, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
 import { participationDates } from "@/lib/participation-metrics";
 import { normalizeInstagramAccountInput } from "@/lib/marketing-action-library";
 import {
@@ -1508,7 +1508,7 @@ async function getSupabaseCampaignDataViewLegacy(
       .eq("campaign_id", campaignId).order("id").range(offset,end)),
     readAllRows((offset,end) => supabase.from("leads").select("*", { count: "exact" }).eq("campaign_id", campaignId).order("id").range(offset,end)),
     readAllRows((offset,end) => supabase.from("campaign_events").select("*", { count: "exact" }).eq("campaign_id", campaignId).order("id").range(offset,end)),
-    readAllRows((offset,end) => supabase
+    options.emailStatus === "attention" ? Promise.resolve({ data: [], error: null }) : readAllRows((offset,end) => supabase
       .from("reward_email_deliveries")
       .select("lead_id,status,sent_at,delivered_at,error_message,bounce_type", { count: "exact" })
       .eq("campaign_id", campaignId).order("id").range(offset,end)),
@@ -1570,14 +1570,6 @@ async function getSupabaseCampaignDataViewLegacy(
       .sort((a, b) => (b.consentTimestamp ?? b.createdAt).localeCompare(a.consentTimestamp ?? a.createdAt)),
     (deliveriesData as RewardEmailDeliverySummaryRow[] | null) ?? [],
   );
-  const leads = options.emailStatus === "attention"
-    ? allLeads.filter(
-        (lead) =>
-          Boolean(lead.prizeId) &&
-          lead.status === "claimed" &&
-          ["failed", "bounced", "complained", "suppressed"].includes(lead.emailDeliveryStatus ?? ""),
-      )
-    : allLeads;
   const events = ((eventsResult.data as EventRow[] | null) ?? [])
     .map(toEvent)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -1597,11 +1589,11 @@ async function getSupabaseCampaignDataViewLegacy(
 
   return {
     performance,
-    leads,
+    leads: allLeads,
     events,
-    leadTotal: leads.length,
+    leadTotal: allLeads.length,
     leadOffset: 0,
-    leadLimit: leads.length || 50,
+    leadLimit: allLeads.length || 50,
     dailyStats,
     actionVolumes,
     undatedRedemptions: allLeads.filter(l => l.status === "redeemed" && !effectiveRedemptionDate(l, events)).length,
@@ -1624,38 +1616,6 @@ async function readCampaignResultsContacts(
   const leadLimit = Math.min(Math.max(options.leadLimit ?? 50, 10), 100);
   const leadOffset = Math.max(options.leadOffset ?? 0, 0);
   const query = options.query?.trim() ?? "";
-  let attentionLeadIds: string[] | null = null;
-  if (options.emailStatus === "attention") {
-    const { data: attentionDeliveries, error: attentionError } = await readAllRows((offset,end) => supabase
-      .from("reward_email_deliveries")
-      .select("lead_id", { count: "exact" })
-      .eq("campaign_id", campaignId)
-      .in("status", ["failed", "bounced", "complained", "suppressed"]).order("id").range(offset,end));
-
-    if (attentionError) {
-      throw new Error(`Lecture des e-mails à traiter impossible: ${attentionError.message}`);
-    }
-
-    const candidateLeadIds = [...new Set((attentionDeliveries ?? []).map((delivery) => delivery.lead_id))];
-    if (candidateLeadIds.length) {
-      const { data: candidateLeads, error: candidateLeadError } = await readAllRows((offset,end) => supabase
-        .from("leads")
-        .select("id,prize_id,status,reward_expires_at", { count: "exact" })
-        .eq("campaign_id", campaignId)
-        .in("id", candidateLeadIds).order("id").range(offset,end));
-
-      if (candidateLeadError) {
-        throw new Error(`Lecture des e-mails à traiter impossible: ${candidateLeadError.message}`);
-      }
-
-      attentionLeadIds = (candidateLeads ?? [])
-        .filter((lead) => isPendingGain({ prizeId: lead.prize_id, status: lead.status, rewardExpiresAt: lead.reward_expires_at }))
-        .map((lead) => lead.id);
-    } else {
-      attentionLeadIds = [];
-    }
-  }
-
   const dataLeadColumns = [
     "id",
     "contact_pending",
@@ -1682,24 +1642,21 @@ async function readCampaignResultsContacts(
     "prize_usage_conditions_snapshot",
   ].join(",");
 
-  let leadsQuery = supabase
-    .from("leads")
-    .select(dataLeadColumns, { count: "exact" })
-    .eq("campaign_id", campaignId)
+  const scopedLeads = options.emailStatus === "attention"
+    ? supabase.rpc("get_campaign_attention_leads", {
+        p_merchant_id: row.merchant_id,
+        p_campaign_id: campaignId,
+      }, { count: "exact" }).select(dataLeadColumns)
+    : supabase.from("leads").select(dataLeadColumns, { count: "exact" }).eq("campaign_id", campaignId);
+  let leadsQuery = scopedLeads
     .order("created_at", { ascending: false })
+    .order("id")
     .range(leadOffset, leadOffset + leadLimit - 1);
 
   if (query) {
     const escapedQuery = query.replaceAll("%", "\\%").replaceAll("_", "\\_");
     leadsQuery = leadsQuery.or(
       `first_name.ilike.%${escapedQuery}%,email.ilike.%${escapedQuery}%,redemption_code.ilike.%${escapedQuery}%`,
-    );
-  }
-
-  if (attentionLeadIds) {
-    leadsQuery = leadsQuery.in(
-      "id",
-      attentionLeadIds.length ? attentionLeadIds : ["00000000-0000-0000-0000-000000000000"],
     );
   }
 
@@ -1813,7 +1770,8 @@ export async function getSupabaseCampaignResults(
   ]);
 
   if (isMissingCampaignDataSummaryRpc(summaryResult.error)) {
-    return splitCampaignDataView(await getSupabaseCampaignDataViewLegacy(campaignId, merchant, options));
+    const legacy = splitCampaignDataView(await getSupabaseCampaignDataViewLegacy(campaignId, merchant, options));
+    return legacy && options.emailStatus === "attention" ? { ...legacy, contacts } : legacy;
   }
 
   if (summaryResult.error) {
