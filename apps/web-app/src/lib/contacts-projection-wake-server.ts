@@ -29,7 +29,8 @@ export async function wakeContactsProjection(locationId:string):Promise<void> {
       const proof = await readCrmSourceRecoveryLease();
       if (!proof || Date.parse(proof.expiresAt) <= Date.now()) return;
       const db = getSupabaseAdmin();
-      for (let batch = 0; batch < 3; batch++) {
+      const deadline = Date.now() + 4_000;
+      for (let batch = 0; batch < 12 && Date.now() < deadline; batch++) {
         const { data, error } = await db.rpc("contacts_rollout_wake_1182", { p_location: locationId, p_proof: proof });
         if (error || data !== "pending") break;
       }
