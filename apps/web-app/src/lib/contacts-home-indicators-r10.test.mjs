@@ -9,6 +9,7 @@ import { prepareSyntheticContactsB2 } from '../../scripts/contacts-pglite-demo-1
 const sql = name => readFile(new URL(`../../../../supabase/${name}.sql`, import.meta.url), 'utf8');
 const migration = '20270101090000_contacts_home_indicators_r10';
 const scope = '00000000-0000-4000-8000-000000000001';
+const emptyScope = '00000000-0000-4000-8000-000000000003';
 const cardOnly = '10000000-0000-4000-8000-000000000022';
 const linkedCard = '10000000-0000-4000-8000-000000000012';
 const call = 'select public.contacts_home_indicators_r10($1,$2,$3,$4,$5,$6,$7) result';
@@ -21,14 +22,34 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     await db.exec('alter table archived_leads add column original_created_at timestamptz');
     await db.exec(await sql('migrations/20261231120000_crm_source_recovery_1098'));
     await db.exec("alter table merchants add column time_zone text not null default 'Europe/Paris'");
+    // The real current-sources producer is tested independently in #1180.
+    await db.exec(`alter table public.contacts_projection_capture_1091
+        add column pilot_location text, add column pilot_current_sources boolean not null default false;
+      create table public.r10_synthetic_current_certificate (
+        workspace_id text, location_id text, scope_id uuid, verified_at timestamptz,
+        first_seen_from timestamptz, first_seen_until timestamptz, stock_pending boolean not null default false
+      );
+      create function crm_source_recovery.contacts_home_current_evidence_r10(
+        p_workspace text,p_location text,p_scope uuid,p_loyalty_scope uuid
+      ) returns table(game text,manual text,loyalty text,verified_at timestamptz,
+        first_seen_from timestamptz,first_seen_until timestamptz,stock_pending boolean)
+      language sql stable set search_path = pg_catalog as $$
+        select 'complete'::text,'complete'::text,
+          case when p_loyalty_scope=p_scope then 'complete' else 'absent' end,
+          c.verified_at,c.first_seen_from,c.first_seen_until,c.stock_pending
+        from public.r10_synthetic_current_certificate c
+        where (c.workspace_id,c.location_id,c.scope_id)=(p_workspace,p_location,p_scope)
+      $$;
+      revoke all on function crm_source_recovery.contacts_home_current_evidence_r10(text,text,uuid,uuid)
+        from public,anon,authenticated,service_role;`);
     await db.exec(await sql(`migrations/${migration}`));
     await db.exec(`update crm_source_recovery.checkpoint set armed = true, suspended = false;
       insert into crm_source_recovery.coverage values ('wa','leads','2025-01-01',gen_random_uuid())`);
     const checkpoint = (await db.query('select generation, revision, receipt from crm_source_recovery.checkpoint')).rows[0];
     const lease = { ...checkpoint, expiresAt: new Date(Date.now() + 120_000).toISOString() };
-    const read = async ({ user = 'user-a', workspace = 'wa', location = 'site-a', loyalty = true,
+    const read = async ({ user = 'user-a', workspace = 'wa', location = 'site-a', contactScope = scope, loyalty = true,
       loyaltyScope = scope, proof = lease } = {}) =>
-      (await db.query(call, [user, workspace, location, scope, loyaltyScope, loyalty, proof])).rows[0].result;
+      (await db.query(call, [user, workspace, location, contactScope, loyaltyScope, loyalty, proof])).rows[0].result;
 
     const unavailable = await read();
     assert.equal(unavailable.state, 'unavailable');
@@ -65,6 +86,21 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(Number(groups.find(group => group.group_key.includes('pre-game')).participation_count), 0);
     assert.equal(groups.find(group => group.group_key.includes('known')).first_source_at.toISOString(), times.first.toISOString());
 
+    const groupCount = async () => (await db.query(`select count(*)::int n
+      from contacts_projection_groups_1091 where workspace_id = 'wa' and location_id = 'site-a'`)).rows[0].n;
+    const countBeforeManual = await groupCount();
+    const manualId = '90000000-0000-4000-8000-000000000001';
+    await db.query(`insert into crm_contacts(id,workspace_id,scope_id,source,created_at,manual_first_name)
+      values ($1,'wa',$2,'manual',$3,'Prénom CRM fictif')`, [manualId, scope, times.repeat]);
+    await db.query(`insert into crm_contact_points(workspace_id,scope_id,contact_id,kind,value)
+      values ('wa',$1,$2,'email','r10-known@example.test')`, [scope, manualId]);
+    await db.exec("select public.contacts_projection_tick_1091('site-a',200,50)");
+    const grouped = (await db.query(`select source_kind,count(*)::int n
+      from contacts_projection_sources_1091 where workspace_id='wa' and location_id='site-a'
+        and group_key='email:r10-known@example.test' group by source_kind order by source_kind`)).rows;
+    assert.deepEqual(grouped, [{ source_kind: 'crm', n: 1 }, { source_kind: 'lead', n: 2 }]);
+    assert.equal(await groupCount(), countBeforeManual);
+
     // Linked cards can move the first eligible date earlier without creating another group.
     await db.query(`update contacts_projection_groups_1091 set first_source_at = $1, last_source_at = $1
       where workspace_id = 'wa' and location_id = 'site-a' and email = 'camille.martin@example.test'`, [times.repeat]);
@@ -77,6 +113,7 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     await db.exec('set role service_role');
     const paris = await read();
     assert.equal(paris.state, 'complete');
+    assert.equal(paris.total, countBeforeManual + 1);
     assert.equal(paris.timeZone, 'Europe/Paris');
     assert.ok(paris.verifiedAt);
     assert.equal(dayCount(paris, localDate(times.first, paris.timeZone)), 2);
@@ -86,6 +123,7 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(paris.days.reduce((total, day) => total + day.count, 0), 4);
     assert.equal(await read({ user: 'user-b' }), null);
     assert.equal(await read({ workspace: 'wb', location: 'site-b' }), null);
+    assert.equal(await read({ proof: null }), null);
     assert.equal(await read({ proof: { ...lease, revision: 42 } }), null);
     assert.equal(await read({ proof: { ...lease, expiresAt: '2020-01-01' } }), null);
     const loyaltyDenied = await read({ loyaltyScope: null });
@@ -101,6 +139,20 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     await db.exec('set role authenticated');
     await assert.rejects(read(), /permission denied/);
     await db.exec('reset role');
+
+    const emptyArgs = { user: 'user-empty', workspace: 'wempty', location: 'site-empty',
+      contactScope: emptyScope, loyalty: false, loyaltyScope: null };
+    await db.exec(`insert into merchants(id,workspace_id,location_status) values ('site-empty','wempty','active');
+      insert into merchant_workspace_memberships values ('mempty','wempty','user-empty','owner','active');
+      insert into merchant_membership_locations values ('mempty','site-empty');`);
+    await db.query("insert into customer_scopes values ($1,'wempty','active')", [emptyScope]);
+    await db.query("insert into customer_scope_locations values ($1,'wempty','site-empty','2020-01-01',null)", [emptyScope]);
+    assert.equal(await read(emptyArgs), null);
+    await db.exec("insert into crm_source_recovery.coverage values ('wempty','leads','2025-01-01',gen_random_uuid())");
+    const certifiedEmpty = await read(emptyArgs);
+    assert.equal(certifiedEmpty.state, 'complete');
+    assert.equal(certifiedEmpty.total, 0);
+    assert.ok(certifiedEmpty.days.length === 30 && certifiedEmpty.days.every(day => day.count === 0));
 
     await db.exec("update merchants set time_zone = 'America/Toronto' where id = 'site-a'");
     const toronto = await read();
@@ -127,6 +179,84 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(await read(), null);
     await db.exec('update crm_source_recovery.checkpoint set suspended = false, generation = gen_random_uuid()');
     assert.equal(await read(), null);
+
+    await db.exec('update crm_source_recovery.checkpoint set armed = false, suspended = true');
+    assert.equal(await read({ proof: null }), null);
+    await db.exec(`update public.contacts_projection_capture_1091
+      set enabled=true,pilot_location='site-a',pilot_current_sources=true where singleton`);
+    const withoutCertificate = await read({ proof: null });
+    assert.equal(withoutCertificate.state, 'unavailable');
+    assert.equal(withoutCertificate.total, null);
+    assert.equal(withoutCertificate.totalStatus, null);
+    const verifiedAt = new Date(Date.now() - 10_000).toISOString();
+    await db.query(`insert into public.r10_synthetic_current_certificate
+      (workspace_id,location_id,scope_id,verified_at) values ('wa','site-a',$1,$2)`, [scope, verifiedAt]);
+
+    const current = await read({ proof: null });
+    assert.equal(current.state, 'partial');
+    assert.equal(current.total, paris.total);
+    assert.equal(current.totalStatus, null);
+    assert.equal(new Date(current.verifiedAt).toISOString(), verifiedAt);
+    assert.equal(current.days.length, 30);
+    assert.ok(current.days.every(day => day.count === null));
+    assert.equal((await read({ proof: null, loyaltyScope: null })).total, null);
+    assert.equal((await read({ proof: null, loyalty: false })).total, paris.total - 1);
+    assert.equal(await read({ proof: null, user: 'user-b' }), null);
+    assert.equal(await read({ proof: null, workspace: 'wb', location: 'site-b' }), null);
+    assert.equal(await read({ proof: { ...lease, revision: 42 } }), null);
+    await db.exec(`update public.r10_synthetic_current_certificate
+      set first_seen_from = verified_at - interval '33 days', first_seen_until = verified_at`);
+    const certifiedCurrent = await read({ proof: null });
+    assert.equal(certifiedCurrent.state, 'complete');
+    assert.equal(certifiedCurrent.total, paris.total);
+    assert.equal(certifiedCurrent.days.length, 30);
+    assert.equal(dayCount(certifiedCurrent, torontoDate), 2);
+    assert.equal(dayCount(certifiedCurrent, localDate(times.repeat, toronto.timeZone)), 0);
+    assert.equal(certifiedCurrent.days.reduce((total, day) => total + day.count, 0), 4);
+    await db.exec(`update public.r10_synthetic_current_certificate set first_seen_from = verified_at - interval '3 days'`);
+    const partiallyCertifiedCurrent = await read({ proof: null });
+    assert.equal(partiallyCertifiedCurrent.state, 'partial');
+    assert.equal(dayCount(partiallyCertifiedCurrent, torontoDate), null);
+    assert.equal(dayCount(partiallyCertifiedCurrent, localDate(times.card, toronto.timeZone)), 1);
+    assert.ok(partiallyCertifiedCurrent.days.some(day => day.count === 0));
+    await db.exec(`update public.r10_synthetic_current_certificate set stock_pending = true`);
+    const updatingStock = await read({ proof: null });
+    assert.equal(updatingStock.state, 'partial');
+    assert.equal(updatingStock.total, null);
+    assert.equal(updatingStock.totalStatus, 'updating');
+    assert.deepEqual(updatingStock.days, partiallyCertifiedCurrent.days);
+    assert.equal(dayCount(updatingStock, torontoDate), null);
+    assert.ok(updatingStock.days.some(day => day.count === 0));
+    assert.equal((await read({ proof: null, loyaltyScope: null })).totalStatus, null);
+    await db.exec("update merchant_workspace_memberships set status = 'suspended' where id = 'ma'");
+    assert.equal(await read({ proof: null }), null);
+    await db.exec("update merchant_workspace_memberships set status = 'active' where id = 'ma'");
+    await db.exec('update public.r10_synthetic_current_certificate set verified_at = null');
+    const updatingWithoutDays = await read({ proof: null });
+    assert.equal(updatingWithoutDays.totalStatus, 'updating');
+    assert.equal(updatingWithoutDays.verifiedAt, null);
+    assert.ok(updatingWithoutDays.days.every(day => day.count === null));
+    await db.query(`update public.r10_synthetic_current_certificate set stock_pending = false, verified_at = $1`, [verifiedAt]);
+    await db.exec(`update public.r10_synthetic_current_certificate set first_seen_until = verified_at + interval '1 second'`);
+    assert.ok((await read({ proof: null })).days.every(day => day.count === null));
+    await db.exec('update public.r10_synthetic_current_certificate set verified_at = null');
+    assert.equal((await read({ proof: null })).total, null);
+
+    await db.exec("update public.contacts_projection_capture_1091 set pilot_location='site-empty' where singleton");
+    assert.equal((await read({ ...emptyArgs, proof: null })).total, null);
+    await db.query(`insert into public.r10_synthetic_current_certificate
+      (workspace_id,location_id,scope_id,verified_at) values ('wempty','site-empty',$1,$2)`, [emptyScope, verifiedAt]);
+    const currentEmpty = await read({ ...emptyArgs, proof: null });
+    assert.equal(currentEmpty.state, 'partial');
+    assert.equal(currentEmpty.total, 0);
+    assert.equal(currentEmpty.totalStatus, null);
+    assert.ok(currentEmpty.days.length === 30 && currentEmpty.days.every(day => day.count === null));
+    await db.exec(`update public.r10_synthetic_current_certificate
+      set first_seen_from = verified_at - interval '33 days', first_seen_until = verified_at where location_id = 'site-empty'`);
+    const certifiedCurrentEmpty = await read({ ...emptyArgs, proof: null });
+    assert.equal(certifiedCurrentEmpty.state, 'complete');
+    assert.ok(certifiedCurrentEmpty.days.every(day => day.count === 0));
+
     await db.exec(await sql(`rollback/${migration}`));
     assert.equal((await db.query("select to_regclass('public.contacts_projection_groups_1091') is not null as intact")).rows[0].intact, true);
   } finally {
@@ -137,7 +267,8 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
 test('R10 server reader keeps the pilot, scope, lease and data boundary', async () => {
   const env = { OKADO_CONTACTS_PROJECTED_READ_ENABLED: 'true', OKADO_CONTACTS_PILOT_HISTORY_ENABLED: 'true',
     OKADO_LOYALTY_ENABLED: 'true', OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED: 'true' };
-  const state = { enabled: true, allowed: true, error: false, lease: { expiresAt: new Date(Date.now() + 60_000).toISOString() } };
+  const state = { enabled: true, allowed: true, pilot: true, error: false,
+    lease: { expiresAt: new Date(Date.now() + 60_000).toISOString() } };
   const access = { userId: 'user-a', workspaceId: 'wa', locationId: 'site-a', scopeId: scope };
   const request = { session: { activeLocationId: 'site-a' } };
   const data = { state: 'complete', total: 0, sources: { game: 'complete', manual: 'complete', loyalty: 'complete' },
@@ -146,7 +277,7 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   const calls = [];
   const deps = {
     'server-only': {},
-    '@/lib/contacts-pilot-server': { isContactsPilot: () => true, contactsSiteEnabled: () => state.enabled },
+    '@/lib/contacts-pilot-server': { isContactsPilot: () => state.pilot, contactsSiteEnabled: () => state.enabled },
     '@/lib/crm-source-recovery-reader.mjs': { readCrmSourceRecoveryLease: async () => state.lease },
     '@/lib/customer-scope-evidence-server': { readCustomerScopeEvidence: async () => ({}) },
     '@/lib/customer-scope-server': { getContactsAccess: async () => state.allowed ? { contacts_read: access } : null },
@@ -177,11 +308,16 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   const lease = state.lease;
   state.lease = { expiresAt: '2020-01-01' };
   assert.equal((await read()).state, 'unavailable');
+  state.lease = null;
+  state.pilot = false;
+  assert.equal((await read()).state, 'unavailable');
   assert.equal(calls.length, 0);
+  state.pilot = true;
   state.lease = lease;
   const result = await read();
   assert.equal(result.state, 'complete');
   assert.equal(result.total, 0);
+  assert.ok(!('totalStatus' in result));
   assert.equal(calls[0].name, 'contacts_home_indicators_r10');
   assert.equal(calls[0].args.p_location, 'site-a');
   assert.ok(!JSON.stringify(result).includes('sensitive'));
@@ -193,6 +329,24 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   assert.equal((await read()).state, 'partial');
   assert.equal((await read()).days[0].count, null);
   assert.equal((await read()).days[1].count, 0);
-  state.error = true;
+  state.lease = null;
+  const current = await read();
+  assert.equal(current.state, 'partial');
+  assert.equal(calls.at(-1).args.p_proof, null);
+  data.totalStatus = 'updating';
+  const updating = await read();
+  assert.equal(updating.totalStatus, 'updating');
+  assert.equal(updating.total, null);
+  assert.equal(updating.days[0].count, null);
+  assert.equal(updating.days[1].count, 0);
+  data.total = 0;
   assert.equal((await read()).state, 'unavailable');
+  data.total = null;
+  state.allowed = false;
+  assert.ok(!('totalStatus' in (await read())));
+  state.allowed = true;
+  state.error = true;
+  const error = await read();
+  assert.equal(error.state, 'unavailable');
+  assert.ok(!('totalStatus' in error));
 });

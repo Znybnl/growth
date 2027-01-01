@@ -15,6 +15,7 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
       contactsSiteEnabled:location=>Boolean(location && (env.OKADO_CRM_UI_ENABLED==='true' ||
         (env.OKADO_CRM_UI_ENABLED==='pilot' && env.OKADO_CONTACTS_PILOT_LOCATION_ID===location))),
       isContactsPilot:()=>env.OKADO_CRM_UI_ENABLED==='pilot',
+      isContactsHistoryPilot:()=>env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED==='true',
     },
     '@/lib/customer-scope-server':{resolveContactsContext:async()=>({workspaceId:'wa',locationId:'site-a',userId:'user-a',scopeId:'scope-demo'})},
     '@/lib/loyalty-scope-server': {resolveLoyaltyContext:async()=>null},
@@ -26,7 +27,13 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
     '@/lib/supabase': {getSupabaseAdmin:()=>({rpc:async(name,args)=>{state.calls.push({name,args});return state.failure || (state.failCrm && args.p_crm_verified)?{error:{message:'sensitive'},data:null}:{error:null,data:{...(name==='contacts_projection_b1_list_1091'?{ready:state.projectedReady}:{}),authorized:state.authorized,crmIncomplete:false,historicalIncomplete:state.historicalIncomplete,loyaltyIncomplete:state.loyaltyIncomplete,total:0,uniqueAddresses:0,sources:0,participations:0,rows:state.rows,history:state.history,historyTotal:0}}}})},
   };
   const mod={exports:{}};
-  deps['@/lib/contacts-recovery-rpc']={createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc};
+  deps['@/lib/contacts-recovery-rpc']={
+    createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc,
+    readContactsPilotHistory:async (operation,scope,args)=>{
+      state.calls.push({name:'protected pilot',operation,scope,args});
+      return state.pilotHistory;
+    },
+  };
   const src=ts.transpileModule(readFileSync(new URL('./contacts-history-server.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   vm.runInNewContext(src,{module:mod,exports:mod.exports,process:{env},require:name=>deps[name]??require(name)});
   const read=mod.exports.readHistoricalContacts, q={q:'',page:1,perPage:25};
@@ -85,6 +92,22 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
   state.failure=true;
   await assert.rejects(()=>read(q),/Lecture des contacts indisponible/);
   assert.equal(state.calls.length,before+3,'missing candidate SQL must never fall back to the historical readers');
+  state.failure=false;
+  env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED='true';
+  assert.equal((await read(q)).independentOnly,true);
+  assert.equal(state.calls.at(-2).name,'protected pilot');
+  assert.equal(state.calls.at(-1).name,'contacts_pilot_1098');
+  assert.equal(await read({...q,anchor:'legacy:a1',event:'game'}),null);
+  state.pilotHistory={...pilot,independentOnly:undefined,ready:true};
+  assert.equal((await read({...q,source:'game'})).independentOnly,undefined);
+  assert.equal(state.calls.at(-1).operation,'loyalty_projection');
+  assert.equal((await read({...q,anchor:'legacy:a1',event:'game'})).detailFilters,true);
+  assert.equal(state.calls.at(-1).operation,'detail');
+  assert.equal((await read({...q,source:'import'})).independentOnly,true);
+  assert.equal(state.calls.at(-1).name,'contacts_pilot_1098');
+  env.OKADO_CONTACTS_PILOT_LOCATION_ID='site-b';
+  assert.equal(await read(q),null);
+  assert.equal(state.calls.at(-1).name,'contacts_pilot_1098');
 });
 
 test('la preuve reste côté serveur et son refus laisse le lecteur indépendant', async () => {
@@ -100,22 +123,38 @@ test('la preuve reste côté serveur et son refus laisse le lecteur indépendant
     '@/lib/crm-source-recovery-reader.mjs':{readCrmSourceRecoveryLease:async()=>proof},
     '@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async (name,args)=>{
       calls.push({name,args});
-      return name==='contacts_with_recovery_1098' && rejected
-        ? {data:null,error:{}} : {data:{historicalIncomplete:name!=='contacts_with_recovery_1098'},error:null};
+      const protectedRead = ['contacts_with_recovery_1098','contacts_history_pilot_1091'].includes(name);
+      return protectedRead && rejected
+        ? {data:null,error:{}} : {data:{authorized:true,historicalIncomplete:!protectedRead,ready:true},error:null};
     }})},
   };
-  vm.runInNewContext(src,{module:mod,exports:mod.exports,require:name=>deps[name]??require(name)});
+  const env={OKADO_CRM_RECOVERY_READER:'configured'};
+  vm.runInNewContext(src,{module:mod,exports:mod.exports,process:{env},require:name=>deps[name]??require(name)});
   const args={p_workspace:'wa',p_location:'site-a'};
   const rpc=await mod.exports.createContactsRecoveryRpc();
   assert.equal((await rpc('contacts_history_detail_b2',args)).data.historicalIncomplete,false);
   assert.equal(calls[0].name,'contacts_with_recovery_1098');
   assert.equal(calls[0].args.p_operation,'detail');
   assert.deepEqual(calls[0].args.p_proof,proof);
+  const protectedPilot=mod.exports.readContactsPilotHistory;
+  assert.ok(await protectedPilot('loyalty_projection','pilot-scope',args));
+  assert.equal(calls.at(-1).name,'contacts_history_pilot_1091');
+  assert.equal(calls.at(-1).args.p_scope,'pilot-scope');
+  assert.deepEqual(calls.at(-1).args.p_proof,proof);
   rejected=true;
+  assert.equal(await protectedPilot('detail','pilot-scope',args),null);
   assert.equal((await rpc('contacts_history_detail_b2',args)).data.historicalIncomplete,true);
   assert.equal(calls.at(-1).name,'contacts_history_detail_b2');
   assert.deepEqual(calls.at(-1).args,args);
   proof=null;
+  const before=calls.length;
+  assert.equal(await protectedPilot('detail','pilot-scope',args),null);
+  assert.equal(calls.length,before);
+  delete env.OKADO_CRM_RECOVERY_READER;
+  assert.equal(await protectedPilot('detail','pilot-scope',args),null);
+  assert.equal(calls.at(-1).args.p_proof,null);
+  rejected=false;
+  assert.ok(await protectedPilot('detail','pilot-scope',args));
   const withoutProof=await mod.exports.createContactsRecoveryRpc();
   await withoutProof('contacts_projection_recover_1091',{p_seed_limit:100,p_work_limit:50});
   assert.equal(calls.at(-1).name,'contacts_projection_recover_1091');

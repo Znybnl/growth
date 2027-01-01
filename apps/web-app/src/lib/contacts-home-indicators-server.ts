@@ -13,6 +13,7 @@ type Coverage = "complete" | "partial" | "unavailable" | "absent";
 export type ContactsHomeIndicators = {
   state: Coverage;
   total: number | null;
+  totalStatus?: "updating";
   sources: { game: Coverage; manual: Coverage; loyalty: Coverage };
   verifiedAt: string | null;
   timeZone: string | null;
@@ -34,14 +35,15 @@ function parse(value: Partial<ContactsHomeIndicators> | null): ContactsHomeIndic
       !Array.isArray(value.days) || value.days.length !== 30 ||
       !value.days.every(day => day && /^\d{4}-\d{2}-\d{2}$/.test(day.date) && count(day.count))) return null;
 
-  const { state, total, verifiedAt, timeZone } = value;
+  const { state, total, totalStatus, verifiedAt, timeZone } = value;
   const { game, manual, loyalty } = value.sources;
+  if (totalStatus != null && (totalStatus !== "updating" || total !== null || state === "absent")) return null;
   if (total !== null && (game !== "complete" || manual !== "complete" || !["complete", "absent"].includes(loyalty))) return null;
   if (state === "complete" && (total === null || value.days.some(day => day.count === null))) return null;
   const hasNumbers = total !== null || value.days.some(day => day.count !== null);
   if (hasNumbers && (state === "absent" || state === "unavailable" || typeof verifiedAt !== "string" || !Number.isFinite(Date.parse(verifiedAt)))) return null;
   if (verifiedAt !== null && (typeof verifiedAt !== "string" || !Number.isFinite(Date.parse(verifiedAt)))) return null;
-  return { state, total, verifiedAt, timeZone, sources: { game, manual, loyalty },
+  return { state, total, ...(totalStatus === "updating" && { totalStatus }), verifiedAt, timeZone, sources: { game, manual, loyalty },
     days: value.days.map(({ date, count }) => ({ date, count })) };
 }
 
@@ -49,11 +51,12 @@ function parse(value: Partial<ContactsHomeIndicators> | null): ContactsHomeIndic
 export async function readContactsHomeIndicators(request: AuthenticatedMerchantRequest): Promise<ContactsHomeIndicators> {
   const { session } = request;
   if (!contactsSiteEnabled(session.activeLocationId)) return empty("absent");
+  const pilot = isContactsPilot();
   const includeLoyalty = process.env.OKADO_LOYALTY_ENABLED === "true" &&
     process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true";
   const missing = () => empty("unavailable", includeLoyalty ? "unavailable" : "absent");
   if (process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED !== "true" ||
-      (isContactsPilot() && process.env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED !== "true")) return missing();
+      (pilot && process.env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED !== "true")) return missing();
 
   try {
     const snapshot = readCustomerScopeEvidence(request);
@@ -64,14 +67,14 @@ export async function readContactsHomeIndicators(request: AuthenticatedMerchantR
       readCrmSourceRecoveryLease(),
       includeLoyalty ? resolveLoyaltyContext("loyalty_card_read", request, snapshot) : null,
     ]);
-    if (!lease || !(Date.parse(lease.expiresAt) > Date.now())) return missing();
+    if (lease ? !(Date.parse(lease.expiresAt) > Date.now()) : !pilot) return missing();
 
     const { data, error } = await getSupabaseAdmin().rpc("contacts_home_indicators_r10", {
       p_user: access.userId, p_workspace: access.workspaceId, p_location: access.locationId, p_scope: access.scopeId,
       p_loyalty_scope: loyalty && loyalty.scopeId === access.scopeId ? loyalty.scopeId : null,
       p_include_loyalty: includeLoyalty, p_proof: lease,
     }).abortSignal(AbortSignal.timeout(1000));
-    if (error || Date.parse(lease.expiresAt) <= Date.now()) return missing();
+    if (error || (lease && Date.parse(lease.expiresAt) <= Date.now())) return missing();
     return parse(data) ?? missing();
   } catch {
     return missing();

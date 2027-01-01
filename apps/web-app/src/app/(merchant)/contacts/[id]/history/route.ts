@@ -2,7 +2,7 @@ import { getAuthenticatedMerchantRequest } from "@/lib/auth";
 import { measureServerStage } from "@/lib/server-performance";
 import { readContactCard, readContactDetail } from "@/lib/contacts-detail-server";
 import { contactsHistoryPresentation, readHistoryFilter } from "@/lib/contacts-history-filters";
-import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
+import { contactsSiteEnabled, isContactsHistoryPilot, isContactsPilot } from "@/lib/contacts-pilot-server";
 import { makeContactsDetailVersion, readContactsAnchor } from "@/lib/contacts-private-state-server";
 
 export const dynamic = "force-dynamic";
@@ -26,9 +26,9 @@ async function readHistory(request: Request, params: Promise<{ id: string }>) {
     const viewer = await getAuthenticatedMerchantRequest();
     if (!viewer || !contactsSiteEnabled(viewer.session.activeLocationId)) return refuse(404);
     const anchor = await readContactsAnchor((await params).id, viewer.session);
-    const pilot = isContactsPilot();
-    if (!anchor || !(pilot ? ["crm:", "loyalty:"] : ["legacy:", "crm:", "loyalty:"]).some(prefix => anchor.startsWith(prefix))) return refuse(404);
-    if (pilot && event === "game") return refuse(404);
+    const independentOnly = isContactsPilot() && !isContactsHistoryPilot();
+    if (!anchor || !(independentOnly ? ["crm:", "loyalty:"] : ["legacy:", "crm:", "loyalty:"]).some(prefix => anchor.startsWith(prefix))) return refuse(404);
+    if (independentOnly && event === "game") return refuse(404);
     const cardOnly = anchor.startsWith("loyalty:");
     const visible = !cardOnly || event === "all" || event === "loyalty";
     const data = cardOnly ? await readContactCard(viewer, anchor, visible ? page : 1, visible ? perPage : 1)

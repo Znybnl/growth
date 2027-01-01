@@ -1,4 +1,5 @@
 import { PrizeStockConflict } from "@/lib/campaign-setup-errors";
+import { GAME_MARKETING_NOTICE_VERSION } from "@/lib/game-marketing-notice";
 import { countedMarketingClicks, countedScans, conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
 import { normalizeMerchantSignupNames } from "@/lib/merchant-signup-contract";
 import { hasLocalGoogleClickAcceptance } from "@/lib/google-click-acceptance";
@@ -1679,16 +1680,24 @@ const capturedContactIds = new Map<string, string>();
 
 export async function capturePreGameContact(input: {
   campaignId: string; visitId: string; firstName: string; email: string; marketingConsent: boolean;
+  marketingNoticeVersion?: string;
 }) {
   if (getDataBackend("la collecte de coordonnées avant jeu") === "supabase") {
-    const { error } = await getSupabaseAdmin().rpc("capture_pre_game_contact", {
+    const supabase = getSupabaseAdmin();
+    const args = {
       p_campaign_id: input.campaignId,
       p_visit_id: input.visitId,
       p_lead_id: generateId("lead"),
       p_first_name: input.firstName,
       p_email: input.email,
       p_marketing_consent: input.marketingConsent,
-    });
+    };
+    const versioned = input.marketingConsent && input.marketingNoticeVersion === GAME_MARKETING_NOTICE_VERSION;
+    const result = versioned
+      ? await supabase.rpc("capture_pre_game_choice_1091", { ...args, p_notice_version: input.marketingNoticeVersion })
+      : await supabase.rpc("capture_pre_game_contact", args);
+    const { error } = versioned && result.error?.code === "PGRST202"
+      ? await supabase.rpc("capture_pre_game_contact", args) : result;
     if (error) {
       if (error.message.includes("OKADO_PARTICIPATION_COOLDOWN")) throw new Error("Vous avez déjà participé à cette animation. Revenez plus tard pour rejouer.");
       throw new Error("Impossible d’enregistrer le contact.");
