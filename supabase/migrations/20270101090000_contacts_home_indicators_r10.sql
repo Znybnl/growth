@@ -90,8 +90,8 @@ begin
         when loyalty_allowed and e.loyalty in ('complete','partial') then e.loyalty else 'unavailable' end as loyalty,
       e.verified_at,
       e.first_seen_from, e.first_seen_until,
-      coalesce(e.stock_pending, false) and (not p_include_loyalty or coalesce(e.loyalty_applicability = 'absent', false)
-        or (loyalty_allowed and e.loyalty_applicability is distinct from 'unknown')) as stock_pending,
+      coalesce(e.stock_pending, false) and (not p_include_loyalty or loyalty_allowed
+        or coalesce(e.loyalty_applicability in ('applies','absent','unknown'), false)) as stock_pending,
       case when not p_include_loyalty or e.loyalty_applicability in ('applies','absent') then e.stock_revision end as stock_revision,
       case when not p_include_loyalty or e.loyalty_applicability in ('applies','absent') then e.series_revision end as series_revision,
       e.standard_from, e.standard_until, e.standard_stock_revision, e.standard_series_revision
@@ -124,8 +124,8 @@ begin
   ), availability as materialized (
     select *, not stock_pending and verified_at is not null and game = 'complete' and manual = 'complete'
       and loyalty in ('absent','complete') as total_ready,
-      case when loyalty = 'absent' then coalesce(standard_stock_revision,stock_revision)::text || ':standard'
-        else stock_revision::text || ':all' end as stock_version,
+      not stock_pending and verified_at is not null and game = 'complete' and manual = 'complete'
+        and standard_stock_revision is not null as standard_total_ready,
       case when full_window and loyalty <> 'absent' then 'all'
         when standard_window or full_window then 'standard' end as series_scope,
       case when full_window and (loyalty <> 'absent' or not coalesce(standard_window, false)) then first_seen_from
@@ -135,12 +135,18 @@ begin
       case when full_window and (loyalty <> 'absent' or not coalesce(standard_window, false)) then series_revision
         when standard_window then standard_series_revision end as active_series_revision
     from windows
+  ), versions as materialized (
+    select *, case when total_ready and loyalty <> 'absent' then stock_revision::text || ':all'
+      when total_ready then coalesce(standard_stock_revision,stock_revision)::text || ':all-standard'
+      when standard_total_ready then standard_stock_revision::text || ':standard'
+    end as stock_version
+    from availability
   ), decision as materialized (
-    select *, total_ready and coalesce(stock_version = p_known_stock_version, false) as stock_unchanged,
+    select *, (total_ready or standard_total_ready) and coalesce(stock_version = p_known_stock_version, false) as stock_unchanged,
       case when game in ('partial','complete') and manual in ('partial','complete')
         then active_series_revision::text || ':' || to_char(statement_timestamp() at time zone zone, 'YYYY-MM-DD') || ':' || zone || ':' || series_scope
       end as series_version
-    from availability
+    from versions
   ), calendar as (
     select (statement_timestamp() at time zone zone)::date - n as day from generate_series(1,30) n
     where not p_stock_only
@@ -192,20 +198,26 @@ begin
   select jsonb_build_object(
     'state', case when a.total_ready and (p_stock_only or
         (s.covered_count = 30 and (a.series_scope = 'all' or a.loyalty = 'absent'))) then 'complete'
-      when a.total_ready or s.covered_count > 0 or a.game in ('complete','partial')
+      when a.total_ready or a.standard_total_ready or s.covered_count > 0 or a.game in ('complete','partial')
         or a.manual in ('complete','partial') or a.loyalty in ('complete','partial') then 'partial' else 'unavailable' end,
     'total', case when a.total_ready and not a.stock_unchanged then
-      (select count(*) from public.contacts_projection_groups_1091 g where g.workspace_id = p_workspace and g.location_id = p_location)
-      + (select count(*) from cards where card_only) end,
+      standard.groups + (select count(*) from cards where card_only) end,
+    'standardTotal', case when not a.total_ready and a.standard_total_ready and not a.stock_unchanged then standard.groups end,
+    'totalScope', case when a.total_ready then 'all' when a.standard_total_ready then 'standard' end,
     'totalStatus', case when a.stock_pending then 'updating' end,
-    'stockVersion', case when a.total_ready then a.stock_version end,
+    'stockVersion', a.stock_version,
     'seriesScope', case when s.covered_count > 0 then a.series_scope end,
     'seriesVersion', case when s.covered_count > 0 then a.series_version end,
     'stockUnchanged', a.stock_unchanged,
     'seriesConfirmed', coalesce(a.series_version = p_known_series_version, false),
     'sources', jsonb_build_object('game', a.game, 'manual', a.manual, 'loyalty', a.loyalty),
     'verifiedAt', a.verified_at, 'timeZone', zone, 'days', s.points
-  ) into indicators from decision a cross join series s;
+  ) into indicators from decision a cross join series s
+  left join lateral (
+    select case when not a.stock_unchanged and (a.total_ready or a.standard_total_ready) then
+      (select count(*) from public.contacts_projection_groups_1091 g where g.workspace_id = p_workspace and g.location_id = p_location)
+    end as groups
+  ) standard on true;
 
   if not current_sources and proof."expiresAt" <= clock_timestamp() then return null; end if;
   return indicators;

@@ -13,6 +13,8 @@ type Coverage = "complete" | "partial" | "unavailable" | "absent";
 export type ContactsHomeIndicators = {
   state: Coverage;
   total: number | null;
+  standardTotal?: number;
+  totalScope?: "standard" | "all";
   totalStatus?: "updating";
   stockVersion?: string;
   seriesVersion?: string;
@@ -34,7 +36,7 @@ export function contactsHomeDaysStillValid(previous: ContactsHomeIndicators["day
 type KnownVersions = { stockVersion: string; seriesVersion?: string };
 type IndicatorResult = ContactsHomeIndicators & { stockUnchanged?: true; seriesConfirmed?: true };
 export type ContactsHomeStockCheck =
-  | { kind: "current"; total: number; stockVersion?: string; seriesConfirmed: boolean }
+  | { kind: "current"; total: number; totalScope: "standard" | "all"; stockVersion?: string; seriesConfirmed: boolean }
   | { kind: "unchanged" | "updating"; seriesConfirmed: boolean }
   | { kind: "closed"; seriesConfirmed: false };
 
@@ -58,17 +60,27 @@ function parse(value: Partial<IndicatorResult> | null, stockOnly: boolean, known
   const { state, total, totalStatus, verifiedAt, timeZone, stockVersion, seriesVersion, seriesScope } = value;
   const { game, manual, loyalty } = value.sources;
   const unchanged = value.stockUnchanged === true;
-  if (totalStatus != null && (totalStatus !== "updating" || total !== null || state === "absent")) return null;
-  if (unchanged && (!known || known.stockVersion !== stockVersion || total !== null || totalStatus || state !== "complete")) return null;
-  if ((total !== null || unchanged) && (game !== "complete" || manual !== "complete" || !["complete", "absent"].includes(loyalty))) return null;
+  if (value.standardTotal != null && !count(value.standardTotal)) return null;
+  const standardTotal = value.standardTotal ?? undefined;
+  const totalScope = value.totalScope ?? (total !== null || unchanged ? "all" : undefined);
+  if (totalScope !== undefined && totalScope !== "standard" && totalScope !== "all") return null;
+  if (standardTotal !== undefined && (total !== null || unchanged || totalScope !== "standard" || state !== "partial")) return null;
+  if (total !== null && totalScope !== "all") return null;
+  if (totalStatus != null && (totalStatus !== "updating" || total !== null || standardTotal !== undefined || state === "absent")) return null;
+  if (unchanged && (!known || known.stockVersion !== stockVersion || total !== null || standardTotal !== undefined || totalStatus ||
+      state !== (totalScope === "standard" ? "partial" : "complete"))) return null;
+  const hasStock = total !== null || standardTotal !== undefined || unchanged;
+  if (hasStock && (game !== "complete" || manual !== "complete" || (totalScope === "all" && !["complete", "absent"].includes(loyalty)))) return null;
   if (state === "complete" && ((!unchanged && total === null) || value.days.some(day => day.count === null))) return null;
   const hasDays = value.days.some(day => day.count !== null);
   if (seriesScope != null && (!hasDays || (seriesScope !== "standard" && seriesScope !== "all"))) return null;
-  const hasNumbers = total !== null || unchanged || hasDays;
+  const hasNumbers = hasStock || hasDays;
   if (hasNumbers && (state === "absent" || state === "unavailable" || typeof verifiedAt !== "string" || !Number.isFinite(Date.parse(verifiedAt)))) return null;
   if (verifiedAt !== null && (typeof verifiedAt !== "string" || !Number.isFinite(Date.parse(verifiedAt)))) return null;
   return { state, total, ...(totalStatus === "updating" && { totalStatus }), verifiedAt, timeZone, sources: { game, manual, loyalty },
-    ...((total !== null || unchanged) && version(stockVersion, 64) && { stockVersion }),
+    ...(standardTotal !== undefined && { standardTotal }),
+    ...(hasStock && totalScope && { totalScope }),
+    ...(hasStock && version(stockVersion, 64) && { stockVersion }),
     ...(hasDays && version(seriesVersion, 160) && { seriesVersion }),
     ...(seriesScope && { seriesScope }),
     ...(unchanged && { stockUnchanged: true as const }),
@@ -85,9 +97,10 @@ export async function readContactsHomeStockConditionally(request: AuthenticatedM
   if (!version(known.stockVersion, 64) || (known.seriesVersion !== undefined && !version(known.seriesVersion, 160))) {
     return { kind: "closed", seriesConfirmed: false };
   }
-  const { total, totalStatus, stockVersion, stockUnchanged, seriesConfirmed = false } = await readAuthorizedIndicators(request, true, known, expectedScope);
+  const { total, standardTotal, totalStatus, stockVersion, stockUnchanged, seriesConfirmed = false } = await readAuthorizedIndicators(request, true, known, expectedScope);
   if (stockUnchanged) return { kind: "unchanged", seriesConfirmed };
-  if (total !== null) return { kind: "current", total, ...(stockVersion && { stockVersion }), seriesConfirmed };
+  if (total !== null) return { kind: "current", total, totalScope: "all", ...(stockVersion && { stockVersion }), seriesConfirmed };
+  if (standardTotal !== undefined) return { kind: "current", total: standardTotal, totalScope: "standard", ...(stockVersion && { stockVersion }), seriesConfirmed };
   if (totalStatus === "updating") return { kind: "updating", seriesConfirmed };
   return { kind: "closed", seriesConfirmed: false };
 }
