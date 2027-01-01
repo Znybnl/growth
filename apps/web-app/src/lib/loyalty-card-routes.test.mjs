@@ -92,7 +92,7 @@ test("loyalty page refuses access when the flag is disabled", async () => {
 
 test("la page refuse les périmètres non habilités et préserve la lecture d'une session suspendue", async () => {
   let enabled = false, active = false, session = false, marketing = false, checks = 0, nameReads = 0;
-  let noticeUrl = "https://example.test/privacy";
+  let noticeUrl = "https://example.test/privacy", commerceName = "Maison des fleurs";
   const dependencies = {
     "@/lib/supabase": { getSupabaseAdmin: () => ({ from(table) {
       assert.equal(table, "customer_scopes");
@@ -106,7 +106,7 @@ test("la page refuse les périmètres non habilités et préserve la lecture d'u
     "next/headers": { cookies: async () => ({ get: () => ({ value: "token" }) }) },
     "@/lib/loyalty-identity-server": { loyaltyEnabled: () => enabled, loyaltyPublicScopeAllowed: async () => { checks++; return active; }, readLoyaltySession: async () => session ? {} : null, loyaltyMarketingEnabled: () => marketing },
     "@/lib/loyalty-identity-service": { isLoyaltyScope: value => value === scope },
-    "@/lib/loyalty-commerce-name": { loyaltyCommerceName: async value => { nameReads++; assert.equal(value,scope); return "Maison des fleurs"; } },
+    "@/lib/loyalty-commerce-name": { loyaltyCommerceName: async value => { nameReads++; assert.equal(value,scope); return commerceName; } },
     "./loyalty-login": { LoyaltyLogin: () => null },
   };
   const mod = { exports: {} };
@@ -119,9 +119,13 @@ test("la page refuse les périmètres non habilités et préserve la lecture d'u
   active = false; session = true; assert.equal((await page()).props.marketingNotice, undefined);
   marketing = true;
   assert.deepEqual(JSON.parse(JSON.stringify((await page()).props.marketingNotice)), {
-    name: "Maison des fleurs", controller: "Responsable de recette", privacyUrl: "https://example.test/privacy",
+    name: "Maison des fleurs", privacyUrl: "https://example.test/privacy",
+  });
+  commerceName = null;
+  assert.deepEqual(JSON.parse(JSON.stringify((await page()).props.marketingNotice)), {
+    name: "ce commerce", privacyUrl: "https://example.test/privacy",
   });
   noticeUrl = "http://example.test/privacy";
   assert.equal((await page()).props.marketingNotice, undefined);
-  session = false; await assert.rejects(page, /NOT_FOUND/); assert.equal(nameReads,4);
+  session = false; await assert.rejects(page, /NOT_FOUND/); assert.equal(nameReads,5);
 });

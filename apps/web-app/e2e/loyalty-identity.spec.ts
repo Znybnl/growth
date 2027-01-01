@@ -98,8 +98,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 720 
     const checkbox = page.getByRole("checkbox", { name: "J’accepte de recevoir par e-mail les offres et actualités de Maison des fleurs." });
     await expect(checkbox).toBeVisible();
     await expect(checkbox).not.toBeChecked();
-    await expect(checkbox).toHaveAccessibleDescription(/Facultatif.*Désinscription à tout moment.*Responsable du traitement.*Maison des fleurs/);
-    await expect(page.getByRole("link", { name: "Informations de confidentialité" })).toHaveAttribute("href", "https://www.okado.app/confidentialite");
+    await expect(page.getByText(/Facultatif|Responsable du traitement/)).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Informations de confidentialité" })).toHaveCount(0);
     if (viewport.width === 1280) await captureVisualAt1280(page, info, "inscription-consentement");
     else await page.screenshot({path: info.outputPath("inscription-consentement-mobile.png"),fullPage:true});
     await page.getByLabel("Adresse e-mail").fill("client@example.test");
@@ -127,6 +127,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 720 
     await toggle.press("Enter");
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByText("Vous avez accepté les e-mails commerciaux de ce commerce.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Informations de confidentialité" })).toHaveAttribute("href", "https://www.okado.app/confidentialite");
     if (viewport.width === 1280) await captureVisualAt1280(page, info, "preferences-marketing");
     else await page.screenshot({path: info.outputPath("preferences-marketing-mobile.png"),fullPage:true});
     await toggle.press("Enter");

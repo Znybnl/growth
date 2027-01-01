@@ -14,7 +14,7 @@ async function marketingNotice(scope: string, commerceName: string | null) {
     if (!data?.legal_controller_label) return undefined;
     const url = new URL(data.privacy_notice_url || "https://www.okado.app/confidentialite");
     if (url.protocol !== "https:" || url.username || url.password) return undefined;
-    return { name: commerceName || data.legal_controller_label as string, controller: data.legal_controller_label as string, privacyUrl: url.href };
+    return { name: commerceName || "ce commerce", privacyUrl: url.href };
   } catch { return undefined; }
 }
 

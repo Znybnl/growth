@@ -19,7 +19,7 @@ function subscribeToStorage(notify: () => void) {
 
 const getServerVisit = () => null;
 
-export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEnabled = false }: { scope: string; commerceName?: string | null; marketingNotice?: { name: string; controller: string; privacyUrl: string }; checkoutEnabled?: boolean }) {
+export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEnabled = false }: { scope: string; commerceName?: string | null; marketingNotice?: { name: string; privacyUrl: string }; checkoutEnabled?: boolean }) {
   const appleDevice = useSyncExternalStore(subscribeToDevice, isAppleDevice, unknownDevice);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [marketingChoiceOverride, setMarketingChoiceOverride] = useState<boolean | null>(null);
@@ -286,17 +286,11 @@ export function LoyaltyLogin({ scope, commerceName, marketingNotice, checkoutEna
         className="text-sm font-semibold text-aubergine underline underline-offset-2" onClick={() => setMarketingChoiceOverride(true)}>
         Première inscription à cette carte ?
       </button>}
-      {marketingNotice && showMarketingChoice && !challenge && <div className="space-y-2 text-sm leading-5">
-        <label className="flex items-start gap-3">
-          <input type="checkbox" aria-describedby="loyalty-marketing-notice" className="mt-0.5 size-4 shrink-0 accent-aubergine" checked={marketingOptIn} disabled={busy}
-            onChange={event => setMarketingOptIn(event.target.checked)} />
-          <span>J’accepte de recevoir par e-mail les offres et actualités de {marketingNotice.name}.</span>
-        </label>
-        <p id="loyalty-marketing-notice" className="pl-7 text-ash">Facultatif. Désinscription à tout moment.<br />
-          Responsable du traitement&nbsp;: {marketingNotice.controller}.{" "}
-          <a href={marketingNotice.privacyUrl} target="_blank" rel="noreferrer" className="text-aubergine underline underline-offset-2">Informations de confidentialité</a>
-        </p>
-      </div>}
+      {marketingNotice && showMarketingChoice && !challenge && <label className="flex items-start gap-3 text-sm leading-5">
+        <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-aubergine" checked={marketingOptIn} disabled={busy}
+          onChange={event => setMarketingOptIn(event.target.checked)} />
+        <span>J’accepte de recevoir par e-mail les offres et actualités de {marketingNotice.name}.</span>
+      </label>}
       {challenge && <label className="block text-sm font-semibold">Code à 6 chiffres<input className={input} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} disabled={busy} /></label>}
       <button disabled={busy} className="w-full rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800 disabled:opacity-50">{busy && !resending ? "Patientez…" : challenge ? "Vérifier mon code" : "Recevoir mon code"}</button>
       {challenge && <div className="flex flex-wrap justify-between gap-3 text-sm"><button type="button" disabled={busy} aria-busy={resending} className="font-semibold text-violet-700 underline" onClick={() => void send("request")}>{resending ? "Envoi en cours…" : "Renvoyer le code"}</button><button type="button" disabled={busy} className="text-slate-600 underline" onClick={() => { setChallenge(""); setMessage(""); }}>Modifier l’adresse</button></div>}
