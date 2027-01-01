@@ -1,10 +1,10 @@
 import "server-only";
 import { getAuthenticatedSession, type AuthenticatedMerchantRequest } from "@/lib/auth";
-import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
+import { contactsSiteEnabled, isContactsHistoryPilot, isContactsPilot } from "@/lib/contacts-pilot-server";
 import type { CustomerScopeProof } from "@/lib/customer-scope-evidence-server";
 import { resolveContactsContext } from "@/lib/customer-scope-server";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { createContactsRecoveryRpc } from "@/lib/contacts-recovery-rpc";
+import { createContactsRecoveryRpc, readContactsPilotHistory, type ContactsRecoveryRpcName } from "@/lib/contacts-recovery-rpc";
 import { createAppRouterSupabaseServerClient } from "@/lib/supabase-server";
 import { getVerifiedTeamMerchantUserId } from "@/lib/team-identity-server";
 import { assertMerchantBillingAccess } from "@/lib/billing";
@@ -74,10 +74,20 @@ export async function readHistoricalContacts(query: HistoryQuery, options: Conta
   if (pilot && (!pilotScope || !crmVerified || pilotScope.userId !== userId ||
       pilotScope.workspaceId !== workspaceId || pilotScope.locationId !== locationId)) return null;
 
+  let pilotHistory = false;
   const queryDatabase = pilotScope
-    ? async (_name: string, values: Record<string, unknown>) => getSupabaseAdmin().rpc("contacts_pilot_1098", {
-      p_operation: query.anchor ? "detail" : "list", p_scope: pilotScope.scopeId, p_args: values,
-    })
+    ? async (_name: ContactsRecoveryRpcName, values: Record<string, unknown>) => {
+      if (isContactsHistoryPilot() && source !== "import") {
+        const history = await readContactsPilotHistory(query.anchor ? "detail" : "loyalty_projection", pilotScope.scopeId, values);
+        if (history) {
+          pilotHistory = true;
+          return { data: history, error: null };
+        }
+      }
+      return getSupabaseAdmin().rpc("contacts_pilot_1098", {
+        p_operation: query.anchor ? "detail" : "list", p_scope: pilotScope.scopeId, p_args: values,
+      });
+    }
     : await createContactsRecoveryRpc();
   const rpc = (name: Parameters<typeof queryDatabase>[0], values: Record<string, unknown>) =>
     measure("contacts.rpc", async () => queryDatabase(name, values));
@@ -112,6 +122,7 @@ export async function readHistoricalContacts(query: HistoryQuery, options: Conta
       p_crm_verified:crmVerified,p_anchor:query.anchor,p_event:event,p_loyalty_scope:loyaltyScope,
     }) : null;
   if (pilot && detail?.error) throw new Error("Fiche contact indisponible.");
+  if (pilot && !pilotHistory && (query.anchor?.startsWith("legacy:") || event === "game")) return null;
   const indexedDetail=detail && !detail.error;
   if (event!=="all" && !indexedDetail) throw new Error("Filtre d’historique indisponible.");
   let { data, error } = projected ? {data:projected,error:null}
@@ -138,5 +149,5 @@ export async function readHistoricalContacts(query: HistoryQuery, options: Conta
   return {...safeResult, rows, history, ...(loyaltyAvailable && {loyaltyAvailable}),
     partial:pilot || partial || result.crmIncomplete || result.historicalIncomplete || loyaltyIncomplete,
     crmAvailable:!pilot && !partial && !result.crmIncomplete,detailFilters:Boolean(indexedDetail),
-    ...(pilot && {independentOnly:true})};
+    ...(pilot && !pilotHistory && {independentOnly:true})};
 }

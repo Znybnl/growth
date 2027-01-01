@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { recordScratchParticipation } from "@/lib/public-participation";
+import { GAME_MARKETING_NOTICE, GAME_MARKETING_NOTICE_VERSION } from "@/lib/game-marketing-notice";
 import {
   ArrowRight,
   AtSign,
@@ -852,6 +853,7 @@ export function CampaignExperience({
         firstName,
         email,
         marketingConsent,
+        marketingNoticeVersion: GAME_MARKETING_NOTICE_VERSION,
         previewSessionToken: drawSession.previewSessionToken,
       };
       const response = await fetch("/api/public/draw/finalize", {
@@ -908,7 +910,7 @@ export function CampaignExperience({
           const response = await fetch("/api/public/contact", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ campaignId, firstName, email, marketingConsent }),
+            body: JSON.stringify({ campaignId, firstName, email, marketingConsent, marketingNoticeVersion: GAME_MARKETING_NOTICE_VERSION }),
           });
           if (!response.ok) {
             const failure = await response.json().catch(() => null);
@@ -1564,7 +1566,7 @@ export function CampaignExperience({
               className="mt-1 h-4 w-4 accent-[#111827]"
             />
             <span>
-              J&apos;accepte de recevoir des actualités et offres de la part de cet établissement (facultatif).
+              {GAME_MARKETING_NOTICE}
             </span>
           </label>
 
