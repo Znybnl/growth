@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 
-import { wakeContactsProjectionForCampaign } from "@/lib/contacts-projection-wake-server";
+import { contactsProjectionWakeEnabled, wakeContactsProjectionForCampaign } from "@/lib/contacts-projection-wake-server";
 import {
   getPublicRetryAfter,
   isValidPublicEmail,
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       campaignId, visitId, firstName, email, marketingConsent: body.marketingConsent === true,
       ...(typeof body.marketingNoticeVersion === "string" && { marketingNoticeVersion: body.marketingNoticeVersion }),
     });
-    if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true") {
+    if (contactsProjectionWakeEnabled()) {
       try { after(() => wakeContactsProjectionForCampaign(campaignId)); } catch { /* The durable queue retains the collection. */ }
     }
     return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });

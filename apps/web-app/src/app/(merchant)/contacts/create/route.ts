@@ -2,12 +2,12 @@ import { after } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { resolveContactsContext } from "@/lib/customer-scope-server";
 import { isContactsPilot } from "@/lib/contacts-pilot-server";
-import { wakeContactsProjection } from "@/lib/contacts-projection-wake-server";
+import { contactsProjectionWakeEnabled, wakeContactsProjection } from "@/lib/contacts-projection-wake-server";
 import { makeContactsAnchors, readContactsAnchor } from "@/lib/contacts-private-state-server";
 import { manualJson, manualSaveResponse, parseManualAnchor, readManualSubmission } from "@/lib/contacts-manual-b2";
 
 function wake(locationId: string) {
-  if (isContactsPilot() || process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED !== "true") return;
+  if (isContactsPilot() || !contactsProjectionWakeEnabled()) return;
   try { after(() => wakeContactsProjection(locationId)); }
   catch { /* The durable queue will be retried by the next wake. */ }
 }

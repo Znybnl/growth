@@ -9,7 +9,7 @@ import { sendRewardEmail } from "@/lib/reward-email";
 import { logSupportEvent } from "@/lib/support-log";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { purgeUnreferencedMerchantImages } from "@/lib/merchant-image-storage";
-import { recoverContactsProjection } from "@/lib/contacts-projection-wake-server";
+import { contactsProjectionWakeEnabled, recoverContactsProjection } from "@/lib/contacts-projection-wake-server";
 
 export const maxDuration = 300;
 
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
   }
 
   // The projection has its own flag and does not authorize maintenance purges.
-  if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true") await recoverContactsProjection();
+  if (contactsProjectionWakeEnabled()) await recoverContactsProjection();
 
   // Configuring the notification cron secret must never enable data purges.
   // Maintenance requires a separate, explicit operational decision.

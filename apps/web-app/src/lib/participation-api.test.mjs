@@ -74,7 +74,7 @@ test("validation du formulaire : cookie signé, prospection facultative et éche
     "@/lib/public-api": publicApi,
     "@/lib/public-visit": visit,
     "@/lib/public-security-store": { assertPersistentPublicRateLimit: async () => {} },
-    "@/lib/contacts-projection-wake-server": { wakeContactsProjectionForCampaign: async id => woken.push(id) },
+    "@/lib/contacts-projection-wake-server": { contactsProjectionWakeEnabled:()=>environment.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED==="true",wakeContactsProjectionForCampaign: async id => woken.push(id) },
     "@/lib/store": {
       getPublicCampaign: async () => ({ emailCaptureEnabled: enabled }),
       capturePreGameContact: async input => {

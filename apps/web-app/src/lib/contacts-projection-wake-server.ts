@@ -3,9 +3,15 @@ import { createContactsRecoveryRpc, runContactsPilotWork } from "@/lib/contacts-
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
 import { readCrmSourceRecoveryLease } from "@/lib/crm-source-recovery-reader.mjs";
 
+export function contactsProjectionWakeEnabled(): boolean {
+  return process.env.OKADO_CRM_UI_ENABLED === "rollout"
+    ? process.env.OKADO_CONTACTS_ROLLOUT_WORKER_ENABLED === "true"
+    : process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true";
+}
+
 /** Resolve the current establishment from the persisted campaign after collection. */
 export async function wakeContactsProjectionForCampaign(campaignId: string): Promise<void> {
-  if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED !== "true" || !isSupabaseConfigured()) return;
+  if (!contactsProjectionWakeEnabled() || !isSupabaseConfigured()) return;
   try {
     const { data, error } = await getSupabaseAdmin().from("campaigns")
       .select("merchant_id").eq("id", campaignId).maybeSingle();
@@ -15,7 +21,7 @@ export async function wakeContactsProjectionForCampaign(campaignId: string): Pro
 
 /** Bounded, best-effort wake: the durable queue remains authoritative. */
 export async function wakeContactsProjection(locationId:string):Promise<void> {
-  if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED !== "true" || typeof locationId!=="string" ||
+  if (!contactsProjectionWakeEnabled() || typeof locationId!=="string" ||
     locationId.length===0 || locationId.length>200 || /[\u0000-\u001f\u007f]/u.test(locationId)) return;
   try {
     if (process.env.OKADO_CRM_UI_ENABLED === "pilot") {
@@ -25,7 +31,7 @@ export async function wakeContactsProjection(locationId:string):Promise<void> {
       }
       return;
     }
-    if (process.env.OKADO_CONTACTS_ROLLOUT_WORKER_ENABLED === "true") {
+    if (process.env.OKADO_CRM_UI_ENABLED === "rollout") {
       const proof = await readCrmSourceRecoveryLease();
       if (!proof || Date.parse(proof.expiresAt) <= Date.now()) return;
       const db = getSupabaseAdmin();
@@ -43,7 +49,7 @@ export async function wakeContactsProjection(locationId:string):Promise<void> {
 
 /** Use the already-authorized maintenance invocation, with a bounded budget. */
 export async function recoverContactsProjection():Promise<void> {
-  if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED !== "true") return;
+  if (!contactsProjectionWakeEnabled()) return;
   try {
     if (process.env.OKADO_CRM_UI_ENABLED === "pilot") {
       const locationId = process.env.OKADO_CONTACTS_PILOT_LOCATION_ID;
@@ -52,7 +58,7 @@ export async function recoverContactsProjection():Promise<void> {
       }
       return;
     }
-    if (process.env.OKADO_CONTACTS_ROLLOUT_WORKER_ENABLED === "true") {
+    if (process.env.OKADO_CRM_UI_ENABLED === "rollout") {
       const proof = await readCrmSourceRecoveryLease();
       if (!proof || Date.parse(proof.expiresAt) <= Date.now()) return;
       const db = getSupabaseAdmin();

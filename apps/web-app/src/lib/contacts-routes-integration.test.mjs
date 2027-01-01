@@ -26,6 +26,7 @@ test('Contacts : le marchand peut corriger le nom et le serveur verrouille l’a
     const route = load('../app/(merchant)/contacts/create/route.ts', {
       '@/lib/contacts-manual-b2': load('./contacts-manual-b2.ts', {}, env),
       '@/lib/contacts-pilot-server': { isContactsPilot: () => pilot },
+      '@/lib/contacts-projection-wake-server': { contactsProjectionWakeEnabled: () => false },
       '@/lib/customer-scope-server': { resolveContactsContext: async () => ({userId:'user-a',workspaceId:'wa',locationId:'site-a',scopeId:'scope-a'}) },
       '@/lib/contacts-private-state-server': {
         readContactsAnchor: async () => `crm:${ids.contact}:${ids.point}`,
@@ -155,7 +156,7 @@ test('real Contacts handlers and SQL with simulated verified Auth, scope changes
       '@/lib/customer-scope-server':scopeServer,'@/lib/supabase':{getSupabaseAdmin:()=>admin},
       'next/server':{after:callback=>wakeCallbacks.push(callback)},
       '@/lib/contacts-manual-b2':load('./contacts-manual-b2.ts',{},env),
-      '@/lib/contacts-projection-wake-server':{wakeContactsProjection:async id=>woken.push(id)},
+      '@/lib/contacts-projection-wake-server':{contactsProjectionWakeEnabled:()=>env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED==="true",wakeContactsProjection:async id=>woken.push(id)},
     },env);
     const exportRoute = load('../app/(merchant)/contacts/export/route.ts',{'@/lib/contacts-query.mjs':{parseContactsQuery},'@/lib/contacts-export.mjs':{CONTACTS_EXPORT_MAX_ROWS,serializeContactsCsv},'@/lib/contacts-repository':repo},env);
     const q={q:'',source:'all',marketing:'all',page:1,perPage:25};
