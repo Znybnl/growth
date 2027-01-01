@@ -309,6 +309,42 @@ try {
     assert.equal((await liveTick('site-b')).status,'unavailable');
     for (let i=0;i<3;i++) assert.equal((await liveTick('site-a',true)).status,'progress');
     const active=await liveRead('loyalty_projection',{p_query:'inside@example.test'});
+    const checkpointVersion='20270101100000_contacts_home_checkpoint_r10.sql';
+    const applyR10=async (folder)=>confined.query((await script('supabase/'+folder+'/'+checkpointVersion))
+      .replace(/^begin;$/im,'').replace(/commit;\s*$/i,''));
+    await applyR10('migrations');
+    const r10=(workspace='wa',site='site-a')=>confined.query(
+      'select * from crm_source_recovery.contacts_home_current_evidence_r10($1,$2,$3,null)',
+      [workspace,site,request.p_loyalty_scope]).then(r=>r.rows);
+    const refreshR10=(user='user-a')=>confined.query(
+      "select public.refresh_contacts_home_checkpoint_r10($1,'wa','site-a',$2) ok",
+      [user,request.p_loyalty_scope]).then(r=>r.rows[0].ok);
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await refreshR10('user-b'),false);
+    assert.equal(await refreshR10(),true);
+    const checkpoint=await r10();
+    assert.equal(checkpoint[0].game,'complete');
+    assert.equal(checkpoint[0].first_seen_from,null);
+    assert.equal(checkpoint[0].first_seen_until,null);
+    assert.deepEqual(await r10(),checkpoint);
+    assert.deepEqual(await r10('wb','site-b'),[]);
+    assert.equal((await confined.query(`select has_function_privilege('service_role',
+      'crm_source_recovery.contacts_home_current_evidence_r10(text,text,uuid,uuid)','execute') visible`)).rows[0].visible,false);
+    await confined.query("update public.contacts_projection_groups_1091 set first_name=first_name where group_key='email:inside@example.test'");
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await refreshR10(),true);
+    await confined.query(`insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending)
+      values ('inside-r10','game-a','Fixture R10','inside-r10@example.test',now(),null,true)`);
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await refreshR10(),false);
+    await liveTick('site-a');
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await refreshR10(),true);
+    const unfinalized=await liveRead('loyalty_projection',{p_query:'inside-r10@example.test'});
+    assert.equal(unfinalized.total,1);
+    assert.equal(unfinalized.participations,0);
+    await applyR10('rollback');
+    assert.equal((await confined.query("select to_regclass('crm_source_recovery.contacts_home_checkpoint_r10') checkpoint")).rows[0].checkpoint,null);
     assert.equal(active.ready,true);
     assert.equal(active.total,1);
     assert.equal(active.participations,0);
