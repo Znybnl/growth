@@ -378,6 +378,7 @@ jobs:
           OKADO_LOYALTY_E2E: "true"
           OKADO_LOYALTY_ENABLED: "true"
           OKADO_LOYALTY_SIMULATE_EMAIL: "true"
+          OKADO_LOYALTY_CHECKOUT_ENABLED: "true"
           OKADO_LOYALTY_CODE_SECRET: synthetic-code-key-not-for-production-0001
           OKADO_LOYALTY_TEST_MAILBOX_KEY: synthetic-mailbox-key-not-for-production-0001
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:65432
