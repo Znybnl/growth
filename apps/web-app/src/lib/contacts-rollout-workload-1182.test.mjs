@@ -215,6 +215,31 @@ test('native PostgreSQL: mixed-site historical sources, collections and real pro
     const concurrentSmall=coldWave.map(work=>work.ms).sort((a,b)=>a-b);
     const { rows:[remaining] } = await sql("select count(*)::int n from public.contacts_projection_pending_1091 where campaign_id like 'campaign-fixture-%'");
     assert.equal(remaining.n,0);
+    // New game-only sites enter the queue via the real registry trigger.
+    await sql(`
+      insert into public.merchants values ('new-rollout-site','rollout-2','active');
+      insert into public.campaigns(id,merchant_id) values ('new-rollout-campaign','new-rollout-site');
+      insert into public.merchant_workspace_memberships values ('new-rollout-member','rollout-2','new-rollout-owner','owner','active');
+      insert into public.merchant_membership_locations values ('new-rollout-member','new-rollout-site');
+    `);
+    assert.equal((await sql(`select count(*)::int n from crm_source_recovery.contacts_rollout_work_1182
+      where (workspace_id,location_id)=('rollout-2','new-rollout-site')`)).rows[0].n,1);
+    assert.equal((await list('new-rollout-owner','new-rollout-site')).total,0);
+    await sql(`insert into public.leads(id,campaign_id,email,created_at,status,contact_pending)
+      values ('new-rollout-contact','new-rollout-campaign','local-0@example.test',now(),null,true)`);
+    await worker();
+    assert.equal((await list('new-rollout-owner','new-rollout-site')).total,1);
+    const newGroup=(await sql(`select source_count from public.contacts_projection_groups_1091
+      where (workspace_id,location_id,group_key)=('rollout-2','new-rollout-site','email:local-0@example.test')`)).rows[0];
+    assert.equal(Number(newGroup.source_count),1);
+    await sql(`insert into demo_erased_leads values ('new-rollout-contact');
+      delete from public.leads where id='new-rollout-contact';
+      update crm_source_recovery.contacts_rollout_work_1182 set available_at=statement_timestamp()
+        where location_id='new-rollout-site'`);
+    await worker();
+    assert.equal((await list('new-rollout-owner','new-rollout-site')).total,0);
+    assert.equal((await sql(`select count(*)::int n from public.contacts_projection_groups_1091
+      where (workspace_id,location_id)=('rollout-2','new-rollout-site')`)).rows[0].n,0);
     const small=sizes.slice(0,mixedStart).filter(entry=>entry.site!=='fixture-0001').map(entry=>entry.ms).sort((a,b)=>a-b);
     console.log(JSON.stringify({ sites:totals.sites,sourceFacts:totals.facts,groups:totals.groups,
       workers:12,simultaneousCollections:8,manualFacts:manual.length,largeSiteFacts:6000,coldBootstrapMs:Math.round(coldCompletedMs),
