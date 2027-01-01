@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { transactionalSender } from "@/lib/transactional-sender";
 
 import {
   markRewardEmailFailedInSupabase,
@@ -59,11 +60,6 @@ function buildAvailabilityMessage(input: SendRewardEmailInput) {
   return "Disponible dès maintenant au comptoir.";
 }
 
-function formatSenderName(name: string, email: string) {
-  const safeName = name.replace(/[<>"]/g, "").trim() || "Okado";
-  return `${safeName} <${email}>`;
-}
-
 function classifyRewardEmailFailure(error: unknown): "timeout" | "provider_error" {
   if (error instanceof Error && /timeout|abort/i.test(`${error.name} ${error.message}`)) {
     return "timeout";
@@ -77,7 +73,8 @@ export async function sendRewardEmail(input: SendRewardEmailInput) {
   const resend = getResendClient();
   const from = process.env.RESEND_FROM_EMAIL;
 
-  if (!resend || !from) {
+  const harmonized = process.env.OKADO_TRANSACTIONAL_SENDER_ENABLED === "true";
+  if (!resend || (!harmonized && !from)) {
     return {
       sent: false,
       reason: "missing_config",
@@ -114,6 +111,9 @@ export async function sendRewardEmail(input: SendRewardEmailInput) {
     emailSettings.senderName || "{{merchantName}}",
     variables,
   );
+  const sender = transactionalSender({ configuredFrom: from ?? "", harmonized, merchantName: input.merchantName,
+    customName: renderedSenderName, customReplyTo: emailSettings.replyTo });
+  if (!sender) return { sent: false, reason: "missing_config" } as const;
   const emailLogo = await prepareRewardEmailLogo(input.logoUrl, input.origin, input.merchantId);
   const renderedSubject = renderEmailTemplate(emailSettings.subject, variables);
   const subject = input.preview
@@ -125,8 +125,8 @@ export async function sendRewardEmail(input: SendRewardEmailInput) {
         campaignId: input.campaignId,
         leadId: input.leadId,
         recipientEmail: input.leadEmail,
-        senderEmail: from,
-        replyToEmail: emailSettings.replyTo,
+        senderEmail: sender.senderEmail,
+        replyToEmail: sender.replyTo ?? "",
         subject,
         metadata: {
           redemptionCode: input.redemptionCode,
@@ -137,10 +137,10 @@ export async function sendRewardEmail(input: SendRewardEmailInput) {
 
   try {
     const result = await resend.emails.send({
-      from: formatSenderName(renderedSenderName || input.merchantName, from),
+      from: sender.from,
       to: input.leadEmail,
       subject,
-      replyTo: emailSettings.replyTo || undefined,
+      replyTo: sender.replyTo,
       text: renderRewardEmailText(emailSettings, variables, {
         appointmentUrl: input.appointmentUrl,
         rewardAvailableAt: input.rewardAvailableAt,

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { loyaltyEnabled, loyaltyService, readLoyaltySession, revokeLoyaltySession, takeSimulatedMessage, simulatedLoyaltyEmail } from "@/lib/loyalty-identity-server";
+import { loyaltyEnabled, loyaltyService, readLoyaltySession, revokeLoyaltySession, takeSimulatedMessage, simulatedLoyaltyEmail, loyaltyMarketingEnabled, loyaltyMarketingPreferences } from "@/lib/loyalty-identity-server";
 import { isLoyaltyScope } from "@/lib/loyalty-identity-service";
 
 const cookieName = process.env.NODE_ENV === "production" ? "__Host-okado-loyalty" : "okado-loyalty";
@@ -13,7 +13,14 @@ export async function GET(request: NextRequest) {
   if (!loyaltyEnabled()) return json({ error: "Indisponible" }, 404);
   const scope = request.nextUrl.searchParams.get("scope") || "";
   if (!isLoyaltyScope(scope)) return json({ authenticated: false });
-  try { return json({ authenticated: !!await readLoyaltySession(scope, request.cookies.get(cookieName)?.value || "") }); }
+  try {
+    const token = request.cookies.get(cookieName)?.value || "";
+    if (request.nextUrl.searchParams.get("view") === "marketing" && loyaltyMarketingEnabled()) {
+      const preference = await loyaltyMarketingPreferences(scope, token, false);
+      return preference === null ? json({ error: "Connexion requise." }, 401) : json({ preference });
+    }
+    return json({ authenticated: !!await readLoyaltySession(scope, token) });
+  }
   catch { return json({ error: "Indisponible" }, 503); }
 }
 export async function POST(request: NextRequest) {
@@ -28,8 +35,13 @@ export async function POST(request: NextRequest) {
       const message = takeSimulatedMessage(body.challengeId, request.headers.get("x-okado-test-key") || "");
       return message ? json({ message }) : json({ error: "Indisponible" }, 404);
     }
+    if (body.action === "withdraw-marketing" && loyaltyMarketingEnabled()) {
+      const preference = await loyaltyMarketingPreferences(body.scope, request.cookies.get(cookieName)?.value || "", true);
+      return preference === null ? json({ error: "Connexion requise." }, 401) : json({ preference });
+    }
     if (body.action === "request" && typeof body.email === "string" && body.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(body.email.trim()) && (!simulatedLoyaltyEmail() || body.email.trim().toLowerCase().endsWith(".test"))) {
-      const result = await loyaltyService().requestCode(body.scope, body.email);
+      const result = await loyaltyService().requestCode(body.scope, body.email, body.marketingOptIn === true,
+        typeof body.challengeId === "string" ? body.challengeId : undefined);
       return json(result);
     }
     if (body.action === "verify" && typeof body.challengeId === "string" && typeof body.code === "string") {

@@ -1,6 +1,19 @@
 # Recette Google Wallet sur Boutique Démo
 
-## Diagnostic constaté en lecture seule
+## Validation sur Boutique Démo
+
+Le propriétaire a validé la recette réelle de Google Wallet sur Android avec Boutique Démo après la livraison de [#1178](https://github.com/Znybnl/growth/pull/1178). Le correctif et le logo de recette sont en service à Dublin sur `d343b6c01e5d2277c307f39d8028931ad6b3bcfd`. Le [suivi #1077](https://github.com/Znybnl/growth/issues/1077#issuecomment-8288425197) consigne cette validation du parcours nominal. Le scan caméra de la caisse sous Chrome Android avait également été validé séparément.
+
+| Couverture | État |
+| --- | --- |
+| Parcours nominal Google Wallet sur Boutique Démo sous Android | Validé globalement par le propriétaire. |
+| Ajout, réouverture, scan du QR Wallet, ajout d’un seul tampon et convergence du solde | Étapes du protocole nominal. Aucun résultat distinct par étape ni délai de synchronisation n’a été communiqué. |
+| Obtention puis utilisation d’une récompense, QR tournant expiré ou rejoué, lecteur physique avec un QR Google Wallet | Recettes complémentaires à documenter individuellement. |
+| Révocation et réémission, changement d’appareil ou de compte, reprise de synchronisation après erreur | Recettes complémentaires. |
+
+Les accès Google ont été confirmés manuellement. Le compte de service dispose du rôle Développeur, l’émetteur `3388000000023279003` peut publier en production et Google Wallet API est active. Aucun compte de test Android supplémentaire n’est requis. La classe est créée à la première émission. La validation concerne Boutique Démo.
+
+## Diagnostic initial avant rattachement du logo
 
 Boutique Démo est active et habilitée pour le parcours client. Le scope `9c1a142f-b0d5-4ac3-a56e-55bf8fbb55fc` contient un programme actif, un établissement participant actif, un nom commercial cohérent, une identité liée au registre et trois sessions actives lors du contrôle. La colonne `merchants.logo_url` est nulle. Ce manque suffit à écarter le programme du résultat de `apple_wallet_programs_1076`, utilisée par les deux fournisseurs avant émission. Le filtre exige un logo de commerce commun aux sites actifs, puis un fichier WebP public de Supabase géré au nom de l’établissement. Un logo de jeu ailleurs dans le stockage ne remplace pas ce rattachement.
 
@@ -24,7 +37,7 @@ Préparer avant le chronomètre : avoir affiché le logo Boutique Démo approuv�
 
 [Carte Boutique Démo](https://app.okado.app/fidelite/9c1a142f-b0d5-4ac3-a56e-55bf8fbb55fc) · [Caisse Fidélité](https://app.okado.app/caisse/fidelite)
 
-## Gestion du logo et conditions Google
+## Gestion du logo et conditions Google lors du diagnostic
 
 La PR ajoute le réglage dans [Mon compte → Établissement → Logo de l’établissement](https://app.okado.app/account#account-logo). Les propriétaires et administrateurs peuvent importer ou remplacer l’image de l’établissement sélectionné. L’enregistrement réutilise la validation et la conversion WebP du stockage marchand. Le nom, le programme et la carte web sont indépendants de ce réglage. Le remplacement de l’image dans Okado n’envoie aucune mise à jour de la classe Google existante.
 

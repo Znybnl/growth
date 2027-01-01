@@ -11,6 +11,8 @@ export function LoyaltyDistribution({ scopeId, active }: { scopeId: string; acti
   const [qr, setQr] = useState("");
   const [message, setMessage] = useState("");
   const [copied, setCopied] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const copyInFlight = useRef(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const copyAttempt = useRef(0);
 
@@ -30,6 +32,9 @@ export function LoyaltyDistribution({ scopeId, active }: { scopeId: string; acti
   }, [scopeId, active]);
 
   async function copy() {
+    if (copyInFlight.current) return;
+    copyInFlight.current = true;
+    setCopying(true);
     const attempt = ++copyAttempt.current;
     try {
       await navigator.clipboard.writeText(url);
@@ -43,6 +48,11 @@ export function LoyaltyDistribution({ scopeId, active }: { scopeId: string; acti
       if (copyTimer.current !== null) clearTimeout(copyTimer.current);
       setCopied(false);
       setMessage("Copie impossible : sélectionnez et copiez le lien ci-dessous.");
+    } finally {
+      if (attempt === copyAttempt.current) {
+        copyInFlight.current = false;
+        setCopying(false);
+      }
     }
   }
 
@@ -82,9 +92,9 @@ export function LoyaltyDistribution({ scopeId, active }: { scopeId: string; acti
       <label htmlFor="loyalty-registration-link" className="block text-sm font-medium">Lien d’inscription</label>
       <div className="flex flex-wrap gap-2">
         <input id="loyalty-registration-link" className="min-w-0 flex-1 rounded-xl border border-fog bg-[#f3f1f4]! px-3 py-2 text-sm text-ash" value={url} readOnly onFocus={event => event.currentTarget.select()} />
-        <button type="button" className="okado-secondary-action inline-flex items-center gap-2 px-4 py-2 text-sm" onClick={() => void copy()}><Copy size={16} aria-hidden="true" />Copier le lien</button>
+        <button type="button" className="okado-secondary-action inline-flex items-center gap-2 px-4 py-2 text-sm" disabled={copying} aria-busy={copying} onClick={() => void copy()}><Copy size={16} aria-hidden="true" />Copier le lien</button>
       </div>
-      <p role="status" aria-atomic="true" className="flex min-h-5 items-center gap-1.5 text-xs font-medium text-emerald-800">{copied && <><Check size={14} aria-hidden="true" />Lien copié.</>}</p>
+      <p role="status" aria-atomic="true" className={`flex min-h-5 items-center gap-1.5 text-xs font-medium ${copying ? "text-ash" : "text-emerald-800"}`}>{copying ? "Copie en cours…" : copied && <><Check size={14} aria-hidden="true" />Lien copié.</>}</p>
     </div>}
     <p className="text-xs text-ash">En caisse, chaque client présente ensuite son propre QR code personnel.</p>
     {message && <p role="alert" className="text-sm">{message}</p>}

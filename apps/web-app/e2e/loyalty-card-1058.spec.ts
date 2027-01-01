@@ -13,6 +13,8 @@ async function expectWalletOrder(page: Page) {
     page.getByRole("region", { name: "Code de présentation en caisse" }),
     page.getByText("Un café offert", { exact: true }),
     page.getByRole("region", { name: "Google Wallet" }),
+    ...(process.env.OKADO_LOYALTY_MARKETING_CONSENT_ENABLED === "true"
+      ? [page.getByRole("button", { name: "Mes préférences e-mail" })] : []),
     page.getByRole("button", { name: "Se déconnecter" }),
     page.getByRole("img", { name: "Okado" }),
   ];
@@ -44,6 +46,33 @@ test("@visual-1280 carte et récompense sur ordinateur et mobile", async ({ page
   await page.setViewportSize({ width: 390, height: 844 });
   await assertNoPageOverflow(page);
   await page.screenshot({ path: info.outputPath("carte-mobile.png"), fullPage: true });
+});
+
+test("le code de caisse suit la disponibilité du programme et conserve les récompenses acquises", async ({ page }) => {
+  await page.route("**/api/loyalty/identity**", route => route.fulfill({ json: { authenticated: true } }));
+  const program = {
+    active: false, threshold: 3, stamps: 0, reward: "Un café offert", conditions: "", locations: ["Maison des fleurs"],
+    rewards: [{ terms: { reward: "Une boisson offerte" }, awardedAt: "2026-01-02T00:00:00Z", status: "available" }],
+  };
+  let programs: (typeof program)[] = [];
+  await page.route("**/api/loyalty/card**", route => route.fulfill({ json: { reconnect: false, programs } }));
+  const cardUrl = "/fidelite/00000000-0000-4000-8000-000000000001";
+  const codeButton = page.getByRole("button", { name: "Afficher mon code" });
+
+  await page.goto(cardUrl);
+  await expect(page.getByText("Aucun programme de fidélité disponible pour le moment.")).toBeVisible();
+  await expect(codeButton).toHaveCount(0);
+
+  programs = [program];
+  await page.reload();
+  await expect(page.getByText("Une boisson offerte")).toBeVisible();
+  await expect(page.getByText("Récompense non utilisée")).toBeVisible();
+  await expect(codeButton).toHaveCount(0);
+
+  programs = [{ ...program, active: true }];
+  await page.reload();
+  await expect(page.getByText("Récompense disponible")).toBeVisible();
+  await expect(codeButton).toBeVisible();
 });
 
 test("@visual-1280 carte cliente avec capacité Wallet synthétique", async ({ page }, info) => {
