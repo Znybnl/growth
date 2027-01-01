@@ -333,6 +333,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
         working-directory: apps/web-app
+      - name: Test reward email rendering and transactional sender
+        run: npm run test:reward-email -w @okado/web-app
       - name: Verify pre-game contact and optional marketing consent
         run: npx playwright test e2e/gain-popins.spec.ts --project=chromium --grep "contact before game" --output=test-results/player-consent
         working-directory: apps/web-app

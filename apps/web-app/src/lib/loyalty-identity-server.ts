@@ -1,6 +1,8 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { Resend } from "resend";
+import { loyaltyCommerceName } from "@/lib/loyalty-commerce-name";
+import { transactionalSender } from "@/lib/transactional-sender";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { createLoyaltyIdentityService, type LoyaltyStore } from "@/lib/loyalty-identity-service";
 import { digestLoyaltySessionToken } from "@/lib/loyalty-identity-crypto";
@@ -18,7 +20,7 @@ export function takeSimulatedMessage(id: string, key: string) {
 // feature and the Resend transport. The test mailbox is never enabled there.
 export function loyaltyEnabled() {
   if (process.env.OKADO_LOYALTY_ENABLED !== "true" || Buffer.byteLength(process.env.OKADO_LOYALTY_CODE_SECRET || "") < 32) return false;
-  if (process.env.OKADO_LOYALTY_EMAIL_MODE === "resend") return !!process.env.RESEND_API_KEY && !!process.env.RESEND_FROM_EMAIL;
+  if (process.env.OKADO_LOYALTY_EMAIL_MODE === "resend") return !!process.env.RESEND_API_KEY && (!!process.env.RESEND_FROM_EMAIL || process.env.OKADO_TRANSACTIONAL_SENDER_ENABLED === "true");
   return process.env.NODE_ENV !== "production" && process.env.OKADO_LOYALTY_SIMULATE_EMAIL === "true" && Buffer.byteLength(process.env.OKADO_LOYALTY_TEST_MAILBOX_KEY || "") >= 32;
 }
 export function simulatedLoyaltyEmail() {
@@ -45,11 +47,16 @@ export function loyaltyService() {
     const now = Date.now();
     for (const [id, item] of testInbox) if (item.expires <= now) testInbox.delete(id);
     testInbox.set(context.challengeId, { text: message.text, expires: now + 600_000 });
-  } } } : { emails: { async send(message: { from: string; to: string; subject: string; text: string }) {
+  } } } : { emails: { async send(message: { from: string; to: string; subject: string; text: string; replyTo?: string }) {
     const result = await new Resend(process.env.RESEND_API_KEY).emails.send(message);
     if (result.error) throw new Error("Envoi indisponible");
   } } };
-  return createLoyaltyIdentityService(store, resend, process.env.OKADO_LOYALTY_CODE_SECRET || "", simulated ? undefined : process.env.RESEND_FROM_EMAIL);
+  const resolveSender = !simulated && process.env.OKADO_TRANSACTIONAL_SENDER_ENABLED === "true" ? async (scope: string) => {
+    const sender = transactionalSender({ configuredFrom: "", harmonized: true, merchantName: await loyaltyCommerceName(scope) });
+    if (!sender) throw new Error("Expéditeur indisponible");
+    return { from: sender.from, replyTo: sender.replyTo };
+  } : undefined;
+  return createLoyaltyIdentityService(store, resend, process.env.OKADO_LOYALTY_CODE_SECRET || "", simulated ? undefined : process.env.RESEND_FROM_EMAIL, resolveSender);
 
 }
 export async function loyaltyPublicScopeAllowed(scope: string, readOnly = false) {
