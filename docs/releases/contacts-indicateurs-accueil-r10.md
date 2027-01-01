@@ -30,6 +30,8 @@ Le booléen facultatif `stock_pending` de la preuve courante permet de signaler 
 
 Sur `totalStatus: updating`, l’accueil peut effectuer au plus deux lectures isolées des indicateurs Contacts, vers une et trois secondes. Chaque lecture repasse par l’authentification et par les droits du site affiché. Arrêter si le marchand quitte l’accueil, change de périmètre ou si le serveur ne signale plus de mise à jour. Une lecture indisponible ne déclenche pas de relance et les panneaux voisins conservent leur rythme de chargement.
 
+L’action serveur de relance utilise `readContactsHomeIndicators(request, true)` pour lire uniquement le stock. La même RPC vérifie les droits et la preuve, puis renvoie `days: []` sans calcul du calendrier. Le client conserve la série obtenue à l’ouverture. Une future réponse conditionnelle devra vérifier une révision qui couvre toutes les sources applicables, y compris les mutations Fidélité si elle est incluse.
+
 ## Vérification et retour arrière
 
 `npm run test:contacts -w @okado/web-app` inclut les contrôles R10. Les fixtures couvrent les deux modes, les cartes fictives, les fuseaux, les droits et la suspension. Pour une recette intégrée, appliquer les migrations de [#1170](https://github.com/Znybnl/growth/pull/1170), le certificat de [#1180](https://github.com/Znybnl/growth/pull/1180) et la lecture #1172 sur une base synthétique. Le renouvellement par `refresh_contacts_home_checkpoint_r10` s’effectue hors lecture, après réconciliation. Vérifier la fermeture après mutation et en présence d’une file. Le SQL de retour arrière #1172 retire la lecture et ses deux index en conservant la projection et le certificat.
@@ -41,5 +43,7 @@ Avant de publier des chiffres réels sur l’accueil, vérifier sur données syn
 Relever séparément la disponibilité de la projection après le `after()` de collecte, la disponibilité du certificat après son renouvellement effectif et l’affichage des chiffres dans le navigateur. Mesurer le total après une collecte du jour courant. Pour mesurer la série, utiliser une collecte synthétique datée d’un jour civil clos dans le fuseau du site. Lorsque la maintenance est nécessaire, compter également l’attente de son invocation.
 
 Le candidat #1180 `b5b324e` renouvelle le stock depuis le réveil si le point de contrôle initial est encore utilisable. Sa recette HTTP synthétique porte sur 20 collectes. La médiane depuis l’écriture jusqu’à une lecture certifiée est de 55 ms (95e percentile de 72 ms), sans invocation de maintenance dans ces essais. Un lot de 21 collectes a masqué le stock jusqu’au second lot et l’a recertifié en 116 ms. Ces mesures locales précèdent le rendu navigateur. Le produit doit conserver les jours inconnus tant que le producteur ne fournit pas leurs bornes certifiées.
+
+Le candidat #1180 `d3e31bc` certifie les jours Jeux et CRM manuel après l’ancrage attesté et une nouvelle maintenance. La recette isolée fait avancer l’horloge après l’ancrage. À J+7, elle obtient 6 jours chiffrés sur chaque fenêtre. À J+14, elle en obtient 7 sur 7, 13 sur 14 et 13 sur 30. À J+31, les trois fenêtres sont entièrement chiffrées. La collecte répétée n’ajoute aucun nouveau groupe. Les 30 jours restent inconnus lorsque Fidélité fait partie du calcul et que ses dates ne sont pas attestées.
 
 Le renouvellement de R10 reste indépendant de la mise en service Contacts #1170.
