@@ -11,6 +11,8 @@ import type { AffiliateSummary } from "@/lib/types";
 import { GainNotificationSettings } from "@/components/merchant/gain-notification-settings";
 import { RewardReminderSettings } from "@/components/merchant/reward-reminder-settings";
 import { AccountLocationPanel } from "@/components/merchant/account-location-panel";
+import { AccountEstablishmentLogo } from "@/components/merchant/account-establishment-logo";
+import { canAccessMerchantRole } from "@/lib/merchant-access";
 import { BillingSubscriptionCard } from "@/components/merchant/billing-subscription-card";
 import { GoogleReviewPlacePicker } from "@/components/merchant/google-review-place-picker";
 import { MarketingActionIcon } from "@/components/merchant/marketing-action-icon";
@@ -173,6 +175,9 @@ export function AccountSettingsForm({
     selectedLocationId === merchant.id
       ? merchant
       : locations.find(({ merchant: location }) => location.id === selectedLocationId)?.merchant ?? merchant;
+  const canEditLogo = !!selectedMerchant.workspaceId && canAccessMerchantRole(
+    locations.find(({ merchant: location }) => location.id === selectedMerchant.id)?.role, ["owner", "admin"],
+  );
   const initialPin = initialPinStates[selectedMerchant.id];
   const pinRead = useAccountDetails<{ pin: MerchantRedemptionPinState }>(initialPin ? null :
     `/api/account/details?section=pin&locationId=${encodeURIComponent(selectedMerchant.id)}`);
@@ -444,7 +449,7 @@ export function AccountSettingsForm({
           />
 
           <nav aria-label="Accès rapide aux réglages" className="flex flex-wrap gap-2 py-4 sm:hidden">
-            {[["account-location", "Informations"], ["account-channels", "Liens marketing"], ["account-pin", "PIN"]].map(([id, label]) => <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })} className="min-h-11 rounded-full border border-fog bg-white px-2 text-xs font-semibold text-aubergine">{label}</button>)}
+            {[["account-location", "Informations"], ...(canEditLogo ? [["account-logo", "Logo"]] : []), ["account-channels", "Liens marketing"], ["account-pin", "PIN"]].map(([id, label]) => <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })} className="min-h-11 rounded-full border border-fog bg-white px-2 text-xs font-semibold text-aubergine">{label}</button>)}
           </nav>
 
       <section className="okado-card scroll-mt-28 p-5 md:p-6">
@@ -459,6 +464,7 @@ export function AccountSettingsForm({
           </div>
         </div>
         <div className="pt-5">
+          {canEditLogo && <AccountEstablishmentLogo key={selectedMerchant.id} locationId={selectedMerchant.id} logoUrl={selectedMerchant.logoUrl} />}
           <div id="account-location" className="scroll-mt-28">
             <div className="mb-4">
               <h3 className="text-base font-semibold text-graphite">Informations générales</h3>
