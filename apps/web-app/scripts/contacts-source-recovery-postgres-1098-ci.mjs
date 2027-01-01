@@ -340,6 +340,9 @@ try {
     assert.equal(withoutLoyalty.loyalty_applicability,'applies');
     assert.equal(withoutLoyalty.first_seen_from,null);
     assert.equal(withoutLoyalty.stock_version,null);
+    assert.deepEqual(withoutLoyalty.standard_first_seen_from,checkpoint[0].first_seen_from);
+    assert.deepEqual(withoutLoyalty.standard_first_seen_until,checkpoint[0].first_seen_until);
+    assert.ok(withoutLoyalty.standard_stock_version && withoutLoyalty.standard_series_version);
     await confined.query('savepoint no_program');
     await confined.query("update public.loyalty_program_sites_1051 set selected=false where location_id='site-a'");
     const [noProgram]=await r10('wa','site-a',null);

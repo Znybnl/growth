@@ -379,7 +379,9 @@ create function crm_source_recovery.contacts_home_current_evidence_r10(
 ) returns table (
   game text,manual text,loyalty text,verified_at timestamptz,
   first_seen_from timestamptz,first_seen_until timestamptz,stock_pending boolean,
-  loyalty_applicability text,stock_version uuid,series_version uuid
+  loyalty_applicability text,stock_version uuid,series_version uuid,
+  standard_first_seen_from timestamptz,standard_first_seen_until timestamptz,
+  standard_stock_version uuid,standard_series_version uuid
 ) language sql stable set search_path=pg_catalog as $$
   select 'complete'::text,'complete'::text,
     case when applies.state='absent' then 'absent'::text when applies.state='applies' and p_loyalty_scope=p_scope then 'complete'::text
@@ -387,7 +389,11 @@ create function crm_source_recovery.contacts_home_current_evidence_r10(
     case when span.available and e.closed_through is not null then e.observed_from end,
     case when span.available then e.closed_through end,e.delta_open,applies.state,
     case when span.stock_available then e.stock_version end,
-    case when span.available and e.closed_through is not null then e.series_version end
+    case when span.available and e.closed_through is not null then e.series_version end,
+    case when not e.delta_open and e.closed_through is not null then e.observed_from end,
+    case when not e.delta_open then e.closed_through end,
+    case when not e.delta_open then e.stock_version end,
+    case when not e.delta_open and e.closed_through is not null then e.series_version end
   from crm_source_recovery.contacts_home_checkpoint_r10 e
   join public.contacts_projection_capture_1091 c on c.singleton and c.pilot_location=e.location_id
     and c.enabled and c.pilot_current_sources
