@@ -14,7 +14,9 @@ export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: {
   const [card, setCard] = useState<Card | null>(null);
   const [cardError, setCardError] = useState(false);
   const [cardAttempt, setCardAttempt] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<"request" | "verify" | "logout" | null>(null);
+  const busy = busyAction !== null;
+  const resending = busyAction === "request" && !!challenge;
   const [message, setMessage] = useState("");
   const [presenting, setPresenting] = useState(false);
   const [qr, setQr] = useState("");
@@ -111,8 +113,9 @@ export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: {
     void refreshPresentation();
     return () => { active = false; if (timer) clearTimeout(timer); document.removeEventListener("visibilitychange", onVisibilityChange); };
   }, [scope, authenticated, checkoutEnabled, presenting, qrAttempt]);
-  async function send(action: string) {
-    setBusy(true); setMessage("");
+  async function send(action: "request" | "verify" | "logout") {
+    if (busy) return;
+    setBusyAction(action); setMessage("");
     try {
       const res = await fetch("/api/loyalty/identity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, scope, email, code, challengeId: challenge }) });
       const data = await res.json();
@@ -121,7 +124,7 @@ export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: {
       if (action === "verify") { setAuthenticated(true); setCode(""); setMessage("Votre adresse est vérifiée."); }
       if (action === "logout") { setPresenting(false); setQr(""); setQrError(""); setAppleError(""); setAppleProgram(""); setGoogleError(""); setGoogleProgram(""); setGoogleView(null); setCard(null); setCardError(false); setAuthenticated(false); setChallenge(""); setCode(""); setMessage("Vous êtes déconnecté."); }
     } catch (error) { setMessage(error instanceof Error ? error.message : "Service momentanément indisponible."); }
-    finally { setBusy(false); }
+    finally { setBusyAction(null); }
   }
   function submit(e: FormEvent) { e.preventDefault(); void send(challenge ? "verify" : "request"); }
   async function addAppleWallet() {
@@ -209,9 +212,9 @@ export function LoyaltyLogin({ scope, commerceName, checkoutEnabled = false }: {
     </> : <form onSubmit={submit} className="mt-8 space-y-5">
       <label className="block text-sm font-semibold">Adresse e-mail<input className={input} type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} disabled={busy || !!challenge} placeholder="vous@exemple.test" /></label>
       {challenge && <label className="block text-sm font-semibold">Code à 6 chiffres<input className={input} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} disabled={busy} /></label>}
-      <button disabled={busy} className="w-full rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800 disabled:opacity-50">{busy ? "Patientez…" : challenge ? "Vérifier mon code" : "Recevoir mon code"}</button>
-      {challenge && <div className="flex flex-wrap justify-between gap-3 text-sm"><button type="button" disabled={busy} className="font-semibold text-violet-700 underline" onClick={() => void send("request")}>Renvoyer le code</button><button type="button" disabled={busy} className="text-slate-600 underline" onClick={() => { setChallenge(""); setMessage(""); }}>Modifier l’adresse</button></div>}
+      <button disabled={busy} className="w-full rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800 disabled:opacity-50">{busy && !resending ? "Patientez…" : challenge ? "Vérifier mon code" : "Recevoir mon code"}</button>
+      {challenge && <div className="flex flex-wrap justify-between gap-3 text-sm"><button type="button" disabled={busy} aria-busy={resending} className="font-semibold text-violet-700 underline" onClick={() => void send("request")}>{resending ? "Envoi en cours…" : "Renvoyer le code"}</button><button type="button" disabled={busy} className="text-slate-600 underline" onClick={() => { setChallenge(""); setMessage(""); }}>Modifier l’adresse</button></div>}
     </form>}
-    {message && <p role="status" aria-live="polite" className="mt-5 rounded-xl bg-violet-50 p-4 text-sm leading-6 text-slate-700">{message}</p>}
+    {(resending || message) && <p role="status" aria-live="polite" className={resending ? "sr-only" : "mt-5 rounded-xl bg-violet-50 p-4 text-sm leading-6 text-slate-700"}>{resending ? "Renvoi du code en cours…" : message}</p>}
   </section><footer className="mt-6 flex w-full max-w-md justify-center"><Image src="/okado-horizontal-principal.svg" alt="Okado" width={107} height={36} className="h-auto w-[84px]" /></footer></main>;
 }

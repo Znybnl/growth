@@ -68,13 +68,16 @@ test("@visual-1280 statut fidélité, confirmation, refus et mobile",async({page
  const path=info.outputPath('programme-mobile.png'); await page.screenshot({path,fullPage:false}); await info.attach('mobile',{path,contentType:'image/png'});
 });
 
-test('@visual-1280 choisir un autre programme depuis son titre', async ({page,context,baseURL}) => {
+test('@visual-1280 choisir un autre programme depuis son titre', async ({page,context,baseURL},info) => {
  await rejectAnalyticsForVisualTests(context,baseURL!);
  await page.route('**/api/**',route=>route.fulfill({json:{}}));
  const target = '00000000-0000-4000-8000-000000000002';
  const destination = (url: URL) => url.pathname === '/loyalty' && url.searchParams.get('program') === target;
- await page.route(destination, route=>route.fulfill({status:200,contentType:'text/html',body:'Programme sélectionné'}));
+ let release!: () => void;
+ const response = new Promise<void>(resolve => { release = resolve; });
+ await page.route(destination, async route=>{ await response; await route.fulfill({status:200,contentType:'text/html',body:'Programme sélectionné'}); });
  await page.goto('/dev/loyalty-activation?active=1&multiple=1');
+ await page.addStyleTag({content:'nextjs-portal { display: none !important; }'});
  const selector = page.getByRole('combobox',{name:'Programme de fidélité'});
  await expect(selector).toBeVisible();
  await selector.press('Enter');
@@ -85,6 +88,12 @@ test('@visual-1280 choisir un autre programme depuis son titre', async ({page,co
  await expect(page.getByRole('option',{name:'Un thé offert Inactif'})).toBeFocused();
  await page.keyboard.press('Enter');
  await request;
+ try {
+   await expect(selector).toBeDisabled();
+   await expect(selector).toContainText('Chargement du programme…');
+   await expect(page.getByRole('status').filter({hasText:'Chargement du programme…'})).toHaveCount(1);
+   await captureVisualAt1280(page,info,'programme-en-chargement');
+ } finally { release(); }
 });
 
 test('@visual-1280 création avec activation utilise les deux opérations existantes', async ({page,context,baseURL})=>{

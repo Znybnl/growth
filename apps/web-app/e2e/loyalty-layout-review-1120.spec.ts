@@ -141,7 +141,7 @@ test("la confirmation de copie se réarme sans déplacer le bloc et les erreurs 
   await page.goto("/dev/loyalty-activation?active=1");
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await page.evaluate(() => {
-    Object.defineProperty(navigator.clipboard, "writeText", { configurable: true, value: () => Promise.resolve() });
+    Object.defineProperty(navigator.clipboard, "writeText", { configurable: true, value: () => new Promise<void>(resolve => window.addEventListener("finish-clipboard-r13", () => resolve(), { once:true })) });
   });
   const button = page.getByRole("button", { name: "Copier le lien" });
   const region = page.getByRole("region", { name: "Partager la carte de fidélité" });
@@ -151,6 +151,14 @@ test("la confirmation de copie se réarme sans déplacer le bloc et les erreurs 
   await page.clock.install();
   await button.click();
   const copied = region.getByRole("status");
+  await expect(copied).toHaveText("Copie en cours…");
+  await expect(button).toBeDisabled();
+  expect((await region.boundingBox())?.height).toBe(previous?.height);
+  await page.screenshot({path:info.outputPath("copie-en-cours-mobile.png"), animations:"disabled"});
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("finish-clipboard-r13"));
+    Object.defineProperty(navigator.clipboard, "writeText", { value: () => Promise.resolve() });
+  });
   await expect(copied).toHaveText("Lien copié.");
   await page.screenshot({ path: info.outputPath("lien-copie-mobile.png"), animations: "disabled" });
   expect((await region.boundingBox())?.height).toBe(previous?.height);

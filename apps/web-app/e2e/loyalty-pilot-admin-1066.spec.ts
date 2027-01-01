@@ -6,8 +6,10 @@ test("@visual-1280 habilitations pilotes : formulaire, tableau, confirmation et 
  await page.route(/https:\/\//,route=>route.abort());
  await page.route("**/api/**",route=>route.fulfill({json:{}}));
  let state="active",fail=false,posts=0;
+ let release!: () => void;
+ const pending = new Promise<void>(resolve => { release = resolve; });
  await page.route("**/api/admin/loyalty-pilots",async route=>{
-  if(route.request().method()==="POST") {posts++; if(fail) return route.fulfill({status:503,json:{error:"Indisponible"}});state=route.request().postDataJSON().state; return route.fulfill({json:{ok:true}});}
+  if(route.request().method()==="POST") {posts++; if(posts===1) await pending; if(fail) return route.fulfill({status:503,json:{error:"Indisponible"}});state=route.request().postDataJSON().state; return route.fulfill({json:{ok:true}});}
   return route.fulfill({json:{authorizations:[{workspaceId:"demo",scopeId:"00000000-0000-4000-8000-000000000001",scopeName:"Maison Douceur",locationId:"site-a",locationName:"Maison Douceur Centre",state,changedAt:"2026-01-01T00:00:00Z",actorId:"admin-test",previousState:null,history:[{actorId:"admin-test",previousState:null,newState:state,changedAt:"2026-01-01T00:00:00Z"}]}]}});
  });
  await page.goto('/dev/loyalty-pilot-admin');
@@ -19,6 +21,13 @@ test("@visual-1280 habilitations pilotes : formulaire, tableau, confirmation et 
  await expect(page.getByRole('button',{name:'Suspendre'})).toBeVisible();
  page.once('dialog',dialog=>dialog.dismiss()); await page.getByRole('button',{name:'Suspendre'}).click(); expect(posts).toBe(0);
  page.once('dialog',dialog=>dialog.accept()); await page.getByRole('button',{name:'Suspendre'}).click();
+ try {
+  await expect(page.getByRole('button',{name:'Suspension…'})).toBeDisabled();
+  await expect(page.getByRole('status')).toContainText('Suspension…');
+  await expect(page.getByText(/État : Habilité/)).toBeVisible();
+  expect(posts).toBe(1);
+  await captureVisualAt1280(page,info,'pilote-suspension-en-cours');
+ } finally { release(); }
  await expect(page.getByText(/État : Suspendu/)).toBeVisible();
  fail=true; page.once('dialog',dialog=>dialog.accept()); await page.getByRole('button',{name:'Réactiver'}).click();
  await expect(page.getByRole('status')).toContainText('Modification impossible'); await captureVisualAt1280(page,info,'pilote-erreur');
