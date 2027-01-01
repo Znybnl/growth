@@ -4,6 +4,11 @@ import { Suspense } from "react";
 import DashboardLoading from "@/app/(merchant)/(home)/loading";
 import { DelayedProof } from "../delayed-proof";
 import { MerchantDashboardContent } from "@/components/merchant/merchant-dashboard-content";
+import { MerchantHomeHeader, MerchantHomeOverview } from "@/components/merchant/merchant-home-overview";
+import { MerchantHomeActivity } from "@/components/merchant/merchant-home-activity";
+import type { ContactsHomeIndicators } from "@/lib/contacts-home-indicators-server";
+import type { LoyaltyHomeIndicators } from "@/lib/loyalty-home-indicators-server";
+import { EMPTY_MERCHANT_ALERTS } from "@/lib/merchant-alerts";
 import { MerchantShell } from "@/components/merchant/merchant-shell";
 import { parseCampaignSetupInput } from "@/lib/merchant-input";
 import type { CampaignPerformance, Merchant, MerchantDashboardData, MerchantRecentContact } from "@/lib/types";
@@ -88,7 +93,7 @@ function buildCampaign(
 }
 
 export default async function DashboardActivationProofPage({ searchParams }: {
-  searchParams: Promise<{ scenario?: string; slow?: string }>;
+  searchParams: Promise<{ scenario?: string; slow?: string; home?: string }>;
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
   const params = await searchParams;
@@ -165,12 +170,39 @@ export default async function DashboardActivationProofPage({ searchParams }: {
     ? [{ merchant, role: "owner" as const }, { merchant: otherMerchant, role: "owner" as const }]
     : [{ merchant, role: "owner" as const }];
 
-  const content = <MerchantDashboardContent dashboard={dashboard} contacts={Promise.resolve(contacts)} query="" isWorkspaceView={scenario === "workspace"} />;
+  const profile = params.home;
+  const showContacts = profile === "all" || profile === "partial" || profile === "contacts";
+  const showLoyalty = profile === "all" || profile === "partial" || profile === "loyalty" || profile === "no-program" || profile === "games-unavailable";
+  const dayPoints = getActivityPoints(true, true);
+  const contactIndicators = Promise.resolve<ContactsHomeIndicators | null>(showContacts ? {
+    state: profile === "partial" ? "partial" : "complete", total: profile === "partial" ? null : 326,
+    sources: { game: "complete", manual: profile === "partial" ? "partial" : "complete", loyalty: "absent" },
+    verifiedAt: "2026-11-30T00:00:00.000Z", timeZone: "Europe/Paris",
+    days: dayPoints.map((point, index) => ({ date: point.label, count: profile === "partial" && index % 4 === 2 ? null : index % 5 })),
+  } : null);
+  const loyalty = Promise.resolve<LoyaltyHomeIndicators | null>(!showLoyalty ? null : profile === "no-program" ?
+    { state: "no_program" } : { state: "ready", cards: 84, stamps: 312, rewards: 28, shared: false,
+      days: dayPoints.map((point, index) => ({ date: point.label, cards: index % 6, stamps: index % 9 })) });
+  const canWrite = profile !== "read-only";
+  const home = profile ? {
+    header: <MerchantHomeHeader contacts={Promise.resolve(showContacts)} checkout={Promise.resolve(showLoyalty)}
+      canCreate={canWrite} canRedeem={canWrite} workspaceView={false} />,
+    overview: <MerchantHomeOverview games={profile === "games-unavailable" ? null : { active: 3, participations: 1482,
+      redeemed: 91, consumption: 76 }} contacts={contactIndicators} loyalty={loyalty} canConfigure={Promise.resolve(true)} />,
+    activity: <MerchantHomeActivity games={profile === "games-unavailable" ? null : dayPoints.map(day => ({
+      date: day.label, values: [day.scans, day.participations],
+    }))} contacts={contactIndicators} loyalty={loyalty} />,
+    canWrite,
+  } : undefined;
+  const content = <MerchantDashboardContent dashboard={dashboard} contacts={Promise.resolve(contacts)} query=""
+    isWorkspaceView={scenario === "workspace"} home={home} />;
 
   return (
     <MerchantShell merchant={merchant} user={user} locations={locations}
-      activeLocationId={merchant.id} isSaasAdmin={false}>
-      <p className="mb-3 text-xs font-medium text-ash">Capture de revue · données de fixture locale</p>
+      activeLocationId={merchant.id} isSaasAdmin={false} contactsVisible={showContacts}
+      initialAlerts={profile ? Promise.resolve({ ...EMPTY_MERCHANT_ALERTS, lowStockCount: 1 }) : undefined}
+      loyaltyVisible={showLoyalty} loyaltyStatisticsVisible={showLoyalty}>
+      {!profile && <p className="mb-3 text-xs font-medium text-ash">Capture de revue · données de fixture locale</p>}
       {params.slow === "1" ? (
         <Suspense fallback={<DashboardLoading />}><DelayedProof>{content}</DelayedProof></Suspense>
       ) : content}
