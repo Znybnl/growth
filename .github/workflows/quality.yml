@@ -584,6 +584,8 @@ jobs:
         run: npm run test:prize-suggestion-filters -w @okado/web-app
       - name: Test reusable prize scope and independent copies
         run: npm run test:reusable-prizes -w @okado/web-app
+      - name: Test merchant contact search normalization, pagination and isolation
+        run: npm run test:results-contact-search -w @okado/web-app
       - name: Test activity prize compositions and independent copies
         run: npm run test:prize-compositions -w @okado/web-app
       - name: Test prize budget and missing-cost persistence

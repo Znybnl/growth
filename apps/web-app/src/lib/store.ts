@@ -1,4 +1,5 @@
 import { PrizeStockConflict } from "@/lib/campaign-setup-errors";
+import { matchesContactSearch } from "@/lib/contact-search";
 import { countedMarketingClicks, countedScans, conversionRate, globalConversion, isMarketingClick, isPendingGain, effectiveRedemptionDate, marketingVolumes } from "@/lib/metric-rules";
 import { normalizeMerchantSignupNames } from "@/lib/merchant-signup-contract";
 import { hasLocalGoogleClickAcceptance } from "@/lib/google-click-acceptance";
@@ -1626,17 +1627,12 @@ function getCampaignDataViewFromMemory(
     return null;
   }
 
-  const query = options.query?.trim().toLowerCase() ?? "";
+  const query = options.query?.trim() ?? "";
   const allLeads = getMerchantLeadsFromMemory(campaignId).filter((lead) =>
     (options.emailStatus === "attention"
       ? ["failed", "bounced", "complained", "suppressed"].includes(lead.emailDeliveryStatus ?? "")
       : true) &&
-    (query
-      ? [lead.redemptionCode ?? "", lead.email, lead.firstName, lead.prizeLabel]
-          .join(" ")
-          .toLowerCase()
-          .includes(query)
-      : true),
+    (!query || matchesContactSearch(query, lead.redemptionCode, lead.email, lead.firstName, lead.prizeLabel)),
   );
   const leadOffset = Math.max(options.leadOffset ?? 0, 0);
   const leadLimit = Math.min(Math.max(options.leadLimit ?? 50, 10), 100);
@@ -2684,15 +2680,10 @@ export const findMerchantLeadCampaign = cache(async function findMerchantLeadCam
     return findSupabaseMerchantLeadCampaign(merchantId, query);
   }
 
-  const normalizedQuery = query.trim().toLowerCase();
-  return (
-    getMerchantLeadsFromMemory().find((lead) =>
-      [lead.redemptionCode ?? "", lead.email, lead.firstName]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalizedQuery),
-    )?.campaignId ?? null
-  );
+  if (!query.trim()) return null;
+  return (await getMerchantLeads(merchantId)).find((lead) =>
+    matchesContactSearch(query, lead.redemptionCode, lead.email, lead.firstName),
+  )?.campaignId ?? null;
 });
 
 export const getMerchantRecentLeads = cache(async function getMerchantRecentLeads(
@@ -2704,18 +2695,10 @@ export const getMerchantRecentLeads = cache(async function getMerchantRecentLead
     return measureServerStage("data.recent-contacts", () => getSupabaseMerchantRecentLeads(merchantId, limit, query));
   }
 
-  const normalizedQuery = query.trim().toLowerCase();
-
-  const campaignIds = new Set(store.campaigns
-    .filter((campaign) => campaign.merchantId === merchantId)
-    .map((campaign) => campaign.id));
-  return getMerchantLeadsFromMemory()
-    .filter((lead) => campaignIds.has(lead.campaignId))
-    .filter((lead) =>
-      normalizedQuery
-        ? `${lead.firstName} ${lead.email} ${lead.campaignTitle}`.toLowerCase().includes(normalizedQuery)
-        : true,
-    )
+  const search = query.trim();
+  return (await getMerchantLeads(merchantId))
+    .filter((lead) => !search ||
+      matchesContactSearch(search, lead.firstName, lead.email, lead.redemptionCode, lead.campaignTitle))
     .slice(0, limit);
 });
 

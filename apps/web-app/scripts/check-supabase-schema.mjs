@@ -113,6 +113,10 @@ checks.push({ type: "rpc", name: "save_campaign_setup", ok: true });
 for (const table of ["merchants", "campaigns", "leads", "reward_email_deliveries"]) {
   await checkPublicAccessIsBlocked(table);
 }
+const searchProbe = await supabase.from("leads").select("id")
+  .filter("lead_contact_search", "match", "schema-probe-no-contact").limit(0);
+if (searchProbe.error) throw new Error(`Filtre lead_contact_search: ${searchProbe.error.message}`);
+checks.push({ type: "filter", name: "lead_contact_search", ok: true });
 for (const table of ["merchant_gain_notification_preferences", "merchant_gain_notification_user_preferences"]) {
   await checkPublicAccessIsBlocked(table);
 }
