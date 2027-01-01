@@ -26,7 +26,8 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     await db.exec(`alter table public.contacts_projection_capture_1091
         add column pilot_location text, add column pilot_current_sources boolean not null default false;
       create table public.r10_synthetic_current_certificate (
-        workspace_id text, location_id text, scope_id uuid, verified_at timestamptz
+        workspace_id text, location_id text, scope_id uuid, verified_at timestamptz,
+        first_seen_from timestamptz, first_seen_until timestamptz
       );
       create function crm_source_recovery.contacts_home_current_evidence_r10(
         p_workspace text,p_location text,p_scope uuid,p_loyalty_scope uuid
@@ -35,7 +36,7 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
       language sql stable set search_path = pg_catalog as $$
         select 'complete'::text,'complete'::text,
           case when p_loyalty_scope=p_scope then 'complete' else 'absent' end,
-          c.verified_at,c.verified_at - interval '33 days',c.verified_at
+          c.verified_at,c.first_seen_from,c.first_seen_until
         from public.r10_synthetic_current_certificate c
         where (c.workspace_id,c.location_id,c.scope_id)=(p_workspace,p_location,p_scope)
       $$;
@@ -187,7 +188,8 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(withoutCertificate.state, 'unavailable');
     assert.equal(withoutCertificate.total, null);
     const verifiedAt = new Date(Date.now() - 10_000).toISOString();
-    await db.query("insert into public.r10_synthetic_current_certificate values ('wa','site-a',$1,$2)", [scope, verifiedAt]);
+    await db.query(`insert into public.r10_synthetic_current_certificate
+      (workspace_id,location_id,scope_id,verified_at) values ('wa','site-a',$1,$2)`, [scope, verifiedAt]);
 
     const current = await read({ proof: null });
     assert.equal(current.state, 'partial');
@@ -200,16 +202,39 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
     assert.equal(await read({ proof: null, user: 'user-b' }), null);
     assert.equal(await read({ proof: null, workspace: 'wb', location: 'site-b' }), null);
     assert.equal(await read({ proof: { ...lease, revision: 42 } }), null);
+    await db.exec(`update public.r10_synthetic_current_certificate
+      set first_seen_from = verified_at - interval '33 days', first_seen_until = verified_at`);
+    const certifiedCurrent = await read({ proof: null });
+    assert.equal(certifiedCurrent.state, 'complete');
+    assert.equal(certifiedCurrent.total, paris.total);
+    assert.equal(certifiedCurrent.days.length, 30);
+    assert.equal(dayCount(certifiedCurrent, torontoDate), 2);
+    assert.equal(dayCount(certifiedCurrent, localDate(times.repeat, toronto.timeZone)), 0);
+    assert.equal(certifiedCurrent.days.reduce((total, day) => total + day.count, 0), 4);
+    await db.exec(`update public.r10_synthetic_current_certificate set first_seen_from = verified_at - interval '3 days'`);
+    const partiallyCertifiedCurrent = await read({ proof: null });
+    assert.equal(partiallyCertifiedCurrent.state, 'partial');
+    assert.equal(dayCount(partiallyCertifiedCurrent, torontoDate), null);
+    assert.equal(dayCount(partiallyCertifiedCurrent, localDate(times.card, toronto.timeZone)), 1);
+    assert.ok(partiallyCertifiedCurrent.days.some(day => day.count === 0));
+    await db.exec(`update public.r10_synthetic_current_certificate set first_seen_until = verified_at + interval '1 second'`);
+    assert.ok((await read({ proof: null })).days.every(day => day.count === null));
     await db.exec('update public.r10_synthetic_current_certificate set verified_at = null');
     assert.equal((await read({ proof: null })).total, null);
 
     await db.exec("update public.contacts_projection_capture_1091 set pilot_location='site-empty' where singleton");
     assert.equal((await read({ ...emptyArgs, proof: null })).total, null);
-    await db.query("insert into public.r10_synthetic_current_certificate values ('wempty','site-empty',$1,$2)", [emptyScope, verifiedAt]);
+    await db.query(`insert into public.r10_synthetic_current_certificate
+      (workspace_id,location_id,scope_id,verified_at) values ('wempty','site-empty',$1,$2)`, [emptyScope, verifiedAt]);
     const currentEmpty = await read({ ...emptyArgs, proof: null });
     assert.equal(currentEmpty.state, 'partial');
     assert.equal(currentEmpty.total, 0);
     assert.ok(currentEmpty.days.length === 30 && currentEmpty.days.every(day => day.count === null));
+    await db.exec(`update public.r10_synthetic_current_certificate
+      set first_seen_from = verified_at - interval '33 days', first_seen_until = verified_at where location_id = 'site-empty'`);
+    const certifiedCurrentEmpty = await read({ ...emptyArgs, proof: null });
+    assert.equal(certifiedCurrentEmpty.state, 'complete');
+    assert.ok(certifiedCurrentEmpty.days.every(day => day.count === 0));
 
     await db.exec(await sql(`rollback/${migration}`));
     assert.equal((await db.query("select to_regclass('public.contacts_projection_groups_1091') is not null as intact")).rows[0].intact, true);

@@ -23,7 +23,7 @@ La requête lit les groupes et leurs dates dans la projection B1/B2 existante. E
 
 Le contrat de C est suivi dans [#1170](https://github.com/Znybnl/growth/pull/1170). Le point d’intégration privé `crm_source_recovery.contacts_home_evidence_r10` doit attester dans le même instantané le périmètre et la génération du bail, l’initialisation, la réconciliation et l’absence de mutation pertinente non appliquée. Les bornes `first_seen_from` et `first_seen_until` certifient les premières entrées sur l’intervalle. La preuve doit aussi garantir qu’une source admissible antérieure manquante ne déplacerait aucun des groupes comptés. Un marqueur d’initialisation et une date d’écriture de file ne suffisent pas.
 
-Pour les sources courantes, [#1180](https://github.com/Znybnl/growth/pull/1180) fournit `crm_source_recovery.contacts_home_current_evidence_r10`. Le lecteur R10 appelle cette fonction privée dans le même instantané que les compteurs. Il transmet le scope Fidélité après validation du droit. La preuve courante permet de calculer le total lorsque toutes les sources applicables sont couvertes. La série reste inconnue sur les 30 jours et l’état global est alors `partial`. Une file en attente ou un certificat invalidé masque le total. La lecture ne renouvelle jamais le certificat.
+Pour les sources courantes, [#1180](https://github.com/Znybnl/growth/pull/1180) fournit `crm_source_recovery.contacts_home_current_evidence_r10`. Le lecteur R10 appelle cette fonction privée dans le même instantané que les compteurs. Il transmet le scope Fidélité après validation du droit. La preuve courante permet de calculer le total lorsque toutes les sources applicables sont couvertes et la série pour les jours civils entièrement inclus dans les bornes certifiées. Le certificat de stock seul laisse les jours inconnus et l’état global `partial`. Une file en attente ou un certificat invalidé ferme les chiffres. La lecture ne renouvelle jamais le certificat.
 
 ## Vérification et retour arrière
 
@@ -32,5 +32,7 @@ Pour les sources courantes, [#1180](https://github.com/Znybnl/growth/pull/1180) 
 ## Qualification du renouvellement
 
 Avant de publier des chiffres réels sur l’accueil, vérifier sur données synthétiques que le circuit de maintenance appelle le producteur avec le rôle serveur et le périmètre monosite autorisé, après réconciliation. Tester une mutation simple, plusieurs écritures dans une même transaction et une reprise après interruption. Le total doit rester masqué tant que le certificat est invalidé ou qu’une file attend. Vérifier que le circuit publie ensuite la borne effectivement vérifiée et mesurer le délai de bout en bout, de la collecte à la lecture HTTP, avec l’objectif de cinq secondes.
+
+Relever séparément la disponibilité de la projection après le `after()` de collecte, la disponibilité du certificat après son renouvellement effectif et l’affichage des chiffres dans le navigateur. Mesurer le total après une collecte du jour courant. Pour mesurer la série, utiliser une collecte synthétique datée d’un jour civil clos dans le fuseau du site. Le délai jusqu’à l’appel de la maintenance fait partie de la fraîcheur observée. Le réveil de la projection seul ne renouvelle pas le certificat à ce stade.
 
 Le renouvellement de R10 reste indépendant de la mise en service Contacts #1170.

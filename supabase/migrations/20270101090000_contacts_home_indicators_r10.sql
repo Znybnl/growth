@@ -88,7 +88,7 @@ begin
         proof.generation,proof.revision,proof.receipt
       ) where not current_sources
       union all
-      select c.game, c.manual, c.loyalty, c.verified_at, null::timestamptz, null::timestamptz
+      select c.game, c.manual, c.loyalty, c.verified_at, c.first_seen_from, c.first_seen_until
       from crm_source_recovery.contacts_home_current_evidence_r10(
         p_workspace,p_location,p_scope,case when loyalty_allowed then p_loyalty_scope end
       ) c where current_sources
