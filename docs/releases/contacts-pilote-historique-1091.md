@@ -45,3 +45,5 @@ Pour une prospection ultérieure, il faut un point d’adresse vérifié et reli
 ## Comparaison incrémentale
 
 La comparaison exhaustive reste dans le chemin de lecture. Son remplacement exige une révision de mutation monotone et consommée dans la transaction de projection. Prouver la capture continue des jeux, des modifications CRM, des transferts de campagne et de scope, des archives, des effacements et des restaurations. Un écart de révision, une capture coupée ou un retour arrière invalide le périmètre avant lecture. Démontrer l’équivalence du contrôle incrémental avec la comparaison exhaustive sur ces scénarios avant retrait. Les cinq secondes se mesurent de l’enregistrement serveur à la première réponse Contacts visible. [Contrat R10](../contacts-contrat-agregats-r10.md)
+
+L’ouverture historique reste conditionnée à la [qualification du témoin et du verrou de restauration](contacts-restauration-exceptionnelle-1091.md). Armer le journal global avec la seule couverture de Boutique Démo ferme les lecteurs hérités protégés des autres commerces.

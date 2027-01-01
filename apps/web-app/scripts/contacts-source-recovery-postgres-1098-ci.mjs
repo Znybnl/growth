@@ -77,7 +77,7 @@ async function benchmark(label, volume, proof) {
   try {
     await conn.query('begin');
     await conn.query("set local enable_nestloop=off; set local jit=off; set local work_mem='24MB'");
-    if (proof) await conn.query("select set_config('okado.contacts_recovery_1098',$1,true)",[JSON.stringify(proof)]);
+    if (proof) await conn.query("select set_config('okado.contacts_recovery_1098',$1,true)",[JSON.stringify(withExpiry(proof))]);
     const plan=(await conn.query('explain (analyze, buffers, format json) '+body
       .replace(/\bp_workspace\b/g,"'wa'").replace(/\bp_location\b/g,"'site-a'"))).rows[0]['QUERY PLAN'][0];
     const nodes=[];
@@ -424,10 +424,13 @@ try {
   assert.equal((await read('loyalty_projection',{p_workspace:'wb',p_user:'user-a',p_location:'site-b'},proof)).authorized,false);
   const legacyAvailability = 'select public.crm_legacy_history_available_1098($1,true,$2) as ready';
   assert.equal((await app.query(legacyAvailability,['site-a',proof])).rows[0].ready,true);
+  assert.equal((await app.query(legacyAvailability,['site-b',proof])).rows[0].ready,false);
+  assert.equal((await app.query("select public.crm_legacy_history_available_1098('site-b',false,null) as ready")).rows[0].ready,false);
 
   await exec(`insert into public.archived_leads (id,original_created_at) values ('archive-case','2018-01-01');`);
   temp=await mkdtemp(join(tmpdir(),'okado-contacts-b2-backup-'));
   const backup=join(temp,'before-erasure.dump');
+  const backupAt=new Date().toISOString();
   await tool('pg_dump',['--format=custom','--file',backup],database);
   await exec('update crm_source_recovery.checkpoint set suspended=true');
   const op=randomUUID();
@@ -470,18 +473,29 @@ try {
   restoredApp=new pg.Pool({ ...options,database:restoreName,options:'-c role=service_role' });
   assert.equal((await read('loyalty_projection',{},current,restoredApp)).historicalIncomplete,true);
   assert.equal((await restoredApp.query(legacyAvailability,['site-a',current])).rows[0].ready,false);
+  assert.equal((await restoredApp.query(legacyAvailability,['site-a',withExpiry(initial)])).rows[0].ready,true);
+  // The restored checkpoint still agrees with the former external state.
+  // The current external state and operator isolation must govern re-entry.
   assert.equal((await restored.query("select count(*)::int n from public.leads where id='a1'")).rows[0].n,1);
   const replayer=await restored.connect();
   const recovered=withExpiry({ ...current,generation:randomUUID(),receipt:randomUUID() });
+  const operatorCheck=(await script('scripts/check-contacts-restored-sources-1091.sql')).replace(
+    'null::text,null::uuid,null::bigint,null::uuid,null::timestamptz',
+    '$1::text,$2::uuid,$3::bigint,$4::uuid,$5::timestamptz');
+  const acceptance=[request.p_workspace,recovered.generation,recovered.revision,recovered.receipt,backupAt];
+  assert.ok((await restored.query(operatorCheck,acceptance)).rows.every(row=>row.ok===false));
   try {
     await replayer.query('begin');
     await replayer.query('update crm_source_recovery.checkpoint set suspended=true');
     await replayer.query(stageSql,intent);
     await replayer.query(eraseSql);
-    await replayer.query('update crm_source_recovery.checkpoint set generation=$1,receipt=$2,suspended=false',
+    await replayer.query('update crm_source_recovery.checkpoint set generation=$1,receipt=$2',
       [recovered.generation,recovered.receipt]);
     await replayer.query('commit');
   } finally { await replayer.query('rollback'); replayer.release(); }
+  assert.deepEqual((await restored.query(operatorCheck,acceptance)).rows.filter(row=>row.ok!==true),[]);
+  assert.equal((await restoredApp.query(legacyAvailability,['site-a',recovered])).rows[0].ready,false);
+  await restored.query('update crm_source_recovery.checkpoint set suspended=false');
   assert.equal((await read('detail',{p_anchor:'legacy:a1'},recovered,restoredApp)).rows.length,0);
   assert.equal((await read('loyalty_projection',{},current,restoredApp)).historicalIncomplete,true);
   for (let i=0;i<3;i++) await read('tick',{},recovered,restoredApp);
@@ -510,6 +524,33 @@ try {
       await benchmark('B2',hi+1);
       await exec(snapshot.rows.map(row=>row.body+';').join('\n'));
       await benchmark('B2+C',hi+1,withExpiry(current));
+      if (hi===299999 && process.env.OKADO_CONTACTS_COMPARE_JOIN==='true') {
+        const definition=snapshot.rows.find(row=>row.body.includes('FUNCTION public.contacts_projection_leads_current_1091')).body;
+        const nested=definition.indexOf(') and not exists (');
+        assert.ok(nested>0);
+        const alternate=definition.slice(0,nested)+`) and not exists (
+    select 1 from public.contacts_projection_sources_1091 s
+    left join public.leads l on l.id=s.source_id
+    left join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
+    left join public.archived_leads a on a.id=l.id
+    where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind='lead'
+      and (l.id is null or c.id is null or a.id is not null
+        or l.campaign_id is distinct from s.source_parent_id
+        or l.first_name is distinct from s.first_name or l.email is distinct from s.email
+        or l.created_at is distinct from s.source_at or not isfinite(l.created_at) or btrim(l.id)='')
+  )
+$function$;`;
+        const protectedProof=withExpiry(current);
+        const before=await read('loyalty_projection',{p_query:'synthetic-10'},protectedProof);
+        try {
+          await exec(alternate);
+          assert.deepEqual(await read('loyalty_projection',{p_query:'synthetic-10'},protectedProof),before);
+          await exec("update public.contacts_projection_sources_1091 set email=null where source_id='bulk-0'");
+          assert.equal((await read('loyalty_projection',{},protectedProof)).ready,false);
+          await exec("update public.contacts_projection_sources_1091 set email='synthetic-0@example.test' where source_id='bulk-0'");
+          await benchmark('B2+C-LEFT-JOIN',hi+1,withExpiry(current));
+        } finally { await exec(definition); }
+      }
       const start=performance.now();
       await exec(`insert into public.leads(id,campaign_id,first_name,email,created_at,status)
         values ($1,'game-a','Fraîcheur',$2,now(),'lost')`,[`fresh-${hi}`,`fresh-${hi}@example.test`]);
