@@ -22,7 +22,8 @@ revoke all on function crm_source_recovery.contacts_home_evidence_r10(text,text,
 
 create function public.contacts_home_indicators_r10(
   p_user text, p_workspace text, p_location text, p_scope uuid, p_loyalty_scope uuid,
-  p_include_loyalty boolean, p_proof jsonb, p_stock_only boolean default false
+  p_include_loyalty boolean, p_proof jsonb, p_stock_only boolean default false,
+  p_known_stock_version text default null, p_known_series_version text default null
 ) returns jsonb language plpgsql volatile security definer set search_path = pg_catalog
 set lock_timeout = '150ms' as $$
 declare
@@ -33,6 +34,8 @@ declare
   indicators jsonb;
 begin
   if p_include_loyalty is null or p_stock_only is null
+    or (not p_stock_only and (p_known_stock_version is not null or p_known_series_version is not null))
+    or length(p_known_stock_version) > 64 or length(p_known_series_version) > 160
     or (not current_sources and jsonb_typeof(p_proof) is distinct from 'object')
   then return null; end if;
 
@@ -78,20 +81,26 @@ begin
   -- The stable evidence function and all counts read the same snapshot.
   with evidence as materialized (
     select coalesce(e.game, 'unavailable') as game, coalesce(e.manual, 'unavailable') as manual,
-      case when not p_include_loyalty then 'absent'
+      case when not p_include_loyalty or e.loyalty_applicability = 'absent' then 'absent'
+        when e.loyalty_applicability is not null and e.loyalty_applicability <> 'applies' then 'unavailable'
         when loyalty_allowed and e.loyalty in ('complete','partial') then e.loyalty else 'unavailable' end as loyalty,
       e.verified_at,
       e.first_seen_from, e.first_seen_until,
-      coalesce(e.stock_pending, false) and (not p_include_loyalty or loyalty_allowed) as stock_pending
+      coalesce(e.stock_pending, false) and (not p_include_loyalty or coalesce(e.loyalty_applicability = 'absent', false)
+        or (loyalty_allowed and e.loyalty_applicability is distinct from 'unknown')) as stock_pending,
+      case when not p_include_loyalty or e.loyalty_applicability in ('applies','absent') then e.stock_revision end as stock_revision,
+      case when not p_include_loyalty or e.loyalty_applicability in ('applies','absent') then e.series_revision end as series_revision
     from (select 1) base left join lateral (
-      select h.game, h.manual, h.loyalty, h.verified_at, h.first_seen_from, h.first_seen_until, false as stock_pending
+      select h.game, h.manual, h.loyalty, h.verified_at, h.first_seen_from, h.first_seen_until,
+        false as stock_pending, null::text as loyalty_applicability, null::uuid as stock_revision, null::uuid as series_revision
       from crm_source_recovery.contacts_home_evidence_r10(
         p_workspace,p_location,p_scope,case when loyalty_allowed then p_loyalty_scope end,
         proof.generation,proof.revision,proof.receipt
       ) h where not current_sources
       union all
       select c.game, c.manual, c.loyalty, c.verified_at, c.first_seen_from, c.first_seen_until,
-        (to_jsonb(c)->'stock_pending') = 'true'::jsonb
+        (to_jsonb(c)->'stock_pending') = 'true'::jsonb, to_jsonb(c)->>'loyalty_applicability',
+        (to_jsonb(c)->>'stock_version')::uuid, (to_jsonb(c)->>'series_version')::uuid
       from crm_source_recovery.contacts_home_current_evidence_r10(
         p_workspace,p_location,p_scope,case when loyalty_allowed then p_loyalty_scope end
       ) c where current_sources
@@ -113,13 +122,25 @@ begin
     select min(start_at) as start_at, max(end_at) as end_at from covered_days
   ), availability as materialized (
     select *, not stock_pending and verified_at is not null and game = 'complete' and manual = 'complete'
-      and loyalty in ('absent','complete') as total_ready from evidence
+      and loyalty in ('absent','complete') as total_ready,
+      stock_revision::text || ':' || loyalty as stock_version,
+      case when verified_at is not null and first_seen_from < first_seen_until and first_seen_until <= verified_at
+        and game in ('partial','complete') and manual in ('partial','complete')
+        and loyalty in ('absent','partial','complete')
+        then series_revision::text || ':' || to_char(statement_timestamp() at time zone zone, 'YYYY-MM-DD') || ':' || zone || ':' || loyalty
+      end as series_version
+    from evidence
+  ), decision as materialized (
+    select *, total_ready and coalesce(stock_version = p_known_stock_version, false) as stock_unchanged
+    from availability
   ), cards as materialized (
-    select c.contact_id, c.card_only, c.card_created_at from availability a
+    select c.contact_id, c.card_only, c.card_created_at from decision a
     cross join lateral public.contacts_loyalty_facts_b2(p_workspace,p_location,
-      case when loyalty_allowed and (a.total_ready or exists (select 1 from covered_days))
+      case when loyalty_allowed and a.loyalty in ('complete','partial') and not a.stock_unchanged
+        and (a.total_ready or exists (select 1 from covered_days))
         then p_loyalty_scope end) c
-    where loyalty_allowed and (a.total_ready or exists (select 1 from covered_days))
+    where loyalty_allowed and a.loyalty in ('complete','partial') and not a.stock_unchanged
+      and (a.total_ready or exists (select 1 from covered_days))
   ), linked as materialized (
     select s.group_key, min(c.card_created_at) as first_at from cards c
     join public.contacts_projection_sources_1091 s
@@ -150,20 +171,24 @@ begin
     'state', case when a.total_ready and (p_stock_only or s.covered_count = 30) then 'complete'
       when a.total_ready or s.covered_count > 0 or a.game in ('complete','partial')
         or a.manual in ('complete','partial') or a.loyalty in ('complete','partial') then 'partial' else 'unavailable' end,
-    'total', case when a.total_ready then
+    'total', case when a.total_ready and not a.stock_unchanged then
       (select count(*) from public.contacts_projection_groups_1091 g where g.workspace_id = p_workspace and g.location_id = p_location)
       + (select count(*) from cards where card_only) end,
     'totalStatus', case when a.stock_pending then 'updating' end,
+    'stockVersion', case when a.total_ready then a.stock_version end,
+    'seriesVersion', case when s.covered_count > 0 then a.series_version end,
+    'stockUnchanged', a.stock_unchanged,
+    'seriesConfirmed', coalesce(a.series_version = p_known_series_version, false),
     'sources', jsonb_build_object('game', a.game, 'manual', a.manual, 'loyalty', a.loyalty),
     'verifiedAt', a.verified_at, 'timeZone', zone, 'days', s.points
-  ) into indicators from availability a cross join series s;
+  ) into indicators from decision a cross join series s;
 
   if not current_sources and proof."expiresAt" <= clock_timestamp() then return null; end if;
   return indicators;
 end
 $$;
-revoke all on function public.contacts_home_indicators_r10(text,text,text,uuid,uuid,boolean,jsonb,boolean)
+revoke all on function public.contacts_home_indicators_r10(text,text,text,uuid,uuid,boolean,jsonb,boolean,text,text)
   from public, anon, authenticated, service_role;
-grant execute on function public.contacts_home_indicators_r10(text,text,text,uuid,uuid,boolean,jsonb,boolean) to service_role;
+grant execute on function public.contacts_home_indicators_r10(text,text,text,uuid,uuid,boolean,jsonb,boolean,text,text) to service_role;
 
 commit;
