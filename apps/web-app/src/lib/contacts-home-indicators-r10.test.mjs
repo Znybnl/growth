@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import vm from 'node:vm';
+import { PGlite } from '@electric-sql/pglite';
+import ts from 'typescript';
+import { prepareSyntheticContactsB2 } from '../../scripts/contacts-pglite-demo-1091.mjs';
+
+const sql = name => readFile(new URL(`../../../../supabase/${name}.sql`, import.meta.url), 'utf8');
+const migration = '20270101090000_contacts_home_indicators_r10';
+const scope = '00000000-0000-4000-8000-000000000001';
+const cardOnly = '10000000-0000-4000-8000-000000000022';
+const linkedCard = '10000000-0000-4000-8000-000000000012';
+const call = 'select public.contacts_home_indicators_r10($1,$2,$3,$4,$5,$6,$7) result';
+const dayCount = (result, date) => result.days.find(day => day.date === date)?.count;
+
+test('R10 aggregates the existing B2 groups under the recovery and site gates', async () => {
+  const db = new PGlite();
+  try {
+    await prepareSyntheticContactsB2(db);
+    await db.exec('alter table archived_leads add column original_created_at timestamptz');
+    await db.exec(await sql('migrations/20261231120000_crm_source_recovery_1098'));
+    await db.exec("alter table merchants add column time_zone text not null default 'Europe/Paris'");
+    await db.exec(await sql(`migrations/${migration}`));
+    await db.exec(`update crm_source_recovery.checkpoint set armed = true, suspended = false;
+      insert into crm_source_recovery.coverage values ('wa','leads','2025-01-01',gen_random_uuid())`);
+    const checkpoint = (await db.query('select generation, revision, receipt from crm_source_recovery.checkpoint')).rows[0];
+    const lease = { ...checkpoint, expiresAt: new Date(Date.now() + 120_000).toISOString() };
+    const read = async ({ user = 'user-a', workspace = 'wa', location = 'site-a', loyalty = true,
+      loyaltyScope = scope, proof = lease } = {}) =>
+      (await db.query(call, [user, workspace, location, scope, loyaltyScope, loyalty, proof])).rows[0].result;
+
+    const unavailable = await read();
+    assert.equal(unavailable.state, 'unavailable');
+    assert.equal(unavailable.total, null);
+    assert.equal(unavailable.verifiedAt, null);
+    assert.equal(unavailable.days.length, 30);
+    assert.ok(unavailable.days.every(day => day.count === null));
+
+    await db.exec(`create table r10_synthetic_coverage (game text, manual text, loyalty text,
+        verified_at timestamptz, first_seen_from timestamptz, first_seen_until timestamptz);
+      insert into r10_synthetic_coverage values ('complete','complete','complete',clock_timestamp(),
+        statement_timestamp() - interval '33 days',statement_timestamp());
+      create or replace function crm_source_recovery.contacts_home_evidence_r10(
+        p_workspace text,p_location text,p_scope uuid,p_loyalty_scope uuid,
+        p_generation uuid,p_revision bigint,p_receipt uuid
+      ) returns table(game text,manual text,loyalty text,verified_at timestamptz,
+        first_seen_from timestamptz,first_seen_until timestamptz)
+      language sql stable set search_path = pg_catalog as $$ select * from public.r10_synthetic_coverage $$;`);
+
+    const times = (await db.query(`select
+        (((now() at time zone 'UTC')::date - 5) + time '23:30') at time zone 'UTC' as first,
+        (((now() at time zone 'UTC')::date - 3) + time '12:00') at time zone 'UTC' as repeat,
+        (((now() at time zone 'UTC')::date - 7) + time '12:00') at time zone 'UTC' as linked,
+        (((now() at time zone 'UTC')::date - 2) + time '12:00') at time zone 'UTC' as card,
+        (((now() at time zone 'UTC')::date - 5) + time '12:00') at time zone 'UTC' as empty`)).rows[0];
+    await db.query(`insert into leads(id,campaign_id,first_name,email,created_at,status,contact_pending) values
+        ('r10-pre-game','game-a','Collecte fictive','r10-pre-game@example.test',$1,'pending',true),
+        ('r10-known-first','game-a','Client fictif','r10-known@example.test',$1,'lost',false),
+        ('r10-known-repeat','game-a','Autre prénom','r10-known@example.test',$2,'lost',false)`, [times.first, times.repeat]);
+    await db.exec("select public.contacts_projection_tick_1091('site-a',200,50)");
+    const groups = (await db.query(`select group_key, first_source_at, participation_count from contacts_projection_groups_1091
+      where workspace_id = 'wa' and location_id = 'site-a' and email like 'r10-%' order by group_key`)).rows;
+    assert.equal(groups.length, 2);
+    assert.equal(Number(groups.find(group => group.group_key.includes('pre-game')).participation_count), 0);
+    assert.equal(groups.find(group => group.group_key.includes('known')).first_source_at.toISOString(), times.first.toISOString());
+
+    // Linked cards can move the first eligible date earlier without creating another group.
+    await db.query(`update contacts_projection_groups_1091 set first_source_at = $1, last_source_at = $1
+      where workspace_id = 'wa' and location_id = 'site-a' and email = 'camille.martin@example.test'`, [times.repeat]);
+    await db.query('update loyalty_identities set created_at = $2 where id = $1', [linkedCard, times.linked]);
+    await db.query('update loyalty_identities set created_at = $2 where id = $1', [cardOnly, times.card]);
+    await db.query(`insert into contacts_projection_groups_1091(workspace_id,location_id,group_key,first_source_at,
+      last_source_at,source_count,participation_count,prize_count) values ('wb','site-b','other-shop',$1,$1,1,1,0)`, [times.first]);
+    const localDate = (time, zone) => new Intl.DateTimeFormat('sv-SE', { timeZone: zone, dateStyle: 'short' }).format(time);
+
+    await db.exec('set role service_role');
+    const paris = await read();
+    assert.equal(paris.state, 'complete');
+    assert.equal(paris.timeZone, 'Europe/Paris');
+    assert.ok(paris.verifiedAt);
+    assert.equal(dayCount(paris, localDate(times.first, paris.timeZone)), 2);
+    assert.equal(dayCount(paris, localDate(times.repeat, paris.timeZone)), 0);
+    assert.equal(dayCount(paris, localDate(times.card, paris.timeZone)), 1);
+    assert.equal(dayCount(paris, localDate(times.linked, paris.timeZone)), 1);
+    assert.equal(paris.days.reduce((total, day) => total + day.count, 0), 4);
+    assert.equal(await read({ user: 'user-b' }), null);
+    assert.equal(await read({ workspace: 'wb', location: 'site-b' }), null);
+    assert.equal(await read({ proof: { ...lease, revision: 42 } }), null);
+    assert.equal(await read({ proof: { ...lease, expiresAt: '2020-01-01' } }), null);
+    const loyaltyDenied = await read({ loyaltyScope: null });
+    assert.equal(loyaltyDenied.total, null);
+    assert.equal(loyaltyDenied.sources.loyalty, 'unavailable');
+    assert.ok(loyaltyDenied.days.every(day => day.count === null));
+    const noLoyalty = await read({ loyalty: false });
+    assert.equal(noLoyalty.total, paris.total - 1);
+    assert.equal(noLoyalty.sources.loyalty, 'absent');
+    assert.equal(dayCount(noLoyalty, localDate(times.repeat, paris.timeZone)), 1);
+    await assert.rejects(db.query('select * from contacts_projection_groups_1091'), /permission denied/);
+    await db.exec('reset role');
+    await db.exec('set role authenticated');
+    await assert.rejects(read(), /permission denied/);
+    await db.exec('reset role');
+
+    await db.exec("update merchants set time_zone = 'America/Toronto' where id = 'site-a'");
+    const toronto = await read();
+    const torontoDate = localDate(times.first, toronto.timeZone);
+    assert.notEqual(torontoDate, localDate(times.first, paris.timeZone));
+    assert.equal(dayCount(toronto, torontoDate), 2);
+    await db.exec(`update r10_synthetic_coverage set game = 'partial',
+      first_seen_from = statement_timestamp() - interval '3 days'`);
+    const partial = await read();
+    assert.equal(partial.state, 'partial');
+    assert.equal(partial.total, null);
+    assert.equal(dayCount(partial, torontoDate), null);
+    assert.equal(dayCount(partial, localDate(times.card, toronto.timeZone)), 1);
+    assert.ok(partial.days.some(day => day.count === 0));
+
+    await db.exec("update merchant_workspace_memberships set status = 'suspended' where id = 'ma'");
+    assert.equal(await read(), null);
+    await db.exec("update merchant_workspace_memberships set status = 'active' where id = 'ma'");
+    await db.query(`insert into customer_scope_locations values ($1,'wa','site-b','2020-01-01',null)`, [scope]);
+    assert.equal(await read(), null);
+    await db.exec("delete from customer_scope_locations where workspace_id = 'wa' and location_id = 'site-b'");
+
+    await db.exec('update crm_source_recovery.checkpoint set suspended = true');
+    assert.equal(await read(), null);
+    await db.exec('update crm_source_recovery.checkpoint set suspended = false, generation = gen_random_uuid()');
+    assert.equal(await read(), null);
+    await db.exec(await sql(`rollback/${migration}`));
+    assert.equal((await db.query("select to_regclass('public.contacts_projection_groups_1091') is not null as intact")).rows[0].intact, true);
+  } finally {
+    await db.close();
+  }
+});
+
+test('R10 server reader keeps the pilot, scope, lease and data boundary', async () => {
+  const env = { OKADO_CONTACTS_PROJECTED_READ_ENABLED: 'true', OKADO_CONTACTS_PILOT_HISTORY_ENABLED: 'true',
+    OKADO_LOYALTY_ENABLED: 'true', OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED: 'true' };
+  const state = { enabled: true, allowed: true, error: false, lease: { expiresAt: new Date(Date.now() + 60_000).toISOString() } };
+  const access = { userId: 'user-a', workspaceId: 'wa', locationId: 'site-a', scopeId: scope };
+  const request = { session: { activeLocationId: 'site-a' } };
+  const data = { state: 'complete', total: 0, sources: { game: 'complete', manual: 'complete', loyalty: 'complete' },
+    verifiedAt: new Date().toISOString(), timeZone: 'Europe/Paris', ignored: 'sensitive',
+    days: Array.from({ length: 30 }, (_, i) => ({ date: `2026-04-${String(i + 1).padStart(2, '0')}`, count: 0, ignored: 'sensitive' })) };
+  const calls = [];
+  const deps = {
+    'server-only': {},
+    '@/lib/contacts-pilot-server': { isContactsPilot: () => true, contactsSiteEnabled: () => state.enabled },
+    '@/lib/crm-source-recovery-reader.mjs': { readCrmSourceRecoveryLease: async () => state.lease },
+    '@/lib/customer-scope-evidence-server': { readCustomerScopeEvidence: async () => ({}) },
+    '@/lib/customer-scope-server': { getContactsAccess: async () => state.allowed ? { contacts_read: access } : null },
+    '@/lib/loyalty-scope-server': { resolveLoyaltyContext: async () => access },
+    '@/lib/supabase': { getSupabaseAdmin: () => ({ rpc: (name, args) => ({ abortSignal: async signal => {
+      calls.push({ name, args });
+      assert.equal(signal.aborted, false);
+      return state.error ? { error: { message: 'sensitive' }, data: null } : { data };
+    } }) }) },
+  };
+  const mod = { exports: {} };
+  const source = await readFile(new URL('./contacts-home-indicators-server.ts', import.meta.url), 'utf8');
+  const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  vm.runInNewContext(code, { module: mod, exports: mod.exports, process: { env }, AbortSignal, require: name => {
+    assert.ok(name in deps, name);
+    return deps[name];
+  } });
+  const read = () => mod.exports.readContactsHomeIndicators(request);
+  state.enabled = false;
+  assert.equal((await read()).state, 'absent');
+  state.enabled = true;
+  state.allowed = false;
+  assert.equal((await read()).state, 'unavailable');
+  state.allowed = true;
+  env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED = 'false';
+  assert.equal((await read()).state, 'unavailable');
+  env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED = 'true';
+  const lease = state.lease;
+  state.lease = { expiresAt: '2020-01-01' };
+  assert.equal((await read()).state, 'unavailable');
+  assert.equal(calls.length, 0);
+  state.lease = lease;
+  const result = await read();
+  assert.equal(result.state, 'complete');
+  assert.equal(result.total, 0);
+  assert.equal(calls[0].name, 'contacts_home_indicators_r10');
+  assert.equal(calls[0].args.p_location, 'site-a');
+  assert.ok(!JSON.stringify(result).includes('sensitive'));
+  data.sources.game = 'partial';
+  assert.equal((await read()).total, null);
+  data.state = 'partial';
+  data.total = null;
+  data.days[0].count = null;
+  assert.equal((await read()).state, 'partial');
+  assert.equal((await read()).days[0].count, null);
+  assert.equal((await read()).days[1].count, 0);
+  state.error = true;
+  assert.equal((await read()).state, 'unavailable');
+});
