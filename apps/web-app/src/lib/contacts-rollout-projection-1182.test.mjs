@@ -7,8 +7,9 @@ import { prepareSyntheticContactsB2 } from '../../scripts/contacts-pglite-demo-1
 
 const file = (version, folder = 'migrations') =>
   readFile(new URL(`../../../../supabase/${folder}/${version}.sql`,import.meta.url),'utf8');
-const scheduler = '20270102010000_contacts_rollout_scheduler_1182';
-const worker = '20270102011000_contacts_rollout_projection_1182';
+
+
+const bundle = name => file(name,'install/contacts-rollout-1182');
 
 async function setup(db, sites, large) {
   await prepareSyntheticContactsB2(db);
@@ -79,10 +80,13 @@ async function setup(db, sites, large) {
       select workspace_id,scope_id,id,'email','local-0@example.test' from contacts;
     insert into crm_source_recovery.coverage
       select workspace_id,'leads','2020-01-01'::timestamptz,gen_random_uuid() from (select distinct workspace_id from public.merchants) fixtures;
-    update crm_source_recovery.checkpoint set armed=true,suspended=false;
   `);
-  await db.exec(await file(scheduler));
-  await db.exec(await file(worker));
+  assert.ok(Object.values((await db.query(await bundle('01-precontrole'))).rows[0]).every(value=>value===true));
+  const install=await bundle('02-installation-inactive');
+  await db.exec(install);
+  assert.ok(Object.values((await db.query(await bundle('03-postcontrole'))).rows[0]).every(value=>value===true));
+  assert.equal((await db.query(await bundle('01-precontrole'))).rows[0].aucune_installation_partielle,false);
+  await db.exec("update crm_source_recovery.checkpoint set armed=true,suspended=false");
   assert.equal((await db.query('select count(*)::int as n from crm_source_recovery.contacts_rollout_work_1182')).rows[0].n,0);
   assert.equal((await db.query(`select has_function_privilege('authenticated',
     'public.contacts_rollout_apply_1182(text,text,uuid,jsonb,integer)','execute') as allowed`)).rows[0].allowed,false);
@@ -149,6 +153,24 @@ test('multisite worker: real lease, historical dates, CRM, live intake and suspe
     await totals(db,3,7);
     assert.equal(await ready('owner-worker-0002'),true);
     assert.equal(await ready('owner-worker-0001'),false);
+    const read=async (user,site='worker-0002',workspace='work-2',query={})=>(await db.query(
+      'select public.contacts_rollout_history_1182($1,$2,$3,$4,$5) result',
+      [user,workspace,site,{p_query:'',p_page:1,p_limit:10,p_crm_verified:true,
+        p_source:'all',p_marketing:'all',p_sort:'recent',...query},evidence])).rows[0].result;
+    const standard=await read('owner-worker-0002');
+    assert.equal(standard.total,2);
+    assert.ok(standard.rows.some(row=>row.sourceTypes.join(',')==='game,manual' && row.sources===3));
+    assert.ok(standard.rows.every(row=>new Date(row.firstSourceAt)<new Date(Date.now()-34*86400000)));
+    assert.equal((await read('owner-worker-0002','worker-0002','work-2',{p_query:'not-present'})).total,0);
+    assert.equal(await read('owner-worker-0001'),null);
+    assert.equal(await read('owner-worker-0002','worker-0001','work-1'),null);
+    const gamesOnly=await read('owner-worker-0001','worker-0001','work-1');
+    assert.equal(gamesOnly.total,2);
+    assert.ok(gamesOnly.rows.every(row=>row.sourceTypes.join(',')==='game'));
+    assert.equal(await read('owner-worker-0002','worker-0002','work-2',{p_source:'loyalty'}),null);
+    await db.exec("update public.merchant_workspace_memberships set status='suspended' where id='member-worker-0002'");
+    assert.equal(await read('owner-worker-0002'),null);
+    await db.exec("update public.merchant_workspace_memberships set status='active' where id='member-worker-0002'");
 
     await db.exec(`
       insert into public.merchants values('worker-new','work-2','active');
@@ -182,7 +204,7 @@ test('multisite worker: real lease, historical dates, CRM, live intake and suspe
     assert.equal((await db.query("select count(*)::int n from public.contacts_projection_groups_1091 where location_id='worker-new'")).rows[0].n,0);
 
     await db.exec("update crm_source_recovery.contacts_rollout_control_1182 set mode='off'");
-    await db.exec(await file(worker,'rollback'));
+    await db.exec(await bundle('05-retour'));
     assert.equal((await db.query("select to_regclass('crm_source_recovery.contacts_rollout_pending_1182') q")).rows[0].q,null);
   } finally { await pg.close(); }
 });

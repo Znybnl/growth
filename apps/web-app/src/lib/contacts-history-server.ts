@@ -12,6 +12,7 @@ import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
 import { parseProgramGroups } from "@/lib/contacts-loyalty-card-b2";
 import type { ContactsLoyaltyProgram } from "@/lib/contacts-loyalty-summary-server";
 import type { HistoryFilter } from "@/lib/contacts-history-filters";
+import { readCrmSourceRecoveryLease } from "@/lib/crm-source-recovery-reader.mjs";
 
 export type HistoryQuery = { q: string; page: number; perPage: number; anchor?: string | null; source?: string; marketing?: string; sort?: string; event?: HistoryFilter };
 export type ContactActivityKind = "participation" | "manual" | "consent" | "loyalty_card" | "loyalty_stamp" | "loyalty_reward" | "loyalty_redemption";
@@ -56,6 +57,21 @@ export async function readHistoricalContacts(query: HistoryQuery, options: Conta
   if (!crmVerified && (linkedId != null || !legacyEmail)) return null;
   if (pilot && !crmVerified) return null;
   const measure: NonNullable<ContactsReadOptions["measure"]> = options.measure ?? ((_stage, work) => work());
+  if (process.env.OKADO_CRM_UI_ENABLED === "rollout") {
+    if (options.forExport || source === "import" || source === "loyalty" || (query.event && query.event !== "all")) return null;
+    const proof = await readCrmSourceRecoveryLease();
+    if (!proof || Date.parse(proof.expiresAt) <= Date.now()) return null;
+    const { data, error } = await measure("contacts.rpc", async () => getSupabaseAdmin().rpc("contacts_rollout_history_1182", {
+      p_user: userId, p_workspace: workspaceId, p_location: locationId, p_proof: proof,
+      p_args: {
+        p_query: query.q, p_page: query.page, p_limit: query.perPage, p_anchor: query.anchor ?? null,
+        p_crm_verified: crmVerified, p_source: source, p_marketing: marketing, p_sort: sort,
+      },
+    }));
+    if (error || !data?.authorized || data.historicalIncomplete !== false ||
+        !Array.isArray(data.rows) || !Array.isArray(data.history) || Date.parse(proof.expiresAt) <= Date.now()) return null;
+    return { ...data, partial: data.crmIncomplete === true, crmAvailable: crmVerified && data.crmIncomplete === false };
+  }
   const [pilotScope, loyaltyContext] = await Promise.all([
     pilot ? options.verified ? options.verified.pilotRead : resolveContactsContext("contacts_read") : null,
     loyaltyEnabled && crmVerified && source !== "import" ? measure("contacts.loyalty-access", () => resolveLoyaltyContext("loyalty_card_read", options.verified?.request, options.verified?.proof)) : null,
