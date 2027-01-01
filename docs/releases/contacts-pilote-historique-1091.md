@@ -106,3 +106,9 @@ La reformulation rend explicites les jointures de la source projetée vers le le
 Le réveil du pilote à la suite d’une collecte suit désormais le même chemin que l’application dans la recette Chromium. La maintenance garde le rapprochement complet. Une mesure de visibilité avec le chemin de maintenance surestime le coût du réveil ordinaire.
 
 La recette Chromium répétée trois fois a passé les contrôles fonctionnels. La visibilité locale a pris 7,21 s, 5,61 s et 3,95 s sous charge de développement. Le délai de cinq secondes reste à stabiliser. Le prochain Quality Gate mesure les deux comparaisons à 300 000 faits dans la même base Linux avec profils identiques et contrôle d’égalité des réponses.
+
+### Arbitrage après le comparatif Linux et vérification de #1144
+
+Sur le même PostgreSQL Linux à 300 000 faits, la variante en jointures passe de 631,3 à 714,1 ms pour la liste, de 633,2 à 713,4 ms pour la pagination et de 547,9 à 634,6 ms pour la recherche. Les résultats étaient identiques. Le contrôle initial reste donc dans la migration et l’autre formulation reste réservée au benchmark. Le plan du lecteur B1 sur le même profil montre une anti-jointure par hachage à environ 290 ms, dont environ 158 ms pour construire la table de hachage. Les chiffres précédents de 659 ms et 389 ms mesuraient un autre passage Linux. Comparer les temps Windows à ces valeurs sans apparier les environnements surestime le coût du développement livré.
+
+Vercel servait ensuite `98b5c2a06c8754117132bf116fb4fd57961a43d4` après #1144. Le test PostgreSQL isolé conserve les résultats et le refus intersite du nouveau lecteur d’e-mails avant Contacts, après installation inactive et après retour arrière. Les parcours Résultats ciblés passent sur ce main. Le gel de publication en cours couvre la fusion, le déploiement, les flags et toute modification de production.

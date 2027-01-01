@@ -242,30 +242,6 @@ begin
   return new;
 end $$;
 
-create or replace function public.contacts_projection_leads_current_1091(p_workspace text, p_location text)
-returns boolean language sql stable set search_path = pg_catalog, public
-set enable_nestloop = off set jit = off set work_mem = '24MB' as $$
-  select crm_source_recovery.contacts_covered(p_workspace) and not exists (
-    select 1 from crm_source_recovery.erasure e
-    cross join lateral (
-      select 1 from public.contacts_projection_sources_1091 s
-      where s.workspace_id = p_workspace and s.location_id = p_location and s.source_kind = 'lead'
-        and crm_source_recovery.source_key(s.source_id, s.source_at) = e.source_token
-      limit 1
-    ) blocked where e.observed
-  ) and not exists (
-    select 1 from public.contacts_projection_sources_1091 s
-    where s.workspace_id = p_workspace and s.location_id = p_location and s.source_kind = 'lead'
-    and not exists (
-      select 1 from public.leads l join public.campaigns c on c.id = l.campaign_id and c.merchant_id = p_location
-      where l.id = s.source_id and l.campaign_id = s.source_parent_id
-        and l.first_name is not distinct from s.first_name and l.email is not distinct from s.email
-        and l.created_at = s.source_at and isfinite(l.created_at) and btrim(l.id) <> ''
-        and not exists (select 1 from public.archived_leads a where a.id = l.id)
-    )
-  )
-$$;
-
 create or replace function public.contacts_projection_refresh_lead_group_1091(p_workspace text,p_location text,p_group text)
 returns void language plpgsql security definer set search_path=pg_catalog,public as $$
 begin

@@ -108,30 +108,6 @@ begin
   return jsonb_build_object('status','progress','seeded',v_seeded+(v_manual->>'seeded')::integer,
     'processed',v_processed+(v_manual->>'processed')::integer);
 end $$;
-create or replace function public.contacts_projection_leads_current_1091(p_workspace text, p_location text)
-returns boolean language sql stable set search_path = pg_catalog, public
-set enable_nestloop = off set jit = off set work_mem = '24MB' as $$
-  select crm_source_recovery.contacts_covered(p_workspace) and not exists (
-    select 1 from crm_source_recovery.erasure e
-    cross join lateral (
-      select 1 from public.contacts_projection_sources_1091 s
-      where s.workspace_id = p_workspace and s.location_id = p_location and s.source_kind = 'lead'
-        and crm_source_recovery.source_key(s.source_id, s.source_at) = e.source_token
-      limit 1
-    ) blocked where e.observed
-  ) and not exists (
-    select 1 from public.contacts_projection_sources_1091 s
-    left join public.leads l on l.id=s.source_id
-    left join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
-    left join public.archived_leads a on a.id=l.id
-    where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind='lead'
-      and (l.id is null or c.id is null or a.id is not null
-        or l.campaign_id is distinct from s.source_parent_id
-        or l.first_name is distinct from s.first_name or l.email is distinct from s.email
-        or l.created_at is distinct from s.source_at or not isfinite(l.created_at) or btrim(l.id)='')
-  )
-$$;
-
 create or replace function public.contacts_projection_refresh_lead_group_1091(p_workspace text,p_location text,p_group text)
 returns void language plpgsql security definer set search_path=pg_catalog,public as $$
 begin

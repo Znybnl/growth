@@ -528,7 +528,7 @@ grant execute on function public.capture_pre_game_choice_1091(text,uuid,text,tex
 
 
 -- supabase/migrations/20270101030000_contacts_pilot_queue_1091.sql
--- SHA-256 LF 53d61846e815200bbb21e3b2efc934303b405c83beb7949834a0c100b089b889
+-- SHA-256 LF 218c5771f40bde3fc35a3168a93d18f2cadd4f07941f12920ee6f77699c3ac2a
 set local lock_timeout='5s';
 
 alter table public.contacts_projection_capture_1091
@@ -638,30 +638,6 @@ begin
   return jsonb_build_object('status','progress','seeded',v_seeded+(v_manual->>'seeded')::integer,
     'processed',v_processed+(v_manual->>'processed')::integer);
 end $$;
-create or replace function public.contacts_projection_leads_current_1091(p_workspace text, p_location text)
-returns boolean language sql stable set search_path = pg_catalog, public
-set enable_nestloop = off set jit = off set work_mem = '24MB' as $$
-  select crm_source_recovery.contacts_covered(p_workspace) and not exists (
-    select 1 from crm_source_recovery.erasure e
-    cross join lateral (
-      select 1 from public.contacts_projection_sources_1091 s
-      where s.workspace_id = p_workspace and s.location_id = p_location and s.source_kind = 'lead'
-        and crm_source_recovery.source_key(s.source_id, s.source_at) = e.source_token
-      limit 1
-    ) blocked where e.observed
-  ) and not exists (
-    select 1 from public.contacts_projection_sources_1091 s
-    left join public.leads l on l.id=s.source_id
-    left join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
-    left join public.archived_leads a on a.id=l.id
-    where s.workspace_id=p_workspace and s.location_id=p_location and s.source_kind='lead'
-      and (l.id is null or c.id is null or a.id is not null
-        or l.campaign_id is distinct from s.source_parent_id
-        or l.first_name is distinct from s.first_name or l.email is distinct from s.email
-        or l.created_at is distinct from s.source_at or not isfinite(l.created_at) or btrim(l.id)='')
-  )
-$$;
-
 create or replace function public.contacts_projection_refresh_lead_group_1091(p_workspace text,p_location text,p_group text)
 returns void language plpgsql security definer set search_path=pg_catalog,public as $$
 begin
@@ -982,7 +958,7 @@ begin
   ('public.contacts_projection_ingest_lead_1091', ((select count(*)=1 and bool_and(p.pronargs=0 and md5(replace(p.prosrc, chr(13), ''))='d7dd82c735fc65c073095bd6659611d5' and p.provolatile='v' and p.prosecdef=true and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog,public') and has_function_privilege('service_role', p.oid, 'execute')=false and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_projection_ingest_lead_1091'))),
   ('public.contacts_projection_readiness_1091', ((select count(*)=1 and bool_and(p.pronargs=2 and md5(replace(p.prosrc, chr(13), ''))='8ceac903f4d30655e8245f2a95c2d4a7' and p.provolatile='s' and p.prosecdef=false and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog') and has_function_privilege('service_role', p.oid, 'execute')=false and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_projection_readiness_1091'))),
   ('public.contacts_projection_bootstrap_complete_1091', ((select count(*)=1 and bool_and(p.pronargs=2 and md5(replace(p.prosrc, chr(13), ''))='8f60e992cc5c6a440e8849df63177aa2' and p.provolatile='s' and p.prosecdef=false and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog,public') and has_function_privilege('service_role', p.oid, 'execute')=false and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_projection_bootstrap_complete_1091'))),
-  ('public.contacts_projection_leads_current_1091', ((select count(*)=1 and bool_and(p.pronargs=2 and md5(replace(p.prosrc, chr(13), ''))='8ffe5402152aa6216143c5abfe1da3d5' and p.provolatile='s' and p.prosecdef=false and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog,public') and has_function_privilege('service_role', p.oid, 'execute')=false and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_projection_leads_current_1091'))),
+  ('public.contacts_projection_leads_current_1091', ((select count(*)=1 and bool_and(p.pronargs=2 and md5(replace(p.prosrc, chr(13), ''))='c623c8c983eed5d67ad65730ba6df44a' and p.provolatile='s' and p.prosecdef=false and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog,public') and has_function_privilege('service_role', p.oid, 'execute')=false and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_projection_leads_current_1091'))),
   ('public.contacts_projection_list_1091', ((select count(*)=1 and bool_and(p.pronargs=6 and md5(replace(p.prosrc, chr(13), ''))='81fb94704f2748d91526e0f91965a021' and p.provolatile='v' and p.prosecdef=true and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog,public') and has_function_privilege('service_role', p.oid, 'execute')=true and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_projection_list_1091'))),
   ('public.contacts_loyalty_summary_1091', ((select count(*)=1 and bool_and(p.pronargs=5 and md5(replace(p.prosrc, chr(13), ''))='b0a5b9a1a98ddb28b634c5e54a5bdacb' and p.provolatile='v' and p.prosecdef=true and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog,public') and has_function_privilege('service_role', p.oid, 'execute')=true and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_loyalty_summary_1091'))),
   ('public.contacts_projection_reconcile_1091', ((select count(*)=1 and bool_and(p.pronargs=2 and md5(replace(p.prosrc, chr(13), ''))='5d02a8d4ca3ff5da3464000ff485da8a' and p.provolatile='v' and p.prosecdef=true and exists(select from unnest(p.proconfig) cfg where replace(cfg,' ','')='search_path=pg_catalog,public') and has_function_privilege('service_role', p.oid, 'execute')=false and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='contacts_projection_reconcile_1091'))),
