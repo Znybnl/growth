@@ -4,7 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import vm from 'node:vm';
 import ts from 'typescript';
-import {createSyntheticDemo1091} from '../../scripts/contacts-pglite-demo-1091.mjs';
+import {PGlite} from '@electric-sql/pglite';
+import {createSyntheticDemo1091,prepareSyntheticContactsB2} from '../../scripts/contacts-pglite-demo-1091.mjs';
 
 test('recette locale : accès uniquement développement, données fictives et lecture SQL',async()=>{
   const original=process.env.NODE_ENV;
@@ -53,9 +54,10 @@ test('recette locale : accès uniquement développement, données fictives et le
     assert.equal(only.loyaltyPrograms[0][0].stamps,3);
     await demo.add('louise.robert@example.test');
     const sameAddress=await demo.read({...query,q:'louise.robert@example.test'});
-    assert.equal(sameAddress.total,2);
+    assert.equal(sameAddress.total,1);
     assert.equal(sameAddress.uniqueAddresses,1);
-    assert.ok(sameAddress.rows.some(row=>row.sourceTypes.join(',')==='manual'));
+    assert.deepEqual(sameAddress.rows[0].sourceTypes,['manual','loyalty']);
+    assert.equal(sameAddress.rows[0].sources,2);
     const card=await demo.readCard(only.id.slice('loyalty:'.length),1,25);
     assert.equal(card.cardOnly,true);
     assert.equal(card.historyTotal,9);
@@ -87,7 +89,7 @@ test('recette locale : accès uniquement développement, données fictives et le
     assert.equal(closed.partial,true);
     assert.equal(closed.participations,0);
     assert.ok(closed.rows.some(row=>row.sourceTypes.includes('manual')));
-    assert.ok(closed.rows.some(row=>row.id===only.id));
+    assert.ok(closed.rows.some(row=>row.id===sameAddress.rows[0].id && row.sourceTypes.includes('loyalty')));
     await demo.restrictDemoCard();
     assert.equal(await demo.readCard(only.id.slice('loyalty:'.length),1,25),null);
     assert.equal((await demo.read({...query,source:'loyalty',q:'louise.robert@example.test'})).total,0);
@@ -159,4 +161,52 @@ test('synthetic session start is idempotent and reset rejects an untrusted reque
   const ok=await reset.POST({});assert.equal(ok.status,303);assert.equal(released,1);
   assert.equal(ok.headers.get('Location'),'/dev/contacts-sql-1091/start');assert.equal(ok.setCookies[0][2].maxAge,0);
   allow=false;assert.equal((await reset.POST({})).status,400);assert.equal(released,1);
+});
+
+test('jeu et carte à la même adresse : un seul groupe autorisé, sources intactes',async()=>{
+  const db=new PGlite('memory://');
+  const scope='00000000-0000-4000-8000-000000000001';
+  const email='louise.robert@example.test';
+  const cardId='10000000-0000-4000-8000-000000000021';
+  const gameAnchor='legacy:game-and-card';
+  const list=async({user='user-a',site='site-a',query=email,source='all',page=1,loyalty=scope}={})=>
+    (await db.query('select public.contacts_projection_b2_list_1091($1,$2,$3,$4,$5,1,$6,$7,$8,$9) as data',
+      [user,'wa',site,query,page,source,'all','recent',loyalty])).rows[0].data;
+  const detail=async(event='all',loyalty=scope)=>(await db.query(
+    'select public.contacts_history_detail_b2($1,$2,$3,1,25,true,$4,$5,$6) as data',
+    ['user-a','wa','site-a',gameAnchor,event,loyalty])).rows[0].data;
+  try {
+    await prepareSyntheticContactsB2(db);
+    const alone=await list();
+    assert.equal(alone.total,1);
+    assert.equal(alone.rows[0].id,'loyalty:'+cardId);
+    await db.query("insert into leads(id,campaign_id,first_name,email,created_at,status) values ('game-and-card','game-a','Ancien prénom témoin',$1,'2026-04-04','lost')",[email]);
+    await db.exec("select public.contacts_projection_tick_1091('site-a',200,50)");
+    const grouped=await list();
+    assert.equal(grouped.total,1);
+    assert.equal(grouped.uniqueAddresses,1);
+    assert.equal(grouped.participations,1);
+    assert.equal(grouped.rows[0].id,gameAnchor);
+    assert.equal(grouped.rows[0].sources,2);
+    assert.deepEqual(grouped.rows[0].sourceTypes,['game','loyalty']);
+    assert.match(grouped.rows[0].firstSourceAt,/^2026-04-04/);
+    assert.equal((await list({source:'loyalty',query:'Ancien prénom témoin'})).rows[0].id,gameAnchor);
+    assert.equal((await list({source:'game'})).total,1);
+    assert.deepEqual((await list({page:2})).rows,[]);
+    const unified=await detail();
+    assert.equal(unified.rows[0].sources,2);
+    assert.deepEqual(unified.rows[0].sourceTypes,['game','loyalty']);
+    assert.equal((await detail('loyalty')).historyTotal,9);
+    assert.equal((await detail('game')).historyTotal,1);
+    assert.equal((await detail('loyalty',null)).historyTotal,0);
+    assert.deepEqual((await list({loyalty:null})).rows[0].sourceTypes,['game']);
+    assert.equal((await list({site:'site-b'})).authorized,false);
+    await db.query("insert into loyalty_identity_restrictions_1066(workspace_id,scope_id,identity_id) select workspace_id,scope_id,identity_id from loyalty_identity_contacts_1058 where contact_id=$1",[cardId]);
+    assert.deepEqual((await list()).rows[0].sourceTypes,['game']);
+    assert.equal((await detail('loyalty')).historyTotal,0);
+    await db.exec("insert into demo_erased_leads values ('game-and-card')");
+    assert.equal((await list()).total,0);
+    assert.equal((await detail()).total,0);
+    assert.equal((await db.query("select count(*)::int as count from loyalty_identity_contacts_1058 where contact_id=$1",[cardId])).rows[0].count,1);
+  } finally {await db.close();}
 });
