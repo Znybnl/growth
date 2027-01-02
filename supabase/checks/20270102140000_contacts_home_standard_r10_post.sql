@@ -12,7 +12,7 @@ expected(signature, body_hash, exposed, pinned_path) as (values
   ('crm_source_recovery.contacts_standard_group_key_r10(text,text)', '2844ef2781b4f2c6e1d229d400d9ee3b', false, false)
 ),
 functions as (
-  select p.oid, p.prosrc, p.proowner, p.prosecdef, p.proconfig, e.body_hash, e.exposed, e.pinned_path
+  select p.oid, p.prosrc, p.proowner, p.prosecdef, p.proconfig, e.signature, e.body_hash, e.exposed, e.pinned_path
   from expected e left join pg_proc p on p.oid = to_regprocedure(e.signature)
 )
 select
@@ -26,8 +26,17 @@ select
     where f.oid is null or f.proowner is distinct from (select r.proowner from reader r)
       or f.prosecdef is distinct from f.exposed
       or (f.pinned_path and not coalesce(f.proconfig @> array['search_path=pg_catalog'], false))
+      or (f.signature = 'crm_source_recovery.contacts_standard_game_facts_r10(text,text,timestamptz)'
+        and not coalesce(f.proconfig @> array['row_security=off'], false))
       or (not f.pinned_path and f.proconfig is not null)
       or has_function_privilege('service_role', f.oid, 'EXECUTE') is distinct from f.exposed
       or has_function_privilege('anon', f.oid, 'EXECUTE')
       or has_function_privilege('authenticated', f.oid, 'EXECUTE')
-  ) as privileges_conformes;
+  ) as privileges_conformes,
+  coalesce((select pg_get_userbyid(r.proowner) = current_user from reader r), false)
+    and not exists (
+      select from (values ('public.leads'), ('public.campaigns'), ('public.archived_leads'),
+        ('crm_source_recovery.erasure')) required(relation)
+      cross join lateral (select to_regclass(required.relation) as oid) r
+      where r.oid is null or not has_table_privilege(r.oid,'SELECT') or row_security_active(r.oid)
+    ) as lectures_sans_filtrage_rls;

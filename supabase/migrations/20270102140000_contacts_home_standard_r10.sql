@@ -4,8 +4,13 @@ set local lock_timeout='4s';
 -- Refuse to overwrite a reader changed by another release.
 do $$
 begin
-  if not has_table_privilege('crm_source_recovery.erasure','select') then
-    raise exception 'Install with the Contacts owner role that can read the erasure journal.';
+  if exists (
+    select from (values ('public.leads'), ('public.campaigns'), ('public.archived_leads'),
+      ('crm_source_recovery.erasure')) required(relation)
+    cross join lateral (select to_regclass(required.relation) as oid) r
+    where r.oid is null or not has_table_privilege(r.oid,'select') or row_security_active(r.oid)
+  ) then
+    raise exception 'Install with the Contacts owner role that can read sources and the erasure journal without RLS filtering.';
   end if;
   if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p
       where pg_get_userbyid(p.proowner)=current_user
@@ -69,7 +74,7 @@ $$;
 
 create function crm_source_recovery.contacts_standard_game_facts_r10(
   p_workspace text,p_location text,p_site_assigned_at timestamptz
-) returns setof public.leads language sql stable set search_path=pg_catalog as $$
+) returns setof public.leads language sql stable set search_path=pg_catalog set row_security=off as $$
   -- The locked readers supply the context. Resolve coverage once and check both incarnations.
   with coverage as materialized (
     select not public.contacts_history_erasure_unverified_1091()

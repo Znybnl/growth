@@ -6,10 +6,15 @@ select
   coalesce((
     select md5(replace(p.prosrc, chr(13), '')) = 'ce3b952679caee507a259b680061c62e'
       and pg_get_userbyid(p.proowner) = current_user
-      and has_table_privilege(to_regclass('crm_source_recovery.erasure'), 'SELECT')
     from pg_proc p where p.oid = to_regprocedure(
       'crm_source_recovery.contacts_standard_history_1182(text,text,text,text,integer,integer,boolean,text,text,text,text)')
   ), false) as definition_1184_et_proprietaire_conformes,
+  not exists (
+    select from (values ('public.leads'), ('public.campaigns'), ('public.archived_leads'),
+      ('crm_source_recovery.erasure')) required(relation)
+    cross join lateral (select to_regclass(required.relation) as oid) r
+    where r.oid is null or not has_table_privilege(r.oid,'SELECT') or row_security_active(r.oid)
+  ) as lectures_sans_filtrage_rls,
   not exists (
     select from (values
       ('public.contacts_home_standard_indicators_r10(text,text,text,boolean)'),

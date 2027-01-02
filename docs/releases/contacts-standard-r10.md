@@ -8,11 +8,11 @@ Le RPC conserve les protections de Contacts standard et refuse les données en d
 
 ## Ordre et retour
 
-1. Exécuter le [précontrôle SQL](../../supabase/checks/20270102140000_contacts_home_standard_r10_pre.sql) et vérifier les trois résultats. La migration exige la définition du lecteur #1184 attendue et le même rôle propriétaire, habilité à lire le journal des effacements.
-2. Après autorisation, appliquer la [migration](../../supabase/migrations/20270102140000_contacts_home_standard_r10.sql) en une transaction avant le déploiement de l’adaptateur R10. Le [postcontrôle SQL](../../supabase/checks/20270102140000_contacts_home_standard_r10_post.sql) vérifie les définitions et les privilèges. Vérifier aussi l’égalité avec une liste Contacts de référence et le refus interétablissement.
+1. Exécuter le [précontrôle SQL](../../supabase/checks/20270102140000_contacts_home_standard_r10_pre.sql) et vérifier que les quatre résultats sont `true`. Utiliser le rôle propriétaire du lecteur #1184. Il doit pouvoir lire les sources et le journal des effacements sans filtrage des lignes par les politiques RLS.
+2. Après autorisation, appliquer la [migration](../../supabase/migrations/20270102140000_contacts_home_standard_r10.sql) en une transaction avant le déploiement de l’adaptateur R10. Exécuter le [postcontrôle SQL](../../supabase/checks/20270102140000_contacts_home_standard_r10_post.sql) sous le même rôle. Les quatre résultats doivent être `true`. Vérifier aussi l’égalité avec une liste Contacts de référence et le refus interétablissement.
 3. En cas de retour, désactiver l’appel R10 avant le [retour SQL](../../supabase/rollback/20270102140000_contacts_home_standard_r10.sql). Le script restaure le lecteur précédent et s’arrête si sa définition a changé entre-temps.
 
-Le lot #1187 réécrit aussi le lecteur privé. Pour livrer les deux migrations sur la même base, réconcilier d’abord cette définition en conservant les garanties CSV et les fonctions de filtrage communes. Le garde d’installation empêche d’écraser un lecteur déjà modifié par #1187.
+Installer ce lot avant la version réconciliée de #1187, qui réutilise les fonctions de filtrage communes pour les consentements et le CSV. Le garde refuse d’écraser un lecteur déjà modifié par #1187. Pour revenir en arrière après les deux installations, appliquer d’abord le retour #1187 vers le lecteur de ce lot, puis le retour de ce lot vers #1184.
 
 ## Recette de volume
 

@@ -104,7 +104,25 @@ test('standard Contacts reads current sources and provisions a monosite only aft
       assert.deepEqual(Object.entries(result).filter(([,value])=>value!==true),[],suffix);
     };
     await checksTrue('pre');
-    await db.exec(await file(standardMigration));
+    const standardInstall=await file(standardMigration);
+    if (native) {
+      const restricted=await db.connect();
+      try {
+        await restricted.query(`begin;
+          grant usage on schema crm_source_recovery to authenticated;
+          grant select on public.leads, public.campaigns, public.archived_leads, crm_source_recovery.erasure to authenticated;
+          set local role authenticated`);
+        const {rows:[access]}=await restricted.query(`select
+          has_table_privilege('crm_source_recovery.erasure','select') as can_select,
+          row_security_active('crm_source_recovery.erasure') as rows_filtered`);
+        assert.deepEqual(access,{can_select:true,rows_filtered:true});
+        const {rows:[pre]}=await restricted.query(await file(standardMigration+'_pre','checks'));
+        assert.equal(pre.lectures_sans_filtrage_rls,false);
+        await assert.rejects(() => restricted.query(standardInstall
+          .replace(/^begin;$/im,'').replace(/commit;\s*$/i,'')), /without RLS filtering/);
+      } finally { await restricted.query('rollback'); restricted.release(); }
+    }
+    await db.exec(standardInstall);
     await checksTrue('post');
     await assert.rejects(db.exec(await file(standardMigration)),/Unexpected standard Contacts reader definition/);
     await db.exec('rollback');
