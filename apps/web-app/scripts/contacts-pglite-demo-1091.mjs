@@ -96,6 +96,7 @@ async function installDemoMigrations(db) {
     '20261230010000_contacts_projection_b1_list_1091.sql']) await db.exec(await file(`supabase/migrations/${migration}`));
   await db.exec(await file('supabase/migrations/20261230110000_contacts_manual_editor_b2.sql'));
   await db.exec(await file('supabase/migrations/20261230111000_contacts_loyalty_reader_b2.sql'));
+  await db.exec(await file('supabase/migrations/20270102120000_contacts_loyalty_presentation_groups.sql'));
   await db.exec(`create table demo_erased_leads(id text primary key);
     create or replace function public.contacts_history_lead_visible_1091(p_workspace text,p_lead text)
     returns boolean language sql stable as $proof$
