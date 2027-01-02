@@ -161,7 +161,7 @@ try {
       "create table public.archived_campaign_events(campaign_id text,event_type text); " +
       "create table public.merchant_team_auth_links(auth_user_id uuid,merchant_user_id text); " +
       "create table public.crm_erasure_journal(id uuid); " +
-      "create table public.crm_history_links_1038(contact_id uuid);");
+      "create table public.crm_history_links_1038(contact_id uuid,workspace_id text);");
     await migrate('supabase/migrations/20261229200000_crm_contacts_service_grants_1033.sql');
     const contacts1044=await script('supabase/migrations/20261221000000_contacts_list_1044.sql');
     await exec(contacts1044.match(/create function public\.list_crm_contacts_1044\([\s\S]*?\$\$;/i)[0]);
@@ -309,6 +309,198 @@ try {
     assert.equal((await liveTick('site-b')).status,'unavailable');
     for (let i=0;i<3;i++) assert.equal((await liveTick('site-a',true)).status,'progress');
     const active=await liveRead('loyalty_projection',{p_query:'inside@example.test'});
+    const homeRelease = 'supabase/install/r10-home-1176/';
+    const homeBody = async name => (await script(homeRelease + name))
+      .replace(/^begin;$/im, '').replace(/commit;\s*$/i, '');
+    const homeSql = async name => confined.query(await homeBody(name));
+    const checksTrue = async name => {
+      const result = (await homeSql(name)).rows[0];
+      assert.deepEqual(Object.entries(result).filter(([, value]) => value !== true), [], name);
+    };
+    assert.equal((await homeSql('01-precontrole.sql')).rows[0].colonnes_requises, false);
+    await confined.query("alter table public.merchants add column time_zone text not null default 'Europe/Paris'");
+    // Model SQL Editor ownership access without its installer being a PostgreSQL superuser.
+    await confined.query('set local role okado_contacts_ddl_test');
+    assert.equal((await confined.query('show is_superuser')).rows[0].is_superuser,'off');
+    await checksTrue('01-precontrole.sql');
+    const fixedHomeSql = await homeBody('02-installation.sql');
+    const oldHomeSql = fixedHomeSql.replace(
+      /(create function public\.advance_contacts_home_for_pilot_r10[^$]+set lock_timeout='150ms') as \$\$/,
+      "$1\nset okado.contacts_recovery_1098=''\nset okado.contacts_workspace_1098='' as $$$$",
+    );
+    assert.notEqual(oldHomeSql,fixedHomeSql);
+    await confined.query('savepoint r10_old_ddl');
+    await assert.rejects(() => confined.query(oldHomeSql), { code:'42501', message:/permission denied to set parameter "okado\.contacts_recovery_1098"/ });
+    await confined.query('rollback to savepoint r10_old_ddl');
+    await checksTrue('01-precontrole.sql');
+    await homeSql('02-installation.sql');
+    await checksTrue('03-postcontrole.sql');
+    assert.deepEqual((await confined.query(`select location_id, verified_at
+      from crm_source_recovery.contacts_home_checkpoint_r10`)).rows, [{location_id:'site-a', verified_at:null}]);
+    await confined.query('savepoint r10_replay');
+    await assert.rejects(() => homeSql('02-installation.sql'), /Installation Accueil R10 refusé/);
+    await confined.query('rollback to savepoint r10_replay');
+    await checksTrue('03-postcontrole.sql');
+    await confined.query('savepoint r10_used');
+    await confined.query('update crm_source_recovery.contacts_home_checkpoint_r10 set revision = 1');
+    await assert.rejects(() => homeSql('04-retour.sql'), /le certificat a déjà changé/);
+    await confined.query('rollback to savepoint r10_used');
+    await homeSql('04-retour.sql');
+    await checksTrue('01-precontrole.sql');
+    await homeSql('02-installation.sql');
+    await checksTrue('03-postcontrole.sql');
+    await homeSql('04-retour.sql');
+    await checksTrue('01-precontrole.sql');
+    await confined.query('reset role');
+    console.log('R10: reproduced 42501 and verified the corrected SQL pack, grants, replay refusal and protected rollback under a non-superuser.');
+
+    const checkpointVersion='20270101100000_contacts_home_checkpoint_r10.sql';
+    const applyR10=async (folder)=>confined.query((await script('supabase/'+folder+'/'+checkpointVersion))
+      .replace(/^begin;$/im,'').replace(/commit;\s*$/i,''));
+    await applyR10('migrations');
+    const r10=(workspace='wa',site='site-a',loyaltyScope=request.p_loyalty_scope)=>confined.query(
+      'select * from crm_source_recovery.contacts_home_current_evidence_r10($1,$2,$3,$4)',
+      [workspace,site,request.p_loyalty_scope,loyaltyScope]).then(r=>r.rows);
+    const refreshR10=(user='user-a')=>confined.query(
+      "select public.refresh_contacts_home_checkpoint_r10($1,'wa','site-a',$2) ok",
+      [user,request.p_loyalty_scope]).then(r=>r.rows[0].ok);
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await refreshR10('user-b'),false);
+    assert.equal(await refreshR10(),true);
+    const refreshConfiguredR10=(site)=>confined.query(
+      'select public.refresh_contacts_home_for_pilot_r10($1) ok',[site]).then(r=>r.rows[0].ok);
+    assert.equal(await refreshConfiguredR10('site-b'),false);
+    const initialWindow=await r10();
+    assert.ok(initialWindow[0].first_seen_from instanceof Date && initialWindow[0].first_seen_from<initialWindow[0].verified_at);
+    assert.deepEqual(initialWindow[0].first_seen_until,initialWindow[0].verified_at);
+    await confined.query('select pg_sleep(0.002)');
+    assert.equal(await refreshConfiguredR10('site-a'),true);
+    const checkpoint=await r10();
+    assert.equal(checkpoint[0].game,'complete');
+    assert.ok(checkpoint[0].first_seen_from>=initialWindow[0].first_seen_from);
+    assert.ok(checkpoint[0].first_seen_until>checkpoint[0].first_seen_from);
+    assert.equal(checkpoint[0].loyalty_applicability,'applies');
+    assert.ok(checkpoint[0].stock_version && checkpoint[0].series_version);
+    const [withoutLoyalty]=await r10('wa','site-a',null);
+    assert.equal(withoutLoyalty.loyalty_applicability,'applies');
+    assert.equal(withoutLoyalty.first_seen_from,null);
+    assert.equal(withoutLoyalty.stock_version,null);
+    assert.deepEqual(withoutLoyalty.standard_first_seen_from,checkpoint[0].first_seen_from);
+    assert.deepEqual(withoutLoyalty.standard_first_seen_until,checkpoint[0].first_seen_until);
+    assert.ok(withoutLoyalty.standard_stock_version && withoutLoyalty.standard_series_version);
+    await confined.query('savepoint no_program');
+    await confined.query("update public.loyalty_program_sites_1051 set selected=false where location_id='site-a'");
+    const [noProgram]=await r10('wa','site-a',null);
+    assert.equal(noProgram.loyalty_applicability,'absent');
+    assert.ok(noProgram.first_seen_from instanceof Date && noProgram.stock_version);
+    assert.notEqual(noProgram.stock_version,checkpoint[0].stock_version);
+    assert.deepEqual((await r10())[0],noProgram);
+    await confined.query('rollback to no_program');
+    assert.deepEqual(await r10(),checkpoint);
+    assert.deepEqual(await r10('wb','site-b'),[]);
+    await confined.query('savepoint bad_group');
+    await confined.query("update public.contacts_projection_groups_1091 set first_source_at=first_source_at-interval '1 day' where group_key='email:inside@example.test'");
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await refreshR10(),false);
+    await confined.query('rollback to bad_group');
+    assert.equal((await confined.query(`select has_function_privilege('service_role',
+      'crm_source_recovery.contacts_home_current_evidence_r10(text,text,uuid,uuid)','execute') visible`)).rows[0].visible,false);
+    await confined.query("update public.contacts_projection_groups_1091 set first_name=first_name where group_key='email:inside@example.test'");
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await refreshR10(),true);
+    await confined.query(`insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending)
+      values ('inside-r10','game-a','Fixture R10','inside-r10@example.test',now(),null,true)`);
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await refreshR10(),false);
+    assert.equal(await refreshConfiguredR10('site-a'),false);
+    const advance=(site='site-a')=>confined.query(
+      'select public.advance_contacts_home_for_pilot_r10($1) status',[site]).then(r=>r.rows[0].status);
+    assert.equal(await advance('site-b'),'unavailable');
+    await confined.query('savepoint old_repeat');
+    await confined.query(`insert into public.leads(id,campaign_id,email,created_at,status,contact_pending)
+      values ('inside-old-first','game-a','older@example.test',now()-interval '41 days',null,true),
+        ('inside-old-repeat','game-a','older@example.test',now()-interval '2 days',null,true)`);
+    assert.equal(await advance(),'current');
+    assert.equal(await refreshR10(),true);
+    const [range]=await r10();
+    const {rows:[repeat]}=await confined.query(`select first_source_at,source_count
+      from public.contacts_projection_groups_1091 where workspace_id='wa' and location_id='site-a'
+        and group_key='email:older@example.test'`);
+    assert.ok(repeat.first_source_at<range.first_seen_from);
+    assert.equal(Number(repeat.source_count),2);
+    await confined.query('rollback to old_repeat');
+    await confined.query('savepoint old_finalization');
+    await confined.query(`insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_visit_id)
+      values ('inside-old-final','game-a','Fixture date inconnue','old-final@example.test',
+        now()-interval '10 days','lost','00000000-0000-4000-8000-000000000033')`);
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await advance(),'current');
+    assert.equal((await r10())[0].first_seen_from,null);
+    assert.equal(await refreshR10(),true);
+    const limited=(await r10())[0];
+    const {rows:[legacy]}=await confined.query("select created_at from public.leads where id='inside-old-final'");
+    assert.deepEqual(limited.first_seen_from,legacy.created_at);
+    await confined.query('rollback to old_finalization');
+    const deltaStarted=performance.now();
+    await confined.query('set local role service_role');
+    try { assert.equal(await advance(),'current'); }
+    finally { await confined.query('reset role'); }
+    assert.equal((await confined.query("select nullif(current_setting('okado.contacts_recovery_1098',true),'') is null clean")).rows[0].clean,true);
+    assert.equal((await r10())[0].stock_pending,false);
+    console.log(`R10 delta one collection: ${(performance.now()-deltaStarted).toFixed(1)} ms incl. evidence read`);
+    const unfinalized=await liveRead('loyalty_projection',{p_query:'inside-r10@example.test'});
+    assert.equal(unfinalized.total,1);
+    assert.equal(unfinalized.participations,0);
+    await confined.query(`insert into public.leads(id,campaign_id,first_name,email,created_at,status,contact_pending)
+      select 'inside-delta-'||n,'game-a','Fixture Delta','delta-'||n||'@example.test',now(),null,true
+      from generate_series(1,21) n`);
+    assert.deepEqual(await r10(),[]);
+    const callerSettings = { recovery:'{"current_sources":false}', workspace:'wb' };
+    const advanceWithCallerSettings = async (expected, site='site-a') => {
+      await confined.query('set local role service_role');
+      await confined.query(`select set_config('okado.contacts_recovery_1098',$1,true),
+        set_config('okado.contacts_workspace_1098',$2,true)`, [callerSettings.recovery, callerSettings.workspace]);
+      assert.equal(await advance(site),expected);
+      assert.deepEqual((await confined.query(`select current_setting('okado.contacts_recovery_1098') recovery,
+        current_setting('okado.contacts_workspace_1098') workspace`)).rows[0],callerSettings);
+      await confined.query('reset okado.contacts_recovery_1098; reset okado.contacts_workspace_1098; reset role');
+    };
+    await advanceWithCallerSettings('unavailable','site-b');
+    await advanceWithCallerSettings('pending');
+    assert.equal((await r10())[0].stock_pending,true);
+    assert.equal((await r10())[0].verified_at,null);
+    await advanceWithCallerSettings('current');
+    assert.equal((await r10())[0].stock_pending,false);
+    const {rows:[createdManual]}=await confined.query(`with created as (
+      insert into public.crm_contacts(workspace_id,scope_id,source,manual_first_name)
+      values ('wa',$1,'manual','R10') returning id,scope_id
+    ) insert into public.crm_contact_points(workspace_id,scope_id,contact_id,kind,value)
+      select 'wa',scope_id,id,'email','manual-delta@example.test' from created returning contact_id`,
+      [request.p_loyalty_scope]);
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await advance(),'current');
+    assert.equal((await liveRead('loyalty_projection',{p_query:'manual-delta@example.test'})).total,1);
+    await confined.query("update public.crm_contact_points set value='inside-r10@example.test' where contact_id=$1",
+      [createdManual.contact_id]);
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await advance(),'current');
+    assert.equal((await liveRead('loyalty_projection',{p_query:'manual-delta@example.test'})).total,0);
+    assert.deepEqual((await liveRead('loyalty_projection',{p_query:'inside-r10@example.test'})).rows[0].sourceTypes.sort(),['game','manual']);
+    await confined.query("update public.customer_scopes set status=status where workspace_id='wb'");
+    assert.equal((await r10())[0].stock_pending,false);
+    await confined.query("update public.customer_scopes set status=status where workspace_id='wa'");
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await advance(),'unavailable');
+    assert.equal(await refreshR10(),true);
+    await confined.query('update crm_source_recovery.checkpoint set armed=true,suspended=false');
+    assert.equal(await advance(),'unavailable');
+    assert.deepEqual(await r10(),[]);
+    await confined.query('update crm_source_recovery.checkpoint set armed=false,suspended=true');
+    assert.equal(await advance(),'unavailable');
+    assert.deepEqual(await r10(),[]);
+    assert.equal(await refreshR10(),true);
+    await applyR10('rollback');
+    assert.equal((await confined.query("select to_regclass('crm_source_recovery.contacts_home_checkpoint_r10') checkpoint")).rows[0].checkpoint,null);
     assert.equal(active.ready,true);
     assert.equal(active.total,1);
     assert.equal(active.participations,0);

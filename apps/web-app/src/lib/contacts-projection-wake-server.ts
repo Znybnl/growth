@@ -22,6 +22,16 @@ export async function wakeContactsProjection(locationId:string):Promise<void> {
     if (isContactsPilot(locationId)) {
       if (process.env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED === "true" &&
         locationId === process.env.OKADO_CONTACTS_PILOT_LOCATION_ID) {
+        if (process.env.OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED === "true" &&
+            !process.env.OKADO_CRM_RECOVERY_READER) {
+          const db = getSupabaseAdmin();
+          for (let batch = 0; batch < 3; batch++) {
+            const { data, error } = await db.rpc("advance_contacts_home_for_pilot_r10", { p_location: locationId });
+            if ((data === "current" && !error) || error?.code === "55P03") return;
+            if (data !== "pending" || error) break;
+            if (batch === 2) return;
+          }
+        }
         await runContactsPilotWork(locationId, false);
       }
       return;
@@ -39,7 +49,20 @@ export async function recoverContactsProjection():Promise<void> {
     if (isContactsRollout(locationId)) return;
     if (isContactsPilot(locationId)) {
       if (locationId && process.env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED === "true") {
-        await runContactsPilotWork(locationId, true);
+        if (process.env.OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED === "true" &&
+            !process.env.OKADO_CRM_RECOVERY_READER) {
+          const db = getSupabaseAdmin();
+          const advanced = await db.rpc("advance_contacts_home_for_pilot_r10", { p_location: locationId });
+          if (advanced.data === "current" && !advanced.error) {
+            const certified = await db.rpc("refresh_contacts_home_for_pilot_r10", { p_location: locationId });
+            if (certified.data === true && !certified.error) return;
+          }
+        }
+        const work=await runContactsPilotWork(locationId, true);
+        if (process.env.OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED === "true" &&
+            !work?.error && work?.data?.status === "progress") {
+          await getSupabaseAdmin().rpc("refresh_contacts_home_for_pilot_r10", {p_location:locationId});
+        }
       }
       return;
     }

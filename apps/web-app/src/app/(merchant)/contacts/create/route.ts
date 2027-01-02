@@ -8,7 +8,8 @@ import { makeContactsAnchors, readContactsAnchor } from "@/lib/contacts-private-
 import { manualJson, manualSaveResponse, parseManualAnchor, readManualSubmission } from "@/lib/contacts-manual-b2";
 
 function wake(locationId: string) {
-  if (isContactsPilot(locationId) || isContactsRollout(locationId) || process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED !== "true") return;
+  if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED !== "true" || isContactsRollout(locationId) ||
+      (isContactsPilot(locationId) && process.env.OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED !== "true")) return;
   try { after(() => wakeContactsProjection(locationId)); }
   catch { /* The durable queue will be retried by the next wake. */ }
 }

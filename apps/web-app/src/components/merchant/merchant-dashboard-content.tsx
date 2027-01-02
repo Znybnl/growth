@@ -25,6 +25,7 @@ type MerchantDashboardContentProps = {
   query: string;
   welcomeOpen?: boolean;
   isWorkspaceView?: boolean;
+  home?: { header: ReactNode; overview: ReactNode; activity: ReactNode; canWrite: boolean };
 };
 
 export function MerchantDashboardContent({
@@ -33,6 +34,7 @@ export function MerchantDashboardContent({
   query,
   welcomeOpen = false,
   isWorkspaceView = false,
+  home,
 }: MerchantDashboardContentProps) {
   const filteredCampaigns = query
     ? dashboard.campaigns.filter((item) =>
@@ -81,7 +83,7 @@ export function MerchantDashboardContent({
   return (
     <div className="min-w-0 space-y-5 overflow-x-hidden">
       <OnboardingWelcomeDialog open={welcomeOpen} />
-      <DashboardHeader
+      {home?.header ?? <DashboardHeader
         actions={!isWorkspaceView || showCreateAction ? (
           <>
             {!isWorkspaceView ? (
@@ -97,11 +99,11 @@ export function MerchantDashboardContent({
             ) : null}
           </>
         ) : undefined}
-      />
+      />}
 
       <DashboardOperationalAlerts />
 
-      {showFirstGameGuidance ? (
+      {home?.canWrite === false ? null : showFirstGameGuidance ? (
         <DashboardGuidance
           title="Créez votre premier jeu"
           description="Choisissez un modèle, personnalisez votre jeu et offrez à vos clients une bonne raison de revenir."
@@ -147,7 +149,7 @@ export function MerchantDashboardContent({
         />
       ) : null}
 
-      <section className={`grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4 ${styles.kpis}`} data-testid="dashboard-kpis" aria-label="Indicateurs clés">
+      {home?.overview ?? <section className={`grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4 ${styles.kpis}`} data-testid="dashboard-kpis" aria-label="Indicateurs clés">
         <MetricCard label="Jeux actifs" value={String(activeCampaigns.length)} />
         <MetricCard label="Participations" value={String(participationCount)} />
         <MetricCard label="Lots retirés" value={String(consumption.lotsUsed)} />
@@ -157,14 +159,14 @@ export function MerchantDashboardContent({
           className="[&_.okado-label]:inline-flex [&_.okado-label]:items-center [&_.okado-label]:gap-1"
           value={formatPercent(consumption.consumptionRate)}
         />
-      </section>
+      </section>}
 
       <section className="min-w-0 space-y-6">
-        <DashboardActivityChart
+        {home?.activity ?? <DashboardActivityChart
           eyebrow="Activité récente"
           title="Scans et participations par jour"
           points={activityPoints}
-        />
+        />}
 
         <DashboardRecentCampaigns campaigns={campaignsForTable} />
       </section>

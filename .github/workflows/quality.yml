@@ -217,6 +217,7 @@ jobs:
         run: |
           node scripts/build-contacts-install-sql.mjs --check
           node scripts/build-contacts-rollout-install-sql.mjs --check
+          node scripts/build-r10-home-install-sql.mjs --check
       - name: Test Contacts B2 source recovery, concurrent erasure and projection performance
         run: |
           createdb okado_contacts_recovery_ci
