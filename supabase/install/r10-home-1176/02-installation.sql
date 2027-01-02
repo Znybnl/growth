@@ -52,6 +52,7 @@ begin
         ('crm_source_recovery.lock_segment(text,text,uuid,bigint,uuid,timestamptz)'),
         ('crm_source_recovery.source_erased(text)'),
         ('crm_source_recovery.source_tokens(text,timestamptz,timestamptz)'),
+        ('public.contacts_history_email_1091(text)'),
         ('public.contacts_history_pilot_1091(text,uuid,jsonb,jsonb)'),
         ('public.contacts_loyalty_access_b2(text,text,text,uuid)'),
         ('public.contacts_loyalty_facts_b2(text,text,uuid,uuid)'),
@@ -258,7 +259,7 @@ begin
         when standard_window then standard_series_revision end as active_series_revision
     from windows
   ), versions as materialized (
-    select *, case when total_ready and loyalty <> 'absent' then stock_revision::text || ':all'
+    select *, case when total_ready and loyalty <> 'absent' then stock_revision::text || ':all:v2'
       when total_ready then coalesce(standard_stock_revision,stock_revision)::text || ':all-standard'
       when standard_total_ready then standard_stock_revision::text || ':standard'
     end as stock_version
@@ -266,7 +267,7 @@ begin
   ), decision as materialized (
     select *, (total_ready or standard_total_ready) and coalesce(stock_version = p_known_stock_version, false) as stock_unchanged,
       case when game in ('partial','complete') and manual in ('partial','complete')
-        then active_series_revision::text || ':' || to_char(statement_timestamp() at time zone zone, 'YYYY-MM-DD') || ':' || zone || ':' || series_scope
+        then active_series_revision::text || ':' || to_char(statement_timestamp() at time zone zone, 'YYYY-MM-DD') || ':' || zone || ':' || series_scope || case when series_scope='all' then ':v2' else '' end
       end as series_version
     from versions
   ), calendar as (
@@ -282,20 +283,32 @@ begin
   ), bounds as (
     select min(start_at) as start_at, max(end_at) as end_at from covered_days
   ), cards as materialized (
-    select c.contact_id, c.card_only, c.card_created_at from decision a
+    select c.contact_id, c.card_only, c.card_created_at, c.email from decision a
     cross join lateral public.contacts_loyalty_facts_b2(p_workspace,p_location,
       case when loyalty_allowed and a.loyalty in ('complete','partial') and not a.stock_unchanged
         and (a.total_ready or (a.series_scope = 'all' and exists (select 1 from covered_days)))
         then p_loyalty_scope end) c
     where loyalty_allowed and a.loyalty in ('complete','partial') and not a.stock_unchanged
       and (a.total_ready or (a.series_scope = 'all' and exists (select 1 from covered_days)))
-  ), linked as materialized (
-    select s.group_key, min(c.card_created_at) as first_at from cards c
+  ), independent_cards as materialized (
+    -- Only a card with an authorized standard group shares that presentation key.
+    select c.card_created_at, g.group_key from cards c
+    left join public.contacts_projection_groups_1091 g on g.workspace_id=p_workspace and g.location_id=p_location
+      and g.group_key='email:'||public.contacts_history_email_1091(c.email)
+    where c.card_only
+  ), card_first_seen as (
+    select s.group_key, c.card_created_at as first_at from cards c
     join public.contacts_projection_sources_1091 s
       on s.workspace_id = p_workspace and s.location_id = p_location and s.source_kind = 'crm'
       and s.source_parent_id = c.contact_id::text
     where not c.card_only and exists (select 1 from covered_days)
-      and (select series_scope from decision) = 'all' group by s.group_key
+      and (select series_scope from decision) = 'all'
+    union all
+    select c.group_key, c.card_created_at from independent_cards c
+    where c.group_key is not null and exists (select 1 from covered_days)
+      and (select series_scope from decision) = 'all'
+  ), linked as materialized (
+    select group_key,min(first_at) as first_at from card_first_seen group by group_key
   ), first_seen as (
     select g.first_source_at as at from bounds b
     join public.contacts_projection_groups_1091 g on g.workspace_id = p_workspace and g.location_id = p_location
@@ -306,7 +319,7 @@ begin
     join public.contacts_projection_groups_1091 g on g.workspace_id = p_workspace
       and g.location_id = p_location and g.group_key = l.group_key
     union all
-    select c.card_created_at from cards c where c.card_only and exists (select 1 from covered_days)
+    select c.card_created_at from independent_cards c where c.group_key is null and exists (select 1 from covered_days)
       and (select series_scope from decision) = 'all'
   ), daily_counts as (
     select (f.at at time zone zone)::date as day, count(*) as count from first_seen f
@@ -323,7 +336,7 @@ begin
       when a.total_ready or a.standard_total_ready or s.covered_count > 0 or a.game in ('complete','partial')
         or a.manual in ('complete','partial') or a.loyalty in ('complete','partial') then 'partial' else 'unavailable' end,
     'total', case when a.total_ready and not a.stock_unchanged then
-      standard.groups + (select count(*) from cards where card_only) end,
+      standard.groups + (select count(*) from independent_cards where group_key is null) end,
     'standardTotal', case when not a.total_ready and a.standard_total_ready and not a.stock_unchanged then standard.groups end,
     'totalScope', case when a.total_ready then 'all' when a.standard_total_ready then 'standard' end,
     'totalStatus', case when a.stock_pending then 'updating' end,

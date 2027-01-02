@@ -59,6 +59,7 @@ const requiredFunctions = [
   "crm_source_recovery.lock_segment(text,text,uuid,bigint,uuid,timestamptz)",
   "crm_source_recovery.source_erased(text)",
   "crm_source_recovery.source_tokens(text,timestamptz,timestamptz)",
+  "public.contacts_history_email_1091(text)",
   "public.contacts_history_pilot_1091(text,uuid,jsonb,jsonb)",
   "public.contacts_loyalty_access_b2(text,text,text,uuid)",
   "public.contacts_loyalty_facts_b2(text,text,uuid,uuid)",

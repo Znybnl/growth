@@ -29,6 +29,8 @@ Le lecteur B [#1172](https://github.com/Znybnl/growth/pull/1172) est testé à `
 
 Les six tests SQL et serveur, les dix scénarios Chromium sur l’intégration synthétique et le rejeu séparé du worker historique ont réussi. L’essai couvre les périodes de 7, 14 et 30 jours, la séparation entre inconnus et zéros certifiés, le repli Jeux et ajouts manuels, et la fermeture du panneau après perte de droits.
 
+Le correctif de regroupement de B (`bfc9da0`) compte une seule fois une carte autonome et le groupe Jeux/CRM autorisé qui partage son adresse canonique dans le même établissement. La série retient la première date admissible. Aucun lien n’est écrit. Avant activation de R10, livrer le correctif Contacts compagnon pour que la liste et le compteur appliquent la même règle.
+
 ## Installation inactive
 
 Après autorisation, ouvrir le SQL Editor Supabase existant et utiliser un seul jeu de fichiers issu du même commit de #1176.
