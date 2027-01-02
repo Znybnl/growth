@@ -21,18 +21,37 @@ test('rejects malformed sources and unfinished checks marked ready', () => {
  } finally {rmSync(dir,{recursive:true,force:true});}
 });
 
-test('a blocked item does not stop validation of other batch items', () => {
+test('one invocation reports malformed briefs and still validates later files', () => {
  const dir=mkdtempSync(path.join(tmpdir(),'okado-batch-'));
  try {
-  const base=JSON.parse(readFileSync('content-engine/briefs/lots-jeu-qr.json','utf8'));
-  const results=[];
-  for(let i=0;i<4;i++) {
-   const b=structuredClone(base); b.topic=`Simulation ${i+1}`;
-   if(i===1){b.status='BLOCKED'; b.sources=[];}
-   const f=path.join(dir,`${i}.json`);writeFileSync(f,JSON.stringify(b));
-   results.push(run('briefs',f).status);
-  }
-  assert.deepEqual(results,[0,1,0,0]);
+  const valid=JSON.parse(readFileSync('content-engine/briefs/example.json','utf8'));
+  const files=Object.entries({
+   'valid-first.json':JSON.stringify(valid),
+   'syntax.json':'{',
+   'null.json':'null',
+   'array.json':'[]',
+   'number.json':'42',
+   'nested.json':JSON.stringify({...valid,status:'READY_FOR_HUMAN_REVIEW',sources:[null,[]],checks:[null,[]]}),
+   'bad-check.json':JSON.stringify({...valid,checks:[{item:' ',result:'pass',evidence:1}]}),
+   'valid-last.json':JSON.stringify(valid),
+  }).map(([name,value])=>{
+   const file=path.join(dir,name);
+   writeFileSync(file,value);
+   return file;
+  });
+  const result=run('briefs',...files);
+  assert.equal(result.status,1);
+  for(const name of ['null','array','number']) assert.match(result.stderr,new RegExp(`${name}\\.json: objet JSON requis`));
+  assert.match(result.stderr,/syntax\.json: JSON illisible/);
+  assert.match(result.stderr,/nested\.json: sources\[0\] doit être un objet/);
+  assert.match(result.stderr,/nested\.json: sources\[1\] doit être un objet/);
+  assert.match(result.stderr,/nested\.json: checks\[0\] incomplet/);
+  assert.match(result.stderr,/nested\.json: checks\[1\] incomplet/);
+  assert.match(result.stderr,/nested\.json: READY exige/);
+  assert.match(result.stderr,/bad-check\.json: checks\[0\] incomplet/);
+  assert.doesNotMatch(result.stderr,/valid-(first|last)\.json|TypeError/);
+  assert.match(result.stdout,/8 brief\(s\), 10 erreur\(s\)/);
+  assert.equal(run('briefs',files.at(-1)).status,0);
  } finally {rmSync(dir,{recursive:true,force:true});}
 });
 

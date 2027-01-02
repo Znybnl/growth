@@ -31,21 +31,28 @@ function inventory() {
  console.log(`${posts.length} articles inventoriés.`);
 }
 function validDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s+'T00:00:00Z')) && new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s; }
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const hasText = value => typeof value === 'string' && value.trim().length > 0;
 function validateBrief(file) {
  let b; try { b=JSON.parse(fs.readFileSync(file,'utf8')); } catch(e) {return [`${file}: JSON illisible : ${e.message}`];}
- const errors=[]; const need=(key)=>{if(typeof b[key]!=='string'||!b[key].trim()) errors.push(`${key} requis`);};
+ if(!isRecord(b)) return [`${file}: objet JSON requis`];
+ const errors=[]; const need=(key)=>{if(!hasText(b[key])) errors.push(`${key} requis`);};
  for(const k of ['topic','intent','audience','decision','overlap_analysis','outline','cta','review_notes']) need(k);
  if(!['create','update','abandon'].includes(b.decision)) errors.push('decision doit être create, update ou abandon');
  if(!['BLOCKED','NEEDS_EDITS','READY_FOR_HUMAN_REVIEW'].includes(b.status)) errors.push('status invalide');
  if(!Array.isArray(b.sources)||!b.sources.length) errors.push('sources requises');
  else for(const [i,s] of b.sources.entries()) {
-   try {if(!['https:','http:'].includes(new URL(s.url).protocol)) throw Error();} catch {errors.push(`sources[${i}].url invalide`);}
+   if(!isRecord(s)) {
+     errors.push(`sources[${i}] doit être un objet`);
+     continue;
+   }
+   try {if(!hasText(s.url)||!['https:','http:'].includes(new URL(s.url).protocol)) throw Error();} catch {errors.push(`sources[${i}].url invalide`);}
    if(!validDate(s.accessed_at)||s.accessed_at>new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Berlin', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date())) errors.push(`sources[${i}].accessed_at invalide`);
-   for(const k of ['claim','evidence']) if(typeof s[k]!=='string'||!s[k].trim()) errors.push(`sources[${i}].${k} requis`);
+   for(const k of ['claim','evidence']) if(!hasText(s[k])) errors.push(`sources[${i}].${k} requis`);
  }
  if(!Array.isArray(b.checks)||!b.checks.length) errors.push('checks requis');
- else for(const [i,c] of b.checks.entries()) if(!c.item || !['pass','fail','unknown'].includes(c.result) || !c.evidence) errors.push(`checks[${i}] incomplet`);
- if(b.status==='READY_FOR_HUMAN_REVIEW' && (!Array.isArray(b.checks)||b.checks.some(c=>c.result!=='pass'))) errors.push('READY exige uniquement des contrôles passés');
+ else for(const [i,c] of b.checks.entries()) if(!isRecord(c) || !hasText(c.item) || !['pass','fail','unknown'].includes(c.result) || !hasText(c.evidence)) errors.push(`checks[${i}] incomplet`);
+ if(b.status==='READY_FOR_HUMAN_REVIEW' && (!Array.isArray(b.checks)||b.checks.some(c=>c?.result!=='pass'))) errors.push('READY exige uniquement des contrôles passés');
  return errors.map(e=>`${file}: ${e}`);
 }
 function audit(selected) {
