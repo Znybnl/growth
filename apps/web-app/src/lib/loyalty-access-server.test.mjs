@@ -14,14 +14,19 @@ function load(path, dependencies, env) {
 test('statistiques : sans programme, pas de tableau et un lien réservé aux gestionnaires autorisés', async () => {
  let context = null, configuration = null, rows = [], failure = null, reads = 0;
  const filters = {};
+ const request = {};
  const dashboard = () => null;
  const empty = () => null;
  const page = load('../app/(merchant)/loyalty/statistics/page.tsx', {
   'next/navigation': { notFound: () => { throw Error('NOT_FOUND'); } },
   '@/components/merchant/loyalty-dashboard': { LoyaltyDashboardView: dashboard },
   '@/components/merchant/loyalty-statistics-empty': { LoyaltyStatisticsEmpty: empty },
+  '@/lib/auth': { getAuthenticatedMerchantRequest: async () => request },
   '@/lib/loyalty-scope-server': {
-   resolveLoyaltyContext: async capability => capability === 'statistics_aggregate_read' ? context : configuration,
+   resolveLoyaltyContext: async (capability,verified) => {
+    assert.equal(verified,request);
+    return capability === 'statistics_aggregate_read' ? context : configuration;
+   },
   },
   '@/lib/supabase': { getSupabaseAdmin: () => ({
    from(table) {
@@ -71,17 +76,24 @@ test('un programme inactif reste inactif même si un autre programme du scope es
  const active={id:'active',active:true,reward:'Récompense A',threshold:3,conditions:'',locationIds:['a']};
  const inactive={id:'inactive',active:false,reward:'Récompense B',threshold:3,conditions:'',locationIds:['a']};
  const merchant={id:'a',workspaceId:'w',logoUrl:''};
+ const request={session:{merchant}};
  const logo='https://storage.example.test/storage/v1/object/public/merchant-images/a/00000000-0000-4000-8000-000000000001_800x800.webp';
  const page=load('../app/(merchant)/loyalty/page.tsx',{
   'next/link':{default:()=>null},'next/navigation':{notFound:()=>{throw Error('NOT_FOUND');}},
   '@/components/merchant/loyalty-program-form':{LoyaltyProgramForm:()=>null},
-  '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async()=>null},
-  '@/lib/auth':{getAuthenticatedSession:async()=>({merchant})},
+  '@/lib/auth':{getAuthenticatedMerchantRequest:async()=>request},
+  '@/lib/loyalty-scope-server':{resolveLoyaltyContext:async(capability,verified)=>{
+   assert.equal(capability,'statistics_aggregate_read'); assert.equal(verified,request);
+   return null;
+  }},
   '@/lib/merchant-image-storage':load('./merchant-image-storage.ts',{
    '@/lib/supabase':{supabaseUrl:'https://storage.example.test'},
    '@/lib/merchant-image-constants':{MERCHANT_IMAGE_BUCKET:'merchant-images'},
   },{}),
-  '@/lib/loyalty-repository':{loyaltyOverview:async()=>({overview:{programs:[active,inactive],locations:[]},context:{locationId:'a',workspaceId:'w',scopeId:'scope'}})},
+  '@/lib/loyalty-repository':{loyaltyOverview:async(verified)=>{
+   assert.equal(verified,request);
+   return {overview:{programs:[active,inactive],locations:[]},context:{locationId:'a',workspaceId:'w',scopeId:'scope'}};
+  }},
  },{OKADO_LOYALTY_GOOGLE_WALLET_ENABLED:'true',OKADO_LOYALTY_CHECKOUT_ENABLED:'true'});
  const result=await page.default({searchParams:Promise.resolve({program:'inactive'})});
  const form=result;
@@ -89,6 +101,8 @@ test('un programme inactif reste inactif même si un autre programme du scope es
  merchant.logoUrl=logo.replace('/a/','/b/');
  assert.equal((await page.default({searchParams:Promise.resolve({})})).props.googleWalletLogoMissing,true);
  merchant.logoUrl=logo;
+ assert.equal((await page.default({searchParams:Promise.resolve({})})).props.googleWalletLogoMissing,false);
+ merchant.id='b'; merchant.logoUrl='';
  assert.equal((await page.default({searchParams:Promise.resolve({})})).props.googleWalletLogoMissing,false);
 });
 test('le dépôt utilise le flag et les preuves serveur à chaque requête',async()=>{
@@ -160,6 +174,10 @@ test('le dépôt utilise le flag et les preuves serveur à chaque requête',asyn
  },env);
  const page=load('../app/(merchant)/loyalty/page.tsx',{
   'next/navigation':{notFound:()=>{throw new Error('NOT_FOUND');}},
+  '@/lib/auth':{getAuthenticatedMerchantRequest:async()=>({
+   session:{workspace:{id:state.workspace},activeLocationId:state.location,user:{id:'u'}},
+   user:{app_metadata:{merchant_user_id:state.verified?'u':'other'}},
+  })},
   '@/lib/loyalty-repository':repo,'@/lib/loyalty-scope-server':resolver,
  },env);
  const shellSession={user:{id:'u',email:'synthetic@example.test'},merchant:{id:'a',onboardingCompleted:true},activeLocationId:'a',switchableLocations:[]};
