@@ -33,8 +33,8 @@ test('standard Contacts reads current sources and provisions a monosite only aft
     await prepareSyntheticContactsB2(db);
     await db.exec([
       'alter table public.contacts_projection_capture_1091 add column pilot_location text',
-      'alter table public.merchants add column company_name text, add column time_zone text',
-      'alter table public.leads add column pre_game_collected_at timestamptz, add column phone text, add column action_confirmed boolean, add column redemption_code text, add column reward_available_at timestamptz, add column reward_expires_at timestamptz, add column purchase_verified boolean default false',
+      'alter table public.merchants add column company_name text, add column time_zone text, add column created_at timestamptz not null default now()',
+      'alter table public.leads add column pre_game_collected_at timestamptz, add column contact_visit_id uuid, add column phone text, add column action_confirmed boolean, add column redemption_code text, add column reward_available_at timestamptz, add column reward_expires_at timestamptz, add column purchase_verified boolean default false',
       'alter table public.archived_leads add column original_created_at timestamptz, add column campaign_id text, add column merchant_id text, add column first_name text, add column email text, add column phone text, add column marketing_consent boolean, add column consent_timestamp timestamptz, add column prize_id text, add column status text, add column action_confirmed boolean, add column redemption_code text, add column reward_available_at timestamptz, add column reward_expires_at timestamptz, add column redeemed_at timestamptz, add column purchase_verified boolean',
       'alter table public.customer_scopes add column display_name text, add column legal_controller_label text, add column time_zone text, add column verified_config_at timestamptz, alter column id set default gen_random_uuid()',
       "update public.contacts_projection_capture_1091 set pilot_location='merchant-f0059390'",
@@ -92,6 +92,28 @@ test('standard Contacts reads current sources and provisions a monosite only aft
       "select public.contacts_rollout_create_1182($1,'shared',$2,'10000000-0000-4000-8000-000000000001','person@example.test',$3,'Ada','Démo') as data",
       [user,site,controller]
     )).rows[0].data;
+    const beforeAggregate=await read();
+    const beforeListDefinition=(await db.query(
+      "select pg_get_functiondef('crm_source_recovery.contacts_standard_history_1182(text,text,text,text,integer,integer,boolean,text,text,text,text)'::regprocedure) as definition"
+    )).rows[0].definition;
+    const standardMigration='20270102140000_contacts_home_standard_r10';
+    await db.exec(await file(standardMigration));
+    await assert.rejects(db.exec(await file(standardMigration)),/Unexpected standard Contacts reader definition/);
+    await db.exec('rollback');
+    assert.deepEqual(await read(),beforeAggregate);
+    const indicator=async({user='owner-new',site='new-shop',crm=true}={}) => (await db.query(
+      "select public.contacts_home_standard_indicators_r10($1,'shared',$2,$3) as data",[user,site,crm]
+    )).rows[0].data;
+    const empty=await indicator();
+    assert.equal(empty.total,0);
+    assert.equal(empty.scope,'game');
+    assert.equal(empty.days.length,30);
+    assert.ok(empty.days.every(day=>day.count===null));
+    const unavailable={state:'unavailable',scope:null,total:null,timeZone:null,days:[]};
+    assert.equal(await indicator({site:'neighbor'}),null);
+    const rights=(await db.query("select has_function_privilege('service_role','public.contacts_home_standard_indicators_r10(text,text,text,boolean)','execute') as server, not has_function_privilege('authenticated','public.contacts_home_standard_indicators_r10(text,text,text,boolean)','execute') and not has_function_privilege('anon','public.contacts_home_standard_indicators_r10(text,text,text,boolean)','execute') as private")).rows[0];
+    assert.deepEqual(rights,{server:true,private:true});
+
     const before=(await db.query("select public.crm_legacy_history_available_1098('new-shop',false,null) as ok")).rows[0];
     assert.deepEqual(before,{ok:true});
     assert.equal((await read()).total,0);
@@ -106,6 +128,10 @@ test('standard Contacts reads current sources and provisions a monosite only aft
             [site,{p_query:'',p_page:1,p_limit:20,p_crm_verified:true,p_source:'all',p_marketing:'all',p_sort:'recent'}]);
           if (site==='new-shop') assert.equal(data.total,0);
           else assert.equal(data,null);
+          const {rows:[{data:stock}]}=await caller.query(
+            "select public.contacts_home_standard_indicators_r10('owner-new','shared',$1,true) as data",[site]);
+          if (site==='new-shop') assert.equal(stock.total,0);
+          else assert.equal(stock,null);
           const {rows:[{settings}]}=await caller.query("select array[current_setting('okado.contacts_recovery_1098'),current_setting('okado.contacts_workspace_1098')] as settings");
           assert.deepEqual(settings,before);
         }
@@ -121,6 +147,7 @@ test('standard Contacts reads current sources and provisions a monosite only aft
     ].join(';'));
     const initial=await read();
     assert.equal(initial.total,1);
+    assert.equal((await indicator()).total,initial.total);
     assert.equal(initial.rows[0].participations,0);
     assert.match(initial.rows[0].firstSourceAt,/^2026-03-01/);
     assert.equal((await read({anchor:'legacy:erased'})).rows.length,0);
@@ -134,6 +161,10 @@ test('standard Contacts reads current sources and provisions a monosite only aft
     assert.deepEqual(await create('Other name'),saved);
     assert.deepEqual((await db.query("select legal_controller_label from public.customer_scopes where workspace_id='shared'")).rows,[{legal_controller_label:'Entreprise fictive'}]);
     assert.deepEqual(new Set((await read()).rows[0].sourceTypes),new Set(['manual','game']));
+    assert.equal((await indicator()).scope,'standard');
+    assert.equal((await indicator()).total,(await read()).total);
+    assert.equal((await indicator({crm:false})).scope,'game');
+
     assert.equal((await read()).rows[0].firstName,'Ada Démo');
     assert.equal((await read()).rows[0].marketing,'unknown');
     await db.query("insert into public.crm_consent_events(id,workspace_id,scope_id,contact_id,contact_point_id,purpose,action,occurred_at,recorded_at) select gen_random_uuid(),workspace_id,scope_id,contact_id,id,'marketing_email','opposed',now(),now() from public.crm_contact_points where id=$1",[saved.point]);
@@ -148,10 +179,61 @@ test('standard Contacts reads current sources and provisions a monosite only aft
     assert.equal((await read({site:'neighbor',user:'owner-other'})).total,0);
     await db.exec("insert into public.leads(id,campaign_id,email,created_at,status,contact_pending) values ('new','new-game','new@example.test',now()+interval '1 second',null,true)");
     assert.equal((await read({site:'neighbor',user:'owner-other'})).total,1);
+    assert.equal((await indicator({site:'neighbor',user:'owner-other'})).total,1);
+    await db.exec(`
+      insert into public.merchants(id,workspace_id,location_status,time_zone,created_at)
+        values ('r10-site','shared','active','Europe/Paris',now()-interval '90 days');
+      insert into public.merchant_workspace_memberships values ('member-r10','shared','owner-r10','owner','active');
+      insert into public.merchant_membership_locations values ('member-r10','r10-site');
+      insert into public.campaigns(id,merchant_id) values ('r10-game','r10-site');
+    `);
+    const oldEmpty=await indicator({site:'r10-site',user:'owner-r10'});
+    assert.equal(oldEmpty.state,'complete');
+    assert.equal(oldEmpty.total,0);
+    assert.equal(oldEmpty.days.length,30);
+    assert.ok(oldEmpty.days.every(day=>day.count===0));
+    await db.exec(`
+      with d as (select timezone('Europe/Paris',now())::date as today)
+      insert into public.leads(id,campaign_id,email,created_at,contact_pending,pre_game_collected_at,contact_visit_id)
+      select id,'r10-game',email,
+        timezone('Europe/Paris',(today-offset_days)::timestamp+interval '12 hours'),false,
+        case when original_offset is not null then timezone('Europe/Paris',(today-original_offset)::timestamp+interval '12 hours') end,
+        visit from d cross join (values
+          ('r10-old','old@example.test',45,null::integer,null::uuid),
+          ('r10-repeat','old@EXAMPLE.test',1,null,null),
+          ('r10-ambiguous','ambiguous@example.test',3,null,gen_random_uuid()),
+          ('r10-new','new-r10@example.test',1,2,null)
+        ) f(id,email,offset_days,original_offset,visit);
+    `);
+    const chart=await indicator({site:'r10-site',user:'owner-r10'});
+    assert.equal(chart.state,'partial');
+    assert.equal(chart.scope,'game');
+    assert.equal(chart.total,3);
+    assert.equal(chart.days.length,30);
+    assert.ok(chart.days.slice(0,-2).every(day=>day.count===null));
+    assert.deepEqual(chart.days.slice(-2).map(day=>day.count),[1,0]);
+    assert.equal(chart.total,(await read({site:'r10-site',user:'owner-r10'})).total);
+    await db.exec("update public.merchants set time_zone='America/Toronto' where id='r10-site'");
+    const local=await indicator({site:'r10-site',user:'owner-r10'});
+    const {rows:[date]}=await db.query("select (timezone('America/Toronto',now())::date-1)::text yesterday");
+    assert.equal(local.timeZone,'America/Toronto');
+    assert.equal(local.days.at(-1).date,date.yesterday);
+    await db.exec("insert into public.customer_scope_locations(workspace_id,scope_id,location_id,valid_from) select workspace_id,scope_id,'r10-site',now()-interval '2 days' from public.customer_scope_locations where location_id='new-shop'");
+    const ambiguous=await indicator({site:'r10-site',user:'owner-r10'});
+    assert.equal(ambiguous.scope,'game');
+    assert.equal(ambiguous.total,3);
+    assert.equal((await read({site:'r10-site',user:'owner-r10'})).crmIncomplete,true);
     await db.exec("update public.merchant_workspace_memberships set status='revoked' where id='member-new'");
     assert.equal(await read(),null);
     assert.equal(await create('Entreprise fictive'),null);
     await db.exec('update crm_source_recovery.checkpoint set armed=true');
     assert.equal(await read({site:'neighbor',user:'owner-other'}),null);
+    assert.deepEqual(await indicator({site:'neighbor',user:'owner-other'}),unavailable);
+    assert.equal(await indicator({site:'neighbor'}),null);
+    await db.exec(await file(standardMigration,'rollback'));
+    assert.equal((await db.query("select to_regprocedure('public.contacts_home_standard_indicators_r10(text,text,text,boolean)') as fn")).rows[0].fn,null);
+    assert.equal((await db.query(
+      "select pg_get_functiondef('crm_source_recovery.contacts_standard_history_1182(text,text,text,text,integer,integer,boolean,text,text,text,text)'::regprocedure) as definition"
+    )).rows[0].definition.replaceAll('\r',''),beforeListDefinition.replaceAll('\r',''));
   } finally { if (native) await db.end(); else await db.close(); }
 });
