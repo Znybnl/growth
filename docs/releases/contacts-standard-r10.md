@@ -8,8 +8,14 @@ Le RPC conserve les protections de Contacts standard et refuse les données en d
 
 ## Ordre et retour
 
-1. Exécuter le [précontrôle SQL](../../supabase/checks/20270102140000_contacts_home_standard_r10_pre.sql) et vérifier les trois résultats. La migration exige la définition du lecteur #1184 attendue.
+1. Exécuter le [précontrôle SQL](../../supabase/checks/20270102140000_contacts_home_standard_r10_pre.sql) et vérifier les trois résultats. La migration exige la définition du lecteur #1184 attendue et le même rôle propriétaire, habilité à lire le journal des effacements.
 2. Après autorisation, appliquer la [migration](../../supabase/migrations/20270102140000_contacts_home_standard_r10.sql) en une transaction avant le déploiement de l’adaptateur R10. Le [postcontrôle SQL](../../supabase/checks/20270102140000_contacts_home_standard_r10_post.sql) vérifie les définitions et les privilèges. Vérifier aussi l’égalité avec une liste Contacts de référence et le refus interétablissement.
 3. En cas de retour, désactiver l’appel R10 avant le [retour SQL](../../supabase/rollback/20270102140000_contacts_home_standard_r10.sql). Le script restaure le lecteur précédent et s’arrête si sa définition a changé entre-temps.
 
 Le lot #1187 réécrit aussi le lecteur privé. Pour livrer les deux migrations sur la même base, réconcilier d’abord cette définition en conservant les garanties CSV et les fonctions de filtrage communes. Le garde d’installation empêche d’écraser un lecteur déjà modifié par #1187.
+
+## Recette de volume
+
+PostgreSQL 17 isolé, dix appels séquentiels sous `service_role` après échauffement avec 50 jetons d’effacement fictifs. L’agrégat du site de 10 000 faits (5 000 groupes) a atteint une médiane de 357 ms et un p95 observé de 480 ms. Au volume de 100 000 faits (50 000 groupes), la médiane mesurée est de 2 291 ms et le p95 observé de 3 611 ms. Le petit site voisin est resté isolé et a répondu en au plus 16 ms. Ces mesures n’incluent ni le réseau de production ni la charge concurrente.
+
+Le rendu Contacts attend au plus cinq secondes pour la RPC, indépendamment des autres panneaux de l’accueil. Une expiration affiche l’indisponibilité des chiffres.

@@ -67,7 +67,7 @@ export async function readStandardContactsHomeForRender(request: AuthenticatedMe
 
     const { data, error } = await getSupabaseAdmin().rpc("contacts_home_standard_indicators_r10", {
       p_user: merchantUser.id, p_workspace: workspace.id, p_location: locationId, p_crm_verified: crmVerified,
-    }).abortSignal(AbortSignal.timeout(1000));
+    }).abortSignal(AbortSignal.timeout(5000));
     if (error) return unavailable;
     return data === null ? null : parseStandardIndicators(data) ?? unavailable;
   } catch {
