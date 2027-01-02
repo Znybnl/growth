@@ -236,9 +236,38 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
       stock_version=$1,series_version=$2,standard_stock_version=$1,standard_series_version=$2,
       standard_first_seen_from=first_seen_from,standard_first_seen_until=first_seen_until`, [stockVersionId, seriesVersionId]);
     const versioned = await read({ proof: null });
-    assert.equal(versioned.stockVersion, stockVersionId + ':all');
+    assert.equal(versioned.stockVersion, stockVersionId + ':all:v2');
     assert.equal(versioned.seriesScope, 'all');
     assert.ok(versioned.seriesVersion.startsWith(seriesVersionId));
+    assert.ok(versioned.seriesVersion.endsWith(':all:v2'));
+    const previousRule = await read({ proof: null, stockOnly: true,
+      knownStock: stockVersionId+':all', knownSeries: versioned.seriesVersion.slice(0,-3) });
+    assert.equal(previousRule.stockUnchanged,false);
+    assert.equal(previousRule.seriesConfirmed,false);
+    assert.equal(previousRule.total,versioned.total);
+
+    await db.exec('begin');
+    try {
+      // The first game must replace the later standalone card in the series, not add a contact.
+      await db.query(`insert into leads(id,campaign_id,first_name,email,created_at,status,contact_pending)
+        values ('r10-game-and-card','game-a','Personne fictive','louise.robert@example.test',$1,'lost',false)`,[times.first]);
+      await db.exec("select public.contacts_projection_tick_1091('site-a',200,50)");
+      const combined=await read({proof:null});
+      assert.equal(combined.total,versioned.total);
+      assert.equal(dayCount(combined,torontoDate),3);
+      assert.equal(dayCount(combined,localDate(times.card,combined.timeZone)),0);
+      assert.equal(combined.days.reduce((total,day)=>total+day.count,0),4);
+      assert.equal((await read({proof:null,stockOnly:true})).total,versioned.total);
+      assert.equal((await read({proof:null,loyalty:false,stockOnly:true})).total,versioned.total);
+
+      // An earlier source can suppress a point even when it lies outside the displayed window.
+      await db.exec(`update contacts_projection_groups_1091 set first_source_at=statement_timestamp()-interval '60 days'
+        where workspace_id='wa' and location_id='site-a' and group_key='email:louise.robert@example.test'`);
+      const earlier=await read({proof:null});
+      assert.equal(earlier.total,versioned.total);
+      assert.equal(dayCount(earlier,localDate(times.card,earlier.timeZone)),0);
+      assert.equal(earlier.days.reduce((total,day)=>total+day.count,0),3);
+    } finally {await db.exec('rollback');}
     const known = { proof: null, stockOnly: true, knownStock: versioned.stockVersion, knownSeries: versioned.seriesVersion };
     const unchanged = await read(known);
     assert.equal(unchanged.total, null);
