@@ -218,6 +218,17 @@ jobs:
           node scripts/build-contacts-install-sql.mjs --check
           node scripts/build-contacts-rollout-install-sql.mjs --check
           node scripts/build-r10-home-install-sql.mjs --check
+      - name: Test standard Contacts indicators and permissions on PostgreSQL
+        run: |
+          createdb --maintenance-db=okado_loyalty_ci okado_contacts_rollout_worker_ci1188
+          node --test apps/web-app/src/lib/contacts-rollout-current-1182.test.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: synthetic-only
+          PGDATABASE: okado_contacts_rollout_worker_ci1188
+          OKADO_CONTACTS_NATIVE_WORKER: "true"
       - name: Test Contacts B2 source recovery, concurrent erasure and projection performance
         run: |
           createdb okado_contacts_recovery_ci

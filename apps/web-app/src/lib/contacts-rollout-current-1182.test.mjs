@@ -27,7 +27,9 @@ test('standard Contacts reads current sources and provisions a monosite only aft
     if (native) {
       const {rows:[marker]}=await db.query("select current_database() as name,current_setting('data_directory') as dir,to_regclass('public.merchants') as merchants");
       assert.equal(marker.name,process.env.PGDATABASE);
-      assert.equal(realpathSync(marker.dir),realpathSync(process.env.P103_TEST_DATA_DIRECTORY));
+      if (process.env.P103_TEST_DATA_DIRECTORY) {
+        assert.equal(realpathSync(marker.dir),realpathSync(process.env.P103_TEST_DATA_DIRECTORY));
+      } else assert.equal(process.env.GITHUB_ACTIONS,'true');
       assert.equal(marker.merchants,null);
     }
     await prepareSyntheticContactsB2(db);
@@ -97,7 +99,13 @@ test('standard Contacts reads current sources and provisions a monosite only aft
       "select pg_get_functiondef('crm_source_recovery.contacts_standard_history_1182(text,text,text,text,integer,integer,boolean,text,text,text,text)'::regprocedure) as definition"
     )).rows[0].definition;
     const standardMigration='20270102140000_contacts_home_standard_r10';
+    const checksTrue=async suffix => {
+      const {rows:[result]}=await db.query(await file(standardMigration+'_'+suffix,'checks'));
+      assert.deepEqual(Object.entries(result).filter(([,value])=>value!==true),[],suffix);
+    };
+    await checksTrue('pre');
     await db.exec(await file(standardMigration));
+    await checksTrue('post');
     await assert.rejects(db.exec(await file(standardMigration)),/Unexpected standard Contacts reader definition/);
     await db.exec('rollback');
     assert.deepEqual(await read(),beforeAggregate);
@@ -231,6 +239,7 @@ test('standard Contacts reads current sources and provisions a monosite only aft
     assert.deepEqual(await indicator({site:'neighbor',user:'owner-other'}),unavailable);
     assert.equal(await indicator({site:'neighbor'}),null);
     await db.exec(await file(standardMigration,'rollback'));
+    await checksTrue('pre');
     assert.equal((await db.query("select to_regprocedure('public.contacts_home_standard_indicators_r10(text,text,text,boolean)') as fn")).rows[0].fn,null);
     assert.equal((await db.query(
       "select pg_get_functiondef('crm_source_recovery.contacts_standard_history_1182(text,text,text,text,integer,integer,boolean,text,text,text,text)'::regprocedure) as definition"

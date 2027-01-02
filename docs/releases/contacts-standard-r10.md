@@ -8,8 +8,8 @@ Le RPC conserve les protections de Contacts standard et refuse les données en d
 
 ## Ordre et retour
 
-1. Vérifier la présence de #1184 et l’état du lecteur privé. Le SQL `20270102140000_contacts_home_standard_r10.sql` ne s’installe que sur la définition #1184 attendue.
-2. Appliquer la migration avant le déploiement de l’adaptateur R10. Vérifier l’appel avec le rôle serveur, le refus interétablissement, les droits SQL et l’absence de changement sur une liste Contacts de référence.
-3. En cas de retour, retirer l’appel R10 avant le SQL homonyme dans `supabase/rollback/`. Le script restaure le lecteur précédent et s’arrête si sa définition a changé entre-temps.
+1. Exécuter le [précontrôle SQL](../../supabase/checks/20270102140000_contacts_home_standard_r10_pre.sql) et vérifier les trois résultats. La migration exige la définition du lecteur #1184 attendue.
+2. Après autorisation, appliquer la [migration](../../supabase/migrations/20270102140000_contacts_home_standard_r10.sql) en une transaction avant le déploiement de l’adaptateur R10. Le [postcontrôle SQL](../../supabase/checks/20270102140000_contacts_home_standard_r10_post.sql) vérifie les définitions et les privilèges. Vérifier aussi l’égalité avec une liste Contacts de référence et le refus interétablissement.
+3. En cas de retour, désactiver l’appel R10 avant le [retour SQL](../../supabase/rollback/20270102140000_contacts_home_standard_r10.sql). Le script restaure le lecteur précédent et s’arrête si sa définition a changé entre-temps.
 
 Le lot #1187 réécrit aussi le lecteur privé. Pour livrer les deux migrations sur la même base, réconcilier d’abord cette définition en conservant les garanties CSV et les fonctions de filtrage communes. Le garde d’installation empêche d’écraser un lecteur déjà modifié par #1187.
