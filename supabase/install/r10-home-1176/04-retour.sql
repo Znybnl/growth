@@ -40,6 +40,7 @@ begin
         left join pg_proc p on p.oid = to_regprocedure(x.fn)
         where p.oid is null or p.prosecdef is distinct from x.definer
           or not coalesce(p.proconfig @> array['search_path=' || x.path], false)
+          or exists (select from unnest(p.proconfig) as cfg where cfg like 'okado.%')
           or has_function_privilege('anon', p.oid, 'EXECUTE')
           or has_function_privilege('authenticated', p.oid, 'EXECUTE')
           or has_function_privilege('service_role', p.oid, 'EXECUTE') is distinct from x.rpc

@@ -18,6 +18,12 @@ function body(sql) {
 const [reader, certificate, loyalty] = await Promise.all(releases.map(async file => body(await read(`migrations/${file}.sql`))));
 const [readerRollback, certificateRollback] = await Promise.all(releases.slice(0, 2).map(async file => body(await read(`rollback/${file}.sql`))));
 
+for (const sql of [reader, certificate, loyalty, readerRollback, certificateRollback]) {
+  if (/\bset\s+(?:local\s+|session\s+)?"?okado\./i.test(sql)) {
+    throw new Error("Un paramètre de session Okado doit être géré dans le corps SQL avec set_config.");
+  }
+}
+
 const checkpoint = "crm_source_recovery.contacts_home_checkpoint_r10";
 const indexes = [
   ["public.contacts_projection_groups_first_r10", "public.contacts_projection_groups_1091"],
@@ -106,6 +112,7 @@ const post = `select
     left join pg_proc p on p.oid = to_regprocedure(x.fn)
     where p.oid is null or p.prosecdef is distinct from x.definer
       or not coalesce(p.proconfig @> array['search_path=' || x.path], false)
+      or exists (select from unnest(p.proconfig) as cfg where cfg like 'okado.%')
       or has_function_privilege('anon', p.oid, 'EXECUTE')
       or has_function_privilege('authenticated', p.oid, 'EXECUTE')
       or has_function_privilege('service_role', p.oid, 'EXECUTE') is distinct from x.rpc
