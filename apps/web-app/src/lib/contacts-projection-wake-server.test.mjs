@@ -5,9 +5,16 @@ import test from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
 const require=createRequire(import.meta.url);
+function loadContactsMode(env) {
+  const mod={exports:{}};
+  const source=ts.transpileModule(readFileSync(new URL('./contacts-pilot-server.ts',import.meta.url),'utf8'),
+    {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  vm.runInNewContext(source,{module:mod,exports:mod.exports,process:{env},require:()=>({})});
+  return mod.exports;
+}
 test('projection wake is bounded, disabled by default and safely retryable',async()=>{
   const env={},calls=[];let failure=false,recoverCalls=0;
-  const deps={'server-only':{},'@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args});if(failure)throw new Error('private');if(name==='contacts_projection_recover_1091')return {data:++recoverCalls<=2?{status:'progress',seeded:2,processed:1}:{status:'idle'},error:null};return {data:{status:'progress'},error:null};}})}};
+  const deps={'server-only':{},'@/lib/contacts-pilot-server':loadContactsMode(env),'@/lib/supabase':{getSupabaseAdmin:()=>({rpc:async(name,args)=>{calls.push({name,args});if(failure)throw new Error('private');if(name==='contacts_projection_recover_1091')return {data:++recoverCalls<=2?{status:'progress',seeded:2,processed:1}:{status:'idle'},error:null};return {data:{status:'progress'},error:null};}})}};
   const mod={exports:{}},src=ts.transpileModule(readFileSync(new URL('./contacts-projection-wake-server.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   deps['@/lib/contacts-recovery-rpc']={
     createContactsRecoveryRpc:async()=>deps['@/lib/supabase'].getSupabaseAdmin().rpc,
@@ -31,6 +38,11 @@ test('projection wake is bounded, disabled by default and safely retryable',asyn
   env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED='true';
   await wake('site-b'); await wake('site-a'); await recover();
   assert.deepEqual(calls.slice(beforePilot),[{site:'site-a',maintenance:false},{site:'site-a',maintenance:true}]);
+  env.OKADO_CRM_UI_ENABLED='rollout';
+  env.OKADO_CONTACTS_PROJECTED_READ_ENABLED='true';
+  const afterPilot=calls.length;
+  await wake('site-b'); await wake('site-a'); await recover();
+  assert.deepEqual(calls.slice(afterPilot),[{site:'site-a',maintenance:false},{site:'site-a',maintenance:true}]);
   const draw=readFileSync(new URL('../app/api/public/draw/finalize/route.ts',import.meta.url),'utf8');
   assert.match(draw,/OKADO_CONTACTS_PROJECTION_WAKE_ENABLED === "true"/);assert.match(draw,/after\(\(\)=>wakeContactsProjection\(locationId\)\)/);
   assert.ok(draw.indexOf('const response = NextResponse.json(toPublicDrawResult(result)')>draw.indexOf('if (body.previewSessionToken)'));
@@ -48,6 +60,7 @@ test('pre-game wake uses the persisted campaign establishment', async () => {
   let campaign = { data: { merchant_id: 'site-a' }, error: null };
   const deps = {
     'server-only': {},
+    '@/lib/contacts-pilot-server':loadContactsMode(env),
     '@/lib/supabase': {
       isSupabaseConfigured: () => true,
       getSupabaseAdmin: () => ({

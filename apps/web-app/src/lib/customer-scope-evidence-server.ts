@@ -33,6 +33,12 @@ export function scopeMatchesSession(context: MerchantScopeContext, session: Auth
   return context.workspaceId === session.workspace?.id && context.userId === session.user.id && context.locationId === session.activeLocationId;
 }
 
+export async function hasExplicitMerchantIdentity(user: AuthenticatedMerchantRequest["user"], merchantUserId: string) {
+  const linkedId = user.app_metadata?.merchant_user_id ??
+    (process.env.OKADO_TEAMS_ENABLED === "true" ? await getVerifiedTeamMerchantUserId(user) : null);
+  return linkedId === merchantUserId;
+}
+
 // Fresh authoritative rows, reused only inside the current render or request.
 export const readCustomerScopeEvidence = cache(async function(request?: AuthenticatedMerchantRequest): CustomerScopeProof {
   try {
@@ -47,9 +53,7 @@ export const readCustomerScopeEvidence = cache(async function(request?: Authenti
       : await (await createAppRouterSupabaseServerClient()).auth.getUser();
     const auth = verified.data.user;
     if (verified.error || !auth) return null;
-    const linkedUserId = auth.app_metadata?.merchant_user_id ??
-      (process.env.OKADO_TEAMS_ENABLED === "true" ? await getVerifiedTeamMerchantUserId(auth) : null);
-    if (linkedUserId !== userId) return null;
+    if (!await hasExplicitMerchantIdentity(auth,userId)) return null;
     const db = getSupabaseAdmin();
     const now = new Date().toISOString();
     const [membership, location, activeLinks] = await Promise.all([

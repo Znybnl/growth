@@ -64,7 +64,7 @@ export function ContactsLiveList({ initial, query, notice, basePath = "/contacts
           if (sequence !== generation.current) return;
           if ([401, 403, 404].includes(response.status)) {
             navigation?.forget();
-            setResults({ ...emptyResult, data: { ...emptyResult.data, independentOnly: results.data.independentOnly } });
+            setResults({ ...emptyResult, data: { ...emptyResult.data, independentOnly: results.data.independentOnly, standardOnly: results.data.standardOnly } });
             setError("L’accès à cette liste n’est plus disponible. Rechargez la page pour vérifier votre accès.");
             return;
           }

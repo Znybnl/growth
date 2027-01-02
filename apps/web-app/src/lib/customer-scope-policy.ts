@@ -1,7 +1,7 @@
 /** Internal authorization contract. Inputs must come from verified server-side readers. */
 export type ContactsCapability = "contacts_read" | "contacts_manage" | "contacts_import";
 export type CustomerCapability = ContactsCapability | "loyalty_configure" | "loyalty_card_read" | "loyalty_stamp" | "loyalty_reward_validate" | "marketing_prepare" | "marketing_send_authorize" | "statistics_aggregate_read";
-export type CustomerFeature = "crm_ui" | "crm_import" | "loyalty" | "marketing" | "statistics";
+export type CustomerFeature = "contacts_standard" | "crm_import" | "loyalty" | "marketing" | "statistics";
 type Role = "owner" | "admin" | "manager" | "cashier" | "analyst";
 
 export type CustomerAccessEvidence = {
@@ -31,8 +31,8 @@ const roles: Readonly<Record<CustomerCapability, readonly Role[]>> = {
   statistics_aggregate_read: ["owner", "admin", "manager", "analyst"],
 };
 const flags: Readonly<Record<CustomerCapability, CustomerFeature>> = {
-  contacts_read: "crm_ui",
-  contacts_manage: "crm_ui",
+  contacts_read: "contacts_standard",
+  contacts_manage: "contacts_standard",
   contacts_import: "crm_import",
   loyalty_configure: "loyalty",
   loyalty_card_read: "loyalty",

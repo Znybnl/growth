@@ -20,5 +20,5 @@ export function authorizeCustomerScopeSnapshot(
   if (!Array.isArray(scopeLocationIds) || !Array.isArray(authorizedLocationIds) ||
       scopeLocationIds.length === 0 || !scopeLocationIds.includes(context.locationId) ||
       scopeLocationIds.some(id => !id || !authorizedLocationIds.includes(id))) return false;
-  return isCustomerAccessAllowed(context, snapshot.evidence, { crm_ui: enabled, crm_import: false });
+  return isCustomerAccessAllowed(context, snapshot.evidence, { contacts_standard: enabled, crm_import: false });
 }

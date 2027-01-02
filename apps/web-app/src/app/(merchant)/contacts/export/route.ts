@@ -4,7 +4,7 @@ import { listContacts } from "@/lib/contacts-repository";
 import { isContactsPilot } from "@/lib/contacts-pilot-server";
 
 export async function GET(request: Request) {
-  if (isContactsPilot()) return new Response("Indisponible", { status: 404, headers: { "Cache-Control": "no-store" } });
+  if (isContactsPilot() || process.env.OKADO_CRM_UI_ENABLED === "rollout") return new Response("Indisponible", { status: 404, headers: { "Cache-Control": "no-store" } });
   let query;
   try { const params=new URL(request.url).searchParams;if(params.has("q")) throw new Error("Invalid query");query = parseContactsQuery(params); }
   catch { return new Response("Paramètres invalides", { status: 400 }); }
