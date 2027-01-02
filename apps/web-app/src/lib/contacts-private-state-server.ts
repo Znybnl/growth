@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import type { HistoryResult } from "@/lib/contacts-history-server";
+import type { HistoryQuery, HistoryResult } from "@/lib/contacts-history-server";
 import { cookies } from "next/headers";
 import { getAuthenticatedSession, type AuthenticatedMerchantRequest } from "@/lib/auth";
 import { openContactsPrivateState, sealContactsPrivateState } from "@/lib/contacts-private-state-1091.mjs";
@@ -53,6 +53,23 @@ export async function readContactsSearch(session?: AuthenticatedMerchantRequest[
   if (!state) return null;
   return openContactsPrivateState({...state,purpose:'search',token});
 }
+export async function makeContactsExportSelection(query: HistoryQuery, session: AuthenticatedMerchantRequest["session"]) {
+  const state = await searchContext(session);
+  if (!state) return null;
+  const value = [query.source ?? "all", query.marketing ?? "all", query.sort ?? "recent", query.q].join("\n");
+  return sealContactsPrivateState({ ...state, purpose: "export", value });
+}
+
+export async function readContactsExportSelection(token: string) {
+  const state = await searchContext();
+  if (!state) return null;
+  const value = openContactsPrivateState({ ...state, purpose: "export", token });
+  if (value === null) return null;
+  const [source, marketing, sort, q, extra] = value.split("\n");
+  if (extra !== undefined || q === undefined) return null;
+  return new URLSearchParams({ source, marketing, sort, q });
+}
+
 export async function writeContactsSearch(value:string, session?: AuthenticatedMerchantRequest["session"]) {
   const state=await searchContext(session);
   if (!state) throw new Error('Contacts indisponibles');

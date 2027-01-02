@@ -21,6 +21,7 @@ test('la fiche ne propose la caisse Fidélité que si ses contrôles existants l
     '@/lib/contacts-loyalty-history':{mergeContactsLoyaltyHistory:(base)=>({...base,historyTotal:42})},
     '@/components/merchant/contacts-unified-detail':{ContactsUnifiedDetail:()=>null},
     '@/components/merchant/contact-editor':{ContactEditor:()=>null},
+    '@/components/merchant/contacts-display':{ContactMarketingBadge:()=>null},
     '@/lib/contacts-manual-reader-b2':{readManualEditor:async()=>null},
     '@/lib/contacts-loyalty-card-server-b2':{readAuthorizedLoyaltyCard:async()=>null},
     '@/lib/contacts-history-filters':{readHistoryFilter:()=> 'all'},

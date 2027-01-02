@@ -9,6 +9,7 @@ import { makeContactsDetailVersion, readContactsAnchor } from "@/lib/contacts-pr
 import { parseContactsQuery } from "@/lib/contacts-query.mjs";
 import { readContactsLoyaltySummary } from "@/lib/contacts-loyalty-summary-server";
 import { mergeContactsLoyaltyHistory } from "@/lib/contacts-loyalty-history";
+import { ContactMarketingBadge } from "@/components/merchant/contacts-display";
 import { ContactEditor } from "@/components/merchant/contact-editor";
 import { readManualEditor } from "@/lib/contacts-manual-reader-b2";
 import { readHistoryFilter } from "@/lib/contacts-history-filters";
@@ -103,6 +104,5 @@ async function renderContactDetail({ params, searchParams }: DetailProps) {
   const row = data?.rows[0];
   if (!row) notFound();
   const sources: Record<string, string> = { game: "Jeu", loyalty: "Non renseignée", import: "Import", manual: "Ajout manuel", unknown: "Non renseignée" };
-  const states: Record<string, string> = { unknown: "Non renseigné", not_allowed: "Non autorisé", opposed: "Opposition" };
-  return <div className="space-y-6 ph-no-capture" data-replay-private><Link className="text-sm text-primary hover:underline" href="/contacts">← Retour aux contacts</Link><PageHeader title="Fiche contact" description="Informations disponibles pour ce contact." /><SectionCard><dl className="grid gap-6 sm:grid-cols-2"><div><dt className="text-sm text-ash">Adresse e-mail</dt><dd className="mt-1 break-all font-medium">{row.email || "Non renseignée"}</dd></div><div><dt className="text-sm text-ash">Source</dt><dd className="mt-1">{sources[row.source] ?? "Non renseignée"}</dd></div><div><dt className="text-sm text-ash">État marketing</dt><dd className="mt-1">{states[row.marketing] ?? "Non renseigné"}</dd></div><div><dt className="text-sm text-ash">Date de création</dt><dd className="mt-1">{new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" }).format(new Date(row.createdAt))}</dd></div></dl><p className="mt-6 text-sm text-ash">L’absence de preuve ne signifie pas que le contact a accepté de recevoir des messages marketing.</p></SectionCard></div>;
+  return <div className="space-y-6 ph-no-capture" data-replay-private><Link className="text-sm text-primary hover:underline" href="/contacts">← Retour aux contacts</Link><PageHeader title="Fiche contact" description="Informations disponibles pour ce contact." /><SectionCard><dl className="grid gap-6 sm:grid-cols-2"><div><dt className="text-sm text-ash">Adresse e-mail</dt><dd className="mt-1 break-all font-medium">{row.email || "Non renseignée"}</dd></div><div><dt className="text-sm text-ash">Source</dt><dd className="mt-1">{sources[row.source] ?? "Non renseignée"}</dd></div><div><dt className="text-sm text-ash">E-mails marketing</dt><dd className="mt-1"><ContactMarketingBadge value={row.marketing} /></dd></div><div><dt className="text-sm text-ash">Date de création</dt><dd className="mt-1">{new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" }).format(new Date(row.createdAt))}</dd></div></dl></SectionCard></div>;
 }

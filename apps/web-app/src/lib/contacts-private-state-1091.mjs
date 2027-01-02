@@ -2,7 +2,7 @@ import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:cr
 
 // Server-only primitive; currently not connected to a route or a production
 // secret. Never use a contact id, search term or erasure token as a key.
-const purposes = new Set(['search','anchor']);
+const purposes = new Set(['search','anchor','export']);
 const validContext = c => c && typeof c.userId === 'string' && c.userId.length > 0 && c.userId.length <= 256 &&
   typeof c.workspaceId === 'string' && c.workspaceId.length > 0 && c.workspaceId.length <= 256 &&
   typeof c.locationId === 'string' && c.locationId.length > 0 && c.locationId.length <= 256;

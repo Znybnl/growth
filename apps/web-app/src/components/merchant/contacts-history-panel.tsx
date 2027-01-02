@@ -31,7 +31,7 @@ export function ContactDetailGuard({ children, returnHref }: { children: ReactNo
 
 const date=(value:string|null,withTime=false)=>value?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",...(withTime?{timeStyle:"short" as const}:{}),timeZone:"Europe/Paris"}).format(new Date(value)):"—";
 function eventLabel(event:HistoryDisplayEvent) {
-  if(event.kind==="consent") return "Préférence marketing";
+  if(event.kind==="consent") return "E-mails marketing";
   if(event.kind==="crm") return "Contact CRM";
   if(event.kind==="email") return event.status==="delivered" ? "E-mail de gain distribué" :
     event.status==="failed" ? "Échec de distribution" : "E-mail de gain envoyé";
@@ -47,7 +47,20 @@ function EventName({event}:{event:HistoryDisplayEvent}) {
   return <span className="inline-flex items-center gap-2"><Icon size={16} aria-hidden="true" />{eventLabel(event)}</span>;
 }
 function eventDetails(event:HistoryDisplayEvent) {
-  return <div className="space-y-1">{event.firstName&&<p>Prénom renseigné : {event.firstName}</p>}{event.campaignTitle&&<p>Jeu : {event.campaignTitle}</p>}{event.kind==="consent"&&<p>Choix enregistré : {event.consentAction==="opposed"?"opposition":event.consentAction==="withdrawn"?"retrait":event.consentAction==="refused"?"refus":"accord déclaré"} · source : {event.consentSource || "non renseignée"}</p>}{event.kind==="legacy"&&event.historicalMarketingChoice!==null&&<p>Choix historique : {event.historicalMarketingChoice?"accord déclaré, preuve à vérifier":"non accepté ou non renseigné"}{event.historicalChoiceAt?` · ${date(event.historicalChoiceAt)}`:""}</p>}</div>;
+  const choice = event.kind === "consent"
+    ? event.consentAction === "withdrawn" ? "S’est désinscrit des e-mails marketing"
+      : event.consentAction === "refused" || event.consentAction === "opposed" ? "A refusé les e-mails marketing"
+      : event.consentSource === "loyalty_card_signup" ? "A accepté les e-mails marketing en créant sa carte de fidélité"
+      : "A choisi de recevoir les e-mails marketing"
+    : event.kind === "legacy" && event.historicalMarketingChoice
+      ? event.consentSource === "game" ? "A accepté les e-mails marketing lors de sa participation au jeu"
+        : "Un choix pour les e-mails marketing a été enregistré lors du jeu"
+      : null;
+  return <div className="space-y-1">
+    {event.firstName && <p>Prénom renseigné : {event.firstName}</p>}
+    {event.campaignTitle && <p>Jeu : {event.campaignTitle}</p>}
+    {choice && <p>{choice}{event.kind === "legacy" && event.historicalChoiceAt && ` · ${date(event.historicalChoiceAt)}`}</p>}
+  </div>;
 }
 function result(event:HistoryDisplayEvent) {
   if(!event.prizeLabel) return "—";

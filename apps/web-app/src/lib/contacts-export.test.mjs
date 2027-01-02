@@ -14,7 +14,9 @@ test("l'export unifié limite les champs et neutralise les valeurs interprétabl
   const csv=serializeUnifiedContactsCsv([{firstName:'=FORMULA()',email:'a@example.test',participations:2,prizeSources:1,sourceTypes:['game'],marketing:'unknown',secret:'must-not-appear'}]);
   assert.ok(csv.includes("'=FORMULA()"));
   assert.ok(!csv.includes('must-not-appear'));
-  assert.throws(()=>serializeUnifiedContactsCsv(Array(CONTACTS_EXPORT_MAX_ROWS+1).fill({})),RangeError);
+  assert.match(csv, /"Nom";"Adresse e-mail";"Téléphone"/);
+  assert.match(csv, /"Sans accord"/);
+  assert.equal(serializeUnifiedContactsCsv(Array(1101).fill({})).split("\r\n").length,1103);
 });
 
 test("CSV neutralizes formulas even with leading whitespace or control characters", () => {

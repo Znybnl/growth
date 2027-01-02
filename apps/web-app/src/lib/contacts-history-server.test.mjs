@@ -47,9 +47,13 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
   state.projectedReady=true;{const result=await read(q);assert.equal(result.partial,false);assert.ok(!('ready' in result));assert.equal(state.calls.at(-1).name,'contacts_projection_b1_list_1091');}
   assert.ok(await read({...q,anchor:'legacy:a1',event:'game'}));assert.equal(state.calls.at(-1).name,'contacts_history_detail_b2');
   assert.equal(state.calls.at(-1).args.p_event,'game');
-  assert.ok(await read({...q,perPage:1001},{forExport:true}));assert.equal(state.calls.at(-1).name,'contacts_projection_b1_list_1091');
+  assert.equal(await read({...q,perPage:0},{forExport:true}),null);
+  env.OKADO_CRM_UI_ENABLED='rollout';
+  assert.ok(await read({...q,perPage:0},{forExport:true}));
+  assert.equal(state.calls.at(-1).name,'contacts_rollout_history_1182');
+  assert.equal(state.calls.at(-1).args.p_args.p_limit,0);
+  env.OKADO_CRM_UI_ENABLED='true';
   state.projectedReady=false;
-  assert.ok(await read({...q,perPage:1001},{forExport:true}));assert.equal(state.calls.at(-1).name,'contacts_history_list_1091');
   env.OKADO_CONTACTS_PROJECTED_READ_ENABLED='false';state.projectedReady=false;
   state.linked=null; assert.ok(await read(q)); assert.equal(state.calls.at(-1).args.p_crm_verified,false);
   state.authEmail='different@example.test'; assert.equal(await read(q),null);
@@ -57,9 +61,11 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
   state.failCrm=true; {const result=await read(q);assert.equal(result.partial,true);assert.equal(result.crmAvailable,false);} assert.equal(state.calls.at(-1).args.p_crm_verified,false); state.failCrm=false;
   state.historicalIncomplete=true; {const result=await read(q);assert.equal(result.partial,true);assert.equal(result.crmAvailable,true);}
   state.historicalIncomplete=undefined; assert.equal(await read(q),null); state.historicalIncomplete=false;
-  state.role='manager'; assert.equal(await read({...q,perPage:1001},{forExport:true}),null);
-  state.role='owner'; state.billing=false; assert.equal(await read({...q,perPage:1001},{forExport:true}),null);
-  state.billing=true; assert.ok(await read({...q,perPage:1001},{forExport:true}));
+  env.OKADO_CRM_UI_ENABLED='rollout';
+  state.role='manager'; assert.equal(await read({...q,perPage:0},{forExport:true}),null);
+  state.role='owner'; state.billing=false; assert.equal(await read({...q,perPage:0},{forExport:true}),null);
+  state.billing=true; assert.ok(await read({...q,perPage:0},{forExport:true}));
+  env.OKADO_CRM_UI_ENABLED='true';
   env.OKADO_LOYALTY_ENABLED='true'; assert.equal((await read(q)).partial,true); env.OKADO_LOYALTY_ENABLED='false';
   state.loyaltyIncomplete=undefined;assert.equal((await read(q)).partial,true);state.loyaltyIncomplete=true;{const result=await read(q);assert.equal(result.partial,true);assert.ok(!('loyaltyIncomplete' in result));}state.loyaltyIncomplete=false;
   assert.equal(await read({...q,source:'loyalty'}),null);
@@ -83,7 +89,7 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
   assert.equal(state.calls.at(-1).args.p_scope,'scope-demo');
   assert.equal(state.calls.at(-1).args.p_operation,'list');
   assert.equal('p_proof' in state.calls.at(-1).args,false);
-  await assert.rejects(()=>read(q,{forExport:true}),/Export Contacts indisponible/);
+  assert.equal(await read({...q,perPage:0},{forExport:true}),null);
   assert.equal(state.calls.length,before+1);
   const staleFilter=await read({...q,source:'loyalty'});
   assert.equal(staleFilter.total,0);

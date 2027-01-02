@@ -41,14 +41,14 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   await page.waitForLoadState("domcontentloaded");
   await expect.poll(()=>new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
   await expect.poll(()=>page.locator("#merchant-navigation").evaluate(node=>(node as HTMLElement).inert)).toBe(true);
-  await expect(page.getByRole("link",{name:"Exporter",exact:true}).locator("svg")).toBeVisible();
+  await expect(page.getByRole("link",{name:"Exporter en CSV",exact:true}).locator("svg")).toBeVisible();
   await expect(page.getByRole("button",{name:"Ajouter un contact",exact:true})).toBeEnabled();
   await expect(page.getByRole("button",{name:"Ajouter un contact",exact:true}).locator("svg")).toBeVisible();
   const camille=page.getByRole("row",{name:/Camille Martin/});
   await expect(camille.getByRole("progressbar",{name:"Progression des tampons"})).toHaveAttribute("value","7");
   await expect(camille.getByRole("progressbar",{name:"Progression des tampons"})).toHaveAttribute("max","10");
   await expect(camille.getByText("Tampon ajouté",{exact:true})).toBeVisible();
-  await expect(camille.getByText("Non renseignée",{exact:true})).toBeVisible();
+  await expect(camille.getByText("Sans accord",{exact:true})).toBeVisible();
   await expect(camille.locator('[data-contact-source="game"]')).toHaveCSS("background-color","rgb(237, 244, 255)");
   await expect(camille.locator('[data-contact-source="manual"]')).toHaveCSS("background-color","rgb(241, 240, 244)");
   await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
@@ -115,7 +115,7 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   await expect(page.getByRole("table").getByText(email)).toBeVisible();
   await expect(page.locator('[data-contacts-reader="projection"]')).toBeVisible();
   const download=page.waitForEvent("download");
-  await page.getByRole("link",{name:"Exporter",exact:true}).click();
+  await page.getByRole("link",{name:"Exporter en CSV",exact:true}).click();
   const file=await download;
   expect(file.suggestedFilename()).toBe("contacts-fictifs.csv");
   expect(await readFile((await file.path())!,"utf8")).toContain(email);
@@ -204,7 +204,7 @@ test("@visual-1280 contacts SQL fictifs : recherche, fiche, ajout persistant et 
   await page.getByText("Actions de recette",{exact:true}).click();
   await page.getByRole("button",{name:/Simuler une couverture historique manquante/}).click();
   await expect(page.getByText("Les résultats affichés sont partiels.",{exact:false})).toBeVisible();
-  await expect(page.getByRole("link",{name:"Exporter",exact:true})).toHaveCount(0);
+  await expect(page.getByRole("link",{name:"Exporter en CSV",exact:true})).toHaveCount(0);
   await page.getByLabel("Recherche").fill("louise.robert@example.test");
   await page.getByLabel("Source",{exact:true}).selectOption("loyalty");
   await page.getByRole("button",{name:"Filtrer"}).click();
@@ -264,7 +264,7 @@ test("Contacts historiques sur PostgreSQL natif",async({page,context,baseURL})=>
   await rejectAnalyticsForVisualTests(context,baseURL!);
   await page.goto("/dev/contacts-sql-1091?live=1");
   await expect(page.getByRole("row",{name:/Camille Martin/})).toBeVisible();
-  await expect(page.getByRole("link",{name:"Exporter",exact:true})).toHaveCount(0);
+  await expect(page.getByRole("link",{name:"Exporter en CSV",exact:true})).toHaveCount(0);
   const search=page.getByLabel("Recherche");
   await search.fill("Jean-Pierre");
   const jean=page.getByRole("link",{name:"Jean",exact:true});

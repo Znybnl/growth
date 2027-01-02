@@ -1,3 +1,5 @@
+import { contactMarketingLabels, contactMarketingStatus } from "@/lib/contacts-marketing.mjs";
+
 export const contactSources: Record<string, string> = {
   game: "Jeu",
   manual: "Ajout manuel",
@@ -12,11 +14,18 @@ const sourceColors: Record<string, string> = {
   loyalty: "bg-purple-haze text-primary",
 };
 
-export const contactPreferences: Record<string, string> = {
-  unknown: "Non renseignée",
-  not_allowed: "Refus ou retrait sur une source",
-  opposed: "Opposition sur une source",
+const marketingColors = {
+  allowed: "bg-emerald-50 text-emerald-900",
+  not_allowed: "bg-red-50 text-red-900",
+  unknown: "bg-neutral-100 text-neutral-700",
 };
+
+export function ContactMarketingBadge({ value }: { value: string }) {
+  const status = contactMarketingStatus(value);
+  return <span className={`inline-flex whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium leading-tight ${marketingColors[status]}`}>
+    {contactMarketingLabels[status]}
+  </span>;
+}
 
 export function ContactSourceTags({ sources }: { sources: string[] }) {
   if (!sources.length) return <span className="text-ash">Non renseignée</span>;

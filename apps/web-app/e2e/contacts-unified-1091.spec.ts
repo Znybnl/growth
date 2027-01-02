@@ -110,3 +110,36 @@ test("@visual-1280 contacts : noms et adresses longues restent lisibles",async({
   expect(fits).toBe(true);
   await page.screenshot({path:info.outputPath("contacts-noms-longs-mobile.png"),fullPage:true});
 });
+
+test("@visual-1280 Contacts : e-mails marketing et chronologie sur ordinateur et mobile", async ({page,context,baseURL},info) => {
+  await rejectAnalyticsForVisualTests(context,baseURL!);
+  await page.route(/https:\/\//,route=>route.abort());
+  await page.goto("/dev/contacts-unified-1091?consents=true");
+  await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
+  const table=page.getByRole("table");
+  await expect(table.getByText("Acceptés",{exact:true})).toBeVisible();
+  await expect(table.getByText("Refusés",{exact:true})).toBeVisible();
+  await expect(table.getByText("Sans accord",{exact:true})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Exporter en CSV",exact:true})).toBeVisible();
+  await captureVisualAt1280(page,info,"contacts-e-mails-marketing");
+  await page.setViewportSize({width:390,height:844});
+  await assertNoPageOverflow(page);
+  await page.getByRole("button",{name:"Filtres et tri"}).click();
+  await expect(page.getByRole("radio",{name:"Acceptés"})).toBeVisible();
+  await expect(page.locator("#merchant-navigation")).toBeHidden();
+  const mobile=info.outputPath("contacts-e-mails-marketing-mobile.png");
+  await page.screenshot({path:mobile,fullPage:true});
+  await info.attach("Contacts e-mails marketing mobile",{path:mobile,contentType:"image/png"});
+  await page.goto("/dev/contacts-unified-1091?consents=true&view=detail");
+  await page.addStyleTag({content:"nextjs-portal { display: none !important; }"});
+  await expect(page.getByText("S’est désinscrit des e-mails marketing",{exact:true})).toBeVisible();
+  await expect(page.getByText(/A accepté les e-mails marketing lors de sa participation au jeu/)).toBeVisible();
+  await expect(page.getByText("Refusés",{exact:true})).toBeVisible();
+  await captureVisualAt1280(page,info,"contact-e-mails-marketing-detail");
+  await page.setViewportSize({width:390,height:844});
+  await assertNoPageOverflow(page);
+  await expect(page.locator("#merchant-navigation")).toBeHidden();
+  const detail=info.outputPath("contact-e-mails-marketing-detail-mobile.png");
+  await page.screenshot({path:detail,fullPage:true});
+  await info.attach("Fiche e-mails marketing mobile",{path:detail,contentType:"image/png"});
+});
