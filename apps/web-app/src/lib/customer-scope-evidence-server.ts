@@ -33,10 +33,13 @@ export function scopeMatchesSession(context: MerchantScopeContext, session: Auth
   return context.workspaceId === session.workspace?.id && context.userId === session.user.id && context.locationId === session.activeLocationId;
 }
 
-export async function hasExplicitMerchantIdentity(user: AuthenticatedMerchantRequest["user"], merchantUserId: string) {
-  const linkedId = user.app_metadata?.merchant_user_id ??
+export async function readExplicitMerchantUserId(user: AuthenticatedMerchantRequest["user"]): Promise<unknown> {
+  return user.app_metadata?.merchant_user_id ??
     (process.env.OKADO_TEAMS_ENABLED === "true" ? await getVerifiedTeamMerchantUserId(user) : null);
-  return linkedId === merchantUserId;
+}
+
+export async function hasExplicitMerchantIdentity(user: AuthenticatedMerchantRequest["user"], merchantUserId: string) {
+  return (await readExplicitMerchantUserId(user)) === merchantUserId;
 }
 
 // Fresh authoritative rows, reused only inside the current render or request.

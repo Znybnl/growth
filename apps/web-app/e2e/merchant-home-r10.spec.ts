@@ -608,3 +608,44 @@ test("R10 mesure le chemin du worker synthétique jusqu’au graphique", async (
   await writeFile(path, JSON.stringify(report, null, 2));
   await info.attach("r10-worker-to-dom", { path, contentType: "application/json" });
 });
+
+for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+  const desktop = viewport.width === 1280;
+  test(desktop ? "@visual-1280 accueil Contacts standard, périmètre et couverture" : "accueil Contacts standard sur mobile", async ({ page, context, baseURL }, info) => {
+    await rejectAnalyticsForVisualTests(context, baseURL!);
+    await page.setViewportSize(viewport);
+    await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-standard-games");
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+    const kpis = page.getByTestId("dashboard-kpis");
+    await expect(kpis.getByRole("link", { name: /0 Contacts Jeux/ })).toHaveAttribute("href", "/contacts");
+    await expect(page.getByRole("link", { name: "Consulter les contacts" })).toHaveAttribute("href", "/contacts");
+    await expect(kpis.getByRole("link", { name: /3 Jeux actifs/ })).toBeVisible();
+    await expect(kpis.getByRole("link", { name: /Cartes de fidélité actives/ })).toHaveCount(0);
+
+    const activity = page.getByRole("region", { name: "Activité récente" });
+    await activity.getByRole("button", { name: "Contacts", exact: true }).click();
+    await expect(activity.getByText("Données partielles.", { exact: false })).toBeVisible();
+    await expect(activity.getByText(/Premières collectes des contacts visibles/)).toBeVisible();
+    if (desktop) await captureVisualAt1280(page, info, "r10-contacts-standard-jeux");
+    else await page.screenshot({ path: info.outputPath("r10-contacts-standard-mobile.png"), animations: "disabled" });
+
+    await activity.getByText("Consulter les valeurs par jour").click();
+    const table = activity.getByRole("table");
+    await expect(table.getByRole("columnheader", { name: "Jeux", exact: true })).toBeVisible();
+    await expect(table.getByRole("cell", { name: "Indisponible", exact: true })).toHaveCount(2);
+    await expect(table.getByRole("cell", { name: "0", exact: true })).toHaveCount(5);
+    await activity.getByLabel("Période d’analyse").selectOption("30");
+    await expect(table.getByRole("cell", { name: "Indisponible", exact: true })).toHaveCount(25);
+    await expect(table.getByRole("cell", { name: "0", exact: true })).toHaveCount(5);
+    await expect(kpis.getByRole("link", { name: /0 Contacts Jeux/ })).toBeVisible();
+    await assertNoPageOverflow(page);
+
+    await page.goto("/dev/dashboard-activation-proof?scenario=regular&home=contacts-standard-games-and-manual");
+    await expect(kpis.getByRole("link", { name: /326 Contacts Jeux et ajouts manuels/ })).toBeVisible();
+    await activity.getByRole("button", { name: "Contacts", exact: true }).click();
+    await activity.getByText("Consulter les valeurs par jour").click();
+    await expect(table.getByRole("columnheader", { name: "Jeux et ajouts manuels", exact: true })).toBeVisible();
+    await expect(table.getByRole("cell", { name: "4", exact: true })).toBeVisible();
+    await assertNoPageOverflow(page);
+  });
+}

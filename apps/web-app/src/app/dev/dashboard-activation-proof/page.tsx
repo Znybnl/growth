@@ -242,19 +242,24 @@ export default async function DashboardActivationProofPage({ searchParams }: {
       : { kind: "current", total, totalScope: "all", stockVersion, seriesConfirmed: true };
   }
   const contactsStockOnly = profile === "contacts-stock-certified";
-  const showContacts = profile === "all" || profile === "partial" || profile === "contacts" || contactsUnavailable || contactsAbsent || contactsEmpty || contactsStockOnly || contactsUpdating || contactsLive || contactsReplay !== null;
+  const standardScope = profile === "contacts-standard-games" ? "game" : profile === "contacts-standard-games-and-manual" ? "standard" : null;
+  const showContacts = profile === "all" || profile === "partial" || profile === "contacts" || contactsUnavailable || contactsAbsent || contactsEmpty || contactsStockOnly || contactsUpdating || contactsLive || contactsReplay !== null || standardScope !== null;
   const showLoyalty = profile === "all" || profile === "partial" || profile === "loyalty" || profile === "no-program" || profile === "games-unavailable" || contactsUnavailable || contactsUpdating || workerLive;
   const dayPoints = getActivityPoints(true, true);
   const contactIndicators = Promise.resolve<ContactsHomeIndicators | null>(contactsReplay ?? (contactsUnavailable || contactsAbsent ? {
     state: contactsAbsent ? "absent" : "unavailable", total: null, sources: { game: "unavailable", manual: "unavailable", loyalty: "unavailable" },
     verifiedAt: null, timeZone: null, days: [],
   } : showContacts ? {
-    state: profile === "partial" || contactsStockOnly || contactsUpdating ? "partial" : "complete",
-    total: profile === "partial" || contactsUpdating ? null : contactsEmpty ? 0 : 326,
+    state: profile === "partial" || contactsStockOnly || contactsUpdating || standardScope ? "partial" : "complete",
+    total: profile === "partial" || contactsUpdating ? null : contactsEmpty || standardScope === "game" ? 0 : 326,
+    ...(standardScope && { totalScope: standardScope, seriesScope: standardScope }),
     ...(contactsUpdating && { totalStatus: "updating" as const }),
     sources: { game: "complete", manual: profile === "partial" ? "partial" : "complete", loyalty: "absent" },
     verifiedAt: "2026-11-30T00:00:00.000Z", timeZone: "Europe/Paris",
-    days: dayPoints.map((point, index) => ({ date: point.label, count: contactsStockOnly || ((profile === "partial" || contactsUpdating) && index % 4 === 2) ? null : contactsEmpty ? 0 : index % 5 })),
+    days: dayPoints.map((point, index) => ({ date: point.label,
+      count: contactsStockOnly || (standardScope && index < 25) || ((profile === "partial" || contactsUpdating) && index % 4 === 2)
+        ? null : contactsEmpty || standardScope === "game" ? 0 : index % 5,
+    })),
   } : null));
   const loyalty = Promise.resolve<LoyaltyHomeIndicators | null>(!showLoyalty ? null : profile === "no-program" || worker?.sources.loyalty === "absent" ?
     { state: "no_program" } : { state: "ready", cards: 84, stamps: 312, rewards: 28, shared: false,
