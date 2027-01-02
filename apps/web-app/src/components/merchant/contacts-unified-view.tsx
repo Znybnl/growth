@@ -6,7 +6,8 @@ import { LoadingSkeleton, PageHeader, SectionCard } from "@/components/ui/worksp
 import type { HistoryQuery, HistoryResult, HistoryRow } from "@/lib/contacts-history-server";
 import { ContactsRowLink, ContactsScrollMemory } from "./contacts-scroll-memory";
 import { ContactsSecondaryFilters } from "./contacts-secondary-filters";
-import { ContactSourceTags, contactPreferences, contactSources } from "./contacts-display";
+import { ContactMarketingBadge, ContactSourceTags, contactSources } from "./contacts-display";
+import { contactMarketingLabels, contactMarketingStatus } from "@/lib/contacts-marketing.mjs";
 
 type ListControls = {
   draft: HistoryQuery;
@@ -25,7 +26,7 @@ const contactLinkStyle = "block wrap-anywhere font-semibold text-foreground focu
 const activityLabels = {
   participation: "Participation au jeu",
   manual: "Ajout manuel",
-  consent: "Préférence e-mail enregistrée",
+  consent: "Choix e-mails marketing",
   loyalty_card: "Carte créée",
   loyalty_stamp: "Tampon ajouté",
   loyalty_reward: "Récompense obtenue",
@@ -81,10 +82,10 @@ function LastActivity({ row, mobile = false }: { row: HistoryRow; mobile?: boole
   </>;
 }
 
-export function ContactsUnifiedView({ data, query, canManage, canExport, canLegacyExport, basePath = "/contacts", detailHref, filterAction, addPath, exportPath, privateSearch = false, canCrmExport = true, editorAction, synthetic = false, controls }: {
+export function ContactsUnifiedView({ data, query, canManage, canExport, canLegacyExport, basePath = "/contacts", detailHref, filterAction, addPath, exportPath, exportSelection, privateSearch = false, canCrmExport = true, editorAction, synthetic = false, controls }: {
   data: HistoryResult; query: HistoryQuery; canManage: boolean; canExport: boolean; canLegacyExport: boolean;
   basePath?: string; detailHref?: (row: HistoryRow) => string; filterAction?: string; addPath?: string; exportPath?: string;
-  privateSearch?: boolean; canCrmExport?: boolean; editorAction?: string; synthetic?: boolean; controls?: ListControls;
+  exportSelection?: string | null; privateSearch?: boolean; canCrmExport?: boolean; editorAction?: string; synthetic?: boolean; controls?: ListControls;
 }) {
   const pages = Math.max(1, Math.ceil(data.total / query.perPage));
   const source = query.source ?? "all", marketing = query.marketing ?? "all", sort = query.sort ?? "recent";
@@ -108,7 +109,12 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
   return <div className="@container space-y-4 ph-no-capture" data-replay-private>
     <ContactsScrollMemory />
     <PageHeader title="Contacts" description={hideResults ? <span aria-hidden="true">&nbsp;</span> : data.independentOnly ? visibleCounts : `${visibleCounts} · ${data.participations} participation${data.participations > 1 ? "s liées" : " liée"}${data.partial ? " · données partielles" : ""}`} descriptionOnMobile className="!px-0 [&_h1]:mt-0" actions={<>
-      {canExport && !hideResults && !data.partial && <Button asChild><Link href={`${exportPath ?? "/contacts/export-unified"}?${filteredAll}`}><Download aria-hidden="true" />Exporter</Link></Button>}
+      {canExport && !hideResults && (exportSelection
+        ? <form action="/contacts/export-unified" method="post">
+          <input type="hidden" name="selection" value={exportSelection} />
+          <Button type="submit"><Download aria-hidden="true" />Exporter en CSV</Button>
+        </form>
+        : exportPath && !data.partial && <Button asChild><Link href={`${exportPath}?${filteredAll}`}><Download aria-hidden="true" />Exporter en CSV</Link></Button>)}
       {canManage && (editorAction
         ? <ContactEditor action={editorAction} basePath={basePath} synthetic={synthetic} returnParams={returnParams} />
         : <Button asChild variant="primary"><Link href={addPath ?? "/contacts/new"}><UserRoundPlus aria-hidden="true" />Ajouter un contact</Link></Button>)}
@@ -140,12 +146,7 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
             {Object.entries(contactSources).filter(([id]) => id !== "unknown" && (!data.standardOnly || id === "game" || id === "manual" || id === source) && (!data.independentOnly || id === "manual" || id === "loyalty" || id === source)).map(([id,label]) =>
               <option key={id} value={id} disabled={sourceUnavailable(id)}>{label}{sourceUnavailable(id) ? " (indisponible)" : ""}</option>)}
           </select>
-          <select aria-label="Préférences" name="marketing" className={fieldStyle}
-            {...(controls ? { value: current.marketing ?? "all", onChange: event => controls.change("marketing", event.target.value) } : { defaultValue: marketing })}>
-            <option value="all">Préférences e-mail</option>
-            {Object.entries(contactPreferences).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-          </select>
-          <select aria-label="Trier par" name="sort" className={`${fieldStyle} col-span-full @min-[680px]:col-span-1`}
+          <select aria-label="Trier par" name="sort" className={`${fieldStyle}`}
             {...(controls ? { value: current.sort ?? "recent", onChange: event => controls.change("sort", event.target.value) } : { defaultValue: sort })}>
             <option value="recent">Activité récente</option>
             <option value="name">Nom de A à Z</option>
@@ -155,6 +156,23 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
               <option value="gains" disabled={data.independentOnly}>Gains</option>
             </>}
           </select>
+          <fieldset className="col-span-full min-w-0">
+            <legend className="px-0.5 text-xs font-medium text-ash">E-mails marketing</legend>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {[["all", "Tous"], ...Object.entries(contactMarketingLabels)].map(([id, label]) => {
+                const selected = (current.marketing === "all" || !current.marketing
+                  ? "all" : contactMarketingStatus(current.marketing)) === id;
+                return <label key={id} className="cursor-pointer">
+                  <input type="radio" name="marketing" value={id} aria-label={label} className="peer sr-only"
+                    {...(controls ? { checked: selected, onChange: () => controls.change("marketing", id) } : { defaultChecked: selected })} />
+                  <span className="inline-flex min-h-9 items-center rounded-md border border-fog px-1.5 text-xs font-medium
+                    peer-checked:border-primary peer-checked:bg-purple-haze peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
+                    {id === "all" ? <span className="px-2">Tous</span> : <ContactMarketingBadge value={id} />}
+                  </span>
+                </label>;
+              })}
+            </div>
+          </fieldset>
         </ContactsSecondaryFilters>
       </form>
       {controls && (current.q || activeFilters || controls.error || controls.notice) && <div className="px-3 pb-3 @min-[840px]:px-4">
@@ -180,7 +198,7 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
             <LoyaltyProgress row={row} available={data.loyaltyAvailable} />
             {!data.independentOnly && <div className="text-right"><GameCounts row={row} /></div>}
             <p className="col-span-full text-xs text-ash"><LastActivity row={row} mobile /></p>
-            <p className="col-span-full text-xs text-ash">Préférence e-mail · {contactPreferences[row.marketing]}</p>
+            <p className="col-span-full flex items-center gap-2 text-xs text-ash">E-mails marketing <ContactMarketingBadge value={row.marketing} /></p>
           </li>)}
         </ul>
         <table className="hidden w-full table-fixed border-collapse text-left text-[13px] @min-[700px]:table">
@@ -195,7 +213,7 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
               <th scope="col" className="px-2 py-3">Fidélité</th>
               <th scope="col" className="px-2 py-3">Jeux</th>
               <th scope="col" className="px-2 py-3">Dernière activité</th>
-              <th scope="col" className="px-2 py-3">Préférence e-mail</th>
+              <th scope="col" className="px-2 py-3">E-mails marketing</th>
               <th scope="col" aria-label="Ouvrir" className="w-8" />
             </tr>
           </thead>
@@ -206,7 +224,7 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
               <td className="px-2 py-3"><LoyaltyProgress row={row} available={data.loyaltyAvailable} /></td>
               <td className="px-2 py-3">{data.independentOnly ? "Indisponible" : <GameCounts row={row} />}</td>
               <td className="px-2 py-3"><LastActivity row={row} /></td>
-              <td className="px-2 py-3 text-xs text-ash">{contactPreferences[row.marketing]}</td>
+              <td className="px-2 py-3 text-xs text-ash"><ContactMarketingBadge value={row.marketing} /></td>
               <td className="pr-3 text-ash"><ChevronRight size={16} aria-hidden="true" /></td>
             </tr>)}
           </tbody>

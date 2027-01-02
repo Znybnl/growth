@@ -8,6 +8,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {parseContactsQuery} from './contacts-query.mjs';
 import * as primitive from './contacts-private-state-1091.mjs';
+import * as marketing from './contacts-marketing.mjs';
 const require=createRequire(import.meta.url);
 function load(path,deps,env) {
   const mod={exports:{}};
@@ -56,7 +57,13 @@ test('search POST and opaque anchors keep contact data out of navigation URLs',a
   assert.equal(await server.readContactsSearch(),'fictif');
   const [id]=await server.makeContactsAnchors(['legacy:synthetic-lead']);
   assert.ok(!id.includes('synthetic-lead')); assert.equal(await server.readContactsAnchor(id),'legacy:synthetic-lead');
+  const selection=await server.makeContactsExportSelection({q:'export@example.test',source:'game',marketing:'allowed'},await auth.getAuthenticatedSession());
+  assert.doesNotMatch(selection,/export@example/);
+  assert.equal((await server.readContactsExportSelection(selection)).get('q'),'export@example.test');
+  assert.equal((await server.readContactsExportSelection(selection)).get('marketing'),'allowed');
+  assert.equal(await server.readContactsAnchor('p1_'+selection),null);
   role='manager'; assert.equal(await server.readContactsSearch(),null);
+  assert.equal(await server.readContactsExportSelection(selection),null);
   role='owner'; assert.equal(await server.readContactsSearch(),'fictif');
   env.OKADO_CRM_UI_ENABLED='pilot';
   env.OKADO_CONTACTS_PROJECTED_READ_ENABLED='true';
@@ -87,14 +94,17 @@ test('rendered Contacts links and form action do not contain the search or a sou
   const deps={'next/link':{__esModule:true,default:({href,children,...props})=>React.createElement('a',{href,...props},children)},
     '@/components/ui/button':{Button:box},
     './contact-editor':{ContactEditor:()=>null},
-    './contacts-display':load('../components/merchant/contacts-display.tsx',{},{}),
+    '@/lib/contacts-marketing.mjs':marketing,
+    './contacts-display':load('../components/merchant/contacts-display.tsx',{'@/lib/contacts-marketing.mjs':marketing},{}),
     './contacts-secondary-filters':{ContactsSecondaryFilters:box},
     './contacts-scroll-memory':{ContactsScrollMemory:()=>null,
       ContactsRowLink:({href,children})=>React.createElement('a',{href},children)},
-    '@/components/ui/workspace':{PageHeader:box,SectionCard:box}};
+    '@/components/ui/workspace':{PageHeader:({actions})=>React.createElement('header',null,actions),SectionCard:box}};
   vm.runInNewContext(source,{module:mod,exports:mod.exports,URLSearchParams,Intl,Date,require:name=>deps[name]??require(name)});
   const data={partial:false,total:1,uniqueAddresses:1,participations:1,rows:[{id:'p1_opaque',email:'person@example.test',firstName:'Person',participations:1,prizeSources:0,firstParticipationAt:null,lastParticipationAt:null,lastSourceAt:'2026-01-01',sourceTypes:['game'],marketing:'unknown'}]};
-  const html=renderToStaticMarkup(React.createElement(mod.exports.ContactsUnifiedView,{data,query:{q:'person@example.test',page:1,perPage:25,source:'game',marketing:'all',sort:'recent'},canManage:true,canExport:true,canLegacyExport:true}));
+  const html=renderToStaticMarkup(React.createElement(mod.exports.ContactsUnifiedView,{data,query:{q:'person@example.test',page:1,perPage:25,source:'game',marketing:'all',sort:'recent'},canManage:true,canExport:true,exportSelection:'opaque-test-selection',canLegacyExport:true}));
+  assert.match(html,/action="\/contacts\/export-unified" method="post"/);
+  assert.match(html,/value="opaque-test-selection"/);
   for (const match of html.matchAll(/(?:href|action)="([^"]*)"/g)) {
     assert.ok(!match[1].includes('person')); assert.ok(!match[1].includes('legacy:'));
   }

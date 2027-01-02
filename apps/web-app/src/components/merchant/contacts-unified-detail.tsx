@@ -7,7 +7,8 @@ import { PageHeader,SectionCard } from "@/components/ui/workspace";
 import type { HistoryResult } from "@/lib/contacts-history-server";
 import type { ContactsLoyaltySummary } from "@/lib/contacts-loyalty-summary-server";
 import { contactsHistoryPresentation, historyFilters,type HistoryFilter } from "@/lib/contacts-history-filters";
-import { ContactSourceTags, contactPreferences } from "./contacts-display";
+import { ContactMarketingBadge, ContactSourceTags } from "./contacts-display";
+import { contactMarketingOrigin } from "@/lib/contacts-marketing.mjs";
 
 const date=(value:string|null,withTime=false)=>value?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",...(withTime?{timeStyle:"short" as const}:{}),timeZone:"Europe/Paris"}).format(new Date(value)):"—";
 export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contacts",canUseCheckout=false,loyalty=null,returnParams="",returnRow,editor,saved=false,event="all",historyVersion}:{data:HistoryResult;id:string;page:number;perPage?:number;basePath?:string;canUseCheckout?:boolean;loyalty?:ContactsLoyaltySummary|null;returnParams?:string;returnRow?:string;editor?:ReactNode;saved?:boolean;event?:HistoryFilter;historyVersion?:string}) {
@@ -37,8 +38,15 @@ export function ContactsUnifiedDetail({data,id,page,perPage=25,basePath="/contac
       <SectionCard>
         <h2 className="okado-section-title">Informations du contact</h2>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div><dt className="text-sm text-ash">{row.crmCreatedAt?"Création du contact CRM":"Première activité connue"}</dt><dd className="font-medium">{date(row.crmCreatedAt ?? row.firstSourceAt)}</dd></div>
-          <div><dt className="text-sm text-ash">Préférence e-mail</dt><dd>{contactPreferences[row.marketing]}</dd></div>
+          <div><dt className="text-sm text-ash">{row.crmCreatedAt?"Création du contact":"Première activité connue"}</dt><dd className="font-medium">{date(row.crmCreatedAt ?? row.firstSourceAt)}</dd></div>
+          <div><dt className="text-sm text-ash">E-mails marketing</dt><dd className="mt-1 space-y-1">
+            <ContactMarketingBadge value={row.marketing} />
+            {(row.marketingAt || row.marketingSource) && <p className="text-xs text-ash">
+              {row.marketingAt && <time dateTime={row.marketingAt}>{date(row.marketingAt)}</time>}
+              {row.marketingAt && row.marketingSource && " · "}
+              {contactMarketingOrigin(row.marketingSource)}
+            </p>}
+          </dd></div>
           {!data.independentOnly && <>
             <div><dt className="text-sm text-ash">Participations aux jeux</dt><dd>{row.participations}</dd></div>
             <div><dt className="text-sm text-ash">Gains</dt><dd>{row.prizeSources}</dd></div>

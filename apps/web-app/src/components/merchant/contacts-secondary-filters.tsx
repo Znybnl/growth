@@ -12,7 +12,7 @@ export function ContactsSecondaryFilters({children,active}:{children:ReactNode;a
       onClick={()=>setExpanded(value=>!value)}>
       Filtres et tri{active ? " · actifs" : ""}<ChevronDown size={16} aria-hidden="true" />
     </Button>
-    <fieldset id={id} className={`${expanded?"grid":"hidden"} col-span-full min-w-0 grid-cols-2 gap-2 @min-[680px]:grid @min-[680px]:grid-cols-3 @min-[840px]:col-span-1`}>
+    <fieldset id={id} className={`${expanded?"grid":"hidden"} col-span-full min-w-0 grid-cols-2 gap-2 @min-[680px]:grid @min-[840px]:col-span-1`}>
       <legend className="sr-only">Filtres et tri</legend>
       {children}
     </fieldset>

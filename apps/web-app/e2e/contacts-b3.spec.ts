@@ -159,7 +159,7 @@ test("@visual-1280 Contacts : retour depuis Résultats avec les choix et la posi
     await expect(page.getByText("35 contacts", { exact: false }).first()).toBeVisible();
     await page.getByLabel("Source", { exact: true }).selectOption("game");
     await expect(page).toHaveURL(url => url.searchParams.get("source") === "game");
-    await page.getByLabel("Préférences", { exact: true }).selectOption("unknown");
+    await page.getByRole("group", { name: "E-mails marketing" }).getByText("Sans accord", { exact: true }).click();
     await expect(page).toHaveURL(url => url.searchParams.get("marketing") === "unknown");
     await page.getByLabel("Trier par", { exact: true }).selectOption("name");
     await expect(page).toHaveURL(url => url.searchParams.get("sort") === "name");
@@ -196,7 +196,7 @@ test("@visual-1280 Contacts : retour depuis Résultats avec les choix et la posi
     } finally { release(); }
     await expect(search).toHaveValue("Client fictif");
     await expect(page.getByLabel("Source", { exact: true })).toHaveValue("game");
-    await expect(page.getByLabel("Préférences", { exact: true })).toHaveValue("unknown");
+    await expect(page.getByRole("radio", { name: "Sans accord" })).toBeChecked();
     await expect(page.getByLabel("Trier par", { exact: true })).toHaveValue("name");
     await expect(page).toHaveURL(url => url.searchParams.get("page") === "2");
     await expect.poll(() => main.evaluate(element => element.scrollTop)).toBe(offset);

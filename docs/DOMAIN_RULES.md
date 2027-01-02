@@ -381,3 +381,9 @@ Le CRM avancé, Fidélité et les usages marketing ont des autorisations distinc
 La lecture des participants admissibles utilise les sources courantes du site et reste accessible sans périmètre client. L’ouverture d’un scope monosite pour un premier ajout manuel peut utiliser la confirmation explicite du responsable de traitement par le propriétaire ou l’administrateur habilité. Un scope préexistant est préservé. L’usage d’un scope partagé continue d’exiger une provenance et des droits démontrés.
 
 Le lancement conserve les sauvegardes et mécanismes de conservation existants. Une restauration exceptionnelle exige la suspension des accès concernés avant l’opération et une vérification des effacements et restrictions avant réouverture. Toute source dont la réconciliation ne peut être établie demeure fermée.
+
+## E-mails marketing et export Contacts
+
+Contacts présente séparément le statut actuel de l’adresse et les choix passés. La lecture sélectionne uniquement les sources autorisées de l’établissement. Une opposition applicable prime sur un accord ultérieur. Une case marketing laissée vide à un jeu ou à l’inscription Fidélité ne retire pas un accord. Un choix de jeu actuel ou historique apparaît dans la chronologie selon sa provenance. Seuls les actes vérifiés et rattachés au point d’adresse autorisé alimentent le statut « Acceptés ». Une préférence valable pour un point n’est pas copiée vers un autre point ou une autre identité lors d’un regroupement visuel.
+
+L’export unifié reprend le périmètre, la recherche et les filtres de la sélection rendue. Il requiert le rôle propriétaire ou administrateur, le droit d’export, une lecture complète et les mêmes contrôles sur les sources que Contacts. L’export du périmètre standard existe indépendamment de Fidélité. Les dates, origines et statuts sont des informations de consultation. Aucun traitement d’envoi n’est déclenché. [Livraison et suspension](releases/contacts-e-mails-marketing-et-csv.md)
