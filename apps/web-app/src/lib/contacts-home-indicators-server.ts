@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { AuthenticatedMerchantRequest } from "@/lib/auth";
-import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
+import { contactsSiteEnabled, isContactsPilot, isContactsRollout } from "@/lib/contacts-pilot-server";
 import { readCrmSourceRecoveryLease } from "@/lib/crm-source-recovery-reader.mjs";
 import { readCustomerScopeEvidence } from "@/lib/customer-scope-evidence-server";
 import { getContactsAccess } from "@/lib/customer-scope-server";
@@ -111,13 +111,13 @@ export async function readContactsHomeStockConditionally(request: AuthenticatedM
 }
 
 async function readAuthorizedIndicators(request: AuthenticatedMerchantRequest, stockOnly: boolean, known?: KnownVersions, expectedScope?: string): Promise<IndicatorResult> {
-  const { session } = request;
-  if (!contactsSiteEnabled(session.activeLocationId)) return empty("absent");
-  const pilot = isContactsPilot();
+  const { activeLocationId: locationId } = request.session;
+  if (!contactsSiteEnabled(locationId)) return empty("absent");
+  const pilot = isContactsPilot(locationId);
   const includeLoyalty = process.env.OKADO_LOYALTY_ENABLED === "true" &&
     process.env.OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED === "true";
   const missing = () => empty("unavailable", includeLoyalty ? "unavailable" : "absent");
-  if (process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED !== "true" ||
+  if (isContactsRollout(locationId) || process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED !== "true" ||
       (pilot && process.env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED !== "true")) return missing();
 
   try {

@@ -89,6 +89,7 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
   const pages = Math.max(1, Math.ceil(data.total / query.perPage));
   const source = query.source ?? "all", marketing = query.marketing ?? "all", sort = query.sort ?? "recent";
   const sourceUnavailable = (id: string) => (id === "loyalty" && !data.loyaltyAvailable) ||
+    Boolean(data.standardOnly && id === "import") ||
     Boolean(data.independentOnly && (id === "game" || id === "import"));
   const current = controls?.draft ?? query;
   const activeFilters = (current.source ?? "all") !== "all" || (current.marketing ?? "all") !== "all" || (current.sort ?? "recent") !== "recent";
@@ -117,9 +118,9 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
       {data.independentOnly && sourceUnavailable(source) && <p>La source sélectionnée est indisponible.</p>}
       <p>{data.independentOnly ? "Les totaux portent sur les contacts accessibles. L’historique des jeux reste disponible dans Résultats." : "Certaines données ne sont pas accessibles. Les résultats affichés sont partiels."}</p>
     </div>}
-    {!hideResults && ((canLegacyExport && !data.partial) || (canCrmExport && canManage && data.crmAvailable && !query.q)) && <div className="flex flex-wrap gap-2">
+    {!hideResults && ((canLegacyExport && !data.partial) || (!data.standardOnly && canCrmExport && canManage && data.crmAvailable && !query.q)) && <div className="flex flex-wrap gap-2">
       {canLegacyExport && !data.partial && <Button asChild size="sm"><Link href="/api/merchant/leads?format=csv">Exporter les contacts des jeux</Link></Button>}
-      {canCrmExport && canManage && data.crmAvailable && !query.q && <Button asChild size="sm"><Link href={`/contacts/export?${filteredCrm}`}>Exporter les contacts CRM</Link></Button>}
+      {!data.standardOnly && canCrmExport && canManage && data.crmAvailable && !query.q && <Button asChild size="sm"><Link href={`/contacts/export?${filteredCrm}`}>Exporter les contacts CRM</Link></Button>}
     </div>}
     <SectionCard className="overflow-hidden !p-0" aria-label="Liste des contacts">
       <form className="grid grid-cols-1 gap-2 px-3 py-3 @min-[840px]:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] @min-[840px]:gap-3 @min-[840px]:px-4 @min-[840px]:py-4"
@@ -136,7 +137,7 @@ export function ContactsUnifiedView({ data, query, canManage, canExport, canLega
           <select aria-label="Source" name="source" className={fieldStyle}
             {...(controls ? { value: current.source ?? "all", onChange: event => controls.change("source", event.target.value) } : { defaultValue: source })}>
             <option value="all">{data.independentOnly ? "Toutes les sources accessibles" : "Toutes les sources"}</option>
-            {Object.entries(contactSources).filter(([id]) => id !== "unknown" && (!data.independentOnly || id === "manual" || id === "loyalty" || id === source)).map(([id,label]) =>
+            {Object.entries(contactSources).filter(([id]) => id !== "unknown" && (!data.standardOnly || id === "game" || id === "manual" || id === source) && (!data.independentOnly || id === "manual" || id === "loyalty" || id === source)).map(([id,label]) =>
               <option key={id} value={id} disabled={sourceUnavailable(id)}>{label}{sourceUnavailable(id) ? " (indisponible)" : ""}</option>)}
           </select>
           <select aria-label="Préférences" name="marketing" className={fieldStyle}

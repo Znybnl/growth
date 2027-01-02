@@ -9,14 +9,13 @@ const require = createRequire(import.meta.url);
 test('lecteur historique privé : identité liée, sélecteurs serveur, refus sûr et erreur expurgée', async () => {
   const env = { OKADO_CRM_UI_ENABLED:'false', OKADO_TEAMS_ENABLED:'false' };
   const state = { session:true, linked:'user-a', authEmail:'synthetic@example.test', role:'owner', billing:true, failure:false, failCrm:false, authorized:true, historicalIncomplete:false, loyaltyIncomplete:false, projectedReady:false, rows:[], history:[], calls:[] };
+  const modeModule={exports:{}};
+  const mode=ts.transpileModule(readFileSync(new URL('./contacts-pilot-server.ts',import.meta.url),'utf8'),
+    {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  vm.runInNewContext(mode,{module:modeModule,exports:modeModule.exports,process:{env},require:()=>({})});
   const deps = {
     'server-only': {},
-    '@/lib/contacts-pilot-server': {
-      contactsSiteEnabled:location=>Boolean(location && (env.OKADO_CRM_UI_ENABLED==='true' ||
-        (env.OKADO_CRM_UI_ENABLED==='pilot' && env.OKADO_CONTACTS_PILOT_LOCATION_ID===location))),
-      isContactsPilot:()=>env.OKADO_CRM_UI_ENABLED==='pilot',
-      isContactsHistoryPilot:()=>env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED==='true',
-    },
+    '@/lib/contacts-pilot-server': modeModule.exports,
     '@/lib/customer-scope-server':{resolveContactsContext:async()=>({workspaceId:'wa',locationId:'site-a',userId:'user-a',scopeId:'scope-demo'})},
     '@/lib/loyalty-scope-server': {resolveLoyaltyContext:async()=>null},
     '@/lib/contacts-loyalty-card-b2': {parseProgramGroups:value=>value},
@@ -108,6 +107,24 @@ test('lecteur historique privé : identité liée, sélecteurs serveur, refus s�
   env.OKADO_CONTACTS_PILOT_LOCATION_ID='site-b';
   assert.equal(await read(q),null);
   assert.equal(state.calls.at(-1).name,'contacts_pilot_1098');
+  env.OKADO_CRM_UI_ENABLED='rollout';
+  env.OKADO_CONTACTS_PILOT_LOCATION_ID='site-a';
+  assert.equal((await read({...q,source:'game'})).independentOnly,undefined);
+  assert.equal(state.calls.at(-1).operation,'loyalty_projection');
+  env.OKADO_CONTACTS_PILOT_LOCATION_ID='site-b';
+  const beforeRollout=state.calls.length;
+  env.OKADO_CRM_RECOVERY_READER='configured';
+  assert.equal(await read(q),null);
+  assert.equal(state.calls.length,beforeRollout);
+  delete env.OKADO_CRM_RECOVERY_READER;
+  assert.equal((await read(q)).partial,false);
+  assert.equal(state.calls.at(-1).name,'contacts_rollout_history_1182');
+  assert.equal(state.calls.at(-1).args.p_location,'site-a');
+  assert.equal(await read({...q,source:'import'}),null);
+  assert.equal(await read(q,{forExport:true}),null);
+  state.failure=true;
+  assert.equal(await read(q),null);
+  assert.equal(state.calls.at(-1).name,'contacts_rollout_history_1182');
 });
 
 test('la preuve reste côté serveur et son refus laisse le lecteur indépendant', async () => {
@@ -168,8 +185,8 @@ test('Résultats hérité avec ou sans les migrations candidates et sans témoin
   let database={error:{code:'PGRST202'}}, queries=0;
   const deps={
     'server-only':{},
-    '@/lib/supabase':{isSupabaseConfigured:()=>true,getSupabaseAdmin:()=>({rpc:async()=>database})},
     '@/lib/crm-source-recovery-reader.mjs':{readCrmSourceRecoveryLease:async()=>null},
+    '@/lib/supabase':{isSupabaseConfigured:()=>true,getSupabaseAdmin:()=>({rpc:async()=>database})},
   };
   vm.runInNewContext(source,{module:mod,exports:mod.exports,process:{env},require:name=>deps[name]??require(name)});
   const read=()=>mod.exports.readLegacyContactData('site-a',async()=>{queries++;return [{id:'legacy-fictif'}];});

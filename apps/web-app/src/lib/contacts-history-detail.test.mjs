@@ -11,7 +11,7 @@ test('la fiche ne propose la caisse Fidélité que si ses contrôles existants l
   const deps={
     '@/lib/auth':{getAuthenticatedMerchantRequest:async()=>({session:{activeLocationId:'site-a'},user:{}})},
     '@/lib/server-performance':{measureServerStage:(_stage,work)=>work()},
-    '@/lib/contacts-pilot-server':{contactsSiteEnabled:()=>true,isContactsPilot:()=>false},
+    '@/lib/contacts-pilot-server':{contactsSiteEnabled:()=>true,isContactsPilot:()=>false,isContactsRollout:()=>false},
     'next/navigation':{notFound:()=>{throw new Error('NOT_FOUND');}},
     '@/lib/contacts-detail-server':{readContactDetail:async()=>({rows:[{id:'fixture',sources:state.sources,sourceTypes:['game']}],history:[],historyTotal:0})},
     '@/lib/contacts-private-state-server':{readContactsAnchor:async()=> 'legacy:fixture'},
@@ -48,7 +48,7 @@ test('l’API d’historique vérifie l’accès et ne renvoie que les champs d�
   const mod={exports:{}};
   const deps={
     '@/lib/auth':{getAuthenticatedMerchantRequest:async()=>({session:{activeLocationId:state.site},user:{}})},
-    '@/lib/contacts-pilot-server':{contactsSiteEnabled:site=>site==='a',isContactsPilot:()=>state.pilot,isContactsHistoryPilot:()=>false},
+    '@/lib/contacts-pilot-server':{contactsSiteEnabled:site=>site==='a',isContactsPilot:()=>state.pilot,isContactsHistoryPilot:()=>false,isContactsRollout:()=>false},
     '@/lib/contacts-private-state-server':{readContactsAnchor:async id=>id==='p1_scoped'?state.anchor:null,
       makeContactsDetailVersion:async()=> 'test-revision'},
     '@/lib/contacts-history-filters':filters,

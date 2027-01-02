@@ -1,4 +1,5 @@
 import "server-only";
+import { isContactsPilot, isContactsRollout } from "@/lib/contacts-pilot-server";
 import { createContactsRecoveryRpc, runContactsPilotWork } from "@/lib/contacts-recovery-rpc";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
 
@@ -17,7 +18,8 @@ export async function wakeContactsProjection(locationId:string):Promise<void> {
   if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED !== "true" || typeof locationId!=="string" ||
     locationId.length===0 || locationId.length>200 || /[\u0000-\u001f\u007f]/u.test(locationId)) return;
   try {
-    if (process.env.OKADO_CRM_UI_ENABLED === "pilot") {
+    if (isContactsRollout(locationId)) return;
+    if (isContactsPilot(locationId)) {
       if (process.env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED === "true" &&
         locationId === process.env.OKADO_CONTACTS_PILOT_LOCATION_ID) {
         if (process.env.OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED === "true" &&
@@ -43,8 +45,9 @@ export async function wakeContactsProjection(locationId:string):Promise<void> {
 export async function recoverContactsProjection():Promise<void> {
   if (process.env.OKADO_CONTACTS_PROJECTION_WAKE_ENABLED !== "true") return;
   try {
-    if (process.env.OKADO_CRM_UI_ENABLED === "pilot") {
-      const locationId = process.env.OKADO_CONTACTS_PILOT_LOCATION_ID;
+    const locationId = process.env.OKADO_CONTACTS_PILOT_LOCATION_ID;
+    if (isContactsRollout(locationId)) return;
+    if (isContactsPilot(locationId)) {
       if (locationId && process.env.OKADO_CONTACTS_PILOT_HISTORY_ENABLED === "true") {
         if (process.env.OKADO_CONTACTS_HOME_R10_CHECKPOINT_ENABLED === "true" &&
             !process.env.OKADO_CRM_RECOVERY_READER) {

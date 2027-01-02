@@ -9,7 +9,8 @@ import type { CustomerAccessReader, CustomerAccessRequest, CustomerFeature } fro
  * Future modules require their own transactional data-layer checks before use.
  */
 const featureEnv: Record<CustomerFeature, string> = {
-  crm_ui: "OKADO_CRM_UI_ENABLED",
+  // Legacy deployment gate for Contacts standard; not an advanced CRM entitlement.
+  contacts_standard: "OKADO_CRM_UI_ENABLED",
   crm_import: "OKADO_CRM_IMPORT_ENABLED",
   loyalty: "OKADO_LOYALTY_ENABLED",
   marketing: "OKADO_MARKETING_ENABLED",
@@ -21,7 +22,7 @@ export async function authorizeCustomerScope(
   reader: CustomerAccessReader,
 ): Promise<boolean> {
   return resolveCustomerAccess(request, reader, {
-      crm_ui: process.env[featureEnv.crm_ui] === "true",
+      contacts_standard: process.env[featureEnv.contacts_standard] === "true",
       crm_import: process.env[featureEnv.crm_import] === "true",
       loyalty: process.env[featureEnv.loyalty] === "true",
       marketing: process.env[featureEnv.marketing] === "true",

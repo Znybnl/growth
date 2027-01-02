@@ -26,7 +26,7 @@ async function readHistory(request: Request, params: Promise<{ id: string }>) {
     const viewer = await getAuthenticatedMerchantRequest();
     if (!viewer || !contactsSiteEnabled(viewer.session.activeLocationId)) return refuse(404);
     const anchor = await readContactsAnchor((await params).id, viewer.session);
-    const independentOnly = isContactsPilot() && !isContactsHistoryPilot();
+    const independentOnly = isContactsPilot(viewer.session.activeLocationId) && !isContactsHistoryPilot(viewer.session.activeLocationId);
     if (!anchor || !(independentOnly ? ["crm:", "loyalty:"] : ["legacy:", "crm:", "loyalty:"]).some(prefix => anchor.startsWith(prefix))) return refuse(404);
     if (independentOnly && event === "game") return refuse(404);
     const cardOnly = anchor.startsWith("loyalty:");

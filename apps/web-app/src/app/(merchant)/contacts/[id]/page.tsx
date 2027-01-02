@@ -14,7 +14,7 @@ import { readManualEditor } from "@/lib/contacts-manual-reader-b2";
 import { readHistoryFilter } from "@/lib/contacts-history-filters";
 import { getContactsAccess } from "@/lib/customer-scope-server";
 import { getAuthenticatedMerchantRequest } from "@/lib/auth";
-import { contactsSiteEnabled, isContactsHistoryPilot, isContactsPilot } from "@/lib/contacts-pilot-server";
+import { contactsSiteEnabled, isContactsHistoryPilot, isContactsPilot, isContactsRollout } from "@/lib/contacts-pilot-server";
 import { measureServerStage } from "@/lib/server-performance";
 
 export const dynamic = "force-dynamic";
@@ -27,11 +27,11 @@ export default function ContactDetail(props: DetailProps) {
 async function renderContactDetail({ params, searchParams }: DetailProps) {
   const viewer = await getAuthenticatedMerchantRequest();
   if (!viewer || !contactsSiteEnabled(viewer.session.activeLocationId)) notFound();
-  const pilot = isContactsPilot();
+  const pilot = isContactsPilot(viewer.session.activeLocationId);
   const { id } = await params;
   if (id.startsWith("p1_")) {
     const anchor=await readContactsAnchor(id, viewer.session);
-    if (!anchor || !(pilot && !isContactsHistoryPilot() ? ["crm:","loyalty:"] : ["legacy:","crm:","loyalty:"]).some(prefix=>anchor.startsWith(prefix))) notFound();
+    if (!anchor || !(pilot && !isContactsHistoryPilot(viewer.session.activeLocationId) ? ["crm:","loyalty:"] : ["legacy:","crm:","loyalty:"]).some(prefix=>anchor.startsWith(prefix))) notFound();
     const rawParams=await searchParams;
     const raw=rawParams.page ?? "1",event=readHistoryFilter(rawParams.event),returnRow=rawParams.back_row;
     if (!/^[1-9]\d{0,4}$/.test(raw) || !event || (returnRow!==undefined && (typeof returnRow!=="string" || !/^[1-9]\d{0,2}$/.test(returnRow)))) notFound();
@@ -90,7 +90,7 @@ async function renderContactDetail({ params, searchParams }: DetailProps) {
     if (returnToList.has("page")) { returnToList.set("back_page",returnToList.get("page")!);returnToList.delete("page"); }
     if (returnRow) returnToList.set("back_row",returnRow);
     const addManual=!editor && manualAnchors.length===0 && data.rows[0].sourceTypes.includes("game") &&
-      process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true" && Boolean(manage);
+      (isContactsRollout(viewer.session.activeLocationId) || process.env.OKADO_CONTACTS_PROJECTED_READ_ENABLED === "true") && Boolean(manage);
     const action=editor ? <ContactEditor action="/contacts/create" basePath="/contacts" target={editor} returnParams={returnToList.toString()} />
       : addManual ? <><span className="text-sm text-ash">Lecture seule</span><ContactEditor action="/contacts/create" basePath="/contacts"
         prefillEmail={data.rows[0].email??undefined} returnParams={returnToList.toString()} /></> : undefined;

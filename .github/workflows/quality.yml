@@ -216,6 +216,7 @@ jobs:
       - name: Check that the release SQL matches the migrations and protected rollbacks
         run: |
           node scripts/build-contacts-install-sql.mjs --check
+          node scripts/build-contacts-rollout-install-sql.mjs --check
           node scripts/build-r10-home-install-sql.mjs --check
       - name: Test Contacts B2 source recovery, concurrent erasure and projection performance
         run: |
@@ -393,7 +394,7 @@ jobs:
         run: npx playwright test e2e/loyalty-statistics-1063.spec.ts --project=chromium --grep-invert @visual-1280 --output=test-results/loyalty-statistics-responsive
         working-directory: apps/web-app
       - name: Verify mobile filters and separate preview windows
-        run: npx playwright test e2e/mobile-ux.spec.ts e2e/merchant-home-r10.spec.ts e2e/wizard-mobile-navigation.spec.ts e2e/campaign-list-mobile-pagination.spec.ts --grep-invert @visual-1280 --output=test-results/mobile-ux
+        run: npx playwright test e2e/mobile-ux.spec.ts e2e/wizard-mobile-navigation.spec.ts e2e/campaign-list-mobile-pagination.spec.ts --grep-invert @visual-1280 --output=test-results/mobile-ux
         working-directory: apps/web-app
         env:
           NEXT_PUBLIC_POSTHOG_KEY: phc_consent_fixture

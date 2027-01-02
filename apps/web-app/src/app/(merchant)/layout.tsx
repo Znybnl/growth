@@ -1,7 +1,7 @@
 import { getMerchantOperationalAlerts } from "@/lib/merchant-alerts-repository";
 import { MerchantShell } from "@/components/merchant/merchant-shell";
 import { getAuthenticatedMerchantRequest, requireAuthenticatedSession } from "@/lib/auth";
-import { contactsSiteEnabled, isContactsPilot } from "@/lib/contacts-pilot-server";
+import { contactsSiteEnabled, isContactsPilot, isContactsRollout } from "@/lib/contacts-pilot-server";
 import { getContactsAccess } from "@/lib/customer-scope-server";
 import { isSaasAdminEmail } from "@/lib/admin";
 import { redirect } from "next/navigation";
@@ -25,10 +25,11 @@ export default async function MerchantLayout({
   const [loyalty, loyaltyStatistics, contactsAccess] = await Promise.all([
     resolveLoyaltyContext("loyalty_configure", request ?? undefined),
     resolveLoyaltyContext("statistics_aggregate_read", request ?? undefined),
-    contactsAvailable && isContactsPilot() && request ? getContactsAccess(request) : null,
+    contactsAvailable && isContactsPilot(session.activeLocationId) && request ? getContactsAccess(request) : null,
   ]);
 
-  const contactsVisible = contactsAvailable && (!isContactsPilot() || Boolean(contactsAccess?.contacts_read));
+  const contactsVisible = contactsAvailable && (!isContactsPilot(session.activeLocationId) || Boolean(contactsAccess?.contacts_read)) &&
+    (!isContactsRollout(session.activeLocationId) || ["owner", "admin", "manager"].includes(session.user.role ?? ""));
 
   return (
     <MerchantShell

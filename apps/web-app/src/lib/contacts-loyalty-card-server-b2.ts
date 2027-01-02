@@ -15,7 +15,7 @@ export async function readAuthorizedLoyaltyCard(anchor: string, context: Loyalty
     p_contact:identity,p_page:page,p_limit:limit,
   };
   const db = getSupabaseAdmin();
-  const {data,error} = isContactsPilot()
+  const {data,error} = isContactsPilot(context.locationId)
     ? await db.rpc("contacts_pilot_1098", {p_operation:"card",p_scope:context.scopeId,p_args:args})
     : await db.rpc("contacts_loyalty_card_b2", {...args,p_scope:context.scopeId});
   if (error) throw new Error("Historique Fidélité temporairement indisponible.");

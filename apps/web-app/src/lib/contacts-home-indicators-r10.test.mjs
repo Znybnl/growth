@@ -355,9 +355,10 @@ test('R10 aggregates the existing B2 groups under the recovery and site gates', 
 });
 
 test('R10 server reader keeps the pilot, scope, lease and data boundary', async () => {
-  const env = { OKADO_CONTACTS_PROJECTED_READ_ENABLED: 'true', OKADO_CONTACTS_PILOT_HISTORY_ENABLED: 'true',
+  const env = { OKADO_CRM_UI_ENABLED: 'pilot', OKADO_CONTACTS_PILOT_LOCATION_ID: 'site-a',
+    OKADO_CONTACTS_PROJECTED_READ_ENABLED: 'true', OKADO_CONTACTS_PILOT_HISTORY_ENABLED: 'true',
     OKADO_LOYALTY_ENABLED: 'true', OKADO_CONTACTS_LOYALTY_SUMMARY_ENABLED: 'true' };
-  const state = { enabled: true, allowed: true, pilot: true, error: false,
+  const state = { enabled: true, allowed: true, error: false,
     lease: { expiresAt: new Date(Date.now() + 60_000).toISOString() } };
   const access = { userId: 'user-a', workspaceId: 'wa', locationId: 'site-a', scopeId: scope };
   const request = { session: { activeLocationId: 'site-a' } };
@@ -365,9 +366,16 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
     verifiedAt: new Date().toISOString(), timeZone: 'Europe/Paris', ignored: 'sensitive',
     days: Array.from({ length: 30 }, (_, i) => ({ date: `2026-04-${String(i + 1).padStart(2, '0')}`, count: 0, ignored: 'sensitive' })) };
   const calls = [];
+  const mode = { exports: {} };
+  const modeSource = await readFile(new URL('./contacts-pilot-server.ts', import.meta.url), 'utf8');
+  const modeCode = ts.transpileModule(modeSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  vm.runInNewContext(modeCode, { module: mode, exports: mode.exports, process: { env }, require: () => ({}) });
   const deps = {
     'server-only': {},
-    '@/lib/contacts-pilot-server': { isContactsPilot: () => state.pilot, contactsSiteEnabled: () => state.enabled },
+    '@/lib/contacts-pilot-server': {
+      ...mode.exports,
+      contactsSiteEnabled: id => state.enabled && mode.exports.contactsSiteEnabled(id),
+    },
     '@/lib/crm-source-recovery-reader.mjs': { readCrmSourceRecoveryLease: async () => state.lease },
     '@/lib/customer-scope-evidence-server': { readCustomerScopeEvidence: async () => ({}) },
     '@/lib/customer-scope-server': { getContactsAccess: async () => state.allowed ? { contacts_read: access } : null },
@@ -407,10 +415,10 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   state.lease = { expiresAt: '2020-01-01' };
   assert.equal((await read()).state, 'unavailable');
   state.lease = null;
-  state.pilot = false;
+  env.OKADO_CRM_UI_ENABLED = 'true';
   assert.equal((await read()).state, 'unavailable');
   assert.equal(calls.length, 0);
-  state.pilot = true;
+  env.OKADO_CRM_UI_ENABLED = 'pilot';
   state.lease = lease;
   const result = await read();
   assert.equal(result.state, 'complete');
@@ -432,6 +440,23 @@ test('R10 server reader keeps the pilot, scope, lease and data boundary', async 
   const current = await read();
   assert.equal(current.state, 'partial');
   assert.equal(calls.at(-1).args.p_proof, null);
+  env.OKADO_CRM_UI_ENABLED = 'rollout';
+  assert.equal((await read()).state, 'partial', 'the rollout maintains the pilot reader for the configured location');
+  assert.equal(calls.at(-1).args.p_location, 'site-a');
+  assert.equal(calls.at(-1).args.p_proof, null);
+
+  const otherSite = { session: { activeLocationId: 'site-b' } };
+  const beforeStandard = calls.length;
+  for (const candidateLease of [null, lease]) {
+    state.lease = candidateLease;
+    const standardSite = await mod.exports.readContactsHomeIndicators(otherSite);
+    assert.equal(standardSite.state, 'unavailable');
+    assert.equal(standardSite.total, null);
+    assert.ok(standardSite.days.every(day => day.count === null));
+  }
+  assert.equal(calls.length, beforeStandard, 'a standard site must not call the pilot aggregate RPC');
+  env.OKADO_CRM_UI_ENABLED = 'pilot';
+  state.lease = null;
   data.totalStatus = 'updating';
   const updating = await read();
   assert.equal(updating.totalStatus, 'updating');
