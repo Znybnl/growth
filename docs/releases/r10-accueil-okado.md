@@ -31,6 +31,11 @@ Les six tests SQL et serveur, les dix scénarios Chromium sur l’intégration s
 
 Le correctif de regroupement de B (`bfc9da0`) compte une seule fois une carte autonome et le groupe Jeux/CRM autorisé qui partage son adresse canonique dans le même établissement. La série retient la première date admissible. Aucun lien n’est écrit. Avant activation de R10, livrer le correctif Contacts compagnon pour que la liste et le compteur appliquent la même règle.
 
+## Contacts standard · #1188
+En mode `rollout`, l’accueil demande un agrégat des contacts actuels de l’établissement actif, y compris à Boutique Démo. La lecture ne dépend ni de Fidélité ni d’un scope client quand seuls les jeux sont accessibles. Les droits marchands et la provenance des faits sont vérifiés dans la base. L’identité Auth explicitement reliée reste nécessaire pour inclure les ajouts manuels. Le compteur précise « Jeux » ou « Jeux et ajouts manuels », et la série date la première collecte admissible de chaque contact encore visible. Un jour sans couverture établie reste indisponible. Le zéro indique un jour couvert sans nouvelle entrée. La lecture standard utilise les revalidations normales de la page.
+
+#1188 s’installe après l’accueil #1176. Les trois réglages R10 restent inactifs jusqu’à la qualification des indicateurs standard et du rapprochement avec #1186. Les scripts de #1176 et #1186 sont indépendants de l’extension.
+
 ## Installation inactive
 
 Après autorisation, ouvrir le SQL Editor Supabase existant et utiliser un seul jeu de fichiers issu du même commit de #1176.

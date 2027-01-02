@@ -69,8 +69,8 @@ export function MerchantHomeContactsStock({ initial, refresh, watch }: { initial
     : stock.totalStatus === "updating" ? "Mise à jour en cours"
     : stock.total !== null ? number.format(stock.total)
     : stock.state === "partial" ? "Données partielles" : "Données indisponibles";
-  const note = stock.totalScope === "standard" && stock.total !== null ? "Jeux et ajouts manuels"
-    : stock.total !== null ? "Actuellement"
+  const note = stock.total !== null
+    ? stock.totalScope === "game" ? "Jeux" : stock.totalScope === "standard" ? "Jeux et ajouts manuels" : "Actuellement"
     : stock.totalStatus !== "updating" && stock.state === "partial" ? "Historique non couvert intégralement" : undefined;
   const indicator = <Indicator label="Contacts" value={value} note={note} href="/contacts" announce />;
   if (process.env.NODE_ENV !== "development" || !watch) return indicator;

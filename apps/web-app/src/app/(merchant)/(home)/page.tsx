@@ -3,6 +3,7 @@ import { measureServerStage } from "@/lib/server-performance";
 import { MerchantDashboardContent } from "@/components/merchant/merchant-dashboard-content";
 import { getAuthenticatedMerchantRequest, requireAuthenticatedSession } from "@/lib/auth";
 import { readContactsHomeForRender } from "@/lib/contacts-home-indicators-server";
+import { readStandardContactsHomeForRender } from "@/lib/contacts-home-standard-indicators-server";
 import { readCustomerScopeEvidence } from "@/lib/customer-scope-evidence-server";
 import { getContactsAccess } from "@/lib/customer-scope-server";
 import { resolveLoyaltyContext } from "@/lib/loyalty-scope-server";
@@ -39,10 +40,18 @@ async function DashboardPageContent({
     : getMerchantDashboard(session.merchant.id, session.merchant);
   const request = process.env.OKADO_MERCHANT_HOME_R10_ENABLED === "true" ? await getAuthenticatedMerchantRequest() : null;
   if (request) {
-    const proof = isWorkspaceView ? undefined : readCustomerScopeEvidence(request);
-    const contactsBinding = proof ? getContactsAccess(request, proof).then(access => access?.contacts_read ?? null) : Promise.resolve(null);
-    const contactsAccess = contactsBinding.then(Boolean);
-    const contactIndicators = contactsBinding.then(access => access ? readContactsHomeForRender(request, access.scopeId) : null);
+    const isStandardContacts = !isWorkspaceView && process.env.OKADO_CRM_UI_ENABLED === "rollout";
+    const proof = isWorkspaceView || (isStandardContacts && process.env.OKADO_LOYALTY_ENABLED !== "true")
+      ? undefined : readCustomerScopeEvidence(request);
+    const contactsBinding = !isStandardContacts && proof
+      ? getContactsAccess(request, proof).then(access => access?.contacts_read ?? null)
+      : Promise.resolve(null);
+    const contactIndicators = isStandardContacts
+      ? readStandardContactsHomeForRender(request)
+      : contactsBinding.then(access => access ? readContactsHomeForRender(request, access.scopeId) : null);
+    const contactsAccess = isStandardContacts
+      ? contactIndicators.then(Boolean)
+      : contactsBinding.then(Boolean);
     const statistics = isWorkspaceView ? Promise.resolve(null) : resolveLoyaltyContext("statistics_aggregate_read", request, proof);
     const loyalty = statistics.then(context => context ? readLoyaltyHomeIndicators(context) : null);
     const canConfigure = isWorkspaceView ? Promise.resolve(false) : resolveLoyaltyContext("loyalty_configure", request, proof).then(Boolean);

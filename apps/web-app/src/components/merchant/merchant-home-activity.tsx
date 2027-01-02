@@ -76,8 +76,9 @@ function ActivityContent({ kind, period, games, contacts, loyalty }: ChartProps 
     loyaltyData?.state === "ready" ? loyaltyData.days.map(day => ({ date: day.date, values: [day[kind]] })) : null;
   const rows = points?.slice(-period) ?? [];
   const { title } = series[kind];
-  const standardContacts = contactData?.seriesScope === "standard";
-  const labels = standardContacts ? ["Jeux et ajouts manuels"] : series[kind].labels;
+  const contactsScope = contactData?.seriesScope === "game" ? "Jeux"
+    : contactData?.seriesScope === "standard" ? "Jeux et ajouts manuels" : null;
+  const labels = contactsScope ? [contactsScope] : series[kind].labels;
   const known = rows.flatMap(row => row.values.flatMap(value => value === null ? [] : [value]));
   const partial = rows.some(row => row.values.includes(null));
   const highest = Math.max(1, ...known);
@@ -89,14 +90,14 @@ function ActivityContent({ kind, period, games, contacts, loyalty }: ChartProps 
   return <div className="min-w-0 p-4 sm:px-5">
     <div className="flex flex-wrap justify-between gap-2">
       <h3 className="text-sm font-semibold text-carbon">{title}</h3>
-      {(known.length > 0 || standardContacts) && <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ash">
+      {(known.length > 0 || contactsScope) && <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ash">
         {labels.map((label, index) => <span key={label} className="inline-flex items-center gap-1.5">
           <span className="w-4 border-t-2" style={{ borderColor: colors[index], borderStyle: index ? "dashed" : "solid" }} aria-hidden="true" />{label}
         </span>)}
       </div>}
     </div>
     {rows.length > 0 && <p className="mt-1 text-xs text-ash" aria-live="polite">
-      {locale.formatRange(parseDay(rows[0].date), parseDay(rows[rows.length - 1].date))} · Données par jour
+      {locale.formatRange(parseDay(rows[0].date), parseDay(rows[rows.length - 1].date))} · {contactsScope ? "Premières collectes des contacts visibles" : "Données par jour"}
     </p>}
     {loyaltyData?.state === "no_program" ? <p className="mt-4 text-sm text-ash">Aucun programme de fidélité pour cet établissement.</p> :
       known.length === 0 ? <p className="mt-4 text-sm text-ash">Données indisponibles pour cette période.</p> :

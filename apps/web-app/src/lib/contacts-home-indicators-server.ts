@@ -14,11 +14,11 @@ export type ContactsHomeIndicators = {
   state: Coverage;
   total: number | null;
   standardTotal?: number;
-  totalScope?: "standard" | "all";
+  totalScope?: "game" | "standard" | "all";
   totalStatus?: "updating";
   stockVersion?: string;
   seriesVersion?: string;
-  seriesScope?: "standard" | "all";
+  seriesScope?: "game" | "standard" | "all";
   sources: { game: Coverage; manual: Coverage; loyalty: Coverage };
   verifiedAt: string | null;
   timeZone: string | null;
