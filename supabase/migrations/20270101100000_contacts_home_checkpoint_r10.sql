@@ -168,11 +168,11 @@ create trigger contacts_home_loyalty_version_r10 after update of source,scope_id
 -- Bootstrap, reconciliation and recovery with a witness still use maintenance.
 create function public.advance_contacts_home_for_pilot_r10(p_location text)
 returns text language plpgsql volatile security definer set search_path=pg_catalog
-set lock_timeout='150ms'
-set okado.contacts_recovery_1098=''
-set okado.contacts_workspace_1098='' as $$
+set lock_timeout='150ms' as $$
 declare
   target_workspace text;
+  previous_recovery text;
+  previous_workspace text;
   baseline_scope uuid;
   baseline_from timestamptz;
   baseline_through timestamptz;
@@ -214,6 +214,8 @@ begin
     and not exists(select 1 from public.contacts_projection_crm_pending_1091)
   then return 'current'; end if;
 
+  previous_recovery:=current_setting('okado.contacts_recovery_1098',true);
+  previous_workspace:=current_setting('okado.contacts_workspace_1098',true);
   perform set_config('okado.contacts_recovery_1098','{"current_sources":true}',true);
   perform set_config('okado.contacts_workspace_1098',target_workspace,true);
   for processed in 1..20 loop
@@ -230,6 +232,8 @@ begin
         observed_from=baseline_from,closed_through=baseline_through,
         stock_version=gen_random_uuid(),series_version=gen_random_uuid()
     where (workspace_id,location_id,scope_id)=(target_workspace,p_location,baseline_scope);
+  perform set_config('okado.contacts_recovery_1098',previous_recovery,true);
+  perform set_config('okado.contacts_workspace_1098',previous_workspace,true);
   return case when pending then 'pending' else 'current' end;
 end
 $$;

@@ -310,14 +310,28 @@ try {
     for (let i=0;i<3;i++) assert.equal((await liveTick('site-a',true)).status,'progress');
     const active=await liveRead('loyalty_projection',{p_query:'inside@example.test'});
     const homeRelease = 'supabase/install/r10-home-1176/';
-    const homeSql = async name => confined.query((await script(homeRelease + name))
-      .replace(/^begin;$/im, '').replace(/commit;\s*$/i, ''));
+    const homeBody = async name => (await script(homeRelease + name))
+      .replace(/^begin;$/im, '').replace(/commit;\s*$/i, '');
+    const homeSql = async name => confined.query(await homeBody(name));
     const checksTrue = async name => {
       const result = (await homeSql(name)).rows[0];
       assert.deepEqual(Object.entries(result).filter(([, value]) => value !== true), [], name);
     };
     assert.equal((await homeSql('01-precontrole.sql')).rows[0].colonnes_requises, false);
     await confined.query("alter table public.merchants add column time_zone text not null default 'Europe/Paris'");
+    // Model SQL Editor ownership access without its installer being a PostgreSQL superuser.
+    await confined.query('set local role okado_contacts_ddl_test');
+    assert.equal((await confined.query('show is_superuser')).rows[0].is_superuser,'off');
+    await checksTrue('01-precontrole.sql');
+    const fixedHomeSql = await homeBody('02-installation.sql');
+    const oldHomeSql = fixedHomeSql.replace(
+      /(create function public\.advance_contacts_home_for_pilot_r10[^$]+set lock_timeout='150ms') as \$\$/,
+      "$1\nset okado.contacts_recovery_1098=''\nset okado.contacts_workspace_1098='' as $$$$",
+    );
+    assert.notEqual(oldHomeSql,fixedHomeSql);
+    await confined.query('savepoint r10_old_ddl');
+    await assert.rejects(() => confined.query(oldHomeSql), { code:'42501', message:/permission denied to set parameter "okado\.contacts_recovery_1098"/ });
+    await confined.query('rollback to savepoint r10_old_ddl');
     await checksTrue('01-precontrole.sql');
     await homeSql('02-installation.sql');
     await checksTrue('03-postcontrole.sql');
@@ -333,7 +347,12 @@ try {
     await confined.query('rollback to savepoint r10_used');
     await homeSql('04-retour.sql');
     await checksTrue('01-precontrole.sql');
-    console.log('R10: verified production SQL pack, grants, replay refusal and protected rollback.');
+    await homeSql('02-installation.sql');
+    await checksTrue('03-postcontrole.sql');
+    await homeSql('04-retour.sql');
+    await checksTrue('01-precontrole.sql');
+    await confined.query('reset role');
+    console.log('R10: reproduced 42501 and verified the corrected SQL pack, grants, replay refusal and protected rollback under a non-superuser.');
 
     const checkpointVersion='20270101100000_contacts_home_checkpoint_r10.sql';
     const applyR10=async (folder)=>confined.query((await script('supabase/'+folder+'/'+checkpointVersion))
@@ -436,10 +455,21 @@ try {
       select 'inside-delta-'||n,'game-a','Fixture Delta','delta-'||n||'@example.test',now(),null,true
       from generate_series(1,21) n`);
     assert.deepEqual(await r10(),[]);
-    assert.equal(await advance(),'pending');
+    const callerSettings = { recovery:'{"current_sources":false}', workspace:'wb' };
+    const advanceWithCallerSettings = async (expected, site='site-a') => {
+      await confined.query('set local role service_role');
+      await confined.query(`select set_config('okado.contacts_recovery_1098',$1,true),
+        set_config('okado.contacts_workspace_1098',$2,true)`, [callerSettings.recovery, callerSettings.workspace]);
+      assert.equal(await advance(site),expected);
+      assert.deepEqual((await confined.query(`select current_setting('okado.contacts_recovery_1098') recovery,
+        current_setting('okado.contacts_workspace_1098') workspace`)).rows[0],callerSettings);
+      await confined.query('reset okado.contacts_recovery_1098; reset okado.contacts_workspace_1098; reset role');
+    };
+    await advanceWithCallerSettings('unavailable','site-b');
+    await advanceWithCallerSettings('pending');
     assert.equal((await r10())[0].stock_pending,true);
     assert.equal((await r10())[0].verified_at,null);
-    assert.equal(await advance(),'current');
+    await advanceWithCallerSettings('current');
     assert.equal((await r10())[0].stock_pending,false);
     const {rows:[createdManual]}=await confined.query(`with created as (
       insert into public.crm_contacts(workspace_id,scope_id,source,manual_first_name)
