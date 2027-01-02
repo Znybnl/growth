@@ -284,11 +284,12 @@ $$;
 create function public.contacts_rollout_history_1182(
   p_user text,p_workspace text,p_location text,p_args jsonb
 ) returns jsonb language plpgsql volatile security definer set search_path=pg_catalog
-set okado.contacts_recovery_1098=''
-set okado.contacts_workspace_1098='' as $$
+as $$
 declare
   a record;
   result jsonb;
+  previous_recovery text;
+  previous_workspace text;
 begin
   if jsonb_typeof(p_args) is distinct from 'object' then return null; end if;
   perform 1 from crm_source_recovery.checkpoint where singleton and not armed and suspended for share;
@@ -298,11 +299,16 @@ begin
     p_source text,p_marketing text,p_sort text);
   if a.p_anchor is not null and not (starts_with(a.p_anchor,'legacy:') or starts_with(a.p_anchor,'crm:'))
     then return null; end if;
+  -- Hosted SQL cannot store these custom settings in CREATE FUNCTION.
+  previous_recovery:=current_setting('okado.contacts_recovery_1098',true);
+  previous_workspace:=current_setting('okado.contacts_workspace_1098',true);
   perform set_config('okado.contacts_recovery_1098','{"current_sources":true}',true);
   perform set_config('okado.contacts_workspace_1098',p_workspace,true);
   result:=crm_source_recovery.contacts_standard_history_1182(
     p_user,p_workspace,p_location,a.p_query,a.p_page,a.p_limit,
     a.p_crm_verified,a.p_anchor,a.p_source,a.p_marketing,a.p_sort);
+  perform set_config('okado.contacts_recovery_1098',previous_recovery,true);
+  perform set_config('okado.contacts_workspace_1098',previous_workspace,true);
   if result->>'authorized' is distinct from 'true'
     or result->>'historicalIncomplete' is distinct from 'false'
   then return null; end if;

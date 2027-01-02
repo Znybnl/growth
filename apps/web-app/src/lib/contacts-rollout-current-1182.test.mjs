@@ -51,9 +51,28 @@ test('standard Contacts reads current sources and provisions a monosite only aft
     ]) { const definition=source.match(rx)?.[0]; assert.ok(definition, rx.toString()); await db.exec(definition); }
 
     await passes(db,'01-precontrole');
-    await db.exec(await bundle('02-installation-inactive'));
+    const install=(await bundle('02-installation-inactive')).replaceAll('\r\n','\n');
+    assert.doesNotMatch(install,/^set okado\./im);
+    if (native) {
+      const installerRole=process.env.PGDATABASE+'_ddl';
+      await db.exec("create role "+installerRole+" nosuperuser; "+
+        "do $$ begin execute format('grant %I to %I',current_user,'"+installerRole+"'); end $$");
+      const installer=await db.connect();
+      try {
+        await installer.query('set role '+installerRole);
+        assert.equal((await installer.query('show is_superuser')).rows[0].is_superuser,'off');
+        const legacy=install.replace(
+          'set search_path=pg_catalog\nas $$\ndeclare\n  a record;',
+          () => "set search_path=pg_catalog\nset okado.contacts_recovery_1098='' as $$\ndeclare\n  a record;");
+        assert.notEqual(legacy,install);
+        await assert.rejects(() => installer.query(legacy),{code:'42501'});
+        await installer.query('rollback');
+        const before=(await installer.query(await bundle('01-precontrole'))).rows[0];
+        assert.equal(before.aucune_installation_partielle,true);
+        await installer.query(install);
+      } finally { await installer.query('rollback; reset role'); installer.release(); }
+    } else await db.exec(install);
     await passes(db,'03-postcontrole');
-    const install=await bundle('02-installation-inactive');
     await assert.rejects(() => db.exec(install),/aucune_installation_partielle/);
     await db.exec('rollback');
     await db.exec(await bundle('04-retour'));
@@ -76,6 +95,22 @@ test('standard Contacts reads current sources and provisions a monosite only aft
     const before=(await db.query("select public.crm_legacy_history_available_1098('new-shop',false,null) as ok")).rows[0];
     assert.deepEqual(before,{ok:true});
     assert.equal((await read()).total,0);
+    if (native) {
+      const caller=await db.connect();
+      try {
+        await caller.query('begin; set local role service_role');
+        const before=['invalid-json','original-workspace'];
+        await caller.query("select set_config('okado.contacts_recovery_1098',$1,true),set_config('okado.contacts_workspace_1098',$2,true)",before);
+        for (const site of ['new-shop','neighbor']) {
+          const {rows:[{data}]}=await caller.query("select public.contacts_rollout_history_1182('owner-new','shared',$1,$2) as data",
+            [site,{p_query:'',p_page:1,p_limit:20,p_crm_verified:true,p_source:'all',p_marketing:'all',p_sort:'recent'}]);
+          if (site==='new-shop') assert.equal(data.total,0);
+          else assert.equal(data,null);
+          const {rows:[{settings}]}=await caller.query("select array[current_setting('okado.contacts_recovery_1098'),current_setting('okado.contacts_workspace_1098')] as settings");
+          assert.deepEqual(settings,before);
+        }
+      } finally { await caller.query('rollback'); caller.release(); }
+    }
     assert.equal(await read({site:'neighbor'}),null);
     assert.equal(await create('Faux responsable','owner-new','neighbor'),null);
     assert.equal((await create(null)).code,'controller_required');
