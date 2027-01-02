@@ -4,8 +4,12 @@ set local lock_timeout='4s';
 -- Refuse to overwrite a reader changed by another release.
 do $$
 begin
+  if not has_table_privilege('crm_source_recovery.erasure','select') then
+    raise exception 'Install with the Contacts owner role that can read the erasure journal.';
+  end if;
   if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p
-      where p.oid=to_regprocedure('crm_source_recovery.contacts_standard_history_1182(text,text,text,text,integer,integer,boolean,text,text,text,text)'))
+      where pg_get_userbyid(p.proowner)=current_user
+        and p.oid=to_regprocedure('crm_source_recovery.contacts_standard_history_1182(text,text,text,text,integer,integer,boolean,text,text,text,text)'))
       is distinct from 'ce3b952679caee507a259b680061c62e' then
     raise exception 'Unexpected standard Contacts reader definition. Stop and reconcile migrations.';
   end if;
@@ -66,17 +70,32 @@ $$;
 create function crm_source_recovery.contacts_standard_game_facts_r10(
   p_workspace text,p_location text,p_site_assigned_at timestamptz
 ) returns setof public.leads language sql stable set search_path=pg_catalog as $$
+  -- The locked readers supply the context. Resolve coverage once and check both incarnations.
+  with coverage as materialized (
+    select not public.contacts_history_erasure_unverified_1091()
+      and crm_source_recovery.contacts_covered(p_workspace) as allowed,
+      exists(select 1 from crm_source_recovery.erasure where observed) as has_erasures
+  )
   select l.*
   from public.leads l
   join public.campaigns c on c.id=l.campaign_id and c.merchant_id=p_location
-  where nullif(btrim(l.email),'') is not null
-    and not public.contacts_history_erasure_unverified_1091()
-    and public.contacts_history_lead_visible_1091(p_workspace,l.id::text) is true
-    and (l.pre_game_collected_at is null or crm_source_recovery.source_erased(
-      crm_source_recovery.source_key(l.id,l.pre_game_collected_at)) is false)
+  where (select allowed from coverage) is true
+    and nullif(btrim(l.email),'') is not null
+    and btrim(l.id) <> '' and isfinite(l.created_at)
+    and (l.pre_game_collected_at is null or isfinite(l.pre_game_collected_at))
     and not exists(select 1 from public.archived_leads a where a.id=l.id)
     and coalesce(l.pre_game_collected_at,l.created_at)>=coalesce(c.contacts_assigned_at_1182,'-infinity')
     and coalesce(l.pre_game_collected_at,l.created_at)>=coalesce(p_site_assigned_at,'-infinity')
+    and not exists(
+      select 1 from crm_source_recovery.erasure e
+      where e.observed and e.source_token=case when (select has_erasures from coverage)
+        then crm_source_recovery.source_key(l.id,l.created_at) end
+    )
+    and not exists(
+      select 1 from crm_source_recovery.erasure e
+      where e.observed and e.source_token=case when (select has_erasures from coverage)
+        then crm_source_recovery.source_key(l.id,l.pre_game_collected_at) end
+    )
 $$;
 
 create function crm_source_recovery.contacts_standard_manual_facts_r10(
@@ -94,8 +113,9 @@ language sql stable set search_path=pg_catalog as $$
 $$;
 
 create function crm_source_recovery.contacts_standard_group_key_r10(p_id text,p_email text)
-returns text language sql immutable set search_path=pg_catalog as $$
-  select coalesce('email:'||public.contacts_history_email_1091(p_email),'source:'||p_id)
+returns text language sql immutable as $$
+  select coalesce('email:' operator(pg_catalog.||) public.contacts_history_email_1091(p_email),
+    'source:' operator(pg_catalog.||) p_id)
 $$;
 
 create or replace function crm_source_recovery.contacts_standard_history_1182(

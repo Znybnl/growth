@@ -213,6 +213,19 @@ test('standard Contacts reads current sources and provisions a monosite only aft
           ('r10-new','new-r10@example.test',1,2,null)
         ) f(id,email,offset_days,original_offset,visit);
     `);
+
+    await db.exec(`
+      insert into public.leads(id,campaign_id,email,created_at,contact_pending,pre_game_collected_at)
+        values ('r10-erased-final','r10-game','final@example.test',now()-interval '2 days',false,now()-interval '3 days'),
+               ('r10-unobserved','r10-game','old@example.test',now()-interval '1 day',true,null),
+               ('r10-archived','r10-game','archive@example.test',now()-interval '1 day',true,null);
+      insert into crm_source_recovery.erasure(source_token,operation_id,observed)
+        select crm_source_recovery.source_key(id,created_at),'10000000-0000-4000-8000-000000000020',
+          id='r10-erased-final'
+        from public.leads where id in ('r10-erased-final','r10-unobserved');
+      insert into public.archived_leads(id,original_created_at)
+        select id,created_at from public.leads where id='r10-archived';
+    `);
     const chart=await indicator({site:'r10-site',user:'owner-r10'});
     assert.equal(chart.state,'partial');
     assert.equal(chart.scope,'game');
