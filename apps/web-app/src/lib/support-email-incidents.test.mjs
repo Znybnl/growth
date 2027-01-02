@@ -51,8 +51,10 @@ function fakeDb() {
         return Promise.resolve({data:[{email_count:failures.length,email_campaign_id:failures[0]?.campaign_id??null,
           low_stock_count:0,exhausted_stock_count:1,stock_campaign_id:"c"}],error:null});
       }
-      if (name === "get_platform_operational_metrics") {
+      if (name === "get_pilotage_last_sign_ins") return Promise.resolve({data:[],error:null});
+      if (name === "get_platform_pilotage_metrics") {
         const rows=[{merchant_id:"site",contacts:1,pending_rewards:1,low_stock:0,exhausted_stock:1,
+          campaigns:1,active_campaigns:1,
           failed_emails:state.tables.reward_email_deliveries.filter(d=>!d.support_is_handled && ["failed","bounced","complained","suppressed"].includes(d.status)).length}];
         const q={order(){return q},range(){return q},then(resolve,reject){return Promise.resolve({data:rows,count:rows.length,error:null}).then(resolve,reject)}};
         return q;

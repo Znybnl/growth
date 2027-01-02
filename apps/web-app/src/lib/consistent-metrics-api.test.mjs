@@ -195,9 +195,15 @@ test('vrai Pilotage : essais applicatifs inclus, accès compté au niveau du com
   const merchants=[{id:'m',workspace_id:'w',billing_user_id:'user',stripe_subscription_status:null},
     {id:'subscribed',workspace_id:'w',billing_user_id:'user',stripe_subscription_status:'active'},
     {id:'expired',workspace_id:'w',billing_user_id:'user',stripe_subscription_status:null}];
-  const db={auth:{admin:{listUsers:async()=>({data:{users:[{app_metadata:{merchant_user_id:'user'},last_sign_in_at:'2026-10-24T23:30:00Z'}]},error:null})}},
-    from:table=>query(table==='merchants'?merchants:table==='merchant_users'?[{id:'user',merchant_id:'m',created_at:'2026-01-01',email:'demo@example.test'}]:table==='merchant_workspaces'?[{id:'w'}]:table==='merchant_user_billing'?[{user_id:'user',trial_end_date:new Date(Date.now()+86400000).toISOString(),subscription_current_period_end:null}]:table==='merchant_workspace_memberships'?[{workspace_id:'w',merchant_user_id:'user',role:'owner',status:'active'}]:[]),
-    rpc:name=>{assert.equal(name,'get_platform_operational_metrics');return query([{merchant_id:'m',contacts:1203,pending_rewards:5,low_stock:0,exhausted_stock:1,failed_emails:0}]);}};
+  const db={from:table=>query(table==='merchants'?merchants:table==='merchant_users'?[{id:'user',merchant_id:'m',created_at:'2026-01-01',email:'demo@example.test'}]:table==='merchant_workspaces'?[{id:'w'}]:table==='merchant_user_billing'?[{user_id:'user',trial_end_date:new Date(Date.now()+86400000).toISOString(),subscription_current_period_end:null}]:table==='merchant_workspace_memberships'?[{workspace_id:'w',merchant_user_id:'user',role:'owner',status:'active'}]:[]),
+    rpc(name,args) {
+      if(name==='get_pilotage_last_sign_ins') {
+        assert.deepEqual(args.p_merchant_user_ids,['user']);
+        return Promise.resolve({data:[{merchant_user_id:'user',status:'available',last_sign_in_at:'2026-10-24T23:30:00Z'}],error:null});
+      }
+      assert.equal(name,'get_platform_pilotage_metrics');
+      return query([{merchant_id:'m',contacts:1203,pending_rewards:5,low_stock:0,exhausted_stock:1,failed_emails:0,campaigns:0,active_campaigns:0}]);
+    }};
   const repo=load('./admin-repository.ts',{
     '@/lib/affiliate-account-directory':load('./affiliate-account-directory.ts'),
     '@/lib/admin-last-sign-in':{readAdminLastSignIns},

@@ -192,6 +192,14 @@ const { error: monitoringPublicError } = await supabasePublic.rpc("get_support_m
 if (monitoringPublicError?.code !== "42501") throw new Error("La RPC de Supervision n’est pas privée.");
 checks.push({ type: "rls", name: "get_support_monitoring", ok: true, access: "denied" });
 const permissionArgs = { p_user: "schema-probe-no-user", p_merchant: "schema-probe-no-site" };
+await checkRpc("get_pilotage_last_sign_ins", { p_merchant_user_ids: [] });
+const pilotageProbe = await supabase.rpc("get_platform_pilotage_metrics").select("merchant_id,campaigns,active_campaigns").limit(0);
+if (pilotageProbe.error) throw new Error(`RPC get_platform_pilotage_metrics: ${pilotageProbe.error.message}`);
+checks.push({ type: "rpc", name: "get_platform_pilotage_metrics", ok: true });
+for (const [name,args] of [["get_pilotage_last_sign_ins", { p_merchant_user_ids: [] }], ["get_platform_pilotage_metrics", {}]]) {
+  const {error} = await supabasePublic.rpc(name,args);
+  if (error?.code !== "42501") throw new Error(`La RPC ${name} doit être privée.`);
+}
 await checkRpc("can_receive_merchant_gain_notification", permissionArgs);
 const { error: globalPreferenceError } = await supabase.rpc("set_merchant_gain_notification_user_preferences", {
   p_user: permissionArgs.p_user, p_frequencies: [],

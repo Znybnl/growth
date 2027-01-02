@@ -25,7 +25,6 @@ type MerchantRow = {
   stripe_synced_at: string|null;
   stripe_latest_invoice_status: string|null;
   stripe_payment_method_present: boolean|null;
-  created_at: string;
 };
 
 type MerchantUserRow = {
@@ -95,17 +94,11 @@ export type SaasAdminOverview = {
 
 export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOverview> {
   const supabase = getSupabaseAdmin();
-  const userRead = readAllRows((offset,end) => supabase.from("merchant_users").select("id, merchant_id, first_name, last_name, email, created_at", { count: "exact" }).order("id").range(offset,end));
-  const lastSignInRead = userRead.then((result) => result.error
-    ? new Map<string, AdminLastSignIn>()
-    : readAdminLastSignIns(supabase, (result.data as MerchantUserRow[] ?? []).map((user) => user.id)));
-  const [merchantResult, userResult, campaignResult, metricResult, lastSignIns, membershipResult, workspaceResult, billingResult] =
+  const [merchantResult, userResult, metricResult, membershipResult, workspaceResult, billingResult] =
     await Promise.all([
-      readAllRows((offset,end) => supabase.from("merchants").select("id, workspace_id, billing_user_id, company_name, location_status, onboarding_completed, stripe_subscription_status, stripe_subscription_id, subscription_cancel_at_period_end, stripe_synced_at, stripe_latest_invoice_status, stripe_payment_method_present, created_at", { count: "exact" }).order("id").range(offset,end)),
-      userRead,
-      readAllRows((offset,end) => supabase.from("campaigns").select("id, merchant_id, is_active", { count: "exact" }).order("id").range(offset,end)),
-      readAllRows((offset,end) => supabase.rpc("get_platform_operational_metrics", {}, { count: "exact" }).order("merchant_id").range(offset,end)),
-      lastSignInRead,
+      readAllRows((offset,end) => supabase.from("merchants").select("id, workspace_id, billing_user_id, company_name, location_status, onboarding_completed, stripe_subscription_status, stripe_subscription_id, subscription_cancel_at_period_end, stripe_synced_at, stripe_latest_invoice_status, stripe_payment_method_present", { count: "exact" }).order("id").range(offset,end)),
+      readAllRows((offset,end) => supabase.from("merchant_users").select("id, merchant_id, first_name, last_name, email, created_at", { count: "exact" }).order("id").range(offset,end)),
+      readAllRows((offset,end) => supabase.rpc("get_platform_pilotage_metrics", {}, { count: "exact" }).order("merchant_id").range(offset,end)),
       readAllRows((offset,end) => supabase.from("merchant_workspace_memberships").select("id, workspace_id, merchant_user_id, role, status", { count: "exact" }).order("id").range(offset,end)),
       readAllRows((offset,end) => supabase.from("merchant_workspaces").select("id, name, created_at, stripe_subscription_id, stripe_subscription_status, subscription_cancel_at_period_end", { count: "exact" }).order("id").range(offset,end)),
       readAllRows((offset,end) => supabase.from("merchant_user_billing").select("user_id,trial_end_date,subscription_current_period_end", { count: "exact" }).order("user_id").range(offset,end)),
@@ -114,7 +107,6 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
   const error = [
     merchantResult.error,
     userResult.error,
-    campaignResult.error,
     metricResult.error,
     membershipResult.error,
     workspaceResult.error,
@@ -129,25 +121,17 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
   const workspaceById = new Map(((workspaceResult.data ?? []) as WorkspaceRow[]).map((workspace) => [workspace.id, workspace]));
   const billingByUserId = new Map(((billingResult.data ?? []) as Array<{ user_id: string; trial_end_date: string | null; subscription_current_period_end: string | null }>).map((billing) => [billing.user_id, billing]));
   const accountByWorkspace = new Map(accounts.map((account) => [account.workspaceId, account]));
-  const campaigns = campaignResult.data ?? [];
-  const metrics = (metricResult.data ?? []) as Array<{ merchant_id: string; contacts: number; pending_rewards: number; low_stock: number; exhausted_stock: number; failed_emails: number }>;
-
-  const campaignsByMerchant = new Map<string, typeof campaigns>();
-  const campaignToMerchant = new Map<string, string>();
-  for (const campaign of campaigns) {
-    campaignToMerchant.set(campaign.id, campaign.merchant_id);
-    const current = campaignsByMerchant.get(campaign.merchant_id) ?? [];
-    current.push(campaign);
-    campaignsByMerchant.set(campaign.merchant_id, current);
-  }
-
-  const leadCounts = new Map(metrics.map(m => [m.merchant_id, Number(m.contacts)]));
-  const lowStockCounts = new Map(metrics.map(m => [m.merchant_id, Number(m.low_stock)]));
-  const exhaustedStockCounts = new Map(metrics.map(m => [m.merchant_id, Number(m.exhausted_stock)]));
-  const failedEmailCounts = new Map(metrics.map(m => [m.merchant_id, Number(m.failed_emails)]));
-  const pendingRewards = metrics.reduce((n,m) => n + Number(m.pending_rewards), 0);
-  const lowStockPrizes = metrics.reduce((n,m) => n + Number(m.low_stock), 0);
-  const failedRewardEmails = metrics.reduce((n,m) => n + Number(m.failed_emails), 0);
+  const metrics = (metricResult.data ?? []) as Array<{
+    merchant_id: string;
+    contacts: number;
+    pending_rewards: number;
+    low_stock: number;
+    exhausted_stock: number;
+    failed_emails: number;
+    campaigns: number;
+    active_campaigns: number;
+  }>;
+  const metricByMerchant = new Map(metrics.map(metric => [metric.merchant_id, metric]));
   const merchantsById = new Map(merchants.map((merchant) => [merchant.id, merchant]));
   const establishmentsByWorkspace = new Map<string, SaasAdminEstablishment[]>();
   for (const merchant of merchants) {
@@ -170,7 +154,7 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
       const workspace = workspaceId ? workspaceById.get(workspaceId) : undefined;
       const account = workspaceId ? accountByWorkspace.get(workspaceId) : undefined;
       const billingMerchant = (account ? merchantsById.get(account.merchantId) : undefined) ?? merchant;
-      const merchantCampaigns = campaignsByMerchant.get(user.merchant_id) ?? [];
+      const metric = metricByMerchant.get(user.merchant_id);
       return {
         id: user.id,
         merchantId: user.merchant_id,
@@ -181,7 +165,6 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
         lastName: user.last_name,
         email: user.email,
         createdAt: user.created_at,
-        lastSignIn: lastSignIns.get(user.id) ?? { status: "unavailable" },
         onboardingCompleted: merchant?.onboarding_completed ?? false,
         subscriptionStatus: workspace?.stripe_subscription_status ?? billingMerchant?.stripe_subscription_status ?? null,
         stripeSubscriptionId: workspace?.stripe_subscription_id ?? billingMerchant?.stripe_subscription_id ?? null,
@@ -191,12 +174,12 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
         stripeSyncedAt: billingMerchant?.stripe_synced_at ?? null,
         stripeInvoiceStatus: billingMerchant?.stripe_latest_invoice_status ?? null,
         stripePaymentMethodPresent: billingMerchant?.stripe_payment_method_present ?? null,
-        campaignCount: merchantCampaigns.length,
-        leadCount: leadCounts.get(user.merchant_id) ?? 0,
-        lowStockCount: lowStockCounts.get(user.merchant_id) ?? 0,
-        exhaustedStockCount: exhaustedStockCounts.get(user.merchant_id) ?? 0,
-        failedEmailCount: failedEmailCounts.get(user.merchant_id) ?? 0,
-      } satisfies SaasAdminUserRow;
+        campaignCount: Number(metric?.campaigns ?? 0),
+        leadCount: Number(metric?.contacts ?? 0),
+        lowStockCount: Number(metric?.low_stock ?? 0),
+        exhaustedStockCount: Number(metric?.exhausted_stock ?? 0),
+        failedEmailCount: Number(metric?.failed_emails ?? 0),
+      } satisfies Omit<SaasAdminUserRow, "lastSignIn">;
     })
     .filter((row) => {
       if (!normalizedQuery) return true;
@@ -205,6 +188,7 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
         .includes(normalizedQuery);
     })
     .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+  const lastSignIns = await readAdminLastSignIns(supabase, rows.map(row => row.id));
 
   return {
     totals: {
@@ -219,13 +203,13 @@ export async function getSaasAdminOverview(query = ""): Promise<SaasAdminOvervie
           billingByUserId.get(accountMerchant?.billing_user_id ?? "")?.trial_end_date ?? null,
         );
       }).length,
-      activeCampaigns: campaigns.filter((campaign) => campaign.is_active).length,
+      activeCampaigns: metrics.reduce((n,m) => n + Number(m.active_campaigns), 0),
       leads: metrics.reduce((n,m) => n + Number(m.contacts), 0),
-      pendingRewards,
-      lowStockPrizes,
-      failedRewardEmails,
+      pendingRewards: metrics.reduce((n,m) => n + Number(m.pending_rewards), 0),
+      lowStockPrizes: metrics.reduce((n,m) => n + Number(m.low_stock), 0),
+      failedRewardEmails: metrics.reduce((n,m) => n + Number(m.failed_emails), 0),
     },
-    users: rows,
+    users: rows.map(row => ({ ...row, lastSignIn: lastSignIns.get(row.id) ?? { status: "unavailable" } })),
   };
 }
 
