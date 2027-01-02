@@ -393,6 +393,24 @@ try {
         "select public.contacts_loyalty_card_b2($1,'wa','site-a',$2,$3,1,25) r",[user,sc,cardContact])).rows[0].r;
       assert.equal((await cardDetail()).historyTotal,2);
       assert.equal(await cardDetail('user-b'),null);
+      const groupMigration='20270102120000_contacts_loyalty_presentation_groups.sql';
+      const installGroups=insideTransaction(await file(`supabase/migrations/${groupMigration}`));
+      const restoreGroups=insideTransaction(await file(`supabase/rollback/${groupMigration}`));
+      await manualClient.query(installGroups);
+      const visualGroup=await readB2('all');
+      assert.equal(visualGroup.total,1);
+      assert.equal(visualGroup.uniqueAddresses,1);
+      assert.deepEqual(visualGroup.rows[0].sourceTypes,['game','loyalty']);
+      assert.equal(visualGroup.rows[0].id,'legacy:a2');
+      assert.equal((await readB2('loyalty')).rows[0].id,visualGroup.rows[0].id);
+      const history=(await manualClient.query(
+        "select public.contacts_history_detail_b2('user-a','wa','site-a',1,25,true,$1,'loyalty',$2) r",
+        [visualGroup.rows[0].id,sc])).rows[0].r;
+      assert.equal(history.historyTotal,2);
+      assert.equal((await cardDetail()).historyTotal,2);
+      await manualClient.query(restoreGroups);
+      assert.deepEqual(await readB2('all'),sameAddress);
+      await manualClient.query(installGroups);
       await manualClient.query("insert into loyalty_identity_restrictions_1066 values ('wa',$1,$2)",[sc,identity]);
       assert.equal((await readB2('loyalty')).total,0);
       assert.equal(await cardDetail(),null);

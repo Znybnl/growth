@@ -59,7 +59,7 @@ async function compareB2PageSort(migration, scope) {
   const name = "contacts_projection_b2_list_1091";
   const variant = name + "_page_benchmark";
   const memoryVariant = name + "_memory_benchmark";
-  const declaration = migration.match(/create function public\.contacts_projection_b2_list_1091\([\s\S]*?\n\$\$;/)?.[0];
+  const declaration = migration.match(/create (?:or replace )?function public\.contacts_projection_b2_list_1091\([\s\S]*?\n\$\$;/)?.[0];
   assert.ok(declaration);
   const oldPage = /\), page_rows as materialized \(\s*select \*,row_number\(\) over\(order by([\s\S]+?)\) as sort_rank\s*from filtered order by sort_rank limit p_limit offset \(p_page-1\)\*p_limit\n\), page_cards as \(/;
   assert.ok(oldPage.test(declaration));
@@ -343,6 +343,8 @@ try {
       await query(await file('apps/web-app/src/lib/fixtures/contacts-loyalty-b2-synthetic.sql'));
       const b2Migration=await file('supabase/migrations/20261230111000_contacts_loyalty_reader_b2.sql');
       await query(b2Migration);
+      const presentation=await file('supabase/migrations/20270102120000_contacts_loyalty_presentation_groups.sql');
+      await query(presentation);
       await query(`insert into public.loyalty_identities values ('00000000-0000-4000-8000-000000000104','wa','${sc}','person@example.test',now());
         insert into public.loyalty_identity_contacts_1058 values ('wa','${sc}','00000000-0000-4000-8000-000000000104','00000000-0000-4000-8000-000000000102');
         insert into public.loyalty_programs_1051 values ('00000000-0000-4000-8000-000000000105','wa','${sc}',true,10,'{"reward":"Fictif"}');
@@ -371,7 +373,7 @@ try {
           medianMs:rounded(median(warm)),p95IndicativeMs:rounded(Math.max(...warm)),samples:warm.length}));
       }
       if (volume === 300000 && scenarioGroup === 'list') {
-        await compareB2PageSort(b2Migration, sc);
+        await compareB2PageSort(presentation, sc);
         // Same rows, connection pool and B2 reader for both source comparisons.
         await query(`create schema crm_source_recovery;
           create table crm_source_recovery.erasure(source_token text primary key,observed boolean);
